@@ -46,7 +46,7 @@
   - Built new module [`03-beyond-tda/evolutionary-algorithms/`](03-beyond-tda/evolutionary-algorithms/README.md) and companion `evolutionary_algorithms.py` (Genetic Algorithms, Schema Theorem, Differential Evolution, CMA-ES, Simulated Annealing, Ant Colony Optimization, Particle Swarm Optimization; 100% pass rate).
   - Deepened Algorithmic Game Theory in [`03-beyond-tda/algorithmic-game-theory/`](03-beyond-tda/algorithmic-game-theory/README.md) with Counterfactual Regret Minimization (CFR) on Kuhn Poker, Myerson optimal auction design with revenue curve ironing, and Roughgarden $(\lambda, \mu)$-smoothness.
   - Deepened Dynamic Programming in [`01-core-tda/dynamic-programming/`](01-core-tda/dynamic-programming/README.md) with Speedups Monograph (`theory/dp-speedups-and-frontiers.md`) and companion `python/dp_speedup_algorithms.py` (Monge quadrangle inequality, Divide & Conquer DP, Knuth $O(n^2)$ OBST, Convex Hull Trick, Li Chao trees, Aliens trick / WQS binary search, Broken-profile grid tilings).
-  - Expanded HTML Lecture Slide System to **20 complete presentations** in [`slides/`](slides/README.md), introducing modular split decks for core lectures: `04a`/`04b` (DP Foundations & Advanced DAG), `05a`/`05b` (LP Polyhedra/Simplex & Duality/Farkas), and `06a`/`06b` (Flow Networks & Dinic/Bipartite Matching).
+  - Expanded HTML Lecture Slide System to **24 complete presentations** in [`slides/`](slides/README.md), introducing modular split decks for core lectures: `01a`/`01b` (Divide & Conquer Foundations & Geometry/Transforms), `02a`/`02b` (Greedy Invariants/Exchange & Matroids/MST), `04a`/`04b` (DP Foundations & Advanced DAG), `05a`/`05b` (LP Polyhedra/Simplex & Duality/Farkas), and `06a`/`06b` (Flow Networks & Dinic/Bipartite Matching).
   - Expanded Master Bibliography in [`docs/bibliography.md`](docs/bibliography.md) and `data/references.json` to **115 verified primary literature records** with active DOIs.
   - Recorded [`history/0009-deepening-and-standardization/`](history/0009-deepening-and-standardization/).
 
@@ -58,7 +58,7 @@
 | :--- | :--- | :---: |
 | **Language Consistency** | 100% English across all documentation, code, slides, and commits | PASSED |
 | **Programming Language** | Pure Python 3 standard library only (zero external packages) | PASSED |
-| **Presentations Format** | 20 HTML decks (0 `.pptx` files) | PASSED |
+| **Presentations Format** | 24 HTML decks (0 `.pptx` files) | PASSED |
 | **Scope Contamination** | 0 occurrences in active theory, code, and presentations | PASSED |
 | **Exercise Distribution** | Exactly 15 exercises per topic (1 L0, 1 L1, 5 L2, 5 L4, 3 L5) | PASSED |
 | **Markdown Relative Links** | 0 broken relative links across all files | PASSED |

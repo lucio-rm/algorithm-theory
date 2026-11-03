@@ -229,5 +229,22 @@ class TestWorkspaceSandbox(unittest.TestCase):
         self.assertTrue(hasattr(top, "Dinic"))
         self.assertTrue(hasattr(top, "karatsuba_multiply"))
 
+class TestCurriculumTools(unittest.TestCase):
+    def test_inspect_curriculum(self):
+        tool_path = ROOT / "python" / "tools" / "inspect_curriculum.py"
+        if not tool_path.exists():
+            self.skipTest("inspect_curriculum.py missing")
+        sys.path.insert(0, str(tool_path.parent))
+        import inspect_curriculum as ic
+
+        sp = ic.load_study_path()
+        self.assertGreaterEqual(len(sp.get("nodes", [])), 35)
+
+        refs = ic.load_references()
+        self.assertGreaterEqual(len(refs), 100)
+
+        slides_count = ic.count_slides()
+        self.assertGreaterEqual(slides_count, 15)
+
 if __name__ == "__main__":
     unittest.main()

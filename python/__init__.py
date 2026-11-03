@@ -74,11 +74,20 @@ from python.algorithms import (
     freivalds_verify,
     miller_rabin_test,
 )
+from python.tools.inspect_curriculum import (
+    print_summary as summary,
+    inspect_topic as inspect,
+    inspect_workspace as workspace_status,
+)
 
 __version__ = "1.0.0"
 __author__ = "theory-of-algorithms research group"
 
 __all__ = [
+    # Interactive Tools
+    "summary",
+    "inspect",
+    "workspace_status",
     # Data Structures
     "DynamicStack",
     "LinkedQueue",

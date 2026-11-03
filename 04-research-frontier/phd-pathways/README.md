@@ -1,7 +1,7 @@
 # PhD Preparation Pathways & Specialization Roadmaps (`phd-pathways/README.md`)
 
 **Stage**: `04 — Research Frontier & PhD Preparation`  
-**Scope**: Actionable Doctoral Preparation Roadmaps Across 6 Specializations in Theoretical Computer Science  
+**Scope**: Actionable Doctoral Preparation Roadmaps Across 7 Specializations in Theoretical Computer Science  
 **Synchronized With**: [`04-research-frontier/research-areas/`](../research-areas/), [`04-research-frontier/research-papers/`](../research-papers/), and [`docs/bibliography.md`](../../docs/bibliography.md)  
 **Verification Cutoff Date**: November 3, 2026
 
@@ -260,6 +260,45 @@ flowchart LR
 
 ---
 
+## Track 7: Evolutionary & Metaheuristic Algorithmics
+**Focus**: Rigorous runtime analysis of randomized search heuristics, drift theorems, black-box query complexity, self-adjusting parameter control, and population genetics dynamics.
+
+### 1. Prerequisites (Stages 00–01)
+- [`00.1 Discrete Mathematics`](../../00-prerequisites/mathematical-foundations/): Markov chains, ergodicity, transition matrices, coupon collector bounds.
+- [`01.08 Approximation Algorithms`](../../01-core-tda/approximation-algorithms/): Combinatorial optimization, PTAS, local search heuristics.
+- [`01.09 Randomized Algorithms`](../../01-core-tda/randomized-algorithms/): Chernoff bounds, martingales, Wald's identity, conditional expectations.
+
+### 2. Graduate Coursework (Stages 02–03)
+- [`03.04 Evolutionary Algorithms`](../../03-beyond-tda/evolutionary-algorithms/): Genetic algorithms, Differential Evolution, CMA-ES, Simulated Annealing, Ant Colony Optimization.
+- [`03.01 Algorithmic Game Theory`](../../03-beyond-tda/algorithmic-game-theory/): No-regret learning, multi-agent dynamics.
+- [`04.01 Evolutionary & Metaheuristic Complexity`](../research-areas/evolutionary-and-metaheuristic-complexity.md): Additive/multiplicative drift, black-box complexity.
+
+### 3. Required Graduate Mathematics
+- **Stochastic Processes & Martingales**: Stopping times, Doob's optional stopping theorem, Azuma-Hoeffding inequality.
+- **Drift Analysis Frameworks**: Additive drift (He & Yao), multiplicative drift (Doerr, Johannsen & Winzen), variable drift (Johannsen).
+- **Convex Analysis & Geometry**: Coordinate-free covariance updates, natural gradients on Riemannian manifolds (Information-Geometric Optimization).
+
+### 4. Foundational Canon (5 Classic Papers)
+1. **Holland (1975)**: *Adaptation in Natural and Artificial Systems* (Formalization of Schema Theorem and genetic search).
+2. **Hajek (1988)**: *Cooling Schedules for Optimal Annealing* (Logarithmic cooling condition $T_k \ge \frac{d^*}{\ln(k+1)}$ for asymptotic global convergence).
+3. **Hansen & Ostermeier (2001)**: *Completely Derandomized Self-Adaptation in Evolution Strategies* (CMA-ES formulation).
+4. **He & Yao (2001 / IEEE TEVC)**: *Drift Analysis and Average Time of Evolutionary Algorithms*.
+5. **Droste, Jansen & Wegener (2002 / Theoretical Computer Science)**: *On the Analysis of the (1+1) Evolutionary Algorithm* (Rigorous runtime bounds on OneMax, LeadingOnes).
+
+### 5. Frontier Literature (2021–2026)
+1. **Doerr & Neumann (2020 / Springer)**: *Theory of Evolutionary Computation: Recent Advances in Search Heuristics*.
+2. **Lengler & Riedi (FOCS 2021)**: *Runtime Analysis of Evolutionary Multi-Objective Optimization on Monotone Objectives*.
+3. **Antipov, Buzdalov & Doerr (Algorithmica 2022)**: *Fast Genetic Algorithms: Heavy-Tailed Mutation Overcomes Combinatorial Valleys*.
+4. **Lissovoi, Oliveto & Warwicker (Artificial Intelligence 2023)**: *Simple Hyper-Heuristics Control Exploration and Exploitation Online*.
+5. **Doerr & Zheng (GECCO 2024 / TCS 2025)**: *Tight Bounds for Parallel Black-Box Optimization via Unbiased Variation Operators*.
+
+### 6. Actionable Starter Research Questions
+- *Question 7.1*: Can multiplicative drift theorems be extended to non-separable pseudo-Boolean functions where the distance to the optimum cannot be monotonically mapped to Hamming weight?
+- *Question 7.2*: What is the exact unconditional black-box query complexity of the $(1+\lambda)$ EA on the $Jump_k$ benchmark under power-law heavy-tailed mutation rates $\beta \in (1, 3)$?
+- *Question 7.3*: Can CMA-ES convergence rates on ill-conditioned convex quadratics be proven unconditionally without assuming infinite population size or isotropic noise?
+
+---
+
 ## 7. Guide to Peer-Reviewed Theoretical Computer Science Venues
 
 Unlike other scientific fields that prioritize journals, **Theoretical Computer Science is a conference-driven discipline**: the most prestigious breakthroughs appear in archival conference proceedings with competitive double-blind peer review.
@@ -293,7 +332,7 @@ While conference proceedings establish priority, extended versions with complete
 ```mermaid
 flowchart TD
     Y1["Year 1: Breadth, Graduate Math, and Tool Acquisition\n• Master Stages 00–03 completely\n• Take Measure Theory, Modern Algebra, Spectral Graph Theory\n• Reconstruct 8 flagship proofs in paper-reading-notes.md"]
-    Y2["Year 2: Depth, Advisor Alignment, and First Paper\n• Select 1 of 6 tracks\n• Deep dive into 15 recent arXiv papers\n• Target first SODA/ICALP submission on a starter question"]
+    Y2["Year 2: Depth, Advisor Alignment, and First Paper\n• Select 1 of 7 tracks\n• Deep dive into 15 recent arXiv papers\n• Target first SODA/ICALP submission on a starter question"]
     Y3["Year 3: Major Breakthrough Pursuit (STOC/FOCS Focus)\n• Attack an adjacent frontier problem\n• Publish in STOC/FOCS/SODA\n• Present at TCS summer schools"]
     Y4["Year 4: Expanding the Research Program\n• Establish independence: multi-institution collaborations\n• Author 2nd and 3rd major papers\n• Prepare journal versions for SICOMP / J. ACM"]
     Y5["Year 5: Dissertation Synthesis & Placement\n• Write doctoral dissertation\n• Academic job market / Postdoctoral applications\n• Defend thesis"]

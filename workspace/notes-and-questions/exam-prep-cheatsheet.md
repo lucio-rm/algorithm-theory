@@ -50,7 +50,64 @@ flowchart TD
 
 ---
 
-## 4. Personal Exam Notes & Memory Hooks
+## 4. Approximation Ratios & Inapproximability Barriers
+
+| Problem | Best Polynomial Algorithm | Guarantee | Hardness Barrier |
+| :--- | :--- | :--- | :--- |
+| **Metric TSP** | Christofides (1976) / Karlin-Klein-Oveis Gharan (2020) | $3/2$ (improved to $3/2 - 10^{-36}$) | NP-hard to approximate within $123/122 \approx 1.008$ (Karpinski et al. 2015) |
+| **Vertex Cover** | Maximal Matching / LP Rounding | $2.0$ | UGC-hard for $2 - \epsilon$ (Khot-Regev 2008); NP-hard for $1.3606$ (Dinur-Safra 2005) |
+| **Set Cover** | Greedy Frequency-Weight Ratio | $H_n = \ln n + 1$ | NP-hard to approximate within $(1 - o(1)) \ln n$ (Dinur-Steurer 2014) |
+| **Max-Cut** | Goemans-Williamson (1995) SDP Rounding | $\alpha_{\text{GW}} \approx 0.87856$ | UGC-optimal: NP-hard to beat $0.87856$ under Unique Games (Khot et al. 2007) |
+| **Knapsack** | Dynamic Programming on Value Domain | FPTAS: $(1 - \epsilon)$ in $O(n^3/\epsilon)$ | Strongly NP-hard to admit EPTAS in $1/\epsilon^{O(1)}$ without value scaling |
+
+---
+
+## 5. Tail Bounds & Concentration Inequalities
+
+- **Markov's Inequality** (Non-negative random variable $X \ge 0$, $a > 0$):
+  $$\Pr[X \ge a] \le \frac{\mathbb{E}[X]}{a}$$
+- **Chebyshev's Inequality** (Random variable with finite variance $\sigma^2$):
+  $$\Pr[|X - \mu| \ge k\sigma] \le \frac{1}{k^2}$$
+- **Chernoff Multiplicative Bounds** (Sum of independent Poisson trials $X = \sum_{i=1}^n X_i$, $\mu = \mathbb{E}[X]$):
+  $$\text{Upper: } \Pr[X \ge (1+\delta)\mu] \le \left(\frac{e^\delta}{(1+\delta)^{1+\delta}}\right)^\mu \le \exp\left(-\frac{\mu \delta^2}{3}\right) \quad (\forall \delta \in (0, 1])$$
+  $$\text{Lower: } \Pr[X \le (1-\delta)\mu] \le \exp\left(-\frac{\mu \delta^2}{2}\right) \quad (\forall \delta \in (0, 1))$$
+- **Karger's Min-Cut Success Bound**:
+  $$\Pr[\text{Cut } C \text{ survives contraction to 2 nodes}] \ge \frac{2}{n(n-1)}$$
+  $$\implies N = \binom{n}{2} \ln(1/\delta) \text{ independent runs amplify success to } 1 - \delta.$$
+
+---
+
+## 6. Dynamic Programming Speedup Checklist
+
+- **Divide & Conquer DP ($O(K N^2) \to O(K N \log N)$)**:
+  - *Condition*: Cost function satisfies Monge quadrangle inequality $C[a][c] + C[b][d] \le C[a][d] + C[b][c]$ for $a \le b \le c \le d$.
+  - *Property*: Optimal split point is totally monotone: $\text{opt}[k][j] \le \text{opt}[k][j+1]$.
+- **Knuth's Optimization ($O(N^3) \to O(N^2)$)**:
+  - *Condition*: Quadrangle inequality + monotonicity on interval costs.
+  - *Telescoping Bound*: $\text{opt}[i][j-1] \le \text{opt}[i][j] \le \text{opt}[i+1][j]$.
+- **Convex Hull Trick (CHT)**:
+  - *Form*: $DP[i] = \min_{j < i} \{ DP[j] + m_j x_i + c_j \}$.
+  - *Complexity*: $O(N)$ with monotone slopes using deque; $O(N \log \text{Range})$ arbitrary slopes using Li Chao Segment Tree.
+- **Aliens Trick / WQS Binary Search**:
+  - Eliminates exact cardinality constraint $k$ via Lagrangian penalty $\lambda$: $\min_{|S|=k} f(S) = \max_\lambda \{ \min_S [f(S) + \lambda |S|] - \lambda k \}$.
+- **Broken-Profile (Plug) Grid Tilings**:
+  - Cell-by-cell frontier bitmask transitions in $O(N \cdot M \cdot 2^N)$. Exact domino tilings on $4 \times 4 \to 36$, $4 \times 6 \to 281$.
+
+---
+
+## 7. Post-PhD Theoretical Frontier Cheatsheet
+
+- **Algorithmic Game Theory**:
+  - *Roughgarden's $(\lambda, \mu)$-Smoothness*: $\sum_i C_i(s_i^*, s_{-i}) \le \lambda \text{OPT} + \mu \text{Cost}(s) \implies \text{PoA} \le \frac{\lambda}{1 - \mu}$ holds robustly across Pure Nash, Mixed Nash, Correlated, and Coarse Correlated Equilibria.
+  - *Myerson's Virtual Valuation*: $\psi(v) = v - \frac{1 - F(v)}{f(v)}$. Reserve price is $r^* = \psi^{-1}(0)$. Ironing uses concave majorant in quantile space for non-regular distributions.
+- **Evolutionary & Metaheuristic Theory**:
+  - *Holland's Schema Theorem*: $\mathbb{E}[m(H, t+1)] \ge m(H, t) \frac{f(H)}{\bar{f}} \left[ 1 - p_c \frac{\delta(H)}{l-1} - o(H) p_m \right]$.
+  - *Hajek's Cooling Schedule*: $T_k \ge \frac{d^*}{\ln(k+1)}$ is necessary and sufficient for asymptotic convergence to global minima in Simulated Annealing.
+  - *CMA-ES Invariance*: Strict rotational invariance and rank-based invariance under monotonic fitness transformations $g(f(x))$.
+
+---
+
+## 8. Personal Exam Notes & Memory Hooks
 
 *(Add your high-priority mnemonic reminders here!)*
 - 

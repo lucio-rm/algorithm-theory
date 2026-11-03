@@ -132,12 +132,12 @@ theory-of-algorithms/
 │   ├── research-areas/            # 7 active TCS areas (Flows, Catalytic Space, Quantum, Metaheuristics)
 │   ├── research-papers/           # 52 landmark papers analyzed with bidirectional links
 │   ├── open-problems/             # P vs NP, 2-to-2 Games, 3SUM, matrix multiplication $\omega$ bounds
-│   └── phd-pathways/              # Detailed graduate study sequences across 6 specializations
+│   └── phd-pathways/              # Detailed graduate study sequences across 7 specializations
 │
-├── slides/                        # Offline presentation system (20 complete HTML decks)
+├── slides/                        # Offline presentation system (24 complete HTML decks)
 │   ├── shared/                    # Shared stylesheets, quiz engine, and keyboard controller
 │   ├── prerequisites/             # Slide deck for Stage 00
-│   ├── core-tda/                  # 9 consolidated decks + 6 modular split decks (04a/b, 05a/b, 06a/b)
+│   ├── core-tda/                  # 9 consolidated decks + 10 modular split decks (01a/b, 02a/b, 04a/b, 05a/b, 06a/b)
 │   ├── advanced-tda/              # Survey presentation for Stage 02
 │   ├── beyond-tda/                # Survey presentation for Stage 03
 │   └── research-frontier/         # Breakthroughs (2022–2026) deck for Stage 04
