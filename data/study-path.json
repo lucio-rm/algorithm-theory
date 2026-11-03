@@ -1,0 +1,1287 @@
+{
+  "metadata": {
+    "title": "Theory of Algorithms — Interactive Study Dependency Graph",
+    "version": "1.0.0",
+    "lastUpdated": "2026-11-03",
+    "specializations": [
+      {
+        "id": "all",
+        "name": "Complete Master Curriculum (Stages 00 → 04)",
+        "description": "The full recommended study progression from undergraduate mathematical foundations to PhD-level research."
+      },
+      {
+        "id": "graphs-flows",
+        "name": "Graph Algorithms & Continuous/Combinatorial Optimization",
+        "description": "Pathway from BFS/DFS, Greedy MSTs, and Classical Network Flows to Spectral Graph Theory and FOCS 2022 / STOC 2025 almost-linear-time flow and shortest-path breakthroughs."
+      },
+      {
+        "id": "complexity-lowerbounds",
+        "name": "Computational, Fine-Grained & Structural Complexity",
+        "description": "Pathway from Recurrences, Reductions, and NP-Completeness to Parameterized Complexity, SETH/3SUM/APSP Fine-Grained Complexity, Communication/Cell-Probe Lower Bounds, and Circuit/Space Barriers."
+      },
+      {
+        "id": "approx-convex",
+        "name": "Approximation, Polyhedral Hierarchies & Submodularity",
+        "description": "Pathway from Greedy, Dynamic Programming, and Linear Programming Duality to Matroids, Submodular Continuous Greedy, Cutting Planes, and SDP / Sum-of-Squares Hierarchies."
+      },
+      {
+        "id": "randomized-sublinear",
+        "name": "Randomized, Streaming, Sketching & Sublinear Algorithms",
+        "description": "Pathway from Probability & Randomized Core TDA to Information Theory, AMS Linear Sketches, Property Testing, Metric Embeddings, and High-Dimensional Expanders."
+      },
+      {
+        "id": "games-online",
+        "name": "Algorithmic Game Theory, Online Learning & Privacy",
+        "description": "Pathway from Greedy/LP/Flows to Competitive Online & Learning-Augmented Algorithms, Nash Equilibria, Fair Division (EF1/EFX), Mirror Descent, and Differential Privacy."
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "00-math",
+      "code": "00.1",
+      "title": "Mathematical Foundations & Proof Techniques",
+      "stage": "00-prerequisites",
+      "stageLabel": "Stage 00: Prerequisites",
+      "recommendedOrder": 1,
+      "tracks": ["all", "graphs-flows", "complexity-lowerbounds", "approx-convex", "randomized-sublinear", "games-online"],
+      "x": 80,
+      "y": 120,
+      "whyLearnFirst": "Every algorithm correctness proof relies on induction, invariants, or contradiction, and every complexity bound relies on asymptotic analysis, recurrences, or probability.",
+      "prerequisites": [],
+      "unlocks": ["00-ds", "00-graphs", "00-sorting", "01-dyc", "01-greedy", "01-rand"],
+      "nextRecommended": "00-ds",
+      "parallelWith": ["00-sorting"],
+      "mathRequired": ["Propositional & Predicate Logic", "Weak, Strong & Structural Induction", "Summations & Calculus Limits", "Discrete Probability (Expectation, Variance)", "Elementary Linear Algebra"],
+      "recommendedReadings": [
+        "Lehman, Leighton & Meyer — Mathematics for Computer Science (MIT 6.042J)",
+        "CLRS (4th ed.) — Chapters 1–5 (Asymptotics, Recurrences, Probabilistic Analysis)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove loop invariants with explicit initialization, maintenance, and termination steps.",
+        "Solve T(n) = aT(n/b) + f(n) recurrences via recursion trees and the Master Theorem.",
+        "Prove amortized O(1) cost of dynamic array doubling using a potential function Phi.",
+        "Apply Linearity of Expectation and Markov/Chebyshev inequalities to indicator variables."
+      ],
+      "resources": {
+        "readme": "00-prerequisites/mathematical-foundations/README.md",
+        "theory": "00-prerequisites/mathematical-foundations/theory/fundamentals.md",
+        "problems": "00-prerequisites/mathematical-foundations/exercises/problems.md",
+        "solutions": "00-prerequisites/mathematical-foundations/exercises/solutions.md",
+        "python": "00-prerequisites/mathematical-foundations/python/math_and_recurrences.py",
+        "slides": "slides/prerequisites/00-foundations-and-data-structures.html"
+      }
+    },
+    {
+      "id": "00-ds",
+      "code": "00.2",
+      "title": "Core Data Structures (ADTs, Hash Tables, AVL, Heaps, Union-Find)",
+      "stage": "00-prerequisites",
+      "stageLabel": "Stage 00: Prerequisites",
+      "recommendedOrder": 2,
+      "tracks": ["all", "graphs-flows", "complexity-lowerbounds", " randomized-sublinear"],
+      "x": 80,
+      "y": 260,
+      "whyLearnFirst": "Data structures determine the concrete cost of each elementary step inside graph, greedy, and dynamic programming algorithms (e.g., O(m log n) Dijkstra via Heaps and Kruskal via Union-Find).",
+      "prerequisites": ["00-math"],
+      "unlocks": ["00-graphs", "00-sorting", "00-diag", "01-greedy", "02-dynamic-graphs"],
+      "nextRecommended": "00-graphs",
+      "parallelWith": ["00-sorting"],
+      "mathRequired": ["Amortized Analysis (Potential Method)", "Modular Arithmetic & Universal Hashing", "Tree Height Induction (Fibonacci bound for AVL)", "Geometric Series (Floyd O(n) Heapify)"],
+      "recommendedReadings": [
+        "CLRS (4th ed.) — Chapters 6, 10–13, 19 (Heaps, Hash Tables, BSTs, Red-Black Trees, Disjoint Sets)",
+        "FIUBA AyED Official Notes — Hash Tables, AVL/B-Trees, and Heaps"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement Open Addressing with tombstone deletion (EMPTY, OCCUPIED, DELETED) and explain why naive deletion breaks search.",
+        "Trace LL, RR, LR, and RL AVL rotations and prove height h <= 1.44 log2(n).",
+        "Prove mathematically why Floyd's bottom-up heapify runs in Theta(n) rather than O(n log n).",
+        "Implement Disjoint-Set Union-Find with path compression and union by rank."
+      ],
+      "resources": {
+        "readme": "00-prerequisites/data-structures/README.md",
+        "theory": "00-prerequisites/data-structures/theory/fundamentals.md",
+        "problems": "00-prerequisites/data-structures/exercises/problems.md",
+        "solutions": "00-prerequisites/data-structures/exercises/solutions.md",
+        "python": "00-prerequisites/data-structures/python/data_structures.py",
+        "slides": "slides/prerequisites/00-foundations-and-data-structures.html"
+      }
+    },
+    {
+      "id": "00-graphs",
+      "code": "00.3",
+      "title": "Graph Foundations (BFS, DFS, Topological Sort, SCC, Shortest Paths, MST)",
+      "stage": "00-prerequisites",
+      "stageLabel": "Stage 00: Prerequisites",
+      "recommendedOrder": 3,
+      "tracks": ["all", "graphs-flows", "complexity-lowerbounds", "approx-convex"],
+      "x": 80,
+      "y": 400,
+      "whyLearnFirst": "Graphs are the universal modeling language of algorithmic theory: DAGs underpin Dynamic Programming, residual graphs underpin Network Flows, and implication graphs underpin 2-SAT.",
+      "prerequisites": ["00-math", "00-ds"],
+      "unlocks": ["00-diag", "01-greedy", "01-bt", "01-dp", "01-flows", "01-np"],
+      "nextRecommended": "00-sorting",
+      "parallelWith": ["00-sorting"],
+      "mathRequired": ["Equivalence Relations (Connected & Strongly Connected Components)", "Partial Orders (DAG Topological Sort)", "Cut and Cycle Optimality Properties"],
+      "recommendedReadings": [
+        "Kleinberg & Tardos — Chapter 3 (Graphs) & Sections 4.4–4.5 (Dijkstra, MST)",
+        "Tarjan (1972) — 'Depth-First Search and Linear Graph Algorithms', SIAM J. Comput."
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove that a graph is bipartite if and only if it contains no odd cycle, and extract either a 2-coloring or an odd cycle via BFS.",
+        "Classify DFS edges into tree, back, forward, and cross edges, and prove that a directed graph is a DAG iff it has no back edges.",
+        "Trace Tarjan's O(V+E) lowlink algorithm for Strongly Connected Components and Articulation Points.",
+        "Construct a 4-vertex graph with a negative edge (and no negative cycle) where Dijkstra's algorithm produces an incorrect distance."
+      ],
+      "resources": {
+        "readme": "00-prerequisites/graph-foundations/README.md",
+        "theory": "00-prerequisites/graph-foundations/theory/fundamentals.md",
+        "problems": "00-prerequisites/graph-foundations/exercises/problems.md",
+        "solutions": "00-prerequisites/graph-foundations/exercises/solutions.md",
+        "python": "00-prerequisites/graph-foundations/python/graph_algorithms.py",
+        "slides": "slides/prerequisites/00-foundations-and-data-structures.html"
+      }
+    },
+    {
+      "id": "00-sorting",
+      "code": "00.4",
+      "title": "Elementary Algorithms, Binary Search & Comparative/Non-Comparative Sorting",
+      "stage": "00-prerequisites",
+      "stageLabel": "Stage 00: Prerequisites",
+      "recommendedOrder": 4,
+      "tracks": ["all", "complexity-lowerbounds", "randomized-sublinear"],
+      "x": 80,
+      "y": 540,
+      "whyLearnFirst": "Introduces the decision-tree Omega(n log n) lower-bound paradigm, shows how exploiting key structure (Counting/Radix Sort) bypasses comparison lower bounds, and builds binary-search fluency.",
+      "prerequisites": ["00-math", "00-ds"],
+      "unlocks": ["00-diag", "01-dyc", "01-greedy", "01-rand"],
+      "nextRecommended": "00-diag",
+      "parallelWith": ["00-graphs"],
+      "mathRequired": ["Binary Decision Trees & Stirling's Approximation log2(n!) = n log2 n - Theta(n)", "Monotone Predicates for Parametric Binary Search"],
+      "recommendedReadings": [
+        "CLRS (4th ed.) — Chapters 7–9 (Quicksort, Sorting in Linear Time, Medians and Order Statistics)",
+        "FIUBA AyED Note — Non-Comparative Sorting & Top-K in Streaming"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the Omega(n log n) comparison sorting lower bound via binary decision tree height.",
+        "Explain why LSD Radix Sort requires the inner digit sort (Counting Sort) to be stable.",
+        "Solve a parametric optimization problem using binary search on the answer.",
+        "Maintain the Top-K largest elements of an N-element stream in O(N log K) time and O(K) space."
+      ],
+      "resources": {
+        "readme": "00-prerequisites/elementary-algorithms/README.md",
+        "theory": "00-prerequisites/elementary-algorithms/theory/fundamentals.md",
+        "problems": "00-prerequisites/elementary-algorithms/exercises/problems.md",
+        "solutions": "00-prerequisites/elementary-algorithms/exercises/solutions.md",
+        "python": "00-prerequisites/elementary-algorithms/python/sorting_and_searching.py",
+        "slides": "slides/prerequisites/00-foundations-and-data-structures.html"
+      }
+    },
+    {
+      "id": "00-diag",
+      "code": "00.5",
+      "title": "Stage 00 Diagnostic Assessment",
+      "stage": "00-prerequisites",
+      "stageLabel": "Stage 00: Prerequisites",
+      "recommendedOrder": 5,
+      "tracks": ["all"],
+      "x": 80,
+      "y": 680,
+      "whyLearnFirst": "Verifies mastery of proof writing, recurrence solving, data structures, and graph algorithms before entering Stage 01 Core TDA.",
+      "prerequisites": ["00-math", "00-ds", "00-graphs", "00-sorting"],
+      "unlocks": ["01-dyc", "01-greedy", "01-bt"],
+      "nextRecommended": "01-dyc",
+      "parallelWith": [],
+      "mathRequired": ["All Stage 00 Foundations"],
+      "recommendedReadings": ["Stage 00 Modules 00.1–00.4"],
+      "practiceBeforeAdvancing": [
+        "Complete at least 12 of the 15 diagnostic problems in a physical notebook before checking solutions.md."
+      ],
+      "resources": {
+        "readme": "00-prerequisites/diagnostic-exercises/README.md",
+        "theory": "00-prerequisites/diagnostic-exercises/README.md",
+        "problems": "00-prerequisites/diagnostic-exercises/problems.md",
+        "solutions": "00-prerequisites/diagnostic-exercises/solutions.md",
+        "python": "00-prerequisites/data-structures/python/data_structures.py",
+        "slides": "slides/prerequisites/00-foundations-and-data-structures.html"
+      }
+    },
+    {
+      "id": "01-dyc",
+      "code": "01.01",
+      "title": "Divide and Conquer",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 6,
+      "tracks": ["all", "complexity-lowerbounds", "randomized-sublinear"],
+      "x": 340,
+      "y": 80,
+      "whyLearnFirst": "The cleanest structural paradigm: decomposes problems into independent subproblems, teaching rigorous recurrence analysis and algebraic/geometric combination steps before subproblems overlap in DP.",
+      "prerequisites": ["00-math", "00-sorting"],
+      "unlocks": ["01-dp", "01-rand", "02-sublinear", "02-fine-grained"],
+      "nextRecommended": "01-greedy",
+      "parallelWith": ["01-greedy", "01-bt"],
+      "mathRequired": ["Master Theorem & Akra-Bazzi Integral", "Planar Packing Geometry (Closest Pair 7-neighbor proof)", "Complex Roots of Unity (FFT)"],
+      "recommendedReadings": [
+        "Kleinberg & Tardos — Chapter 5 (Divide and Conquer)",
+        "CLRS (4th ed.) — Chapters 4 & 30 (Divide-and-Conquer, Polynomials and the FFT)",
+        "Karatsuba & Ofman (1962); Blum, Floyd, Pratt, Rivest & Tarjan (1973)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the 3 cases of the Master Theorem via geometric series on the recursion tree.",
+        "Prove why at most 7 points in the 2*delta strip need to be checked per point in 2D Closest Pair.",
+        "Derive Karatsuba's 3-multiplication identity and Strassen's 7-product recurrences.",
+        "Prove the worst-case O(n) recurrence T(n) <= T(n/5) + T(7n/10) + O(n) for Median of Medians."
+      ],
+      "resources": {
+        "readme": "01-core-tda/divide-and-conquer/README.md",
+        "theory": "01-core-tda/divide-and-conquer/theory/fundamentals.md",
+        "problems": "01-core-tda/divide-and-conquer/exercises/problems.md",
+        "solutions": "01-core-tda/divide-and-conquer/exercises/solutions.md",
+        "python": "01-core-tda/divide-and-conquer/python/divide_and_conquer.py",
+        "slides": "slides/core-tda/01-divide-and-conquer.html"
+      }
+    },
+    {
+      "id": "01-greedy",
+      "code": "01.02",
+      "title": "Greedy Algorithms",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 7,
+      "tracks": ["all", "graphs-flows", "approx-convex", "games-online"],
+      "x": 340,
+      "y": 175,
+      "whyLearnFirst": "Teaches the critical distinction between a plausible heuristic and a mathematically proven optimal algorithm via 'Greedy Stays Ahead' and 'Exchange Arguments', while motivating Backtracking and DP when greedy fails.",
+      "prerequisites": ["00-math", "00-ds", "00-graphs", "00-sorting"],
+      "unlocks": ["01-dp", "01-flows", "01-approx", "02-matroids", "02-online"],
+      "nextRecommended": "01-bt",
+      "parallelWith": ["01-dyc", "01-bt"],
+      "mathRequired": ["Inductive Dominance ('Greedy Stays Ahead')", "Adjacent Inversion & Exchange Arguments", "Prefix-Free Tree Kraft Inequality"],
+      "recommendedReadings": [
+        "Kleinberg & Tardos — Chapter 4 (Greedy Algorithms)",
+        "Huffman (1952); Kruskal (1956); Dijkstra (1959)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove Interval Scheduling optimality by induction ('Greedy Stays Ahead').",
+        "Prove Minimizing Maximum Lateness optimality by adjacent inversion exchange.",
+        "Prove Huffman coding optimality via the sibling-merging exchange lemma.",
+        "Construct small concrete counterexamples refuting greedy rules for 0/1 Knapsack, Coin Change on {1,3,4}, and Shortest-Duration-First Interval Scheduling."
+      ],
+      "resources": {
+        "readme": "01-core-tda/greedy/README.md",
+        "theory": "01-core-tda/greedy/theory/fundamentals.md",
+        "problems": "01-core-tda/greedy/exercises/problems.md",
+        "solutions": "01-core-tda/greedy/exercises/solutions.md",
+        "python": "01-core-tda/greedy/python/greedy_algorithms.py",
+        "slides": "slides/core-tda/02-greedy-algorithms.html"
+      }
+    },
+    {
+      "id": "01-bt",
+      "code": "01.03",
+      "title": "Backtracking & Branch and Bound",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 8,
+      "tracks": ["all", "complexity-lowerbounds"],
+      "x": 340,
+      "y": 270,
+      "whyLearnFirst": "Formalizes exhaustive implicit search over state-space trees with feasibility and optimality (bounding) pruning, directly motivating memoization/tabulation when search states repeat (Dynamic Programming).",
+      "prerequisites": ["00-math", "00-ds", "00-graphs"],
+      "unlocks": ["01-dp", "01-np", "02-fpt"],
+      "nextRecommended": "01-dp",
+      "parallelWith": ["01-dyc", "01-greedy"],
+      "mathRequired": ["Implicit State-Space Trees", "Relaxation Upper/Lower Bounding for Branch and Bound", "Branching Recurrences T(n) <= sum T(n - d_i)"],
+      "recommendedReadings": [
+        "Erickson — Algorithms (2019), Chapter 2 (Backtracking)",
+        "FIUBA TDA Course Material — Backtracking & Branch and Bound"
+      ],
+      "practiceBeforeAdvancing": [
+        "Distinguish clearly between Feasibility Pruning and Optimality Pruning (Branch and Bound).",
+        "Design an admissible upper bound for Maximum Independent Set that prunes suboptimal branches without losing exact optimality.",
+        "Explain why Subset Sum state (i, remaining_sum) has overlapping subproblems in a backtracking tree."
+      ],
+      "resources": {
+        "readme": "01-core-tda/backtracking/README.md",
+        "theory": "01-core-tda/backtracking/theory/fundamentals.md",
+        "problems": "01-core-tda/backtracking/exercises/problems.md",
+        "solutions": "01-core-tda/backtracking/exercises/solutions.md",
+        "python": "01-core-tda/backtracking/python/backtracking_algorithms.py",
+        "slides": "slides/core-tda/03-backtracking-and-branch-and-bound.html"
+      }
+    },
+    {
+      "id": "01-dp",
+      "code": "01.04",
+      "title": "Dynamic Programming (incl. Stratified Triangular Digraph Research Case Study)",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 9,
+      "tracks": ["all", "graphs-flows", "complexity-lowerbounds", "approx-convex"],
+      "x": 340,
+      "y": 365,
+      "whyLearnFirst": "Turns exponential backtracking over overlapping subproblems into polynomial or pseudo-polynomial DAG evaluation via Bellman's Principle of Optimality.",
+      "prerequisites": ["00-math", "00-graphs", "01-dyc", "01-greedy", "01-bt"],
+      "unlocks": ["01-lp", "01-np", "01-approx", "02-fpt", "02-fine-grained"],
+      "nextRecommended": "01-lp",
+      "parallelWith": ["01-lp"],
+      "mathRequired": ["Bellman Equations & Optimal Substructure", "DAG Topological Ordering", "Pseudo-Polynomial Time vs. Bit-Length log2(W)", "Adversary Lower-Bound Arguments"],
+      "recommendedReadings": [
+        "Kleinberg & Tardos — Chapter 6 (Dynamic Programming)",
+        "Bellman (1957) — Dynamic Programming",
+        "Repository Case Study — Theta(n^2) DP on Stratified Triangular Pyramid Digraphs (theory/dag-and-stratified-dp.md)"
+      ],
+      "practiceBeforeAdvancing": [
+        "State a Bellman recurrence cleanly with base cases, transition domains, and topological evaluation order.",
+        "Reconstruct the actual optimal solution set (not just its value) in O(n) backpointer steps.",
+        "Explain mathematically why O(nW) for 0/1 Knapsack is exponential in the binary input length B = log2(W).",
+        "Prove the Omega(n^2) adversary lower bound and Theta(n)-space rolling-array DP optimality on the stratified triangular pyramid digraph."
+      ],
+      "resources": {
+        "readme": "01-core-tda/dynamic-programming/README.md",
+        "theory": "01-core-tda/dynamic-programming/theory/fundamentals.md",
+        "problems": "01-core-tda/dynamic-programming/exercises/problems.md",
+        "solutions": "01-core-tda/dynamic-programming/exercises/solutions.md",
+        "python": "01-core-tda/dynamic-programming/python/dynamic_programming.py",
+        "slides": "slides/core-tda/04-dynamic-programming.html"
+      }
+    },
+    {
+      "id": "01-lp",
+      "code": "01.05",
+      "title": "Linear Programming, Duality & Polyhedral Combinatorics",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 10,
+      "tracks": ["all", "graphs-flows", "approx-convex", "games-online"],
+      "x": 340,
+      "y": 460,
+      "whyLearnFirst": "Provides the continuous optimization and duality framework that unifies Network Flows (Max-Flow Min-Cut is LP Strong Duality), Bipartite Matching (Total Unimodularity), and Approximation Algorithms (LP Rounding & Primal-Dual).",
+      "prerequisites": ["00-math", "01-dp"],
+      "unlocks": ["01-flows", "01-approx", "02-sdp-sos", "02-cutting-planes", "03-agt"],
+      "nextRecommended": "01-flows",
+      "parallelWith": ["01-flows"],
+      "mathRequired": ["Convex Polytopes & Extreme Points", "Farkas' Lemma & Separating Hyperplanes", "Weak & Strong LP Duality", "Complementary Slackness", "Determinants & Total Unimodularity (Hoffman-Kruskal)"],
+      "recommendedReadings": [
+        "Matoušek & Gärtner — Understanding and Using Linear Programming (2007)",
+        "Vazirani — Approximation Algorithms, Chapters 12–15 (LP Duality, Rounding & Primal-Dual)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Convert any LP into standard and canonical forms and construct its exact Dual LP.",
+        "Use Complementary Slackness to certify whether a pair of primal and dual feasible solutions is optimal.",
+        "Prove that the incidence matrix of a directed graph (or bipartite undirected graph) is Totally Unimodular.",
+        "Compute the exact Integrality Gap of the standard Vertex Cover LP relaxation on K_n."
+      ],
+      "resources": {
+        "readme": "01-core-tda/linear-programming/README.md",
+        "theory": "01-core-tda/linear-programming/theory/fundamentals.md",
+        "problems": "01-core-tda/linear-programming/exercises/problems.md",
+        "solutions": "01-core-tda/linear-programming/exercises/solutions.md",
+        "python": "01-core-tda/linear-programming/python/simplex_and_duality.py",
+        "slides": "slides/core-tda/05-linear-programming.html"
+      }
+    },
+    {
+      "id": "01-flows",
+      "code": "01.06",
+      "title": "Network Flows, Matchings, Circulations & Min-Cost Flow",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 11,
+      "tracks": ["all", "graphs-flows", "approx-convex", "games-online"],
+      "x": 340,
+      "y": 555,
+      "whyLearnFirst": "The most versatile polynomial-time modeling engine in combinatorial optimization: reduces bipartite matching, disjoint paths, project selection, scheduling, and dynamic routing to s-t cuts and residual graphs.",
+      "prerequisites": ["00-graphs", "01-greedy", "01-lp"],
+      "unlocks": ["01-np", "02-flows-ipm", "03-agt"],
+      "nextRecommended": "01-np",
+      "parallelWith": ["01-lp"],
+      "mathRequired": ["Residual Graphs G_f & Skew Symmetry", "Cut Capacity Algebra & Submodularity of Cuts", "Monotone Shortest-Path Distance Invariants (Edmonds-Karp & Dinic)"],
+      "recommendedReadings": [
+        "Kleinberg & Tardos — Chapter 7 (Network Flow)",
+        "Ford & Fulkerson (1956, 1958); Dinic (1970); Edmonds & Karp (1972); Goldberg & Tarjan (1988)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the 3-way equivalence of the Max-Flow Min-Cut Theorem from scratch.",
+        "Prove why Edmonds-Karp performs at most O(VE) augmentations via non-decreasing residual BFS distances.",
+        "Model Project Selection (Maximum Weight Closure) and Baseball Elimination as Minimum Cut problems.",
+        "Reduce Circulations with vertex demands and edge lower bounds to a standard s-t Max-Flow instance."
+      ],
+      "resources": {
+        "readme": "01-core-tda/network-flows/README.md",
+        "theory": "01-core-tda/network-flows/theory/fundamentals.md",
+        "problems": "01-core-tda/network-flows/exercises/problems.md",
+        "solutions": "01-core-tda/network-flows/exercises/solutions.md",
+        "python": "01-core-tda/network-flows/python/network_flows.py",
+        "slides": "slides/core-tda/06-network-flows.html"
+      }
+    },
+    {
+      "id": "01-np",
+      "code": "01.07",
+      "title": "Polynomial-Time Reductions & Computational Complexity (P, NP, co-NP, PSPACE)",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 12,
+      "tracks": ["all", "complexity-lowerbounds", "approx-convex", "randomized-sublinear"],
+      "x": 340,
+      "y": 650,
+      "whyLearnFirst": "Teaches how to prove that a problem does NOT admit an exact polynomial-time algorithm (unless P = NP), directly motivating Approximation (01.08), Randomization (01.09), and Parameterized Algorithms (02.02).",
+      "prerequisites": ["01-bt", "01-dp", "01-flows"],
+      "unlocks": ["01-approx", "01-rand", "02-fpt", "02-fine-grained", "03-computability", "04-barriers"],
+      "nextRecommended": "01-approx",
+      "parallelWith": [],
+      "mathRequired": ["Polynomial-Time Certificates & Verifiers", "Many-One Karp Reductions (A <=_P B) & Transitivity", "CNF Boolean Logic & Gadget Soundness/Completeness"],
+      "recommendedReadings": [
+        "Kleinberg & Tardos — Chapter 8 (NP and Computational Intractability)",
+        "Sipser — Introduction to the Theory of Computation, Chapters 7–9",
+        "Cook (1971); Karp (1972)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Explain immediately why reducing your new problem X to 3-SAT (X <=_P 3-SAT) proves X in NP, NOT that X is NP-hard!",
+        "Construct and prove both directions of 3-SAT <=_P Independent Set <-> Vertex Cover <-> Clique.",
+        "Prove 3-SAT <=_P 3-Coloring, 3-SAT <=_P Hamiltonian Cycle, and 3-SAT <=_P Subset Sum.",
+        "Solve 2-SAT in O(V+E) time via implication graph Strongly Connected Components and explain why the same construction fails for 3-SAT."
+      ],
+      "resources": {
+        "readme": "01-core-tda/reductions-and-complexity/README.md",
+        "theory": "01-core-tda/reductions-and-complexity/theory/fundamentals.md",
+        "problems": "01-core-tda/reductions-and-complexity/exercises/problems.md",
+        "solutions": "01-core-tda/reductions-and-complexity/exercises/solutions.md",
+        "python": "01-core-tda/reductions-and-complexity/python/reductions_and_2sat.py",
+        "slides": "slides/core-tda/07-reductions-and-complexity.html"
+      }
+    },
+    {
+      "id": "01-approx",
+      "code": "01.08",
+      "title": "Approximation Algorithms (Greedy, LP Rounding, Primal-Dual, PTAS/FPTAS)",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 13,
+      "tracks": ["all", "approx-convex", "randomized-sublinear"],
+      "x": 340,
+      "y": 745,
+      "whyLearnFirst": "Shows how to relax exact optimality on NP-hard problems while proving rigorous worst-case multiplicative guarantees against structural lower bounds on OPT (maximal matchings, MSTs, and Dual LPs).",
+      "prerequisites": ["01-greedy", "01-dp", "01-lp", "01-np"],
+      "unlocks": ["01-rand", "02-matroids", "02-sdp-sos", "02-embeddings"],
+      "nextRecommended": "01-rand",
+      "parallelWith": ["01-rand"],
+      "mathRequired": ["Harmonic Numbers H_n = ln n + O(1)", "LP Weak Duality & Complementary Slackness Charging", "Metric Triangle Inequality & Eulerian Multigraphs"],
+      "recommendedReadings": [
+        "Kleinberg & Tardos — Chapter 11 (Approximation Algorithms)",
+        "Vazirani — Approximation Algorithms (2001)",
+        "Williamson & Shmoys — The Design of Approximation Algorithms (2011)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the 2-approximation of maximal-matching Vertex Cover and construct a family of graphs where max-degree Greedy Vertex Cover is Omega(log n)-approximate.",
+        "Prove the H_d <= ln n + 1 harmonic dual-fitting bound for Greedy Set Cover.",
+        "Prove the 3/2 approximation guarantee of Christofides-Serdyukov for Metric TSP and prove why general TSP without triangle inequality cannot be approximated within any poly-time factor alpha(n) unless P = NP.",
+        "Derive the O(n^3 / epsilon) FPTAS for 0/1 Knapsack via value scaling."
+      ],
+      "resources": {
+        "readme": "01-core-tda/approximation-algorithms/README.md",
+        "theory": "01-core-tda/approximation-algorithms/theory/fundamentals.md",
+        "problems": "01-core-tda/approximation-algorithms/exercises/problems.md",
+        "solutions": "01-core-tda/approximation-algorithms/exercises/solutions.md",
+        "python": "01-core-tda/approximation-algorithms/python/approximation_algorithms.py",
+        "slides": "slides/core-tda/08-approximation-algorithms.html"
+      }
+    },
+    {
+      "id": "01-rand",
+      "code": "01.09",
+      "title": "Randomized Algorithms, Concentration Bounds & Derandomization",
+      "stage": "01-core-tda",
+      "stageLabel": "Stage 01: Core TDA",
+      "recommendedOrder": 14,
+      "tracks": ["all", "randomized-sublinear", "approx-convex"],
+      "x": 340,
+      "y": 840,
+      "whyLearnFirst": "Completes the undergraduate core by introducing internal randomness (Las Vegas ZPP vs. Monte Carlo RP/BPP), tail concentration inequalities (Chernoff-Hoeffding), algebraic identity testing, and derandomization.",
+      "prerequisites": ["00-math", "00-sorting", "01-dyc", "01-np", "01-approx"],
+      "unlocks": ["02-streaming", "02-sublinear", "02-embeddings", "02-online", "03-info"],
+      "nextRecommended": "02-matroids",
+      "parallelWith": ["01-approx"],
+      "mathRequired": ["Moment Generating Functions E[e^{tX}] (Chernoff-Hoeffding Proof)", "Conditional Expectations E[X | x_1, ..., x_k]", "Multivariate Polynomial Roots over Finite Fields (Schwartz-Zippel)"],
+      "recommendedReadings": [
+        "Kleinberg & Tardos — Chapter 13 (Randomized Algorithms)",
+        "Mitzenmacher & Upfal — Probability and Computing (2nd ed., 2017)",
+        "Motwani & Raghavan — Randomized Algorithms (1995)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Distinguish ZPP, RP, co-RP, and BPP and prove ZPP = RP intersect co-RP.",
+        "Prove that Karger's single contraction trial succeeds with probability >= 2 / (n(n-1)).",
+        "Apply Multiplicative Chernoff Bounds to randomized LP rounding for Set Cover orCongestion Minimization.",
+        "Derandomize the 1/2-approximation for Max-Cut deterministically using the Method of Conditional Expectations."
+      ],
+      "resources": {
+        "readme": "01-core-tda/randomized-algorithms/README.md",
+        "theory": "01-core-tda/randomized-algorithms/theory/fundamentals.md",
+        "problems": "01-core-tda/randomized-algorithms/exercises/problems.md",
+        "solutions": "01-core-tda/randomized-algorithms/exercises/solutions.md",
+        "python": "01-core-tda/randomized-algorithms/python/randomized_algorithms.py",
+        "slides": "slides/core-tda/09-randomized-algorithms.html"
+      }
+    },
+    {
+      "id": "02-matroids",
+      "code": "02.01",
+      "title": "Matroid & Submodular Optimization (Continuous Greedy)",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 15,
+      "tracks": ["all", "approx-convex"],
+      "x": 620,
+      "y": 80,
+      "whyLearnFirst": "Reveals the exact algebraic boundary of Greedy Algorithms (Rado-Edmonds theorem) and extends diminishing returns via the Multilinear Extension F(x) and Vondrák's Continuous Greedy.",
+      "prerequisites": ["01-greedy", "01-approx", "01-rand"],
+      "unlocks": ["03-agt", "04-hdx"],
+      "nextRecommended": "02-fpt",
+      "parallelWith": ["02-fpt", "02-sdp-sos"],
+      "mathRequired": ["Matroid Exchange Axiom & Rank Functions", "Submodular Set Functions (Diminishing Returns)", "Multilinear Extension Partial Derivatives & ODE Integration"],
+      "recommendedReadings": [
+        "Edmonds (1971) — 'Matroids and the greedy algorithm'",
+        "Nemhauser, Wolsey & Fisher (1978); Călinescu, Chekuri, Pál & Vondrák (SIAM J. Comput., 2011)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the Rado-Edmonds theorem: an independence system is a matroid iff Greedy is optimal for all non-negative weight functions.",
+        "Prove the (1 - 1/e) Nemhauser-Wolsey bound and explain why Discrete Greedy only achieves 1/2 on general matroids.",
+        "Derive the differential inequality dF(x(t))/dt >= f(OPT) - F(x(t)) of Continuous Greedy."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/matroid-and-submodular-optimization/README.md",
+        "theory": "02-advanced-tda/matroid-and-submodular-optimization/README.md",
+        "problems": "02-advanced-tda/matroid-and-submodular-optimization/README.md",
+        "solutions": "02-advanced-tda/matroid-and-submodular-optimization/README.md",
+        "python": "02-advanced-tda/matroid-and-submodular-optimization/submodular_and_matroids.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-fpt",
+      "code": "02.02",
+      "title": "Parameterized Algorithms, Kernelization & Treewidth DP",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 16,
+      "tracks": ["all", "complexity-lowerbounds", "graphs-flows"],
+      "x": 620,
+      "y": 160,
+      "whyLearnFirst": "Extends Backtracking and Dynamic Programming to solve NP-hard problems in f(k)*n^{O(1)} exact time using bounded search trees, polynomial kernels, and Nice Tree Decompositions.",
+      "prerequisites": ["01-bt", "01-dp", "01-np"],
+      "unlocks": ["02-fine-grained", "03-computability"],
+      "nextRecommended": "02-sdp-sos",
+      "parallelWith": ["02-matroids"],
+      "mathRequired": ["Chordal Triangulations & Tree Decompositions", "Half-Integrality of Vertex Cover LP (Nemhauser-Trotter)", "Parameterized Reductions & W[1]-Hardness"],
+      "recommendedReadings": [
+        "Cygan, Fomin, Kowalik, Lokshtanov, Marx, Pilipczuk, Pilipczuk & Saurabh — Parameterized Algorithms (2015)",
+        "Lokshtanov, Marx & Saurabh (SODA 2011) — Known Algorithms on Graphs of Bounded Treewidth are Probably Optimal"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove that a problem is in FPT if and only if it is decidable and admits a computable kernelization.",
+        "Design the O(2^{tw} * n) Dynamic Programming transitions across Leaf, Introduce, Forget, and Join nodes of a Nice Tree Decomposition for Maximum Weight Independent Set.",
+        "State the exact SETH lower bounds (2^{tw}, 3^{tw}, q^{tw}) for Independent Set, Dominating Set, and q-Coloring."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/parameterized-algorithms-and-treewidth/README.md",
+        "theory": "02-advanced-tda/parameterized-algorithms-and-treewidth/README.md",
+        "problems": "02-advanced-tda/parameterized-algorithms-and-treewidth/README.md",
+        "solutions": "02-advanced-tda/parameterized-algorithms-and-treewidth/README.md",
+        "python": "02-advanced-tda/parameterized-algorithms-and-treewidth/treewidth_and_fpt.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-sdp-sos",
+      "code": "02.03",
+      "title": "Convex Hierarchies: Semidefinite Programming (SDP) & Sum-of-Squares (SoS)",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 17,
+      "tracks": ["all", "approx-convex", "complexity-lowerbounds"],
+      "x": 620,
+      "y": 240,
+      "whyLearnFirst": "Extends Linear Programming to the Positive Semidefinite (PSD) matrix cone X >= 0, unlocking Goemans-Williamson 0.87856 Max-Cut, Lovász theta, and the Lasserre/SoS proof-and-relaxation hierarchy.",
+      "prerequisites": ["01-lp", "01-approx", "01-rand"],
+      "unlocks": ["02-cutting-planes", "04-barriers"],
+      "nextRecommended": "02-cutting-planes",
+      "parallelWith": ["02-cutting-planes"],
+      "mathRequired": ["Cholesky Decomposition X = V^T V", "Spherical Geometry & Gaussian Hyperplane Rounding", "Pseudo-Expectations tilde{E} & Moment Matrices"],
+      "recommendedReadings": [
+        "Goemans & Williamson (J. ACM, 1995)",
+        "Fleming, Kothari & Pitassi — 'Semialgebraic Proofs and Efficient Algorithm Design' (2019)",
+        "Schoenebeck (FOCS 2008); Barak, Hopkins, Kelner, Kothari, Moitra & Potechin (FOCS 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove that a symmetric matrix X is PSD iff X = V^T V (gram matrix of vectors v_1, ..., v_n).",
+        "Derive the spherical probability Pr[sign(v_i · g) != sign(v_j · g)] = arccos(v_i · v_j) / pi.",
+        "Explain the difference between Schoenebeck's degree-Omega(n) SoS lower bound for random 3-XOR and Barak et al.'s Planted Clique SoS lower bound."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md",
+        "theory": "02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md",
+        "problems": "02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md",
+        "solutions": "02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md",
+        "python": "02-advanced-tda/convex-hierarchies-sdp-and-sos/sdp_and_sos.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-cutting-planes",
+      "code": "02.04",
+      "title": "Cutting Planes, Chvátal-Gomory & Lift-and-Project Hierarchies",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 18,
+      "tracks": ["all", "approx-convex"],
+      "x": 620,
+      "y": 320,
+      "whyLearnFirst": "Analyzes how integer hulls P_I = conv(P intersect Z^n) are tightened systematically via Gomory cuts, Chvátal rank, Lovász-Schrijver (N, N_+), and Sherali-Adams, and proves Rothvoss's 2^{Omega(n)} extension lower bound.",
+      "prerequisites": ["01-lp", "02-sdp-sos"],
+      "unlocks": ["04-barriers"],
+      "nextRecommended": "02-flows-ipm",
+      "parallelWith": ["02-sdp-sos"],
+      "mathRequired": ["Polyhedral Polarity & Valid Inequalities", "Non-Negative Matrix Factorization Rank (Yannakakis's Theorem)"],
+      "recommendedReadings": [
+        "Conforti, Cornuéjols & Zambelli — Integer Programming (2014)",
+        "Lovász & Schrijver (1991); Rothvoss (J. ACM, 2017)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Compute the exact fractional LP optimum (n/2), 1st Chvátal closure optimum (lceil n/2 rceil), and true integral optimum (n-1) for Vertex Cover on K_n.",
+        "Prove that the Chvátal rank of K_n for Vertex Cover / Stable Set is Theta(log n), whereas its Lovász-Schrijver N_+-rank is 1.",
+        "Explain Yannakakis's Theorem relating LP extended formulation size to the non-negative rank of the slack matrix."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md",
+        "theory": "02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md",
+        "problems": "02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md",
+        "solutions": "02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md",
+        "python": "02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/cutting_planes.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-flows-ipm",
+      "code": "02.05",
+      "title": "Dynamic Network Flows, Electrical Flows & Almost-Linear m^{1+o(1)} IPMs",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 19,
+      "tracks": ["all", "graphs-flows", "approx-convex"],
+      "x": 620,
+      "y": 400,
+      "whyLearnFirst": "Bridges classical Ford-Fulkerson flows (including Temporally Repeated Dynamic Flows) to Spielman-Teng Laplacian solvers, electrical energy minimization, and Chen et al.'s (FOCS 2022) m^{1+o(1)} min-cost flow breakthrough.",
+      "prerequisites": ["01-lp", "01-flows"],
+      "unlocks": ["03-other", "04-flows-sssp"],
+      "nextRecommended": "02-online",
+      "parallelWith": ["02-dynamic-graphs"],
+      "mathRequired": ["Graph Incidence Matrix B & Laplacian L = B^T R^{-1} B", "Thomson's Principle & Ohm's Law", "l1-Barrier Interior-Point Potential Reduction"],
+      "recommendedReadings": [
+        "Ford & Fulkerson (1958) — 'Constructing Maximal Dynamic Flows from Static Flows'",
+        "Christiano, Kelner, Mądry, Spielman & Teng (STOC 2011) — Electrical Flows",
+        "Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022, arXiv:2203.00671)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove that Ford-Fulkerson Temporally Repeated Flows maximize total flow over horizon T via a single static Min-Cost Circulation call without using vertex storage.",
+        "Derive why minimizing electrical energy sum_e r_e f_e^2 subject to B^T f = d yields potentials phi = L^+ d.",
+        "Explain why Chen et al. (FOCS 2022) replace l2 Laplacian steps with dynamic l1 minimum-ratio cycle updates."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/dynamic-and-nearly-linear-flows/README.md",
+        "theory": "02-advanced-tda/dynamic-and-nearly-linear-flows/README.md",
+        "problems": "02-advanced-tda/dynamic-and-nearly-linear-flows/README.md",
+        "solutions": "02-advanced-tda/dynamic-and-nearly-linear-flows/README.md",
+        "python": "02-advanced-tda/dynamic-and-nearly-linear-flows/electrical_and_dynamic_flows.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-online",
+      "code": "02.06",
+      "title": "Online Competitive Analysis & Learning-Augmented Algorithms",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 20,
+      "tracks": ["all", "games-online"],
+      "x": 620,
+      "y": 480,
+      "whyLearnFirst": "Extends Greedy and LP Duality to sequential decision-making under uncertainty, combining classic worst-case competitive ratios with untrusted machine-learned predictions (Consistency vs. Robustness).",
+      "prerequisites": ["01-greedy", "01-lp", "01-rand"],
+      "unlocks": ["03-agt", "03-other", "04-ds-online"],
+      "nextRecommended": "02-dynamic-graphs",
+      "parallelWith": ["02-streaming"],
+      "mathRequired": ["Oblivious vs. Adaptive Adversaries", "Online Primal-Dual Potential Charging", "Pareto Frontier of Consistency(lambda) and Robustness(lambda)"],
+      "recommendedReadings": [
+        "Borodin & El-Yaniv — Online Computation and Competitive Analysis (1998)",
+        "Buchbinder & Naor — The Design of Competitive Online Algorithms via a Primal-Dual Approach (2009)",
+        "Lykouris & Vassilvitskii (ICML 2018); Purohit, Svitkina & Kumar (NeurIPS 2018)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the 2-competitive deterministic bound and e/(e-1) ≈ 1.582 randomized bound for Ski Rental.",
+        "Prove the k-competitive deterministic lower bound and H_k randomized Marking bound for Paging.",
+        "Derive the (1 + lambda)-consistency and (1 + 1/lambda)-robustness guarantee of Learning-Augmented Ski Rental."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/online-and-learning-augmented-algorithms/README.md",
+        "theory": "02-advanced-tda/online-and-learning-augmented-algorithms/README.md",
+        "problems": "02-advanced-tda/online-and-learning-augmented-algorithms/README.md",
+        "solutions": "02-advanced-tda/online-and-learning-augmented-algorithms/README.md",
+        "python": "02-advanced-tda/online-and-learning-augmented-algorithms/online_algorithms.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-dynamic-graphs",
+      "code": "02.07",
+      "title": "Dynamic Graph Algorithms (HDT, Cut Sketching) & Cell-Probe Lower Bounds",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 21,
+      "tracks": ["all", "graphs-flows", "complexity-lowerbounds"],
+      "x": 620,
+      "y": 560,
+      "whyLearnFirst": "Shows how to maintain spanning forests in O(log^2 n) amortized time under edge insertions/deletions (HDT) or O(log^3 n) via XOR cut-sketching (KKM), and proves why Omega(log n) is an unconditional barrier in Yao's Cell-Probe model.",
+      "prerequisites": ["00-ds", "00-graphs", "01-rand"],
+      "unlocks": ["02-streaming", "03-info", "04-flows-sssp"],
+      "nextRecommended": "02-streaming",
+      "parallelWith": ["02-flows-ipm"],
+      "mathRequired": ["Euler Tour Trees & Level-Doubling Invariants", "GF(2) Linear Independence of Cut Incidence Vectors", "Cell-Probe Information Transfer Trees (Pătrașcu-Demaine)"],
+      "recommendedReadings": [
+        "Holm, de Lichtenberg & Thorup (J. ACM, 2001)",
+        "Kapron, King & Mountjoy (SODA 2013) — Dynamic Graph Connectivity in Polylogarithmic Worst Case Time",
+        "Pătrașcu & Demaine (SIAM J. Comput., 2006)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the level invariant of Holm-de Lichtenberg-Thorup: every connected component at level i has at most n / 2^i vertices.",
+        "Explain how summing oriented edge-incidence vectors over GF(2) cancels internal edges of any vertex subset S and isolates delta(S).",
+        "Distinguish Pătrașcu-Demaine's Omega(log n) dynamic connectivity lower bound from Larsen's (FOCS 2012) Omega((log n / log log n)^2) dynamic 2D range counting lower bound."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/README.md",
+        "theory": "02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/README.md",
+        "problems": "02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/README.md",
+        "solutions": "02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/README.md",
+        "python": "02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/dynamic_connectivity.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-streaming",
+      "code": "02.08",
+      "title": "Streaming Algorithms, Linear Sketches & Adversarial Robustness",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 22,
+      "tracks": ["all", "randomized-sublinear", "complexity-lowerbounds"],
+      "x": 620,
+      "y": 640,
+      "whyLearnFirst": "Compresses massive Turnstile update streams into polylogarithmic O(epsilon^{-2} log n) space using k-wise independent hash families, Johnson-Lindenstrauss projections, and information-complexity lower bounds.",
+      "prerequisites": ["01-rand", "02-dynamic-graphs"],
+      "unlocks": ["02-sublinear", "03-info"],
+      "nextRecommended": "02-sublinear",
+      "parallelWith": ["02-sublinear"],
+      "mathRequired": ["4-Wise Independent Hash Families", "Median-of-Means Trick (Chebyshev + Chernoff)", "t-Party Number-in-Hand (NIH) Multiparty Communication Complexity"],
+      "recommendedReadings": [
+        "Alon, Matias & Szegedy (JCSS, 1999)",
+        "Cormode & Muthukrishnan (2005); Charikar, Chen & Farach-Colton (2002)",
+        "Bar-Yossef, Jayram, Kumar & Sivakumar (JCSS, 2004)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove that E[Z^2] = F_2 and Var(Z^2) <= 2 F_2^2 for the AMS tug-of-war sketch using only 4-wise independence.",
+        "Compare the l1 error guarantee of Count-Min Sketch against the l2 guarantee of Count-Sketch.",
+        "Explain why proving the Omega(n^{1 - 2/k}) space lower bound for F_k (k > 2) requires t = Theta(n^{1/k}) players in Multiparty Disjointness rather than 2 players."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md",
+        "theory": "02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md",
+        "problems": "02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md",
+        "solutions": "02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md",
+        "python": "02-advanced-tda/streaming-algorithms-and-linear-sketches/streaming_sketches.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-sublinear",
+      "code": "02.09",
+      "title": "Sublinear Algorithms, Property Testing & Distribution Estimation",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 23,
+      "tracks": ["all", "randomized-sublinear"],
+      "x": 620,
+      "y": 720,
+      "whyLearnFirst": "Investigates what can be decided in o(n) or O(poly(1/epsilon)) queries without even reading the entire input, from BLR linearity testing to GGR dense graph testing and Valiant-Valiant O(n/log n) entropy estimation.",
+      "prerequisites": ["01-dyc", "01-rand", "02-streaming"],
+      "unlocks": ["03-info", "04-barriers"],
+      "nextRecommended": "02-embeddings",
+      "parallelWith": ["02-streaming", "02-embeddings"],
+      "mathRequired": ["Discrete Fourier Analysis on {0,1}^n (BLR Test)", "Szemerédi's Regularity Lemma", "Poissonization & Chebyshev Polynomials (Valiant-Valiant)"],
+      "recommendedReadings": [
+        "Goldreich — Introduction to Property Testing (2017)",
+        "Blum, Luby & Rubinfeld (JCSS, 1993); Goldreich, Goldwasser & Ron (J. ACM, 1998)",
+        "Alon, Fischer, Newman & Shapira (Combinatorica, 2009); G. Valiant & P. Valiant (STOC 2011 / J. ACM 2017)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the soundness of the Blum-Luby-Rubinfeld linearity test via Fourier characters chi_S(x) = (-1)^{S·x}.",
+        "Explain why NP-complete hereditary graph properties like 3-Colorability are testable in O(1) queries in the dense model (Alon et al. 2006) but require Omega(n) queries in the bounded-degree model.",
+        "Explain how Chebyshev polynomial approximation achieves Theta(n / log n) sample complexity for support/entropy estimation."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/sublinear-algorithms-and-property-testing/README.md",
+        "theory": "02-advanced-tda/sublinear-algorithms-and-property-testing/README.md",
+        "problems": "02-advanced-tda/sublinear-algorithms-and-property-testing/README.md",
+        "solutions": "02-advanced-tda/sublinear-algorithms-and-property-testing/README.md",
+        "python": "02-advanced-tda/sublinear-algorithms-and-property-testing/property_testing.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-embeddings",
+      "code": "02.10",
+      "title": "Metric Embeddings: Bourgain's Theorem, JL Lemma & FRT Tree Metrics",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 24,
+      "tracks": ["all", "approx-convex", "randomized-sublinear"],
+      "x": 620,
+      "y": 800,
+      "whyLearnFirst": "Transforms arbitrary n-point metric spaces into Euclidean space l2 or distributions over trees (2-HSTs) with tight O(log n) distortion, turning hard metric optimization problems into tree DP.",
+      "prerequisites": ["01-approx", "01-rand"],
+      "unlocks": ["03-other", "04-flows-sssp"],
+      "nextRecommended": "02-fine-grained",
+      "parallelWith": ["02-sublinear"],
+      "mathRequired": ["Fréchet Lipschitz Map |d(x,A) - d(y,A)| <= d(x,y)", "Random Padded Decompositions (FRT)", "Poincaré Inequality on Constant-Degree Expanders (LLR)"],
+      "recommendedReadings": [
+        "Matoušek — Lectures on Discrete Geometry, Chapter 15 (Embeddings of Finite Metric Spaces)",
+        "Bourgain (1985); Linial, London & Rabinovich (Combinatorica, 1995); Fakcharoenphol, Rao & Talwar (JCSS, 2004)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove Bourgain's Lemma with the exact probability bound (1 - 2^{-j})^{2^j} >= 1/4 for missing the inner ball B(x, r_{j-1}).",
+        "Prove that embedding the n-cycle C_n into any single tree incurs Omega(n) distortion, whereas a random edge deletion embeds C_n into a distribution over trees with expected distortion < 2.",
+        "Trace the Fakcharoenphol-Rao-Talwar (FRT) random permutation ball-cutting algorithm and prove why every scale contributes O(1/i) * 2^i = O(1) to expected stretch."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md",
+        "theory": "02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md",
+        "problems": "02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md",
+        "solutions": "02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md",
+        "python": "02-advanced-tda/metric-embeddings-bourgain-and-frt/metric_embeddings.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "02-fine-grained",
+      "code": "02.11",
+      "title": "Fine-Grained Complexity (SETH, 3SUM, APSP & OMv Equivalences)",
+      "stage": "02-advanced-tda",
+      "stageLabel": "Stage 02: Advanced TDA",
+      "recommendedOrder": 25,
+      "tracks": ["all", "complexity-lowerbounds", "graphs-flows"],
+      "x": 620,
+      "y": 880,
+      "whyLearnFirst": "Applies reduction theory inside P to explain why classical O(n^2) DP algorithms (Edit Distance, LCS, Fréchet) and O(n^3) graph algorithms (APSP, Negative Triangle) resist polynomial improvements.",
+      "prerequisites": ["01-dyc", "01-dp", "01-np", "02-fpt"],
+      "unlocks": ["04-flows-sssp", "04-barriers"],
+      "nextRecommended": "03-agt",
+      "parallelWith": ["02-embeddings"],
+      "mathRequired": ["Subquadratic Reducibility (<=_{f,g})", "Split-and-List (SETH -> Orthogonal Vectors)", "Almost-Linear Hash Bucketing (3SUM -> Conv3SUM)"],
+      "recommendedReadings": [
+        "Vassilevska Williams — 'On Some Fine-Grained Questions in Algorithms and Complexity' (ICM 2018 Survey)",
+        "Williams (2005); Vassilevska Williams & Williams (J. ACM, 2018); Backurs & Indyk (STOC 2015); Henzinger et al. (STOC 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Reduce k-SAT to Orthogonal Vectors (OV) via Split-and-List and prove why O(N^{2 - epsilon}) OV refutes SETH.",
+        "Prove the subcubic equivalence between All-Pairs Shortest Paths (APSP), Min-Plus Matrix Product, and Negative Weight Triangle.",
+        "Explain how Pătrașcu's almost-linear hash bucketing resolves bucket collisions in the 3SUM-to-Convolution-3SUM reduction."
+      ],
+      "resources": {
+        "readme": "02-advanced-tda/fine-grained-complexity/README.md",
+        "theory": "02-advanced-tda/fine-grained-complexity/README.md",
+        "problems": "02-advanced-tda/fine-grained-complexity/README.md",
+        "solutions": "02-advanced-tda/fine-grained-complexity/README.md",
+        "python": "02-advanced-tda/fine-grained-complexity/fine_grained_reductions.py",
+        "slides": "slides/advanced-tda/01-advanced-algorithmic-paradigms.html"
+      }
+    },
+    {
+      "id": "03-agt",
+      "code": "03.01",
+      "title": "Algorithmic Game Theory, Mechanism Design & Fair Division",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Beyond TDA",
+      "recommendedOrder": 26,
+      "tracks": ["all", "games-online", "approx-convex"],
+      "x": 900,
+      "y": 140,
+      "whyLearnFirst": "Introduces strategic incentives into optimization: characterizes PPAD-hardness of Nash Equilibrium, proves VCG truthfulness, bounds the Price of Anarchy (4/3 linear selfish routing), and constructs EF1/EFX fair allocations.",
+      "prerequisites": ["01-lp", "01-flows", "01-np", "02-matroids", "02-online"],
+      "unlocks": ["04-ds-online"],
+      "nextRecommended": "03-info",
+      "parallelWith": ["03-info", "03-computability"],
+      "mathRequired": ["Sperner's Lemma & PPAD End-of-Line", "Potential Games & Convex Latency Potentials", "Eisenberg-Gale KKT Conditions"],
+      "recommendedReadings": [
+        "Nisan, Roughgarden, Tardos & Vazirani — Algorithmic Game Theory (2007)",
+        "Roughgarden — Twenty Lectures on Algorithmic Game Theory (2016)",
+        "Caragiannis et al. (EC 2016 / TEAC 2019); Chaudhury, Garg & Mehlhorn (J. ACM, 2024)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Compute the Price of Anarchy in Pigou's network (4/3 for linear latencies) and Braess's 4-node network.",
+        "Prove dominant-strategy incentive compatibility (DSIC) of the Vickrey-Clarke-Groves (VCG) mechanism.",
+        "Prove that Lipton et al.'s Envy-Cycle Elimination algorithm always produces an EF1 allocation for arbitrary monotone valuations.",
+        "Explain why exact Competitive Equilibrium from Equal Incomes (CEEI) exists for divisible goods (Eisenberg-Gale) but can fail to exist for indivisible goods."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/algorithmic-game-theory/README.md",
+        "theory": "03-beyond-tda/algorithmic-game-theory/README.md",
+        "problems": "03-beyond-tda/algorithmic-game-theory/README.md",
+        "solutions": "03-beyond-tda/algorithmic-game-theory/README.md",
+        "python": "03-beyond-tda/algorithmic-game-theory/game_theory_algorithms.py",
+        "slides": "slides/beyond-tda/01-game-theory-information-and-computability.html"
+      }
+    },
+    {
+      "id": "03-info",
+      "code": "03.02",
+      "title": "Information Theory, Kolmogorov Complexity & Communication Complexity",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Beyond TDA",
+      "recommendedOrder": 27,
+      "tracks": ["all", "randomized-sublinear", "complexity-lowerbounds"],
+      "x": 900,
+      "y": 320,
+      "whyLearnFirst": "Supplies the mathematical foundation for unconditional lower bounds across streaming, distributed algorithms, data structures, and statistical learning via Shannon Entropy, Fano's Inequality, and Communication Complexity.",
+      "prerequisites": ["00-math", "01-greedy", "01-rand", "02-streaming"],
+      "unlocks": ["04-barriers", "04-ds-online"],
+      "nextRecommended": "03-computability",
+      "parallelWith": ["03-agt", "03-computability"],
+      "mathRequired": ["Jensen's Inequality (Gibbs' KL >= 0)", "Data Processing & Fano's Inequalities", "Communication Matrix Rank, Fooling Sets & Discrepancy"],
+      "recommendedReadings": [
+        "Cover & Thomas — Elements of Information Theory (2nd ed., 2006)",
+        "Kushilevitz & Nisan — Communication Complexity (1997); Rao & Yehudayoff (2020)",
+        "Li & Vitányi — An Introduction to Kolmogorov Complexity and Its Applications (4th ed., 2019)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove Gibbs' Inequality D_KL(P || Q) >= 0 and Pinsker's Inequality ||P - Q||_TV <= sqrt(D_KL(P || Q) / 2).",
+        "Derive Fano's Inequality H(X | hat{X}) <= H_b(P_e) + P_e log(|X| - 1) and use it to prove a minimax estimation lower bound.",
+        "Prove D(EQ) = n + 1 via monochromatic rectangles and R_{1/3}(EQ) = O(log n) via polynomial fingerprinting.",
+        "Show how the Omega(n) randomized communication complexity of Set Disjointness proves space lower bounds for streaming algorithms."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/information-theory/README.md",
+        "theory": "03-beyond-tda/information-theory/README.md",
+        "problems": "03-beyond-tda/information-theory/README.md",
+        "solutions": "03-beyond-tda/information-theory/README.md",
+        "python": "03-beyond-tda/information-theory/information_theory.py",
+        "slides": "slides/beyond-tda/01-game-theory-information-and-computability.html"
+      }
+    },
+    {
+      "id": "03-computability",
+      "code": "03.03",
+      "title": "Computability Theory, Monadic Logic, Infinite Games & Formal Verification",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Beyond TDA",
+      "recommendedOrder": 28,
+      "tracks": ["all", "complexity-lowerbounds"],
+      "x": 900,
+      "y": 500,
+      "whyLearnFirst": "Establishes the absolute limits of computation (Halting Problem, Rice's Theorem, Arithmetical Hierarchy) alongside decidable infinite-horizon synthesis (Büchi/Safra, Rabin's Tree Theorem, Parity Games) and mechanized proof assistants (Lean 4 / Curry-Howard).",
+      "prerequisites": ["00-math", "01-np", "02-fpt"],
+      "unlocks": ["04-barriers", "04-space"],
+      "nextRecommended": "03-other",
+      "parallelWith": ["03-agt", "03-info"],
+      "mathRequired": ["Cantor Diagonalization & Gödel Numbering", "omega-Automata & Safra Trees", "Dependent Type Theory (Calculus of Inductive Constructions)"],
+      "recommendedReadings": [
+        "Sipser — Introduction to the Theory of Computation, Chapters 3–6",
+        "Safra (FOCS 1988); Rabin (Trans. AMS, 1969); Calude, Jain, Khoussainov, Li & Stephan (STOC 2017)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove the undecidability of the Halting Problem by diagonalization and prove Rice's Theorem in full generality.",
+        "Explain why the standard 2^n subset construction fails to determinize non-deterministic Büchi automata on infinite words (Sigma^omega) and why Safra's construction requires 2^{Theta(n log n)} states.",
+        "State Calude et al.'s quasi-polynomial O(n^{lceil log d rceil + 6}) bound for Parity Games via play-summary universal trees."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/computability-theory/README.md",
+        "theory": "03-beyond-tda/computability-theory/README.md",
+        "problems": "03-beyond-tda/computability-theory/README.md",
+        "solutions": "03-beyond-tda/computability-theory/README.md",
+        "python": "03-beyond-tda/computability-theory/computability_and_automata.py",
+        "slides": "slides/beyond-tda/01-game-theory-information-and-computability.html"
+      }
+    },
+    {
+      "id": "03-other",
+      "code": "03.04",
+      "title": "Connected Fields: Spectral Graphs, OCO/Mirror Descent, Lattices, Privacy, Conformal & Topology",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Beyond TDA",
+      "recommendedOrder": 29,
+      "tracks": ["all", "graphs-flows", "games-online", "approx-convex"],
+      "x": 900,
+      "y": 680,
+      "whyLearnFirst": "Explores nine mathematically rich intersections audited and rebuilt from the legacy corpus: Spectral Graph Theory, Online Convex Optimization, Euclidean Lattices (LLL/LWE), Tropical Geometry, Differential Privacy, Conformal Prediction, Restless Bandits, MaxEnt IRL, and Persistent Homology.",
+      "prerequisites": ["01-dp", "01-lp", "01-rand", "02-flows-ipm", "02-online"],
+      "unlocks": ["04-flows-sssp", "04-quantum", "04-ds-online"],
+      "nextRecommended": "04-flows-sssp",
+      "parallelWith": ["03-agt", "03-info"],
+      "mathRequired": ["Courant-Fischer & Cheeger's Inequality", "Bregman Divergences D_Psi(x,y)", "Gram-Schmidt & LLL Lovász Condition", "Simplicial Homology H_k = ker(partial_k)/im(partial_{k+1})"],
+      "recommendedReadings": [
+        "Spielman — Spectral and Algebraic Graph Theory (2019)",
+        "Hazan — Introduction to Online Convex Optimization (2016)",
+        "Dwork & Roth — The Algorithmic Foundations of Differential Privacy (2014)",
+        "Edelsbrunner & Harer — Computational Topology (2010)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove Cheeger's Inequality lambda_2 / 2 <= phi(G) <= sqrt(2 d_max lambda_2) and verify mu(K_{3,3}) = 4 using M = [[0, -J_3], [-J_3, 0]].",
+        "Prove the fundamental Bregman three-point identity of Mirror Descent and verify positive curvature of the Tsallis simplex.",
+        "Prove the 2^{(n-1)/2} shortest-vector approximation of LLL basis reduction.",
+        "Explain why 0D and 1D persistent homology on a graph with zero 2-simplices runs in O(m alpha(n)) via Union-Find, whereas 2-simplex reduction takes O(m^omega)."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/other-fields/README.md",
+        "theory": "03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md",
+        "problems": "03-beyond-tda/other-fields/README.md",
+        "solutions": "03-beyond-tda/other-fields/README.md",
+        "python": "03-beyond-tda/other-fields/other_fields_algorithms.py",
+        "slides": "slides/beyond-tda/01-game-theory-information-and-computability.html"
+      }
+    },
+    {
+      "id": "04-flows-sssp",
+      "code": "04.01",
+      "title": "Frontier: Almost-Linear Flows (FOCS '22, STOC '26) & Sub-Sorting SSSP (STOC '24, STOC '25)",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 30,
+      "tracks": ["all", "graphs-flows"],
+      "x": 1180,
+      "y": 100,
+      "whyLearnFirst": "Studies the flagship 2022–2026 breakthroughs in core graph algorithms: Chen et al. m^{1+o(1)} min-cost flow, Fineman O~(m n^{8/9}) negative-weight SSSP, Haeupler et al. universally optimal Dijkstra, and Duan et al. O(m log^{2/3} n) deterministic directed SSSP.",
+      "prerequisites": ["01-flows", "02-flows-ipm", "02-dynamic-graphs", "02-embeddings"],
+      "unlocks": ["04-phd"],
+      "nextRecommended": "04-space",
+      "parallelWith": ["04-space", "04-hdx", "04-ds-online", "04-barriers", "04-quantum"],
+      "mathRequired": ["l1-Interior Point Potential Reduction", "Tree-Chain Dynamic Min-Ratio Cycle Hierarchies", "Betweenness & Hop-Reducing Shortcuts"],
+      "recommendedReadings": [
+        "Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022, arXiv:2203.00671)",
+        "Fineman (STOC 2024, arXiv:2311.02520)",
+        "Haeupler, Hladík, Rozhoň, Tarjan & Tetěk (FOCS 2024, arXiv:2311.11793)",
+        "Duan, Mao, Mao, Shu & Yin (STOC 2025, arXiv:2504.17033)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Read the step-by-step technical walkthroughs in 04-research-frontier/research-papers/paper-reading-notes.md.",
+        "Explain how Duan et al. (STOC 2025) interleave k-step Bellman-Ford relaxation with partial Dijkstra pivot selection to avoid sorting all n vertices."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md",
+        "theory": "04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md",
+        "problems": "04-research-frontier/open-problems/README.md",
+        "solutions": "04-research-frontier/research-papers/paper-reading-notes.md",
+        "python": "02-advanced-tda/dynamic-and-nearly-linear-flows/electrical_and_dynamic_flows.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      }
+    },
+    {
+      "id": "04-space",
+      "code": "04.02",
+      "title": "Frontier: Catalytic Tree Evaluation (STOC '24) & Square-Root Space Simulation (STOC '25)",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 31,
+      "tracks": ["all", "complexity-lowerbounds"],
+      "x": 1180,
+      "y": 240,
+      "whyLearnFirst": "Examines Cook & Mertz's (STOC 2024) O(log n log log n)-space Tree Evaluation algorithm and Ryan Williams's (STOC 2025) TIME[t] ⊆ SPACE[O(sqrt(t log t))] breakthrough.",
+      "prerequisites": ["01-np", "03-computability"],
+      "unlocks": ["04-phd"],
+      "nextRecommended": "04-hdx",
+      "parallelWith": ["04-flows-sssp", "04-barriers"],
+      "mathRequired": ["Catalytic Space & Reversible Finite-Field Polynomial Interpolation", "Block-Respecting Turing Machine Computation Graphs"],
+      "recommendedReadings": [
+        "Buhrman, Cleve, Koucký, Loff & Speelman (STOC 2014) — Catalytic Computing",
+        "Cook & Mertz (STOC 2024, DOI:10.1145/3618260.3649664)",
+        "Ryan Williams (STOC 2025, arXiv:2502.17779)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Trace a reversible catalytic register update r <- r + x*y that computes a product using already-full memory and restores r afterward.",
+        "Explain how Williams (STOC 2025) reduces a time-t multitape TM computation divided into B blocks of size b to a height-(t/b) Tree Evaluation instance."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md",
+        "theory": "04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md",
+        "problems": "04-research-frontier/open-problems/README.md",
+        "solutions": "04-research-frontier/research-papers/paper-reading-notes.md",
+        "python": "03-beyond-tda/computability-theory/computability_and_automata.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      }
+    },
+    {
+      "id": "04-hdx",
+      "code": "04.03",
+      "title": "Frontier: High-Dimensional Expanders (HDX), c^3-LTCs & Good Quantum LDPC Codes",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 32,
+      "tracks": ["all", "randomized-sublinear", "approx-convex"],
+      "x": 1180,
+      "y": 380,
+      "whyLearnFirst": "Studies local-to-global spectral expansion on simplicial complexes (Oppenheim's Trickle-Down Theorem), Anari et al.'s log-concave matroid basis sampling, and the resolution of the c^3-LTC and qLDPC conjectures.",
+      "prerequisites": ["02-matroids", "02-sublinear", "03-other"],
+      "unlocks": ["04-phd"],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": ["04-flows-sssp", "04-quantum"],
+      "mathRequired": ["Simplicial Links & Garland's Method", "Left-Right Cayley Complexes", "Lorentzian / Log-Concave Polynomials"],
+      "recommendedReadings": [
+        "Oppenheim (Comb. Probab. Comput., 2018)",
+        "Anari, Liu, Oveis Gharan & Vinzant (STOC 2019)",
+        "Panteleev & Kalachev (STOC 2022); Dinur, Evra, Livne, Lubotzky & Mozes (STOC 2022)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Prove Oppenheim's Trickle-Down inequality lambda_2(X^{(1)}) <= lambda / (1 - lambda) from vertex links.",
+        "Explain why tensor products of classical codes fail to give linear-distance quantum codes, and how balanced products over non-abelian groups overcome this."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md",
+        "theory": "04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md",
+        "problems": "04-research-frontier/open-problems/README.md",
+        "solutions": "04-research-frontier/research-papers/README.md",
+        "python": "02-advanced-tda/matroid-and-submodular-optimization/submodular_and_matroids.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      }
+    },
+    {
+      "id": "04-ds-online",
+      "code": "04.04",
+      "title": "Frontier: Optimal Open Addressing (FOCS '24) & Smoothed Online Learning (FOCS '25)",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 33,
+      "tracks": ["all", "games-online", "randomized-sublinear"],
+      "x": 1180,
+      "y": 520,
+      "whyLearnFirst": "Examines how Bender et al. (FOCS 2024/2025) disproved Yao's 1985 Uniform Probing Conjecture for open-addressing hash tables and how Ahmadi et al. (FOCS 2025) established exponential lower bounds in smoothed online learning.",
+      "prerequisites": ["00-ds", "02-online", "03-info"],
+      "unlocks": ["04-phd"],
+      "nextRecommended": "04-barriers",
+      "parallelWith": ["04-flows-sssp"],
+      "mathRequired": ["Sub-Array Geometric Batching (Elastic & Funnel Hashing)", "Smoothed Adversary Regret Lower Bounds"],
+      "recommendedReadings": [
+        "Bender, Farach-Colton, Kuszmaul, Kuszmaul & Liu (FOCS 2024 / arXiv:2501.02305)",
+        "Ahmadi, Bhandari, Blum, Dinitz &ilk (FOCS 2025, arXiv:2504.11398)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Contrast Ullman/Yao's Omega(delta^{-1}) bound for greedy open addressing against the O(log delta^{-1}) bound of non-greedy Funnel/Elastic Hashing."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md",
+        "theory": "04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md",
+        "problems": "04-research-frontier/open-problems/README.md",
+        "solutions": "04-research-frontier/research-papers/paper-reading-notes.md",
+        "python": "00-prerequisites/data-structures/python/data_structures.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      }
+    },
+    {
+      "id": "04-barriers",
+      "code": "04.05",
+      "title": "Frontier: Complexity Barriers (Relativization, Natural Proofs, Algebrization, GCT) & Circuit Lower Bounds",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 34,
+      "tracks": ["all", "complexity-lowerbounds"],
+      "x": 1180,
+      "y": 660,
+      "whyLearnFirst": "Synthesizes the three formal barriers to P vs. NP, Ryan Williams's algorithmic method for NEXP not in ACC^0, Geometric Complexity Theory (VP vs. VNP), and Meta-Complexity (MCSP).",
+      "prerequisites": ["01-np", "02-sdp-sos", "02-fine-grained", "03-computability"],
+      "unlocks": ["04-phd"],
+      "nextRecommended": "04-quantum",
+      "parallelWith": ["04-space"],
+      "mathRequired": ["Low-Degree Polynomial Extensions (Algebrization)", "Pseudorandom Function Generators (Natural Proofs)", "Easy Witness Lemma"],
+      "recommendedReadings": [
+        "Baker, Gill & Solovay (1975); Razborov & Rudich (1997); Aaronson & Wigderson (2009)",
+        "Ryan Williams (J. ACM, 2014); Bürgisser, Ikenmeyer & Panova (J. ACM, 2019)"
+      ],
+      "practiceBeforeAdvancing": [
+        "State precisely which property of a proof technique is blocked by Relativization, by Natural Proofs, and by Algebrization.",
+        "Explain how Ryan Williams's proof of NEXP not in ACC^0 avoids all three barriers simultaneously."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md",
+        "theory": "04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md",
+        "problems": "04-research-frontier/open-problems/README.md",
+        "solutions": "04-research-frontier/research-papers/README.md",
+        "python": "02-advanced-tda/fine-grained-complexity/fine_grained_reductions.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      }
+    },
+    {
+      "id": "04-quantum",
+      "code": "04.06",
+      "title": "Frontier: Quantum Optimization (QAOA), Quantum Walks & Holographic Counting (#P)",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 35,
+      "tracks": ["all", "complexity-lowerbounds", "approx-convex"],
+      "x": 1180,
+      "y": 800,
+      "whyLearnFirst": "Evaluates provable quantum speedups and limitations: Szegedy quantum walks, exact QAOA expectations vs. local classical algorithms (Hastings 2019), Yamakawa-Zhandry (FOCS 2022), and Valiant's holographic matchgates.",
+      "prerequisites": ["01-np", "01-rand", "03-other"],
+      "unlocks": ["04-phd"],
+      "nextRecommended": "04-phd",
+      "parallelWith": ["04-hdx", "04-barriers"],
+      "mathRequired": ["Pauli Lie Algebra & Unitary Evolution", "Pfaffians, FKT Theorem & Grassmann-Plücker Identities"],
+      "recommendedReadings": [
+        "Valiant (SIAM J. Comput., 2008) — Holographic Algorithms",
+        "Farhi, Goldstone & Gutmann (2014); Hastings (2019); Yamakawa & Zhandry (FOCS 2022)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Derive the exact p=1 QAOA expected cut 5/3 (ratio 5/6) on the triangle C_3.",
+        "Verify the Grassmann-Plücker identity for planar matchgate signatures and the FKT Pfaffian dimer count."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md",
+        "theory": "04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md",
+        "problems": "04-research-frontier/open-problems/README.md",
+        "solutions": "04-research-frontier/research-papers/README.md",
+        "python": "03-beyond-tda/other-fields/other_fields_algorithms.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      }
+    },
+    {
+      "id": "04-phd",
+      "code": "04.07",
+      "title": "Open Problems Catalogue & PhD Research Pathways",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 36,
+      "tracks": ["all", "graphs-flows", "complexity-lowerbounds", "approx-convex", "randomized-sublinear", "games-online"],
+      "x": 1440,
+      "y": 450,
+      "whyLearnFirst": "Synthesizes the entire curriculum into structured PhD preparation roadmaps, separating resolved milestones from genuine open problems and starter research questions.",
+      "prerequisites": ["04-flows-sssp", "04-space", "04-hdx", "04-ds-online", "04-barriers", "04-quantum"],
+      "unlocks": [],
+      "nextRecommended": null,
+      "parallelWith": [],
+      "mathRequired": ["Specialization-Specific Graduate Mathematics"],
+      "recommendedReadings": [
+        "04-research-frontier/open-problems/README.md",
+        "04-research-frontier/phd-pathways/README.md",
+        "docs/bibliography.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Reconstruct the main theorem and proof architecture of 3 frontier papers in your chosen specialization.",
+        "Formulate a concrete, well-scoped open sub-question (e.g., tightening a polylog factor, extending a static bound to decremental updates, or testing an integrality gap on a restricted graph family)."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/phd-pathways/README.md",
+        "theory": "04-research-frontier/open-problems/README.md",
+        "problems": "04-research-frontier/open-problems/README.md",
+        "solutions": "04-research-frontier/research-papers/paper-reading-notes.md",
+        "python": "python/benchmarks/triangular_pyramid_dp.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      }
+    }
+  ]
+}
