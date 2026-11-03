@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 05a: Linear Programming &amp; Simplex — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 05a</span>
+        <span class="deck-title-bar">05a · Linear Programming: Polyhedral Geometry, Slack Forms &amp; Dantzig's Simplex</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Linear Programming: Polyhedra &amp; Simplex</h1>
+          <p class="lecture-subtitle">
+            Continuous optimization over convex polytopes: affine geometry, extreme points, standard vs. slack forms, basic feasible solutions, and Dantzig's edge-walking Simplex algorithm.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How do we optimize a linear objective over an infinite continuum of points bounded by hyperplanes?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Fundamental Invariant</h4>
+              <p>The Fundamental Theorem of LP: an optimal solution is always attained at an extreme point (vertex)!</p>
+            </div>
+            <div class="meta-card">
+              <h4>Key Mechanics</h4>
+              <p>Slack Form, Bases <span class="math">B</span>, Reduced Costs <span class="math">\bar{c}_j</span>, Bland's Anti-Cycling Rule</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 05a. Linear Programming is the universal language of optimization. In this first half, we master the geometry of convex polytopes and the algebraic mechanics of Dantzig's Simplex method.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: HALF-SPACES, CONVEX POLYTOPES & EXTREME POINTS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Geometric Foundations</span>
+              <h2>Half-Spaces, Convex Polytopes &amp; Extreme Points</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A feasible region is the intersection of half-spaces; its corners are extreme points</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Definitions: Affine Geometry</span></div>
+                <p><strong>Linear Inequality / Half-Space:</strong> For vector <span class="math">\vec{a} \in \mathbb{R}^n</span> and scalar <span class="math">b \in \mathbb{R}</span>:</p>
+                <div class="math-block">
+                  <span class="math">H = \{\vec{x} \in \mathbb{R}^n \mid \vec{a}^\top \vec{x} \le b\}</span>
+                </div>
+                <p><strong>Convex Polyhedron:</strong> The intersection of finitely many closed half-spaces <span class="math">P = \{\vec{x} \in \mathbb{R}^n \mid A\vec{x} \le \vec{b}\}</span>.</p>
+                <p>A bounded polyhedron is called a <strong>polytope</strong>.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Convexity Invariant</span></div>
+                <p>For any two feasible points <span class="math">\vec{x}, \vec{y} \in P</span>, the entire line segment <span class="math">\lambda \vec{x} + (1-\lambda)\vec{y}</span> for <span class="math">\lambda \in [0, 1]</span> lies completely within <span class="math">P</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Definition: Extreme Point (Vertex)</span></div>
+                <p>A point <span class="math">\vec{x} \in P</span> is an <strong>extreme point</strong> if it cannot be expressed as a strict convex combination of two distinct points in <span class="math">P</span>:</p>
+                <div class="math-block">
+                  <span class="math">\vec{x} = \lambda \vec{y} + (1-\lambda)\vec{z} \implies \vec{x} = \vec{y} = \vec{z}</span>
+                </div>
+                <p><strong>Algebraic Characterization:</strong> In <span class="math">\mathbb{R}^n</span>, an extreme point is the unique intersection of at least <span class="math">n</span> linearly independent bounding hyperplanes!</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why Curvature Matters</span></div>
+                <p>Linear objectives have <strong>zero curvature</strong> (gradient <span class="math">\vec{c}</span> is constant). The maximum cannot hide in the interior; it is pushed to the furthest boundary boundary!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why extreme points are so important: although the feasible polytope contains uncountably infinitely many points, it contains only a finite number of extreme points. This reduces continuous optimization to discrete search!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: INLINE SVG: 2D FEASIBLE POLYTOPE & LEVEL CURVES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Polyhedra</span>
+              <h2>2D Feasible Polytope &amp; Objective Level Curves</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Increasing <span class="math">\vec{c}^\top \vec{x}</span> translates level lines until they hit the optimal vertex</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="2D Polytope with Constraints and Objective Contour Lines">
+                <!-- Axes -->
+                <line x1="50" y1="270" x2="550" y2="270" stroke="#7e92b5" stroke-width="2" />
+                <line x1="50" y1="270" x2="50" y2="30" stroke="#7e92b5" stroke-width="2" />
+                <text x="560" y="274" fill="#f0f4fc" font-size="12" font-weight="bold">x₁</text>
+                <text x="44" y="22" fill="#f0f4fc" font-size="12" font-weight="bold">x₂</text>
+
+                <!-- Constraint 1: x1 + 2x2 <= 14  (Intersects at (14, 0) and (0, 7)) -->
+                <!-- Map coords: x1 scale = 25px per unit, x2 scale = 25px per unit -->
+                <!-- Origin (50, 270) -->
+                <!-- (0, 7) -> (50, 95), (14, 0) -> (400, 270) -->
+                <line x1="40" y1="90" x2="420" y2="280" stroke="#06b6d4" stroke-width="2" />
+                <text x="320" y="220" fill="#06b6d4" font-size="9" font-weight="bold">x₁ + 2x₂ ≤ 14</text>
+
+                <!-- Constraint 2: 3x1 - x2 <= 18 -->
+                <line x1="160" y1="285" x2="310" y2="40" stroke="#6366f1" stroke-width="2" />
+                <text x="180" y="90" fill="#6366f1" font-size="9" font-weight="bold">3x₁ - x₂ ≤ 18</text>
+
+                <!-- Constraint 3: x1 - x2 >= -2 => -x1 + x2 <= 2 -->
+                <line x1="40" y1="210" x2="250" y2="70" stroke="#10b981" stroke-width="2" />
+                <text x="80" y="130" fill="#10b981" font-size="9" font-weight="bold">-x₁ + x₂ ≤ 2</text>
+
+                <!-- Feasible Polytope (Shaded Polygon) -->
+                <!-- Vertices: (0,0)->(50,270), (6,0)->(200,270), (7,3.5)->(225,182), (4,5)->(150,145), (0,2)->(50,220) -->
+                <polygon points="50,270 200,270 240,175 160,120 50,220" fill="rgba(6, 182, 212, 0.18)" stroke="#06b6d4" stroke-width="2.5" />
+                <text x="130" y="210" fill="#06b6d4" font-size="12" font-weight="bold">Feasible Polytope P</text>
+
+                <!-- Objective Level Lines (c = [3, 4] => 3x1 + 4x2 = z) -->
+                <!-- Normal vector c = (3, 4) -->
+                <line x1="45" y1="200" x2="250" y2="45" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,4" />
+                <text x="215" y="60" fill="#f59e0b" font-size="9">z = 20</text>
+
+                <line x1="85" y1="230" x2="290" y2="75" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,4" />
+                <text x="255" y="90" fill="#f59e0b" font-size="9">z = 26</text>
+
+                <!-- Optimal Vertex: (4, 5) => (160, 120) with z = 32 -->
+                <line x1="105" y1="245" x2="310" y2="90" stroke="#f43f5e" stroke-width="2.5" />
+                <text x="285" y="110" fill="#f43f5e" font-size="10" font-weight="bold">z* = 32 (Max)</text>
+
+                <!-- Optimal Vertex Point -->
+                <circle cx="160" cy="120" r="7" fill="#f43f5e" stroke="#ffffff" stroke-width="2" />
+                <text x="145" y="105" fill="#f43f5e" font-size="11" font-weight="bold">★ x* = (4, 5)</text>
+
+                <!-- Objective Gradient Arrow c -->
+                <line x1="160" y1="120" x2="205" y2="60" stroke="#f43f5e" stroke-width="2.5" />
+                <polygon points="205,60 195,65 202,72" fill="#f43f5e" />
+                <text x="215" y="70" fill="#f43f5e" font-size="10" font-weight="bold">∇c = (3, 4)</text>
+              </svg>
+              <div class="diagram-caption">
+                Level lines of the objective <span class="math">3x_1 + 4x_2 = z</span> advance along gradient <span class="math">\vec{c}</span>. The last contact point with the feasible polytope <span class="math">P</span> is the unique optimal vertex <span class="math">\vec{x}^* = (4, 5)</span> with value <span class="math">z^* = 32</span>.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Fundamental Theorem of LP</span></div>
+                <p>Let <span class="math">P</span> be a non-empty, bounded polyhedron. For any objective vector <span class="math">\vec{c}</span>:</p>
+                <div class="math-block">
+                  <span class="math">\max_{\vec{x} \in P} \vec{c}^\top \vec{x} \quad \text{is attained at an extreme point of } P.</span>
+                </div>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Geometric Implications</span></div>
+                <p>We do not need to check the interior or the infinite points on facets. An algorithm only needs to inspect the <strong>finite set of vertices</strong>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through the level lines: each dashed line represents combinations of (x1, x2) that give the same profit z. As z increases, the line sweeps northeast until it leaves the polytope. The final vertex it touches before leaving is the global optimum.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: STANDARD INEQUALITY VS EQUATIONAL SLACK FORM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algebraic Representation</span>
+              <h2>Standard Inequality Form vs. Equational Slack Form</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Slack variables convert inequality constraints into linear systems with non-negativity</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Standard Inequality Form</span></div>
+                <p>Maximization with all <span class="math">\le</span> constraints and non-negative variables:</p>
+                <div class="math-block">
+                  <span class="math">\max_{\vec{x}} \; \vec{c}^\top \vec{x} \quad \text{subject to } A\vec{x} \le \vec{b}, \; \vec{x} \ge \mathbf{0}</span>
+                </div>
+                <p>Any LP can be converted to standard form:</p>
+                <ul class="clean-list">
+                  <li>Minimize <span class="math">\vec{c}^\top \vec{x} \iff \max (-\vec{c})^\top \vec{x}</span></li>
+                  <li><span class="math">a^\top x \ge b \iff -a^\top x \le -b</span></li>
+                  <li>Equality <span class="math">a^\top x = b \iff a^\top x \le b \text{ and } -a^\top x \le -b</span></li>
+                  <li>Unconstrained <span class="math">x_j \iff x_j^+ - x_j^-</span> with <span class="math">x_j^+, x_j^- \ge 0</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>2. Equational Slack Form (For Simplex)</span></div>
+                <p>Introduce non-negative <strong>slack variables</strong> <span class="math">\vec{s} \ge \mathbf{0}</span> for each constraint:</p>
+                <div class="math-block">
+                  <span class="math">\sum_{j=1}^n a_{ij} x_j + s_i = b_i, \quad s_i \ge 0</span>
+                </div>
+                <p>Writing <span class="math">\vec{x}' = (\vec{x}, \vec{s}) \in \mathbb{R}^{n+m}</span> and <span class="math">A' = [A \mid I_m]</span>:</p>
+                <div class="math-block">
+                  <span class="math">\max \; \vec{c}'^\top \vec{x}' \quad \text{subject to } A'\vec{x}' = \vec{b}, \; \vec{x}' \ge \mathbf{0}</span>
+                </div>
+                <p>Now all constraints are <strong>linear equalities</strong> over positive orthant!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Physical Meaning of Slack</span></div>
+                <p><span class="math">s_i = b_i - (A\vec{x})_i</span> measures the <strong>unused surplus</strong> of resource <span class="math">i</span>. If <span class="math">s_i = 0</span>, the constraint is tight (binding).</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that adding slack variables does not change the geometry of the feasible solutions; it embeds the n-dimensional polyhedron into an (n+m)-dimensional space where constraints become simple coordinate non-negativities.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: BASIC FEASIBLE SOLUTIONS (BFS) & BASES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algebraic Core</span>
+              <h2>Basic Feasible Solutions (BFS) &amp; Column Bases</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A Basis <span class="math">B</span> chooses <span class="math">m</span> linearly independent columns of <span class="math">A</span> to solve <span class="math">A_B x_B = b</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Partitioning into Basic &amp; Non-Basic</span></div>
+                <p>Let <span class="math">A</span> have rank <span class="math">m</span> with <span class="math">m \le n</span>. Select a subset of <span class="math">m</span> column indices <span class="math">B \subset \{1, \dots, n\}</span> such that matrix <span class="math">A_B</span> is invertible.</p>
+                <p>Let <span class="math">N = \{1, \dots, n\} \setminus B</span> be the <span class="math">n - m</span> non-basic columns:</p>
+                <div class="math-block">
+                  <span class="math">A\vec{x} = A_B \vec{x}_B + A_N \vec{x}_N = \vec{b}</span>
+                </div>
+                <p>Set all non-basic variables to zero: <span class="math">\vec{x}_N = \mathbf{0}</span>.</p>
+                <p>The <strong>Basic Solution</strong> is the unique solution for <span class="math">\vec{x}_B</span>:</p>
+                <div class="math-block">
+                  <span class="math">\vec{x}_B = A_B^{-1} \vec{b}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Basic Feasible Solution (BFS) Theorem</span></div>
+                <p>If <span class="math">\vec{x}_B = A_B^{-1} \vec{b} \ge \mathbf{0}</span>, then <span class="math">\vec{x}</span> is a <strong>Basic Feasible Solution (BFS)</strong>.</p>
+                <div class="math-block">
+                  <span class="math">\vec{x} \text{ is a BFS} \iff \vec{x} \text{ is an extreme point (vertex) of } P!</span>
+                </div>
+                <p>This fundamental equivalence bridges <strong>linear algebra</strong> (bases <span class="math">B</span>) and <strong>polyhedral geometry</strong> (vertices <span class="math">\vec{x}</span>)!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Number of Potential Bases</span></div>
+                <p>The total number of bases is at most <span class="math">\binom{n}{m} \le \frac{n^m}{m!}</span>. Even though exponential, it is finite!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This slide is the conceptual bridge of LP: an algebraic basis B corresponds 1-to-1 with a geometric vertex. Simplex is nothing more than moving from one basis to an adjacent basis.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: THE SIMPLEX ALGORITHM: EDGE PIVOTING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Engine</span>
+              <h2>The Simplex Algorithm: Adjacent Vertex Pivots</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Each pivot swaps one entering variable into <span class="math">B</span> and drops one leaving variable</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>George Dantzig's Simplex Method (1947)</span></div>
+                <ol class="clean-list">
+                  <li class="fragment"><strong>1. Start at a BFS:</strong> Begin at an initial extreme point with basis <span class="math">B</span>.</li>
+                  <li class="fragment"><strong>2. Price Out (Optimality Check):</strong> Compute reduced costs for all <span class="math">j \in N</span>:
+                    <div class="math-block">
+                      <span class="math">\bar{c}_j = c_j - \vec{c}_B^\top A_B^{-1} A_j</span>
+                    </div>
+                    If all <span class="math">\bar{c}_j \le 0</span>, current BFS is <strong>globally optimal</strong>! Terminate!
+                  </li>
+                  <li class="fragment"><strong>3. Pivot (Entering Variable):</strong> Choose <span class="math">e \in N</span> with <span class="math">\bar{c}_e > 0</span>. Increasing <span class="math">x_e</span> increases the objective!</li>
+                  <li class="fragment"><strong>4. Minimum Ratio Test (Leaving Variable):</strong> Find index <span class="math">l \in B</span> that hits 0 first as <span class="math">x_e</span> increases:
+                    <div class="math-block">
+                      <span class="math">\theta = \min_{i \in B : d_i > 0} \frac{x_{Bi}}{d_i}, \quad \text{where } \vec{d} = A_B^{-1} A_e</span>
+                    </div>
+                  </li>
+                  <li class="fragment"><strong>5. Update Basis:</strong> <span class="math">B \leftarrow (B \setminus \{l\}) \cup \{e\}</span>. Repeat!</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Geometric Meaning of a Pivot</span></div>
+                <p>Algebraically, a pivot swaps one column in <span class="math">B</span>.</p>
+                <p>Geometrically, the algorithm walks along a <strong>1D edge</strong> of the polytope from vertex <span class="math">V_1</span> to an adjacent vertex <span class="math">V_2</span> with strictly higher objective value!</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Unbounded Detection</span></div>
+                <p>If <span class="math">\bar{c}_e > 0</span> but all <span class="math">d_i \le 0</span> in step 4, <span class="math">x_e</span> can increase to <span class="math">+\infty</span> without violating any constraint! The LP is <strong>unbounded</strong> (<span class="math">OPT = +\infty</span>).</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the minimum ratio test: when we increase x_e, basic variables decrease along the direction vector d. We must stop increasing x_e the exact instant the first basic variable drops to zero. That variable leaves the basis!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: INLINE SVG: SIMPLEX 3D POLYTOPE VERTEX-WALK
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Simplex Trajectory</span>
+              <h2>Simplex Edge Walk on a 3D Convex Polytope</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Pivoting navigates adjacent vertices along 1D edges toward the peak</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="3D Polytope Simplex Vertex Walk Trajectory">
+                <!-- Polytope Back Faces (Dashed) -->
+                <line x1="120" y1="230" x2="230" y2="160" stroke="#7e92b5" stroke-width="1.5" stroke-dasharray="4,4" />
+                <line x1="230" y1="160" x2="430" y2="160" stroke="#7e92b5" stroke-width="1.5" stroke-dasharray="4,4" />
+                <line x1="230" y1="160" x2="230" y2="60" stroke="#7e92b5" stroke-width="1.5" stroke-dasharray="4,4" />
+
+                <!-- Polytope Front Wireframe (Solid) -->
+                <polygon points="120,230 320,270 490,210 430,160 320,270" fill="rgba(6, 182, 212, 0.1)" stroke="#06b6d4" stroke-width="2" />
+                <polygon points="120,230 320,270 320,110 180,90" fill="rgba(99, 102, 241, 0.1)" stroke="#6366f1" stroke-width="2" />
+                <polygon points="320,270 490,210 390,70 320,110" fill="rgba(16, 185, 129, 0.1)" stroke="#10b981" stroke-width="2" />
+                <polygon points="180,90 230,60 390,70 320,110" fill="rgba(245, 158, 11, 0.1)" stroke="#f59e0b" stroke-width="2" />
+
+                <!-- Simplex Path: V0 -> V1 -> V2 -> OPT -->
+                <!-- Vertex 0: (120, 230) - Start BFS -->
+                <circle cx="120" cy="230" r="14" fill="#0f172a" stroke="#06b6d4" stroke-width="2.5" />
+                <text x="120" y="234" fill="#06b6d4" font-size="9" font-weight="bold" text-anchor="middle">V₀ (z=0)</text>
+
+                <!-- Step 1: V0 -> V1 (320, 270) -->
+                <line x1="134" y1="233" x2="306" y2="267" stroke="#f59e0b" stroke-width="3.5" />
+                <polygon points="230,252 218,245 222,256" fill="#f59e0b" />
+                <text x="210" y="270" fill="#f59e0b" font-size="9" font-weight="bold">Pivot 1</text>
+
+                <circle cx="320" cy="270" r="14" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" />
+                <text x="320" y="274" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">V₁ (z=15)</text>
+
+                <!-- Step 2: V1 -> V2 (320, 110) -->
+                <line x1="320" y1="256" x2="320" y2="124" stroke="#f59e0b" stroke-width="3.5" />
+                <polygon points="320,180 315,192 325,192" fill="#f59e0b" />
+                <text x="345" y="190" fill="#f59e0b" font-size="9" font-weight="bold">Pivot 2</text>
+
+                <circle cx="320" cy="110" r="14" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" />
+                <text x="320" y="114" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">V₂ (z=28)</text>
+
+                <!-- Step 3: V2 -> OPT (390, 70) -->
+                <line x1="332" y1="103" x2="378" y2="77" stroke="#f43f5e" stroke-width="4" />
+                <polygon points="360,88 350,88 354,97" fill="#f43f5e" />
+                <text x="345" y="70" fill="#f43f5e" font-size="9" font-weight="bold">Pivot 3</text>
+
+                <!-- Optimal Vertex -->
+                <circle cx="390" cy="70" r="16" fill="rgba(244, 63, 94, 0.3)" stroke="#f43f5e" stroke-width="3" />
+                <text x="390" y="74" fill="#f43f5e" font-size="10" font-weight="bold" text-anchor="middle">OPT ★</text>
+                <text x="445" y="65" fill="#f43f5e" font-size="10" font-weight="bold">z* = 42</text>
+
+                <!-- Gradient Direction Arrow -->
+                <line x1="480" y1="170" x2="480" y2="90" stroke="#f43f5e" stroke-width="2" />
+                <polygon points="480,90 475,102 485,102" fill="#f43f5e" />
+                <text x="500" y="130" fill="#f43f5e" font-size="9" font-weight="bold">Objective ∇c</text>
+              </svg>
+              <div class="diagram-caption">
+                Simplex path on a 3D polytope: Initial BFS at <span class="math">V_0</span> pivots along edges to <span class="math">V_1</span>, then <span class="math">V_2</span>, reaching global optimum <span class="math">V^*</span> in 3 pivots without visiting the remaining vertices.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Local Optimality is Global Optimality</span></div>
+                <p>Because the feasible region is convex and the objective is linear, <strong>there are no local sub-optimal peaks</strong>! If no adjacent vertex has higher objective value, the current vertex is globally optimal.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Termination Invariant</span></div>
+                <p>As long as every pivot strictly increases <span class="math">z</span> (<span class="math">\theta > 0</span>), no basis is ever revisited, guaranteeing termination in at most <span class="math">\binom{n}{m}</span> steps.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that Simplex is fundamentally a greedy hill-climbing algorithm on a graph whose nodes are vertices and whose edges are the polytope edges. Convexity guarantees that greedy local choices never get trapped in local optima!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: SIMPLEX TABLEAU MECHANICS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Matrix Tableau Calculus</span>
+              <h2>Simplex Tableau Mechanics &amp; Gauss-Jordan Pivots</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The tableau maintains canonical identity columns for basic variables</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Basis</th>
+                    <th><span class="math">z</span></th>
+                    <th><span class="math">x_1 \dots x_n</span> (Original)</th>
+                    <th><span class="math">s_1 \dots s_m</span> (Slack)</th>
+                    <th>RHS (<span class="math">\vec{b}</span>)</th>
+                    <th>Ratio Test (<span class="math">b_i / a_{ie}</span>)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Row 0 (<span class="math">z</span>)</strong></td>
+                    <td><span class="math">1</span></td>
+                    <td class="cell-optimal"><span class="math">-\bar{c}_1 \dots -\bar{c}_n</span></td>
+                    <td><span class="math">-\vec{c}_B^\top A_B^{-1}</span></td>
+                    <td><span class="math">\vec{c}_B^\top A_B^{-1} \vec{b}</span></td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Row <span class="math">i \in B</span></strong></td>
+                    <td><span class="math">0</span></td>
+                    <td><span class="math">A_B^{-1} A_N</span></td>
+                    <td><span class="math">A_B^{-1}</span></td>
+                    <td class="cell-optimal"><span class="math">A_B^{-1} \vec{b} \ge 0</span></td>
+                    <td class="cell-optimal"><span class="math">\min_{i : a_{ie} > 0} (b_i / a_{ie})</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Gauss-Jordan Pivot Steps</span></div>
+                <ol class="clean-list">
+                  <li>Identify pivot column <span class="math">e</span> with most negative coefficient in Row 0 (most positive <span class="math">\bar{c}_e</span>).</li>
+                  <li>Identify pivot row <span class="math">l</span> using the minimum ratio test: <span class="math">l = \arg\min_i (b_i / a_{ie})</span>.</li>
+                  <li>Divide row <span class="math">l</span> by pivot element <span class="math">a_{le}</span> so pivot entry becomes <span class="math">1</span>.</li>
+                  <li>Eliminate column <span class="math">e</span> from all other rows (including Row 0) via row subtraction.</li>
+                </ol>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Reading the Solution</span></div>
+                <p>Basic variables take the value of the RHS column. Non-basic variables are 0. The current objective value appears directly in Row 0 RHS!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the sign convention in Row 0: we write z - c_1*x_1 - ... = 0, so entering variables have negative coefficients in Row 0. A tableau is optimal when all coefficients in Row 0 are non-negative.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: DEGENERACY, CYCLING & BLAND'S RULE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Corner Cases &amp; Finiteness</span>
+              <h2>Degeneracy, Cycling &amp; Bland's Anti-Cycling Rule</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When a basic variable is zero, pivots make zero progress; Bland's rule breaks cycles</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Degeneracy &amp; Infinite Cycling</span></div>
+                <p>A BFS is <strong>degenerate</strong> if one or more basic variables equal zero (<span class="math">x_{Bi} = 0</span>).</p>
+                <p>In a degenerate pivot, step length is:</p>
+                <div class="math-block">
+                  <span class="math">\theta = \frac{x_{Bi}}{a_{ie}} = \frac{0}{a_{ie}} = 0</span>
+                </div>
+                <p>The basis changes algebraically, but the geometric vertex and objective value do <strong>not move at all</strong>!</p>
+                <p>If pivot rules have ties, Simplex can cycle through a sequence of bases indefinitely, looping forever without terminating!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Bland's Smallest-Subscript Rule (1977)</span></div>
+                <p>Robert Bland proved that cycling can be completely eliminated by a deterministic tie-breaking rule:</p>
+                <ul class="clean-list">
+                  <li class="fragment"><strong>Entering Variable:</strong> Among all candidates with <span class="math">\bar{c}_j > 0</span>, pick the one with the <strong>smallest variable index</strong> <span class="math">j</span>.</li>
+                  <li class="fragment"><strong>Leaving Variable:</strong> If there is a tie in the minimum ratio test, pick the basic variable with the <strong>smallest variable index</strong> <span class="math">i</span>.</li>
+                </ul>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Bland's Finiteness Theorem</span></div>
+                <p>Under Bland's rule, Simplex is <strong>guaranteed to terminate</strong> on any linear program without cycling, even in the presence of severe degeneracy! <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Bland's rule is an exam favorite: why does smallest subscript prevent cycling? It guarantees that the highest-indexed variable involved in a potential cycle can never re-enter the basis.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: WORST-CASE COMPLEXITY: KLEE-MINTY CUBE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity Boundaries</span>
+              <h2>Worst-Case Exponential: The Klee-Minty Cube (1972)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Simplex with Dantzig's pivot rule can visit all <span class="math">2^d</span> vertices of a distorted hypercube</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Klee-Minty Perturbation</span></div>
+                <p>Consider the <span class="math">d</span>-dimensional hypercube <span class="math">[0, 1]^d</span>, which has <span class="math">2^d</span> vertices.</p>
+                <p>Victor Klee and George Minty slightly perturbed the faces of the hypercube so that:</p>
+                <div class="math-block">
+                  <span class="math">0 \le x_1 \le 1, \quad \varepsilon x_{i-1} \le x_i \le 1 - \varepsilon x_{i-1} \quad (i = 2 \dots d)</span>
+                </div>
+                <p>Objective: Maximize <span class="math">x_d</span>.</p>
+                <p>Under Dantzig's standard pivot rule (largest reduced cost), Simplex traverses a <strong>Hamiltonian path</strong> through all <span class="math">2^d</span> vertices of the deformed cube!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Dimension <span class="math">d</span></th>
+                      <th>Vertices <span class="math">2^d</span></th>
+                      <th>Pivots Traversed by Simplex</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>10</strong></td>
+                      <td>1,024</td>
+                      <td class="cell-optimal">1,024</td>
+                    </tr>
+                    <tr>
+                      <td><strong>20</strong></td>
+                      <td>1,048,576</td>
+                      <td class="cell-optimal">1,048,576</td>
+                    </tr>
+                    <tr>
+                      <td><strong>50</strong></td>
+                      <td><span class="math">1.12 \times 10^{15}</span></td>
+                      <td class="cell-optimal"><span class="math">1.12 \times 10^{15}</span> (Exponential!)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Theory vs. Practice Paradox</span></div>
+                <p>Although Simplex is exponential in the worst case, in practice it almost always runs in <span class="math">O(m)</span> to <span class="math">O(3m)</span> pivots! Spielman and Teng (2004) proved this via <strong>Smoothed Analysis</strong> (polynomial under Gaussian perturbations).</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain Smoothed Analysis (Gödel Prize 2008): real-world problems don't have the diabolical precision of the Klee-Minty cube. If you perturb the numbers by even a tiny epsilon of random noise, the bad path is destroyed and Simplex runs in polynomial time!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: TWO-PHASE SIMPLEX METHOD
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Handling Infeasible Origins</span>
+              <h2>Two-Phase Simplex: Finding an Initial BFS</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When the origin <span class="math">x=0</span> violates constraints, Phase I finds a starting vertex</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Phase I: Artificial Variables</span></div>
+                <p>If any <span class="math">b_i < 0</span> or constraints are <span class="math">\ge</span> or <span class="math">=</span>, the origin <span class="math">\vec{x} = \mathbf{0}</span> is not feasible.</p>
+                <p>Multiply rows by <span class="math">-1</span> so all <span class="math">b_i \ge 0</span>. Add non-negative <strong>artificial variables</strong> <span class="math">a_i \ge 0</span>:</p>
+                <div class="math-block">
+                  <span class="math">A\vec{x} + \vec{a} = \vec{b}</span>
+                </div>
+                <p><strong>Phase I Auxiliary LP:</strong> Minimize the sum of artificial variables:</p>
+                <div class="math-block">
+                  <span class="math">\min W = \sum_{i=1}^m a_i</span>
+                </div>
+                <p>Starting BFS is trivial: set <span class="math">\vec{x} = \mathbf{0}</span> and <span class="math">\vec{a} = \vec{b} \ge \mathbf{0}</span>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Phase I Outcomes &amp; Transition to Phase II</span></div>
+                <ul class="clean-list">
+                  <li class="fragment"><strong>Case 1 (<span class="math">\min W > 0</span>):</strong> It is impossible to drive artificial variables to 0. The original LP is <strong>infeasible</strong>! Terminate.</li>
+                  <li class="fragment"><strong>Case 2 (<span class="math">\min W = 0</span>):</strong> All artificial variables are driven to 0. We have discovered a genuine BFS for the original problem!</li>
+                </ul>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Transition to Phase II</span></div>
+                <p>Discard artificial variables, restore original objective <span class="math">\vec{c}^\top \vec{x}</span> in Row 0, and run standard Simplex from the discovered BFS!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the geometry of Phase I: artificial variables expand the space into higher dimensions where a starting corner is obvious. Minimizing artificial variables drags the search down onto the true feasible polytope.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: POLYNOMIAL-TIME LP SOLVERS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Theoretical Breakthroughs</span>
+              <h2>Polynomial-Time LP Solvers: Ellipsoid &amp; Interior-Point</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Khachiyan (1979) proved LP is in P; Karmarkar (1984) made interior-point practical</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm Family</th>
+                    <th>Trajectory Style</th>
+                    <th>Theoretical Complexity</th>
+                    <th>Practical Performance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Simplex Method (Dantzig 1947)</strong></td>
+                    <td>Boundary vertex-walk along edges</td>
+                    <td>Exponential <span class="math">O(2^n)</span> worst-case</td>
+                    <td class="cell-optimal">Blazing fast in practice (<span class="math">O(m)</span> pivots)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ellipsoid Method (Khachiyan 1979)</strong></td>
+                    <td>Shrinking ellipsoids enclosing feasible set</td>
+                    <td class="cell-optimal">Polynomial <span class="math">O(n^6 L)</span> (First proof that LP <span class="math">\in</span> P!)</td>
+                    <td>Slow in practice; theoretical separation oracle</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Interior-Point (Karmarkar 1984)</strong></td>
+                    <td>Smooth trajectory through interior of polytope</td>
+                    <td class="cell-optimal">Polynomial <span class="math">O(n^{3.5} L)</span></td>
+                    <td class="cell-optimal">Competes with Simplex on massive scale</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Almost-Linear IPM (Chen et al. 2022)</strong></td>
+                    <td><span class="math">\ell_1</span>-norm barrier on graph flows</td>
+                    <td class="cell-optimal"><span class="math">m^{1+o(1)}</span> for network flows</td>
+                    <td>Cutting-edge research frontier</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="insight-box">
+                <div class="box-title"><span>Why the Ellipsoid Method Matters</span></div>
+                <p>By the Grötschel-Lovász-Schrijver theorem (1981), Ellipsoid optimizes in polynomial time even over polytopes with <strong>exponentially many constraints</strong>, as long as an efficient separation oracle exists!</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Smale's 9th Problem (Open)</span></div>
+                <p>Is there a <strong>strongly polynomial</strong> algorithm for general Linear Programming (number of arithmetic operations independent of bit-length <span class="math">L</span>)? Still open!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast the paths: Simplex crawls along the jagged outer edges of the polytope. Interior-point methods dive straight through the middle of the polytope using barrier penalty functions.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON REFERENCE IMPLEMENTATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Simplex Tableau Solver in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Full tableau pivot engine implementing Bland's anti-cycling rule</span>
+          </div>
+          <div class="slide-body stack">
+            <pre class="code-block"><code><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">simplex_solver</span>(c, A, b):
+    <span class="cm"># Solves max c^T x s.t. Ax <= b, x >= 0 assuming b >= 0</span>
+    m, n = A.shape
+    <span class="cm"># Build tableau: [Row 0: -c, 0 slack, 0 RHS] / [Constraints: A, I, b]</span>
+    tab = np.zeros((m + <span class="num">1</span>, n + m + <span class="num">1</span>), dtype=float)
+    tab[<span class="num">0</span>, :n] = -c
+    tab[<span class="num">1</span>:, :n] = A
+    tab[<span class="num">1</span>:, n:n + m] = np.eye(m)
+    tab[<span class="num">1</span>:, -<span class="num">1</span>] = b
+    basis = list(range(n, n + m))
+
+    <span class="kw">while</span> <span class="kw">True</span>:
+        <span class="cm"># Bland's rule: smallest index with negative reduced cost in Row 0</span>
+        candidates = [j <span class="kw">for</span> j <span class="kw">in</span> range(n + m) <span class="kw">if</span> tab[<span class="num">0</span>, j] &lt; -<span class="num">1e-9</span>]
+        <span class="kw">if not</span> candidates: <span class="kw">break</span>  <span class="cm"># Optimal!</span>
+        e = candidates[<span class="num">0</span>]
+
+        <span class="cm"># Minimum ratio test with Bland's tie breaking</span>
+        ratios = []
+        <span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, m + <span class="num">1</span>):
+            <span class="kw">if</span> tab[i, e] &gt; <span class="num">1e-9</span>:
+                ratios.append((tab[i, -<span class="num">1</span>] / tab[i, e], basis[i - <span class="num">1</span>], i))
+        <span class="kw">if not</span> ratios: <span class="kw">return</span> <span class="str">"Unbounded"</span>
+        _, _, p_row = min(ratios, key=<span class="kw">lambda</span> x: (x[<span class="num">0</span>], x[<span class="num">1</span>]))
+
+        <span class="cm"># Gauss-Jordan pivot</span>
+        tab[p_row, :] /= tab[p_row, e]
+        <span class="kw">for</span> i <span class="kw">in</span> range(m + <span class="num">1</span>):
+            <span class="kw">if</span> i != p_row:
+                tab[i, :] -= tab[i, e] * tab[p_row, :]
+        basis[p_row - <span class="num">1</span>] = e
+
+    sol = np.zeros(n)
+    <span class="kw">for</span> i, b_idx <span class="kw">in</span> enumerate(basis):
+        <span class="kw">if</span> b_idx &lt; n: sol[b_idx] = tab[i + <span class="num">1</span>, -<span class="num">1</span>]
+    <span class="kw">return</span> tab[<span class="num">0</span>, -<span class="num">1</span>], sol
+</code></pre>
+            <div class="insight-box">
+              <div class="box-title"><span>Verification Note</span></div>
+              <p>Lines 15 and 23 implement Bland's anti-cycling rule: choosing the smallest index among candidate columns and breaking ratio ties by the smallest basic index. This guarantees termination without infinite loops.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Trace lines 26-29: the Gauss-Jordan elimination normalizes the pivot row to 1 at column e, then zeroes out all other entries in column e, maintaining the identity matrix structure for the new basis.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Polyhedra &amp; Simplex Mechanics</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of reduced costs, extreme points, and cycling</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> In a maximization Simplex tableau, variable <span class="math">x_3</span> is currently non-basic and has reduced cost <span class="math">\bar{c}_3 = +4.5</span>. However, when inspecting column 3 across all constraint rows, all entries are non-positive (<span class="math">a_{i, 3} \le 0</span> for all <span class="math">i \ge 1</span>). What does this imply about the linear program?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Since reduced cost is positive, current solution is not optimal.">
+                  <strong>A.</strong> The current solution is optimal and no further pivots are required.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! When c_bar_e > 0, increasing x_e strictly increases objective z. If all constraint entries a_{i, e} <= 0, no basic variable ever decreases as x_e increases! Thus x_e can be increased to +infinity without violating feasibility, proving the LP is unbounded.">
+                  <strong>B.</strong> The linear program is <strong>unbounded</strong> (<span class="math">OPT = +\infty</span>) because <span class="math">x_3</span> can increase indefinitely without violating any constraint.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The tableau already has a basic feasible solution; it cannot be infeasible.">
+                  <strong>C.</strong> The linear program is infeasible.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Degeneracy occurs when basic variables are zero, not when column coefficients are negative.">
+                  <strong>D.</strong> Simplex will cycle indefinitely.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Why does Bland's rule choose the candidate variable with the <em>smallest subscript</em>, rather than Dantzig's traditional rule of choosing the candidate with the <em>largest positive reduced cost</em>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Bland's rule does not minimize pivot count; in fact, Dantzig's rule often takes fewer pivots in practice!">
+                  <strong>A.</strong> Because smallest subscript minimizes the total number of pivots.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Dantzig's rule can enter infinite loops (cycling) on degenerate polyhedra where pivots yield step length 0. Bland's lexicographic tie-breaking provably prevents cycling, guaranteeing finite termination on every LP.">
+                  <strong>B.</strong> Because it mathematically guarantees that Simplex will never enter an infinite cycle on degenerate polyhedra.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Bland's rule still takes exponential worst-case time on Klee-Minty variations.">
+                  <strong>C.</strong> Because it makes the Simplex algorithm run in polynomial time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Bland's rule applies to standard floating-point tableaus.">
+                  <strong>D.</strong> Because integer indices prevent floating-point rounding errors.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 05a: we have mastered the geometry of polytopes and the primal Simplex algorithm. In Lecture 05b, we delve into Duality Theory, Farkas' Lemma, Complementary Slackness, and Total Unimodularity!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

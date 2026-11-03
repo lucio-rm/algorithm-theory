@@ -78,10 +78,15 @@ flowchart TD
 
 ## 3. Optimization & Structural Conjectures
 
-### 3.1 The Unique Games Conjecture (UGC)
+### 3.1 The Unique Games Conjecture (UGC) & The 2-to-2 Games Breakthrough
 - **Statement**: For every $\epsilon, \delta > 0$, there exists an alphabet size $k = k(\epsilon, \delta)$ such that it is $\text{NP}$-hard to distinguish whether a 2-prover 1-round game where all constraint relations are permutations (bijections) has value $\ge 1 - \epsilon$ or value $\le \delta$.
 - **Origin**: Subhash Khot (STOC 2002).
-- **Current Status**: Open. Significant progress via the **2-to-2 Games Theorem** (Khot, Minzer, Safra 2018; Dinur et al. 2018), which resolved the 2-to-2 version of the conjecture.
+- **The Landmark 2-to-2 Games Breakthrough (Khot, Minzer & Safra, FOCS 2018 Best Paper; Dinur et al. 2018)**:
+  - For 16 years, whether any non-trivial multi-prover game with small multi-valued constraints was NP-hard remained open.
+  - In a celebrated breakthrough, **Subhash Khot, Dor Minzer, and Muli Safra (2018)** proved the **2-to-2 Games Conjecture with Imperfect Completeness**: it is $\text{NP}$-hard to distinguish whether a 2-to-2 constraint game has value $\ge \frac{1}{2}$ or value $\le \epsilon$.
+  - The proof developed **Grassmann Graph Hypercontractivity**: analyzing global-to-local expansion on Grassmann manifolds (subspaces of $\mathbb{F}_2^n$), establishing an invariance principle over high-dimensional linear algebraic topologies.
+  - **Direct Consequence**: Unconditionally proved that Minimum Vertex Cover is $\text{NP}$-hard to approximate within factor $\sqrt{2} \approx 1.414$ (beating the $1.3606$ Dinur-Safra bound without assuming UGC).
+- **Current Status of Full UGC**: Open. The 2-to-2 theorem proved the "half-completeness" step; closing the gap from $1/2$ to $1 - \epsilon$ for 1-to-1 permutations remains the foremost frontier in hardness of approximation.
 - **Why It Matters**: UGC is the central linchpin of optimal inapproximability:
   - Implies Goemans-Williamson's $0.87856$ SDP rounding is optimal for Max-Cut.
   - Implies $2 - \epsilon$ is the optimal approximation factor for Vertex Cover.
@@ -91,11 +96,23 @@ flowchart TD
 ### 3.2 Matrix Multiplication Exponent: Is $\omega = 2$?
 - **Statement**: Does the exponent of matrix multiplication $\omega$ equal $2$? That is, can two $n \times n$ matrices be multiplied in $O(n^{2+\epsilon})$ arithmetic operations for every $\epsilon > 0$?
 - **Origin**: Volker Strassen (1969) proved $\omega \le \log_2 7 \approx 2.807$.
-- **Current Status**: Open. As of 2024–2026, the world record stands at:
-  $$\omega < 2.37155 \quad (\text{Alman, Duan, Vassilevska Williams, Xu, Xu \& Zhou, SODA 2025 / arXiv 2024}).$$
+- **Chronological Descent of the World Record (1969–2026)**:
+  1. **Strassen (1969)**: $\omega < 2.807355$ ($2 \times 2$ tensor rank 7).
+  2. **Bini, Capovani, Lotti & Romani (1979)**: $\omega < 2.7799$ (border rank).
+  3. **Schönhage (1981)**: $\omega < 2.548$ (asymptotic sum inequality).
+  4. **Coppersmith & Winograd (1990)**: $\omega < 2.3755$ (laser method on the CW tensor).
+  5. **Stothers (2010)**: $\omega < 2.37369$ (4th power of CW tensor).
+  6. **Virginia Vassilevska Williams (STOC 2012)**: $\omega < 2.372864$ (8th power of CW tensor).
+  7. **François Le Gall (ISSAC 2014)**: $\omega < 2.3728639$ (convex optimization on CW tensor powers).
+  8. **Josh Alman & Virginia Vassilevska Williams (SODA 2021)**: $\omega < 2.3728596$ (analyzing negative diagonals).
+  9. **Ran Duan, Hongxun Wu & Renfei Zhou (FOCS 2022 / arXiv 2022)**: $\omega < 2.37188$ via asymmetric hashing and combination loss reduction!
+  10. **Virginia Vassilevska Williams, Yinzhan Xu, Zixuan Xu & Renfei Zhou (SODA 2024 / arXiv 2023)**: $\omega < 2.37156$ by combining higher-power laser method with new dual padding constructions.
+  11. **Josh Alman, Ran Duan, Virginia Vassilevska Williams, Yinzhan Xu, Zixuan Xu & Renfei Zhou (SODA 2025 / arXiv 2024)**: Current world record:
+      $$\omega < 2.37155.$$
 - **Active Structural Barriers**:
-  - *Laser Method Barrier* (Ambainis, Filmus, Le Gall STOC 2014): The classical Coppersmith-Winograd laser method cannot prove $\omega < 2.3078$ using powers of the standard CW tensor.
-  - *Group-Theoretic / Coppersmith-Winograd Barriers* (Alman & Vassilevska Williams 2018; Blasiak et al. 2017; Cohen & Peng 2024): Any approach using abelian group algebras or standard tensor powerings of symmetric tensors hits structural limits above $2.11$.
+  - *Laser Method Barrier* (Ambainis, Filmus & Le Gall, STOC 2014): The classical Coppersmith-Winograd laser method applied to the standard CW tensor *cannot* prove $\omega < 2.3078$.
+  - *Powers of CW Tensor Barrier* (Alman & Vassilevska Williams, FOCS 2018): Any application of the laser method to *any* tensor power of the Coppersmith-Winograd tensor cannot prove $\omega \le 2.168$.
+  - *Group-Theoretic / Coppersmith-Winograd Barriers* (Blasiak et al. 2017; Michael Cohen & Richard Peng, STOC 2024): Any approach using abelian group algebras or symmetric tensor powerings hits structural representation-theoretic limits above $2.11$. Reaching $\omega = 2$ requires a completely novel tensor family outside the Coppersmith-Winograd lineage.
 - **Why It Matters**: $\omega$ governs the asymptotic complexity of determinant computation, matrix inversion, LUP decomposition, context-free grammar parsing, and algebraic dynamic subgraph connectivity.
 
 ### 3.3 Strongly Polynomial Linear Programming (Smale's 9th Problem)

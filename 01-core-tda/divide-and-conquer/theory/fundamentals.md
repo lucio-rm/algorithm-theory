@@ -14,6 +14,18 @@ Many computational problems appear at first sight to require comparing every pai
 3. **Large-Integer Cryptography, Signal Processing, and Linear Algebra**: Multiplying $n$-bit integers or degree-$n$ polynomials naively takes $\Theta(n^2)$ operations, and multiplying $n \times n$ matrices takes $\Theta(n^3)$. By exploiting algebraic identities over subproblems, **Karatsuba** ($O(n^{\log_2 3})$), **Cooley–Tukey FFT** ($O(n \log n)$), and **Strassen** ($O(n^{\log_2 7})$) break what were long believed to be unassailable lower bounds.
 4. **Order Statistics Without Sorting**: Finding the median of $n$ unsorted elements by sorting costs $\Theta(n \log n)$. Can a deterministic algorithm guarantee worst-case linear time $\Theta(n)$? The **Blum–Floyd–Pratt–Rivest–Tarjan (BFPRT)** median-of-medians algorithm achieves this via an asymmetric divide-and-conquer recurrence.
 
+### 1.1 Historical Genesis and Foundational Breakthroughs
+
+The Divide-and-Conquer paradigm evolved through pivotal breakthroughs driven by concrete theoretical dilemmas and computing limitations:
+
+- **1945 — John von Neumann (Merge Sort)**: In a memorandum preparing programs for the EDVAC, von Neumann introduced Merge Sort. The practical necessity was sorting massive datasets stored sequentially on magnetic tapes, where random access was prohibitive but merging two ordered streams required only sequential scans.
+- **1960/1962 — Anatoly Karatsuba (Sub-Quadratic Multiplication)**: At a 1960 Moscow State University seminar led by Andrey Kolmogorov, Kolmogorov conjectured that multiplying two $n$-digit numbers inherently required $\Omega(n^2)$ bit operations. Within a week, 23-year-old student Anatoly Karatsuba discovered the 3-multiplication trick, disproving the conjecture with $T(n) = 3T(n/2) + O(n) = \Theta(n^{\log_2 3}) \approx \Theta(n^{1.585})$. It was published in *Doklady Akademii Nauk SSSR* in 1962.
+- **1965 — J. W. Cooley and John Tukey (Fast Fourier Transform)**: While serving on President Kennedy's Science Advisory Committee, Tukey needed an efficient method to analyze seismic signals to detect Soviet underground nuclear tests, while Cooley sought to compute Fourier coefficients for crystallography. Their algorithm reduced the Discrete Fourier Transform from $\Theta(N^2)$ to $\Theta(N \log N)$ operations.
+- **1969 — Volker Strassen (Sub-Cubic Matrix Multiplication)**: In his paper *"Gaussian Elimination is Not Optimal"*, Strassen showed that multiplying $2 \times 2$ matrices over an arbitrary ring requires only 7 scalar multiplications instead of 8, achieving $\Theta(n^{\log_2 7}) \approx \Theta(n^{2.807})$.
+- **1973 — Blum, Floyd, Pratt, Rivest, and Tarjan (BFPRT Median-of-Medians)**: Hoare's Quickselect (1961) achieved $O(n)$ average time but degraded to $\Theta(n^2)$ in the worst case. In *"Time Bounds for Selection"*, the five authors introduced the 5-element median-of-medians pivot, guaranteeing deterministic worst-case $\Theta(n)$ selection.
+- **1976 — Jon Bentley and Michael Shamos (Closest Pair of Points)**: In their seminal STOC 1976 paper, Bentley and Shamos extended divide-and-conquer to multidimensional space, introducing the $y$-sorted strip packing lemma to achieve $O(n \log n)$ 2D closest pair.
+- **1980 / 1998 — Recurrence Master Theorems**: Bentley, Haken, and Saxe (1980) unified standard divide-and-conquer recurrences into the Master Theorem, while Mohamad Akra and Louay Bazzi (1998) resolved the open problem of analyzing unbalanced divide-and-conquer recurrences via integral calculus.
+
 ---
 
 ## 2. Mathematical Foundations: Recurrences, Master Theorem, and Akra–Bazzi

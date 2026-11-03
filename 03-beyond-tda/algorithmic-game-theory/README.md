@@ -87,6 +87,38 @@ For 2-player bimatrix games $(A, B) \in \mathbb{R}^{m \times n} \times \mathbb{R
 4. A pair $(x, y) \neq (0, 0)$ is **completely labeled** if every label $k \in \{1, \dots, m+n\}$ is present. Completely labeled points correspond bijectively to Nash equilibria.
 5. The algorithm drops a label $k_0$ at the origin $(0, 0)$ and follows a 1-dimensional piecewise linear path of almost-completely labeled vertices until it hits another completely labeled endpoint.
 
+### 3.3 The Mechanics of the PPAD-Completeness Proof (Daskalakis et al. 2006, Chen & Deng 2006)
+
+Why is computing a Nash equilibrium so computationally intractable, even though Nash's Theorem (1950) guarantees that an equilibrium always exists?
+
+The complexity class $\mathbf{PPAD}$ (Polynomial Parity Argument on Directed Graphs), defined by Christos Papadimitriou (1994), captures search problems whose existence is guaranteed by a parity argument: in every directed graph where each vertex has in-degree $\le 1$ and out-degree $\le 1$, if there is a known source (in-degree 0, out-degree 1), there MUST exist at least one other endpoint (sink or source).
+
+The canonical $\mathbf{PPAD}$-complete problem is **$\text{End-of-the-Line}$**:
+- Given an exponentially large directed graph implicit in polynomial-time successor/predecessor boolean circuits $S(v)$ and $P(v)$, with a known source $v_0 = 0^n$, find another vertex $v \ne v_0$ that has in-degree 0 or out-degree 0.
+
+#### The Daskalakis–Goldberg–Papadimitriou (2006) / Chen–Deng (2006) Master Reduction
+The reduction from $\text{End-of-the-Line}$ to 2-Player Nash Equilibrium follows a cascade of structural reductions:
+$$\text{End-of-the-Line} \xrightarrow{\text{Sperner/Hex}} \text{Brouwer Fixed Point} \xrightarrow{\text{Arithmetic}} \text{GCIRCUIT} \xrightarrow{\text{Simulation}} \text{Graphical Games} \xrightarrow{\text{Bimatrix}} \text{2-Player Nash}$$
+
+1. **Brouwer Fixed Point on 3D Simplicial Complex**:  
+   Embed the exponential path of $\text{End-of-the-Line}$ into a 3D discretized cube $[0, 1]^3$ colored using Sperner-admissible labels. A pan-chromatic simplex corresponds to an approximate Brouwer fixed point $f(x) \approx x$.
+2. **Generalized Circuit ($\text{GCIRCUIT}$)**:  
+   Construct an arithmetic circuit over bounded values in $[0, 1]$ composed of arithmetic gates:
+   - Addition gate: $z = \min(1, x + y)$
+   - Multiplication gate: $z = x \cdot y$
+   - Constant gate: $z = \alpha$
+   - Comparator gate: $z = 1$ if $x > y$ else $0$
+   - Copy gate: $z = x$
+3. **Game-Theoretic Simulation of Gates**:  
+   Each wire $w$ in the circuit corresponds to a player in a game whose mixed strategy $p_w \in [0, 1]$ represents the numerical signal on the wire.
+   - For an addition gate $z = x + y$, payoffs are configured such that player $z$'s unique best response against mixed strategies $p_x$ and $p_y$ sets $p_z = \min(1, p_x + p_y)$.
+4. **Reduction to 2-Player Bimatrix Games (Chen & Deng 2006)**:  
+   In a graphical game, each player only interacts with neighbors. Chen & Deng created a 2-player game where:
+   - Player 1 plays an entire assignment to all odd-indexed players of the graphical game.
+   - Player 2 plays an entire assignment to all even-indexed players.
+   - Cross-penalties force players to behave as a coordinated simulation of all $n$ gates simultaneously.
+   - If an algorithm could compute an $\epsilon$-approximate Nash equilibrium in polynomial time for $\epsilon = 1/\text{poly}(n)$, it would invert the $\text{GCIRCUIT}$, solving $\text{End-of-the-Line}$ and establishing $\mathbf{P} = \mathbf{PPAD}$.
+
 ---
 
 ## 4. Efficiency of Equilibria: Price of Anarchy and Smoothness
@@ -128,6 +160,34 @@ $$\sum_{i=1}^n C_i(s_i^*, s_{-i}) \le \lambda \, \text{Cost}(s^*) + \mu \, \text
 For atomic congestion games with affine latency functions $\ell_e(x) = a_e x + b_e$, the game is $(5/3, 1/3)$-smooth, yielding the famous Christodoulou-Koutsoupias / Roughgarden bound:
 $$\text{PoA} \le \frac{5/3}{1 - 1/3} = \frac{5/3}{2/3} = \frac{5}{2} = 2.5$$
 
+### 4.4 The Full Scope of Roughgarden's $(\lambda, \mu)$-Smoothness Framework
+
+Tim Roughgarden's smoothness framework (Roughgarden 2009, 2015; Syrgkanis & Tardos 2013) is a master theorem for bounding inefficiency across solution concepts:
+
+#### The Robustness Hierarchy
+If a game is $(\lambda, \mu)$-smooth, the Price of Anarchy bound $\text{PoA} \le \frac{\lambda}{1 - \mu}$ holds not merely for Pure Nash Equilibria, but across the entire hierarchy of strategic solutions:
+$$\text{Pure Nash} \subseteq \text{Mixed Nash} \subseteq \text{Correlated Equilibria (CE)} \subseteq \text{Coarse Correlated Equilibria (CCE)} \subseteq \text{No-Regret Learning Sequences}$$
+
+**Theorem 4.2 (Price of Total Anarchy for CCE)**:  
+Let $\sigma$ be a Coarse Correlated Equilibrium of a $(\lambda, \mu)$-smooth cost minimization game:
+$$\mathbb{E}_{s \sim \sigma}[\text{Cost}(s)] \le \frac{\lambda}{1 - \mu} \text{Cost}(s^*)$$
+*Proof.* In a CCE, no player benefits from unilaterally deviating to a fixed action $s_i^*$ without seeing the recommendation:
+$$\mathbb{E}_{s \sim \sigma}[C_i(s)] \le \mathbb{E}_{s \sim \sigma}[C_i(s_i^*, s_{-i})]$$
+Summing over all $n$ players and applying linearity of expectation:
+$$\mathbb{E}_{s \sim \sigma}[\text{Cost}(s)] = \sum_{i=1}^n \mathbb{E}_{s \sim \sigma}[C_i(s)] \le \sum_{i=1}^n \mathbb{E}_{s \sim \sigma}[C_i(s_i^*, s_{-i})] = \mathbb{E}_{s \sim \sigma}\left[ \sum_{i=1}^n C_i(s_i^*, s_{-i}) \right]$$
+By $(\lambda, \mu)$-smoothness:
+$$\sum_{i=1}^n C_i(s_i^*, s_{-i}) \le \lambda \text{Cost}(s^*) + \mu \text{Cost}(s)$$
+Taking expectation under $\sigma$:
+$$\mathbb{E}_{s \sim \sigma}[\text{Cost}(s)] \le \lambda \text{Cost}(s^*) + \mu \mathbb{E}_{s \sim \sigma}[\text{Cost}(s)]$$
+Rearranging terms (since $\mu < 1$):
+$$(1 - \mu) \mathbb{E}_{s \sim \sigma}[\text{Cost}(s)] \le \lambda \text{Cost}(s^*) \implies \frac{\mathbb{E}_{s \sim \sigma}[\text{Cost}(s)]}{\text{Cost}(s^*)} \le \frac{\lambda}{1 - \mu} \quad \blacksquare$$
+
+#### Extension to Bayesian Games & Combinatorial Auctions (Syrgkanis & Tardos, 2013)
+In incomplete-information games, player valuations $v_i \sim F_i$ are drawn from independent distributions.
+- **Smoothness in Auctions**: An auction is $(\lambda, \mu)$-smooth if for every valuation profile $v$ and bids $b$, there exists a deviation $b_i^*(v_i)$ such that:
+  $$\sum_{i=1}^n u_i(b_i^*(v_i), b_{-i}) \ge \lambda \text{SW}(v) - \mu \sum_{i=1}^n p_i(b)$$
+- Syrgkanis & Tardos (STOC 2013) proved that simultaneous first-price and second-price auctions for submodular combinatorial valuations are $(1 - 1/e, 1)$-smooth, establishing that the Price of Anarchy is at most $\frac{e}{e - 1} \approx 1.58$ (first-price) or 2.0 (second-price).
+
 ---
 
 ## 5. Mechanism Design: VCG and Gale-Shapley Matching
@@ -149,6 +209,75 @@ Given $n$ men and $n$ women, each with a strict preference ranking over the oppo
 > **Theorem (Gale & Shapley 1962 — Nobel Prize 2012)**:  
 > *The Propose-and-Reject (Deferred Acceptance) algorithm computes a stable matching in $O(n^2)$ time. The resulting matching is **man-optimal** (every man obtains his best possible partner across all stable matchings) and **woman-pessimal**.*  
 > *Furthermore, truth-telling is a dominant strategy for all proposing agents (Dubins & Freedman 1981; Roth 1982).*
+
+### 5.3 Myerson's Optimal Auction Design and Ironing (1981 — Nobel Prize 2007)
+
+While VCG maximizes Social Welfare $\sum_i v_i$, it does not maximize the **seller's revenue**. Roger Myerson (1981) completely solved the revenue-maximization problem for single-item auctions.
+
+#### The Revelation Principle and Myerson's Lemma
+By the Revelation Principle, any mechanism can be simulated by a direct-revelation mechanism where players truthfully report their valuations.
+For a single bidder with private valuation $v \sim F$ on $[0, v_{\max}]$ with density $f(v) > 0$:
+Let $x(v) \in [0, 1]$ be the allocation probability, and $p(v)$ be the expected payment.
+
+**Theorem 5.1 (Myerson's Lemma — Incentive Compatibility Characterization).**  
+A single-parameter mechanism $(x, p)$ is Dominant-Strategy Incentive Compatible (DSIC) if and only if:
+1. The allocation rule $x(v)$ is **monotonically non-decreasing**: $v \ge v' \implies x(v) \ge x(v')$.
+2. The payment rule is pinned down by the integral formula:
+   $$p(v) = v \cdot x(v) - \int_0^v x(t) dt$$
+
+#### Virtual Valuations and Revenue Equivalence
+Integrating by parts over $v \sim F$, Myerson proved that the expected revenue equals the expected **virtual welfare**:
+$$\mathbb{E}_{v \sim F}[p(v)] = \int_0^{v_{\max}} p(v) f(v) dv = \int_0^{v_{\max}} \psi(v) x(v) f(v) dv = \mathbb{E}_{v \sim F}[\psi(v) x(v)]$$
+where the **virtual valuation** is:
+$$\psi(v) = v - \frac{1 - F(v)}{f(v)}$$
+
+- **Regular Distributions**: If $\psi(v)$ is strictly monotonically increasing in $v$ (true for Uniform, Exponential, Normal, Pareto distributions), the optimal auction simply awards the item to the bidder with the highest virtual valuation $\psi_i(v_i)$, provided $\psi_i(v_i) \ge 0$.
+- **Optimal Reserve Price**: The seller sets a reserve price $r^* = \psi^{-1}(0)$. Any bid below $r^*$ has negative virtual valuation and is rejected!
+
+#### Non-Regular Distributions & Myerson's Ironing Technique
+What if $\psi(v)$ is not monotonic (e.g., bimodal distributions)? Pointwise maximizing $\psi_i(v_i) x_i(v_i)$ would violate the monotonicity of $x(v)$!
+Myerson introduced **ironing**:
+1. Transform valuation $v$ to quantile / probability space: $q = 1 - F(v) \in [0, 1]$.
+2. Define the revenue curve: $R(q) = q \cdot v(q)$.
+3. Compute the **concave majorant** (upper convex hull) $\bar{R}(q)$ of $R(q)$.
+4. The ironed virtual valuation is the negative derivative of the concave majorant:
+   $$\bar{\psi}(v) = -\bar{R}'(1 - F(v))$$
+Since $\bar{R}$ is concave, its derivative $\bar{R}'$ is non-increasing, ensuring $\bar{\psi}(v)$ is monotonically non-decreasing. The optimal auction allocates according to $\bar{\psi}_i(v_i)$.
+
+---
+
+### 5.4 Imperfect-Information Extensive-Form Games and Counterfactual Regret Minimization (CFR)
+
+In sequential games with hidden information (e.g., Poker, multi-robot coordination, autonomous negotiation), players move sequentially without knowing the complete history of prior moves or nature's chance decisions.
+
+#### Extensive-Form Game Representation
+An imperfect-information extensive-form game consists of:
+- A game tree of nodes $\mathcal{H}$, with root $h_0$ and terminal nodes $\mathcal{Z}$.
+- Active player function $P(h) \in \{1, \dots, n\} \cup \{c\}$ ($c$ is chance/nature).
+- Available actions $A(h)$ at node $h$.
+- **Information sets $\mathcal{I}_i$**: A partition of player $i$'s decision nodes such that player $i$ cannot distinguish among nodes $h_1, h_2 \in I$. Consequently, the action set $A(I)$ and behavioral strategy $\sigma_i(\cdot \mid I) \in \Delta(A(I))$ must be identical for all $h \in I$.
+
+#### Counterfactual Value and Regret (Zinkevich et al., NIPS 2007)
+Let $\pi^\sigma(h)$ be the probability of reaching node $h$ under joint strategy profile $\sigma$. Let $\pi_{-i}^\sigma(h)$ be the probability attributable to chance and all players except $i$.
+The **counterfactual value** of information set $I$ for player $i$ is:
+$$v_i(\sigma, I) = \sum_{h \in I} \sum_{z \in \mathcal{Z}, h \sqsubset z} \pi_{-i}^\sigma(h) \pi^\sigma(h \to z) u_i(z)$$
+where $h \sqsubset z$ denotes that node $h$ precedes terminal node $z$.
+
+The **counterfactual regret** at iteration $t$ for choosing action $a \in A(I)$ instead of $\sigma_i^t(I)$ is:
+$$r_i^t(I, a) = v_i(\sigma_{(I \to a)}^t, I) - v_i(\sigma^t, I)$$
+Cumulative counterfactual regret after $T$ iterations:
+$$R_i^T(I, a) = \sum_{t=1}^T r_i^t(I, a)$$
+
+#### The CFR Regret-Matching Algorithm
+At iteration $T+1$, player $i$'s behavioral strategy at information set $I$ is updated via **regret matching**:
+$$\sigma_i^{T+1}(I, a) = \begin{cases} \frac{R_i^{T, +}(I, a)}{\sum_{a' \in A(I)} R_i^{T, +}(I, a')} & \text{if } \sum_{a'} R_i^{T, +}(I, a') > 0 \\ \frac{1}{|A(I)|} & \text{otherwise} \end{cases}$$
+where $R_i^{T, +}(I, a) = \max(0, R_i^T(I, a))$.
+
+**Theorem 5.2 (Convergence of CFR — Zinkevich et al., 2007).**  
+In any finite two-player zero-sum extensive-form game, the time-averaged strategy profile:
+$$\bar{\sigma}_i^T(I, a) = \frac{\sum_{t=1}^T \pi_i^{\sigma^t}(I) \sigma_i^t(I, a)}{\sum_{t=1}^T \pi_i^{\sigma^t}(I)}$$
+converges to an exact Nash equilibrium at rate $O\left( \frac{|\mathcal{I}_i| \sqrt{|A|}}{\sqrt{T}} \right)$.
+In heads-up limit Texas Hold'em, CFR and its variants (CFR+, Deep CFR) solved the game (Bowling et al., *Science* 2015) and defeated top human poker professionals (Libratus, Brown & Sandholm, *Science* 2018).
 
 ---
 
@@ -405,14 +534,67 @@ The mechanism chooses $\omega^*$ to maximize $\hat{v}_i(\omega) + \sum_{j \neq i
 
 ---
 
+### Exercise 4: Myerson's Virtual Valuation and Monopoly Reserve Price
+- **Difficulty**: `Level 3`
+- **Topic**: Optimal Mechanism Design and Revenue Maximization.
+- **Statement**:  
+  Consider a single bidder whose private valuation follows an exponential distribution with parameter $\lambda > 0$: $F(v) = 1 - e^{-\lambda v}$ for $v \ge 0$.
+  1. Compute the bidder's virtual valuation function $\psi(v)$.
+  2. Prove that the distribution is regular.
+  3. Determine the seller's optimal monopoly reserve price $r^*$.
+
+<details>
+<summary><strong>Hint & Solution</strong></summary>
+
+1. **Virtual Valuation Calculation**:
+   The probability density function is $f(v) = \lambda e^{-\lambda v}$.
+   The tail probability is $1 - F(v) = e^{-\lambda v}$.
+   By Definition 5.1:
+   $$\psi(v) = v - \frac{1 - F(v)}{f(v)} = v - \frac{e^{-\lambda v}}{\lambda e^{-\lambda v}} = v - \frac{1}{\lambda}$$
+2. **Regularity**:
+   The derivative is $\psi'(v) = 1 > 0$ for all $v$. Since $\psi(v)$ is strictly monotonically increasing, the exponential distribution is regular.
+3. **Optimal Reserve Price**:
+   The optimal reserve price solves $\psi(r^*) = 0$:
+   $$r^* - \frac{1}{\lambda} = 0 \implies r^* = \frac{1}{\lambda}$$
+   The optimal monopoly reserve price equals the mean of the exponential distribution! $\blacksquare$
+</details>
+
+---
+
+### Exercise 5: Counterfactual Regret Minimization Convergence
+- **Difficulty**: `Level 5`
+- **Topic**: Extensive-Form Games with Imperfect Information.
+- **Statement**:  
+  In a finite two-player zero-sum extensive-form game, let $R_i^T(I, a)$ be the cumulative counterfactual regret of player $i$ at information set $I$.
+  Prove that if for all information sets $I \in \mathcal{I}_i$ and actions $a \in A(I)$, the regret growth is sublinear, $\max_{a} R_i^T(I, a) \le C \sqrt{T}$, then player $i$'s overall external regret across the entire game satisfies $R_i^T \le C |\mathcal{I}_i| \sqrt{|A|} \sqrt{T}$, and conclude that the time-averaged strategy profile $\bar{\sigma}^T = (\bar{\sigma}_1^T, \bar{\sigma}_2^T)$ converges to an exact Nash equilibrium as $T \to \infty$.
+
+<details>
+<summary><strong>Hint & Solution</strong></summary>
+
+**Proof Sketch**:  
+1. **Regret Decomposition**: Zinkevich et al. (2007, Theorem 3) established that the total average regret of a player in an extensive-form game decomposes as a sum of weighted counterfactual regrets over all information sets:
+   $$R_i^T \le \sum_{I \in \mathcal{I}_i} \max_{a \in A(I)} R_i^{T, +}(I, a)$$
+2. **Local Regret-Matching Bound**: By Blackwell's Approachability Theorem applied to local regret matching at information set $I$, the cumulative regret vector satisfies:
+   $$\sum_{a \in A(I)} (R_i^{T, +}(I, a))^2 \le |A(I)| \cdot \Delta^2 T$$
+   where $\Delta$ is the maximum payoff range. By Cauchy-Schwarz:
+   $$\max_{a \in A(I)} R_i^{T, +}(I, a) \le \sqrt{|A(I)|} \Delta \sqrt{T}$$
+3. **Global Bound & Folk Theorem**: Summing over all information sets:
+   $$\frac{R_i^T}{T} \le \frac{\Delta \sum_{I \in \mathcal{I}_i} \sqrt{|A(I)|}}{\sqrt{T}} \le \frac{\Delta |\mathcal{I}_i| \sqrt{|A|}}{\sqrt{T}} \longrightarrow 0 \quad \text{as } T \to \infty$$
+   In a 2-player zero-sum game, if both players achieve zero average regret ($\frac{R_i^T}{T} \to 0$ for $i \in \{1, 2\}$), the Minimax Theorem guarantees that the joint empirical strategy distribution converges to the set of minimax optimal strategies, which are identical to the Nash Equilibria of the game. $\blacksquare$
+</details>
+
+---
+
 ## 8. Primary Bibliographic References
 
 1. **Nash, J. F. (1950)**. Equilibrium points in $n$-person games. *Proceedings of the National Academy of Sciences*, 36(1), 48–49. DOI: `10.1073/pnas.36.1.48`.
 2. **Nash, J. F. (1951)**. Non-cooperative games. *Annals of Mathematics*, 54(2), 286–295. DOI: `10.2307/1969529`.
-3. **Papadimitriou, C. H. (1994)**. On the complexity of the parity argument and other problems on the border of NP. *Journal of Computer and System Sciences*, 48(3), 498–532. DOI: `10.1016/S0022-0000(05)80063-7`.
-4. **Daskalakis, C., Goldberg, P. W., & Papadimitriou, C. H. (2009)**. The complexity of computing a Nash equilibrium. *SIAM Journal on Computing*, 39(1), 195–259. DOI: `10.1137/070699652`.
-5. **Chen, X., & Deng, X. (2006)**. Settling the complexity of two-player Nash-equilibrium. *47th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, 261–272. DOI: `10.1109/FOCS.2006.69`.
-6. **Koutsoupias, E., & Papadimitriou, C. (1999)**. Worst-case equilibria. *16th Annual Symposium on Theoretical Aspects of Computer Science (STACS)*, 404–413. DOI: `10.1007/3-540-49116-3_38`.
-7. **Roughgarden, T. (2015)**. Intrinsic robustness of the price of anarchy. *Journal of the ACM*, 62(5), 1–42. DOI: `10.1145/2806883`.
-8. **Gale, D., & Shapley, L. S. (1962)**. College admissions and the stability of marriage. *The American Mathematical Monthly*, 69(1), 9–15. DOI: `10.2307/2312726`.
-9. **Nisan, N., Roughgarden, T., Tardos, E., & Vazirani, V. V. (Eds.) (2007)**. *Algorithmic Game Theory*. Cambridge University Press. ISBN: `978-0521872829`.
+3. **Myerson, R. B. (1981)**. Optimal auction design. *Mathematics of Operations Research*, 6(1), 58–73. DOI: `10.1287/moor.6.1.58`.
+4. **Papadimitriou, C. H. (1994)**. On the complexity of the parity argument and other problems on the border of NP. *Journal of Computer and System Sciences*, 48(3), 498–532. DOI: `10.1016/S0022-0000(05)80063-7`.
+5. **Daskalakis, C., Goldberg, P. W., & Papadimitriou, C. H. (2009)**. The complexity of computing a Nash equilibrium. *SIAM Journal on Computing*, 39(1), 195–259. DOI: `10.1137/070699652`.
+6. **Chen, X., & Deng, X. (2006)**. Settling the complexity of two-player Nash-equilibrium. *47th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, 261–272. DOI: `10.1109/FOCS.2006.69`.
+7. **Zinkevich, M., Johanson, M., Bowling, M., & Piccione, C. (2007)**. Regret minimization in games with incomplete information. *Advances in Neural Information Processing Systems (NIPS)*, 20, 1729–1736.
+8. **Roughgarden, T. (2015)**. Intrinsic robustness of the price of anarchy. *Journal of the ACM*, 62(5), 1–42. DOI: `10.1145/2806883`.
+9. **Syrgkanis, V., & Tardos, É. (2013)**. Composable and efficient mechanisms. *45th Annual ACM Symposium on Theory of Computing (STOC)*, 211–220. DOI: `10.1145/2488608.2488635`.
+10. **Gale, D., & Shapley, L. S. (1962)**. College admissions and the stability of marriage. *The American Mathematical Monthly*, 69(1), 9–15. DOI: `10.2307/2312726`.
+11. **Nisan, N., Roughgarden, T., Tardos, E., & Vazirani, V. V. (Eds.) (2007)**. *Algorithmic Game Theory*. Cambridge University Press. ISBN: `978-0521872829`.

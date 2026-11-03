@@ -1,0 +1,1 @@
+../../01-core-tda/linear-programming/python/simplex_and_duality.py

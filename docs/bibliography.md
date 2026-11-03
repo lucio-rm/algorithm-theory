@@ -1,7 +1,7 @@
 # Master Bibliography: Theoretical Computer Science (`docs/bibliography.md`)
 
 **Repository**: `theory-of-algorithms`  
-**Scope**: 97 Primary Research Papers and Canonical Textbooks Across Stages 00–04  
+**Scope**: 115 Primary Research Papers and Canonical Textbooks Across Stages 00–04  
 **Synchronized With**: [`data/references.json`](../data/references.json), [`04-research-frontier/research-papers/`](../04-research-frontier/research-papers/), and [`04-research-frontier/research-areas/`](../04-research-frontier/research-areas/)  
 **Verification Cutoff Date**: November 3, 2026  
 
@@ -9,7 +9,7 @@
 
 ## 1. Overview and Bibliographic Standards
 
-This master bibliography catalogues **97 authoritative works** in theoretical computer science, spanning classical mathematical foundations from 1936 to the frontier STOC/FOCS/SODA breakthroughs of 2022–2026. Every entry is cross-referenced in the structured JSON database [`data/references.json`](../data/references.json) and meets four strict scientific verification standards:
+This master bibliography catalogues **115 authoritative works** in theoretical computer science, spanning classical mathematical foundations from 1936 to the frontier STOC/FOCS/SODA breakthroughs of 2022–2026. Every entry is cross-referenced in the structured JSON database [`data/references.json`](../data/references.json) and meets four strict scientific verification standards:
 
 1. **Verifiable Venues & Identifiers**: Every record includes exact publication venues, active DOIs, official arXiv identifiers, and canonical publisher URLs.
 2. **Strict Cutoff Compliance**: No speculative future citations or synthetic bibliographic records; all works reflect verified preprints or published archival proceedings as of November 3, 2026.
@@ -24,169 +24,147 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 
 | # | Citation Key | Title | Authors | Year | Venue / Publisher | Type | Primary Topic |
 | :-: | :--- | :--- | :--- | :-: | :--- | :-: | :--- |
-| 1 | `[cormen2022introduction]` | **[Introduction to Algorithms (4th Edition)](#cormen2022introduction)** | Thomas H. Cormen et al. | 2022 | MIT Press | `book` | Algorithms & Data Structures Canon |
-| 2 | `[kleinberg2006algorithm]` | **[Algorithm Design](#kleinberg2006algorithm)** | Jon Kleinberg, Éva Tardos | 2006 | Pearson | `book` | Algorithms & Paradigms Canon |
-| 3 | `[sipser2012introduction]` | **[Introduction to the Theory of Computation (3rd Edition)](#sipser2012introduction)** | Michael Sipser | 2012 | Cengage Learning | `book` | Theory of Computation Canon |
-| 4 | `[knuth1997art]` | **[The Art of Computer Programming, Volumes 1-4A](#knuth1997art)** | Donald E. Knuth | 1997 | Addison-Wesley | `book` | Algorithms & Data Structures Canon |
-| 5 | `[tarjan1983data]` | **[Data Structures and Network Algorithms](#tarjan1983data)** | Robert E. Tarjan | 1983 | SIAM | `book` | Graph Algorithms & Data Structures Canon |
-| 6 | `[sedgewick2011algorithms]` | **[Algorithms (4th Edition)](#sedgewick2011algorithms)** | Robert Sedgewick, Kevin Wayne | 2011 | Addison-Wesley | `book` | Algorithms & Data Structures Canon |
+| 1 | `[tarjan1983data]` | **[Data Structures and Network Algorithms](#tarjan1983data)** | Robert E. Tarjan | 1983 | SIAM | `book` | Graph Algorithms & Data Structures Canon |
+| 2 | `[fredman1987fibonacci]` | **[Fibonacci Heaps and Their Uses in Improved Network Optimization Algorithms](#fredman1987fibonacci)** | Michael L. Fredman, Robert E. Tarjan | 1987 | Journal of the ACM | `paper` | Data Structures |
+| 3 | `[knuth1997art]` | **[The Art of Computer Programming, Volumes 1-4A](#knuth1997art)** | Donald E. Knuth | 1997 | Addison-Wesley | `book` | Algorithms & Data Structures Canon |
+| 4 | `[kleinberg2006algorithm]` | **[Algorithm Design](#kleinberg2006algorithm)** | Jon Kleinberg, Éva Tardos | 2006 | Pearson | `book` | Algorithms & Paradigms Canon |
+| 5 | `[sedgewick2011algorithms]` | **[Algorithms (4th Edition)](#sedgewick2011algorithms)** | Robert Sedgewick, Kevin Wayne | 2011 | Addison-Wesley | `book` | Algorithms & Data Structures Canon |
+| 6 | `[sipser2012introduction]` | **[Introduction to the Theory of Computation (3rd Edition)](#sipser2012introduction)** | Michael Sipser | 2012 | Cengage Learning | `book` | Theory of Computation Canon |
 | 7 | `[rosen2019discrete]` | **[Discrete Mathematics and Its Applications (8th Edition)](#rosen2019discrete)** | Kenneth H. Rosen | 2019 | McGraw-Hill | `book` | Discrete Mathematics Canon |
-| 8 | `[fredman1987fibonacci]` | **[Fibonacci Heaps and Their Uses in Improved Network Optimization Algorithms](#fredman1987fibonacci)** | Michael L. Fredman, Robert E. Tarjan | 1987 | Journal of the ACM | `paper` | Data Structures |
+| 8 | `[cormen2022introduction]` | **[Introduction to Algorithms (4th Edition)](#cormen2022introduction)** | Thomas H. Cormen et al. | 2022 | MIT Press | `book` | Algorithms & Data Structures Canon |
 
 ### Stage 01: Core Algorithmic Paradigms (TDA Canon)
 
 | # | Citation Key | Title | Authors | Year | Venue / Publisher | Type | Primary Topic |
 | :-: | :--- | :--- | :--- | :-: | :--- | :-: | :--- |
-| 9 | `[edmonds1965paths]` | **[Paths, Trees, and Flowers](#edmonds1965paths)** | Jack Edmonds | 1965 | Canadian Journal of Mathematics | `paper` | Combinatorial Optimization |
-| 10 | `[karatsuba1962multiplication]` | **[Multiplication of Multidigit Numbers on Automata](#karatsuba1962multiplication)** | Anatoly Karatsuba, Yuri Ofman | 1962 | Doklady Akademii Nauk SSSR | `paper` | Divide and Conquer |
-| 11 | `[strassen1969gaussian]` | **[Gaussian Elimination is not Optimal](#strassen1969gaussian)** | Volker Strassen | 1969 | Numerische Mathematik | `paper` | Divide and Conquer |
-| 12 | `[bellman1958routing]` | **[On a Routing Problem](#bellman1958routing)** | Richard Bellman | 1958 | Quarterly of Applied Mathematics | `paper` | Graph Algorithms & Dynamic Programming |
-| 13 | `[dijkstra1959note]` | **[A Note on Two Problems in Connexion with Graphs](#dijkstra1959note)** | Edsger W. Dijkstra | 1959 | Numerische Mathematik | `paper` | Graph Algorithms |
-| 14 | `[ford1956maximal]` | **[Maximal Flow Through a Network](#ford1956maximal)** | Lester R. Ford Jr., Delbert R. Fulkerson | 1956 | Canadian Journal of Mathematics | `paper` | Network Flows |
-| 15 | `[edmonds1972theoretical]` | **[Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems](#edmonds1972theoretical)** | Jack Edmonds, Richard M. Karp | 1972 | Journal of the ACM | `paper` | Network Flows |
-| 16 | `[dinic1970algorithm]` | **[Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation](#dinic1970algorithm)** | E. A. Dinic | 1970 | Soviet Mathematics Doklady | `paper` | Network Flows |
-| 17 | `[cook1971complexity]` | **[The Complexity of Theorem-Proving Procedures](#cook1971complexity)** | Stephen A. Cook | 1971 | Proceedings of the 3rd Annual ACM Symposium on Theory of Computing | `paper` | Computational Complexity |
-| 18 | `[karp1972reducibility]` | **[Reducibility Among Combinatorial Problems](#karp1972reducibility)** | Richard M. Karp | 1972 | Complexity of Computer Computations | `paper` | Computational Complexity |
-| 19 | `[nemhauser1978analysis]` | **[An Analysis of Approximations for Maximizing Submodular Set Functions—I](#nemhauser1978analysis)** | George L. Nemhauser et al. | 1978 | Mathematical Programming | `paper` | Approximation & Submodular Optimization |
-| 20 | `[goemans1995improved]` | **[Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming](#goemans1995improved)** | Michel X. Goemans, David P. Williamson | 1995 | Journal of the ACM | `paper` | Approximation & Semidefinite Programming |
-| 21 | `[karger2000minimum]` | **[Minimum Cuts in Near-Linear Time](#karger2000minimum)** | David R. Karger | 2000 | Journal of the ACM | `paper` | Randomized Algorithms & Graph Cuts |
-| 22 | `[motwani1995randomized]` | **[Randomized Algorithms](#motwani1995randomized)** | Rajeev Motwani, Prabhakar Raghavan | 1995 | Cambridge University Press | `book` | Randomized Algorithms Canon |
-| 23 | `[vazirani2001approximation]` | **[Approximation Algorithms](#vazirani2001approximation)** | Vijay V. Vazirani | 2001 | Springer-Verlag | `book` | Approximation Algorithms Canon |
-| 24 | `[williamson2011design]` | **[The Design of Approximation Algorithms](#williamson2011design)** | David P. Williamson, David B. Shmoys | 2011 | Cambridge University Press | `book` | Approximation Algorithms Canon |
-| 25 | `[gale1962college]` | **[College Admissions and the Stability of Marriage](#gale1962college)** | David Gale, Lloyd S. Shapley | 1962 | The American Mathematical Monthly | `paper` | Algorithmic Game Theory & Matching |
-| 26 | `[dantzig1963linear]` | **[Linear Programming and Extensions](#dantzig1963linear)** | George B. Dantzig | 1963 | Princeton University Press | `book` | Linear Programming Canon |
-| 27 | `[tardos1985strongly]` | **[A Strongly Polynomial Minimum Cost Circulation Algorithm](#tardos1985strongly)** | Éva Tardos | 1985 | Combinatorica | `paper` | Network Flows & Combinatorial LP |
+| 9 | `[ford1956maximal]` | **[Maximal Flow Through a Network](#ford1956maximal)** | Lester R. Ford Jr., Delbert R. Fulkerson | 1956 | Canadian Journal of Mathematics | `paper` | Network Flows |
+| 10 | `[bellman1958routing]` | **[On a Routing Problem](#bellman1958routing)** | Richard Bellman | 1958 | Quarterly of Applied Mathematics | `paper` | Graph Algorithms & Dynamic Programming |
+| 11 | `[dijkstra1959note]` | **[A Note on Two Problems in Connexion with Graphs](#dijkstra1959note)** | Edsger W. Dijkstra | 1959 | Numerische Mathematik | `paper` | Graph Algorithms |
+| 12 | `[gale1962college]` | **[College Admissions and the Stability of Marriage](#gale1962college)** | David Gale, Lloyd S. Shapley | 1962 | The American Mathematical Monthly | `paper` | Algorithmic Game Theory & Matching |
+| 13 | `[karatsuba1962multiplication]` | **[Multiplication of Multidigit Numbers on Automata](#karatsuba1962multiplication)** | Anatoly Karatsuba, Yuri Ofman | 1962 | Doklady Akademii Nauk SSSR | `paper` | Divide and Conquer |
+| 14 | `[dantzig1963linear]` | **[Linear Programming and Extensions](#dantzig1963linear)** | George B. Dantzig | 1963 | Princeton University Press | `book` | Linear Programming Canon |
+| 15 | `[edmonds1965paths]` | **[Paths, Trees, and Flowers](#edmonds1965paths)** | Jack Edmonds | 1965 | Canadian Journal of Mathematics | `paper` | Combinatorial Optimization |
+| 16 | `[strassen1969gaussian]` | **[Gaussian Elimination is not Optimal](#strassen1969gaussian)** | Volker Strassen | 1969 | Numerische Mathematik | `paper` | Divide and Conquer |
+| 17 | `[dinic1970algorithm]` | **[Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation](#dinic1970algorithm)** | E. A. Dinic | 1970 | Soviet Mathematics Doklady | `paper` | Network Flows |
+| 18 | `[knuth1971optimum]` | **[Optimum Binary Search Trees](#knuth1971optimum)** | Donald E. Knuth | 1971 | Acta Informatica | `paper` | Dynamic Programming & Data Structures |
+| 19 | `[cook1971complexity]` | **[The Complexity of Theorem-Proving Procedures](#cook1971complexity)** | Stephen A. Cook | 1971 | Proceedings of the 3rd Annual ACM Symposium on Theory of Computing | `paper` | Computational Complexity |
+| 20 | `[karp1972reducibility]` | **[Reducibility Among Combinatorial Problems](#karp1972reducibility)** | Richard M. Karp | 1972 | Complexity of Computer Computations | `paper` | Computational Complexity |
+| 21 | `[edmonds1972theoretical]` | **[Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems](#edmonds1972theoretical)** | Jack Edmonds, Richard M. Karp | 1972 | Journal of the ACM | `paper` | Network Flows |
+| 22 | `[nemhauser1978analysis]` | **[An Analysis of Approximations for Maximizing Submodular Set Functions—I](#nemhauser1978analysis)** | George L. Nemhauser et al. | 1978 | Mathematical Programming | `paper` | Approximation & Submodular Optimization |
+| 23 | `[yao1980efficient]` | **[Efficient Dynamic Programming Using Quadrangle Inequalities](#yao1980efficient)** | F. Frances Yao | 1980 | Proceedings of the 12th Annual ACM Symposium on Theory of Computing | `paper` | Dynamic Programming |
+| 24 | `[kirkpatrick1983optimization]` | **[Optimization by Simulated Annealing](#kirkpatrick1983optimization)** | Scott Kirkpatrick et al. | 1983 | Science | `paper` | Randomized Metaheuristics |
+| 25 | `[tardos1985strongly]` | **[A Strongly Polynomial Minimum Cost Circulation Algorithm](#tardos1985strongly)** | Éva Tardos | 1985 | Combinatorica | `paper` | Network Flows & Combinatorial LP |
+| 26 | `[goemans1995improved]` | **[Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming](#goemans1995improved)** | Michel X. Goemans, David P. Williamson | 1995 | Journal of the ACM | `paper` | Approximation & Semidefinite Programming |
+| 27 | `[motwani1995randomized]` | **[Randomized Algorithms](#motwani1995randomized)** | Rajeev Motwani, Prabhakar Raghavan | 1995 | Cambridge University Press | `book` | Randomized Algorithms Canon |
+| 28 | `[karger2000minimum]` | **[Minimum Cuts in Near-Linear Time](#karger2000minimum)** | David R. Karger | 2000 | Journal of the ACM | `paper` | Randomized Algorithms & Graph Cuts |
+| 29 | `[vazirani2001approximation]` | **[Approximation Algorithms](#vazirani2001approximation)** | Vijay V. Vazirani | 2001 | Springer-Verlag | `book` | Approximation Algorithms Canon |
+| 30 | `[williamson2011design]` | **[The Design of Approximation Algorithms](#williamson2011design)** | David P. Williamson, David B. Shmoys | 2011 | Cambridge University Press | `book` | Approximation Algorithms Canon |
 
 ### Stage 02: Advanced Algorithmic Paradigms
 
 | # | Citation Key | Title | Authors | Year | Venue / Publisher | Type | Primary Topic |
 | :-: | :--- | :--- | :--- | :-: | :--- | :-: | :--- |
-| 28 | `[oxley2011matroid]` | **[Matroid Theory (2nd Edition)](#oxley2011matroid)** | James Oxley | 2011 | Oxford University Press | `book` | Matroid Theory Canon |
-| 29 | `[cygan2015parameterized]` | **[Parameterized Algorithms](#cygan2015parameterized)** | Marek Cygan et al. | 2015 | Springer | `book` | Parameterized Complexity Canon |
-| 30 | `[downey2013fundamentals]` | **[Fundamentals of Parameterized Complexity](#downey2013fundamentals)** | Rodney G. Downey, Michael R. Fellows | 2013 | Springer | `book` | Parameterized Complexity Canon |
-| 31 | `[blekherman2012semidefinite]` | **[Semidefinite Optimization and Convex Algebraic Geometry](#blekherman2012semidefinite)** | Grigoriy Blekherman et al. | 2012 | SIAM | `book` | Semidefinite Programming & SoS Canon |
-| 32 | `[grotschel1988geometric]` | **[Geometric Algorithms and Combinatorial Optimization](#grotschel1988geometric)** | Martin Grötschel et al. | 1988 | Springer-Verlag | `book` | Polyhedral & Convex Optimization Canon |
-| 33 | `[borodin1998online]` | **[Online Computation and Competitive Analysis](#borodin1998online)** | Allan Borodin, Ran El-Yaniv | 1998 | Cambridge University Press | `book` | Online Algorithms Canon |
-| 34 | `[matousek2002lectures]` | **[Lectures on Discrete Geometry](#matousek2002lectures)** | Jiří Matoušek | 2002 | Springer | `book` | Metric Embeddings & Geometry Canon |
-| 35 | `[alon1999space]` | **[The Space Complexity of Approximating the Frequency Moments](#alon1999space)** | Noga Alon et al. | 1999 | Journal of Computer and System Sciences | `paper` | Streaming & Linear Sketches |
-| 36 | `[indyk1998approximate]` | **[Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality](#indyk1998approximate)** | Piotr Indyk, Rajeev Motwani | 1998 | Proceedings of the 30th Annual ACM Symposium on Theory of Computing | `paper` | Streaming & Linear Sketches |
-| 37 | `[impagliazzo2001complexity]` | **[On the Complexity of k-SAT](#impagliazzo2001complexity)** | Russell Impagliazzo, Ramamohan Paturi | 2001 | Journal of Computer and System Sciences | `paper` | Fine-Grained Complexity |
-| 38 | `[backurs2015edit]` | **[Edit Distance Cannot Be Computed in Strongly Subquadratic Time (Unless SETH Fails)](#backurs2015edit)** | Arturs Backurs, Piotr Indyk | 2015 | Proceedings of the 47th Annual ACM Symposium on Theory of Computing | `paper` | Fine-Grained Complexity |
-| 39 | `[williams2018subcubic]` | **[Subcubic Equivalences Between Path, Matrix and Triangle Problems](#williams2018subcubic)** | Virginia Vassilevska Williams, Ryan Williams | 2018 | Journal of the ACM | `paper` | Fine-Grained Complexity |
-| 40 | `[sleator1985self]` | **[Self-Adjusting Binary Search Trees](#sleator1985self)** | Daniel D. Sleator, Robert E. Tarjan | 1985 | Journal of the ACM | `paper` | Amortized Data Structures |
-| 41 | `[demaine2007dynamic]` | **[Dynamic Optimality—Almost](#demaine2007dynamic)** | Erik D. Demaine et al. | 2007 | SIAM Journal on Computing | `paper` | Amortized Data Structures |
-| 42 | `[patrascu2006time]` | **[Time-Space Trade-Offs for Predecessor Search](#patrascu2006time)** | Mihai Pătrașcu, Mikkel Thorup | 2006 | Proceedings of the 38th Annual ACM Symposium on Theory of Computing | `paper` | Data Structure Lower Bounds |
-| 43 | `[madry2016navigating]` | **[Navigating Central Paths with Augmented Electrical Flows: m^{4/3+o(1)} Max Flow](#madry2016navigating)** | Aleksander Mądry | 2016 | Journal of the ACM | `paper` | Dynamic & Nearly-Linear Flows |
-| 44 | `[arora2009expander]` | **[Expander Flows, Geometric Embeddings, and an O(sqrt{log n})-Approximation to Sparsest Cut](#arora2009expander)** | Sanjeev Arora et al. | 2009 | Journal of the ACM | `paper` | Metric Embeddings & SDP |
-| 45 | `[bourgain1985lipschitz]` | **[On Lipschitz Embedding of Finite Metric Spaces in Hilbert Space](#bourgain1985lipschitz)** | Jean Bourgain | 1985 | Israel Journal of Mathematics | `paper` | Metric Embeddings |
-| 46 | `[fakcharoenphol2004tight]` | **[A Tight Bound on Approximating Arbitrary Metrics by Tree Metrics](#fakcharoenphol2004tight)** | Jittat Fakcharoenphol et al. | 2004 | Journal of Computer and System Sciences | `paper` | Metric Embeddings |
+| 31 | `[holland1975adaptation]` | **[Adaptation in Natural and Artificial Systems](#holland1975adaptation)** | John H. Holland | 1975 | University of Michigan Press | `book` | Evolutionary & Nature-Inspired Algorithms |
+| 32 | `[bourgain1985lipschitz]` | **[On Lipschitz Embedding of Finite Metric Spaces in Hilbert Space](#bourgain1985lipschitz)** | Jean Bourgain | 1985 | Israel Journal of Mathematics | `paper` | Metric Embeddings |
+| 33 | `[sleator1985self]` | **[Self-Adjusting Binary Search Trees](#sleator1985self)** | Daniel D. Sleator, Robert E. Tarjan | 1985 | Journal of the ACM | `paper` | Amortized Data Structures |
+| 34 | `[grotschel1988geometric]` | **[Geometric Algorithms and Combinatorial Optimization](#grotschel1988geometric)** | Martin Grötschel et al. | 1988 | Springer-Verlag | `book` | Polyhedral & Convex Optimization Canon |
+| 35 | `[dorigo1992optimization]` | **[Optimization, Learning and Natural Algorithms](#dorigo1992optimization)** | Marco Dorigo | 1992 | Ph.D. Thesis | `book` | Nature-Inspired Algorithms |
+| 36 | `[storn1997differential]` | **[Differential Evolution – A Simple and Efficient Heuristic for Global Optimization over Continuous Spaces](#storn1997differential)** | Rainer Storn, Kenneth Price | 1997 | Journal of Global Optimization | `paper` | Continuous Metaheuristics |
+| 37 | `[indyk1998approximate]` | **[Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality](#indyk1998approximate)** | Piotr Indyk, Rajeev Motwani | 1998 | Proceedings of the 30th Annual ACM Symposium on Theory of Computing | `paper` | Streaming & Linear Sketches |
+| 38 | `[borodin1998online]` | **[Online Computation and Competitive Analysis](#borodin1998online)** | Allan Borodin, Ran El-Yaniv | 1998 | Cambridge University Press | `book` | Online Algorithms Canon |
+| 39 | `[alon1999space]` | **[The Space Complexity of Approximating the Frequency Moments](#alon1999space)** | Noga Alon et al. | 1999 | Journal of Computer and System Sciences | `paper` | Streaming & Linear Sketches |
+| 40 | `[hansen2001completely]` | **[Completely Derandomized Self-Adaptation in Evolution Strategies](#hansen2001completely)** | Nikolaus Hansen, Andreas Ostermeier | 2001 | Evolutionary Computation | `paper` | Continuous Metaheuristics |
+| 41 | `[impagliazzo2001complexity]` | **[On the Complexity of k-SAT](#impagliazzo2001complexity)** | Russell Impagliazzo, Ramamohan Paturi | 2001 | Journal of Computer and System Sciences | `paper` | Fine-Grained Complexity |
+| 42 | `[matousek2002lectures]` | **[Lectures on Discrete Geometry](#matousek2002lectures)** | Jiří Matoušek | 2002 | Springer | `book` | Metric Embeddings & Geometry Canon |
+| 43 | `[fakcharoenphol2004tight]` | **[A Tight Bound on Approximating Arbitrary Metrics by Tree Metrics](#fakcharoenphol2004tight)** | Jittat Fakcharoenphol et al. | 2004 | Journal of Computer and System Sciences | `paper` | Metric Embeddings |
+| 44 | `[patrascu2006time]` | **[Time-Space Trade-Offs for Predecessor Search](#patrascu2006time)** | Mihai Pătrașcu, Mikkel Thorup | 2006 | Proceedings of the 38th Annual ACM Symposium on Theory of Computing | `paper` | Data Structure Lower Bounds |
+| 45 | `[demaine2007dynamic]` | **[Dynamic Optimality—Almost](#demaine2007dynamic)** | Erik D. Demaine et al. | 2007 | SIAM Journal on Computing | `paper` | Amortized Data Structures |
+| 46 | `[arora2009expander]` | **[Expander Flows, Geometric Embeddings, and an O(sqrt{log n})-Approximation to Sparsest Cut](#arora2009expander)** | Sanjeev Arora et al. | 2009 | Journal of the ACM | `paper` | Metric Embeddings & SDP |
+| 47 | `[oxley2011matroid]` | **[Matroid Theory (2nd Edition)](#oxley2011matroid)** | James Oxley | 2011 | Oxford University Press | `book` | Matroid Theory Canon |
+| 48 | `[blekherman2012semidefinite]` | **[Semidefinite Optimization and Convex Algebraic Geometry](#blekherman2012semidefinite)** | Grigoriy Blekherman et al. | 2012 | SIAM | `book` | Semidefinite Programming & SoS Canon |
+| 49 | `[downey2013fundamentals]` | **[Fundamentals of Parameterized Complexity](#downey2013fundamentals)** | Rodney G. Downey, Michael R. Fellows | 2013 | Springer | `book` | Parameterized Complexity Canon |
+| 50 | `[backurs2015edit]` | **[Edit Distance Cannot Be Computed in Strongly Subquadratic Time (Unless SETH Fails)](#backurs2015edit)** | Arturs Backurs, Piotr Indyk | 2015 | Proceedings of the 47th Annual ACM Symposium on Theory of Computing | `paper` | Fine-Grained Complexity |
+| 51 | `[cygan2015parameterized]` | **[Parameterized Algorithms](#cygan2015parameterized)** | Marek Cygan et al. | 2015 | Springer | `book` | Parameterized Complexity Canon |
+| 52 | `[madry2016navigating]` | **[Navigating Central Paths with Augmented Electrical Flows: m^{4/3+o(1)} Max Flow](#madry2016navigating)** | Aleksander Mądry | 2016 | Journal of the ACM | `paper` | Dynamic & Nearly-Linear Flows |
+| 53 | `[williams2018subcubic]` | **[Subcubic Equivalences Between Path, Matrix and Triangle Problems](#williams2018subcubic)** | Virginia Vassilevska Williams, Ryan Williams | 2018 | Journal of the ACM | `paper` | Fine-Grained Complexity |
 
 ### Stage 03: Beyond TDA (Interdisciplinary TCS)
 
 | # | Citation Key | Title | Authors | Year | Venue / Publisher | Type | Primary Topic |
 | :-: | :--- | :--- | :--- | :-: | :--- | :-: | :--- |
-| 47 | `[nisan2007algorithmic]` | **[Algorithmic Game Theory](#nisan2007algorithmic)** | Noam Nisan et al. | 2007 | Cambridge University Press | `book` | Algorithmic Game Theory Canon |
-| 48 | `[daskalakis2009complexity]` | **[The Complexity of Computing a Nash Equilibrium](#daskalakis2009complexity)** | Constantinos Daskalakis et al. | 2009 | SIAM Journal on Computing | `paper` | Algorithmic Game Theory |
-| 49 | `[roughgarden2016twenty]` | **[Twenty Lectures on Algorithmic Game Theory](#roughgarden2016twenty)** | Tim Roughgarden | 2016 | Cambridge University Press | `book` | Algorithmic Game Theory Canon |
-| 50 | `[cover2006elements]` | **[Elements of Information Theory (2nd Edition)](#cover2006elements)** | Thomas M. Cover, Joy A. Thomas | 2006 | Wiley-Interscience | `book` | Information Theory Canon |
-| 51 | `[shannon1948mathematical]` | **[A Mathematical Theory of Communication](#shannon1948mathematical)** | Claude E. Shannon | 1948 | Bell System Technical Journal | `paper` | Information Theory |
-| 52 | `[turing1936computable]` | **[On Computable Numbers, with an Application to the Entscheidungsproblem](#turing1936computable)** | Alan M. Turing | 1936 | Proceedings of the London Mathematical Society | `paper` | Computability Theory |
-| 53 | `[hopcroft2006introduction]` | **[Introduction to Automata Theory, Languages, and Computation (3rd Edition)](#hopcroft2006introduction)** | John E. Hopcroft et al. | 2006 | Pearson | `book` | Theory of Computation Canon |
-| 54 | `[spielman2019spectral]` | **[Spectral and Algebraic Graph Theory](#spielman2019spectral)** | Daniel A. Spielman | 2019 | Yale University Monograph | `book` | Spectral Graph Theory Canon |
-| 55 | `[spielman2014nearly]` | **[Nearly-Linear Time Algorithms for Graph Laplacians](#spielman2014nearly)** | Daniel A. Spielman, Shang-Hua Teng | 2014 | SIAM Journal on Computing | `paper` | Spectral Graph Theory |
-| 56 | `[chung1997spectral]` | **[Spectral Graph Theory](#chung1997spectral)** | Fan R. K. Chung | 1997 | American Mathematical Society | `book` | Spectral Graph Theory Canon |
-| 57 | `[hazan2016introduction]` | **[Introduction to Online Convex Optimization](#hazan2016introduction)** | Elad Hazan | 2016 | Foundations and Trends in Optimization | `book` | Online Convex Optimization Canon |
-| 58 | `[bubeck2015convex]` | **[Convex Optimization: Algorithms and Complexity](#bubeck2015convex)** | Sébastien Bubeck | 2015 | Foundations and Trends in Machine Learning | `book` | Convex Optimization Canon |
-| 59 | `[lenstra1982factoring]` | **[Factoring Polynomials with Rational Coefficients](#lenstra1982factoring)** | Arjen K. Lenstra et al. | 1982 | Mathematische Annalen | `paper` | Lattice Algorithms |
-| 60 | `[regev2009lattices]` | **[On Lattices, Learning with Errors, Random Linear Codes, and Cryptography](#regev2009lattices)** | Oded Regev | 2009 | Journal of the ACM | `paper` | Lattices & Cryptography |
-| 61 | `[peikert2016decadent]` | **[A Decadent Decade of Lattice Cryptography](#peikert2016decadent)** | Chris Peikert | 2016 | Foundations and Trends in Theoretical Computer Science | `paper` | Lattices & Cryptography |
-| 62 | `[edelsbrunner2010computational]` | **[Computational Topology: An Introduction](#edelsbrunner2010computational)** | Herbert Edelsbrunner, John L. Harer | 2010 | American Mathematical Society | `book` | Computational Topology Canon |
-| 63 | `[nielsen2010quantum]` | **[Quantum Computation and Quantum Information (10th Anniversary Edition)](#nielsen2010quantum)** | Michael A. Nielsen, Isaac L. Chuang | 2010 | Cambridge University Press | `book` | Quantum Computation Canon |
-| 64 | `[shor1997polynomial]` | **[Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer](#shor1997polynomial)** | Peter W. Shor | 1997 | SIAM Journal on Computing | `paper` | Quantum Computation |
-| 65 | `[grover1996fast]` | **[A Fast Quantum Mechanical Algorithm for Database Search](#grover1996fast)** | Lov K. Grover | 1996 | Proceedings of the 28th Annual ACM Symposium on Theory of Computing | `paper` | Quantum Computation |
-| 66 | `[valiant1979complexity]` | **[The Complexity of Computing the Permanent](#valiant1979complexity)** | Leslie G. Valiant | 1979 | Theoretical Computer Science | `paper` | Counting Complexity |
-| 67 | `[valiant2008holographic]` | **[Holographic Algorithms](#valiant2008holographic)** | Leslie G. Valiant | 2008 | SIAM Journal on Computing | `paper` | Counting Complexity & Matchgates |
-| 68 | `[arora2009computational]` | **[Computational Complexity: A Modern Approach](#arora2009computational)** | Sanjeev Arora, Boaz Barak | 2009 | Cambridge University Press | `book` | Complexity Theory Canon |
-| 69 | `[goldreich2008computational]` | **[Computational Complexity: A Conceptual Perspective](#goldreich2008computational)** | Oded Goldreich | 2008 | Cambridge University Press | `book` | Complexity Theory Canon |
+| 54 | `[turing1936computable]` | **[On Computable Numbers, with an Application to the Entscheidungsproblem](#turing1936computable)** | Alan M. Turing | 1936 | Proceedings of the London Mathematical Society | `paper` | Computability Theory |
+| 55 | `[shannon1948mathematical]` | **[A Mathematical Theory of Communication](#shannon1948mathematical)** | Claude E. Shannon | 1948 | Bell System Technical Journal | `paper` | Information Theory |
+| 56 | `[valiant1979complexity]` | **[The Complexity of Computing the Permanent](#valiant1979complexity)** | Leslie G. Valiant | 1979 | Theoretical Computer Science | `paper` | Counting Complexity |
+| 57 | `[lenstra1982factoring]` | **[Factoring Polynomials with Rational Coefficients](#lenstra1982factoring)** | Arjen K. Lenstra et al. | 1982 | Mathematische Annalen | `paper` | Lattice Algorithms |
+| 58 | `[grover1996fast]` | **[A Fast Quantum Mechanical Algorithm for Database Search](#grover1996fast)** | Lov K. Grover | 1996 | Proceedings of the 28th Annual ACM Symposium on Theory of Computing | `paper` | Quantum Computation |
+| 59 | `[shor1997polynomial]` | **[Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer](#shor1997polynomial)** | Peter W. Shor | 1997 | SIAM Journal on Computing | `paper` | Quantum Computation |
+| 60 | `[chung1997spectral]` | **[Spectral Graph Theory](#chung1997spectral)** | Fan R. K. Chung | 1997 | American Mathematical Society | `book` | Spectral Graph Theory Canon |
+| 61 | `[cover2006elements]` | **[Elements of Information Theory (2nd Edition)](#cover2006elements)** | Thomas M. Cover, Joy A. Thomas | 2006 | Wiley-Interscience | `book` | Information Theory Canon |
+| 62 | `[hopcroft2006introduction]` | **[Introduction to Automata Theory, Languages, and Computation (3rd Edition)](#hopcroft2006introduction)** | John E. Hopcroft et al. | 2006 | Pearson | `book` | Theory of Computation Canon |
+| 63 | `[nisan2007algorithmic]` | **[Algorithmic Game Theory](#nisan2007algorithmic)** | Noam Nisan et al. | 2007 | Cambridge University Press | `book` | Algorithmic Game Theory Canon |
+| 64 | `[zinkevich2007regret]` | **[Regret Minimization in Games with Incomplete Information](#zinkevich2007regret)** | Martin Zinkevich et al. | 2007 | Advances in Neural Information Processing Systems 20 | `paper` | Algorithmic Game Theory & Online Learning |
+| 65 | `[goldreich2008computational]` | **[Computational Complexity: A Conceptual Perspective](#goldreich2008computational)** | Oded Goldreich | 2008 | Cambridge University Press | `book` | Complexity Theory Canon |
+| 66 | `[valiant2008holographic]` | **[Holographic Algorithms](#valiant2008holographic)** | Leslie G. Valiant | 2008 | SIAM Journal on Computing | `paper` | Counting Complexity & Matchgates |
+| 67 | `[arora2009computational]` | **[Computational Complexity: A Modern Approach](#arora2009computational)** | Sanjeev Arora, Boaz Barak | 2009 | Cambridge University Press | `book` | Complexity Theory Canon |
+| 68 | `[regev2009lattices]` | **[On Lattices, Learning with Errors, Random Linear Codes, and Cryptography](#regev2009lattices)** | Oded Regev | 2009 | Journal of the ACM | `paper` | Lattices & Cryptography |
+| 69 | `[harrow2009quantum]` | **[Quantum Algorithm for Linear Systems of Equations](#harrow2009quantum)** | Aram W. Harrow et al. | 2009 | Physical Review Letters | `paper` | Quantum Algorithms |
+| 70 | `[daskalakis2009complexity]` | **[The Complexity of Computing a Nash Equilibrium](#daskalakis2009complexity)** | Constantinos Daskalakis et al. | 2009 | SIAM Journal on Computing | `paper` | Algorithmic Game Theory |
+| 71 | `[edelsbrunner2010computational]` | **[Computational Topology: An Introduction](#edelsbrunner2010computational)** | Herbert Edelsbrunner, John L. Harer | 2010 | American Mathematical Society | `book` | Computational Topology Canon |
+| 72 | `[nielsen2010quantum]` | **[Quantum Computation and Quantum Information (10th Anniversary Edition)](#nielsen2010quantum)** | Michael A. Nielsen, Isaac L. Chuang | 2010 | Cambridge University Press | `book` | Quantum Computation Canon |
+| 73 | `[spielman2014nearly]` | **[Nearly-Linear Time Algorithms for Graph Laplacians](#spielman2014nearly)** | Daniel A. Spielman, Shang-Hua Teng | 2014 | SIAM Journal on Computing | `paper` | Spectral Graph Theory |
+| 74 | `[bubeck2015convex]` | **[Convex Optimization: Algorithms and Complexity](#bubeck2015convex)** | Sébastien Bubeck | 2015 | Foundations and Trends in Machine Learning | `book` | Convex Optimization Canon |
+| 75 | `[roughgarden2015intrinsic]` | **[Intrinsic Robustness of the Price of Anarchy](#roughgarden2015intrinsic)** | Tim Roughgarden | 2015 | Journal of the ACM | `paper` | Algorithmic Game Theory |
+| 76 | `[peikert2016decadent]` | **[A Decadent Decade of Lattice Cryptography](#peikert2016decadent)** | Chris Peikert | 2016 | Foundations and Trends in Theoretical Computer Science | `paper` | Lattices & Cryptography |
+| 77 | `[hazan2016introduction]` | **[Introduction to Online Convex Optimization](#hazan2016introduction)** | Elad Hazan | 2016 | Foundations and Trends in Optimization | `book` | Online Convex Optimization Canon |
+| 78 | `[roughgarden2016twenty]` | **[Twenty Lectures on Algorithmic Game Theory](#roughgarden2016twenty)** | Tim Roughgarden | 2016 | Cambridge University Press | `book` | Algorithmic Game Theory Canon |
+| 79 | `[spielman2019spectral]` | **[Spectral and Algebraic Graph Theory](#spielman2019spectral)** | Daniel A. Spielman | 2019 | Yale University Monograph | `book` | Spectral Graph Theory Canon |
 
 ### Stage 04: Research Frontier & PhD Breakthroughs (2020–2026)
 
 | # | Citation Key | Title | Authors | Year | Venue / Publisher | Type | Primary Topic |
 | :-: | :--- | :--- | :--- | :-: | :--- | :-: | :--- |
-| 70 | `[baker1975relativizations]` | **[Relativizations of the P =? NP Question](#baker1975relativizations)** | Theodore P. Baker et al. | 1975 | SIAM Journal on Computing | `paper` | Complexity Barriers |
-| 71 | `[hopcroft1977time]` | **[On Time Versus Space](#hopcroft1977time)** | John E. Hopcroft et al. | 1977 | Journal of the ACM | `paper` | Space-Bounded Computation |
-| 72 | `[yao1985uniform]` | **[Uniform Hashing Is Optimal](#yao1985uniform)** | Andrew Chi-Chih Yao | 1985 | Journal of the ACM | `paper` | Data Structures |
-| 73 | `[razborov1997natural]` | **[Natural Proofs](#razborov1997natural)** | Alexander A. Razborov, Steven Rudich | 1997 | Journal of Computer and System Sciences | `paper` | Complexity Barriers |
-| 74 | `[arora1998proof]` | **[Proof Verification and the Hardness of Approximation Problems](#arora1998proof)** | Sanjeev Arora et al. | 1998 | Journal of the ACM | `paper` | PCP & Hardness of Approximation |
-| 75 | `[khot2002power]` | **[On the Power of Unique 2-Prover 1-Round Games](#khot2002power)** | Subhash Khot | 2002 | Proceedings of the 34th Annual ACM Symposium on Theory of Computing | `paper` | Hardness of Approximation |
-| 76 | `[reingold2008undirected]` | **[Undirected Connectivity in Log-Space](#reingold2008undirected)** | Omer Reingold | 2008 | Journal of the ACM | `paper` | Space Complexity & Derandomization |
-| 77 | `[williams2014nonuniform]` | **[Non-Uniform ACC Circuit Lower Bounds via Algorithmic Methods](#williams2014nonuniform)** | Ryan Williams | 2014 | Journal of the ACM | `paper` | Circuit Complexity |
-| 78 | `[buhrman2014catalytic]` | **[Catalytic Computing](#buhrman2014catalytic)** | Harry Buhrman et al. | 2014 | Proceedings of the 46th Annual ACM Symposium on Theory of Computing | `paper` | Space-Bounded Computation |
-| 79 | `[cohen2016geometric]` | **[Geometric Median in Nearly Linear Time](#cohen2016geometric)** | Michael B. Cohen et al. | 2016 | Proceedings of the 48th Annual ACM Symposium on Theory of Computing | `paper` | Continuous Optimization |
-| 80 | `[burgisser2019no]` | **[No Occurrence Obstructions in Geometric Complexity Theory for BIP and VP vs VNP](#burgisser2019no)** | Peter Bürgisser et al. | 2019 | Journal of the American Mathematical Society | `paper` | Algebraic Complexity & GCT |
-| 81 | `[anari2019logconcave]` | **[Log-Concave Polynomials and Matroid Base Counting](#anari2019logconcave)** | Nima Anari et al. | 2019 | Proceedings of the 51st Annual ACM Symposium on Theory of Computing | `paper` | High-Dimensional Expanders & Matroids |
-| 82 | `[huang2019induced]` | **[Induced Subgraphs of Hypercubes and a Proof of the Sensitivity Conjecture](#huang2019induced)** | Hao Huang | 2019 | Annals of Mathematics | `paper` | Boolean Complexity & Spectral Methods |
-| 83 | `[liu2020oneway]` | **[On One-Way Functions and Kolmogorov Complexity](#liu2020oneway)** | Yanyi Liu, Rafael Pass | 2020 | Proceedings of the 61st Annual IEEE Symposium on Foundations of Computer Science | `paper` | Meta-Complexity & Cryptography |
-| 84 | `[panteleev2022asymptotically]` | **[Asymptotically Good Quantum LDPC Codes](#panteleev2022asymptotically)** | Pavel Panteleev, Gleb Kalachev | 2022 | IEEE Transactions on Information Theory | `paper` | Quantum Information & Coding Theory |
-| 85 | `[leverrier2022efficient]` | **[Efficient Decoding of Quantum LDPC Codes](#leverrier2022efficient)** | Anthony Leverrier, Gilles Zémor | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `paper` | Quantum Information & Coding Theory |
-| 86 | `[dinur2022locally]` | **[Locally Testable Codes with Constant Rate, Distance, and Locality](#dinur2022locally)** | Irit Dinur et al. | 2022 | Proceedings of the 54th Annual ACM Symposium on Theory of Computing | `paper` | Coding Theory & HDX |
-| 87 | `[chen2022almost]` | **[Maximum Flow and Minimum-Cost Flow in Almost-Linear Time](#chen2022almost)** | Li Chen et al. | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `paper` | Continuous Graph Algorithms |
-| 88 | `[bernstein2022negative]` | **[Negative-Weight Single-Source Shortest Paths in Near-Linear Time](#bernstein2022negative)** | Aaron Bernstein et al. | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `paper` | Graph Algorithms |
-| 89 | `[yamakawa2022verifiable]` | **[Verifiable Quantum Advantage Without Structure](#yamakawa2022verifiable)** | Takashi Yamakawa, Mark Zhandry | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `paper` | Quantum Advantage & Cryptography |
-| 90 | `[fineman2024single]` | **[Single-Source Shortest Paths with Negative Real Weights in O(mn^{8/9}) Time](#fineman2024single)** | Jeremy T. Fineman | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing | `paper` | Strongly Polynomial Graph Algorithms |
-| 91 | `[cook2024catalytic]` | **[Catalytic Logspace and the Tree Evaluation Problem](#cook2024catalytic)** | James Cook, Ian Mertz | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing | `paper` | Space-Bounded Computation |
-| 92 | `[haeupler2024universally]` | **[Universally Optimal Shortest Paths and Dijkstra's Algorithm](#haeupler2024universally)** | Bernhard Haeupler et al. | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science | `paper` | Data Structures & Universal Optimality |
-| 93 | `[bender2024optimal]` | **[Optimal Bounds for Open Addressing Without Reordering](#bender2024optimal)** | Michael A. Bender et al. | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science | `paper` | Data Structures & Hash Tables |
-| 94 | `[henzinger2024deterministic]` | **[Deterministic Min-Cut in Near-Linear Time](#henzinger2024deterministic)** | Monika Henzinger et al. | 2024 | Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms | `paper` | Deterministic Graph Algorithms |
-| 95 | `[williams2025deterministic]` | **[Deterministic Time Simulation in Square-Root Space](#williams2025deterministic)** | Ryan Williams | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing | `paper` | Space-Bounded Computation |
-| 96 | `[duan2025breaking]` | **[Breaking Dijkstra's Sorting Barrier: Directed Single-Source Shortest Paths in O(m log^{2/3} n) Deterministic Time](#duan2025breaking)** | Ran Duan et al. | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing | `paper` | Deterministic Graph Algorithms |
-| 97 | `[alman2025more]` | **[More Asymmetry Yields Faster Matrix Multiplication](#alman2025more)** | Josh Alman et al. | 2025 | Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms | `paper` | Algebraic Complexity & Matrix Multiplication |
+| 80 | `[baker1975relativizations]` | **[Relativizations of the P =? NP Question](#baker1975relativizations)** | Theodore P. Baker et al. | 1975 | SIAM Journal on Computing | `paper` | Complexity Barriers |
+| 81 | `[hopcroft1977time]` | **[On Time Versus Space](#hopcroft1977time)** | John E. Hopcroft et al. | 1977 | Journal of the ACM | `paper` | Space-Bounded Computation |
+| 82 | `[yao1985uniform]` | **[Uniform Hashing Is Optimal](#yao1985uniform)** | Andrew Chi-Chih Yao | 1985 | Journal of the ACM | `paper` | Data Structures |
+| 83 | `[razborov1997natural]` | **[Natural Proofs](#razborov1997natural)** | Alexander A. Razborov, Steven Rudich | 1997 | Journal of Computer and System Sciences | `paper` | Complexity Barriers |
+| 84 | `[arora1998proof]` | **[Proof Verification and the Hardness of Approximation Problems](#arora1998proof)** | Sanjeev Arora et al. | 1998 | Journal of the ACM | `paper` | PCP & Hardness of Approximation |
+| 85 | `[he2001drift]` | **[Drift Analysis and Average Time Complexity of Evolutionary Algorithms](#he2001drift)** | Jun He, Xin Yao | 2001 | Artificial Intelligence | `paper` | Evolutionary Computation Complexity |
+| 86 | `[khot2002power]` | **[On the Power of Unique 2-Prover 1-Round Games](#khot2002power)** | Subhash Khot | 2002 | Proceedings of the 34th Annual ACM Symposium on Theory of Computing | `paper` | Hardness of Approximation |
+| 87 | `[reingold2008undirected]` | **[Undirected Connectivity in Log-Space](#reingold2008undirected)** | Omer Reingold | 2008 | Journal of the ACM | `paper` | Space Complexity & Derandomization |
+| 88 | `[oliveto2011simplified]` | **[Simplified Drift Analysis for Proving Lower Bounds in Evolutionary Computation](#oliveto2011simplified)** | Pietro S. Oliveto, Carsten Witt | 2011 | Algorithmica | `paper` | Evolutionary Computation Complexity |
+| 89 | `[doerr2012multiplicative]` | **[Multiplicative Drift Analysis](#doerr2012multiplicative)** | Benjamin Doerr et al. | 2012 | Algorithmica | `paper` | Evolutionary Computation Complexity |
+| 90 | `[buhrman2014catalytic]` | **[Catalytic Computing](#buhrman2014catalytic)** | Harry Buhrman et al. | 2014 | Proceedings of the 46th Annual ACM Symposium on Theory of Computing | `paper` | Space-Bounded Computation |
+| 91 | `[williams2014nonuniform]` | **[Non-Uniform ACC Circuit Lower Bounds via Algorithmic Methods](#williams2014nonuniform)** | Ryan Williams | 2014 | Journal of the ACM | `paper` | Circuit Complexity |
+| 92 | `[berry2015simulating]` | **[Simulating Hamiltonian Dynamics with a Truncated Taylor Series](#berry2015simulating)** | Dominic W. Berry et al. | 2015 | Proceedings of the 47th Annual ACM Symposium on Theory of Computing | `paper` | Quantum Algorithms |
+| 93 | `[cohen2016geometric]` | **[Geometric Median in Nearly Linear Time](#cohen2016geometric)** | Michael B. Cohen et al. | 2016 | Proceedings of the 48th Annual ACM Symposium on Theory of Computing | `paper` | Continuous Optimization |
+| 94 | `[khot2018pseudorandom]` | **[Pseudorandom Graphs in the Grassmann Graph and the 2-to-2 Games Conjecture](#khot2018pseudorandom)** | Subhash Khot et al. | 2018 | Proceedings of the 59th Annual IEEE Symposium on Foundations of Computer Science | `paper` | Hardness of Approximation |
+| 95 | `[huang2019induced]` | **[Induced Subgraphs of Hypercubes and a Proof of the Sensitivity Conjecture](#huang2019induced)** | Hao Huang | 2019 | Annals of Mathematics | `paper` | Boolean Complexity & Spectral Methods |
+| 96 | `[anari2019logconcave]` | **[Log-Concave Polynomials and Matroid Base Counting](#anari2019logconcave)** | Nima Anari et al. | 2019 | Proceedings of the 51st Annual ACM Symposium on Theory of Computing | `paper` | High-Dimensional Expanders & Matroids |
+| 97 | `[burgisser2019no]` | **[No Occurrence Obstructions in Geometric Complexity Theory for BIP and VP vs VNP](#burgisser2019no)** | Peter Bürgisser et al. | 2019 | Journal of the American Mathematical Society | `paper` | Algebraic Complexity & GCT |
+| 98 | `[gilyen2019quantum]` | **[Quantum Singular Value Transformation and Beyond: Perspectives on Quantum Algorithms](#gilyen2019quantum)** | András Gilyén et al. | 2019 | Proceedings of the 51st Annual ACM Symposium on Theory of Computing | `paper` | Quantum Algorithms |
+| 99 | `[liu2020oneway]` | **[On One-Way Functions and Kolmogorov Complexity](#liu2020oneway)** | Yanyi Liu, Rafael Pass | 2020 | Proceedings of the 61st Annual IEEE Symposium on Foundations of Computer Science | `paper` | Meta-Complexity & Cryptography |
+| 100 | `[panteleev2022asymptotically]` | **[Asymptotically Good Quantum LDPC Codes](#panteleev2022asymptotically)** | Pavel Panteleev, Gleb Kalachev | 2022 | IEEE Transactions on Information Theory | `paper` | Quantum Information & Coding Theory |
+| 101 | `[leverrier2022efficient]` | **[Efficient Decoding of Quantum LDPC Codes](#leverrier2022efficient)** | Anthony Leverrier, Gilles Zémor | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `paper` | Quantum Information & Coding Theory |
+| 102 | `[duan2022fast]` | **[Fast Matrix Multiplication via Asymmetric Hashing](#duan2022fast)** | Ran Duan et al. | 2022 | Proceedings of the 64th Annual IEEE Symposium on Foundations of Computer Science | `paper` | Algebraic Complexity & Matrix Multiplication |
+| 103 | `[dinur2022locally]` | **[Locally Testable Codes with Constant Rate, Distance, and Locality](#dinur2022locally)** | Irit Dinur et al. | 2022 | Proceedings of the 54th Annual ACM Symposium on Theory of Computing | `paper` | Coding Theory & HDX |
+| 104 | `[chen2022almost]` | **[Maximum Flow and Minimum-Cost Flow in Almost-Linear Time](#chen2022almost)** | Li Chen et al. | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `paper` | Continuous Graph Algorithms |
+| 105 | `[bernstein2022negative]` | **[Negative-Weight Single-Source Shortest Paths in Near-Linear Time](#bernstein2022negative)** | Aaron Bernstein et al. | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `paper` | Graph Algorithms |
+| 106 | `[yamakawa2022verifiable]` | **[Verifiable Quantum Advantage Without Structure](#yamakawa2022verifiable)** | Takashi Yamakawa, Mark Zhandry | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `paper` | Quantum Advantage & Cryptography |
+| 107 | `[cook2024catalytic]` | **[Catalytic Logspace and the Tree Evaluation Problem](#cook2024catalytic)** | James Cook, Ian Mertz | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing | `paper` | Space-Bounded Computation |
+| 108 | `[henzinger2024deterministic]` | **[Deterministic Min-Cut in Near-Linear Time](#henzinger2024deterministic)** | Monika Henzinger et al. | 2024 | Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms | `paper` | Deterministic Graph Algorithms |
+| 109 | `[williams2024new]` | **[New Bounds for Matrix Multiplication: from Alpha to Omega](#williams2024new)** | Virginia Vassilevska Williams et al. | 2024 | Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms | `paper` | Algebraic Complexity & Matrix Multiplication |
+| 110 | `[bender2024optimal]` | **[Optimal Bounds for Open Addressing Without Reordering](#bender2024optimal)** | Michael A. Bender et al. | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science | `paper` | Data Structures & Hash Tables |
+| 111 | `[fineman2024single]` | **[Single-Source Shortest Paths with Negative Real Weights in O(mn^{8/9}) Time](#fineman2024single)** | Jeremy T. Fineman | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing | `paper` | Strongly Polynomial Graph Algorithms |
+| 112 | `[haeupler2024universally]` | **[Universally Optimal Shortest Paths and Dijkstra's Algorithm](#haeupler2024universally)** | Bernhard Haeupler et al. | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science | `paper` | Data Structures & Universal Optimality |
+| 113 | `[duan2025breaking]` | **[Breaking Dijkstra's Sorting Barrier: Directed Single-Source Shortest Paths in O(m log^{2/3} n) Deterministic Time](#duan2025breaking)** | Ran Duan et al. | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing | `paper` | Deterministic Graph Algorithms |
+| 114 | `[williams2025deterministic]` | **[Deterministic Time Simulation in Square-Root Space](#williams2025deterministic)** | Ryan Williams | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing | `paper` | Space-Bounded Computation |
+| 115 | `[alman2025more]` | **[More Asymmetry Yields Faster Matrix Multiplication](#alman2025more)** | Josh Alman et al. | 2025 | Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms | `paper` | Algebraic Complexity & Matrix Multiplication |
 
 ---
 
 ## 3. Annotated Bibliographic Entries
 
 ### Stage 00: Discrete Mathematics, Data Structures & Prerequisites
-
-#### <a id="cormen2022introduction"></a>[cormen2022introduction] Introduction to Algorithms (4th Edition)
-- **Authors**: Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein
-- **Year**: 2022
-- **Venue / Publisher**: *MIT Press*
-- **DOI**: [`10.7551/mitpress/12204.001.0001`](https://doi.org/10.7551/mitpress/12204.001.0001)
-- **Official Link**: [https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/](https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/)
-- **Publication Type**: `Book` | **Category**: `Algorithms & Data Structures Canon`
-- **Repository Module**: [`00-prerequisites/data-structures/README.md`](../00-prerequisites/data-structures/README.md)
-- **Summary & Theoretical Significance**: The canonical textbook covering discrete mathematics, sorting, heaps, balanced BSTs, dynamic programming, greedy algorithms, graph traversals, and maximum flow.
-
-#### <a id="kleinberg2006algorithm"></a>[kleinberg2006algorithm] Algorithm Design
-- **Authors**: Jon Kleinberg, Éva Tardos
-- **Year**: 2006
-- **Venue / Publisher**: *Pearson*
-- **DOI**: [`10.5555/1051910`](https://doi.org/10.5555/1051910)
-- **Official Link**: [https://www.pearson.com/en-us/subject-catalog/p/algorithm-design/P200000003463](https://www.pearson.com/en-us/subject-catalog/p/algorithm-design/P200000003463)
-- **Publication Type**: `Book` | **Category**: `Algorithms & Paradigms Canon`
-- **Repository Module**: [`01-core-tda/README.md`](../01-core-tda/README.md)
-- **Summary & Theoretical Significance**: Foundational guide to algorithmic design paradigms: greedy algorithms, divide-and-conquer, dynamic programming, network flow applications, and NP-completeness.
-
-#### <a id="sipser2012introduction"></a>[sipser2012introduction] Introduction to the Theory of Computation (3rd Edition)
-- **Authors**: Michael Sipser
-- **Year**: 2012
-- **Venue / Publisher**: *Cengage Learning*
-- **DOI**: [`10.5555/2462529`](https://doi.org/10.5555/2462529)
-- **Official Link**: [https://www.cengage.com/c/introduction-to-the-theory-of-computation-3e-sipser/](https://www.cengage.com/c/introduction-to-the-theory-of-computation-3e-sipser/)
-- **Publication Type**: `Book` | **Category**: `Theory of Computation Canon`
-- **Repository Module**: [`00-prerequisites/mathematical-foundations/README.md`](../00-prerequisites/mathematical-foundations/README.md)
-- **Summary & Theoretical Significance**: Standard reference for automata theory, formal languages, Turing machines, decidability, the Church-Turing thesis, and computational complexity (P, NP, PSPACE).
-
-#### <a id="knuth1997art"></a>[knuth1997art] The Art of Computer Programming, Volumes 1-4A
-- **Authors**: Donald E. Knuth
-- **Year**: 1997
-- **Venue / Publisher**: *Addison-Wesley*
-- **DOI**: [`10.5555/260497`](https://doi.org/10.5555/260497)
-- **Official Link**: [https://www-cs-faculty.stanford.edu/~knuth/taocp.html](https://www-cs-faculty.stanford.edu/~knuth/taocp.html)
-- **Publication Type**: `Book` | **Category**: `Algorithms & Data Structures Canon`
-- **Repository Module**: [`00-prerequisites/data-structures/README.md`](../00-prerequisites/data-structures/README.md)
-- **Summary & Theoretical Significance**: Monumental multi-volume reference on fundamental algorithms, data structures, seminumerical algorithms, sorting, searching, and combinatorial algorithms.
 
 #### <a id="tarjan1983data"></a>[tarjan1983data] Data Structures and Network Algorithms
 - **Authors**: Robert E. Tarjan
@@ -198,6 +176,36 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`00-prerequisites/data-structures/README.md`](../00-prerequisites/data-structures/README.md)
 - **Summary & Theoretical Significance**: Definitive monograph on disjoint-set union-find, splay trees, link-cut trees, shortest paths, minimum spanning trees, and network flow algorithms.
 
+#### <a id="fredman1987fibonacci"></a>[fredman1987fibonacci] Fibonacci Heaps and Their Uses in Improved Network Optimization Algorithms
+- **Authors**: Michael L. Fredman, Robert E. Tarjan
+- **Year**: 1987
+- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 34, No. 3, pp. 596-615*
+- **DOI**: [`10.1145/28869.28874`](https://doi.org/10.1145/28869.28874)
+- **Official Link**: [https://doi.org/10.1145/28869.28874](https://doi.org/10.1145/28869.28874)
+- **Publication Type**: `Paper` | **Category**: `Data Structures`
+- **Repository Module**: [`00-prerequisites/data-structures/README.md`](../00-prerequisites/data-structures/README.md)
+- **Summary & Theoretical Significance**: Introduces Fibonacci Heaps with O(1) amortized decrease-key and O(log n) delete-min, establishing the classic O(m + n log n) bound for Dijkstra's algorithm.
+
+#### <a id="knuth1997art"></a>[knuth1997art] The Art of Computer Programming, Volumes 1-4A
+- **Authors**: Donald E. Knuth
+- **Year**: 1997
+- **Venue / Publisher**: *Addison-Wesley*
+- **DOI**: [`10.5555/260497`](https://doi.org/10.5555/260497)
+- **Official Link**: [https://www-cs-faculty.stanford.edu/~knuth/taocp.html](https://www-cs-faculty.stanford.edu/~knuth/taocp.html)
+- **Publication Type**: `Book` | **Category**: `Algorithms & Data Structures Canon`
+- **Repository Module**: [`00-prerequisites/data-structures/README.md`](../00-prerequisites/data-structures/README.md)
+- **Summary & Theoretical Significance**: Monumental multi-volume reference on fundamental algorithms, data structures, seminumerical algorithms, sorting, searching, and combinatorial algorithms.
+
+#### <a id="kleinberg2006algorithm"></a>[kleinberg2006algorithm] Algorithm Design
+- **Authors**: Jon Kleinberg, Éva Tardos
+- **Year**: 2006
+- **Venue / Publisher**: *Pearson*
+- **DOI**: [`10.5555/1051910`](https://doi.org/10.5555/1051910)
+- **Official Link**: [https://www.pearson.com/en-us/subject-catalog/p/algorithm-design/P200000003463](https://www.pearson.com/en-us/subject-catalog/p/algorithm-design/P200000003463)
+- **Publication Type**: `Book` | **Category**: `Algorithms & Paradigms Canon`
+- **Repository Module**: [`01-core-tda/README.md`](../01-core-tda/README.md)
+- **Summary & Theoretical Significance**: Foundational guide to algorithmic design paradigms: greedy algorithms, divide-and-conquer, dynamic programming, network flow applications, and NP-completeness.
+
 #### <a id="sedgewick2011algorithms"></a>[sedgewick2011algorithms] Algorithms (4th Edition)
 - **Authors**: Robert Sedgewick, Kevin Wayne
 - **Year**: 2011
@@ -207,6 +215,16 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Publication Type**: `Book` | **Category**: `Algorithms & Data Structures Canon`
 - **Repository Module**: [`00-prerequisites/data-structures/README.md`](../00-prerequisites/data-structures/README.md)
 - **Summary & Theoretical Significance**: Classic practical and theoretical reference on elementary data structures, searching, graph algorithms, and string processing.
+
+#### <a id="sipser2012introduction"></a>[sipser2012introduction] Introduction to the Theory of Computation (3rd Edition)
+- **Authors**: Michael Sipser
+- **Year**: 2012
+- **Venue / Publisher**: *Cengage Learning*
+- **DOI**: [`10.5555/2462529`](https://doi.org/10.5555/2462529)
+- **Official Link**: [https://www.cengage.com/c/introduction-to-the-theory-of-computation-3e-sipser/](https://www.cengage.com/c/introduction-to-the-theory-of-computation-3e-sipser/)
+- **Publication Type**: `Book` | **Category**: `Theory of Computation Canon`
+- **Repository Module**: [`00-prerequisites/mathematical-foundations/README.md`](../00-prerequisites/mathematical-foundations/README.md)
+- **Summary & Theoretical Significance**: Standard reference for automata theory, formal languages, Turing machines, decidability, the Church-Turing thesis, and computational complexity (P, NP, PSPACE).
 
 #### <a id="rosen2019discrete"></a>[rosen2019discrete] Discrete Mathematics and Its Applications (8th Edition)
 - **Authors**: Kenneth H. Rosen
@@ -218,67 +236,17 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`00-prerequisites/mathematical-foundations/README.md`](../00-prerequisites/mathematical-foundations/README.md)
 - **Summary & Theoretical Significance**: Comprehensive introductory textbook covering propositional logic, set theory, induction, recurrence relations, combinatorics, and elementary graph theory.
 
-#### <a id="fredman1987fibonacci"></a>[fredman1987fibonacci] Fibonacci Heaps and Their Uses in Improved Network Optimization Algorithms
-- **Authors**: Michael L. Fredman, Robert E. Tarjan
-- **Year**: 1987
-- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 34, No. 3, pp. 596-615*
-- **DOI**: [`10.1145/28869.28874`](https://doi.org/10.1145/28869.28874)
-- **Official Link**: [https://doi.org/10.1145/28869.28874](https://doi.org/10.1145/28869.28874)
-- **Publication Type**: `Paper` | **Category**: `Data Structures`
+#### <a id="cormen2022introduction"></a>[cormen2022introduction] Introduction to Algorithms (4th Edition)
+- **Authors**: Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein
+- **Year**: 2022
+- **Venue / Publisher**: *MIT Press*
+- **DOI**: [`10.7551/mitpress/12204.001.0001`](https://doi.org/10.7551/mitpress/12204.001.0001)
+- **Official Link**: [https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/](https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/)
+- **Publication Type**: `Book` | **Category**: `Algorithms & Data Structures Canon`
 - **Repository Module**: [`00-prerequisites/data-structures/README.md`](../00-prerequisites/data-structures/README.md)
-- **Summary & Theoretical Significance**: Introduces Fibonacci Heaps with O(1) amortized decrease-key and O(log n) delete-min, establishing the classic O(m + n log n) bound for Dijkstra's algorithm.
+- **Summary & Theoretical Significance**: The canonical textbook covering discrete mathematics, sorting, heaps, balanced BSTs, dynamic programming, greedy algorithms, graph traversals, and maximum flow.
 
 ### Stage 01: Core Algorithmic Paradigms (TDA Canon)
-
-#### <a id="edmonds1965paths"></a>[edmonds1965paths] Paths, Trees, and Flowers
-- **Authors**: Jack Edmonds
-- **Year**: 1965
-- **Venue / Publisher**: *Canadian Journal of Mathematics, Vol. 17, pp. 449-467*
-- **DOI**: [`10.4153/CJM-1965-045-4`](https://doi.org/10.4153/CJM-1965-045-4)
-- **Official Link**: [https://doi.org/10.4153/CJM-1965-045-4](https://doi.org/10.4153/CJM-1965-045-4)
-- **Publication Type**: `Paper` | **Category**: `Combinatorial Optimization`
-- **Repository Module**: [`01-core-tda/greedy-algorithms/README.md`](../01-core-tda/greedy/README.md)
-- **Summary & Theoretical Significance**: Defines polynomial-time computability (class P), discovers blossom contraction for maximum matching on general graphs, and proves polyhedral characterization.
-
-#### <a id="karatsuba1962multiplication"></a>[karatsuba1962multiplication] Multiplication of Multidigit Numbers on Automata
-- **Authors**: Anatoly Karatsuba, Yuri Ofman
-- **Year**: 1962
-- **Venue / Publisher**: *Doklady Akademii Nauk SSSR, Vol. 145, No. 2, pp. 293-294*
-- **DOI**: [`10.1142/9789812795892_0003`](https://doi.org/10.1142/9789812795892_0003)
-- **Official Link**: [http://mi.mathnet.ru/dan26340](http://mi.mathnet.ru/dan26340)
-- **Publication Type**: `Paper` | **Category**: `Divide and Conquer`
-- **Repository Module**: [`01-core-tda/divide-and-conquer/README.md`](../01-core-tda/divide-and-conquer/README.md)
-- **Summary & Theoretical Significance**: First sub-quadratic multiplication algorithm (O(n^{log_2 3}) ≈ O(n^{1.585})), disproving Kolmogorov's O(n^2) conjecture and founding divide-and-conquer.
-
-#### <a id="strassen1969gaussian"></a>[strassen1969gaussian] Gaussian Elimination is not Optimal
-- **Authors**: Volker Strassen
-- **Year**: 1969
-- **Venue / Publisher**: *Numerische Mathematik, Vol. 13, No. 4, pp. 354-356*
-- **DOI**: [`10.1007/BF02165411`](https://doi.org/10.1007/BF02165411)
-- **Official Link**: [https://doi.org/10.1007/BF02165411](https://doi.org/10.1007/BF02165411)
-- **Publication Type**: `Paper` | **Category**: `Divide and Conquer`
-- **Repository Module**: [`01-core-tda/divide-and-conquer/README.md`](../01-core-tda/divide-and-conquer/README.md)
-- **Summary & Theoretical Significance**: Proves that two 2x2 matrices can be multiplied using 7 multiplications, yielding O(n^{log_2 7}) ≈ O(n^{2.807}) matrix multiplication and matrix inversion.
-
-#### <a id="bellman1958routing"></a>[bellman1958routing] On a Routing Problem
-- **Authors**: Richard Bellman
-- **Year**: 1958
-- **Venue / Publisher**: *Quarterly of Applied Mathematics, Vol. 16, No. 1, pp. 87-90*
-- **DOI**: [`10.1090/qam/102435`](https://doi.org/10.1090/qam/102435)
-- **Official Link**: [https://doi.org/10.1090/qam/102435](https://doi.org/10.1090/qam/102435)
-- **Publication Type**: `Paper` | **Category**: `Graph Algorithms & Dynamic Programming`
-- **Repository Module**: [`01-core-tda/graph-algorithms/README.md`](../00-prerequisites/graph-foundations/README.md)
-- **Summary & Theoretical Significance**: Introduces dynamic programming functional equation for shortest paths, leading to the O(mn) Bellman-Ford algorithm for negative-weighted directed graphs.
-
-#### <a id="dijkstra1959note"></a>[dijkstra1959note] A Note on Two Problems in Connexion with Graphs
-- **Authors**: Edsger W. Dijkstra
-- **Year**: 1959
-- **Venue / Publisher**: *Numerische Mathematik, Vol. 1, No. 1, pp. 269-271*
-- **DOI**: [`10.1007/BF01386390`](https://doi.org/10.1007/BF01386390)
-- **Official Link**: [https://doi.org/10.1007/BF01386390](https://doi.org/10.1007/BF01386390)
-- **Publication Type**: `Paper` | **Category**: `Graph Algorithms`
-- **Repository Module**: [`01-core-tda/graph-algorithms/README.md`](../00-prerequisites/graph-foundations/README.md)
-- **Summary & Theoretical Significance**: Introduces Dijkstra's single-source shortest path algorithm for non-negative edge weights and Prim-Jarnik-like minimum spanning tree algorithm.
 
 #### <a id="ford1956maximal"></a>[ford1956maximal] Maximal Flow Through a Network
 - **Authors**: Lester R. Ford Jr., Delbert R. Fulkerson
@@ -290,15 +258,75 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`01-core-tda/network-flows/README.md`](../01-core-tda/network-flows/README.md)
 - **Summary & Theoretical Significance**: Proves the foundational Max-Flow Min-Cut Theorem and formulates the augmenting-path algorithmic framework for network flows.
 
-#### <a id="edmonds1972theoretical"></a>[edmonds1972theoretical] Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems
-- **Authors**: Jack Edmonds, Richard M. Karp
-- **Year**: 1972
-- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 19, No. 2, pp. 248-264*
-- **DOI**: [`10.1145/321694.321699`](https://doi.org/10.1145/321694.321699)
-- **Official Link**: [https://doi.org/10.1145/321694.321699](https://doi.org/10.1145/321694.321699)
-- **Publication Type**: `Paper` | **Category**: `Network Flows`
-- **Repository Module**: [`01-core-tda/network-flows/README.md`](../01-core-tda/network-flows/README.md)
-- **Summary & Theoretical Significance**: Introduces shortest augmenting paths (BFS) and capacity scaling for network flows, proving polynomial bounds O(m^2 n) and O(m log U).
+#### <a id="bellman1958routing"></a>[bellman1958routing] On a Routing Problem
+- **Authors**: Richard Bellman
+- **Year**: 1958
+- **Venue / Publisher**: *Quarterly of Applied Mathematics, Vol. 16, No. 1, pp. 87-90*
+- **DOI**: [`10.1090/qam/102435`](https://doi.org/10.1090/qam/102435)
+- **Official Link**: [https://doi.org/10.1090/qam/102435](https://doi.org/10.1090/qam/102435)
+- **Publication Type**: `Paper` | **Category**: `Graph Algorithms & Dynamic Programming`
+- **Repository Module**: [`00-prerequisites/graph-foundations/README.md`](../00-prerequisites/graph-foundations/README.md)
+- **Summary & Theoretical Significance**: Introduces dynamic programming functional equation for shortest paths, leading to the O(mn) Bellman-Ford algorithm for negative-weighted directed graphs.
+
+#### <a id="dijkstra1959note"></a>[dijkstra1959note] A Note on Two Problems in Connexion with Graphs
+- **Authors**: Edsger W. Dijkstra
+- **Year**: 1959
+- **Venue / Publisher**: *Numerische Mathematik, Vol. 1, No. 1, pp. 269-271*
+- **DOI**: [`10.1007/BF01386390`](https://doi.org/10.1007/BF01386390)
+- **Official Link**: [https://doi.org/10.1007/BF01386390](https://doi.org/10.1007/BF01386390)
+- **Publication Type**: `Paper` | **Category**: `Graph Algorithms`
+- **Repository Module**: [`00-prerequisites/graph-foundations/README.md`](../00-prerequisites/graph-foundations/README.md)
+- **Summary & Theoretical Significance**: Introduces Dijkstra's single-source shortest path algorithm for non-negative edge weights and Prim-Jarnik-like minimum spanning tree algorithm.
+
+#### <a id="gale1962college"></a>[gale1962college] College Admissions and the Stability of Marriage
+- **Authors**: David Gale, Lloyd S. Shapley
+- **Year**: 1962
+- **Venue / Publisher**: *The American Mathematical Monthly, Vol. 69, No. 1, pp. 9-15*
+- **DOI**: [`10.2307/2312726`](https://doi.org/10.2307/2312726)
+- **Official Link**: [https://doi.org/10.2307/2312726](https://doi.org/10.2307/2312726)
+- **Publication Type**: `Paper` | **Category**: `Algorithmic Game Theory & Matching`
+- **Repository Module**: [`01-core-tda/greedy/README.md`](../01-core-tda/greedy/README.md)
+- **Summary & Theoretical Significance**: Introduces the Gale-Shapley Deferred Acceptance algorithm, proving that a stable matching always exists and can be computed in O(n^2) time.
+
+#### <a id="karatsuba1962multiplication"></a>[karatsuba1962multiplication] Multiplication of Multidigit Numbers on Automata
+- **Authors**: Anatoly Karatsuba, Yuri Ofman
+- **Year**: 1962
+- **Venue / Publisher**: *Doklady Akademii Nauk SSSR, Vol. 145, No. 2, pp. 293-294*
+- **DOI**: [`10.1142/9789812795892_0003`](https://doi.org/10.1142/9789812795892_0003)
+- **Official Link**: [http://mi.mathnet.ru/dan26340](http://mi.mathnet.ru/dan26340)
+- **Publication Type**: `Paper` | **Category**: `Divide and Conquer`
+- **Repository Module**: [`01-core-tda/divide-and-conquer/README.md`](../01-core-tda/divide-and-conquer/README.md)
+- **Summary & Theoretical Significance**: First sub-quadratic multiplication algorithm (O(n^{log_2 3}) ≈ O(n^{1.585})), disproving Kolmogorov's O(n^2) conjecture and founding divide-and-conquer.
+
+#### <a id="dantzig1963linear"></a>[dantzig1963linear] Linear Programming and Extensions
+- **Authors**: George B. Dantzig
+- **Year**: 1963
+- **Venue / Publisher**: *Princeton University Press*
+- **DOI**: [`10.1515/9781400884179`](https://doi.org/10.1515/9781400884179)
+- **Official Link**: [https://doi.org/10.1515/9781400884179](https://doi.org/10.1515/9781400884179)
+- **Publication Type**: `Book` | **Category**: `Linear Programming Canon`
+- **Repository Module**: [`01-core-tda/linear-programming/README.md`](../01-core-tda/linear-programming/README.md)
+- **Summary & Theoretical Significance**: Foundational treatise on the simplex method, polyhedral geometry, duality theory, and network flow optimization.
+
+#### <a id="edmonds1965paths"></a>[edmonds1965paths] Paths, Trees, and Flowers
+- **Authors**: Jack Edmonds
+- **Year**: 1965
+- **Venue / Publisher**: *Canadian Journal of Mathematics, Vol. 17, pp. 449-467*
+- **DOI**: [`10.4153/CJM-1965-045-4`](https://doi.org/10.4153/CJM-1965-045-4)
+- **Official Link**: [https://doi.org/10.4153/CJM-1965-045-4](https://doi.org/10.4153/CJM-1965-045-4)
+- **Publication Type**: `Paper` | **Category**: `Combinatorial Optimization`
+- **Repository Module**: [`01-core-tda/greedy/README.md`](../01-core-tda/greedy/README.md)
+- **Summary & Theoretical Significance**: Defines polynomial-time computability (class P), discovers blossom contraction for maximum matching on general graphs, and proves polyhedral characterization.
+
+#### <a id="strassen1969gaussian"></a>[strassen1969gaussian] Gaussian Elimination is not Optimal
+- **Authors**: Volker Strassen
+- **Year**: 1969
+- **Venue / Publisher**: *Numerische Mathematik, Vol. 13, No. 4, pp. 354-356*
+- **DOI**: [`10.1007/BF02165411`](https://doi.org/10.1007/BF02165411)
+- **Official Link**: [https://doi.org/10.1007/BF02165411](https://doi.org/10.1007/BF02165411)
+- **Publication Type**: `Paper` | **Category**: `Divide and Conquer`
+- **Repository Module**: [`01-core-tda/divide-and-conquer/README.md`](../01-core-tda/divide-and-conquer/README.md)
+- **Summary & Theoretical Significance**: Proves that two 2x2 matrices can be multiplied using 7 multiplications, yielding O(n^{log_2 7}) ≈ O(n^{2.807}) matrix multiplication and matrix inversion.
 
 #### <a id="dinic1970algorithm"></a>[dinic1970algorithm] Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation
 - **Authors**: E. A. Dinic
@@ -309,6 +337,16 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Publication Type**: `Paper` | **Category**: `Network Flows`
 - **Repository Module**: [`01-core-tda/network-flows/README.md`](../01-core-tda/network-flows/README.md)
 - **Summary & Theoretical Significance**: Introduces layered networks and blocking flows, achieving O(n^2 m) for general networks and O(m sqrt{n}) for unit networks.
+
+#### <a id="knuth1971optimum"></a>[knuth1971optimum] Optimum Binary Search Trees
+- **Authors**: Donald E. Knuth
+- **Year**: 1971
+- **Venue / Publisher**: *Acta Informatica, Vol. 1, No. 1, pp. 14-25*
+- **DOI**: [`10.1007/BF00264289`](https://doi.org/10.1007/BF00264289)
+- **Official Link**: [https://doi.org/10.1007/BF00264289](https://doi.org/10.1007/BF00264289)
+- **Publication Type**: `Paper` | **Category**: `Dynamic Programming & Data Structures`
+- **Repository Module**: [`01-core-tda/dynamic-programming/README.md`](../01-core-tda/dynamic-programming/README.md)
+- **Summary & Theoretical Significance**: Discovers Knuth's Optimization for dynamic programming: proves optimal subtree roots satisfy K[i, j-1] <= K[i, j] <= K[i+1, j], accelerating optimal BST construction from O(n^3) to O(n^2).
 
 #### <a id="cook1971complexity"></a>[cook1971complexity] The Complexity of Theorem-Proving Procedures
 - **Authors**: Stephen A. Cook
@@ -330,6 +368,16 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`01-core-tda/reductions-and-complexity/README.md`](../01-core-tda/reductions-and-complexity/README.md)
 - **Summary & Theoretical Significance**: Demonstrates the universality of NP-completeness by establishing polynomial-time reductions for 21 classical combinatorial problems (Karp's 21 NP-complete problems).
 
+#### <a id="edmonds1972theoretical"></a>[edmonds1972theoretical] Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems
+- **Authors**: Jack Edmonds, Richard M. Karp
+- **Year**: 1972
+- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 19, No. 2, pp. 248-264*
+- **DOI**: [`10.1145/321694.321699`](https://doi.org/10.1145/321694.321699)
+- **Official Link**: [https://doi.org/10.1145/321694.321699](https://doi.org/10.1145/321694.321699)
+- **Publication Type**: `Paper` | **Category**: `Network Flows`
+- **Repository Module**: [`01-core-tda/network-flows/README.md`](../01-core-tda/network-flows/README.md)
+- **Summary & Theoretical Significance**: Introduces shortest augmenting paths (BFS) and capacity scaling for network flows, proving polynomial bounds O(m^2 n) and O(m log U).
+
 #### <a id="nemhauser1978analysis"></a>[nemhauser1978analysis] An Analysis of Approximations for Maximizing Submodular Set Functions—I
 - **Authors**: George L. Nemhauser, Laurence A. Wolsey, Marshall L. Fisher
 - **Year**: 1978
@@ -339,6 +387,36 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Publication Type**: `Paper` | **Category**: `Approximation & Submodular Optimization`
 - **Repository Module**: [`01-core-tda/approximation-algorithms/README.md`](../01-core-tda/approximation-algorithms/README.md)
 - **Summary & Theoretical Significance**: Proves that the greedy algorithm achieves an optimal (1 - 1/e) approximation ratio for maximizing a monotone submodular function under a cardinality constraint.
+
+#### <a id="yao1980efficient"></a>[yao1980efficient] Efficient Dynamic Programming Using Quadrangle Inequalities
+- **Authors**: F. Frances Yao
+- **Year**: 1980
+- **Venue / Publisher**: *Proceedings of the 12th Annual ACM Symposium on Theory of Computing (STOC 1980), pp. 429-435*
+- **DOI**: [`10.1145/800141.804701`](https://doi.org/10.1145/800141.804701)
+- **Official Link**: [https://doi.org/10.1145/800141.804701](https://doi.org/10.1145/800141.804701)
+- **Publication Type**: `Paper` | **Category**: `Dynamic Programming`
+- **Repository Module**: [`01-core-tda/dynamic-programming/README.md`](../01-core-tda/dynamic-programming/README.md)
+- **Summary & Theoretical Significance**: Formalizes the Quadrangle Inequality and monotonicity condition for interval cost functions, generalizing Knuth's speedup to a broad class of dynamic programming problems in O(n^2) time.
+
+#### <a id="kirkpatrick1983optimization"></a>[kirkpatrick1983optimization] Optimization by Simulated Annealing
+- **Authors**: Scott Kirkpatrick, C. Daniel Gelatt Jr., Mario P. Vecchi
+- **Year**: 1983
+- **Venue / Publisher**: *Science, Vol. 220, No. 4598, pp. 671-680*
+- **DOI**: [`10.1126/science.220.4598.671`](https://doi.org/10.1126/science.220.4598.671)
+- **Official Link**: [https://doi.org/10.1126/science.220.4598.671](https://doi.org/10.1126/science.220.4598.671)
+- **Publication Type**: `Paper` | **Category**: `Randomized Metaheuristics`
+- **Repository Module**: [`04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`](../04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md)
+- **Summary & Theoretical Significance**: Introduces Simulated Annealing, connecting statistical mechanics Metropolis-Hastings dynamics to combinatorial NP-hard optimization.
+
+#### <a id="tardos1985strongly"></a>[tardos1985strongly] A Strongly Polynomial Minimum Cost Circulation Algorithm
+- **Authors**: Éva Tardos
+- **Year**: 1985
+- **Venue / Publisher**: *Combinatorica, Vol. 5, No. 3, pp. 247-255*
+- **DOI**: [`10.1007/BF02579369`](https://doi.org/10.1007/BF02579369)
+- **Official Link**: [https://doi.org/10.1007/BF02579369](https://doi.org/10.1007/BF02579369)
+- **Publication Type**: `Paper` | **Category**: `Network Flows & Combinatorial LP`
+- **Repository Module**: [`01-core-tda/network-flows/README.md`](../01-core-tda/network-flows/README.md)
+- **Summary & Theoretical Significance**: First strongly polynomial algorithm for minimum cost circulation, solving combinatorial linear programs independently of capacity and cost bit-lengths.
 
 #### <a id="goemans1995improved"></a>[goemans1995improved] Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming
 - **Authors**: Michel X. Goemans, David P. Williamson
@@ -350,16 +428,6 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`01-core-tda/approximation-algorithms/README.md`](../01-core-tda/approximation-algorithms/README.md)
 - **Summary & Theoretical Significance**: Introduces random hyperplane rounding for semidefinite programming relaxations, achieving the landmark 0.87856 approximation ratio for Max-Cut.
 
-#### <a id="karger2000minimum"></a>[karger2000minimum] Minimum Cuts in Near-Linear Time
-- **Authors**: David R. Karger
-- **Year**: 2000
-- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 47, No. 1, pp. 46-76*
-- **DOI**: [`10.1145/331605.331608`](https://doi.org/10.1145/331605.331608)
-- **Official Link**: [https://doi.org/10.1145/331605.331608](https://doi.org/10.1145/331605.331608)
-- **Publication Type**: `Paper` | **Category**: `Randomized Algorithms & Graph Cuts`
-- **Repository Module**: [`01-core-tda/randomized-algorithms/README.md`](../01-core-tda/randomized-algorithms/README.md)
-- **Summary & Theoretical Significance**: Computes global minimum cuts in randomized O(m log^3 n) time using cut sparsification, greedy tree packings, and 2-respecting dynamic trees.
-
 #### <a id="motwani1995randomized"></a>[motwani1995randomized] Randomized Algorithms
 - **Authors**: Rajeev Motwani, Prabhakar Raghavan
 - **Year**: 1995
@@ -369,6 +437,16 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Publication Type**: `Book` | **Category**: `Randomized Algorithms Canon`
 - **Repository Module**: [`01-core-tda/randomized-algorithms/README.md`](../01-core-tda/randomized-algorithms/README.md)
 - **Summary & Theoretical Significance**: Canonical textbook on randomized algorithms, Chernoff bounds, martingales, Markov chains, random walks, fingerprinting, and derandomization.
+
+#### <a id="karger2000minimum"></a>[karger2000minimum] Minimum Cuts in Near-Linear Time
+- **Authors**: David R. Karger
+- **Year**: 2000
+- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 47, No. 1, pp. 46-76*
+- **DOI**: [`10.1145/331605.331608`](https://doi.org/10.1145/331605.331608)
+- **Official Link**: [https://doi.org/10.1145/331605.331608](https://doi.org/10.1145/331605.331608)
+- **Publication Type**: `Paper` | **Category**: `Randomized Algorithms & Graph Cuts`
+- **Repository Module**: [`01-core-tda/randomized-algorithms/README.md`](../01-core-tda/randomized-algorithms/README.md)
+- **Summary & Theoretical Significance**: Computes global minimum cuts in randomized O(m log^3 n) time using cut sparsification, greedy tree packings, and 2-respecting dynamic trees.
 
 #### <a id="vazirani2001approximation"></a>[vazirani2001approximation] Approximation Algorithms
 - **Authors**: Vijay V. Vazirani
@@ -390,159 +468,27 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`01-core-tda/approximation-algorithms/README.md`](../01-core-tda/approximation-algorithms/README.md)
 - **Summary & Theoretical Significance**: Comprehensive graduate reference on combinatorial and linear/semidefinite programming techniques for designing approximation algorithms.
 
-#### <a id="gale1962college"></a>[gale1962college] College Admissions and the Stability of Marriage
-- **Authors**: David Gale, Lloyd S. Shapley
-- **Year**: 1962
-- **Venue / Publisher**: *The American Mathematical Monthly, Vol. 69, No. 1, pp. 9-15*
-- **DOI**: [`10.2307/2312726`](https://doi.org/10.2307/2312726)
-- **Official Link**: [https://doi.org/10.2307/2312726](https://doi.org/10.2307/2312726)
-- **Publication Type**: `Paper` | **Category**: `Algorithmic Game Theory & Matching`
-- **Repository Module**: [`01-core-tda/greedy-algorithms/README.md`](../01-core-tda/greedy/README.md)
-- **Summary & Theoretical Significance**: Introduces the Gale-Shapley Deferred Acceptance algorithm, proving that a stable matching always exists and can be computed in O(n^2) time.
-
-#### <a id="dantzig1963linear"></a>[dantzig1963linear] Linear Programming and Extensions
-- **Authors**: George B. Dantzig
-- **Year**: 1963
-- **Venue / Publisher**: *Princeton University Press*
-- **DOI**: [`10.1515/9781400884179`](https://doi.org/10.1515/9781400884179)
-- **Official Link**: [https://doi.org/10.1515/9781400884179](https://doi.org/10.1515/9781400884179)
-- **Publication Type**: `Book` | **Category**: `Linear Programming Canon`
-- **Repository Module**: [`01-core-tda/linear-programming/README.md`](../01-core-tda/linear-programming/README.md)
-- **Summary & Theoretical Significance**: Foundational treatise on the simplex method, polyhedral geometry, duality theory, and network flow optimization.
-
-#### <a id="tardos1985strongly"></a>[tardos1985strongly] A Strongly Polynomial Minimum Cost Circulation Algorithm
-- **Authors**: Éva Tardos
-- **Year**: 1985
-- **Venue / Publisher**: *Combinatorica, Vol. 5, No. 3, pp. 247-255*
-- **DOI**: [`10.1007/BF02579369`](https://doi.org/10.1007/BF02579369)
-- **Official Link**: [https://doi.org/10.1007/BF02579369](https://doi.org/10.1007/BF02579369)
-- **Publication Type**: `Paper` | **Category**: `Network Flows & Combinatorial LP`
-- **Repository Module**: [`01-core-tda/network-flows/README.md`](../01-core-tda/network-flows/README.md)
-- **Summary & Theoretical Significance**: First strongly polynomial algorithm for minimum cost circulation, solving combinatorial linear programs independently of capacity and cost bit-lengths.
-
 ### Stage 02: Advanced Algorithmic Paradigms
 
-#### <a id="oxley2011matroid"></a>[oxley2011matroid] Matroid Theory (2nd Edition)
-- **Authors**: James Oxley
-- **Year**: 2011
-- **Venue / Publisher**: *Oxford University Press*
-- **DOI**: [`10.1093/acprof:oso/9780198566946.001.0001`](https://doi.org/10.1093/acprof:oso/9780198566946.001.0001)
-- **Official Link**: [https://doi.org/10.1093/acprof:oso/9780198566946.001.0001](https://doi.org/10.1093/acprof:oso/9780198566946.001.0001)
-- **Publication Type**: `Book` | **Category**: `Matroid Theory Canon`
-- **Repository Module**: [`02-advanced-tda/matroids-and-greedy-invariants/README.md`](../02-advanced-tda/matroid-and-submodular-optimization/README.md)
-- **Summary & Theoretical Significance**: The authoritative graduate textbook on matroids, duality, minors, connectivity, representations over fields, and geometric lattices.
+#### <a id="holland1975adaptation"></a>[holland1975adaptation] Adaptation in Natural and Artificial Systems
+- **Authors**: John H. Holland
+- **Year**: 1975
+- **Venue / Publisher**: *University of Michigan Press (2nd ed. MIT Press 1992)*
+- **DOI**: [`10.7551/mitpress/1090.001.0001`](https://doi.org/10.7551/mitpress/1090.001.0001)
+- **Official Link**: [https://mitpress.mit.edu/9780262581110/adaptation-in-natural-and-artificial-systems/](https://mitpress.mit.edu/9780262581110/adaptation-in-natural-and-artificial-systems/)
+- **Publication Type**: `Book` | **Category**: `Evolutionary & Nature-Inspired Algorithms`
+- **Repository Module**: [`04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`](../04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md)
+- **Summary & Theoretical Significance**: Foundational monograph introducing Genetic Algorithms (GAs), schema theorem, crossover, and building-block hypothesis.
 
-#### <a id="cygan2015parameterized"></a>[cygan2015parameterized] Parameterized Algorithms
-- **Authors**: Marek Cygan, Fedor V. Fomin, Łukasz Kowalik, Daniel Lokshtanov, Dániel Marx, Marcin Pilipczuk, Michał Pilipczuk, Saket Saurabh
-- **Year**: 2015
-- **Venue / Publisher**: *Springer*
-- **DOI**: [`10.1007/978-3-319-21275-3`](https://doi.org/10.1007/978-3-319-21275-3)
-- **Official Link**: [https://doi.org/10.1007/978-3-319-21275-3](https://doi.org/10.1007/978-3-319-21275-3)
-- **Publication Type**: `Book` | **Category**: `Parameterized Complexity Canon`
-- **Repository Module**: [`02-advanced-tda/parameterized-complexity-and-fpt/README.md`](../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md)
-- **Summary & Theoretical Significance**: Definitive modern reference on fixed-parameter tractability (FPT), kernelization, treewidth, color coding, iterative compression, and W-hierarchy.
-
-#### <a id="downey2013fundamentals"></a>[downey2013fundamentals] Fundamentals of Parameterized Complexity
-- **Authors**: Rodney G. Downey, Michael R. Fellows
-- **Year**: 2013
-- **Venue / Publisher**: *Springer*
-- **DOI**: [`10.1007/978-1-4471-5559-1`](https://doi.org/10.1007/978-1-4471-5559-1)
-- **Official Link**: [https://doi.org/10.1007/978-1-4471-5559-1](https://doi.org/10.1007/978-1-4471-5559-1)
-- **Publication Type**: `Book` | **Category**: `Parameterized Complexity Canon`
-- **Repository Module**: [`02-advanced-tda/parameterized-complexity-and-fpt/README.md`](../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md)
-- **Summary & Theoretical Significance**: Foundational text establishing the W-hierarchy, parameterized intractability, and structural parameterization.
-
-#### <a id="blekherman2012semidefinite"></a>[blekherman2012semidefinite] Semidefinite Optimization and Convex Algebraic Geometry
-- **Authors**: Grigoriy Blekherman, Pablo A. Parrilo, Rekha R. Thomas
-- **Year**: 2012
-- **Venue / Publisher**: *SIAM (MOS-SIAM Series on Optimization)*
-- **DOI**: [`10.1137/1.9781611972290`](https://doi.org/10.1137/1.9781611972290)
-- **Official Link**: [https://doi.org/10.1137/1.9781611972290](https://doi.org/10.1137/1.9781611972290)
-- **Publication Type**: `Book` | **Category**: `Semidefinite Programming & SoS Canon`
-- **Repository Module**: [`02-advanced-tda/semidefinite-programming-and-sum-of-squares/README.md`](../02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md)
-- **Summary & Theoretical Significance**: Comprehensive graduate textbook connecting semidefinite programming, real algebraic geometry, sum-of-squares certificates, and moment relaxations.
-
-#### <a id="grotschel1988geometric"></a>[grotschel1988geometric] Geometric Algorithms and Combinatorial Optimization
-- **Authors**: Martin Grötschel, László Lovász, Alexander Schrijver
-- **Year**: 1988
-- **Venue / Publisher**: *Springer-Verlag*
-- **DOI**: [`10.1007/978-3-642-78240-4`](https://doi.org/10.1007/978-3-642-78240-4)
-- **Official Link**: [https://doi.org/10.1007/978-3-642-78240-4](https://doi.org/10.1007/978-3-642-78240-4)
-- **Publication Type**: `Book` | **Category**: `Polyhedral & Convex Optimization Canon`
-- **Repository Module**: [`02-advanced-tda/cutting-planes-and-polyhedral-combinatorics/README.md`](../02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md)
-- **Summary & Theoretical Significance**: Proves the equivalence of optimization and separation via the Ellipsoid method, laying the polyhedral foundations of combinatorial optimization.
-
-#### <a id="borodin1998online"></a>[borodin1998online] Online Computation and Competitive Analysis
-- **Authors**: Allan Borodin, Ran El-Yaniv
-- **Year**: 1998
-- **Venue / Publisher**: *Cambridge University Press*
-- **DOI**: [`10.1017/CBO9780511525940`](https://doi.org/10.1017/CBO9780511525940)
-- **Official Link**: [https://doi.org/10.1017/CBO9780511525940](https://doi.org/10.1017/CBO9780511525940)
-- **Publication Type**: `Book` | **Category**: `Online Algorithms Canon`
-- **Repository Module**: [`02-advanced-tda/online-and-learning-augmented-algorithms/README.md`](../02-advanced-tda/online-and-learning-augmented-algorithms/README.md)
-- **Summary & Theoretical Significance**: The canonical textbook on online algorithms, competitive analysis, paging, the k-server problem, and randomized adversaries.
-
-#### <a id="matousek2002lectures"></a>[matousek2002lectures] Lectures on Discrete Geometry
-- **Authors**: Jiří Matoušek
-- **Year**: 2002
-- **Venue / Publisher**: *Springer (Graduate Texts in Mathematics)*
-- **DOI**: [`10.1007/978-1-4613-0039-7`](https://doi.org/10.1007/978-1-4613-0039-7)
-- **Official Link**: [https://doi.org/10.1007/978-1-4613-0039-7](https://doi.org/10.1007/978-1-4613-0039-7)
-- **Publication Type**: `Book` | **Category**: `Metric Embeddings & Geometry Canon`
-- **Repository Module**: [`02-advanced-tda/metric-embeddings-and-geometric-algorithms/README.md`](../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)
-- **Summary & Theoretical Significance**: Masterful graduate text covering convex polytopes, geometric duality, hyperplane arrangements, and metric embeddings into l_p spaces.
-
-#### <a id="alon1999space"></a>[alon1999space] The Space Complexity of Approximating the Frequency Moments
-- **Authors**: Noga Alon, Yossi Matias, Mario Szegedy
-- **Year**: 1999
-- **Venue / Publisher**: *Journal of Computer and System Sciences (JCSS), Vol. 58, No. 1, pp. 137-147*
-- **DOI**: [`10.1006/jcss.1997.1545`](https://doi.org/10.1006/jcss.1997.1545)
-- **Official Link**: [https://doi.org/10.1006/jcss.1997.1545](https://doi.org/10.1006/jcss.1997.1545)
-- **Publication Type**: `Paper` | **Category**: `Streaming & Linear Sketches`
-- **Repository Module**: [`02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md`](../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)
-- **Summary & Theoretical Significance**: Launches data streaming theory with the AMS Tug-of-War sketch for F_2 and proves Omega(n^{1 - 2/k}) space lower bounds via communication complexity.
-
-#### <a id="indyk1998approximate"></a>[indyk1998approximate] Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality
-- **Authors**: Piotr Indyk, Rajeev Motwani
-- **Year**: 1998
-- **Venue / Publisher**: *Proceedings of the 30th Annual ACM Symposium on Theory of Computing (STOC 1998), pp. 604-613*
-- **DOI**: [`10.1145/276698.276876`](https://doi.org/10.1145/276698.276876)
-- **Official Link**: [https://doi.org/10.1145/276698.276876](https://doi.org/10.1145/276698.276876)
-- **Publication Type**: `Paper` | **Category**: `Streaming & Linear Sketches`
-- **Repository Module**: [`02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md`](../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)
-- **Summary & Theoretical Significance**: Introduces Locality-Sensitive Hashing (LSH) for high-dimensional geometric search, breaking the curse of dimensionality for sub-linear query time.
-
-#### <a id="impagliazzo2001complexity"></a>[impagliazzo2001complexity] On the Complexity of k-SAT
-- **Authors**: Russell Impagliazzo, Ramamohan Paturi
-- **Year**: 2001
-- **Venue / Publisher**: *Journal of Computer and System Sciences (JCSS), Vol. 62, No. 2, pp. 367-375*
-- **DOI**: [`10.1006/jcss.2000.1727`](https://doi.org/10.1006/jcss.2000.1727)
-- **Official Link**: [https://doi.org/10.1006/jcss.2000.1727](https://doi.org/10.1006/jcss.2000.1727)
-- **Publication Type**: `Paper` | **Category**: `Fine-Grained Complexity`
-- **Repository Module**: [`02-advanced-tda/fine-grained-complexity-and-conditional-lower-bounds/README.md`](../02-advanced-tda/fine-grained-complexity/README.md)
-- **Summary & Theoretical Significance**: Formulates the Exponential Time Hypothesis (ETH) and SETH, establishing the Sparsification Lemma reducing k-CNF formulas to linear-sized subformulas.
-
-#### <a id="backurs2015edit"></a>[backurs2015edit] Edit Distance Cannot Be Computed in Strongly Subquadratic Time (Unless SETH Fails)
-- **Authors**: Arturs Backurs, Piotr Indyk
-- **Year**: 2015
-- **Venue / Publisher**: *Proceedings of the 47th Annual ACM Symposium on Theory of Computing (STOC 2015), pp. 51-58*
-- **DOI**: [`10.1145/2746539.2746612`](https://doi.org/10.1145/2746539.2746612)
-- **arXiv**: [`arXiv:1412.0348`](https://arxiv.org/abs/1412.0348)
-- **Official Link**: [https://doi.org/10.1145/2746539.2746612](https://doi.org/10.1145/2746539.2746612)
-- **Publication Type**: `Paper` | **Category**: `Fine-Grained Complexity`
-- **Repository Module**: [`02-advanced-tda/fine-grained-complexity-and-conditional-lower-bounds/README.md`](../02-advanced-tda/fine-grained-complexity/README.md)
-- **Summary & Theoretical Significance**: Proves that an O(n^{2-eps}) algorithm for string edit distance refutes SETH, anchoring the modern fine-grained hardness-in-P program.
-
-#### <a id="williams2018subcubic"></a>[williams2018subcubic] Subcubic Equivalences Between Path, Matrix and Triangle Problems
-- **Authors**: Virginia Vassilevska Williams, Ryan Williams
-- **Year**: 2018
-- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 65, No. 5, Article 27, pp. 1-38*
-- **DOI**: [`10.1145/3186893`](https://doi.org/10.1145/3186893)
-- **arXiv**: [`arXiv:1111.4556`](https://arxiv.org/abs/1111.4556)
-- **Official Link**: [https://doi.org/10.1145/3186893](https://doi.org/10.1145/3186893)
-- **Publication Type**: `Paper` | **Category**: `Fine-Grained Complexity`
-- **Repository Module**: [`02-advanced-tda/fine-grained-complexity-and-conditional-lower-bounds/README.md`](../02-advanced-tda/fine-grained-complexity/README.md)
-- **Summary & Theoretical Significance**: Establishes deterministic subcubic equivalences between All-Pairs Shortest Paths (APSP), Negative Triangle, Min-Plus Matrix Product, and Second Shortest Path.
+#### <a id="bourgain1985lipschitz"></a>[bourgain1985lipschitz] On Lipschitz Embedding of Finite Metric Spaces in Hilbert Space
+- **Authors**: Jean Bourgain
+- **Year**: 1985
+- **Venue / Publisher**: *Israel Journal of Mathematics, Vol. 52, No. 1, pp. 46-52*
+- **DOI**: [`10.1007/BF02776078`](https://doi.org/10.1007/BF02776078)
+- **Official Link**: [https://doi.org/10.1007/BF02776078](https://doi.org/10.1007/BF02776078)
+- **Publication Type**: `Paper` | **Category**: `Metric Embeddings`
+- **Repository Module**: [`02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md`](../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)
+- **Summary & Theoretical Significance**: Proves that every n-point metric space embeds into Euclidean space l_2 with distortion at most O(log n), founding algorithmic metric embeddings.
 
 #### <a id="sleator1985self"></a>[sleator1985self] Self-Adjusting Binary Search Trees
 - **Authors**: Daniel D. Sleator, Robert E. Tarjan
@@ -554,6 +500,115 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`02-advanced-tda/online-and-learning-augmented-algorithms/README.md`](../02-advanced-tda/online-and-learning-augmented-algorithms/README.md)
 - **Summary & Theoretical Significance**: Introduces Splay Trees, proves the Access Lemma via sum-of-log-sizes potential function, and poses the famous Dynamic Optimality Conjecture.
 
+#### <a id="grotschel1988geometric"></a>[grotschel1988geometric] Geometric Algorithms and Combinatorial Optimization
+- **Authors**: Martin Grötschel, László Lovász, Alexander Schrijver
+- **Year**: 1988
+- **Venue / Publisher**: *Springer-Verlag*
+- **DOI**: [`10.1007/978-3-642-78240-4`](https://doi.org/10.1007/978-3-642-78240-4)
+- **Official Link**: [https://doi.org/10.1007/978-3-642-78240-4](https://doi.org/10.1007/978-3-642-78240-4)
+- **Publication Type**: `Book` | **Category**: `Polyhedral & Convex Optimization Canon`
+- **Repository Module**: [`02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md`](../02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md)
+- **Summary & Theoretical Significance**: Proves the equivalence of optimization and separation via the Ellipsoid method, laying the polyhedral foundations of combinatorial optimization.
+
+#### <a id="dorigo1992optimization"></a>[dorigo1992optimization] Optimization, Learning and Natural Algorithms
+- **Authors**: Marco Dorigo
+- **Year**: 1992
+- **Venue / Publisher**: *Ph.D. Thesis, Dipartimento di Elettronica, Politecnico di Milano*
+- **Official Link**: [https://people.idsia.ch/~luca/dorigo92-phd.pdf](https://people.idsia.ch/~luca/dorigo92-phd.pdf)
+- **Publication Type**: `Book` | **Category**: `Nature-Inspired Algorithms`
+- **Repository Module**: [`04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`](../04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md)
+- **Summary & Theoretical Significance**: Pioneering dissertation introducing Ant Colony Optimization (ACO), stigmergic positive reinforcement, and autocatalytic graph search.
+
+#### <a id="storn1997differential"></a>[storn1997differential] Differential Evolution – A Simple and Efficient Heuristic for Global Optimization over Continuous Spaces
+- **Authors**: Rainer Storn, Kenneth Price
+- **Year**: 1997
+- **Venue / Publisher**: *Journal of Global Optimization, Vol. 11, No. 4, pp. 341-359*
+- **DOI**: [`10.1023/A:1008202821328`](https://doi.org/10.1023/A:1008202821328)
+- **Official Link**: [https://doi.org/10.1023/A:1008202821328](https://doi.org/10.1023/A:1008202821328)
+- **Publication Type**: `Paper` | **Category**: `Continuous Metaheuristics`
+- **Repository Module**: [`04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`](../04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md)
+- **Summary & Theoretical Significance**: Introduces Differential Evolution (DE) for continuous global optimization, using difference vectors of population members for self-adapting mutation.
+
+#### <a id="indyk1998approximate"></a>[indyk1998approximate] Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality
+- **Authors**: Piotr Indyk, Rajeev Motwani
+- **Year**: 1998
+- **Venue / Publisher**: *Proceedings of the 30th Annual ACM Symposium on Theory of Computing (STOC 1998), pp. 604-613*
+- **DOI**: [`10.1145/276698.276876`](https://doi.org/10.1145/276698.276876)
+- **Official Link**: [https://doi.org/10.1145/276698.276876](https://doi.org/10.1145/276698.276876)
+- **Publication Type**: `Paper` | **Category**: `Streaming & Linear Sketches`
+- **Repository Module**: [`02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md`](../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)
+- **Summary & Theoretical Significance**: Introduces Locality-Sensitive Hashing (LSH) for high-dimensional geometric search, breaking the curse of dimensionality for sub-linear query time.
+
+#### <a id="borodin1998online"></a>[borodin1998online] Online Computation and Competitive Analysis
+- **Authors**: Allan Borodin, Ran El-Yaniv
+- **Year**: 1998
+- **Venue / Publisher**: *Cambridge University Press*
+- **DOI**: [`10.1017/CBO9780511525940`](https://doi.org/10.1017/CBO9780511525940)
+- **Official Link**: [https://doi.org/10.1017/CBO9780511525940](https://doi.org/10.1017/CBO9780511525940)
+- **Publication Type**: `Book` | **Category**: `Online Algorithms Canon`
+- **Repository Module**: [`02-advanced-tda/online-and-learning-augmented-algorithms/README.md`](../02-advanced-tda/online-and-learning-augmented-algorithms/README.md)
+- **Summary & Theoretical Significance**: The canonical textbook on online algorithms, competitive analysis, paging, the k-server problem, and randomized adversaries.
+
+#### <a id="alon1999space"></a>[alon1999space] The Space Complexity of Approximating the Frequency Moments
+- **Authors**: Noga Alon, Yossi Matias, Mario Szegedy
+- **Year**: 1999
+- **Venue / Publisher**: *Journal of Computer and System Sciences (JCSS), Vol. 58, No. 1, pp. 137-147*
+- **DOI**: [`10.1006/jcss.1997.1545`](https://doi.org/10.1006/jcss.1997.1545)
+- **Official Link**: [https://doi.org/10.1006/jcss.1997.1545](https://doi.org/10.1006/jcss.1997.1545)
+- **Publication Type**: `Paper` | **Category**: `Streaming & Linear Sketches`
+- **Repository Module**: [`02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md`](../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)
+- **Summary & Theoretical Significance**: Launches data streaming theory with the AMS Tug-of-War sketch for F_2 and proves Omega(n^{1 - 2/k}) space lower bounds via communication complexity.
+
+#### <a id="hansen2001completely"></a>[hansen2001completely] Completely Derandomized Self-Adaptation in Evolution Strategies
+- **Authors**: Nikolaus Hansen, Andreas Ostermeier
+- **Year**: 2001
+- **Venue / Publisher**: *Evolutionary Computation, Vol. 9, No. 2, pp. 159-195*
+- **DOI**: [`10.1162/106365601750190398`](https://doi.org/10.1162/106365601750190398)
+- **Official Link**: [https://doi.org/10.1162/106365601750190398](https://doi.org/10.1162/106365601750190398)
+- **Publication Type**: `Paper` | **Category**: `Continuous Metaheuristics`
+- **Repository Module**: [`04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`](../04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md)
+- **Summary & Theoretical Significance**: Introduces CMA-ES (Covariance Matrix Adaptation Evolution Strategy), establishing maximum likelihood covariance updates for ill-conditioned non-convex landscapes.
+
+#### <a id="impagliazzo2001complexity"></a>[impagliazzo2001complexity] On the Complexity of k-SAT
+- **Authors**: Russell Impagliazzo, Ramamohan Paturi
+- **Year**: 2001
+- **Venue / Publisher**: *Journal of Computer and System Sciences (JCSS), Vol. 62, No. 2, pp. 367-375*
+- **DOI**: [`10.1006/jcss.2000.1727`](https://doi.org/10.1006/jcss.2000.1727)
+- **Official Link**: [https://doi.org/10.1006/jcss.2000.1727](https://doi.org/10.1006/jcss.2000.1727)
+- **Publication Type**: `Paper` | **Category**: `Fine-Grained Complexity`
+- **Repository Module**: [`02-advanced-tda/fine-grained-complexity/README.md`](../02-advanced-tda/fine-grained-complexity/README.md)
+- **Summary & Theoretical Significance**: Formulates the Exponential Time Hypothesis (ETH) and SETH, establishing the Sparsification Lemma reducing k-CNF formulas to linear-sized subformulas.
+
+#### <a id="matousek2002lectures"></a>[matousek2002lectures] Lectures on Discrete Geometry
+- **Authors**: Jiří Matoušek
+- **Year**: 2002
+- **Venue / Publisher**: *Springer (Graduate Texts in Mathematics)*
+- **DOI**: [`10.1007/978-1-4613-0039-7`](https://doi.org/10.1007/978-1-4613-0039-7)
+- **Official Link**: [https://doi.org/10.1007/978-1-4613-0039-7](https://doi.org/10.1007/978-1-4613-0039-7)
+- **Publication Type**: `Book` | **Category**: `Metric Embeddings & Geometry Canon`
+- **Repository Module**: [`02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md`](../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)
+- **Summary & Theoretical Significance**: Masterful graduate text covering convex polytopes, geometric duality, hyperplane arrangements, and metric embeddings into l_p spaces.
+
+#### <a id="fakcharoenphol2004tight"></a>[fakcharoenphol2004tight] A Tight Bound on Approximating Arbitrary Metrics by Tree Metrics
+- **Authors**: Jittat Fakcharoenphol, Satish Rao, Kunal Talwar
+- **Year**: 2004
+- **Venue / Publisher**: *Journal of Computer and System Sciences (JCSS), Vol. 69, No. 4, pp. 608-623*
+- **DOI**: [`10.1016/j.jcss.2004.04.011`](https://doi.org/10.1016/j.jcss.2004.04.011)
+- **Official Link**: [https://doi.org/10.1016/j.jcss.2004.04.011](https://doi.org/10.1016/j.jcss.2004.04.011)
+- **Publication Type**: `Paper` | **Category**: `Metric Embeddings`
+- **Repository Module**: [`02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md`](../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)
+- **Summary & Theoretical Significance**: Proves the optimal O(log n) distortion bound for embedding arbitrary metric spaces into probabilistic distributions over dominating trees (FRT trees).
+
+#### <a id="patrascu2006time"></a>[patrascu2006time] Time-Space Trade-Offs for Predecessor Search
+- **Authors**: Mihai Pătrașcu, Mikkel Thorup
+- **Year**: 2006
+- **Venue / Publisher**: *Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC 2006), pp. 232-240*
+- **DOI**: [`10.1145/1132516.1132551`](https://doi.org/10.1145/1132516.1132551)
+- **Official Link**: [https://doi.org/10.1145/1132516.1132551](https://doi.org/10.1145/1132516.1132551)
+- **Publication Type**: `Paper` | **Category**: `Data Structure Lower Bounds`
+- **Repository Module**: [`02-advanced-tda/fine-grained-complexity/README.md`](../02-advanced-tda/fine-grained-complexity/README.md)
+- **Summary & Theoretical Significance**: Establishes tight cell-probe lower bounds for predecessor search via round elimination and communication complexity.
+
 #### <a id="demaine2007dynamic"></a>[demaine2007dynamic] Dynamic Optimality—Almost
 - **Authors**: Erik D. Demaine, Dion Harmon, John Iacono, Mihai Pătrașcu
 - **Year**: 2007
@@ -564,15 +619,66 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`02-advanced-tda/online-and-learning-augmented-algorithms/README.md`](../02-advanced-tda/online-and-learning-augmented-algorithms/README.md)
 - **Summary & Theoretical Significance**: Constructs Tango Trees achieving an O(log log n) competitive ratio against the Wilber First Lower Bound for online binary search trees.
 
-#### <a id="patrascu2006time"></a>[patrascu2006time] Time-Space Trade-Offs for Predecessor Search
-- **Authors**: Mihai Pătrașcu, Mikkel Thorup
-- **Year**: 2006
-- **Venue / Publisher**: *Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC 2006), pp. 232-240*
-- **DOI**: [`10.1145/1132516.1132551`](https://doi.org/10.1145/1132516.1132551)
-- **Official Link**: [https://doi.org/10.1145/1132516.1132551](https://doi.org/10.1145/1132516.1132551)
-- **Publication Type**: `Paper` | **Category**: `Data Structure Lower Bounds`
-- **Repository Module**: [`02-advanced-tda/fine-grained-complexity-and-conditional-lower-bounds/README.md`](../02-advanced-tda/fine-grained-complexity/README.md)
-- **Summary & Theoretical Significance**: Establishes tight cell-probe lower bounds for predecessor search via round elimination and communication complexity.
+#### <a id="arora2009expander"></a>[arora2009expander] Expander Flows, Geometric Embeddings, and an O(sqrt{log n})-Approximation to Sparsest Cut
+- **Authors**: Sanjeev Arora, Satish Rao, Umesh Vazirani
+- **Year**: 2009
+- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 56, No. 2, Article 5, pp. 1-37*
+- **DOI**: [`10.1145/1502793.1502794`](https://doi.org/10.1145/1502793.1502794)
+- **Official Link**: [https://doi.org/10.1145/1502793.1502794](https://doi.org/10.1145/1502793.1502794)
+- **Publication Type**: `Paper` | **Category**: `Metric Embeddings & SDP`
+- **Repository Module**: [`02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md`](../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)
+- **Summary & Theoretical Significance**: Breaks the Leighton-Rao O(log n) barrier for Sparsest Cut, proving O(sqrt{log n}) approximation via expander flows and negative type metrics.
+
+#### <a id="oxley2011matroid"></a>[oxley2011matroid] Matroid Theory (2nd Edition)
+- **Authors**: James Oxley
+- **Year**: 2011
+- **Venue / Publisher**: *Oxford University Press*
+- **DOI**: [`10.1093/acprof:oso/9780198566946.001.0001`](https://doi.org/10.1093/acprof:oso/9780198566946.001.0001)
+- **Official Link**: [https://doi.org/10.1093/acprof:oso/9780198566946.001.0001](https://doi.org/10.1093/acprof:oso/9780198566946.001.0001)
+- **Publication Type**: `Book` | **Category**: `Matroid Theory Canon`
+- **Repository Module**: [`02-advanced-tda/matroid-and-submodular-optimization/README.md`](../02-advanced-tda/matroid-and-submodular-optimization/README.md)
+- **Summary & Theoretical Significance**: The authoritative graduate textbook on matroids, duality, minors, connectivity, representations over fields, and geometric lattices.
+
+#### <a id="blekherman2012semidefinite"></a>[blekherman2012semidefinite] Semidefinite Optimization and Convex Algebraic Geometry
+- **Authors**: Grigoriy Blekherman, Pablo A. Parrilo, Rekha R. Thomas
+- **Year**: 2012
+- **Venue / Publisher**: *SIAM (MOS-SIAM Series on Optimization)*
+- **DOI**: [`10.1137/1.9781611972290`](https://doi.org/10.1137/1.9781611972290)
+- **Official Link**: [https://doi.org/10.1137/1.9781611972290](https://doi.org/10.1137/1.9781611972290)
+- **Publication Type**: `Book` | **Category**: `Semidefinite Programming & SoS Canon`
+- **Repository Module**: [`02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md`](../02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md)
+- **Summary & Theoretical Significance**: Comprehensive graduate textbook connecting semidefinite programming, real algebraic geometry, sum-of-squares certificates, and moment relaxations.
+
+#### <a id="downey2013fundamentals"></a>[downey2013fundamentals] Fundamentals of Parameterized Complexity
+- **Authors**: Rodney G. Downey, Michael R. Fellows
+- **Year**: 2013
+- **Venue / Publisher**: *Springer*
+- **DOI**: [`10.1007/978-1-4471-5559-1`](https://doi.org/10.1007/978-1-4471-5559-1)
+- **Official Link**: [https://doi.org/10.1007/978-1-4471-5559-1](https://doi.org/10.1007/978-1-4471-5559-1)
+- **Publication Type**: `Book` | **Category**: `Parameterized Complexity Canon`
+- **Repository Module**: [`02-advanced-tda/parameterized-algorithms-and-treewidth/README.md`](../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md)
+- **Summary & Theoretical Significance**: Foundational text establishing the W-hierarchy, parameterized intractability, and structural parameterization.
+
+#### <a id="backurs2015edit"></a>[backurs2015edit] Edit Distance Cannot Be Computed in Strongly Subquadratic Time (Unless SETH Fails)
+- **Authors**: Arturs Backurs, Piotr Indyk
+- **Year**: 2015
+- **Venue / Publisher**: *Proceedings of the 47th Annual ACM Symposium on Theory of Computing (STOC 2015), pp. 51-58*
+- **DOI**: [`10.1145/2746539.2746612`](https://doi.org/10.1145/2746539.2746612)
+- **arXiv**: [`arXiv:1412.0348`](https://arxiv.org/abs/1412.0348)
+- **Official Link**: [https://doi.org/10.1145/2746539.2746612](https://doi.org/10.1145/2746539.2746612)
+- **Publication Type**: `Paper` | **Category**: `Fine-Grained Complexity`
+- **Repository Module**: [`02-advanced-tda/fine-grained-complexity/README.md`](../02-advanced-tda/fine-grained-complexity/README.md)
+- **Summary & Theoretical Significance**: Proves that an O(n^{2-eps}) algorithm for string edit distance refutes SETH, anchoring the modern fine-grained hardness-in-P program.
+
+#### <a id="cygan2015parameterized"></a>[cygan2015parameterized] Parameterized Algorithms
+- **Authors**: Marek Cygan, Fedor V. Fomin, Łukasz Kowalik, Daniel Lokshtanov, Dániel Marx, Marcin Pilipczuk, Michał Pilipczuk, Saket Saurabh
+- **Year**: 2015
+- **Venue / Publisher**: *Springer*
+- **DOI**: [`10.1007/978-3-319-21275-3`](https://doi.org/10.1007/978-3-319-21275-3)
+- **Official Link**: [https://doi.org/10.1007/978-3-319-21275-3](https://doi.org/10.1007/978-3-319-21275-3)
+- **Publication Type**: `Book` | **Category**: `Parameterized Complexity Canon`
+- **Repository Module**: [`02-advanced-tda/parameterized-algorithms-and-treewidth/README.md`](../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md)
+- **Summary & Theoretical Significance**: Definitive modern reference on fixed-parameter tractability (FPT), kernelization, treewidth, color coding, iterative compression, and W-hierarchy.
 
 #### <a id="madry2016navigating"></a>[madry2016navigating] Navigating Central Paths with Augmented Electrical Flows: m^{4/3+o(1)} Max Flow
 - **Authors**: Aleksander Mądry
@@ -585,87 +691,18 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`02-advanced-tda/dynamic-and-nearly-linear-flows/README.md`](../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md)
 - **Summary & Theoretical Significance**: Breaks the longstanding O(m sqrt{n}) barrier for maximum flow in unit-capacity graphs, achieving m^{4/3+o(1)} using electrical flows.
 
-#### <a id="arora2009expander"></a>[arora2009expander] Expander Flows, Geometric Embeddings, and an O(sqrt{log n})-Approximation to Sparsest Cut
-- **Authors**: Sanjeev Arora, Satish Rao, Umesh Vazirani
-- **Year**: 2009
-- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 56, No. 2, Article 5, pp. 1-37*
-- **DOI**: [`10.1145/1502793.1502794`](https://doi.org/10.1145/1502793.1502794)
-- **Official Link**: [https://doi.org/10.1145/1502793.1502794](https://doi.org/10.1145/1502793.1502794)
-- **Publication Type**: `Paper` | **Category**: `Metric Embeddings & SDP`
-- **Repository Module**: [`02-advanced-tda/metric-embeddings-and-geometric-algorithms/README.md`](../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)
-- **Summary & Theoretical Significance**: Breaks the Leighton-Rao O(log n) barrier for Sparsest Cut, proving O(sqrt{log n}) approximation via expander flows and negative type metrics.
-
-#### <a id="bourgain1985lipschitz"></a>[bourgain1985lipschitz] On Lipschitz Embedding of Finite Metric Spaces in Hilbert Space
-- **Authors**: Jean Bourgain
-- **Year**: 1985
-- **Venue / Publisher**: *Israel Journal of Mathematics, Vol. 52, No. 1, pp. 46-52*
-- **DOI**: [`10.1007/BF02776078`](https://doi.org/10.1007/BF02776078)
-- **Official Link**: [https://doi.org/10.1007/BF02776078](https://doi.org/10.1007/BF02776078)
-- **Publication Type**: `Paper` | **Category**: `Metric Embeddings`
-- **Repository Module**: [`02-advanced-tda/metric-embeddings-and-geometric-algorithms/README.md`](../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)
-- **Summary & Theoretical Significance**: Proves that every n-point metric space embeds into Euclidean space l_2 with distortion at most O(log n), founding algorithmic metric embeddings.
-
-#### <a id="fakcharoenphol2004tight"></a>[fakcharoenphol2004tight] A Tight Bound on Approximating Arbitrary Metrics by Tree Metrics
-- **Authors**: Jittat Fakcharoenphol, Satish Rao, Kunal Talwar
-- **Year**: 2004
-- **Venue / Publisher**: *Journal of Computer and System Sciences (JCSS), Vol. 69, No. 4, pp. 608-623*
-- **DOI**: [`10.1016/j.jcss.2004.04.011`](https://doi.org/10.1016/j.jcss.2004.04.011)
-- **Official Link**: [https://doi.org/10.1016/j.jcss.2004.04.011](https://doi.org/10.1016/j.jcss.2004.04.011)
-- **Publication Type**: `Paper` | **Category**: `Metric Embeddings`
-- **Repository Module**: [`02-advanced-tda/metric-embeddings-and-geometric-algorithms/README.md`](../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)
-- **Summary & Theoretical Significance**: Proves the optimal O(log n) distortion bound for embedding arbitrary metric spaces into probabilistic distributions over dominating trees (FRT trees).
+#### <a id="williams2018subcubic"></a>[williams2018subcubic] Subcubic Equivalences Between Path, Matrix and Triangle Problems
+- **Authors**: Virginia Vassilevska Williams, Ryan Williams
+- **Year**: 2018
+- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 65, No. 5, Article 27, pp. 1-38*
+- **DOI**: [`10.1145/3186893`](https://doi.org/10.1145/3186893)
+- **arXiv**: [`arXiv:1111.4556`](https://arxiv.org/abs/1111.4556)
+- **Official Link**: [https://doi.org/10.1145/3186893](https://doi.org/10.1145/3186893)
+- **Publication Type**: `Paper` | **Category**: `Fine-Grained Complexity`
+- **Repository Module**: [`02-advanced-tda/fine-grained-complexity/README.md`](../02-advanced-tda/fine-grained-complexity/README.md)
+- **Summary & Theoretical Significance**: Establishes deterministic subcubic equivalences between All-Pairs Shortest Paths (APSP), Negative Triangle, Min-Plus Matrix Product, and Second Shortest Path.
 
 ### Stage 03: Beyond TDA (Interdisciplinary TCS)
-
-#### <a id="nisan2007algorithmic"></a>[nisan2007algorithmic] Algorithmic Game Theory
-- **Authors**: Noam Nisan, Tim Roughgarden, Éva Tardos, Vijay V. Vazirani
-- **Year**: 2007
-- **Venue / Publisher**: *Cambridge University Press*
-- **DOI**: [`10.1017/CBO9780511800481`](https://doi.org/10.1017/CBO9780511800481)
-- **Official Link**: [https://doi.org/10.1017/CBO9780511800481](https://doi.org/10.1017/CBO9780511800481)
-- **Publication Type**: `Book` | **Category**: `Algorithmic Game Theory Canon`
-- **Repository Module**: [`03-beyond-tda/algorithmic-game-theory/README.md`](../03-beyond-tda/algorithmic-game-theory/README.md)
-- **Summary & Theoretical Significance**: The definitive treatise on algorithmic game theory: Nash equilibria, price of anarchy, mechanism design, combinatorial auctions, and selfish routing.
-
-#### <a id="daskalakis2009complexity"></a>[daskalakis2009complexity] The Complexity of Computing a Nash Equilibrium
-- **Authors**: Constantinos Daskalakis, Paul W. Goldberg, Christos H. Papadimitriou
-- **Year**: 2009
-- **Venue / Publisher**: *SIAM Journal on Computing, Vol. 39, No. 1, pp. 195-259*
-- **DOI**: [`10.1137/070699652`](https://doi.org/10.1137/070699652)
-- **Official Link**: [https://doi.org/10.1137/070699652](https://doi.org/10.1137/070699652)
-- **Publication Type**: `Paper` | **Category**: `Algorithmic Game Theory`
-- **Repository Module**: [`03-beyond-tda/algorithmic-game-theory/README.md`](../03-beyond-tda/algorithmic-game-theory/README.md)
-- **Summary & Theoretical Significance**: Proves that computing a Nash equilibrium in two-player games is PPAD-complete, establishing computational boundaries for economic equilibria.
-
-#### <a id="roughgarden2016twenty"></a>[roughgarden2016twenty] Twenty Lectures on Algorithmic Game Theory
-- **Authors**: Tim Roughgarden
-- **Year**: 2016
-- **Venue / Publisher**: *Cambridge University Press*
-- **DOI**: [`10.1017/CBO9781316672839`](https://doi.org/10.1017/CBO9781316672839)
-- **Official Link**: [https://doi.org/10.1017/CBO9781316672839](https://doi.org/10.1017/CBO9781316672839)
-- **Publication Type**: `Book` | **Category**: `Algorithmic Game Theory Canon`
-- **Repository Module**: [`03-beyond-tda/algorithmic-game-theory/README.md`](../03-beyond-tda/algorithmic-game-theory/README.md)
-- **Summary & Theoretical Significance**: Concise graduate text on price of anarchy, smooth games, Myerson's optimal mechanism, and the PPAD-completeness of equilibria.
-
-#### <a id="cover2006elements"></a>[cover2006elements] Elements of Information Theory (2nd Edition)
-- **Authors**: Thomas M. Cover, Joy A. Thomas
-- **Year**: 2006
-- **Venue / Publisher**: *Wiley-Interscience*
-- **DOI**: [`10.1002/047174882X`](https://doi.org/10.1002/047174882X)
-- **Official Link**: [https://doi.org/10.1002/047174882X](https://doi.org/10.1002/047174882X)
-- **Publication Type**: `Book` | **Category**: `Information Theory Canon`
-- **Repository Module**: [`03-beyond-tda/information-theory/README.md`](../03-beyond-tda/information-theory/README.md)
-- **Summary & Theoretical Significance**: The canonical textbook on entropy, relative entropy, mutual information, channel capacity, rate-distortion theory, and network information theory.
-
-#### <a id="shannon1948mathematical"></a>[shannon1948mathematical] A Mathematical Theory of Communication
-- **Authors**: Claude E. Shannon
-- **Year**: 1948
-- **Venue / Publisher**: *Bell System Technical Journal, Vol. 27, No. 3, pp. 379-423 & 623-656*
-- **DOI**: [`10.1002/j.1538-7305.1948.tb01338.x`](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)
-- **Official Link**: [https://doi.org/10.1002/j.1538-7305.1948.tb01338.x](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)
-- **Publication Type**: `Paper` | **Category**: `Information Theory`
-- **Repository Module**: [`03-beyond-tda/information-theory/README.md`](../03-beyond-tda/information-theory/README.md)
-- **Summary & Theoretical Significance**: Founds information theory: formalizes the bit, defines Shannon entropy H(X), and proves the Noiseless Source Coding and Noisy Channel Coding Theorems.
 
 #### <a id="turing1936computable"></a>[turing1936computable] On Computable Numbers, with an Application to the Entscheidungsproblem
 - **Authors**: Alan M. Turing
@@ -677,6 +714,78 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`03-beyond-tda/computability-theory/README.md`](../03-beyond-tda/computability-theory/README.md)
 - **Summary & Theoretical Significance**: Introduces the Turing machine and Universal Turing Machine, proving the undecidability of the Halting Problem and resolving the Entscheidungsproblem.
 
+#### <a id="shannon1948mathematical"></a>[shannon1948mathematical] A Mathematical Theory of Communication
+- **Authors**: Claude E. Shannon
+- **Year**: 1948
+- **Venue / Publisher**: *Bell System Technical Journal, Vol. 27, No. 3, pp. 379-423 & 623-656*
+- **DOI**: [`10.1002/j.1538-7305.1948.tb01338.x`](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)
+- **Official Link**: [https://doi.org/10.1002/j.1538-7305.1948.tb01338.x](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)
+- **Publication Type**: `Paper` | **Category**: `Information Theory`
+- **Repository Module**: [`03-beyond-tda/information-theory/README.md`](../03-beyond-tda/information-theory/README.md)
+- **Summary & Theoretical Significance**: Founds information theory: formalizes the bit, defines Shannon entropy H(X), and proves the Noiseless Source Coding and Noisy Channel Coding Theorems.
+
+#### <a id="valiant1979complexity"></a>[valiant1979complexity] The Complexity of Computing the Permanent
+- **Authors**: Leslie G. Valiant
+- **Year**: 1979
+- **Venue / Publisher**: *Theoretical Computer Science, Vol. 8, No. 2, pp. 189-201*
+- **DOI**: [`10.1016/0304-3975(79)90044-6`](https://doi.org/10.1016/0304-3975(79)90044-6)
+- **Official Link**: [https://doi.org/10.1016/0304-3975(79)90044-6](https://doi.org/10.1016/0304-3975(79)90044-6)
+- **Publication Type**: `Paper` | **Category**: `Counting Complexity`
+- **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
+- **Summary & Theoretical Significance**: Defines counting complexity class #P and proves that evaluating the Permanent of a 0-1 matrix is #P-complete, contrasting sharply with polynomial Determinant.
+
+#### <a id="lenstra1982factoring"></a>[lenstra1982factoring] Factoring Polynomials with Rational Coefficients
+- **Authors**: Arjen K. Lenstra, Hendrik W. Lenstra Jr., László Lovász
+- **Year**: 1982
+- **Venue / Publisher**: *Mathematische Annalen, Vol. 261, No. 4, pp. 515-534*
+- **DOI**: [`10.1007/BF01457454`](https://doi.org/10.1007/BF01457454)
+- **Official Link**: [https://doi.org/10.1007/BF01457454](https://doi.org/10.1007/BF01457454)
+- **Publication Type**: `Paper` | **Category**: `Lattice Algorithms`
+- **Repository Module**: [`03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md`](../03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md)
+- **Summary & Theoretical Significance**: Introduces the LLL lattice basis reduction algorithm, factoring rational polynomials in polynomial time and breaking knapsack cryptosystems.
+
+#### <a id="grover1996fast"></a>[grover1996fast] A Fast Quantum Mechanical Algorithm for Database Search
+- **Authors**: Lov K. Grover
+- **Year**: 1996
+- **Venue / Publisher**: *Proceedings of the 28th Annual ACM Symposium on Theory of Computing (STOC 1996), pp. 212-219*
+- **DOI**: [`10.1145/237814.237866`](https://doi.org/10.1145/237814.237866)
+- **arXiv**: [`arXiv:quant-ph/9605043`](https://arxiv.org/abs/quant-ph/9605043)
+- **Official Link**: [https://doi.org/10.1145/237814.237866](https://doi.org/10.1145/237814.237866)
+- **Publication Type**: `Paper` | **Category**: `Quantum Computation`
+- **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
+- **Summary & Theoretical Significance**: Discovers quantum amplitude amplification, searching an unsorted database of N items in O(sqrt{N}) queries, achieving provable quadratic quantum speedup.
+
+#### <a id="shor1997polynomial"></a>[shor1997polynomial] Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer
+- **Authors**: Peter W. Shor
+- **Year**: 1997
+- **Venue / Publisher**: *SIAM Journal on Computing, Vol. 26, No. 5, pp. 1484-1509 (Conference: FOCS 1994)*
+- **DOI**: [`10.1137/S0097539795293172`](https://doi.org/10.1137/S0097539795293172)
+- **arXiv**: [`arXiv:quant-ph/9508027`](https://arxiv.org/abs/quant-ph/9508027)
+- **Official Link**: [https://doi.org/10.1137/S0097539795293172](https://doi.org/10.1137/S0097539795293172)
+- **Publication Type**: `Paper` | **Category**: `Quantum Computation`
+- **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
+- **Summary & Theoretical Significance**: Designs polynomial-time quantum algorithms for prime factorization and discrete logarithms via Quantum Fourier Transform, breaking RSA and Diffie-Hellman.
+
+#### <a id="chung1997spectral"></a>[chung1997spectral] Spectral Graph Theory
+- **Authors**: Fan R. K. Chung
+- **Year**: 1997
+- **Venue / Publisher**: *American Mathematical Society (CBMS Regional Conference Series)*
+- **DOI**: [`10.1090/cbms/092`](https://doi.org/10.1090/cbms/092)
+- **Official Link**: [https://doi.org/10.1090/cbms/092](https://doi.org/10.1090/cbms/092)
+- **Publication Type**: `Book` | **Category**: `Spectral Graph Theory Canon`
+- **Repository Module**: [`03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md`](../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md)
+- **Summary & Theoretical Significance**: The foundational reference linking graph eigenvalues to Riemannian geometry, Sobolev inequalities, Cheeger constants, and random walks.
+
+#### <a id="cover2006elements"></a>[cover2006elements] Elements of Information Theory (2nd Edition)
+- **Authors**: Thomas M. Cover, Joy A. Thomas
+- **Year**: 2006
+- **Venue / Publisher**: *Wiley-Interscience*
+- **DOI**: [`10.1002/047174882X`](https://doi.org/10.1002/047174882X)
+- **Official Link**: [https://doi.org/10.1002/047174882X](https://doi.org/10.1002/047174882X)
+- **Publication Type**: `Book` | **Category**: `Information Theory Canon`
+- **Repository Module**: [`03-beyond-tda/information-theory/README.md`](../03-beyond-tda/information-theory/README.md)
+- **Summary & Theoretical Significance**: The canonical textbook on entropy, relative entropy, mutual information, channel capacity, rate-distortion theory, and network information theory.
+
 #### <a id="hopcroft2006introduction"></a>[hopcroft2006introduction] Introduction to Automata Theory, Languages, and Computation (3rd Edition)
 - **Authors**: John E. Hopcroft, Rajeev Motwani, Jeffrey D. Ullman
 - **Year**: 2006
@@ -687,139 +796,35 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`03-beyond-tda/computability-theory/README.md`](../03-beyond-tda/computability-theory/README.md)
 - **Summary & Theoretical Significance**: Classic standard textbook on regular expressions, context-free grammars, pushdown automata, Turing machines, decidability, and tractability.
 
-#### <a id="spielman2019spectral"></a>[spielman2019spectral] Spectral and Algebraic Graph Theory
-- **Authors**: Daniel A. Spielman
-- **Year**: 2019
-- **Venue / Publisher**: *Yale University Monograph*
-- **Official Link**: [http://www.cs.yale.edu/homes/spielman/sagt/](http://www.cs.yale.edu/homes/spielman/sagt/)
-- **Publication Type**: `Book` | **Category**: `Spectral Graph Theory Canon`
-- **Repository Module**: [`03-beyond-tda/spectral-graph-theory/README.md`](../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md)
-- **Summary & Theoretical Significance**: Authoritative graduate lecture monograph covering graph Laplacians, Cheeger's inequality, spectral sparsifiers, low-stretch trees, and SDD linear solvers.
-
-#### <a id="spielman2014nearly"></a>[spielman2014nearly] Nearly-Linear Time Algorithms for Graph Laplacians
-- **Authors**: Daniel A. Spielman, Shang-Hua Teng
-- **Year**: 2014
-- **Venue / Publisher**: *SIAM Journal on Computing, Vol. 43, No. 3, pp. 845-873 (Conference: STOC 2004)*
-- **DOI**: [`10.1137/090771430`](https://doi.org/10.1137/090771430)
-- **arXiv**: [`arXiv:cs/0607105`](https://arxiv.org/abs/cs/0607105)
-- **Official Link**: [https://doi.org/10.1137/090771430](https://doi.org/10.1137/090771430)
-- **Publication Type**: `Paper` | **Category**: `Spectral Graph Theory`
-- **Repository Module**: [`03-beyond-tda/spectral-graph-theory/README.md`](../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md)
-- **Summary & Theoretical Significance**: Introduces spectral sparsification and designs the first O(m polylog n log(1/eps)) solver for symmetric diagonally dominant (SDD) linear systems.
-
-#### <a id="chung1997spectral"></a>[chung1997spectral] Spectral Graph Theory
-- **Authors**: Fan R. K. Chung
-- **Year**: 1997
-- **Venue / Publisher**: *American Mathematical Society (CBMS Regional Conference Series)*
-- **DOI**: [`10.1090/cbms/092`](https://doi.org/10.1090/cbms/092)
-- **Official Link**: [https://doi.org/10.1090/cbms/092](https://doi.org/10.1090/cbms/092)
-- **Publication Type**: `Book` | **Category**: `Spectral Graph Theory Canon`
-- **Repository Module**: [`03-beyond-tda/spectral-graph-theory/README.md`](../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md)
-- **Summary & Theoretical Significance**: The foundational reference linking graph eigenvalues to Riemannian geometry, Sobolev inequalities, Cheeger constants, and random walks.
-
-#### <a id="hazan2016introduction"></a>[hazan2016introduction] Introduction to Online Convex Optimization
-- **Authors**: Elad Hazan
-- **Year**: 2016
-- **Venue / Publisher**: *Foundations and Trends in Optimization, Vol. 2, No. 3-4, pp. 157-325*
-- **DOI**: [`10.1561/2400000013`](https://doi.org/10.1561/2400000013)
-- **arXiv**: [`arXiv:1909.05207`](https://arxiv.org/abs/1909.05207)
-- **Official Link**: [https://doi.org/10.1561/2400000013](https://doi.org/10.1561/2400000013)
-- **Publication Type**: `Book` | **Category**: `Online Convex Optimization Canon`
-- **Repository Module**: [`03-beyond-tda/online-convex-optimization/README.md`](../03-beyond-tda/other-fields/online-convex-optimization-and-mirror-descent.md)
-- **Summary & Theoretical Significance**: Comprehensive guide to Online Gradient Descent, Follow-The-Regularized-Leader, Online Mirror Descent, and the Online Newton Step.
-
-#### <a id="bubeck2015convex"></a>[bubeck2015convex] Convex Optimization: Algorithms and Complexity
-- **Authors**: Sébastien Bubeck
-- **Year**: 2015
-- **Venue / Publisher**: *Foundations and Trends in Machine Learning, Vol. 8, No. 3-4, pp. 231-357*
-- **DOI**: [`10.1561/2200000050`](https://doi.org/10.1561/2200000050)
-- **arXiv**: [`arXiv:1405.4980`](https://arxiv.org/abs/1405.4980)
-- **Official Link**: [https://doi.org/10.1561/2200000050](https://doi.org/10.1561/2200000050)
-- **Publication Type**: `Book` | **Category**: `Convex Optimization Canon`
-- **Repository Module**: [`03-beyond-tda/online-convex-optimization/README.md`](../03-beyond-tda/other-fields/online-convex-optimization-and-mirror-descent.md)
-- **Summary & Theoretical Significance**: Rigorous monograph covering Nesterov acceleration, stochastic gradient descent, mirror descent, and interior point methods for machine learning and TCS.
-
-#### <a id="lenstra1982factoring"></a>[lenstra1982factoring] Factoring Polynomials with Rational Coefficients
-- **Authors**: Arjen K. Lenstra, Hendrik W. Lenstra Jr., László Lovász
-- **Year**: 1982
-- **Venue / Publisher**: *Mathematische Annalen, Vol. 261, No. 4, pp. 515-534*
-- **DOI**: [`10.1007/BF01457454`](https://doi.org/10.1007/BF01457454)
-- **Official Link**: [https://doi.org/10.1007/BF01457454](https://doi.org/10.1007/BF01457454)
-- **Publication Type**: `Paper` | **Category**: `Lattice Algorithms`
-- **Repository Module**: [`03-beyond-tda/lattices-and-post-quantum-cryptography/README.md`](../03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md)
-- **Summary & Theoretical Significance**: Introduces the LLL lattice basis reduction algorithm, factoring rational polynomials in polynomial time and breaking knapsack cryptosystems.
-
-#### <a id="regev2009lattices"></a>[regev2009lattices] On Lattices, Learning with Errors, Random Linear Codes, and Cryptography
-- **Authors**: Oded Regev
-- **Year**: 2009
-- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 56, No. 6, Article 34, pp. 1-40 (Conference: STOC 2005)*
-- **DOI**: [`10.1145/1568318.1568324`](https://doi.org/10.1145/1568318.1568324)
-- **Official Link**: [https://doi.org/10.1145/1568318.1568324](https://doi.org/10.1145/1568318.1568324)
-- **Publication Type**: `Paper` | **Category**: `Lattices & Cryptography`
-- **Repository Module**: [`03-beyond-tda/lattices-and-post-quantum-cryptography/README.md`](../03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md)
-- **Summary & Theoretical Significance**: Introduces Learning With Errors (LWE) and proves a quantum reduction from worst-case lattice problems (SIVP), establishing post-quantum foundations.
-
-#### <a id="peikert2016decadent"></a>[peikert2016decadent] A Decadent Decade of Lattice Cryptography
-- **Authors**: Chris Peikert
-- **Year**: 2016
-- **Venue / Publisher**: *Foundations and Trends in Theoretical Computer Science, Vol. 11, No. 4, pp. 383-510*
-- **DOI**: [`10.1561/0400000074`](https://doi.org/10.1561/0400000074)
-- **Official Link**: [https://doi.org/10.1561/0400000074](https://doi.org/10.1561/0400000074)
-- **Publication Type**: `Paper` | **Category**: `Lattices & Cryptography`
-- **Repository Module**: [`03-beyond-tda/lattices-and-post-quantum-cryptography/README.md`](../03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md)
-- **Summary & Theoretical Significance**: Masterful survey of lattice cryptography, Ring-LWE, Gaussian sampling on lattices, and fully homomorphic encryption schemes.
-
-#### <a id="edelsbrunner2010computational"></a>[edelsbrunner2010computational] Computational Topology: An Introduction
-- **Authors**: Herbert Edelsbrunner, John L. Harer
-- **Year**: 2010
-- **Venue / Publisher**: *American Mathematical Society*
-- **DOI**: [`10.1090/mbk/069`](https://doi.org/10.1090/mbk/069)
-- **Official Link**: [https://doi.org/10.1090/mbk/069](https://doi.org/10.1090/mbk/069)
-- **Publication Type**: `Book` | **Category**: `Computational Topology Canon`
-- **Repository Module**: [`03-beyond-tda/computational-topology/README.md`](../03-beyond-tda/other-fields/README.md)
-- **Summary & Theoretical Significance**: Definitive introduction to persistent homology, Morse theory, Betti numbers, simplicial complexes, and topological data analysis (TDA).
-
-#### <a id="nielsen2010quantum"></a>[nielsen2010quantum] Quantum Computation and Quantum Information (10th Anniversary Edition)
-- **Authors**: Michael A. Nielsen, Isaac L. Chuang
-- **Year**: 2010
+#### <a id="nisan2007algorithmic"></a>[nisan2007algorithmic] Algorithmic Game Theory
+- **Authors**: Noam Nisan, Tim Roughgarden, Éva Tardos, Vijay V. Vazirani
+- **Year**: 2007
 - **Venue / Publisher**: *Cambridge University Press*
-- **DOI**: [`10.1017/CBO9780511976667`](https://doi.org/10.1017/CBO9780511976667)
-- **Official Link**: [https://doi.org/10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
-- **Publication Type**: `Book` | **Category**: `Quantum Computation Canon`
-- **Repository Module**: [`03-beyond-tda/quantum-algorithms-and-counting-complexity/README.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
-- **Summary & Theoretical Significance**: The universal textbook on qubits, quantum circuits, Shor's and Grover's algorithms, quantum error correction, and quantum information theory.
+- **DOI**: [`10.1017/CBO9780511800481`](https://doi.org/10.1017/CBO9780511800481)
+- **Official Link**: [https://doi.org/10.1017/CBO9780511800481](https://doi.org/10.1017/CBO9780511800481)
+- **Publication Type**: `Book` | **Category**: `Algorithmic Game Theory Canon`
+- **Repository Module**: [`03-beyond-tda/algorithmic-game-theory/README.md`](../03-beyond-tda/algorithmic-game-theory/README.md)
+- **Summary & Theoretical Significance**: The definitive treatise on algorithmic game theory: Nash equilibria, price of anarchy, mechanism design, combinatorial auctions, and selfish routing.
 
-#### <a id="shor1997polynomial"></a>[shor1997polynomial] Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer
-- **Authors**: Peter W. Shor
-- **Year**: 1997
-- **Venue / Publisher**: *SIAM Journal on Computing, Vol. 26, No. 5, pp. 1484-1509 (Conference: FOCS 1994)*
-- **DOI**: [`10.1137/S0097539795293172`](https://doi.org/10.1137/S0097539795293172)
-- **arXiv**: [`arXiv:quant-ph/9508027`](https://arxiv.org/abs/quant-ph/9508027)
-- **Official Link**: [https://doi.org/10.1137/S0097539795293172](https://doi.org/10.1137/S0097539795293172)
-- **Publication Type**: `Paper` | **Category**: `Quantum Computation`
-- **Repository Module**: [`03-beyond-tda/quantum-algorithms-and-counting-complexity/README.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
-- **Summary & Theoretical Significance**: Designs polynomial-time quantum algorithms for prime factorization and discrete logarithms via Quantum Fourier Transform, breaking RSA and Diffie-Hellman.
+#### <a id="zinkevich2007regret"></a>[zinkevich2007regret] Regret Minimization in Games with Incomplete Information
+- **Authors**: Martin Zinkevich, Michael Johanson, Michael Bowling, Carmelo Piccione
+- **Year**: 2007
+- **Venue / Publisher**: *Advances in Neural Information Processing Systems 20 (NIPS 2007), pp. 1729-1736*
+- **DOI**: [`10.5555/2981562.2981779`](https://doi.org/10.5555/2981562.2981779)
+- **Official Link**: [https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html](https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html)
+- **Publication Type**: `Paper` | **Category**: `Algorithmic Game Theory & Online Learning`
+- **Repository Module**: [`03-beyond-tda/algorithmic-game-theory/README.md`](../03-beyond-tda/algorithmic-game-theory/README.md)
+- **Summary & Theoretical Significance**: Introduces Counterfactual Regret Minimization (CFR), proving convergence to epsilon-Nash equilibria in imperfect-information extensive-form games.
 
-#### <a id="grover1996fast"></a>[grover1996fast] A Fast Quantum Mechanical Algorithm for Database Search
-- **Authors**: Lov K. Grover
-- **Year**: 1996
-- **Venue / Publisher**: *Proceedings of the 28th Annual ACM Symposium on Theory of Computing (STOC 1996), pp. 212-219*
-- **DOI**: [`10.1145/237814.237866`](https://doi.org/10.1145/237814.237866)
-- **arXiv**: [`arXiv:quant-ph/9605043`](https://arxiv.org/abs/quant-ph/9605043)
-- **Official Link**: [https://doi.org/10.1145/237814.237866](https://doi.org/10.1145/237814.237866)
-- **Publication Type**: `Paper` | **Category**: `Quantum Computation`
-- **Repository Module**: [`03-beyond-tda/quantum-algorithms-and-counting-complexity/README.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
-- **Summary & Theoretical Significance**: Discovers quantum amplitude amplification, searching an unsorted database of N items in O(sqrt{N}) queries, achieving provable quadratic quantum speedup.
-
-#### <a id="valiant1979complexity"></a>[valiant1979complexity] The Complexity of Computing the Permanent
-- **Authors**: Leslie G. Valiant
-- **Year**: 1979
-- **Venue / Publisher**: *Theoretical Computer Science, Vol. 8, No. 2, pp. 189-201*
-- **DOI**: [`10.1016/0304-3975(79)90044-6`](https://doi.org/10.1016/0304-3975(79)90044-6)
-- **Official Link**: [https://doi.org/10.1016/0304-3975(79)90044-6](https://doi.org/10.1016/0304-3975(79)90044-6)
-- **Publication Type**: `Paper` | **Category**: `Counting Complexity`
-- **Repository Module**: [`03-beyond-tda/quantum-algorithms-and-counting-complexity/README.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
-- **Summary & Theoretical Significance**: Defines counting complexity class #P and proves that evaluating the Permanent of a 0-1 matrix is #P-complete, contrasting sharply with polynomial Determinant.
+#### <a id="goldreich2008computational"></a>[goldreich2008computational] Computational Complexity: A Conceptual Perspective
+- **Authors**: Oded Goldreich
+- **Year**: 2008
+- **Venue / Publisher**: *Cambridge University Press*
+- **DOI**: [`10.1017/CBO9780511804106`](https://doi.org/10.1017/CBO9780511804106)
+- **Official Link**: [https://doi.org/10.1017/CBO9780511804106](https://doi.org/10.1017/CBO9780511804106)
+- **Publication Type**: `Book` | **Category**: `Complexity Theory Canon`
+- **Repository Module**: [`01-core-tda/reductions-and-complexity/README.md`](../01-core-tda/reductions-and-complexity/README.md)
+- **Summary & Theoretical Significance**: Deep philosophical and mathematical treatment of P vs NP, randomized classes, cryptographic foundations, pseudorandomness, and property testing.
 
 #### <a id="valiant2008holographic"></a>[valiant2008holographic] Holographic Algorithms
 - **Authors**: Leslie G. Valiant
@@ -828,7 +833,7 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **DOI**: [`10.1137/070682575`](https://doi.org/10.1137/070682575)
 - **Official Link**: [https://doi.org/10.1137/070682575](https://doi.org/10.1137/070682575)
 - **Publication Type**: `Paper` | **Category**: `Counting Complexity & Matchgates`
-- **Repository Module**: [`03-beyond-tda/quantum-algorithms-and-counting-complexity/README.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
+- **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
 - **Summary & Theoretical Significance**: Introduces holographic algorithms and matchgates, using destructive interference and Pfaffians to solve counting problems that appear #P-hard.
 
 #### <a id="arora2009computational"></a>[arora2009computational] Computational Complexity: A Modern Approach
@@ -841,15 +846,128 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`01-core-tda/reductions-and-complexity/README.md`](../01-core-tda/reductions-and-complexity/README.md)
 - **Summary & Theoretical Significance**: The premier graduate textbook on modern complexity theory: circuit complexity, interactive proofs, PCP theorem, quantum computing, and barriers.
 
-#### <a id="goldreich2008computational"></a>[goldreich2008computational] Computational Complexity: A Conceptual Perspective
-- **Authors**: Oded Goldreich
-- **Year**: 2008
+#### <a id="regev2009lattices"></a>[regev2009lattices] On Lattices, Learning with Errors, Random Linear Codes, and Cryptography
+- **Authors**: Oded Regev
+- **Year**: 2009
+- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 56, No. 6, Article 34, pp. 1-40 (Conference: STOC 2005)*
+- **DOI**: [`10.1145/1568318.1568324`](https://doi.org/10.1145/1568318.1568324)
+- **Official Link**: [https://doi.org/10.1145/1568318.1568324](https://doi.org/10.1145/1568318.1568324)
+- **Publication Type**: `Paper` | **Category**: `Lattices & Cryptography`
+- **Repository Module**: [`03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md`](../03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md)
+- **Summary & Theoretical Significance**: Introduces Learning With Errors (LWE) and proves a quantum reduction from worst-case lattice problems (SIVP), establishing post-quantum foundations.
+
+#### <a id="harrow2009quantum"></a>[harrow2009quantum] Quantum Algorithm for Linear Systems of Equations
+- **Authors**: Aram W. Harrow, Avinatan Hassidim, Seth Lloyd
+- **Year**: 2009
+- **Venue / Publisher**: *Physical Review Letters, Vol. 103, No. 15, Article 150502*
+- **DOI**: [`10.1103/PhysRevLett.103.150502`](https://doi.org/10.1103/PhysRevLett.103.150502)
+- **arXiv**: [`arXiv:0811.3171`](https://arxiv.org/abs/0811.3171)
+- **Official Link**: [https://doi.org/10.1103/PhysRevLett.103.150502](https://doi.org/10.1103/PhysRevLett.103.150502)
+- **Publication Type**: `Paper` | **Category**: `Quantum Algorithms`
+- **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
+- **Summary & Theoretical Significance**: Introduces the HHL algorithm to solve Ax = b in O(s^2 kappa^2 log(N)/epsilon) time, pioneering quantum numerical linear algebra.
+
+#### <a id="daskalakis2009complexity"></a>[daskalakis2009complexity] The Complexity of Computing a Nash Equilibrium
+- **Authors**: Constantinos Daskalakis, Paul W. Goldberg, Christos H. Papadimitriou
+- **Year**: 2009
+- **Venue / Publisher**: *SIAM Journal on Computing, Vol. 39, No. 1, pp. 195-259*
+- **DOI**: [`10.1137/070699652`](https://doi.org/10.1137/070699652)
+- **Official Link**: [https://doi.org/10.1137/070699652](https://doi.org/10.1137/070699652)
+- **Publication Type**: `Paper` | **Category**: `Algorithmic Game Theory`
+- **Repository Module**: [`03-beyond-tda/algorithmic-game-theory/README.md`](../03-beyond-tda/algorithmic-game-theory/README.md)
+- **Summary & Theoretical Significance**: Proves that computing a Nash equilibrium in two-player games is PPAD-complete, establishing computational boundaries for economic equilibria.
+
+#### <a id="edelsbrunner2010computational"></a>[edelsbrunner2010computational] Computational Topology: An Introduction
+- **Authors**: Herbert Edelsbrunner, John L. Harer
+- **Year**: 2010
+- **Venue / Publisher**: *American Mathematical Society*
+- **DOI**: [`10.1090/mbk/069`](https://doi.org/10.1090/mbk/069)
+- **Official Link**: [https://doi.org/10.1090/mbk/069](https://doi.org/10.1090/mbk/069)
+- **Publication Type**: `Book` | **Category**: `Computational Topology Canon`
+- **Repository Module**: [`03-beyond-tda/other-fields/computational-topology-and-persistent-homology.md`](../03-beyond-tda/other-fields/computational-topology-and-persistent-homology.md)
+- **Summary & Theoretical Significance**: Definitive introduction to persistent homology, Morse theory, Betti numbers, simplicial complexes, and topological data analysis (TDA).
+
+#### <a id="nielsen2010quantum"></a>[nielsen2010quantum] Quantum Computation and Quantum Information (10th Anniversary Edition)
+- **Authors**: Michael A. Nielsen, Isaac L. Chuang
+- **Year**: 2010
 - **Venue / Publisher**: *Cambridge University Press*
-- **DOI**: [`10.1017/CBO9780511804106`](https://doi.org/10.1017/CBO9780511804106)
-- **Official Link**: [https://doi.org/10.1017/CBO9780511804106](https://doi.org/10.1017/CBO9780511804106)
-- **Publication Type**: `Book` | **Category**: `Complexity Theory Canon`
-- **Repository Module**: [`01-core-tda/reductions-and-complexity/README.md`](../01-core-tda/reductions-and-complexity/README.md)
-- **Summary & Theoretical Significance**: Deep philosophical and mathematical treatment of P vs NP, randomized classes, cryptographic foundations, pseudorandomness, and property testing.
+- **DOI**: [`10.1017/CBO9780511976667`](https://doi.org/10.1017/CBO9780511976667)
+- **Official Link**: [https://doi.org/10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- **Publication Type**: `Book` | **Category**: `Quantum Computation Canon`
+- **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
+- **Summary & Theoretical Significance**: The universal textbook on qubits, quantum circuits, Shor's and Grover's algorithms, quantum error correction, and quantum information theory.
+
+#### <a id="spielman2014nearly"></a>[spielman2014nearly] Nearly-Linear Time Algorithms for Graph Laplacians
+- **Authors**: Daniel A. Spielman, Shang-Hua Teng
+- **Year**: 2014
+- **Venue / Publisher**: *SIAM Journal on Computing, Vol. 43, No. 3, pp. 845-873 (Conference: STOC 2004)*
+- **DOI**: [`10.1137/090771430`](https://doi.org/10.1137/090771430)
+- **arXiv**: [`arXiv:cs/0607105`](https://arxiv.org/abs/cs/0607105)
+- **Official Link**: [https://doi.org/10.1137/090771430](https://doi.org/10.1137/090771430)
+- **Publication Type**: `Paper` | **Category**: `Spectral Graph Theory`
+- **Repository Module**: [`03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md`](../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md)
+- **Summary & Theoretical Significance**: Introduces spectral sparsification and designs the first O(m polylog n log(1/eps)) solver for symmetric diagonally dominant (SDD) linear systems.
+
+#### <a id="bubeck2015convex"></a>[bubeck2015convex] Convex Optimization: Algorithms and Complexity
+- **Authors**: Sébastien Bubeck
+- **Year**: 2015
+- **Venue / Publisher**: *Foundations and Trends in Machine Learning, Vol. 8, No. 3-4, pp. 231-357*
+- **DOI**: [`10.1561/2200000050`](https://doi.org/10.1561/2200000050)
+- **arXiv**: [`arXiv:1405.4980`](https://arxiv.org/abs/1405.4980)
+- **Official Link**: [https://doi.org/10.1561/2200000050](https://doi.org/10.1561/2200000050)
+- **Publication Type**: `Book` | **Category**: `Convex Optimization Canon`
+- **Repository Module**: [`03-beyond-tda/other-fields/online-convex-optimization-and-mirror-descent.md`](../03-beyond-tda/other-fields/online-convex-optimization-and-mirror-descent.md)
+- **Summary & Theoretical Significance**: Rigorous monograph covering Nesterov acceleration, stochastic gradient descent, mirror descent, and interior point methods for machine learning and TCS.
+
+#### <a id="roughgarden2015intrinsic"></a>[roughgarden2015intrinsic] Intrinsic Robustness of the Price of Anarchy
+- **Authors**: Tim Roughgarden
+- **Year**: 2015
+- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 62, No. 5, Article 32, pp. 1-42 (Conference: STOC 2009)*
+- **DOI**: [`10.1145/2806883`](https://doi.org/10.1145/2806883)
+- **Official Link**: [https://doi.org/10.1145/2806883](https://doi.org/10.1145/2806883)
+- **Publication Type**: `Paper` | **Category**: `Algorithmic Game Theory`
+- **Repository Module**: [`03-beyond-tda/algorithmic-game-theory/README.md`](../03-beyond-tda/algorithmic-game-theory/README.md)
+- **Summary & Theoretical Significance**: Formulates the canonical smoothness framework for games, proving that Price of Anarchy bounds for pure Nash equilibria extend automatically to correlated equilibria and no-regret learning dynamics.
+
+#### <a id="peikert2016decadent"></a>[peikert2016decadent] A Decadent Decade of Lattice Cryptography
+- **Authors**: Chris Peikert
+- **Year**: 2016
+- **Venue / Publisher**: *Foundations and Trends in Theoretical Computer Science, Vol. 11, No. 4, pp. 383-510*
+- **DOI**: [`10.1561/0400000074`](https://doi.org/10.1561/0400000074)
+- **Official Link**: [https://doi.org/10.1561/0400000074](https://doi.org/10.1561/0400000074)
+- **Publication Type**: `Paper` | **Category**: `Lattices & Cryptography`
+- **Repository Module**: [`03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md`](../03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md)
+- **Summary & Theoretical Significance**: Masterful survey of lattice cryptography, Ring-LWE, Gaussian sampling on lattices, and fully homomorphic encryption schemes.
+
+#### <a id="hazan2016introduction"></a>[hazan2016introduction] Introduction to Online Convex Optimization
+- **Authors**: Elad Hazan
+- **Year**: 2016
+- **Venue / Publisher**: *Foundations and Trends in Optimization, Vol. 2, No. 3-4, pp. 157-325*
+- **DOI**: [`10.1561/2400000013`](https://doi.org/10.1561/2400000013)
+- **arXiv**: [`arXiv:1909.05207`](https://arxiv.org/abs/1909.05207)
+- **Official Link**: [https://doi.org/10.1561/2400000013](https://doi.org/10.1561/2400000013)
+- **Publication Type**: `Book` | **Category**: `Online Convex Optimization Canon`
+- **Repository Module**: [`03-beyond-tda/other-fields/online-convex-optimization-and-mirror-descent.md`](../03-beyond-tda/other-fields/online-convex-optimization-and-mirror-descent.md)
+- **Summary & Theoretical Significance**: Comprehensive guide to Online Gradient Descent, Follow-The-Regularized-Leader, Online Mirror Descent, and the Online Newton Step.
+
+#### <a id="roughgarden2016twenty"></a>[roughgarden2016twenty] Twenty Lectures on Algorithmic Game Theory
+- **Authors**: Tim Roughgarden
+- **Year**: 2016
+- **Venue / Publisher**: *Cambridge University Press*
+- **DOI**: [`10.1017/CBO9781316672839`](https://doi.org/10.1017/CBO9781316672839)
+- **Official Link**: [https://doi.org/10.1017/CBO9781316672839](https://doi.org/10.1017/CBO9781316672839)
+- **Publication Type**: `Book` | **Category**: `Algorithmic Game Theory Canon`
+- **Repository Module**: [`03-beyond-tda/algorithmic-game-theory/README.md`](../03-beyond-tda/algorithmic-game-theory/README.md)
+- **Summary & Theoretical Significance**: Concise graduate text on price of anarchy, smooth games, Myerson's optimal mechanism, and the PPAD-completeness of equilibria.
+
+#### <a id="spielman2019spectral"></a>[spielman2019spectral] Spectral and Algebraic Graph Theory
+- **Authors**: Daniel A. Spielman
+- **Year**: 2019
+- **Venue / Publisher**: *Yale University Monograph*
+- **Official Link**: [http://www.cs.yale.edu/homes/spielman/sagt/](http://www.cs.yale.edu/homes/spielman/sagt/)
+- **Publication Type**: `Book` | **Category**: `Spectral Graph Theory Canon`
+- **Repository Module**: [`03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md`](../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md)
+- **Summary & Theoretical Significance**: Authoritative graduate lecture monograph covering graph Laplacians, Cheeger's inequality, spectral sparsifiers, low-stretch trees, and SDD linear solvers.
 
 ### Stage 04: Research Frontier & PhD Breakthroughs (2020–2026)
 
@@ -903,6 +1021,16 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`04-research-frontier/research-papers/README.md`](../04-research-frontier/research-papers/README.md)
 - **Summary & Theoretical Significance**: Proves the PCP Theorem (NP = PCP[O(log n), O(1)]) via low-degree polynomial testing and proof composition, proving hardness of approximation for Max-3SAT.
 
+#### <a id="he2001drift"></a>[he2001drift] Drift Analysis and Average Time Complexity of Evolutionary Algorithms
+- **Authors**: Jun He, Xin Yao
+- **Year**: 2001
+- **Venue / Publisher**: *Artificial Intelligence, Vol. 127, No. 1, pp. 57-85*
+- **DOI**: [`10.1016/S0004-3702(01)00118-3`](https://doi.org/10.1016/S0004-3702(01)00118-3)
+- **Official Link**: [https://doi.org/10.1016/S0004-3702(01)00118-3](https://doi.org/10.1016/S0004-3702(01)00118-3)
+- **Publication Type**: `Paper` | **Category**: `Evolutionary Computation Complexity`
+- **Repository Module**: [`04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`](../04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md)
+- **Summary & Theoretical Significance**: Establishes the Additive Drift Theorem, transforming martingale and Markov chain transition expectations into rigorous hitting time bounds for evolutionary algorithms.
+
 #### <a id="khot2002power"></a>[khot2002power] On the Power of Unique 2-Prover 1-Round Games
 - **Authors**: Subhash Khot
 - **Year**: 2002
@@ -923,15 +1051,25 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md`](../04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md)
 - **Summary & Theoretical Significance**: Proves SL = L: undirected s-t connectivity can be decided in deterministic O(log n) space using zig-zag expander graph powering.
 
-#### <a id="williams2014nonuniform"></a>[williams2014nonuniform] Non-Uniform ACC Circuit Lower Bounds via Algorithmic Methods
-- **Authors**: Ryan Williams
-- **Year**: 2014
-- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 61, No. 1, Article 2, pp. 1-32 (Conference: STOC 2011)*
-- **DOI**: [`10.1145/2556647`](https://doi.org/10.1145/2556647)
-- **Official Link**: [https://doi.org/10.1145/2556647](https://doi.org/10.1145/2556647)
-- **Publication Type**: `Paper` | **Category**: `Circuit Complexity`
-- **Repository Module**: [`04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md`](../04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md)
-- **Summary & Theoretical Significance**: Proves NEXP not in ACC^0 via the Algorithmic Method, demonstrating that faster SAT algorithms imply circuit lower bounds bypassing Natural Proofs.
+#### <a id="oliveto2011simplified"></a>[oliveto2011simplified] Simplified Drift Analysis for Proving Lower Bounds in Evolutionary Computation
+- **Authors**: Pietro S. Oliveto, Carsten Witt
+- **Year**: 2011
+- **Venue / Publisher**: *Algorithmica, Vol. 59, No. 3, pp. 369-386*
+- **DOI**: [`10.1007/s00453-010-9387-z`](https://doi.org/10.1007/s00453-010-9387-z)
+- **Official Link**: [https://doi.org/10.1007/s00453-010-9387-z](https://doi.org/10.1007/s00453-010-9387-z)
+- **Publication Type**: `Paper` | **Category**: `Evolutionary Computation Complexity`
+- **Repository Module**: [`04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`](../04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md)
+- **Summary & Theoretical Significance**: Proves the Simplified Negative Drift Theorem, providing an essential tool for establishing exponential runtime lower bounds on deceptive multimodal landscapes.
+
+#### <a id="doerr2012multiplicative"></a>[doerr2012multiplicative] Multiplicative Drift Analysis
+- **Authors**: Benjamin Doerr, Daniel Johannsen, Carola Winzen
+- **Year**: 2012
+- **Venue / Publisher**: *Algorithmica, Vol. 64, No. 4, pp. 585-597*
+- **DOI**: [`10.1007/s00453-011-9536-x`](https://doi.org/10.1007/s00453-011-9536-x)
+- **Official Link**: [https://doi.org/10.1007/s00453-011-9536-x](https://doi.org/10.1007/s00453-011-9536-x)
+- **Publication Type**: `Paper` | **Category**: `Evolutionary Computation Complexity`
+- **Repository Module**: [`04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`](../04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md)
+- **Summary & Theoretical Significance**: Proves the Multiplicative Drift Theorem, establishing logarithmic expected runtimes when expected progress is proportional to distance to the optimum.
 
 #### <a id="buhrman2014catalytic"></a>[buhrman2014catalytic] Catalytic Computing
 - **Authors**: Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, Florian Speelman
@@ -944,6 +1082,27 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md`](../04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md)
 - **Summary & Theoretical Significance**: Defines Catalytic Space and proves TC^1 subseteq CLOGSPACE, showing that large auxiliary scratchpad tape with dirty data can be recycled reversibly.
 
+#### <a id="williams2014nonuniform"></a>[williams2014nonuniform] Non-Uniform ACC Circuit Lower Bounds via Algorithmic Methods
+- **Authors**: Ryan Williams
+- **Year**: 2014
+- **Venue / Publisher**: *Journal of the ACM (J. ACM), Vol. 61, No. 1, Article 2, pp. 1-32 (Conference: STOC 2011)*
+- **DOI**: [`10.1145/2556647`](https://doi.org/10.1145/2556647)
+- **Official Link**: [https://doi.org/10.1145/2556647](https://doi.org/10.1145/2556647)
+- **Publication Type**: `Paper` | **Category**: `Circuit Complexity`
+- **Repository Module**: [`04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md`](../04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md)
+- **Summary & Theoretical Significance**: Proves NEXP not in ACC^0 via the Algorithmic Method, demonstrating that faster SAT algorithms imply circuit lower bounds bypassing Natural Proofs.
+
+#### <a id="berry2015simulating"></a>[berry2015simulating] Simulating Hamiltonian Dynamics with a Truncated Taylor Series
+- **Authors**: Dominic W. Berry, Andrew M. Childs, Richard Cleve, Robin Kothari, Rolando D. Somma
+- **Year**: 2015
+- **Venue / Publisher**: *Proceedings of the 47th Annual ACM Symposium on Theory of Computing (STOC 2015), pp. 283-292*
+- **DOI**: [`10.1145/2746539.2746600`](https://doi.org/10.1145/2746539.2746600)
+- **arXiv**: [`arXiv:1412.4687`](https://arxiv.org/abs/1412.4687)
+- **Official Link**: [https://doi.org/10.1145/2746539.2746600](https://doi.org/10.1145/2746539.2746600)
+- **Publication Type**: `Paper` | **Category**: `Quantum Algorithms`
+- **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
+- **Summary & Theoretical Significance**: Introduces Linear Combinations of Unitaries (LCU) for Hamiltonian simulation, breaking the polynomial error barrier with O(t log(t/eps) / log log(t/eps)) scaling.
+
 #### <a id="cohen2016geometric"></a>[cohen2016geometric] Geometric Median in Nearly Linear Time
 - **Authors**: Michael B. Cohen, Yin Tat Lee, Gary L. Miller, Jakub W. Pachocki, Aaron Sidford
 - **Year**: 2016
@@ -955,16 +1114,27 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`04-research-frontier/research-papers/README.md`](../04-research-frontier/research-papers/README.md)
 - **Summary & Theoretical Significance**: Solves Fermat's geometric median in O(nd log^3(1/eps)) nearly-linear time via stochastic interior point methods and matrix preconditioning.
 
-#### <a id="burgisser2019no"></a>[burgisser2019no] No Occurrence Obstructions in Geometric Complexity Theory for BIP and VP vs VNP
-- **Authors**: Peter Bürgisser, Christian Ikenmeyer, Greta Panova
+#### <a id="khot2018pseudorandom"></a>[khot2018pseudorandom] Pseudorandom Graphs in the Grassmann Graph and the 2-to-2 Games Conjecture
+- **Authors**: Subhash Khot, Dor Minzer, Muli Safra
+- **Year**: 2018
+- **Venue / Publisher**: *Proceedings of the 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2018), pp. 1-11*
+- **DOI**: [`10.1109/FOCS.2018.00009`](https://doi.org/10.1109/FOCS.2018.00009)
+- **arXiv**: [`arXiv:1801.04605`](https://arxiv.org/abs/1801.04605)
+- **Official Link**: [https://doi.org/10.1109/FOCS.2018.00009](https://doi.org/10.1109/FOCS.2018.00009)
+- **Publication Type**: `Paper` | **Category**: `Hardness of Approximation`
+- **Repository Module**: [`04-research-frontier/open-problems/README.md`](../04-research-frontier/open-problems/README.md)
+- **Summary & Theoretical Significance**: Resolves the 2-to-2 Games Conjecture with imperfect completeness via Grassmann graph hypercontractivity, establishing unconditionally that Vertex Cover is NP-hard to approximate within sqrt{2}.
+
+#### <a id="huang2019induced"></a>[huang2019induced] Induced Subgraphs of Hypercubes and a Proof of the Sensitivity Conjecture
+- **Authors**: Hao Huang
 - **Year**: 2019
-- **Venue / Publisher**: *Journal of the American Mathematical Society (JAMS), Vol. 32, No. 2, pp. 331-366 (Conference: FOCS 2016)*
-- **DOI**: [`10.1090/jams/911`](https://doi.org/10.1090/jams/911)
-- **arXiv**: [`arXiv:1604.06431`](https://arxiv.org/abs/1604.06431)
-- **Official Link**: [https://doi.org/10.1090/jams/911](https://doi.org/10.1090/jams/911)
-- **Publication Type**: `Paper` | **Category**: `Algebraic Complexity & GCT`
-- **Repository Module**: [`04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md`](../04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md)
-- **Summary & Theoretical Significance**: Proves that occurrence obstructions do not exist in GCT for permanent vs determinant, forcing algebraic lower bounds to analyze multiplicities.
+- **Venue / Publisher**: *Annals of Mathematics, Vol. 190, No. 3, pp. 949-955*
+- **DOI**: [`10.4007/annals.2019.190.3.6`](https://doi.org/10.4007/annals.2019.190.3.6)
+- **arXiv**: [`arXiv:1907.00847`](https://arxiv.org/abs/1907.00847)
+- **Official Link**: [https://doi.org/10.4007/annals.2019.190.3.6](https://doi.org/10.4007/annals.2019.190.3.6)
+- **Publication Type**: `Paper` | **Category**: `Boolean Complexity & Spectral Methods`
+- **Repository Module**: [`04-research-frontier/open-problems/README.md`](../04-research-frontier/open-problems/README.md)
+- **Summary & Theoretical Significance**: Resolves the 30-year-old Sensitivity Conjecture in a 2-page proof by proving that any subgraph of the n-cube with > 2^{n-1} vertices has max degree >= sqrt{n}.
 
 #### <a id="anari2019logconcave"></a>[anari2019logconcave] Log-Concave Polynomials and Matroid Base Counting
 - **Authors**: Nima Anari, Shayan Oveis Gharan, Cynthia Vinzant
@@ -977,16 +1147,27 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md`](../04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md)
 - **Summary & Theoretical Significance**: Settles Mason's 1972 conjecture using completely log-concave polynomials and proves random walks on matroid bases mix in polynomial time.
 
-#### <a id="huang2019induced"></a>[huang2019induced] Induced Subgraphs of Hypercubes and a Proof of the Sensitivity Conjecture
-- **Authors**: Hao Huang
+#### <a id="burgisser2019no"></a>[burgisser2019no] No Occurrence Obstructions in Geometric Complexity Theory for BIP and VP vs VNP
+- **Authors**: Peter Bürgisser, Christian Ikenmeyer, Greta Panova
 - **Year**: 2019
-- **Venue / Publisher**: *Annals of Mathematics, Vol. 190, No. 3, pp. 949-955*
-- **DOI**: [`10.4007/annals.2019.190.3.6`](https://doi.org/10.4007/annals.2019.190.3.6)
-- **arXiv**: [`arXiv:1907.00847`](https://arxiv.org/abs/1907.00847)
-- **Official Link**: [https://doi.org/10.4007/annals.2019.190.3.6](https://doi.org/10.4007/annals.2019.190.3.6)
-- **Publication Type**: `Paper` | **Category**: `Boolean Complexity & Spectral Methods`
-- **Repository Module**: [`04-research-frontier/open-problems/README.md`](../04-research-frontier/open-problems/README.md)
-- **Summary & Theoretical Significance**: Resolves the 30-year-old Sensitivity Conjecture in a 2-page proof by proving that any subgraph of the n-cube with > 2^{n-1} vertices has max degree >= sqrt{n}.
+- **Venue / Publisher**: *Journal of the American Mathematical Society (JAMS), Vol. 32, No. 2, pp. 331-366 (Conference: FOCS 2016)*
+- **DOI**: [`10.1090/jams/911`](https://doi.org/10.1090/jams/911)
+- **arXiv**: [`arXiv:1604.06431`](https://arxiv.org/abs/1604.06431)
+- **Official Link**: [https://doi.org/10.1090/jams/911](https://doi.org/10.1090/jams/911)
+- **Publication Type**: `Paper` | **Category**: `Algebraic Complexity & GCT`
+- **Repository Module**: [`04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md`](../04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md)
+- **Summary & Theoretical Significance**: Proves that occurrence obstructions do not exist in GCT for permanent vs determinant, forcing algebraic lower bounds to analyze multiplicities.
+
+#### <a id="gilyen2019quantum"></a>[gilyen2019quantum] Quantum Singular Value Transformation and Beyond: Perspectives on Quantum Algorithms
+- **Authors**: András Gilyén, Yuan Su, Guang Hao Low, Nathan Wiebe
+- **Year**: 2019
+- **Venue / Publisher**: *Proceedings of the 51st Annual ACM Symposium on Theory of Computing (STOC 2019), pp. 193-204*
+- **DOI**: [`10.1145/3313276.3316366`](https://doi.org/10.1145/3313276.3316366)
+- **arXiv**: [`arXiv:1806.01838`](https://arxiv.org/abs/1806.01838)
+- **Official Link**: [https://doi.org/10.1145/3313276.3316366](https://doi.org/10.1145/3313276.3316366)
+- **Publication Type**: `Paper` | **Category**: `Quantum Algorithms`
+- **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
+- **Summary & Theoretical Significance**: Establishes Quantum Singular Value Transformation (QSVT) as a grand unified framework for quantum algorithms, achieving optimal Hamiltonian simulation and quantum linear systems.
 
 #### <a id="liu2020oneway"></a>[liu2020oneway] On One-Way Functions and Kolmogorov Complexity
 - **Authors**: Yanyi Liu, Rafael Pass
@@ -1020,6 +1201,17 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Publication Type**: `Paper` | **Category**: `Quantum Information & Coding Theory`
 - **Repository Module**: [`04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md`](../04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md)
 - **Summary & Theoretical Significance**: Introduces Quantum Tanner Codes and provides linear-time decoders correcting a constant fraction of adversarial errors in good quantum LDPC codes.
+
+#### <a id="duan2022fast"></a>[duan2022fast] Fast Matrix Multiplication via Asymmetric Hashing
+- **Authors**: Ran Duan, Hongxun Wu, Renfei Zhou
+- **Year**: 2022
+- **Venue / Publisher**: *Proceedings of the 64th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2023) (Preprint: Oct 2022)*
+- **DOI**: [`10.1109/FOCS57990.2023.00062`](https://doi.org/10.1109/FOCS57990.2023.00062)
+- **arXiv**: [`arXiv:2210.10173`](https://arxiv.org/abs/2210.10173)
+- **Official Link**: [https://arxiv.org/abs/2210.10173](https://arxiv.org/abs/2210.10173)
+- **Publication Type**: `Paper` | **Category**: `Algebraic Complexity & Matrix Multiplication`
+- **Repository Module**: [`04-research-frontier/open-problems/README.md`](../04-research-frontier/open-problems/README.md)
+- **Summary & Theoretical Significance**: Breaks the Coppersmith-Winograd combination loss barrier via asymmetric hashing, improving the matrix multiplication exponent to omega < 2.37188.
 
 #### <a id="dinur2022locally"></a>[dinur2022locally] Locally Testable Codes with Constant Rate, Distance, and Locality
 - **Authors**: Irit Dinur, Shai Evra, Ron Livne, Alexander Lubotzky, Shahar Mozes
@@ -1065,17 +1257,6 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md`](../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md)
 - **Summary & Theoretical Significance**: Demonstrates verifiable quantum advantage relative to a random oracle, breaking classical query complexity without structured group-theoretic problems.
 
-#### <a id="fineman2024single"></a>[fineman2024single] Single-Source Shortest Paths with Negative Real Weights in O(mn^{8/9}) Time
-- **Authors**: Jeremy T. Fineman
-- **Year**: 2024
-- **Venue / Publisher**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 583-594*
-- **DOI**: [`10.1145/3618260.3649743`](https://doi.org/10.1145/3618260.3649743)
-- **arXiv**: [`arXiv:2311.13524`](https://arxiv.org/abs/2311.13524)
-- **Official Link**: [https://doi.org/10.1145/3618260.3649743](https://doi.org/10.1145/3618260.3649743)
-- **Publication Type**: `Paper` | **Category**: `Strongly Polynomial Graph Algorithms`
-- **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#2-fineman-stoc-2024`](../04-research-frontier/research-papers/paper-reading-notes.md#2-fineman-stoc-2024)
-- **Summary & Theoretical Significance**: Breaks Bellman-Ford's 66-year O(mn) wall for real edge weights in the comparison-addition model, achieving strongly polynomial O(mn^{8/9}) time.
-
 #### <a id="cook2024catalytic"></a>[cook2024catalytic] Catalytic Logspace and the Tree Evaluation Problem
 - **Authors**: James Cook, Ian Mertz
 - **Year**: 2024
@@ -1086,28 +1267,6 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Publication Type**: `Paper` | **Category**: `Space-Bounded Computation`
 - **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#4-cook--mertz-stoc-2024`](../04-research-frontier/research-papers/paper-reading-notes.md#4-cook--mertz-stoc-2024)
 - **Summary & Theoretical Significance**: Disproves the TreeEval space-lower-bound conjecture: evaluates height-h trees in O(h log k) catalytic space and sublinear clean space.
-
-#### <a id="haeupler2024universally"></a>[haeupler2024universally] Universally Optimal Shortest Paths and Dijkstra's Algorithm
-- **Authors**: Bernhard Haeupler, Dániel Hladík, Václav Rozhoň, Robert E. Tarjan, Jakub Tetěk
-- **Year**: 2024
-- **Venue / Publisher**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 842-853*
-- **DOI**: [`10.1109/FOCS60901.2024.00084`](https://doi.org/10.1109/FOCS60901.2024.00084)
-- **arXiv**: [`arXiv:2404.14347`](https://arxiv.org/abs/2404.14347)
-- **Official Link**: [https://doi.org/10.1109/FOCS60901.2024.00084](https://doi.org/10.1109/FOCS60901.2024.00084)
-- **Publication Type**: `Paper` | **Category**: `Data Structures & Universal Optimality`
-- **Repository Module**: [`04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md`](../04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md)
-- **Summary & Theoretical Significance**: Proves that Dijkstra's algorithm implemented with standard priority queues is universally optimal for distance-ordering on every graph topology.
-
-#### <a id="bender2024optimal"></a>[bender2024optimal] Optimal Bounds for Open Addressing Without Reordering
-- **Authors**: Michael A. Bender, Martin Farach-Colton, Andrew Kuszmaul, William Kuszmaul, Bradley C. Kuszmaul, Jerry Li, Zhiyu Liu
-- **Year**: 2024
-- **Venue / Publisher**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 820-831*
-- **DOI**: [`10.1109/FOCS60901.2024.00082`](https://doi.org/10.1109/FOCS60901.2024.00082)
-- **arXiv**: [`arXiv:2501.02305`](https://arxiv.org/abs/2501.02305)
-- **Official Link**: [https://doi.org/10.1109/FOCS60901.2024.00082](https://doi.org/10.1109/FOCS60901.2024.00082)
-- **Publication Type**: `Paper` | **Category**: `Data Structures & Hash Tables`
-- **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#6-bender-farach-colton-kuszmaul-kuszmaul--liu-focs-2024`](../04-research-frontier/research-papers/paper-reading-notes.md#6-bender-farach-colton-kuszmaul-kuszmaul--liu-focs-2024)
-- **Summary & Theoretical Significance**: Disproves Yao's 1985 Uniform Probing Conjecture via Elastic Hashing: achieves O(1) expected lookup and O(log(1/delta)) amortized insertion without moving elements.
 
 #### <a id="henzinger2024deterministic"></a>[henzinger2024deterministic] Deterministic Min-Cut in Near-Linear Time
 - **Authors**: Monika Henzinger, Jason Li, Satish Rao, Di Wang
@@ -1120,15 +1279,49 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Repository Module**: [`04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md`](../04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md)
 - **Summary & Theoretical Significance**: Derandomizes Karger's 1996 min-cut algorithm, achieving the first deterministic near-linear time O(m^{1+o(1)}) global minimum cut algorithm.
 
-#### <a id="williams2025deterministic"></a>[williams2025deterministic] Deterministic Time Simulation in Square-Root Space
-- **Authors**: Ryan Williams
-- **Year**: 2025
-- **Venue / Publisher**: *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) (Preprint: Nov 2024)*
-- **arXiv**: [`arXiv:2411.02555`](https://arxiv.org/abs/2411.02555)
-- **Official Link**: [https://arxiv.org/abs/2411.02555](https://arxiv.org/abs/2411.02555)
-- **Publication Type**: `Paper` | **Category**: `Space-Bounded Computation`
-- **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#5-ryan-williams-stoc-2025`](../04-research-frontier/research-papers/paper-reading-notes.md#5-ryan-williams-stoc-2025)
-- **Summary & Theoretical Significance**: Breaks the 48-year-old Hopcroft-Paul-Valiant barrier, proving TIME[t] subseteq SPACE[O(sqrt{t log t})] via catalytic register DAG simulation.
+#### <a id="williams2024new"></a>[williams2024new] New Bounds for Matrix Multiplication: from Alpha to Omega
+- **Authors**: Virginia Vassilevska Williams, Yinzhan Xu, Zixuan Xu, Renfei Zhou
+- **Year**: 2024
+- **Venue / Publisher**: *Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2024), pp. 3792-3835 (Preprint: Nov 2023)*
+- **DOI**: [`10.1137/1.9781611977912.134`](https://doi.org/10.1137/1.9781611977912.134)
+- **arXiv**: [`arXiv:2311.05853`](https://arxiv.org/abs/2311.05853)
+- **Official Link**: [https://arxiv.org/abs/2311.05853](https://arxiv.org/abs/2311.05853)
+- **Publication Type**: `Paper` | **Category**: `Algebraic Complexity & Matrix Multiplication`
+- **Repository Module**: [`04-research-frontier/open-problems/README.md`](../04-research-frontier/open-problems/README.md)
+- **Summary & Theoretical Significance**: Improves matrix multiplication exponent to omega < 2.37156 using higher-power laser method with new dual padding constructions.
+
+#### <a id="bender2024optimal"></a>[bender2024optimal] Optimal Bounds for Open Addressing Without Reordering
+- **Authors**: Michael A. Bender, Martin Farach-Colton, Andrew Kuszmaul, William Kuszmaul, Bradley C. Kuszmaul, Jerry Li, Zhiyu Liu
+- **Year**: 2024
+- **Venue / Publisher**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 820-831*
+- **DOI**: [`10.1109/FOCS60901.2024.00082`](https://doi.org/10.1109/FOCS60901.2024.00082)
+- **arXiv**: [`arXiv:2501.02305`](https://arxiv.org/abs/2501.02305)
+- **Official Link**: [https://doi.org/10.1109/FOCS60901.2024.00082](https://doi.org/10.1109/FOCS60901.2024.00082)
+- **Publication Type**: `Paper` | **Category**: `Data Structures & Hash Tables`
+- **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#6-bender-farach-colton-kuszmaul-kuszmaul--liu-focs-2024`](../04-research-frontier/research-papers/paper-reading-notes.md#6-bender-farach-colton-kuszmaul-kuszmaul--liu-focs-2024)
+- **Summary & Theoretical Significance**: Disproves Yao's 1985 Uniform Probing Conjecture via Elastic Hashing: achieves O(1) expected lookup and O(log(1/delta)) amortized insertion without moving elements.
+
+#### <a id="fineman2024single"></a>[fineman2024single] Single-Source Shortest Paths with Negative Real Weights in O(mn^{8/9}) Time
+- **Authors**: Jeremy T. Fineman
+- **Year**: 2024
+- **Venue / Publisher**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 583-594*
+- **DOI**: [`10.1145/3618260.3649743`](https://doi.org/10.1145/3618260.3649743)
+- **arXiv**: [`arXiv:2311.13524`](https://arxiv.org/abs/2311.13524)
+- **Official Link**: [https://doi.org/10.1145/3618260.3649743](https://doi.org/10.1145/3618260.3649743)
+- **Publication Type**: `Paper` | **Category**: `Strongly Polynomial Graph Algorithms`
+- **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#2-fineman-stoc-2024`](../04-research-frontier/research-papers/paper-reading-notes.md#2-fineman-stoc-2024)
+- **Summary & Theoretical Significance**: Breaks Bellman-Ford's 66-year O(mn) wall for real edge weights in the comparison-addition model, achieving strongly polynomial O(mn^{8/9}) time.
+
+#### <a id="haeupler2024universally"></a>[haeupler2024universally] Universally Optimal Shortest Paths and Dijkstra's Algorithm
+- **Authors**: Bernhard Haeupler, Dániel Hladík, Václav Rozhoň, Robert E. Tarjan, Jakub Tetěk
+- **Year**: 2024
+- **Venue / Publisher**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 842-853*
+- **DOI**: [`10.1109/FOCS60901.2024.00084`](https://doi.org/10.1109/FOCS60901.2024.00084)
+- **arXiv**: [`arXiv:2404.14347`](https://arxiv.org/abs/2404.14347)
+- **Official Link**: [https://doi.org/10.1109/FOCS60901.2024.00084](https://doi.org/10.1109/FOCS60901.2024.00084)
+- **Publication Type**: `Paper` | **Category**: `Data Structures & Universal Optimality`
+- **Repository Module**: [`04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md`](../04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md)
+- **Summary & Theoretical Significance**: Proves that Dijkstra's algorithm implemented with standard priority queues is universally optimal for distance-ordering on every graph topology.
 
 #### <a id="duan2025breaking"></a>[duan2025breaking] Breaking Dijkstra's Sorting Barrier: Directed Single-Source Shortest Paths in O(m log^{2/3} n) Deterministic Time
 - **Authors**: Ran Duan, Jiayi Mao, Xiao Mao, Longhui Shu, Zihan Yin
@@ -1139,6 +1332,16 @@ This master bibliography catalogues **97 authoritative works** in theoretical co
 - **Publication Type**: `Paper` | **Category**: `Deterministic Graph Algorithms`
 - **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#3-duan-mao-mao-shu--yin-stoc-2025`](../04-research-frontier/research-papers/paper-reading-notes.md#3-duan-mao-mao-shu--yin-stoc-2025)
 - **Summary & Theoretical Significance**: Breaks Dijkstra's 66-year Omega(m + n log n) comparison sorting barrier, computing directed non-negative SSSP deterministically in O(m log^{2/3} n) time.
+
+#### <a id="williams2025deterministic"></a>[williams2025deterministic] Deterministic Time Simulation in Square-Root Space
+- **Authors**: Ryan Williams
+- **Year**: 2025
+- **Venue / Publisher**: *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) (Preprint: Nov 2024)*
+- **arXiv**: [`arXiv:2411.02555`](https://arxiv.org/abs/2411.02555)
+- **Official Link**: [https://arxiv.org/abs/2411.02555](https://arxiv.org/abs/2411.02555)
+- **Publication Type**: `Paper` | **Category**: `Space-Bounded Computation`
+- **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#5-ryan-williams-stoc-2025`](../04-research-frontier/research-papers/paper-reading-notes.md#5-ryan-williams-stoc-2025)
+- **Summary & Theoretical Significance**: Breaks the 48-year-old Hopcroft-Paul-Valiant barrier, proving TIME[t] subseteq SPACE[O(sqrt{t log t})] via catalytic register DAG simulation.
 
 #### <a id="alman2025more"></a>[alman2025more] More Asymmetry Yields Faster Matrix Multiplication
 - **Authors**: Josh Alman, Ran Duan, Virginia Vassilevska Williams, Yinzhan Xu, Zixuan Xu, Renfei Zhou

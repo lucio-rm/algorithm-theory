@@ -23,7 +23,7 @@ In part 1, because `multitop` is a *primitive* of `DynamicStack`, it has direct 
 ---
 
 ### Problem 2: Separate Chaining vs. Open Addressing Collision & Tombstone Trace
-- **Difficulty**: `Level 0`
+- **Difficulty**: `Level 1`
 - **Learning Objectives**: Trace collision resolution under Separate Chaining and Linear Probing with `EMPTY`/`OCCUPIED`/`DELETED` tombstones, and analyze pathological hash functions (AyED Guide 4.8).
 - **Prerequisites**: Section 3.2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -42,7 +42,7 @@ When `Zucchini (25)` is inserted into the Open Addressing table, slot $25$ (`Zeb
 ---
 
 ### Problem 3: Single-Pass $k$-th from End and Internal Iterator Reductions
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Use two-pointer lead-lag traversal on singly linked lists and write closures for internal iterators (AyED Guide 1.5 & 1.13).
 - **Prerequisites**: Section 2.3 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -58,7 +58,7 @@ For part 1, advance a `fast` pointer $k$ steps ahead of `slow`, then advance bot
 ---
 
 ### Problem 4: Non-Destructive Stack Ordering Check and Deduplicated Stack Merge
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Preserve input state using auxiliary LIFO reversals and merge ordered stacks in linear time (AyED Guide 1.6 & 1.16).
 - **Prerequisites**: Section 2.1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -74,7 +74,7 @@ In part 1, pop elements from `s` into an auxiliary stack `aux` while checking th
 ---
 
 ### Problem 5: Dictionary Symmetric Difference and $O(n)$ Two-Sum
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Achieve $O(n)$ expected complexity by replacing nested $O(n^2)$ searches with hash table lookups (AyED Guide 4.11 & 4.14).
 - **Prerequisites**: Section 3.2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -122,7 +122,7 @@ In a stack, because elements leave in strict reverse order of arrival, the maxim
 ---
 
 ### Problem 8: Binary Tree Bends (`Quiebres`), Inorder Successor Property, and Bounded-Depth Range Search
-- **Difficulty**: `Level 2`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Prove structural properties of binary trees and combine depth pruning with BST key-order pruning (AyED Guide 5.9, 5.15, 5.17).
 - **Prerequisites**: Section 4.1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -144,7 +144,7 @@ For part 1, where is the inorder successor $s$ of a node $u$ with two children l
 ---
 
 ### Problem 9: AVL Rotations Trace and B-Tree Proactive Node Splitting
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Execute single (LL, RR) and double (LR, RL) AVL rotations by hand and trace B-tree splits (AyED Guide 5.7 & 5.8).
 - **Prerequisites**: Section 4.2 & Section 4.3 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -162,7 +162,7 @@ In part 1, inserting `71` keeps the tree balanced; inserting `27` makes node `50
 ---
 
 ### Problem 10: $O(n)$ Binary Tree Reconstruction from Traversals and Balanced BST Insertion Order
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Reconstruct trees from preorder + inorder traversals in $\Theta(n)$ time using hash-map index lookup and order array insertions to guarantee a balanced BST (AyED Guide 5.12, 5.13, 5.14).
 - **Prerequisites**: Section 3.2 & Section 4.1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -179,7 +179,7 @@ In `preorder`, the first element is always the root of the current subtree. Its 
 ---
 
 ### Problem 11: Heap Comparators, FIFO/LIFO Simulation, and Top-$K$ Subset Selection
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Master binary heap invariants, Floyd's $O(n)$ re-heapification, and compare $O(n + k \log n)$ vs. $O(n \log k)$ Top-$K$ selection (AyED Guide 6.1, 6.6, 6.8, 6.12).
 - **Prerequisites**: Section 5 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -219,7 +219,7 @@ In part 1, store 3-tuples `(value, array_index, element_index)` in the Min-Heap.
 ---
 
 ### Problem 13: Streaming Median ADT via Dual Heaps
-- **Difficulty**: `Level 4`
+- **Difficulty**: `Level 5`
 - **Learning Objectives**: Maintain order-statistic invariants dynamically across a Max-Heap and a Min-Heap (AyED Guide 6.11).
 - **Prerequisites**: Section 5 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -238,7 +238,7 @@ Maintain: (1) **Order Invariant**: every element in $H_{\text{low}}$ is $\le$ ev
 ---
 
 ### Problem 14: Dictionary with $O(1)$ Global `add_all(m)` Offset
-- **Difficulty**: `Level 4`
+- **Difficulty**: `Level 5`
 - **Learning Objectives**: Eliminate $O(n)$ global update loops via lazy global offset invariants (AyED Guide 4.13).
 - **Prerequisites**: Section 1 & Section 3.2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 

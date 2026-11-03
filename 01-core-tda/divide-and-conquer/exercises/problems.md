@@ -1,333 +1,269 @@
 # Divide and Conquer — Exercise Set (`problems.md`)
 
 **Module**: `01.01` — Divide and Conquer  
-**Scale**: Internal 6-tier pedagogical scale (`Level 0` through `Level 5`).  
+**Scale**: Exact 15-problem pedagogical distribution (`Level 0`: 1, `Level 1`: 1, `Level 2`: 5, `Level 4`: 5, `Level 5`: 3).  
 **Instructions**: Attempt each problem in your physical notebook before expanding any `<details>` hint or consulting [`solutions.md`](solutions.md).
 
 ---
 
-## Level 0 — Foundational Mechanics & Traces
+## Level 0 — Foundational Mechanics & Traces (Exactly 1)
 
-### Exercise 1: Manual Trace of Merge-and-Count Inversions
+### Exercise 1: Manual Trace of Inversion Counting and Master Theorem Recurrence Classification
 - **Difficulty**: `Level 0`
-- **Learning Objectives**: Trace the recursive tree of `count_inversions`, distinguish left, right, and split inversions, and verify the $O(1)$ pointer jump invariant $|L| - i$.
-- **Prerequisites**: [`theory/fundamentals.md` §3 & §8.1](../theory/fundamentals.md)
+- **Learning Objectives**: Execute the recursion tree for Merge-and-Count Inversions and classify recurrences using the Master Theorem cases.
+- **Prerequisites**: [`theory/fundamentals.md` §2.2, §3, §8.1](../theory/fundamentals.md)
 - **Statement**:
-  Consider the array $A = [6, 2, 8, 1, 5, 3, 7, 4]$ of length $n = 8$.
-  1. Draw the complete binary recursion tree produced by `count_inversions(A)`.
-  2. For every internal node of the recursion tree, list the sorted left subarray $L$, the sorted right subarray $R$, the exact value added to $\text{inv}_{\text{split}}$ each time an element from $R$ is appended to the merged output, and the cumulative inversion count returned by that node.
-  3. Verify that the sum of all split inversions across all nodes equals the total number of pairs $(i, j)$ with $i < j$ and $A[i] > A[j]$.
+  1. Consider array $A = [6, 2, 8, 1, 5, 3, 7, 4]$. Draw the complete binary recursion tree of `count_inversions(A)`. For every internal node, list the sorted left subarray $L$, sorted right subarray $R$, the split inversions $\text{inv}_{\text{split}}$ contributed at each step, and the total inversions returned.
+  2. For each recurrence below, state whether the Master Theorem applies. If so, determine $a, b, \log_b a$, the case, and the tight asymptotic bound $\Theta(\cdot)$. If not, explain why:
+     - $T_1(n) = 9 T_1(n/3) + n^2$
+     - $T_2(n) = 8 T_2(n/2) + n^2 \log^3 n$
+     - $T_3(n) = 3 T_3(n/4) + n \log n$
+     - $T_4(n) = 2 T_4(n/2) + \frac{n}{\log n}$
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-At the leaves (size 1), the inversion count is 0. At depth 2 (subarrays of size 2), merge $[6]$ and $[2]$, $[8]$ and $[1]$, $[5]$ and $[3]$, $[7]$ and $[4]$.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-When merging $L = [1, 2, 6, 8]$ and $R = [3, 4, 5, 7]$ at the root, whenever $R[j] < L[i]$, increment $\text{inv}_{\text{split}}$ by $4 - i$.
+When merging $L = [1, 2, 6, 8]$ and $R = [3, 4, 5, 7]$, whenever $R[j] < L[i]$, add $|L| - i$ split inversions.
+For $T_4(n)$, the ratio $f(n) / n^{\log_b a} = 1 / \log n$ is sub-polynomial, so Case 1 does not apply.
 </details>
 
 ---
 
-### Exercise 2: Master Theorem Classification and Non-Master Traps
-- **Difficulty**: `Level 0`
-- **Learning Objectives**: Apply the three cases of the Master Theorem (including the generalized $\log^k n$ Case 2), check the regularity condition in Case 3, and identify recurrences where the Master Theorem is inapplicable.
-- **Prerequisites**: [`theory/fundamentals.md` §2.2](../theory/fundamentals.md)
-- **Statement**:
-  For each recurrence below (assuming $T(1) = \Theta(1)$), state whether the Master Theorem applies. If it applies, identify $a, b, \log_b a$, the exact case, and the tight asymptotic bound $\Theta(\cdot)$. If it does **not** apply, explain why and derive the tight bound $\Theta(\cdot)$ via a recursion tree or substitution:
-  1. $T_1(n) = 9\,T_1(n/3) + n^2$
-  2. $T_2(n) = 8\,T_2(n/2) + n^2 \log^3 n$
-  3. $T_3(n) = 3\,T_3(n/4) + n \log n$
-  4. $T_4(n) = 2\,T_4(n/2) + n \log^2 n$
-  5. $T_5(n) = 2\,T_5(n/2) + \frac{n}{\log n}$
-  6. $T_6(n) = 2\,T_6(n/2) + n(2 - \cos n)$
-  7. $T_7(n) = T_7(n - 1) + n$
+## Level 1 — Standard Baseline Implementation (Exactly 1)
 
-<details>
-<summary><strong>Hint 1</strong></summary>
-Compare $f(n)$ against $n^{\log_b a}$. Remember that in Cases 1 and 3 the separation must be a polynomial factor $n^{\pm \epsilon}$ for some $\epsilon > 0$.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-For $T_5(n)$, $n/\log n$ is smaller than $n^1$, but not polynomially smaller; sum the work per level to get a harmonic series. For $T_6(n)$, check the regularity condition $2 f(n/2) \le c f(n)$.
-</details>
-
----
-
-## Level 1 — Mathematical Modeling & Logarithmic Prune-and-Search
-
-### Exercise 3: First Failing Regression Test and Integer Square Root
+### Exercise 2: Binary Search Invariants and Unimodal Array Peak Finding
 - **Difficulty**: `Level 1`
-- **Learning Objectives**: Formulate monotone binary predicates as $T(n) = T(n/2) + O(1)$ divide-and-conquer recurrences and justify their complexity via Case 2 of the Master Theorem.
-- **Prerequisites**: [`theory/fundamentals.md` §2.2](../theory/fundamentals.md)
+- **Learning Objectives**: Implement standard logarithmic prune-and-search with strict loop invariants.
+- **Prerequisites**: [`theory/fundamentals.md` §2.1, §8](../theory/fundamentals.md)
 - **Statement**:
-  1. **(Continuous Integration Regression Finder — FIUBA Guide Ex. 2)** An automated test history array $A[0..n-1]$ records `1` if the codebase passed its test suite at commit $i$ and `0` if it failed. Once a commit breaks the build, all subsequent commits fail, so $A$ has the monotone structure $[1, 1, \dots, 1, 0, 0, \dots, 0]$. Design and implement an $O(\log n)$ divide-and-conquer algorithm returning the index of the first `0` (or `-1` if no `0` exists), and prove its complexity using the Master Theorem.
-  2. **(Integer Square Root — FIUBA Guide Ex. 3)** Given a non-negative integer $n$, design an $O(\log n)$ divide-and-conquer algorithm to compute $\lfloor \sqrt{n} \rfloor$ using only integer additions, divisions by 2, and multiplications (without `math.sqrt` or floating-point arithmetic). State carefully whether $O(\log n)$ is polynomial or exponential in the bit-length $b = \lfloor \log_2 n \rfloor + 1$ of the input.
+  An array $A[0 \dots n-1]$ of distinct integers is **unimodal** if there exists an index $p$ such that $A[0] < A[1] < \dots < A[p]$ and $A[p] > A[p+1] > \dots > A[n-1]$.
+  1. Formulate a divide-and-conquer algorithm to find the peak index $p$ in $O(\log n)$ comparisons.
+  2. Write down the loop/recursion invariant and prove that the search window strictly contracts while guaranteeing $p \in [\text{low}, \text{high}]$.
+  3. Provide a pure Python implementation using standard comparison primitives.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-In part (1), if $A[\text{mid}] == 0$, can the first zero lie strictly to the right of $\text{mid}$? In part (2), compare $\text{mid}^2$ against $n$ over the interval $[0, n]$.
+Compare $A[mid]$ with $A[mid + 1]$. If $A[mid] < A[mid+1]$, the peak must lie strictly to the right ($mid + 1 \dots high$). Otherwise, it lies at or to the left of $mid$.
 </details>
 
 ---
 
-### Exercise 4: Unique Duplicate in a Shifted Sorted Array and Minimum Excluded Value (`MEX`)
-- **Difficulty**: `Level 1`
-- **Learning Objectives**: Exploit the invariant $A[i] - i$ in strictly increasing integer arrays to locate structural anomalies in $O(\log n)$ time.
-- **Prerequisites**: Exercise 3
-- **Statement**:
-  1. **(Unique Duplicate — FIUBA Guide Ex. 1)** You are given a sorted array $A[0..n-1]$ of $n \ge 2$ consecutive integers except that **exactly one integer appears twice** (and all other $n-2$ integers are distinct and contiguous, e.g., $A = [4, 5, 6, 6, 7, 8]$). Design an $O(\log n)$ divide-and-conquer algorithm that returns the duplicated value.
-  2. **(Minimum Excluded Non-Negative Integer `MEX` — FIUBA Parcial 1 RC1 2025 Ex. 1)** Given a sorted array $A[0..n-1]$ of **distinct non-negative integers** ($0 \le A[0] < A[1] < \dots < A[n-1]$), design an $O(\log n)$ algorithm that finds the smallest non-negative integer $x \ge 0$ that is **not** present in $A$ (e.g., `[0, 1, 5] -> 2`, `[1, 3, 5] -> 0`, `[0, 1, 2, 3] -> 4`).
+## Level 2 — Structural Variants & Core Problem Solving (Exactly 5)
 
-<details>
-<summary><strong>Hint 1</strong></summary>
-In part (1), before the duplicate occurs at index $p$, every index $i < p$ satisfies $A[i] = A[0] + i$. From the duplicate onward ($i \ge p$), $A[i] = A[0] + i - 1$. In part (2), compare $A[\text{mid}]$ against $\text{mid}$ itself!
-</details>
-
----
-
-### Exercise 5: Unimodal Array Peak Finding and Discrete Bolzano Root Finding
-- **Difficulty**: `Level 1`
-- **Learning Objectives**: Use discrete first differences $\Delta A[m] = A[m+1] - A[m]$ and sign changes $f(a)\cdot f(m) \le 0$ to prune half the domain in $O(1)$ time.
-- **Prerequisites**: [`theory/fundamentals.md` §11](../theory/fundamentals.md)
-- **Statement**:
-  1. **(Unimodal Peak — FIUBA Guide Ex. 4)** An array $A[0..n-1]$ ($n \ge 3$) is *unimodal (peak-shaped)* if there exists an index $0 < p < n-1$ such that $A[0] < A[1] < \dots < A[p]$ and $A[p] > A[p+1] > \dots > A[n-1]$. Design an $O(\log n)$ algorithm to find $p$ and justify its complexity via the Master Theorem.
-  2. **(Discrete Bolzano Root — FIUBA Guide Ex. 14)** Let $f: \{a, a+1, \dots, b\} \to \mathbb{Z}$ be an oracle function on a discrete integer interval $[a, b]$ satisfying $|f(x+1) - f(x)| \le 1$ (or discrete continuity where a root $f(r)=0$ is guaranteed to exist) and $f(a) \cdot f(b) < 0$. Design an $O(\log(b - a))$ algorithm to find an integer $r \in [a, b]$ such that $f(r) = 0$ (or a sign-change pair $(r, r+1)$ with $f(r)f(r+1) \le 0$ for arbitrary real continuous functions).
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-In part (1), evaluate $A[\text{mid}]$ and $A[\text{mid}+1]$. If $A[\text{mid}] < A[\text{mid}+1]$, we are on the strictly ascending slope, so $p \ge \text{mid}+1$.
-</details>
-
----
-
-## Level 2 — Algorithm Construction & Elementary Proofs
-
-### Exercise 6: Maximum Contiguous Subarray Sum ($O(n \log n)$ D&C vs. $O(n)$ Strengthened D&C)
+### Exercise 3: Maximum Contiguous Subarray Sum ($O(n \log n)$ vs. Strengthened $O(n)$)
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Design a divide-and-conquer algorithm for optimization over contiguous intervals, analyze how strengthening the recursive return tuple reduces $f(n)$ from $\Theta(n)$ to $\Theta(1)$, and compare with Kadane's DP algorithm.
-- **Prerequisites**: [`theory/fundamentals.md` §2.2](../theory/fundamentals.md)
+- **Learning Objectives**: Formulate standard D&C and strengthen recursive subproblem return values to achieve linear time without DP.
+- **Prerequisites**: [`theory/fundamentals.md` §2.1, §8](../theory/fundamentals.md)
 - **Statement**:
-  Given an array $A[0..n-1]$ of $n$ integers (which may be positive, negative, or zero), we want to find a contiguous subarray $A[i..j]$ maximizing $\sum_{k=i}^j A[k]$ (FIUBA Guide Solved Ex. 0).
-  1. Design the classical $O(n \log n)$ divide-and-conquer algorithm that splits $A$ at $m = \lfloor n/2 \rfloor$, solves both halves recursively, and computes the maximum subarray crossing the midpoint in $\Theta(n)$ time. Prove its correctness and derive $T(n) = \Theta(n \log n)$ via the Master Theorem.
-  2. Now strengthen the recursive contract so each call on $A[l..r]$ returns a 4-tuple $(\text{total}, \text{max\_prefix}, \text{max\_suffix}, \text{max\_subarray})$ in $O(1)$ combine work. Write the recurrence for this strengthened D&C algorithm and prove using the Master Theorem that it runs in $\Theta(n)$ time!
+  Given an array $A[0 \dots n-1]$ with both positive and negative values:
+  1. Design a classic divide-and-conquer algorithm running in $T(n) = 2T(n/2) + O(n) = O(n \log n)$ by finding the maximum crossing subarray.
+  2. Strengthen the recursive contract: return a 4-tuple $(\text{total\_sum}, \text{max\_prefix}, \text{max\_suffix}, \text{max\_subarray})$. Show that combining two subproblems now takes $O(1)$ time, yielding $T(n) = 2T(n/2) + O(1) = O(n)$ time.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-Any contiguous subarray crossing the midpoint $m$ is the concatenation of a suffix of $A[l..m]$ ending at $m$ and a prefix of $A[m+1..r]$ starting at $m+1$.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-In part (2), notice that $\text{max\_prefix}(l, r) = \max(\text{max\_prefix}_L,\; \text{total}_L + \text{max\_prefix}_R)$, which takes $O(1)$ operations to combine! With $a = 2, b = 2, f(n) = \Theta(1)$, Case 1 of the Master Theorem yields $\Theta(n)$.
+For the $O(1)$ merge: $\text{max\_sub} = \max(\text{left.max\_sub}, \text{right.max\_sub}, \text{left.max\_suf} + \text{right.max\_pref})$.
 </details>
 
 ---
 
-### Exercise 7: Relative Inversions Between Two Permutations
+### Exercise 4: Relative Inversions Between Two Arbitrary Permutations
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Reduce relative ranking dissimilarity to standard inversion counting via $O(n)$ coordinate relabeling.
+- **Learning Objectives**: Reduce non-standard comparison metrics to standard inversion counting via coordinate transformations.
 - **Prerequisites**: [`theory/fundamentals.md` §8.1](../theory/fundamentals.md)
 - **Statement**:
-  *(FIUBA Guide Ex. 8)* You are given two arrays $A$ and $B$ of length $n$ containing the exact same set of $n$ distinct elements. Array $A$ is sorted according to a reference ranking (or is arbitrary), while $B$ is a second permutation. Two elements $(x, y)$ form a *relative inversion* between $A$ and $B$ if $x$ appears before $y$ in $A$, yet $y$ appears before $x$ in $B$. Design an $O(n \log n)$ divide-and-conquer algorithm to compute the exact number of relative inversions between $A$ and $B$, prove its correctness, and analyze its time and space complexity.
+  Let $P$ and $Q$ be two arbitrary permutations of $\{1, 2, \dots, n\}$. A pair $(u, v)$ is a *relative inversion* if $u$ appears before $v$ in $P$, but $v$ appears before $u$ in $Q$ (Kendall tau distance).
+  1. Show how to compute the relative inversions in $O(n \log n)$ time by re-indexing elements through an inverse permutation map.
+  2. Prove that the reduction preserves pairwise ordering equivalence.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-Build an index map `pos_in_A[x] = i` (or use binary search if $A$ is sorted in natural order and hashing is disallowed) to replace each element $B[j]$ with its rank in $A$.
+Construct array $pos$ where $pos[P[i]] = i$. Create transformed array $B[j] = pos[Q[j]]$. The number of standard inversions in $B$ equals the Kendall tau distance between $P$ and $Q$.
 </details>
 
 ---
 
-### Exercise 8: Fast Exponentiation of Affine Transformations and $k$-Step Graph Walks
+### Exercise 5: Fast Exponentiation of Affine Transformations and Graph Walks
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Apply binary exponentiation by squaring over non-commutative monoids (affine transformations and adjacency matrices) and recognize when the Master Theorem applies vs. when input size vs. numeric value must be separated.
-- **Prerequisites**: [`theory/fundamentals.md` §2.2 & §8.3](../theory/fundamentals.md)
+- **Learning Objectives**: Apply logarithmic divide-and-conquer exponentiation to non-commutative algebraic structures.
+- **Prerequisites**: [`theory/fundamentals.md` §8.3](../theory/fundamentals.md)
 - **Statement**:
-  1. **($n$-Fold Affine Composition — FIUBA Guide Ex. 17)** Let $f(x) = ax + b$. Given constants $a, b, c \in \mathbb{R}$ and a positive integer $n \ge 1$, design an $O(\log n)$-operation divide-and-conquer algorithm to compute $f^{(n)}(c) = \underbrace{f(f(\dots f(c)\dots))}_{n \text{ times}}$.
-  2. **($k$-Step Graph Walks — FIUBA Parcial 1 PC1 2026 Ex. 1)** Given the $n \times n$ binary adjacency matrix $A$ of a graph $G=(V,E)$ and an integer $k \ge 1$, design an algorithm to compute the total number of walks of length $k$ in $G$ assuming an $O(n^{\log_2 7})$ Strassen matrix multiplication primitive `multiply(X, Y)`. Derive the exact time complexity as a function of **both $n$ and $k$**, and explain carefully whether the Master Theorem can be applied directly to the two-variable function $T(n, k)$.
+  1. Given an affine recurrence $x_{k} = a x_{k-1} + b \pmod M$, represent the transition as a $2 \times 2$ matrix. Show how to compute $x_k$ in $O(\log k)$ arithmetic operations.
+  2. Given adjacency matrix $A$ of graph $G$, explain how binary exponentiation computes the number of walks of length $k$ between all pairs in $O(n^3 \log k)$ time.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-In part (1), the composition of $f_1(x) = a_1 x + b_1$ and $f_2(x) = a_2 x + b_2$ is $f_1(f_2(x)) = (a_1 a_2)x + (a_1 b_2 + b_1)$, which forms an associative monoid.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-In part (2), during binary exponentiation of $A^k$, the matrix dimension $n$ stays **constant** across recursive calls while $k$ halves ($k \to k/2$). Set $M(n) = \Theta(n^{\log_2 7})$ as the unit cost of one matrix multiplication and analyze the recurrence in $k$.
+$\begin{bmatrix} x_k \\ 1 \end{bmatrix} = \begin{bmatrix} a & b \\ 0 & 1 \end{bmatrix} \begin{bmatrix} x_{k-1} \\ 1 \end{bmatrix}$. Exponentiate the $2 \times 2$ matrix in $O(\log k)$ steps.
 </details>
 
 ---
 
-### Exercise 9: Counterfeit Crown Jewel on a Two-Pan Balance Scale
+### Exercise 6: Majority Element via Pure Divide and Conquer
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Compare $2$-way vs. $3$-way divide-and-conquer branching when a single comparison oracle provides ternary information ($<, =, >$).
-- **Prerequisites**: [`theory/fundamentals.md` §2.2](../theory/fundamentals.md)
+- **Learning Objectives**: Design and analyze a divide-and-conquer search without auxiliary hash tables or sorting.
+- **Prerequisites**: [`theory/fundamentals.md` §2.1](../theory/fundamentals.md)
 - **Statement**:
-  *(FIUBA Guide Ex. 15)* A chest contains $n$ gemstones, of which $n-1$ are identical imitations of equal weight and $1$ is the genuine crown jewel, which is strictly heavier. You have an old-fashioned two-pan balance scale modeled by an $O(1)$-time oracle `balance(group_1, group_2)` returning `1` if `group_1` is heavier, `-1` if `group_2` is heavier, and `0` if both pans have equal weight.
-  1. Design a divide-and-conquer algorithm that minimizes the exact number of weighings (not just Big-O, but the base of the logarithm as well) by dividing the gemstones into **three** groups rather than two.
-  2. Write the recurrence for both the number of oracle calls $W(n)$ and the array-slicing work $T(n)$ (depending on whether slices copy elements or pass index ranges $(l, r)$), and prove the tight bounds.
+  An element is a majority element in array $A$ if it occurs strictly more than $n/2$ times.
+  1. Prove that if $A$ has a majority element $m$, then $m$ must be the majority element of at least one of the two halves: $A[0 \dots n/2 - 1]$ or $A[n/2 \dots n-1]$.
+  2. Formulate a divide-and-conquer algorithm using this property. Write its recurrence and prove that it runs in $O(n \log n)$ time.
+  3. Extend the logic to find an element occurring $> n/3$ times.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-Split the range $[l..r]$ of length $m = r - l + 1$ into three groups of sizes $\lfloor m/3 \rfloor$, $\lfloor m/3 \rfloor$, and $m - 2\lfloor m/3 \rfloor$. One weighing of the first two equal-sized groups immediately identifies which of the three groups contains the heavy jewel!
+Recurrence: $T(n) = 2T(n/2) + 2n$ (checking whether the candidate from either half has $> n/2$ occurrences takes linear time). By Master Theorem, $T(n) = O(n \log n)$.
 </details>
 
 ---
 
-## Level 3 — Non-Trivial Design & Tight Analysis
-
-### Exercise 10: Local Minimum in a Complete Binary Tree in $O(\log n)$ Probes
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Prove existence and correctness of greedy descent on a tree via potential/boundary-monotone invariants.
-- **Prerequisites**: [`theory/fundamentals.md` §11](../theory/fundamentals.md)
+### Exercise 7: $k$-th Smallest Element in Two Sorted Arrays in $O(\log k)$ Time
+- **Difficulty**: `Level 2`
+- **Learning Objectives**: Formulate prune-and-search over two sorted inputs by comparing median elements.
+- **Prerequisites**: [`theory/fundamentals.md` §2.1, §8.4](../theory/fundamentals.md)
 - **Statement**:
-  *(FIUBA Parcial 1 PC1 2025 Ex. 1 & Kleinberg–Tardos Ch. 5 Ex. 2)* Let $T$ be a complete binary tree with $n$ vertices, where each vertex $v$ stores a **distinct** real number $x_v$. A vertex $v$ is a **local minimum** if $x_v$ is strictly smaller than $x_u$ for every neighbor $u$ of $v$ in $T$ (i.e., its parent if $v$ is not the root, and its left and right children if $v$ is not a leaf).
-  1. Prove that every tree with distinct vertex weights possesses at least one local minimum.
-  2. Design a divide-and-conquer algorithm that inspects at most $O(\log n)$ vertices and returns a local minimum of $T$.
-  3. Prove the correctness invariant that guarantees the sub-tree entered at each step is guaranteed to contain a local minimum of the *entire* tree $T$ (including the parent boundary edge!).
+  Given two sorted arrays $A$ of size $m$ and $B$ of size $n$, find the $k$-th smallest element in their combined union in $O(\log k)$ time.
+  1. Describe the elimination criterion: compare $A[\lfloor k/2 \rfloor - 1]$ with $B[\lfloor k/2 \rfloor - 1]$.
+  2. Prove that if $A[\lfloor k/2 \rfloor - 1] < B[\lfloor k/2 \rfloor - 1]$, the first $\lfloor k/2 \rfloor$ elements of $A$ cannot contain the $k$-th smallest element and can be safely discarded.
+  3. State the recurrence and prove the $O(\log k)$ bound.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-Maintain the invariant that when visiting node $u$ with parent $p$, we already have $x_u < x_p$. Compare $x_u$ with its children $x_{\text{left}}$ and $x_{\text{right}}$. If $x_u$ is smaller than both, $u$ is a local minimum! Otherwise, move to a child with a smaller value.
+At most $k/2 - 1$ elements in $A$ and at most $k/2 - 1$ elements in $B$ are smaller than $A[k/2 - 1]$, so $A[k/2 - 1]$ can have at most $k - 2$ elements before it in the merged array.
 </details>
 
 ---
 
-### Exercise 11: Majority Element ($> n/2$ and $> 2n/3$) via Pure Divide and Conquer
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Design $O(n \log n)$ and $O(n)$ divide-and-conquer algorithms over an **equality-only oracle** (where `<` and hashing are unavailable), and prove the pairwise cancellation invariant.
-- **Prerequisites**: [`theory/fundamentals.md` §2.2](../theory/fundamentals.md)
-- **Statement**:
-  *(FIUBA Guide Ex. 9, 10, 11 & Kleinberg–Tardos Ch. 5 Ex. 3)* Given an array $A$ of $n$ elements where elements can only be tested for equality `x == y` in $O(1)$ time (no total order `<` and no hash function exists):
-  1. Design an $O(n \log n)$ divide-and-conquer algorithm to decide whether $A$ contains a **majority element** (appearing strictly more than $\lfloor n/2 \rfloor$ times).
-  2. Design an **$O(n)$** divide-and-conquer algorithm for the same $> n/2$ majority problem by pairing up adjacent elements $(A[2i], A[2i+1])$ and recursing on an array of size $\le \lceil n/2 \rceil$. Prove the invariant: *if $x$ is the majority of $A$, then $x$ is also the majority of the reduced array $A'$ (handling odd $n$ carefully)*.
-  3. Adapt the algorithm to decide in $O(n)$ time whether $A$ contains a **super-majority element** appearing strictly more than $\lfloor 2n/3 \rfloor$ times.
+## Level 4 — Rigorous Mathematical Proofs & Adversary Arguments (Exactly 5)
 
-<details>
-<summary><strong>Hint 1</strong></summary>
-In part (1), if $x$ appears $> n/2$ times in $A$, it must appear $> (n/2)/2 = n/4$ times in at least one half! Thus at most 2 candidates (the left majority and right majority) need to be counted in $O(n)$ combine time.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-In part (2), pair up $(A[0], A[1]), (A[2], A[3]), \dots$. If a pair has two equal elements $(v, v)$, keep one copy of $v$ in $A'$; if they differ $(u, v)$, discard both! If $n$ is odd, inspect the leftover element $A[n-1]$ at the end. What is the recurrence for $T(n)$?
-</details>
-
----
-
-### Exercise 12: Pooled Group Testing (PCR Screening) under Sparse Positivity
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Analyze output-sensitive divide-and-conquer recurrences parameterized by both input size $n$ and number of positive items $k$.
-- **Prerequisites**: [`theory/fundamentals.md` §2.2](../theory/fundamentals.md)
-- **Statement**:
-  *(FIUBA Guide Ex. 12/13)* We have $n$ biological samples, of which an unknown subset of $k \ge 1$ samples ($k \ll n$) are positive. A pooled test oracle `pcr(group)` returns `True` if at least one sample in `group` is positive and `False` otherwise.
-  1. Design a divide-and-conquer algorithm that identifies **all $k$ positive individuals**.
-  2. Prove that when $k = 1$, your algorithm performs at most $1 + 2\lceil \log_2 n \rceil = \Theta(\log n)$ `pcr` tests (and show how to reduce this to $1 + \lceil \log_2 n \rceil$ tests).
-  3. Prove that for general $1 \le k \le n$, the total number of `pcr` tests performed is at most $O\!\left(k \log(n/k) + k\right)$.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-In the recursion tree of height $\log_2 n$, at any level $j$ with $2^j$ nodes, at most $k$ nodes can contain a positive individual and expand further! Split the tree at level $j^* = \lfloor \log_2 k \rfloor$.
-</details>
-
----
-
-### Exercise 13: $k$-th Smallest Element in Two Sorted Arrays in $O(\log k)$ Time
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Prune half of the candidate prefix of size $k$ across two sorted arrays simultaneously in $O(1)$ comparisons per step.
-- **Prerequisites**: [`theory/fundamentals.md` §8.4](../theory/fundamentals.md)
-- **Statement**:
-  Given two sorted arrays $A[0..m-1]$ and $B[0..n-1]$ and a 1-based rank $k \in \{1, \dots, m+n\}$, design a divide-and-conquer algorithm running in $O(\log(\min(m, n, k)))$ time and $O(1)$ auxiliary space that returns the $k$-th smallest element of the multiset $A \cup B$. Prove the correctness of the pruning step.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-Choose $i = \min(m, \lfloor k/2 \rfloor)$ elements from the front of $A$ and $j = k - i$ elements from the front of $B$. Compare $A[i-1]$ and $B[j-1]$. If $A[i-1] \le B[j-1]$, can any of $A[0..i-1]$ be strictly greater than the $k$-th smallest element?
-</details>
-
----
-
-## Level 4 — Advanced Techniques, Reductions & Synthesis
-
-### Exercise 14: 2D Grid Local Maximum in Optimal $O(n)$ Time
+### Exercise 8: 2D Grid Local Peak Finding in Optimal $O(n)$ Time
 - **Difficulty**: `Level 4`
-- **Learning Objectives**: Contrast the $O(n \log n)$ column-halving algorithm with the subtle $O(n)$ window-halving algorithm, and expose the boundary-escape bug in naive quadrant recursion.
-- **Prerequisites**: [`theory/fundamentals.md` §11 & §12](../theory/fundamentals.md)
+- **Learning Objectives**: Prove the correctness of the window-frame cross divide-and-conquer algorithm and avoid the column-only binary search pitfall.
+- **Prerequisites**: [`theory/fundamentals.md` §10](../theory/fundamentals.md)
 - **Statement**:
-  *(FIUBA Guide Ex. 16)* Let $M$ be an $n \times n$ matrix of distinct numbers. An entry $(r, c)$ is a **2D local maximum** if $M[r][c]$ is strictly greater than all of its existing orthogonal neighbors $(r\pm 1, c)$ and $(r, c\pm 1)$.
-  1. Show that finding the maximum of the middle column $c = \lfloor n/2 \rfloor$ and recursing on the half containing a larger horizontal neighbor yields the recurrence $T(n, n) = T(n, n/2) + \Theta(n) = \Theta(n \log n)$ — **not** $O(n)$!
-  2. Show by an explicit counterexample why simply finding the maximum of the middle column and middle row (a "cross") and recursing into a quadrant without remembering the best boundary value seen so far can fail to find a local maximum.
-  3. Design a rigorous **$O(n)$-time** divide-and-conquer algorithm by maintaining a bounding frame/cross invariant, write its exact recurrence $T(n) = T(n/2) + \Theta(n)$, and prove via the Master Theorem that $T(n) = \Theta(n)$.
+  In an $n \times n$ matrix $M$, entry $(i, j)$ is a local peak if it is greater than or equal to all its 4 orthogonal neighbors.
+  1. Show why alternating binary search between rows and columns naively fails without tracking boundary maxima.
+  2. Describe the central cross algorithm: find the global maximum of the middle row and middle column in $O(n)$ time. If it is a local peak, stop; otherwise, step to its larger neighbor and recurse on that $n/2 \times n/2$ quadrant.
+  3. Prove by induction that the quadrant contains a local peak of the entire matrix $M$, and solve $T(n) = T(n/2) + O(n) = O(n)$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-In part (3), at each step of size $m \times m$, inspect the boundary frame and the central cross of the $m \times m$ subgrid ($O(m)$ cells total). Let $p^*$ be the maximum among all inspected cells (including the previous boundary maximum passed into the call). If $p^*$ is on the central cross and has a larger neighbor inside one of the four $(m/2) \times (m/2)$ quadrants, recurse into that single quadrant while passing the new boundary maximum!
+Let $(r, c)$ be the maximum on the cross. If $(r, c)$ is not a peak, its neighbor $(r', c')$ in quadrant $Q$ is strictly greater than $(r, c)$, and hence strictly greater than all boundary points of $Q$.
 </details>
 
 ---
 
-### Exercise 15: Skyline Contour Reconstruction and Higher-Dimensional Closest Pair
+### Exercise 9: Skyline Reconstruction & 3D Closest Pair
 - **Difficulty**: `Level 4`
-- **Learning Objectives**: Generalize Merge Sort and Closest Pair strip-packing to interval contours and $\mathbb{R}^d$ Euclidean geometry.
-- **Prerequisites**: [`theory/fundamentals.md` §8.2 & §10.1](../theory/fundamentals.md)
+- **Learning Objectives**: Extend divide-and-conquer geometry from 2D to 3D and analyze slab packing bounds.
+- **Prerequisites**: [`theory/fundamentals.md` §8.2, §10.1](../theory/fundamentals.md)
 - **Statement**:
-  1. **(The Skyline Problem)** Given $n$ rectangular buildings $B_i = (L_i, R_i, H_i)$ resting on the line $y = 0$, design an $O(n \log n)$ divide-and-conquer algorithm that outputs the upper contour (skyline) as a sequence of key points $(x_1, h_1), (x_2, h_2), \dots, (x_k, 0)$ where $k \le 2n$. Prove that two skylines of size $m_1$ and $m_2$ can be merged in $O(m_1 + m_2)$ time.
-  2. **(Closest Pair in $\mathbb{R}^3$)** Extend the Bentley–Shamos 2D Closest Pair algorithm to $n$ points in $\mathbb{R}^3$ in $O(n \log^2 n)$ (or $O(n \log n)$) time by bounding the number of points inside a $2\delta \times 2\delta \times \delta$ slab using $(\delta/2) \times (\delta/2) \times (\delta/2)$ cubes. What is the maximum number of cubes, and why is their diagonal $\frac{\sqrt{3}}{2}\delta < \delta$?
+  1. Formulate an $O(n \log n)$ divide-and-conquer algorithm to compute the Skyline of $n$ buildings represented by $(L_i, H_i, R_i)$ by merging two skylines in linear time.
+  2. In the 3D Closest Pair problem, after finding minimum distance $\delta = \min(\delta_L, \delta_R)$, points are considered within a slab of thickness $2\delta$ around the dividing plane $x = x_{\text{mid}}$.
+  Prove using a 3D box-packing argument that each point in the slab needs to be compared with at most a constant $C$ points in $y$-sorted order. Determine $C$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-In part (2), a cube of side $\delta/2$ in $\mathbb{R}^3$ has diagonal $\sqrt{3 \cdot (\delta/2)^2} = \frac{\sqrt{3}}{2}\delta \approx 0.866\,\delta < \delta$, so each cube still contains at most one point from the same half!
+Divide a $\delta \times 2\delta \times 2\delta$ box into cubes of side $\delta / 2$. By the pigeonhole principle, each small cube contains at most 1 point.
 </details>
 
 ---
 
-### Exercise 16: Akra–Bazzi Analysis and BFPRT Group-Size Sensitivity ($g = 3, 5, 7, 9$)
+### Exercise 10: Akra–Bazzi Analysis and BFPRT Group-Size Sensitivity
 - **Difficulty**: `Level 4`
-- **Learning Objectives**: Solve unbalanced divide-and-conquer recurrences via the Akra–Bazzi integral and optimize the group size $g$ in deterministic linear-time selection.
-- **Prerequisites**: [`theory/fundamentals.md` §2.3 & §10.2](../theory/fundamentals.md)
+- **Learning Objectives**: Apply the Akra–Bazzi theorem and prove why group size $g=5$ succeeds while $g=3$ fails in linear-time selection.
+- **Prerequisites**: [`theory/fundamentals.md` §2.3, §8.4, §10.2](../theory/fundamentals.md)
 - **Statement**:
-  1. Using the **Akra–Bazzi Theorem**, derive the tight asymptotic bound $\Theta(\cdot)$ for:
-     - (a) $T(n) = T(n/3) + T(2n/3) + n \log n$
-     - (b) $T(n) = 2\,T(n/4) + 3\,T(n/6) + n \log n$
-     - (c) $T(n) = T(n/5) + T(7n/10) + n$
-  2. In the BFPRT median-of-medians algorithm, suppose we partition $n$ elements into groups of odd size $g \in \{3, 5, 7, 9\}$. Derive as a function of $g$: (i) the fraction $\alpha(g)$ of elements guaranteed to be discarded at each step, (ii) the worst-case recurrence $T_g(n)$, and (iii) the asymptotic complexity for $g = 3$ vs. $g \ge 5$, and compare the constant factor in the number of comparisons for $g = 5$ vs. $g = 7$.
+  In the Blum–Floyd–Pratt–Rivest–Tarjan selection algorithm, the input of size $n$ is divided into groups of size $g$:
+  1. For general odd group size $g$, prove that the recurrence is $T(n) \le T(\lceil n/g \rceil) + T(n - \frac{g+1}{2g}n) + O(n)$.
+  2. Prove that for $g = 3$, $T(n) \le T(n/3) + T(2n/3) + O(n)$, and show using Akra–Bazzi that $T(n) = \Theta(n \log n)$.
+  3. Prove that for any odd $g \ge 5$, $1/g + (1 - \frac{g+1}{2g}) < 1$, guaranteeing worst-case $\Theta(n)$ time.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-For general odd $g = 2r + 1$, at least $(r+1)/(2g) = \frac{g+1}{4g}$ of the elements lie on each side of the median of medians, so the larger side has fraction $1 - \frac{g+1}{4g} = \frac{3g-1}{4g}$. Check when $\frac{1}{g} + \frac{3g-1}{4g} < 1$.
+For $g=3$: characteristic equation $(1/3)^p + (2/3)^p = 1 \implies p = 1$. The Akra-Bazzi integral $\int_1^n u^{-2} \cdot u \, du = \ln n$, yielding $\Theta(n \log n)$.
+For $g=5$: $1/5 + 7/10 = 9/10 < 1 \implies p < 1$, yielding $\Theta(n)$.
 </details>
 
 ---
 
-## Level 5 — Research-Style Reasoning & Lower Bounds
+### Exercise 11: Strassen's Bilinear Invariants and Non-Commutativity Proof
+- **Difficulty**: `Level 4`
+- **Learning Objectives**: Prove why Strassen's 7 multiplications work over arbitrary non-commutative rings.
+- **Prerequisites**: [`theory/fundamentals.md` §8.3](../theory/fundamentals.md)
+- **Statement**:
+  Let $A, B$ be $2 \times 2$ block matrices with elements from an arbitrary non-commutative ring $R$.
+  1. Write out the 7 products $M_1, \dots, M_7$ in Strassen's algorithm.
+  2. Algebraically expand the reconstruction of $C_{12} = M_3 + M_5$ and $C_{21} = M_2 + M_4$ without assuming $X Y = Y X$.
+  3. Prove that if scalar multiplication were commutative and could be reduced to 6 products, the exponent of matrix multiplication would become $\omega < 2.585$.
 
-### Exercise 17: Fast Polynomial Convolution and Exact Sumset / 3SUM Counting via FFT
+<details>
+<summary><strong>Hint 1</strong></summary>
+$M_3 = A_{11}(B_{12} - B_{22})$ and $M_5 = (A_{11} + A_{12}) B_{22}$.
+Sum: $A_{11} B_{12} - A_{11} B_{22} + A_{11} B_{22} + A_{12} B_{22} = A_{11} B_{12} + A_{12} B_{22} = C_{12}$.
+No terms swapped order!
+</details>
+
+---
+
+### Exercise 12: Decision-Tree $\Omega(n \log n)$ Bound for Inversions and $\Omega(n)$ Adversary for 2D Peak Finding
+- **Difficulty**: `Level 4`
+- **Learning Objectives**: Formulate information-theoretic and adversary lower bounds for divide-and-conquer problems.
+- **Prerequisites**: [`theory/fundamentals.md` §10](../theory/fundamentals.md)
+- **Statement**:
+  1. Prove that any comparison-based algorithm that determines whether an array has zero inversions (i.e. is sorted) requires $\Omega(n \log n)$ comparisons in the worst case using a decision-tree argument.
+  2. Prove that any algorithm finding a local peak in an $n \times n$ grid requires $\Omega(n)$ matrix probes in the worst case by designing an active adversary strategy.
+
+<details>
+<summary><strong>Hint 1</strong></summary>
+For (2), an adversary can conceal a high peak along a hidden diagonal or column unless the algorithm probes at least one element per row or column, requiring $\ge n$ probes.
+</details>
+
+---
+
+## Level 5 — Research Frontier Challenge / State-of-the-Art (Exactly 3)
+
+### Exercise 13: Fast Polynomial Convolution and Bounded-Universe 3SUM Counting via FFT
 - **Difficulty**: `Level 5`
-- **Learning Objectives**: Reduce combinatorial sumset counting to polynomial multiplication via generating functions and solve it in $O(M \log M)$ time using Cooley–Tukey FFT instead of $O(n^2)$.
+- **Learning Objectives**: Apply the Fast Fourier Transform to solve bounded 3SUM in sub-quadratic time.
 - **Prerequisites**: [`theory/fundamentals.md` §8.5](../theory/fundamentals.md)
 - **Statement**:
-  Given two multisets of integers $A, B \subseteq \{0, 1, \dots, M\}$ of cardinality $|A| = |B| = n$ and a target array of queries $Q \subseteq \{0, 1, \dots, 2M\}$:
-  1. Show how to compute for **all** $s \in \{0, 1, \dots, 2M\}$ simultaneously the exact number of pairs $(a, b) \in A \times B$ such that $a + b = s$ in $O(n + M \log M)$ time using the Fast Fourier Transform.
-  2. Adapt your algorithm to count the number of pairs $(a, b) \in A \times A$ with $a \ne b$ (distinct indices) summing to $s$, and to solve the **3SUM in bounded universe** problem ($\exists (a, b, c) \in A \times B \times C$ with $a + b = c$) in $O(n + M \log M)$ time.
-  3. Implement this FFT-based sumset solver in Python and compare its asymptotic regime ($M \ll n^2$ vs. $M \gg n^2$) against standard $O(n^2)$ 3SUM.
+  In the 3SUM problem, we are given a set $S \subset [-U, U]$ of integers and wish to find if there exist $a, b, c \in S$ such that $a + b + c = 0$.
+  1. Define the indicator polynomial $P(x) = \sum_{s \in S} x^{s + U}$.
+  2. Explain how to compute the coefficient of $x^k$ in $P(x)^2$ in $O(U \log U)$ time using FFT.
+  3. Describe how to count all valid 3SUM triples $(a, b, c)$ in $O(U \log U)$ time, shattering the general $\Omega(n^2)$ 3SUM conjecture when $U = O(n^{1.5})$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-Construct the frequency generating polynomial $P_A(x) = \sum_{a \in A} x^a = \sum_{v=0}^M \text{count}_A(v)\,x^v$. What is the coefficient of $x^s$ in $P_A(x) \cdot P_B(x)$? For distinct indices in $A \times A$, subtract $\sum_{a \in A} x^{2a}$ and divide by 2!
+The coefficient of $x^k$ in $P(x)^2$ counts the number of pairs $(a, b)$ such that $(a + U) + (b + U) = k \implies a + b = k - 2U$. Check if $-c = a + b$ by testing if the coefficient is positive for $k = 2U - c$.
 </details>
 
 ---
 
-### Exercise 18: Decision-Tree Lower Bound $\Omega(n \log n)$ for Inversion Counting and $\Omega(n)$ Adversary Bound for 2D Peak Finding
+### Exercise 14: Harvey–van der Hoeven $O(n \log n)$ Integer Multiplication & Schönhage–Strassen Frontier
 - **Difficulty**: `Level 5`
-- **Learning Objectives**: Prove unconditional information-theoretic and adversary lower bounds establishing that our Divide-and-Conquer algorithms are asymptotically optimal.
-- **Prerequisites**: [`theory/fundamentals.md` §7 & §11](../theory/fundamentals.md)
+- **Learning Objectives**: Understand the theoretical progression from Karatsuba to the asymptotically optimal integer multiplication algorithm.
+- **Prerequisites**: [`theory/fundamentals.md` §8.3, §8.5](../theory/fundamentals.md)
 - **Statement**:
-  1. **(Algebraic Decision Tree Lower Bound for Counting Inversions)** Prove that in the comparison decision-tree model, any deterministic algorithm that correctly decides whether the number of inversions of $A[0..n-1]$ is $0$ (or outputs the exact inversion count) must perform $\Omega(n \log n)$ comparisons in the worst case.
-  2. **(Adversary Lower Bound $\Omega(n)$ for 2D Grid Peak Finding)** Prove that any deterministic algorithm that finds a 2D local maximum in an $n \times n$ grid $M$ must inspect $\Omega(n)$ entries in the worst case. *(Hint: If an algorithm inspects fewer than $n-1$ cells, show that there exists an uninspected row or column separator across which an adversary can route an increasing path into an uninspected component.)*
+  In 1971, Schönhage and Strassen conjectured that multiplying two $n$-bit integers can be performed in $O(n \log n)$ bit operations. In 2021, David Harvey and Joris van der Hoeven proved this conjecture.
+  1. Trace the progression of bit-complexity bounds: Karatsuba $O(n^{1.585})$, Toom-3 $O(n^{1.465})$, Schönhage–Strassen $O(n \log n \log \log n)$, and Harvey–van der Hoeven $O(n \log n)$.
+  2. Explain the fundamental obstacle in 1D FFT over finite fields: why does coefficient growth force working in Gaussian integer rings or modular rings that introduce recursive $\log \log n$ overhead?
+  3. Outline Harvey and van der Hoeven's breakthrough: how multidimensional FFTs over $\mathbb{C}$ decouple error growth and eliminate the iterated logarithm.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-In part (1), an array of $n$ distinct elements has $0$ inversions if and only if it is sorted in strictly increasing order! Any algorithm that certifies $0$ inversions on a permutation $\pi$ must verify $A[\pi(1)] < A[\pi(2)] < \dots < A[\pi(n)]$, uniquely identifying $\pi$ among all $n!$ permutations.
+In standard FFT, each butterfly step requires roots of unity of high order. By embedding the 1D integer product into a high-dimensional lattice $\mathbb{Z}^{d}$, the length along each dimension becomes small ($O(1)$), allowing exact fixed-point complex arithmetic.
+</details>
+
+---
+
+### Exercise 15: The Asymmetric Matrix Multiplication Frontier ($\omega < 2.371339$)
+- **Difficulty**: `Level 5`
+- **Learning Objectives**: Analyze the theoretical tensor rank barrier for matrix multiplication and the laser method.
+- **Prerequisites**: [`theory/fundamentals.md` §8.3](../theory/fundamentals.md)
+- **Statement**:
+  Let $\omega$ denote the infimum over all exponents such that two $n \times n$ matrices can be multiplied in $O(n^\omega)$ field operations.
+  1. Prove that $\omega \ge 2$ is an inescapable lower bound.
+  2. Describe the Coppersmith–Winograd laser method (1990) and how it uses the tensor product of small auxiliary bilinear algorithms.
+  3. Summarize the 2024/2025 breakthrough by Alman, Duan, Williams, Xu, Xu, and Zhou establishing $\omega < 2.371339$, and explain why Strassen's original recursive divide-and-conquer remains the foundation of all tensor rank reductions.
+
+<details>
+<summary><strong>Hint 1</strong></summary>
+Multiplying two $n \times n$ matrices reads $2n^2$ inputs and produces $n^2$ outputs, requiring $\Omega(n^2)$ operations. Strassen's reduction showed that bounding the tensor rank of $\langle n, n, n \rangle$ reduces the asymptotic exponent $\omega$.
 </details>

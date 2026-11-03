@@ -43,8 +43,8 @@ flowchart TD
 | File | Description |
 | :--- | :--- |
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part theoretical exposition covering formal language definitions, the Cook–Levin theorem, 2-SAT SCC linear-time algorithm, Karp reduction mechanics, bidirectional gadget proofs, and structural complexity (Ladner, BGS, ETH). |
-| [`exercises/problems.md`](exercises/problems.md) | 18 graded exercises spanning **Levels 0–5**, equipped with progressive `<details>` hints covering 2-SAT traces, certificate verifiers, Half-Clique, Dominating Set, FVS, Directed-to-Undirected Ham-Path, weak vs strong NP-hardness, and BGS relativization. |
-| [`exercises/solutions.md`](exercises/solutions.md) | Comprehensive mathematical solutions and proofs for all 18 exercises. |
+| [`exercises/problems.md`](exercises/problems.md) | **15 graded exercises (Levels 0, 1, 2, 4, 5)** equipped with progressive `<details>` hints, rigorously distributed as Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), and Level 5 (3). |
+| [`exercises/solutions.md`](exercises/solutions.md) | Comprehensive mathematical solutions and proofs for all 15 exercises. |
 | [`python/reductions_and_2sat.py`](python/reductions_and_2sat.py) | Self-testing Python 3 module implementing 2-SAT via Kosaraju SCC, polynomial verifiers (3-SAT, VC, IS, Clique, HamCycle, Subset Sum), and executable reduction gadgets with certificate pullbacks. |
 | [`references.md`](references.md) | Annotated bibliography of foundational papers (Turing 1936, Cook 1971, Levin 1973, Karp 1972, Ladner 1975, BGS 1975, Impagliazzo 2001). |
 | [`gaps.md`](gaps.md) | Analysis of curriculum gaps in the undergraduate FIUBA coverage of complexity theory. |

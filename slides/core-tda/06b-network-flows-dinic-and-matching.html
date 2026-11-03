@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 06b: Dinic's Algorithm, Unit Networks &amp; Combinatorial Reductions — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 06b</span>
+        <span class="deck-title-bar">06b · Dinic's Algorithm, Unit Networks, Bipartite Matching &amp; Reductions</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Dinic's Algorithm &amp; Combinatorial Reductions</h1>
+          <p class="lecture-subtitle">
+            From single-path BFS bottlenecks to layered admissible DAGs, Hopcroft-Karp bipartite matching, vertex splitting, circulations with lower bounds, and maximum-weight closure.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Phase Paradigm</h4>
+              <p>Construct layered level DAG <span class="math">L_G</span> via BFS and push an entire blocking flow via amortized DFS in <span class="math">O(VE)</span> time per phase.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Unit Network Bounds</h4>
+              <p>Distance leaps bound phases to <span class="math">O(\sqrt{V})</span>, yielding <span class="math">O(E\sqrt{V})</span> bipartite matching and <span class="math">O(E\min(V^{2/3}, \sqrt{E}))</span> unit flows.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Reductions &amp; Duality</h4>
+              <p>König's Theorem (<span class="math">|M^*| = |C^*|</span>), Hall's Marriage Theorem, Menger's Disjoint Paths, and Project Selection.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>Press <kbd>→</kbd> / <kbd>Space</kbd> to step, <kbd>O</kbd> for Overview Grid, <kbd>N</kbd> for Speaker Notes, <kbd>T</kbd> for Light/Dark theme.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 06b! In Lecture 06a we established the Max-Flow Min-Cut theorem and the Edmonds-Karp BFS algorithm. Today we accelerate network flows by grouping augmentations into layered phases (Dinic), and demonstrate how flow models solve fundamental combinatorial problems: bipartite matching, path disjointness, and closure optimization.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: EDMONDS-KARP BOTTLENECK: WHY SINGLE-PATH BFS IS WASTEFUL
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Algorithmic Motivation</span>
+              <h2>The Wastefulness of Single-Path Augmentation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Single-path BFS discards global structural knowledge about all shortest paths</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="callout warning">
+                <h4>Edmonds-Karp Limitations</h4>
+                <p>
+                  Edmonds-Karp runs a <strong>full BFS</strong> <span class="math">O(E)</span> to find a single shortest path <span class="math">P</span>, pushes the bottleneck capacity <span class="math">\Delta = \min_{e \in P} c_f(e)</span>, updates residual capacities, and immediately <strong>throws away the BFS tree</strong>.
+                </p>
+                <p style="margin-top:0.4rem;">
+                  Total running time: <span class="math">O(VE)</span> augmentations <span class="math">\times O(E)</span> BFS = <span class="math">O(VE^2)</span>.
+                </p>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Key Structural Observation</h4>
+                <p>
+                  In typical networks, many disjoint shortest paths of the <em>exact same length</em> <span class="math">d</span> exist at the same time. Discarding the BFS tree after pushing just one path forces the algorithm to re-traverse the same graph over and over.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Yefim Dinic's Breakthrough (1970)</h4>
+                <p>
+                  Instead of pushing flow along a single path per BFS, aggregate all shortest paths of length <span class="math">d</span> into a <strong>Level Graph (Admissible DAG)</strong>:
+                </p>
+                <ul class="clean-list" style="margin-top:0.5rem;">
+                  <li class="fragment"><strong>1. BFS Phase:</strong> Partition vertices into distance strata <span class="math">\text{level}(v) = \text{dist}_{G_f}(s, v)</span>.</li>
+                  <li class="fragment"><strong>2. DFS Blocking Flow:</strong> Push multiple augmenting paths through the level graph simultaneously until no more <span class="math">s \to t</span> paths of length <span class="math">d</span> exist.</li>
+                  <li class="fragment"><strong>3. Distance Guarantee:</strong> The shortest path distance <span class="math">\text{dist}_{G_f}(s, t)</span> strictly increases after each phase: at most <span class="math">V - 1</span> phases!</li>
+                </ul>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem; border-left: 3px solid #10b981;">
+                <h4>Complexity Leap</h4>
+                <p>
+                  From <span class="math">O(VE^2)</span> (Edmonds-Karp) down to <span class="math">O(V^2 E)</span> on general networks, and <span class="math">O(E \sqrt{V})</span> on unit bipartite networks!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that Edmonds-Karp is oblivious to parallel paths of identical length. Dinic amortizes the BFS discovery phase by pushing a whole 'blocking flow' through an acyclic layered subgraph before rebuilding the levels.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: DINIC'S ALGORITHM: LEVEL GRAPHS & ADMISSIBLE SUBGRAPHS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Mathematical Structure</span>
+              <h2>Level Graphs &amp; Admissible Subgraphs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Strict layer progression guarantees an acyclic DAG and monotonically increasing distances</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>1. BFS Distance Labeling</h4>
+                <p>
+                  Given residual network <span class="math">G_f = (V, E_f)</span>, run BFS from <span class="math">s</span> to compute:
+                </p>
+                <div class="math-display">
+                  \text{level}(v) = \text{dist}_{G_f}(s, v) \quad \forall v \in V
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem;">
+                  If <span class="math">\text{level}(t) = \infty</span>, no augmenting path exists; algorithm terminates with maximum flow.
+                </p>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>2. Admissible Edges</h4>
+                <p>
+                  An edge <span class="math">(u, v) \in E_f</span> is called <strong>admissible</strong> (or layer-advancing) if and only if:
+                </p>
+                <div class="math-display">
+                  c_f(u, v) > 0 \quad \text{and} \quad \text{level}(v) = \text{level}(u) + 1
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>3. The Level Graph <span class="math">L_G</span></h4>
+                <p>
+                  The Level Graph <span class="math">L_G = (V, E_L)</span> contains only vertices reachable from <span class="math">s</span> that can reach <span class="math">t</span>, and only admissible edges <span class="math">E_L</span>.
+                </p>
+                <div class="theorem-box fragment" style="margin-top:0.5rem;">
+                  <strong>Structural Invariant:</strong>
+                  <span class="math">L_G</span> is strictly a <strong>Directed Acyclic Graph (DAG)</strong>. Every edge advances exactly 1 layer forward. No cycles, backward edges, or lateral edges can exist in <span class="math">L_G</span>.
+                </div>
+              </div>
+              <div class="counterexample-box fragment" style="margin-top:0.6rem;">
+                <h4>Pruned Edges in Phase <span class="math">k</span></h4>
+                <ul class="clean-list" style="font-size:0.85rem;">
+                  <li>• <strong>Lateral Edges:</strong> <span class="math">\text{level}(v) = \text{level}(u)</span> (cannot lie on shortest path).</li>
+                  <li>• <strong>Backward Edges:</strong> <span class="math">\text{level}(v) \le \text{level}(u)</span> (ignored in this phase).</li>
+                  <li>• <strong>Long Skips:</strong> <span class="math">\text{level}(v) > \text{level}(u) + 1</span> (impossible in BFS distance metric).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out that pruning lateral and backward arcs eliminates cycles completely during the phase. Because the level graph is a DAG, finding augmenting paths is dramatically faster and avoids cycling.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: INLINE SVG: DINIC LAYERED LEVEL GRAPH & DAG DECOMPOSITION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Visual Algorithm Architecture</span>
+              <h2>Level Graph Decomposition &amp; Edge Pruning</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Only layer-advancing arcs are retained; lateral and backward edges are pruned</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-container" style="background:var(--svg-bg, #0b1120); border-radius:8px; border:1px solid var(--svg-border, #1e293b); padding:10px;">
+              <svg viewBox="0 0 900 370" width="100%" height="340" style="display:block; margin:0 auto;" aria-label="Dinic Level Graph Layering Diagram">
+                <defs>
+                  <marker id="arr-dinic" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                  </marker>
+                  <marker id="arr-pruned-lat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+                  </marker>
+                  <marker id="arr-pruned-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+                  </marker>
+                </defs>
+
+                <!-- Layer Background Columns -->
+                <rect x="50" y="30" width="140" height="290" rx="8" fill="#1e293b" fill-opacity="0.35" stroke="#334155" stroke-dasharray="4,4" />
+                <rect x="260" y="30" width="160" height="290" rx="8" fill="#1e293b" fill-opacity="0.35" stroke="#334155" stroke-dasharray="4,4" />
+                <rect x="490" y="30" width="160" height="290" rx="8" fill="#1e293b" fill-opacity="0.35" stroke="#334155" stroke-dasharray="4,4" />
+                <rect x="710" y="30" width="140" height="290" rx="8" fill="#1e293b" fill-opacity="0.35" stroke="#334155" stroke-dasharray="4,4" />
+
+                <!-- Layer Headers -->
+                <text x="120" y="55" fill="#06b6d4" font-weight="700" font-size="14" text-anchor="middle">Layer 0 (dist=0)</text>
+                <text x="340" y="55" fill="#06b6d4" font-weight="700" font-size="14" text-anchor="middle">Layer 1 (dist=1)</text>
+                <text x="570" y="55" fill="#06b6d4" font-weight="700" font-size="14" text-anchor="middle">Layer 2 (dist=2)</text>
+                <text x="780" y="55" fill="#06b6d4" font-weight="700" font-size="14" text-anchor="middle">Layer 3 (dist=3)</text>
+
+                <!-- Admissible Edges (Emerald #10b981) -->
+                <!-- s -> u1 -->
+                <path d="M 144 175 L 316 115" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-dinic)" />
+                <rect x="215" y="125" width="46" height="20" rx="4" fill="#0f172a" stroke="#10b981" />
+                <text x="238" y="139" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">cf = 10</text>
+
+                <!-- s -> u2 -->
+                <path d="M 144 175 L 316 235" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-dinic)" />
+                <rect x="215" y="210" width="46" height="20" rx="4" fill="#0f172a" stroke="#10b981" />
+                <text x="238" y="224" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">cf = 10</text>
+
+                <!-- u1 -> v1 -->
+                <path d="M 364 110 L 546 110" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-dinic)" />
+                <rect x="440" y="95" width="46" height="20" rx="4" fill="#0f172a" stroke="#10b981" />
+                <text x="463" y="109" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">cf = 8</text>
+
+                <!-- u1 -> v2 -->
+                <path d="M 364 110 L 546 230" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-dinic)" />
+                <rect x="440" y="155" width="46" height="20" rx="4" fill="#0f172a" stroke="#10b981" />
+                <text x="463" y="169" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">cf = 4</text>
+
+                <!-- u2 -> v2 -->
+                <path d="M 364 240 L 546 240" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-dinic)" />
+                <rect x="440" y="245" width="46" height="20" rx="4" fill="#0f172a" stroke="#10b981" />
+                <text x="463" y="259" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">cf = 9</text>
+
+                <!-- v1 -> t -->
+                <path d="M 594 110 L 756 170" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-dinic)" />
+                <rect x="660" y="125" width="46" height="20" rx="4" fill="#0f172a" stroke="#10b981" />
+                <text x="683" y="139" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">cf = 10</text>
+
+                <!-- v2 -> t -->
+                <path d="M 594 240 L 756 180" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arr-dinic)" />
+                <rect x="660" y="210" width="46" height="20" rx="4" fill="#0f172a" stroke="#10b981" />
+                <text x="683" y="224" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">cf = 10</text>
+
+                <!-- PRUNED EDGES -->
+                <!-- Lateral Edge: u1 -> u2 (Level 1 to Level 1) -->
+                <path d="M 330 134 L 330 216" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-pruned-lat)" />
+                <rect x="280" y="165" width="100" height="18" rx="4" fill="#1f121d" stroke="#f43f5e" stroke-width="1" />
+                <text x="330" y="178" fill="#f43f5e" font-size="10" font-weight="bold" text-anchor="middle">Pruned (Lateral Δ=0)</text>
+
+                <!-- Backward Edge: v1 -> u2 (Level 2 to Level 1) -->
+                <path d="M 550 120 C 470 180, 420 190, 364 230" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-pruned-back)" />
+                <rect x="430" y="195" width="105" height="18" rx="4" fill="#241a0d" stroke="#f59e0b" stroke-width="1" />
+                <text x="482" y="208" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">Pruned (Backward Δ=-1)</text>
+
+                <!-- Vertex Circles -->
+                <!-- s -->
+                <circle cx="120" cy="175" r="24" fill="#06b6d4" stroke="#e0f2fe" stroke-width="2" />
+                <text x="120" y="181" fill="#0f172a" font-weight="800" font-size="16" text-anchor="middle">s</text>
+
+                <!-- u1, u2 -->
+                <circle cx="340" cy="110" r="24" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <text x="340" y="116" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">u₁</text>
+
+                <circle cx="340" cy="240" r="24" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <text x="340" y="246" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">u₂</text>
+
+                <!-- v1, v2 -->
+                <circle cx="570" cy="110" r="24" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <text x="570" y="116" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">v₁</text>
+
+                <circle cx="570" cy="240" r="24" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <text x="570" y="246" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">v₂</text>
+
+                <!-- t -->
+                <circle cx="780" cy="175" r="24" fill="#10b981" stroke="#e0f2fe" stroke-width="2" />
+                <text x="780" y="181" fill="#0f172a" font-weight="800" font-size="16" text-anchor="middle">t</text>
+
+                <!-- Legend at Bottom -->
+                <g transform="translate(140, 335)">
+                  <line x1="0" y1="10" x2="35" y2="10" stroke="#10b981" stroke-width="3" />
+                  <text x="45" y="14" fill="#e2e8f0" font-size="12">Admissible Arcs (<span class="math">Δ\text{level} = +1</span>)</text>
+
+                  <line x1="280" y1="10" x2="315" y2="10" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4,4" />
+                  <text x="325" y="14" fill="#e2e8f0" font-size="12">Pruned Lateral Arcs (<span class="math">Δ\text{level} = 0</span>)</text>
+
+                  <line x1="560" y1="10" x2="595" y2="10" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,4" />
+                  <text x="605" y="14" fill="#e2e8f0" font-size="12">Pruned Backward Arcs (<span class="math">Δ\text{level} \le -1</span>)</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            Walking through the diagram: Vertices are segregated into strict columns by their BFS distance from s. The forward green edges form the DAG L_G. The red dashed arc u1->u2 is lateral (dist 1 to 1) and cannot be on any shortest s-t path. The amber dashed arc v1->u2 is backward (dist 2 to 1). Both are pruned during this phase!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: BLOCKING FLOW COMPUTATION VIA DFS & DEAD-END PRUNING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Core Subroutine</span>
+              <h2>Blocking Flow &amp; Dead-End Pruning via <code>ptr[]</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">A blocking flow saturates every s-t path in L_G; ptr[] prevents re-traversing exhausted arcs</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>What is a Blocking Flow?</h4>
+                <p>
+                  A flow <span class="math">f'</span> in <span class="math">L_G</span> is <strong>blocking</strong> if <em>every</em> directed <span class="math">s \to t</span> path in <span class="math">L_G</span> contains at least one saturated edge:
+                </p>
+                <div class="math-display">
+                  \forall \text{ path } P \text{ in } L_G, \quad \exists e \in P : f'(e) = c_L(e)
+                </div>
+                <div class="callout warning fragment" style="margin-top:0.4rem;">
+                  <strong>Crucial Conceptual Distinction:</strong>
+                  A blocking flow is <em>not</em> necessarily a maximum flow in <span class="math">G</span>! It is merely maximal within the shortest-path DAG <span class="math">L_G</span>.
+                </div>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>The Danger of Naive DFS</h4>
+                <p>
+                  If DFS reaches a dead-end vertex <span class="math">v</span> (from which <span class="math">t</span> is unreachable), naive backtracking might visit <span class="math">v</span> again from another predecessor, wasting <span class="math">O(VE)</span> per path.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Dinic's Next-Edge Pointer Optimization</h4>
+                <p>
+                  Maintain an array <code>ptr[u]</code> storing the index of the current outgoing admissible edge being explored for each vertex <span class="math">u</span>:
+                </p>
+                <ul class="clean-list" style="margin-top:0.5rem;">
+                  <li class="fragment"><strong>Advance Pointer:</strong> When edge <span class="math">(u, v)</span> is fully saturated or DFS returns <span class="math">0</span> (dead-end below <span class="math">v</span>), increment <code>ptr[u]</code>.</li>
+                  <li class="fragment"><strong>Permanent Elimination:</strong> <code>ptr[u]</code> <em>never decrements</em> within a phase. Saturated and dead edges are never checked again!</li>
+                  <li class="fragment"><strong>Amortized Cost per Phase:</strong>
+                    <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem;">
+                      <li>• Edge advances: at most <span class="math">E</span> advances across all vertices.</li>
+                      <li>• Augmentations: each path saturates at least one edge (<span class="math">\le E</span> paths), path length <span class="math">\le V</span>.</li>
+                      <li>• Total time per phase: <span class="math">O(E + E \cdot V) = O(VE)</span>!</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the ptr[] pointer carefully. In naive DFS, traversing an edge that doesn't reach t wastes time. In Dinic's DFS, once an edge returns 0 pushed flow, we increment ptr[u], permanently pruning that edge from future DFS searches within this phase.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: DINIC COMPLEXITY ANALYSIS: GENERAL VS. UNIT NETWORKS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Asymptotic Complexity</span>
+              <h2>Phase Bound Theorem &amp; Unit Network Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Strict distance growth bounds phases to V-1; unit capacities yield O(E√V) Hopcroft-Karp bound</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="theorem-box">
+                <h4>Theorem: Strict Distance Monotonicity</h4>
+                <p>
+                  Between successive phases <span class="math">k</span> and <span class="math">k+1</span>, the shortest path distance in the residual network strictly increases:
+                </p>
+                <div class="math-display">
+                  \text{dist}_{G_{f^{(k+1)}}}(s, t) \ge \text{dist}_{G_{f^{(k)}}}(s, t) + 1
+                </div>
+                <div class="proof-box fragment" style="margin-top:0.4rem;">
+                  <strong>Proof intuition:</strong> A new path in <span class="math">G_{f^{(k+1)}}</span> must use at least one newly created backward residual arc <span class="math">(v, u)</span> where <span class="math">\text{level}(v) = \text{level}(u) + 1</span>. Hence the path must step backwards before progressing, forcing its length to exceed the previous phase distance.
+                </div>
+                <p class="fragment" style="margin-top:0.4rem; font-weight:600; color:#10b981;">
+                  Consequence: At most <span class="math">V - 1</span> phases total!
+                </p>
+              </div>
+            </div>
+            <div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Network Structure</th>
+                    <th>Max Phases</th>
+                    <th>Phase Cost</th>
+                    <th>Total Dinic Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>General Capacities</strong></td>
+                    <td><span class="math">V - 1</span></td>
+                    <td><span class="math">O(VE)</span></td>
+                    <td><span class="math">O(V^2 E)</span></td>
+                  </tr>
+                  <tr class="fragment">
+                    <td><strong>Unit Capacities (<span class="math">c_e = 1</span>)</strong></td>
+                    <td><span class="math">O(\min(V^{2/3}, \sqrt{E}))</span></td>
+                    <td><span class="math">O(E)</span></td>
+                    <td><span class="math">O(E \min(V^{2/3}, \sqrt{E}))</span></td>
+                  </tr>
+                  <tr class="fragment highlight-row">
+                    <td><strong>Unit Matching (in/out-deg ≤ 1)</strong></td>
+                    <td><span class="math">2\sqrt{V}</span></td>
+                    <td><span class="math">O(E)</span></td>
+                    <td><span class="math">O(E \sqrt{V})</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Why <span class="math">O(\sqrt{V})</span> Phases for Bipartite Matching?</h4>
+                <p style="font-size:0.85rem;">
+                  After <span class="math">\sqrt{V}</span> phases, shortest path length is <span class="math">d > \sqrt{V}</span>. Any remaining augmenting paths must be vertex-disjoint (unit capacity on nodes). Hence there are at most <span class="math">V / \sqrt{V} = \sqrt{V}</span> remaining paths! At most <span class="math">\sqrt{V}</span> further phases can occur.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the famous Hopcroft-Karp algorithm (1973) is literally Dinic's algorithm specialized to unit bipartite networks! Dinic published in 1970, Hopcroft-Karp in 1973 independently. The square-root bounding technique is one of the most elegant proofs in combinatorial optimization.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: MAXIMUM BIPARTITE MATCHING VIA NETWORK FLOW
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Combinatorial Reduction</span>
+              <h2>Maximum Bipartite Matching via Unit Flows</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Integrality ensures flow values in {0, 1}, mapping 1-to-1 with maximum matchings</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Problem: Maximum Bipartite Matching</h4>
+                <p>
+                  Given bipartite graph <span class="math">G = (L \cup R, E)</span> where all edges connect a node in <span class="math">L</span> to a node in <span class="math">R</span>, find a subset <span class="math">M \subseteq E</span> of maximum cardinality such that no two edges share an endpoint.
+                </p>
+              </div>
+              <div class="card highlight-card fragment" style="margin-top:0.6rem;">
+                <h4>Standard Flow Reduction Construction</h4>
+                <ol class="clean-list" style="margin-top:0.4rem;">
+                  <li><strong>1. Super-source <span class="math">s</span>:</strong> Add directed edges <span class="math">(s, u)</span> for all <span class="math">u \in L</span> with capacity <span class="math">c(s, u) = 1</span>.</li>
+                  <li><strong>2. Bipartite edges:</strong> Orient all edges in <span class="math">E</span> from <span class="math">L</span> to <span class="math">R</span>: <span class="math">(u, v)</span> with capacity <span class="math">c(u, v) = 1</span> (or <span class="math">\infty</span>).</li>
+                  <li><strong>3. Super-sink <span class="math">t</span>:</strong> Add directed edges <span class="math">(v, t)</span> for all <span class="math">v \in R</span> with capacity <span class="math">c(v, t) = 1</span>.</li>
+                </ol>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box fragment">
+                <h4>Integrality Theorem &amp; Correctness</h4>
+                <p>
+                  Since all capacities are integers (<span class="math">1</span>), there exists an integral maximum flow <span class="math">f^*</span> where <span class="math">f^*(e) \in \{0, 1\}</span> for every edge <span class="math">e</span>.
+                </p>
+                <div class="proof-box" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>Matching Guarantee:</strong>
+                  For each <span class="math">u \in L</span>, <span class="math">\sum_{v \in R} f(u, v) = f(s, u) \le 1</span>.
+                  For each <span class="math">v \in R</span>, <span class="math">\sum_{u \in L} f(u, v) = f(v, t) \le 1</span>.
+                  Thus, edges with <span class="math">f(u, v) = 1</span> form a valid matching <span class="math">M</span> with <span class="math">|M| = |f^*|</span>!
+                </div>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem; border-left: 3px solid #6366f1;">
+                <h4>Algorithmic Runtime</h4>
+                <p>
+                  Solving via Dinic achieves <span class="math">O(E \sqrt{V})</span>, perfectly matching the Hopcroft-Karp algorithm!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the flow conservation property: capacity 1 from s to L enforces each left vertex is matched at most once; capacity 1 from R to t enforces each right vertex is matched at most once.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: INLINE SVG: BIPARTITE MATCHING FLOW & KÖNIG EQUIVALENCE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Duality &amp; Min-Cut</span>
+              <h2>Bipartite Flow Reduction &amp; König's Min-Cut Equivalence</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The min-cut boundary reveals the minimum vertex cover: |M*| = |C*| (König's Theorem)</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-container" style="background:var(--svg-bg, #0b1120); border-radius:8px; border:1px solid var(--svg-border, #1e293b); padding:10px;">
+              <svg viewBox="0 0 900 370" width="100%" height="340" style="display:block; margin:0 auto;" aria-label="Bipartite Matching Flow and König Cut">
+                <defs>
+                  <marker id="arr-match-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                  </marker>
+                  <marker id="arr-match-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                  </marker>
+                </defs>
+
+                <!-- Partitions Background -->
+                <rect x="250" y="30" width="130" height="270" rx="10" fill="#1e293b" fill-opacity="0.4" stroke="#6366f1" stroke-width="1.5" />
+                <rect x="520" y="30" width="130" height="270" rx="10" fill="#1e293b" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5" />
+                <text x="315" y="55" fill="#a5b4fc" font-weight="700" font-size="14" text-anchor="middle">Left Set L</text>
+                <text x="585" y="55" fill="#67e8f9" font-weight="700" font-size="14" text-anchor="middle">Right Set R</text>
+
+                <!-- Cut Boundary Line (Dashed Rose) -->
+                <path d="M 450 15 C 380 140, 520 220, 460 330" stroke="#f43f5e" stroke-width="3" stroke-dasharray="8,6" fill="none" />
+                <rect x="420" y="335" width="160" height="24" rx="4" fill="#2d121b" stroke="#f43f5e" />
+                <text x="500" y="351" fill="#f43f5e" font-size="11" font-weight="bold" text-anchor="middle">Min Cut (S, T) Cap = 2</text>
+
+                <!-- Cut Region Labels -->
+                <text x="170" y="35" fill="#f43f5e" font-weight="bold" font-size="14">S (Source Side)</text>
+                <text x="730" y="35" fill="#38bdf8" font-weight="bold" font-size="14">T (Sink Side)</text>
+
+                <!-- Edges from s to L -->
+                <!-- s -> u1 (flow 1) -->
+                <path d="M 124 170 L 286 100" stroke="#10b981" stroke-width="3" fill="none" marker-end="url(#arr-match-flow)" />
+                <text x="195" y="125" fill="#10b981" font-size="11" font-weight="bold">1/1</text>
+
+                <!-- s -> u2 (flow 1) -->
+                <path d="M 124 175 L 286 175" stroke="#10b981" stroke-width="3" fill="none" marker-end="url(#arr-match-flow)" />
+                <text x="195" y="170" fill="#10b981" font-size="11" font-weight="bold">1/1</text>
+
+                <!-- s -> u3 (flow 0) -->
+                <path d="M 124 180 L 286 250" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr-match-idle)" />
+                <text x="195" y="230" fill="#94a3b8" font-size="11">0/1</text>
+
+                <!-- Bipartite Edges -->
+                <!-- u1 -> v1 (Matched, flow 1) -->
+                <path d="M 334 100 L 556 100" stroke="#10b981" stroke-width="3.5" fill="none" marker-end="url(#arr-match-flow)" />
+                <text x="440" y="92" fill="#10b981" font-size="12" font-weight="bold">MATCH (1)</text>
+
+                <!-- u2 -> v1 (flow 0) -->
+                <path d="M 334 175 L 556 105" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3" fill="none" marker-end="url(#arr-match-idle)" />
+
+                <!-- u2 -> v2 (Matched, flow 1) -->
+                <path d="M 334 175 L 556 175" stroke="#10b981" stroke-width="3.5" fill="none" marker-end="url(#arr-match-flow)" />
+                <text x="440" y="167" fill="#10b981" font-size="12" font-weight="bold">MATCH (1)</text>
+
+                <!-- u3 -> v2 (flow 0) -->
+                <path d="M 334 250 L 556 180" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3" fill="none" marker-end="url(#arr-match-idle)" />
+
+                <!-- Edges from R to t -->
+                <!-- v1 -> t (flow 1) -->
+                <path d="M 604 100 L 766 170" stroke="#10b981" stroke-width="3" fill="none" marker-end="url(#arr-match-flow)" />
+                <text x="700" y="125" fill="#10b981" font-size="11" font-weight="bold">1/1</text>
+
+                <!-- v2 -> t (flow 1) -->
+                <path d="M 604 175 L 766 175" stroke="#10b981" stroke-width="3" fill="none" marker-end="url(#arr-match-flow)" />
+                <text x="700" y="170" fill="#10b981" font-size="11" font-weight="bold">1/1</text>
+
+                <!-- v3 -> t (flow 0) -->
+                <path d="M 604 250 L 766 180" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr-match-idle)" />
+                <text x="700" y="230" fill="#94a3b8" font-size="11">0/1</text>
+
+                <!-- Vertex Circles -->
+                <!-- s -->
+                <circle cx="100" cy="175" r="24" fill="#06b6d4" stroke="#e0f2fe" stroke-width="2" />
+                <text x="100" y="181" fill="#0f172a" font-weight="800" font-size="16" text-anchor="middle">s</text>
+
+                <!-- Left vertices -->
+                <circle cx="310" cy="100" r="22" fill="#1e293b" stroke="#6366f1" stroke-width="2" />
+                <text x="310" y="106" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">u₁</text>
+
+                <circle cx="310" cy="175" r="22" fill="#1e293b" stroke="#6366f1" stroke-width="2" />
+                <text x="310" y="181" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">u₂</text>
+
+                <!-- u3 in T (highlighted in vertex cover) -->
+                <circle cx="310" cy="250" r="22" fill="#312e81" stroke="#a855f7" stroke-width="3" />
+                <text x="310" y="256" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">u₃</text>
+
+                <!-- Right vertices -->
+                <!-- v1, v2 in S (highlighted in vertex cover) -->
+                <circle cx="580" cy="100" r="22" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3" />
+                <text x="580" y="106" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">v₁</text>
+
+                <circle cx="580" cy="175" r="22" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3" />
+                <text x="580" y="181" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">v₂</text>
+
+                <circle cx="580" cy="250" r="22" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <text x="580" y="256" fill="#f8fafc" font-weight="700" font-size="14" text-anchor="middle">v₃</text>
+
+                <!-- t -->
+                <circle cx="790" cy="175" r="24" fill="#10b981" stroke="#e0f2fe" stroke-width="2" />
+                <text x="790" y="181" fill="#0f172a" font-weight="800" font-size="16" text-anchor="middle">t</text>
+
+                <!-- Annotation Box for König -->
+                <rect x="200" y="300" width="500" height="28" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1" />
+                <text x="450" y="318" fill="#e2e8f0" font-size="12" text-anchor="middle">
+                  <strong>König's Theorem:</strong> Min Vertex Cover <span class="math">C^* = (L \cap T) \cup (R \cap S) = \{v_1, v_2\} \implies |C^*| = 2 = |M^*|</span>
+                </text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the connection to König's Theorem (1931): In any bipartite graph, maximum matching size equals minimum vertex cover size. The min-cut (S, T) cuts edge (s, u) if u in L is in T, and cuts (v, t) if v in R is in S. Setting C = (L cap T) cup (R cap S) gives an exact vertex cover of size c(S, T) = |f*|.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: HALL'S MARRIAGE THEOREM VIA FLOW DUALITY
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Theoretical Duality</span>
+              <h2>Hall's Marriage Theorem via Min-Cut Duality</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Hall's marriage condition (|N(X)| ≥ |X|) follows as an immediate corollary of Max-Flow Min-Cut</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Hall's Condition (1935)</h4>
+                <p>
+                  Let <span class="math">G = (L \cup R, E)</span> be a bipartite graph. A matching that covers every vertex of <span class="math">L</span> exists <strong>if and only if</strong> for every subset <span class="math">X \subseteq L</span>:
+                </p>
+                <div class="math-display">
+                  |N(X)| \ge |X|
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">
+                  where <span class="math">N(X) = \{ v \in R : \exists u \in X, (u, v) \in E \}</span> is the neighborhood of <span class="math">X</span>.
+                </p>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Necessity (<span class="math">\implies</span>)</h4>
+                <p style="font-size:0.88rem;">
+                  Trivial: If a full matching <span class="math">M</span> exists, every <span class="math">u \in X</span> must be matched to a distinct vertex in <span class="math">N(X)</span>. Thus <span class="math">|N(X)| \ge |M(X)| = |X|</span>.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box fragment">
+                <h4>Sufficiency (<span class="math">\impliedby</span>) via Min-Cut</h4>
+                <p style="font-size:0.88rem;">
+                  Suppose no matching of size <span class="math">|L|</span> exists. Then maximum flow <span class="math">|f^*| < |L|</span>.
+                </p>
+                <div class="proof-box" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <ol class="clean-list">
+                    <li>1. By Max-Flow Min-Cut, there exists a cut <span class="math">(S, T)</span> with <span class="math">c(S, T) < |L|</span>.</li>
+                    <li>2. Define <span class="math">X = L \cap S</span> (the left vertices on the source side).</li>
+                    <li>3. Since bipartite edges have capacity <span class="math">\infty</span>, no edge can go from <span class="math">X</span> to <span class="math">R \cap T</span>. Therefore, <span class="math">N(X) \subseteq R \cap S</span>.</li>
+                    <li>4. The cut <span class="math">(S, T)</span> cuts edges from <span class="math">s</span> to <span class="math">L \cap T</span>, and from <span class="math">R \cap S</span> to <span class="math">t</span>:
+                      <div class="math-display" style="margin:0.2rem 0;">
+                        c(S, T) = |L \setminus X| + |R \cap S| \ge (|L| - |X|) + |N(X)|
+                      </div>
+                    </li>
+                    <li>5. Since <span class="math">c(S, T) < |L|</span>:
+                      <div class="math-display" style="margin:0.2rem 0;">
+                        |L| - |X| + |N(X)| < |L| \implies |N(X)| < |X|
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+                <p style="margin-top:0.4rem; font-size:0.88rem; font-weight:600; color:#10b981;">
+                  Contrapositive: If <span class="math">\forall X, |N(X)| \ge |X|</span>, max flow must equal <span class="math">|L|</span>!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walking through this proof demonstrates the incredible power of max-flow min-cut duality: a deep structural theorem in graph theory that previously required tricky inductive arguments is derived in 5 lines of cut arithmetic!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: DISJOINT PATHS & MENGER'S THEOREM (VERTEX SPLITTING)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Network Transformations</span>
+              <h2>Edge &amp; Vertex Disjoint Paths: Menger's Theorem</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Vertex splitting converts node capacity constraints into standard directed edge capacities</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Edge-Disjoint Paths</h4>
+                <p>
+                  Find the maximum number of paths from <span class="math">s</span> to <span class="math">t</span> that share no edges.
+                </p>
+                <div class="theorem-box" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>Reduction:</strong> Assign capacity <span class="math">c(e) = 1</span> to every edge. By the integrality theorem, maximum flow equals the max number of edge-disjoint paths.
+                </div>
+                <p style="font-size:0.85rem; margin-top:0.4rem; color:var(--text-muted);">
+                  <strong>Menger's Theorem (Edge form):</strong> Max edge-disjoint <span class="math">s \to t</span> paths = Min edge-cut separating <span class="math">s</span> and <span class="math">t</span>.
+                </p>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Vertex-Disjoint Paths</h4>
+                <p>
+                  Paths must not share any <em>internal vertices</em> (except <span class="math">s</span> and <span class="math">t</span>).
+                </p>
+                <p style="font-size:0.85rem; margin-top:0.3rem;">
+                  How to enforce a vertex capacity <span class="math">c(v) = 1</span> when network flows only operate on edges?
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>The Vertex-Splitting Gadget</h4>
+                <p>
+                  For every internal vertex <span class="math">v \in V \setminus \{s, t\}</span>, split <span class="math">v</span> into two nodes <span class="math">v_{in}</span> and <span class="math">v_{out}</span>:
+                </p>
+                <ul class="clean-list fragment" style="margin-top:0.4rem;">
+                  <li><strong>1. Internal Bridge Edge:</strong> Add directed edge <span class="math">(v_{in}, v_{out})</span> with capacity <span class="math">c(v_{in}, v_{out}) = 1</span>.</li>
+                  <li><strong>2. Incoming Edges:</strong> For all <span class="math">(u, v) \in E</span>, replace with <span class="math">(u_{out}, v_{in})</span> with capacity <span class="math">\infty</span> (or <span class="math">1</span>).</li>
+                  <li><strong>3. Outgoing Edges:</strong> For all <span class="math">(v, w) \in E</span>, replace with <span class="math">(v_{out}, w_{in})</span> with capacity <span class="math">\infty</span> (or <span class="math">1</span>).</li>
+                </ul>
+              </div>
+              <div class="theorem-box fragment" style="margin-top:0.6rem;">
+                <h4>Menger's Theorem (Vertex Form)</h4>
+                <p style="font-size:0.85rem;">
+                  The maximum number of internally vertex-disjoint <span class="math">s \to t</span> paths equals the minimum size of a vertex cut separating <span class="math">s</span> from <span class="math">t</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Vertex splitting is a canonical reduction gadget. Anytime a problem has capacity on vertices (e.g. router throughput, airport capacity), replace each vertex v with (v_in -> v_out) of that capacity.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: CIRCULATIONS WITH DEMANDS AND LOWER BOUNDS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Advanced Flow Modeling</span>
+              <h2>Circulations with Demands &amp; Lower Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Lower bounds are normalized away by shifting flow and adjusting vertex supplies/demands</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>General Circulation Model</h4>
+                <p>
+                  Given directed graph <span class="math">G = (V, E)</span> where each edge has both a lower bound <span class="math">l(e)</span> and capacity <span class="math">u(e)</span>:
+                </p>
+                <div class="math-display">
+                  l(e) \le f(e) \le u(e) \quad \forall e \in E
+                </div>
+                <p style="margin-top:0.4rem;">
+                  Each node <span class="math">v</span> has a <strong>demand</strong> <span class="math">d(v)</span>:
+                </p>
+                <div class="math-display">
+                  \sum_{e \in \text{in}(v)} f(e) - \sum_{e \in \text{out}(v)} f(e) = d(v)
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem;">
+                  <span class="math">d(v) > 0</span>: sink/demand; <span class="math">d(v) < 0</span>: source/supply; <span class="math">d(v) = 0</span>: transit.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Reduction to Standard Maximum Flow</h4>
+                <ol class="clean-list" style="margin-top:0.4rem;">
+                  <li class="fragment"><strong>1. Shift Flow:</strong> Define <span class="math">f'(e) = f(e) - l(e)</span>. New capacity constraints become:
+                    <div class="math-display" style="margin:0.2rem 0;">0 \le f'(e) \le u(e) - l(e)</div>
+                  </li>
+                  <li class="fragment"><strong>2. Adjust Demands:</strong> By routing <span class="math">l(e)</span> initially, node balances shift:
+                    <div class="math-display" style="margin:0.2rem 0;">
+                      d'(v) = d(v) + \sum_{e \in \text{in}(v)} l(e) - \sum_{e \in \text{out}(v)} l(e)
+                    </div>
+                  </li>
+                  <li class="fragment"><strong>3. Attach Super-Source &amp; Super-Sink:</strong>
+                    <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem; font-size:0.85rem;">
+                      <li>• If <span class="math">d'(v) < 0</span>: add edge <span class="math">(S^*, v)</span> with capacity <span class="math">-d'(v)</span> (supply).</li>
+                      <li>• If <span class="math">d'(v) > 0</span>: add edge <span class="math">(v, T^*)</span> with capacity <span class="math">d'(v)</span> (demand).</li>
+                    </ul>
+                  </li>
+                </ol>
+                <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
+                  <strong>Feasibility Condition:</strong> A feasible circulation exists if and only if the maximum <span class="math">S^* \to T^*</span> flow saturates all edges leaving <span class="math">S^*</span>.
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the intuition of shifting: send l(e) units on every edge upfront. This satisfies the lower bound, but temporarily violates flow conservation. We record the imbalances as adjusted demands d'(v) and use a standard max-flow solver to rebalance them.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: PROJECT SELECTION PROBLEM (MAXIMUM-WEIGHT CLOSURE)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Combinatorial Optimization</span>
+              <h2>Project Selection &amp; Maximum-Weight Closure</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Min-cut minimization mirrors maximum profit selection via infinite capacity dependency arcs</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Project Selection Problem</h4>
+                <p>
+                  A set of projects <span class="math">P</span>. Prerequisite graph: directed edge <span class="math">u \to v</span> means <em>project <span class="math">u</span> requires project <span class="math">v</span></em>.
+                </p>
+                <ul class="clean-list" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <li>• Each project has revenue or cost <span class="math">w(u) \in \mathbb{R}</span>.</li>
+                  <li>• A set <span class="math">A \subseteq P</span> is <strong>closed</strong> if <span class="math">u \in A \land (u \to v) \implies v \in A</span>.</li>
+                  <li>• <strong>Goal:</strong> Select a closed subset <span class="math">A</span> maximizing total profit:
+                    <div class="math-display" style="margin:0.2rem 0;">\max_{A \text{ closed}} \sum_{u \in A} w(u)</div>
+                  </li>
+                </ul>
+              </div>
+              <div class="counterexample-box fragment" style="margin-top:0.6rem;">
+                <h4>Why Greedy Fails</h4>
+                <p style="font-size:0.85rem;">
+                  Taking high-profit projects might drag in a cascading chain of expensive prerequisite costs. Local trade-offs cannot see global closure costs.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Min-Cut Reduction Construction</h4>
+                <ol class="clean-list" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <li class="fragment"><strong>1. Positive weights (<span class="math">w_u > 0</span>):</strong> Add edge <span class="math">(s, u)</span> with capacity <span class="math">w_u</span>.</li>
+                  <li class="fragment"><strong>2. Negative costs (<span class="math">w_v < 0</span>):</strong> Add edge <span class="math">(v, t)</span> with capacity <span class="math">-w_v</span>.</li>
+                  <li class="fragment"><strong>3. Dependencies (<span class="math">u \to v</span>):</strong> Add directed edge <span class="math">(u, v)</span> with capacity <span class="math">\infty</span>.</li>
+                </ol>
+                <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
+                  <strong>Duality Equivalence:</strong>
+                  For any cut <span class="math">(S, T)</span> of finite capacity, <span class="math">A = S \setminus \{s\}</span> must be a valid closed set (infinite arcs cannot cross the cut).
+                  <div class="math-display" style="margin:0.3rem 0;">
+                    c(S, T) = \sum_{u \in P^+} w(u) - \sum_{u \in A} w(u)
+                  </div>
+                  <p style="margin-top:0.2rem;">
+                    Hence, <strong>minimizing cut capacity <span class="math">c(S, T)</span> directly maximizes net profit</strong>!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Project selection is the archetypal closure problem. Notice the capacity formula: total possible positive revenue minus net profit. Since total positive revenue is constant, minimizing cut capacity is mathematically identical to maximizing net profit!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON REFERENCE IMPLEMENTATION: DINIC'S ALGORITHM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Python 3: Complete Dinic Solver with <code>ptr[]</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Full residual edge pairing, BFS level graph construction, and amortized DFS blocking flow</span>
+          </div>
+          <div class="slide-body">
+            <div class="code-block" style="font-size:0.75rem; max-height:360px; overflow-y:auto;">
+              <pre><code class="language-python">from collections import deque
+from typing import List
+
+class Dinic:
+    def __init__(self, n: int):
+        self.n = n
+        self.adj = [[] for _ in range(n)]
+        self.level = [-1] * n
+        self.ptr = [0] * n
+
+    def add_edge(self, u: int, v: int, cap: int) -> None:
+        """Add directed edge u -> v with residual reverse edge."""
+        forward = [v, cap, len(self.adj[v])]
+        backward = [u, 0, len(self.adj[u])]
+        self.adj[u].append(forward)
+        self.adj[v].append(backward)
+
+    def _bfs(self, s: int, t: int) -> bool:
+        """Construct Level Graph L_G using BFS."""
+        self.level = [-1] * self.n
+        self.level[s] = 0
+        q = deque([s])
+        while q:
+            u = q.popleft()
+            for v, cap, _ in self.adj[u]:
+                if cap > 0 and self.level[v] == -1:
+                    self.level[v] = self.level[u] + 1
+                    q.append(v)
+        return self.level[t] != -1
+
+    def _dfs(self, u: int, t: int, pushed: int) -> int:
+        """Push blocking flow through L_G using next-edge ptr[] optimization."""
+        if pushed == 0 or u == t:
+            return pushed
+        for cid in range(self.ptr[u], len(self.adj[u])):
+            self.ptr[u] = cid
+            v, cap, rev = self.adj[u][cid]
+            if self.level[v] == self.level[u] + 1 and cap > 0:
+                tr = self._dfs(v, t, min(pushed, cap))
+                if tr == 0:
+                    continue
+                self.adj[u][cid][1] -= tr
+                self.adj[v][rev][1] += tr
+                return tr
+        return 0
+
+    def max_flow(self, s: int, t: int) -> int:
+        """Compute maximum s-t flow in O(V^2 E) (or O(E sqrt(V)) for unit networks)."""
+        flow = 0
+        while self._bfs(s, t):
+            self.ptr = [0] * self.n
+            while True:
+                pushed = self._dfs(s, t, float('inf'))
+                if pushed == 0:
+                    break
+                flow += pushed
+        return flow</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the Python implementation: add_edge stores the index of the reverse edge for O(1) residual updates. The _bfs method labels vertices by level. The _dfs method uses self.ptr[u] = cid to ensure edges that returned 0 are never visited again during the phase.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ CARDS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Dinic, Unit Networks &amp; Reductions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of blocking flows, phase counts, and min-cut reductions</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> In Dinic's algorithm on a unit bipartite matching network with <span class="math">V</span> vertices and <span class="math">E</span> edges, what is the maximum number of phases before termination, and what is the overall running time?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="O(V^2 E) is the bound for general capacity networks, not unit networks.">
+                  <strong>A.</strong> <span class="math">O(V)</span> phases, running in <span class="math">O(V^2 E)</span> time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In unit bipartite networks, distances strictly increase by at least 1 each phase. After sqrt(V) phases, any remaining paths are vertex-disjoint, bounding remaining paths to at most sqrt(V). Total phases: O(sqrt(V)), yielding O(E sqrt(V)) total time (Hopcroft-Karp bound).">
+                  <strong>B.</strong> <span class="math">O(\sqrt{V})</span> phases, running in <span class="math">O(E \sqrt{V})</span> time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="O(E) phases would correspond to Ford-Fulkerson unit increments, not Dinic's layered blocking flow.">
+                  <strong>C.</strong> <span class="math">O(E)</span> phases, running in <span class="math">O(E^2)</span> time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="O(log V) phases is achievable only with specialized scaling algorithms, not standard Dinic.">
+                  <strong>D.</strong> <span class="math">O(\log V)</span> phases, running in <span class="math">O(E \log V)</span> time.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In the reduction of Project Selection to Min-Cut, why do prerequisite dependency edges <span class="math">u \to v</span> receive a capacity of <span class="math">\infty</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Infinite edges cannot be saturated; their presence with finite cut capacity forces them not to cross the cut.">
+                  <strong>A.</strong> To ensure that prerequisite projects always transmit positive flow to the sink.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! If project u is selected (u in S) but prerequisite v is NOT selected (v in T), edge (u, v) would cross the cut, causing cut capacity to be infinity. Since the minimum cut has finite capacity (e.g. cut S={s} is finite), any min-cut S MUST be a valid closed set!">
+                  <strong>B.</strong> To penalize cuts with infinite capacity if a project is selected (<span class="math">u \in S</span>) without its prerequisite (<span class="math">v \in T</span>), guaranteeing <span class="math">S \setminus \{s\}</span> is a closed set.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The reduction is to minimum cut, not maximum cut.">
+                  <strong>C.</strong> To allow Edmonds-Karp to maximize the cut capacity.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Dependency edges are directed and fixed; their capacity does not depend on vertex weights.">
+                  <strong>D.</strong> Because project costs are unbounded.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 06b: We have covered the algorithmic engine of network flows (Dinic), unit network acceleration (Hopcroft-Karp), and fundamental reductions (Bipartite Matching, König, Hall, Menger, and Project Selection).
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

@@ -49,8 +49,8 @@ flowchart TD
 | File | Description |
 | :--- | :--- |
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part theoretical exposition covering probability spaces, tail inequalities (Markov, Chebyshev, Chernoff), Las Vegas vs Monte Carlo, all 9 pillars, full mathematical proofs, and structural complexity (BPP, Adleman, Sipser-Gács-Lautemann). |
-| [`exercises/problems.md`](exercises/problems.md) | 16 graded exercises spanning **Levels 0–5**, equipped with progressive `<details>` hints covering Karger traces on $K_4$, Freivalds step-by-step, Coupon Collector, Quicksort indicator proofs, Miller-Rabin algebra, Erdős Ramsey bounds, and Adleman's theorem. |
-| [`exercises/solutions.md`](exercises/solutions.md) | Comprehensive mathematical solutions and proofs for all 16 exercises. |
+| [`exercises/problems.md`](exercises/problems.md) | **15 graded exercises (Levels 0, 1, 2, 4, 5)** equipped with progressive `<details>` hints, rigorously distributed as Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), and Level 5 (3). |
+| [`exercises/solutions.md`](exercises/solutions.md) | Comprehensive mathematical solutions and proofs for all 15 exercises. |
 | [`python/randomized_algorithms.py`](python/randomized_algorithms.py) | Pure-Python standard library implementations of all 9 randomized algorithms with automated self-tests. |
 | [`references.md`](references.md) | Annotated bibliography of foundational papers (Rabin 1976/1980, Freivalds 1977, Carter-Wegman 1979, Karger 1993, Karger-Stein 1996, Moser-Tardos 2010). |
 | [`gaps.md`](gaps.md) | Analysis of curriculum gaps in the undergraduate FIUBA coverage of randomized algorithms. |

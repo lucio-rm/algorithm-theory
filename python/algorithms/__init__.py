@@ -2,7 +2,7 @@
 Algorithms and Data Structures Package.
 
 Module: python/algorithms/__init__.py
-Re-exports canonical Stage 00 implementations for use across Stage 01–04.
+Re-exports canonical Stage 00 and Stage 01 implementations for use across Stage 01–04.
 """
 
 from __future__ import annotations
@@ -19,6 +19,22 @@ for _sub in [
     "mathematical-foundations",
 ]:
     _p = _STAGE00_ROOT / _sub / "python"
+    if _p.exists() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+_STAGE01_ROOT = Path(__file__).resolve().parent.parent.parent / "01-core-tda"
+for _sub in [
+    "divide-and-conquer",
+    "greedy",
+    "backtracking",
+    "dynamic-programming",
+    "linear-programming",
+    "network-flows",
+    "reductions-and-complexity",
+    "approximation-algorithms",
+    "randomized-algorithms",
+]:
+    _p = _STAGE01_ROOT / _sub / "python"
     if _p.exists() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
@@ -68,6 +84,57 @@ from python.algorithms.sorting_and_searching import (
     streaming_top_k,
 )
 
+# Stage 01 Re-exports
+from python.algorithms.network_flows import (
+    Dinic,
+    EdmondsKarp,
+    bipartite_matching,
+)
+from python.algorithms.divide_and_conquer import (
+    karatsuba_multiply,
+    count_inversions,
+    bfprt_select,
+)
+from python.algorithms.greedy_algorithms import (
+    interval_scheduling,
+    fractional_knapsack,
+    huffman_encode,
+    huffman_decode,
+    build_huffman_tree,
+)
+from python.algorithms.backtracking import (
+    n_queens_solve,
+    tsp_branch_and_bound,
+    solve_sudoku,
+)
+from python.algorithms.dynamic_programming import (
+    knapsack_01,
+    longest_common_subsequence,
+    edit_distance,
+    triangular_pyramid_dp,
+)
+from python.algorithms.simplex_and_duality import (
+    ExactTwoPhaseSimplex,
+    solve_lp,
+)
+from python.algorithms.reductions_and_2sat import (
+    TwoSATSolver,
+    Reductions,
+    Verifiers,
+)
+from python.algorithms.approximation_algorithms import (
+    metric_tsp_christofides,
+    knapsack_fptas,
+    vertex_cover_matching_2approx,
+)
+from python.algorithms.randomized_algorithms import (
+    karger_min_cut,
+    karger_stein_fast_min_cut,
+    randomized_quicksort,
+    freivalds_verify,
+    miller_rabin_test,
+)
+
 __all__ = [
     # Data Structures
     "DynamicStack",
@@ -110,4 +177,36 @@ __all__ = [
     "evaluate_recurrence_exact",
     "simulate_dynamic_array_potential",
     "compare_tail_bounds_bernoulli_sum",
+    # Core TDA Algorithms
+    "Dinic",
+    "EdmondsKarp",
+    "bipartite_matching",
+    "karatsuba_multiply",
+    "count_inversions",
+    "bfprt_select",
+    "interval_scheduling",
+    "fractional_knapsack",
+    "huffman_encode",
+    "huffman_decode",
+    "build_huffman_tree",
+    "n_queens_solve",
+    "tsp_branch_and_bound",
+    "solve_sudoku",
+    "knapsack_01",
+    "longest_common_subsequence",
+    "edit_distance",
+    "triangular_pyramid_dp",
+    "ExactTwoPhaseSimplex",
+    "solve_lp",
+    "TwoSATSolver",
+    "Reductions",
+    "Verifiers",
+    "metric_tsp_christofides",
+    "knapsack_fptas",
+    "vertex_cover_matching_2approx",
+    "karger_min_cut",
+    "karger_stein_fast_min_cut",
+    "randomized_quicksort",
+    "freivalds_verify",
+    "miller_rabin_test",
 ]

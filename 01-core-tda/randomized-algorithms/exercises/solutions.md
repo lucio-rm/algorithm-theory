@@ -1,7 +1,8 @@
 # Randomized Algorithms — Complete Solutions (`solutions.md`)
 
 **Module**: `01.09` — Randomized Algorithms  
-**Companion Problem Set**: [`problems.md`](problems.md)
+**Companion Problem Set**: [`problems.md`](problems.md)  
+**Distribution**: Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), Level 5 (3). Total = 15 exercises.
 
 ---
 
@@ -53,6 +54,8 @@ Indeed, $\frac{1}{5} \ge \frac{2}{4 \times 3} = \frac{1}{6}$. The theoretical lo
 
 ---
 
+## Level 1 — Standard Baseline Implementation & Verification
+
 ### Solution 2: Freivalds' Matrix Verification Step-by-Step Trace
 
 #### 1. True Product Calculation
@@ -85,9 +88,9 @@ This matches Freivalds' upper bound $\le 1/2$ with exact equality! $\blacksquare
 
 ---
 
-## Level 1 — Elementary Modeling & Linearity of Expectation
+## Level 2 — Structural Variants & Core Problem Solving
 
-### Solution 3: The Coupon Collector's Problem
+### Solution 3: The Coupon Collector's Problem via Geometric Distributions
 
 #### 1. Representation as Sum of Geometric Variables
 Let $X$ be the total number of boxes bought.
@@ -104,12 +107,11 @@ Each draw is independent, so $X_i$ is a geometric random variable with parameter
 The expectation of a geometric random variable with parameter $p$ is $1/p$.
 By Linearity of Expectation:
 $$\mathbb{E}[X] = \sum_{i=1}^n \mathbb{E}[X_i] = \sum_{i=1}^n \frac{1}{p_i} = \sum_{i=1}^n \frac{n}{n - i + 1} = n \sum_{j=1}^n \frac{1}{j} = n H_n$$
-Using the asymptotic expansion $H_n = \ln n + \gamma + O(1/n)$ (where $\gamma \approx 0.5772$ is the Euler-Mascheroni constant):
+Using $H_n = \ln n + \gamma + O(1/n)$ (where $\gamma \approx 0.5772$ is the Euler-Mascheroni constant):
 $$\mathbb{E}[X] = n \ln n + \gamma n + O(1)$$
 
 #### 3. Variance Bound
-Because the draws in distinct stages are independent, the random variables $X_1, \dots, X_n$ are independent.
-Therefore:
+Because the draws in distinct stages are independent, the random variables $X_1, \dots, X_n$ are independent:
 $$\text{Var}(X) = \sum_{i=1}^n \text{Var}(X_i) = \sum_{i=1}^n \frac{1 - p_i}{p_i^2} < \sum_{i=1}^n \frac{1}{p_i^2} = \sum_{j=1}^n \frac{n^2}{j^2} = n^2 \sum_{j=1}^n \frac{1}{j^2}$$
 Using the Basel problem identity $\sum_{j=1}^\infty \frac{1}{j^2} = \frac{\pi^2}{6}$:
 $$\text{Var}(X) < \frac{\pi^2}{6} n^2 \approx 1.645 n^2$$
@@ -122,28 +124,26 @@ As $n \to \infty$, this probability vanishes as $\Theta(1 / \ln^2 n)$. $\blacksq
 
 ---
 
-### Solution 4: The Secretary Problem (Optimal Stopping)
+### Solution 4: The Secretary Problem (Optimal Stopping at $1/e$)
 
 #### 1. Exact Probability Formula $P(k)$
-Let $N$ candidates arrive in a uniformly random permutation.
+Let $n$ candidates arrive in a uniformly random permutation.
 The best overall candidate (rank 1) is equally likely to arrive at any position $j \in \{1, 2, \dots, n\}$ with probability $1/n$.
 - If $j \le k$, the candidate is automatically rejected by the policy.
-- If $j > k$, the candidate is hired if and only if the best candidate among the first $j - 1$ positions appeared within the first $k$ positions (otherwise, the policy would have stopped earlier on some intermediate candidate).
+- If $j > k$, the candidate is hired if and only if the best candidate among the first $j - 1$ positions appeared within the first $k$ positions.
 Conditioned on candidate 1 being at position $j > k$, the best candidate among the first $j - 1$ positions is in the first $k$ positions with probability $\frac{k}{j - 1}$.
 By the Law of Total Probability:
-$$P(k) = \sum_{j=k+1}^n \mathbb{P}(\text{best at } j) \cdot \mathbb{P}(\text{hire} \mid \text{best at } j) = \sum_{j=k+1}^n \frac{1}{n} \cdot \frac{k}{j - 1} = \frac{k}{n} \sum_{j=k+1}^n \frac{1}{j - 1}$$
+$$P(k) = \sum_{j=k+1}^n \frac{1}{n} \cdot \frac{k}{j - 1} = \frac{k}{n} \sum_{j=k+1}^n \frac{1}{j - 1}$$
 
 #### 2. Continuous Approximation
 Let $x = k/n \in (0, 1)$, and let $t = j/n$. Then $\Delta t = 1/n$.
-As $n \to \infty$, the Riemann sum becomes:
+As $n \to \infty$:
 $$P(k) = x \sum_{j=k+1}^n \frac{1/n}{(j - 1)/n} \approx x \int_x^1 \frac{1}{t} \, dt = x [ \ln 1 - \ln x ] = -x \ln x$$
 
 #### 3. Optimization
 Let $f(x) = -x \ln x$ for $x \in (0, 1)$.
-Take the derivative:
 $$f'(x) = -\ln x - 1$$
-Set $f'(x) = 0$:
-$$-\ln x - 1 = 0 \iff \ln x = -1 \iff x^* = \frac{1}{e} \approx 0.3679$$
+Set $f'(x) = 0 \iff \ln x = -1 \iff x^* = \frac{1}{e} \approx 0.3679$.
 Second derivative check: $f''(x) = -1/x < 0$ (strictly concave).
 Evaluating the maximum probability:
 $$f(1/e) = -\frac{1}{e} \ln(1/e) = \frac{1}{e} \approx 0.3679$$
@@ -151,9 +151,7 @@ The optimal policy rejects the first $n/e \approx 36.8\%$ of candidates, and hir
 
 ---
 
-## Level 2 — Tail Bounds & Hash Families
-
-### Solution 5: Quicksort Comparisons via Indicator Variables
+### Solution 5: Randomized Quicksort Comparisons via Indicator Variables
 
 #### 1. Characterization of Comparisons
 Let the sorted elements be $z_1 < z_2 < \dots < z_n$.
@@ -177,21 +175,21 @@ Total comparisons $C = \sum_{i=1}^{n-1} \sum_{j=i+1}^n X_{ij}$.
 By Linearity of Expectation:
 $$\mathbb{E}[C] = \sum_{i=1}^{n-1} \sum_{j=i+1}^n \frac{2}{j - i + 1}$$
 Substitute $k = j - i + 1$. For a fixed $i$, as $j$ goes from $i + 1$ to $n$, $k$ goes from $2$ to $n - i + 1$:
-$$\mathbb{E}[C] = \sum_{i=1}^{n-1} \sum_{k=2}^{n - i + 1} \frac{2}{k} = \sum_{k=2}^n \sum_{i=1}^{n - k + 1} \frac{2}{k} = \sum_{k=2}^n (n - k + 1) \frac{2}{k} = 2(n + 1) \sum_{k=2}^n \frac{1}{k} - 2(n - 1)$$
+$$\mathbb{E}[C] = \sum_{i=1}^{n-1} \sum_{k=2}^{n - i + 1} \frac{2}{k} = \sum_{k=2}^n (n - k + 1) \frac{2}{k} = 2(n + 1) \sum_{k=2}^n \frac{1}{k} - 2(n - 1)$$
 Since $\sum_{k=2}^n \frac{1}{k} = H_n - 1 = \ln n + \gamma - 1 + O(1/n)$:
 $$\mathbb{E}[C] = 2n \ln n + \Theta(n) \approx 1.386 n \log_2 n$$
 $\blacksquare$
 
 ---
 
-### Solution 6: Collision Analysis in 2-Universal Hash Families
+### Solution 6: Collision Analysis in 2-Universal Hash Families (Carter-Wegman)
 
 #### 1. Expected Number of Collisions
 For any pair of distinct keys $x, y \in S$, let $I_{xy} = 1$ if $h(x) = h(y)$, and $0$ otherwise.
 By 2-universality:
 $$\mathbb{E}[I_{xy}] = \mathbb{P}(h(x) = h(y)) \le \frac{1}{m}$$
 The total number of collisions is $C = \sum_{\{x, y\} \subseteq S} I_{xy}$.
-The number of unordered pairs is $\binom{n}{2} = \frac{n(n-1)}{2}$.
+There are $\binom{n}{2} = \frac{n(n-1)}{2}$ unordered pairs.
 By Linearity of Expectation:
 $$\mathbb{E}[C] = \sum_{\{x, y\} \subseteq S} \mathbb{E}[I_{xy}] \le \binom{n}{2} \frac{1}{m} = \frac{n(n - 1)}{2m}$$
 
@@ -199,7 +197,6 @@ $$\mathbb{E}[C] = \sum_{\{x, y\} \subseteq S} \mathbb{E}[I_{xy}] \le \binom{n}{2
 Set $m = n^2$.
 Then:
 $$\mathbb{E}[C] \le \frac{n(n - 1)}{2n^2} = \frac{1}{2} - \frac{1}{2n} < \frac{1}{2}$$
-Since $C$ is a non-negative integer random variable, $C \ge 1$ whenever there is at least one collision.
 By Markov's Inequality:
 $$\mathbb{P}(C \ge 1) \le \frac{\mathbb{E}[C]}{1} < \frac{1}{2}$$
 Therefore, the probability of zero collisions is:
@@ -240,9 +237,9 @@ Because every edge is covered with probability 1, the randomized procedure alway
 
 ---
 
-## Level 3 — Advanced Contraction & Primality
+## Level 4 — Rigorous Mathematical Proofs, Hardness & Invariants
 
-### Solution 8: Karger-Stein Fast Recursive Contraction
+### Solution 8: Karger-Stein Fast Recursive Contraction Analysis
 
 #### 1. Single Contraction Phase Survival Probability
 In Karger's contraction, the probability that a min-cut $C^*$ survives contraction from $n$ down to $t$ vertices is:
@@ -280,7 +277,7 @@ $\blacksquare$
 
 ---
 
-### Solution 9: Miller-Rabin and Non-Trivial Square Roots of Unity
+### Solution 9: Miller-Rabin and Non-Trivial Square Roots of Unity Modulo Composite
 
 #### 1. Fermat's Little Theorem
 If $p$ is a prime number and $\gcd(a, p) = 1$, then:
@@ -290,10 +287,9 @@ $$a^{p - 1} \equiv 1 \pmod p$$
 Let $p$ be prime. Suppose $x^2 \equiv 1 \pmod p$.
 Then:
 $$x^2 - 1 \equiv 0 \pmod p \iff (x - 1)(x + 1) \equiv 0 \pmod p$$
-This means $p$ divides the product $(x - 1)(x + 1)$.
+This means $p$ divides $(x - 1)(x + 1)$.
 By **Euclid's Lemma**, if a prime divides a product of two integers, it must divide at least one of the factors:
-$$p \mid (x - 1) \implies x \equiv 1 \pmod p$$
-$$\text{or } p \mid (x + 1) \implies x \equiv -1 \pmod p$$
+$$p \mid (x - 1) \implies x \equiv 1 \pmod p \quad \text{or} \quad p \mid (x + 1) \implies x \equiv -1 \pmod p$$
 Thus $\pm 1$ are the only solutions.
 
 #### 3. Counterexample for Composite $n = 35$
@@ -314,14 +310,14 @@ Both prime factors of 35 are revealed in $O(\log n)$ steps via Euclid's GCD! $\b
 
 ---
 
-### Solution 10: Derandomizing Max-3SAT via Conditional Expectations
+### Solution 10: Derandomizing Max-3SAT via the Method of Conditional Expectations
 
 #### 1. Computing Conditional Expectation in $O(m)$
 Let $x_1, \dots, x_i$ be assigned values $v_1, \dots, v_i$, and let $x_{i+1}, \dots, x_n$ remain unassigned (uniform random bits $\in \{0, 1\}$).
 For each clause $C_j$:
 - If $C_j$ contains any literal already evaluated to True under $(v_1, \dots, v_i)$, then $\mathbb{P}(C_j \text{ satisfied}) = 1$.
 - If $C_j$ contains only literals evaluated to False under $(v_1, \dots, v_i)$, and all 3 variables are assigned, $\mathbb{P}(C_j \text{ satisfied}) = 0$.
-- If no literal in $C_j$ is satisfied yet, and $k \in \{1, 2, 3\}$ unassigned literals remain, the clause is satisfied unless all $k$ remaining literals are False:
+- If no literal in $C_j$ is satisfied yet, and $k \in \{1, 2, 3\}$ unassigned literals remain:
   $$\mathbb{P}(C_j \text{ satisfied}) = 1 - \left(\frac{1}{2}\right)^k$$
 By Linearity of Expectation:
 $$\mathbb{E}[\text{satisfied} \mid v_1, \dots, v_i] = \sum_{j=1}^m \mathbb{P}(C_j \text{ satisfied} \mid v_1, \dots, v_i)$$
@@ -344,9 +340,7 @@ Total time: $n$ steps $\times O(m) = O(n m)$. $\blacksquare$
 
 ---
 
-## Level 4 — The Probabilistic Method & Local Lemma
-
-### Solution 11: Erdős' Lower Bound on Ramsey Numbers $R(k, k)$
+### Solution 11: Erdős' Lower Bound on Ramsey Numbers $R(k, k)$ via the Probabilistic Method
 
 #### 1. Random 2-Coloring Model
 Color each of the $\binom{n}{2}$ edges of $K_n$ independently with Red (prob 1/2) or Blue (prob 1/2).
@@ -367,17 +361,15 @@ $$\mathbb{E}[X] = \sum_{S \subset V, |S|=k} \mathbb{P}(S \text{ is monochromatic
 
 #### 4. The Probabilistic Existence Argument
 $X$ is a non-negative integer-valued random variable.
-If $\mathbb{E}[X] < 1$, it is mathematically impossible for $X \ge 1$ always:
+If $\mathbb{E}[X] < 1$:
 $$\mathbb{E}[X] = \sum_{x=0}^\infty x \cdot \mathbb{P}(X = x) \ge 1 \cdot \mathbb{P}(X \ge 1)$$
-Thus if $\mathbb{E}[X] < 1$, then $\mathbb{P}(X \ge 1) < 1$, which implies:
+Thus $\mathbb{P}(X \ge 1) < 1$, which implies:
 $$\mathbb{P}(X = 0) = 1 - \mathbb{P}(X \ge 1) > 0$$
 Hence, there exists at least one 2-coloring of $K_n$ containing *zero* monochromatic $K_k$.
 By definition of the Ramsey number, this proves $R(k, k) > n$.
 
 #### 5. Asymptotic Lower Bound
-Using $\binom{n}{k} < \frac{n^k}{k!}$:
-$$\binom{n}{k} 2^{1 - \binom{k}{2}} < \frac{n^k}{k!} 2^{1 - k(k-1)/2}$$
-Setting this $< 1$ and applying Stirling's approximation $k! \ge (k/e)^k \sqrt{2\pi k}$:
+Using $\binom{n}{k} < \frac{n^k}{k!}$ and Stirling's approximation $k! \ge (k/e)^k \sqrt{2\pi k}$:
 $$n < \frac{k}{e \sqrt{2}} 2^{k/2} \implies R(k, k) \ge \frac{1}{e \sqrt{2}} k 2^{k/2}$$
 $\blacksquare$
 
@@ -406,6 +398,8 @@ Thus any $k$-CNF formula where each variable appears in at most $L \le \frac{2^k
 
 ---
 
+## Level 5 — Research Frontier Challenge / State-of-the-Art / Open Barriers
+
 ### Solution 13: Moser-Tardos Resampling Analysis via Witness Trees
 
 #### 1. Execution Trace
@@ -422,7 +416,7 @@ If clause $C$ is resampled at time $t$, its witness tree is constructed backward
 Let $\tau$ be a fixed witness tree of size $s$.
 Vertices at the same depth in $\tau$ are independent (they share no variables).
 A specific witness tree occurs only if each clause in the tree was violated at its corresponding step.
-Since the random bits used across different levels of the witness tree are independent, the probability that the random bits match the requirements of witness tree $\tau$ is:
+Since the random bits used across different levels of the witness tree are independent:
 $$\mathbb{P}(\tau \text{ appears}) \le \prod_{v \in V_\tau} \mathbb{P}(C_v \text{ violated}) = p^{|\tau|} = (2^{-k})^s$$
 
 #### 4. Expected Steps Bound
@@ -433,8 +427,6 @@ When $e p (d + 1) < 1$, this geometric series converges to $O(1)$.
 Summing across all $m$ clauses, the expected number of resampling steps is $O(m)$. $\blacksquare$
 
 ---
-
-## Level 5 — Structural Probabilistic Complexity & Derandomization
 
 ### Solution 14: Adleman's Theorem: $\mathbf{BPP} \subseteq \mathbf{P/poly}$
 
@@ -462,33 +454,7 @@ Therefore, $L \in \mathbf{P/poly}$. $\blacksquare$
 
 ---
 
-### Solution 15: Error Reduction and Majority Voting in BPP via Chernoff Bounds
-
-#### 1. Distribution of Independent Trials
-Let $X_i \in \{0, 1\}$ be 1 if trial $i$ is correct, 0 otherwise.
-$p = \mathbb{P}(X_i = 1) \ge 2/3$.
-Total correct trials: $S = \sum_{i=1}^k X_i$.
-Expectation: $\mu = \mathbb{E}[S] = p k \ge \frac{2}{3} k$.
-
-#### 2. Failure Condition
-The majority vote fails if and only if $S \le k/2$.
-Express $k/2$ as $(1 - \delta)\mu$:
-$$(1 - \delta) \frac{2}{3} k = \frac{k}{2} \iff 1 - \delta = \frac{3}{4} \iff \delta = \frac{1}{4}$$
-
-#### 3. Chernoff Multiplicative Tail Bound
-By the lower Chernoff bound $\mathbb{P}(S \le (1 - \delta)\mu) \le \exp(-\mu \delta^2 / 2)$:
-$$\mathbb{P}(S \le k/2) \le \exp\left( - \frac{\frac{2}{3} k \cdot (1/4)^2}{2} \right) = \exp\left( - \frac{2k / 3 \cdot 1/16}{2} \right) = \exp\left( - \frac{k}{48} \right)$$
-Using Hoeffding's inequality on $Y_i \in \{-1, +1\}$ with $\mathbb{E}[Y_i] \ge 1/3$:
-$$\mathbb{P}\left(\sum Y_i \le 0\right) \le \exp\left( - 2 k (1/6)^2 \right) = \exp\left( - \frac{k}{18} \right)$$
-
-#### 4. Calculation for $2^{-100}$ Error
-We require $\exp(-k/18) \le 2^{-100} = \exp(-100 \ln 2) \approx \exp(-69.31)$.
-$$\frac{k}{18} \ge 69.31 \implies k \ge 18 \times 69.31 \approx 1248$$
-Only 1248 repetitions suffice to reduce error probability below $2^{-100}$. $\blacksquare$
-
----
-
-### Solution 16: The Sipser–Gács–Lautemann Theorem
+### Solution 15: The Sipser–Gács–Lautemann Theorem: $\mathbf{BPP} \subseteq \Sigma_2^P \cap \Pi_2^P$
 
 #### 1. Implication if P = NP
 If $\mathbf{P} = \mathbf{NP}$, then the Polynomial Hierarchy collapses to $\mathbf{P}$: $\mathbf{PH} = \mathbf{P}$.

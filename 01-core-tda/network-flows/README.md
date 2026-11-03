@@ -25,8 +25,8 @@ This module develops the complete mathematical and algorithmic edifice of static
 | Path | Description |
 | :--- | :--- |
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part treatise covering Max-Flow Min-Cut, Edmonds-Karp, Dinic, Push-Relabel, Matching, Menger, Project Selection, Baseball Elimination, Circulations, Min-Cost Flow, Time-Expanded/Temporally Repeated Dynamic Flows, and self-assessment checkpoints. |
-| [`exercises/problems.md`](exercises/problems.md) | **18 graded exercises (Levels 0–5)** with learning objectives, prerequisites, and progressive collapsible `<details>` hints—incorporating and elevating all FIUBA `6_networkFlow` guide, RPL, and Parcial 2 problems alongside Kleinberg-Tardos and Ahuja-Magnanti-Orlin classics. |
-| [`exercises/solutions.md`](exercises/solutions.md) | Complete mathematical proofs, cut-capacity invariants, complexity analyses, and executable Python 3 solutions for all 18 exercises. |
+| [`exercises/problems.md`](exercises/problems.md) | **15 graded exercises (Levels 0, 1, 2, 4, 5)** with learning objectives, prerequisites, and progressive collapsible `<details>` hints—rigorously distributed as Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), and Level 5 (3). |
+| [`exercises/solutions.md`](exercises/solutions.md) | Complete mathematical proofs, cut-capacity invariants, complexity analyses, and executable Python 3 solutions for all 15 exercises. |
 | [`python/network_flows.py`](python/network_flows.py) | Pure Python 3 (standard library only) implementations of `EdmondsKarp`, `Dinic`, `PushRelabel`, `MinCostMaxFlow`, `bipartite_matching`, `max_weight_closure`, `circulation_with_demands_and_lower_bounds`, and `time_expanded_max_flow` with automated verification tests. |
 | [`references.md`](references.md) | Verified primary research papers (1931–2024) and graduate textbooks with DOIs and canonical mappings. |
 | [`gaps.md`](gaps.md) | Audit of undergraduate curriculum omissions and scientific corrections to legacy `unidad_01`. |

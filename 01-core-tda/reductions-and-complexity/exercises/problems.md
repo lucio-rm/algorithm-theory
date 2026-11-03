@@ -1,7 +1,8 @@
 # Reductions and Complexity — Exercise Set (`problems.md`)
 
 **Module**: `01.07` — Reductions and Computational Complexity  
-**Scale**: Internal 6-tier pedagogical scale (`Level 0` through `Level 5`, no Level 6).  
+**Scale**: Internal 6-tier pedagogical scale (`Level 0`, `Level 1`, `Level 2`, `Level 4`, `Level 5`). Exactly 15 exercises.  
+**Distribution**: Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), Level 5 (3). Total = 15 exercises.  
 **Instructions**: Solve each problem in your physical notebook before revealing the progressive `<details>` hints or consulting [`solutions.md`](solutions.md).
 
 ---
@@ -10,7 +11,7 @@
 
 ### Exercise 1: 2-SAT Implication Graph and SCC Assignment Trace
 - **Difficulty**: `Level 0`
-- **Learning Objectives**: Build the 2-SAT directed implication graph, compute its Strongly Connected Components, check the satisfiability criterion, and extract a valid assignment via topological ordering of the condensation DAG.
+- **Learning Objectives**: Build the 2-SAT directed implication graph, compute its Strongly Connected Components (SCCs), check the satisfiability criterion, and extract a valid assignment via topological ordering of the condensation DAG.
 - **Statement**:
   Consider the 2-CNF formula over $n = 4$ variables with $m = 6$ clauses:
   $$\Phi = (x_1 \lor x_2) \land (\neg x_1 \lor x_3) \land (\neg x_2 \lor \neg x_3) \land (x_2 \lor x_4) \land (\neg x_4 \lor \neg x_1) \land (x_1 \lor \neg x_3)$$
@@ -30,9 +31,11 @@ Check if any variable $x_i$ has a directed cycle connecting $x_i$ and $\neg x_i$
 
 ---
 
-### Exercise 2: Polynomial-Time Certificate Verification
-- **Difficulty**: `Level 0`
-- **Learning Objectives**: Formulate the mathematical definition of a certificate and verifier for problems in $\mathbf{NP}$, and analyze verification time bounds.
+## Level 1 — Standard Baseline Implementation & Verifiers
+
+### Exercise 2: Polynomial-Time Certificate Verification across Diverse NP Domains
+- **Difficulty**: `Level 1`
+- **Learning Objectives**: Formulate the formal mathematical definition of a certificate and verifier for problems in $\mathbf{NP}$, and analyze verification time bounds.
 - **Statement**:
   For each of the following decision problems, formally specify: (i) the polynomial-size certificate string $u$, (ii) the deterministic polynomial-time verification algorithm $V(x, u)$, and (iii) the exact asymptotic worst-case verification time in terms of instance size:
   1. **Subset Sum**: Multiset $S \subset \mathbb{Z}^+$, target $W$.
@@ -51,10 +54,10 @@ For 3DM, a valid certificate is a subset of triples $M \subseteq T$ of cardinali
 
 ---
 
-## Level 1 — Elementary Modeling & Valid Reductions
+## Level 2 — Structural Variants & Core Problem Solving
 
 ### Exercise 3: The Direction Fallacy and Trivial Reductions
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Distinguish between valid and invalid reduction directions; understand why reducing from $\mathbf{P}$ to an NP-complete problem does not prove NP-completeness.
 - **Statement**:
   Suppose a researcher proposes a polynomial-time reduction from 2-SAT to 3-SAT ($f: \text{2-SAT} \to \text{3-SAT}$) by converting each clause $(u \lor v)$ to $(u \lor v \lor v)$.
@@ -76,7 +79,7 @@ If 3-SAT $\le_P$ 2-SAT, we could solve any 3-SAT instance by translating it to 2
 ---
 
 ### Exercise 4: Exact-3-SAT from General SAT via Clause Splitting
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Master clause-splitting gadgets with auxiliary variables to normalize clause lengths without changing satisfiability.
 - **Statement**:
   In **Exact-3-SAT** (E3-SAT), every clause must contain *exactly* 3 distinct literals. Show that general SAT (where clauses have arbitrary lengths $k \ge 1$) reduces in polynomial time to E3-SAT. Specifically, show how to transform:
@@ -96,8 +99,8 @@ For a single literal $(l_1)$, introduce two fresh auxiliary variables $y_1, y_2$
 
 ---
 
-### Exercise 5: Half-Clique from Clique
-- **Difficulty**: `Level 1`
+### Exercise 5: Half-Clique from Clique via Vertex Padding
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Transform a problem with an arbitrary threshold $k$ into one with a fixed proportional threshold $n/2$ via graph padding.
 - **Statement**:
   The **Half-Clique** problem asks: given an undirected graph $G = (V, E)$ with $|V| = n$ (where $n$ is even), does $G$ contain a clique of size exactly $n/2$?
@@ -115,9 +118,7 @@ Padding with isolated vertices increases $|V|$ by $2(n/2 - k)$ without changing 
 
 ---
 
-## Level 2 — Canonical Graph Reductions
-
-### Exercise 6: Dominating Set from Vertex Cover
+### Exercise 6: Dominating Set from Vertex Cover via Edge-to-Vertex Gadgets
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Construct edge-to-vertex domination gadgets to reduce Vertex Cover to Dominating Set.
 - **Statement**:
@@ -136,7 +137,7 @@ For each edge $e = (u, v) \in E$, add an auxiliary vertex $w_e$ connected to bot
 
 ---
 
-### Exercise 7: Feedback Vertex Set from Vertex Cover
+### Exercise 7: Feedback Vertex Set from Vertex Cover via Triangle Gadgets
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Encode edge-covering constraints into cycle-breaking constraints.
 - **Statement**:
@@ -155,8 +156,10 @@ For each edge $(u, v) \in E$, replace it with a cycle of length 3 by adding an a
 
 ---
 
+## Level 4 — Rigorous Mathematical Proofs, Hardness & Invariants
+
 ### Exercise 8: Set Splitting (Hypergraph 2-Coloring) from 3-SAT
-- **Difficulty**: `Level 2`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Map boolean truth assignments to a 2-partition of a ground set where no given set is monochromatic.
 - **Statement**:
   In **Set Splitting**, we are given a finite set $S$ and a collection of subsets $C = \{S_1, S_2, \dots, S_m\}$ with $S_j \subseteq S$. The question is whether there exists a partition of $S$ into two disjoint subsets $S = A \cup B$ ($A \cap B = \emptyset$) such that no $S_j$ is entirely contained within $A$ and no $S_j$ is entirely contained within $B$.
@@ -174,11 +177,9 @@ Include a global anchor element $T$. For each variable $x_i$, add the set $\{x_i
 
 ---
 
-## Level 3 — Paths, Cycles, and Non-Trivial Gadgets
-
-### Exercise 9: Directed Hamiltonian Path to Undirected Hamiltonian Path
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Convert directed orientation constraints into undirected adjacency constraints via a 3-vertex node gadget ($v_{in}, v_{mid}, v_{out}$).
+### Exercise 9: Directed Hamiltonian Path to Undirected Hamiltonian Path via 3-Vertex Gadgets
+- **Difficulty**: `Level 4`
+- **Learning Objectives**: Convert directed orientation constraints into undirected adjacency constraints via a 3-vertex node gadget ($v_{\text{in}}, v_{\text{mid}}, v_{\text{out}}$).
 - **Statement**:
   Show that **Directed Hamiltonian Path** reduces in polynomial time to **Undirected Hamiltonian Path**.
   1. Describe the precise vertex gadget replacing each directed node $v \in V$.
@@ -197,8 +198,8 @@ Replace each vertex $v$ with a chain of 3 vertices: $v_{\text{in}} - v_{\text{mi
 
 ---
 
-### Exercise 10: Longest Simple Path on Unweighted Graphs
-- **Difficulty**: `Level 3`
+### Exercise 10: Longest Simple Path on Unweighted Graphs and the Collapse of Subproblem Optimality
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Demonstrate the computational contrast between Shortest Path (in $\mathbf{P}$) and Longest Simple Path (NP-complete).
 - **Statement**:
   Given an undirected unweighted graph $G = (V, E)$, two vertices $s, t \in V$, and an integer $L$, does there exist a *simple* path from $s$ to $t$ of length at least $L$?
@@ -217,47 +218,7 @@ Bellman-Ford relies on the subproblem optimality property: prefixes of shortest 
 
 ---
 
-### Exercise 11: Monotone 3-SAT (No Mixed Clauses)
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Eliminate mixed polarity within clauses while preserving NP-completeness.
-- **Statement**:
-  In **Monotone 3-SAT**, every clause must either consist entirely of positive literals (e.g., $(x \lor y \lor z)$) or entirely of negative literals (e.g., $(\neg x \lor \neg y \lor \neg z)$). No clause may contain both positive and negative literals.
-  Prove that Monotone 3-SAT is NP-complete by reducing from standard 3-SAT.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-For any mixed clause, say $(p_1 \lor p_2 \lor \neg n_1)$, introduce auxiliary variables to decouple the positive and negative parts.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-Notice $(a \lor b \lor \neg c)$ is equivalent to $(a \lor b \lor y) \land (\neg y \lor \neg c \lor \neg c)$ for a fresh variable $y$.
-</details>
-
----
-
-### Exercise 12: Max-Degree-3 Vertex Cover
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Restrict graph degree without losing NP-completeness using degree-reduction gadgets.
-- **Statement**:
-  Prove that Vertex Cover remains NP-complete even when restricted to graphs where every vertex has maximum degree at most 3 ($\Delta(G) \le 3$).
-  Reduce from general Vertex Cover by replacing high-degree vertices with cycle or tree gadgets.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-If vertex $v$ has degree $d > 3$, replace $v$ with a gadget of $d$ vertices of degree $\le 3$.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-Replace $v$ with an even cycle of length $2d$, or a cycle of length $d$. How many vertices in the cycle must be selected to cover the cycle edges and allow external edges to be covered?
-</details>
-
----
-
-## Level 4 — Structural Complexity & Number Problems
-
-### Exercise 13: Weak vs Strong NP-Hardness: Subset Sum vs 3-Partition
+### Exercise 11: Weak vs Strong NP-Hardness: Subset Sum vs 3-Partition & Unary Encodings
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Understand the role of input encoding (unary vs binary) in distinguishing weakly from strongly NP-complete problems.
 - **Statement**:
@@ -277,7 +238,7 @@ Strong NP-completeness means the problem remains NP-complete even when numbers a
 
 ---
 
-### Exercise 14: Minimal Unsatisfiable Subformulas and co-NP
+### Exercise 12: Tautology, Minimal Unsatisfiable Subformulas, and co-NP Completeness
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Work with languages in $\mathbf{co\text{-}NP}$ and analyze certificates of unsatisfiability.
 - **Statement**:
@@ -298,28 +259,9 @@ If a $\mathbf{co\text{-}NP}$-complete problem reduces to an $\mathbf{NP}$ proble
 
 ---
 
-### Exercise 15: Exact Cover by 3-Sets (X3C) to 3-Dimensional Matching
-- **Difficulty**: `Level 4`
-- **Learning Objectives**: Reduce from an unstructured set partition problem to a 3-partite geometric matching problem.
-- **Statement**:
-  In **X3C**, we are given a ground set $X$ with $|X| = 3q$ and a collection of 3-element subsets $\mathcal{C} = \{S_1, \dots, S_m\}$. The question is whether there exists a subcollection of $q$ sets that covers each element of $X$ exactly once.
-  Prove that 3-Dimensional Matching (3DM) is NP-complete by reducing from X3C.
+## Level 5 — Research Frontier Challenge / State-of-the-Art / Open Barriers
 
-<details>
-<summary><strong>Hint 1</strong></summary>
-In 3DM, each triple has one element from $A$, one from $B$, and one from $C$. In X3C, all 3 elements of a set come from the same universe $X$.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-Partition the triples so that elements of $X$ fill one coordinate, and construct auxiliary coordinate sets to absorb elements from non-selected subsets.
-</details>
-
----
-
-## Level 5 — Advanced Foundations & Complexity Barriers
-
-### Exercise 16: Ladner's Theorem and the Existence of NP-Intermediate Problems
+### Exercise 13: Ladner's Theorem & The Existence of NP-Intermediate Problems
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Understand the structural topology of $\mathbf{NP} \setminus (\mathbf{P} \cup \text{NPC})$ under delayed diagonalization.
 - **Statement**:
@@ -340,7 +282,7 @@ Schaefer's Dichotomy applies only to generalized CSPs where relations are drawn 
 
 ---
 
-### Exercise 17: The Relativization Barrier (Baker–Gill–Solovay)
+### Exercise 14: The Baker–Gill–Solovay Relativization Barrier
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Grasp the mathematical limitation of diagonalization techniques in proving $\mathbf{P} \neq \mathbf{NP}$.
 - **Statement**:
@@ -361,9 +303,9 @@ Consider a PSPACE-complete language $A = \text{TQBF}$. What is $\mathbf{P}^{\tex
 
 ---
 
-### Exercise 18: Fine-Grained Lower Bounds from the Exponential Time Hypothesis
+### Exercise 15: Fine-Grained Complexity: Conditional Lower Bounds from the Exponential Time Hypothesis (ETH)
 - **Difficulty**: `Level 5`
-- **Learning Objectives**: Derive tight conditional lower bounds for Clique and Dominating Set under ETH.
+- **Learning Objectives**: Derive tight conditional lower bounds for Clique and Independent Set under ETH.
 - **Statement**:
   The **Exponential Time Hypothesis (ETH)** conjectures that 3-SAT cannot be solved in time $2^{o(n)}$, where $n$ is the number of variables.
   1. In the textbook reduction from 3-SAT to Independent Set, if $\Phi$ has $n$ variables and $m$ clauses, how many vertices $N$ does the resulting graph have?

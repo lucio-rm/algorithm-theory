@@ -1,518 +1,372 @@
-# Network Flows — Graded Problem Set (`exercises/problems.md`)
+# Network Flows — Exercise Set (`problems.md`)
 
-**Subject**: `01.06 — Network Flows`  
-**Difficulty Scale**: Internal 6-tier pedagogical scale (`Level 0` through `Level 5`; see [`../../../docs/study-methodology.md`](../../../docs/study-methodology.md)).  
-**Total Exercises**: 18 (Levels 0–5)  
-**Companion Solutions**: [`solutions.md`](solutions.md)
-
----
-
-## Summary Table
-
-| # | Title | Difficulty | Primary Concept Tested | Source / Inspiration |
-| :-: | :--- | :---: | :--- | :--- |
-| 1 | Canonical Flow Network Normalization | `Level 0` | Self-loops, antiparallel arcs, super-source/sink | FIUBA `6_networkFlow` Ej. 1 |
-| 2 | Residual Network Trace & Min-Cut Extraction | `Level 0` | BFS augmenting paths, residual graph $G_f$, min-cut $(A, B)$ | FIUBA `6_networkFlow` Ej. 3, 6, 7 |
-| 3 | Incremental & Decremental Edge Capacity Updates | `Level 1` | $O(V+E)$ sensitivity analysis of maximum flow | FIUBA `6_networkFlow` Ej. 5 |
-| 4 | Bounded-Degree Bipartite Allocation (Libraries, Hospitals & Lighting) | `Level 1` | Bipartite matching & multi-unit capacity modeling | FIUBA Ej. 9, 11, 15 & Parcial 2 |
-| 5 | Multi-Source Supply & Demand Feasibility | `Level 1` | Super-source/sink saturation criterion | FIUBA Ej. 17 & Parcial 2 (2025/2026) |
-| 6 | Edge-Disjoint Paths in Directed & Undirected Street Networks | `Level 2` | Menger's edge theorem & antiparallel flow cancellation | FIUBA `6_networkFlow` Ej. 10, 13 |
-| 7 | Vertex-Disjoint Paths, Satellite Robustness & Tactical Pressing | `Level 2` | Vertex splitting $(v_{\text{in}} \to v_{\text{out}})$ & grid escape | FIUBA Ej. 16 & Parcial 2 (2025) |
-| 8 | Pathological Ford-Fulkerson: Exponential & Irrational Counterexamples | `Level 2` | Pseudo-polynomial blowup & Zwick's golden-ratio network | Ford-Fulkerson (1962); Zwick (1995) |
-| 9 | Municipal Commission with Political Quotas | `Level 2` | Multi-layer flow networks with group upper bounds | FIUBA `6_networkFlow` Ej. 14 |
-| 10 | Airline Fleet Scheduling via Circulations with Lower Bounds | `Level 3` | Reachability DAGs & $[L_e, C_e]$ circulation reduction | FIUBA `6_networkFlow` Ej. 12; K&T 7.8 |
-| 11 | Bounded-Frequency Survey Design | `Level 3` | Circulation with two-sided degree bounds $[C_i, C'_i]$ | FIUBA Lecture 16; K&T 7.7 |
-| 12 | Constructive König's Theorem & Exact Weighted Bipartite Vertex Cover | `Level 3` | Min-cut extraction of vertex cover in bipartite graphs | König (1931); FIUBA Parcial 2 |
-| 13 | Project Selection (Maximum Weight Closure) | `Level 3` | Prerequisite closure via $s$-$t$ minimum cut | FIUBA Lecture 16; K&T 7.11 |
-| 14 | Mathematical Baseball Elimination & Certificate of Elimination | `Level 4` | Saturation min-cut & averaging certificate proof | Schwartz (1966); K&T 7.12 |
-| 15 | Minimum-Cost Flow via Successive Shortest Path & Johnson Potentials | `Level 4` | Reduced costs $a_\pi(u,v) \ge 0$ & negative-cycle optimality | Edmonds-Karp (1972); Klein (1967) |
-| 16 | Minimum Path Cover in a DAG & Dilworth's Theorem | `Level 4` | Reduction of DAG path cover & antichains to bipartite matching | Dilworth (1950); Fulkerson (1956) |
-| 17 | Dynamic Flows Over Time: Time-Expanded vs. Temporally Repeated Flows | `Level 5` | Ford-Fulkerson (1958) zero-storage dynamic flow optimality | Ford & Fulkerson (1958) |
-| 18 | Hoffman's Circulation Theorem & Maximum Density Subgraph | `Level 5` | Cut condition for lower bounds & parametric min-cut | Hoffman (1960); Goldberg (1984) |
+**Module**: `01.06` — Network Flows  
+**Scale**: Internal 6-tier pedagogical scale (`Level 0`, `Level 1`, `Level 2`, `Level 4`, `Level 5`). Exactly 15 exercises.  
+**Distribution**: Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), Level 5 (3). Total = 15 exercises.  
+**Instructions**: Attempt each problem in your physical notebook before revealing the progressive `<details>` hints or consulting [`solutions.md`](solutions.md).
 
 ---
 
-## Level 0 — Foundational Mechanics & Trace
+## Level 0 — Foundational Mechanics & Traces
 
-### Exercise 1: Canonical Flow Network Normalization
+### Exercise 1: Residual Network Construction & Min-Cut Extraction
 - **Difficulty**: `Level 0`
-- **Learning Objectives**: Master the four structural transformations that convert an arbitrary directed transport graph into a canonical single-source, single-sink flow network without self-loops or antiparallel arcs, and prove that each transformation preserves the maximum flow value.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 2.2)](../theory/fundamentals.md#22-canonical-network-normalization)
-
-**Statement**:  
-Suppose a directed network $G = (V, E, c)$ violates one or more standard assumptions of the Ford-Fulkerson formulation:
-1. $G$ contains a **self-loop** $e = (v, v) \in E$ with capacity $c(v, v) > 0$.
-2. $G$ contains a **2-cycle (antiparallel arcs)** $(u, v) \in E$ and $(v, u) \in E$ with capacities $c(u, v) = 10$ and $c(v, u) = 8$.
-3. $G$ contains **multiple sources** $S = \{s_1, \dots, s_k\}$ with production capacities $P_1, \dots, P_k$ (or $\infty$).
-4. $G$ contains **multiple sinks** $T = \{t_1, \dots, t_r\}$ with consumption limits $Q_1, \dots, Q_r$ (or $\infty$).
-
-For each case (1)–(4), specify the exact graph transformation producing a canonical network $\mathcal{N}'$, state the change in $|V|$ and $|E|$, and prove mathematically that a feasible flow of value $F$ exists in $G$ if and only if a feasible flow of value $F$ exists in $\mathcal{N}'$.
+- **Learning Objectives**: Construct residual networks $G_f$, identify augmenting paths, compute bottleneck capacities, update forward and backward residual arcs, and extract the minimum $s$-$t$ cut $(S, T)$ via reachability in $G_f$.
+- **Statement**:
+  Consider the flow network $\mathcal{N} = (G, c, s, t)$ with vertices $V = \{s, a, b, c, d, t\}$ and directed capacities:
+  $$c(s, a) = 10, \quad c(s, b) = 10, \quad c(a, b) = 2, \quad c(a, c) = 4, \quad c(a, d) = 8$$
+  $$c(b, d) = 9, \quad c(c, t) = 10, \quad c(d, c) = 6, \quad c(d, t) = 10$$
+  1. Suppose an initial flow routes 4 units along $s \to a \to c \to t$ and 6 units along $s \to b \to d \to t$. Draw the residual network $G_f$, listing the exact residual capacities of all forward and backward arcs.
+  2. Find an augmenting path in $G_f$ using the shortest-path rule (BFS, Edmonds-Karp). State the path, its bottleneck residual capacity $\Delta$, and augment the flow.
+  3. Continue augmenting until no $s$-$t$ path exists in $G_f$. State the final maximum flow value $|f^*|$.
+  4. Find the set of vertices $S \subseteq V$ reachable from $s$ in $G_{f^*}$. Verify that the cut capacity $c(S, V \setminus S)$ equals $|f^*|$, confirming the Max-Flow Min-Cut Theorem.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-Write out the flow conservation equation $f^{\text{in}}(v) - f^{\text{out}}(v) = 0$ at vertex $v$ when a self-loop $(v, v)$ carries flow $f(v, v)$. How does $f(v, v)$ affect the net flow leaving $s$?
+In $G_f$, for every arc $e = (u, v)$ with flow $f(e)$ and capacity $c(e)$, the forward arc has residual capacity $c_f(u, v) = c(e) - f(e)$, and the backward arc has residual capacity $c_f(v, u) = f(e)$.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-To eliminate an antiparallel arc $(v, u)$ without losing capacity, subdivide $(v, u)$ by inserting a new vertex $w$ and two arcs $(v, w)$ and $(w, u)$. What capacity must each of the two new arcs receive?
+The min-cut source set $S$ consists of all vertices reachable from $s$ via arcs with strictly positive residual capacity in $G_{f^*}$.
 </details>
 
 ---
 
-### Exercise 2: Residual Network Trace & Min-Cut Extraction
-- **Difficulty**: `Level 0`
-- **Learning Objectives**: Execute the Edmonds-Karp (`BFS`) algorithm step-by-step on concrete transport networks, maintain forward and backward residual capacities in $G_f$, and extract the minimum $s$-$t$ cut $(A, B)$ from the terminal residual graph.
-- **Prerequisites**: [`theory/fundamentals.md` (Sections 7–10)](../theory/fundamentals.md#7-algorithmic-model-residual-graphs-and-augmenting-paths)
+## Level 1 — Standard Baseline Implementation & Sensitivity
 
-**Statement**:  
-Consider the transport network $G = (V, E, c)$ with $V = \{S, U, V, W, Z, X, T\}$ and directed capacities (FIUBA `6_networkFlow` Exercise 7):
-$$S \to V: 6, \quad S \to W: 3, \quad S \to U: 5, \quad V \to T: 3, \quad V \to W: 1, \quad W \to T: 7,$$
-$$U \to W: 1, \quad U \to Z: 2, \quad Z \to W: 3, \quad W \to Z: 9, \quad Z \to X: 3.$$
-1. Identify and resolve any structural anomalies (antiparallel arcs or dead-end vertices) before running Ford-Fulkerson.
-2. Trace the **Edmonds-Karp** algorithm iteration by iteration. For each step, list the shortest augmenting path $P$ found by BFS (breaking ties alphabetically), its bottleneck capacity $\Delta(P)$, and the updated residual capacities $c_f$ on all affected forward and backward arcs.
-3. Determine the maximum flow value $|f^*|$ and explicitly give the partition $(A, B)$ of the minimum $s$-$t$ cut. Verify that $c(A, B) = |f^*|$ by listing all forward and backward original arcs crossing between $A$ and $B$.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-
-Notice that $Z \to W$ (capacity 3) and $W \to Z$ (capacity 9) form an antiparallel pair, and $Z \to X$ (capacity 3) leads to a vertex $X \ne T$ with out-degree $0$. Can any valid flow ever use $Z \to X$?
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-
-The shortest paths of length 2 from $S$ to $T$ are $S \to V \to T$ (bottleneck $\min(6,3)=3$) and $S \to W \to T$ (bottleneck $\min(3,7)=3$). After augmenting along both, find the remaining paths of length 3 and 4 from $S$ to $T$ via $V \to W \to T$, $U \to W \to T$, and $U \to Z \to W \to T$.
-</details>
-
----
-
-## Level 1 — Mathematical Modeling
-
-### Exercise 3: Incremental & Decremental Edge Capacity Updates
+### Exercise 2: Bounded-Degree Bipartite Allocation & Sensitivity Updates
 - **Difficulty**: `Level 1`
-- **Learning Objectives**: Perform sensitivity analysis on an already-computed integral maximum flow $f^*$ in linear time $O(V + E)$ when a single arc's capacity increases or decreases by $1$ unit, without recomputing max-flow from scratch.
-- **Prerequisites**: [`theory/fundamentals.md` (Sections 7, 10)](../theory/fundamentals.md#10-correctness-proofs)
-
-**Statement**:  
-Let $\mathcal{N} = (G=(V,E), c, s, t)$ be a flow network with integer capacities, and suppose you are given an integral maximum flow $f^*$ together with its final residual graph $G_{f^*}$.
-1. **Incremental Update ($+1$)**: Suppose the capacity of a single directed arc $e_0 = (u_0, v_0) \in E$ is increased by $1$ unit ($c'(e_0) = c(e_0) + 1$). Design an $O(V + E)$ algorithm to compute the new maximum flow $f^{\text{new}}$ and prove its correctness.
-2. **Decremental Update ($-1$)**: Suppose instead that the capacity of $e_0 = (u_0, v_0) \in E$ is *decreased* by $1$ unit ($c'(e_0) = c(e_0) - 1 \ge 0$). Design an $O(V + E)$ algorithm to repair $f^*$ into a valid flow and compute the new maximum flow in $\mathcal{N}'$.
+- **Learning Objectives**: Formulate degree-constrained bipartite matching as a maximum flow problem and implement $O(V + E)$ sensitivity updates when edge capacities change.
+- **Statement**:
+  A municipal health authority must assign $n$ doctors to $m$ clinics. Each doctor $i$ can work at most $d_i \in \mathbb{Z}^+$ shifts per week. Each clinic $j$ requires at least $L_j$ and at most $U_j$ shifts per week. Doctor $i$ is qualified to serve at clinic $j$ if $(i, j) \in E_{\text{qual}}$.
+  1. Formulate this assignment problem as a maximum flow network $\mathcal{N} = (G', c, s, t)$. Specify all vertices, directed edges, and capacities.
+  2. Prove that an integer maximum flow in $\mathcal{N}$ corresponds to an optimal feasible schedule.
+  3. **Sensitivity Analysis**: Suppose an optimal flow $f^*$ has been computed. A single edge capacity $c(e)$ is increased by 1 unit ($c'(e) = c(e) + 1$). Show how to compute the new maximum flow in $O(V + E)$ time without recomputing from scratch.
+  4. Now suppose $c(e)$ is decreased by 1 unit ($c'(e) = c(e) - 1$) on an edge where $f^*(e) = c(e)$. Describe how to restore feasibility and compute the new maximum flow in $O(V + E)$ time.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-For part (1), increasing $c(u_0, v_0)$ by $1$ increases $c_{f^*}(u_0, v_0)$ by $1$. By how much can the maximum flow increase when one edge's capacity goes up by $1$? How many BFS searches in $G_{f^*}$ are needed?
+Create edges $s \to i$ with capacity $d_i$, edges $i \to j$ with capacity 1 for qualified pairs, and edges $j \to t$ with capacity $U_j$.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-For part (2), if $f^*(u_0, v_0) \le c(u_0, v_0) - 1$, $f^*$ is already feasible and optimal! If $f^*(u_0, v_0) = c(u_0, v_0)$, you must first reduce $f^*(u_0, v_0)$ by $1$. If $e_0$ lies on a directed cycle of positive flow, you can reroute around the cycle; otherwise, you can pull back $1$ unit of flow from $u_0$ to $s$ and from $t$ to $v_0$ via BFS in $G_{f^*}$, and then try one augmenting BFS from $s$ to $t$.
+If capacity increases on $e = (u, v)$, check if there is an augmenting path in $G_f \cup \{(u, v)\}$ using BFS. If capacity decreases on a saturated edge, push 1 unit back along a $v$-$u$ path or reduce flow along paths to $s$ and $t$.
 </details>
 
 ---
 
-### Exercise 4: Bounded-Degree Bipartite Allocation (Libraries, Hospitals & Ergonomic Lighting)
-- **Difficulty**: `Level 1`
-- **Learning Objectives**: Model constrained matching and multi-unit resource allocation problems as integer flow networks, extract explicit assignments from arc flows, and analyze the exact complexity in terms of problem parameters.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.1)](../theory/fundamentals.md#131-maximum-bipartite-matching-k%C3%B6nigs-theorem-and-halls-theorem)
+## Level 2 — Structural Variants & Core Problem Solving
 
-**Statement**:  
-Formulate and analyze flow-network algorithms for the following three allocation problems:
-1. **Ergonomic Floor-Plan Lighting** (FIUBA Parcial 2 `5_08-06-26_PC1.pdf`): A floor plan has $n$ switches $S = \{s_1, \dots, s_n\}$ and $n$ lamps $L = \{l_1, \dots, l_n\}$. An oracle `visible(s_i, l_j)` returns in $O(1)$ time whether lamp $l_j$ is visible from switch $s_i$. A lighting design is *ergonomic* if every switch controls a unique lamp ($1$-to-$1$ bijection) that is visible from it. Design an algorithm to decide if the floor plan is ergonomic and return the assignment.
-2. **University Library Loans** (FIUBA `6_networkFlow` Ej. 11) & **Flatmates Dinner Schedule** (Parcial 2 `2_14-07-25_RC1.pdf`):
-   - *(a)* A library has $B$ distinct book titles, with $3$ copies of each title. Each of the $A$ students submits a wishlist of distinct titles and may borrow at most $10$ books in total. Maximize the total number of loaned books.
-   - *(b)* $n$ flatmates must assign exactly $1$ cook to each of the next $n$ nights. Each flatmate $i$ is available on a subset $N_i \subseteq \{1, \dots, n\}$ of nights and refuses to cook on more than $2$ nights in total. Decide whether a valid schedule exists.
-3. **Hospital Specialty & Time-Slot Scheduling** (FIUBA `6_networkFlow` Ej. 15): A hospital has $D$ doctors and $P$ patients. Each doctor $d$ has a medical specialty $\text{spec}(d)$ and a set of available time slots $T_d$. Each patient $p$ requires a single appointment in specialty $\text{req}(p)$ and has available time slots $T_p$. Maximize the total number of scheduled appointments.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-
-In all three problems, why does the Integrality Theorem guarantee that fractional assignments (e.g., $0.5$ of a lamp or $0.5$ of a book) never occur when we run Edmonds-Karp or Dinic?
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-
-For Hospital Scheduling (part 3), a patient $p$ can be matched with a doctor $d$ at time slot $\tau \in T_p \cap T_d$ only if $\text{req}(p) = \text{spec}(d)$, and each patient needs at most $1$ appointment total while each doctor can treat at most $1$ patient per time slot $\tau$. How should you represent `(doctor, slot)` pairs vs. `patient` nodes?
-</details>
-
----
-
-### Exercise 5: Multi-Source Supply & Demand Feasibility (Armored Trucks & Playoff Logistics)
-- **Difficulty**: `Level 1`
-- **Learning Objectives**: Model multi-source, multi-sink transshipment networks with arbitrary internal routing and edge capacities via a single $s^*$-$t^*$ maximum flow problem.
-- **Prerequisites**: [`theory/fundamentals.md` (Sections 2.2, 13.5)](../theory/fundamentals.md#135-circulations-with-node-demands-and-edge-lower-bounds)
-
-**Statement**:  
-You are given a directed road network $G = (V, E)$ where each arc $e = (u, v) \in E$ represents a road segment with maximum truck capacity $c(e) > 0$ (FIUBA `6_networkFlow` Ej. 17 *"Tito"* and Parcial 2 `6_08-06-26_RC1.pdf` *"Hollander & Rozanov"*). Each vertex $v \in V$ has an integer weight $w(v) \in \mathbb{Z}$:
-- If $w(v) > 0$, vertex $v$ is a **supply depot** (or hideout) from which up to $w(v)$ units of cargo can be picked up.
-- If $w(v) < 0$, vertex $v$ is a **demand station** (or playoff arena) that must receive at least $|w(v)| = -w(v)$ units of cargo.
-- If $w(v) = 0$, vertex $v$ is a pure **transshipment hub** where cargo can be transferred between trucks.
-
-Design a polynomial-time algorithm using Network Flows to determine whether all demand stations can simultaneously receive their required cargo without exceeding any road's truck capacity or any depot's available supply. Prove correctness and analyze the time complexity in terms of $|V|$ and $|E|$.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-
-Notice the phrasing: a depot with $w(v) > 0$ provides *up to* $w(v)$ units (it does not force all $w(v)$ units to be used if total supply exceeds total demand), whereas every demand station with $w(v) < 0$ *must* receive $-w(v)$ units.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-
-Connect a super-source $s^*$ to every depot $v$ ($w(v) > 0$) with capacity $w(v)$, and connect every demand station $u$ ($w(u) < 0$) to a super-sink $t^*$ with capacity $-w(u)$. What exact target value must the maximum $s^*$-$t^*$ flow achieve for all demands to be satisfied?
-</details>
-
----
-
-## Level 2 — Algorithm Construction & Elementary Proofs
-
-### Exercise 6: Edge-Disjoint Paths in Directed & Undirected Street Networks
+### Exercise 3: Edge-Disjoint Paths in Directed Graphs & Menger's Theorem
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Formulate Menger's Edge-Disjoint Paths theorem on directed and undirected graphs, and rigorously prove why bidirectional unit arcs $(u, v)$ and $(v, u)$ in an undirected graph never cause two paths to traverse the same undirected street in opposite directions.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.2)](../theory/fundamentals.md#132-edge-disjoint-and-vertex-disjoint-paths-mengers-theorems-1927)
-
-**Statement**:  
-Carlos has $k = 5$ children who refuse to walk along any city block (street segment) traversed by any of their siblings on the way from their home $s$ to their school $t$, although they are willing to cross the same street corners (intersections/vertices) (FIUBA `6_networkFlow` Ej. 10 & Ej. 13). The city street map is given as an **undirected** graph $G = (V, E)$ with $s, t \in V$.
-1. Show how to transform the undirected graph $G$ into a directed flow network $\mathcal{N}$ to decide if $k$ edge-disjoint $s$-$t$ paths exist.
-2. **Crucial Theoretical Subproblem** (Slide 23 of FIUBA Lecture 19a): Suppose we replace each undirected street $\{u, v\} \in E$ with two antiparallel directed arcs $(u, v)$ and $(v, u)$, each of capacity $1$. A student objects: *"What if the maximum flow sends $1$ child from $u$ to $v$ along $(u, v)$ and another child from $v$ to $u$ along $(v, u)$? Then two children used the same street $\{u, v\}$!"* Prove mathematically that any integral flow $f$ can be transformed in $O(E)$ time into an integral flow $f'$ of the **same value** $|f'| = |f|$ such that $\min(f'(u, v), f'(v, u)) = 0$ for every $\{u, v\} \in E$, and explain how to decompose $f'$ into $k$ explicit edge-disjoint walks.
+- **Learning Objectives**: Apply flow networks to compute maximum collections of edge-disjoint paths and deduce Menger's Theorem.
+- **Statement**:
+  Given a directed graph $G = (V, E)$ and two vertices $s, t \in V$:
+  1. Show how to compute the maximum number of edge-disjoint directed paths from $s$ to $t$ using maximum flow.
+  2. What edge capacities are assigned, and which flow algorithm yields the most efficient running time?
+  3. Prove **Menger's Theorem (Edge Version)**: the maximum number of pairwise edge-disjoint $s$-$t$ paths equals the minimum number of edges whose removal disconnects all directed paths from $s$ to $t$.
+  4. Give an algorithm to output the explicit edge-disjoint paths from the final flow.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-Suppose for some undirected edge $\{u, v\}$, a flow $f$ has $f(u, v) = 1$ and $f(v, u) = 1$. What is the net contribution of these two arcs to $f^{\text{in}}(u) - f^{\text{out}}(u)$ and $f^{\text{in}}(v) - f^{\text{out}}(v)$?
+Assign capacity $c(e) = 1$ to every edge in $E$. By the Integrality Theorem, the maximum flow value is an integer $k$.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-Set $f'(u, v) = f(u, v) - \min(f(u,v), f(v,u))$ and $f'(v, u) = f(v, u) - \min(f(u,v), f(v,u))$. Verify that $f'$ satisfies capacity constraints, flow conservation at every vertex, and $|f'| = |f|$.
+Decompose the unit flow into paths using flow decomposition: repeatedly trace an $s$-$t$ path using edges with $f(e) = 1$ and subtract 1 unit.
 </details>
 
 ---
 
-### Exercise 7: Vertex-Disjoint Paths, Satellite Robustness & Tactical Pressing
+### Exercise 4: Vertex-Disjoint Paths via Vertex Splitting
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Apply the vertex-splitting transformation $(v_{\text{in}} \to v_{\text{out}})$ to solve vertex-disjoint path and minimum vertex-cut problems across three distinct topologies.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.2)](../theory/fundamentals.md#132-edge-disjoint-and-vertex-disjoint-paths-mengers-theorems-1927)
-
-**Statement**:  
-Solve the following three vertex-capacity and vertex-cut problems using network flows:
-1. **Satellite Network Robustness** (FIUBA `6_networkFlow` Ej. 16): A communication network between a spacecraft $s$ and Earth $t$ consists of $n$ relay satellites. Pairs of satellites can communicate bidirectionally; a subset $S_0$ communicates with $s$, and a subset $T_0$ communicates with $t$. Find the **minimum number of satellites** whose failure completely disconnects $s$ from $t$, and output the exact list of those critical satellites.
-2. **Scaloni's Tactical Pressing** (FIUBA Parcial 2 `3_10-11-25_PC2.pdf`): An opposing football team starts play at their goalkeeper $g$ (who cannot be man-marked). A directed graph $G = (V, E)$ specifies which player $u$ can pass the ball to which player $v$, and a subset $M \subseteq V \setminus \{g\}$ of players are in position to score a goal. Find the **minimum subset of field players** $C \subseteq V \setminus \{g\}$ that Argentina must man-mark (block from receiving/passing the ball) so that no pass sequence from $g$ can reach any player in $M$.
-3. **Grid Escape Paths** (FIUBA Parcial 2 `1_09-06-25_PC1.pdf`): Given an $n \times n$ undirected grid graph and $m$ distinct starting cells $(i_1, j_1), \dots, (i_m, j_m)$, determine whether there exist $m$ **vertex-disjoint** paths (sharing no grid cells at all, not even starting or boundary cells) from the $m$ starting cells to $m$ distinct cells on the outer border of the grid.
+- **Learning Objectives**: Master the vertex-splitting transformation to enforce vertex capacities and find internally vertex-disjoint paths.
+- **Statement**:
+  Let $G = (V, E)$ be a directed graph. Two directed $s$-$t$ paths are **internally vertex-disjoint** if they share no vertices other than $s$ and $t$.
+  1. Describe the **vertex-splitting transformation**: for each vertex $v \in V \setminus \{s, t\}$, replace $v$ with two vertices $v_{\text{in}}$ and $v_{\text{out}}$ connected by an arc $(v_{\text{in}}, v_{\text{out}})$.
+  2. What capacities are placed on internal arcs $(v_{\text{in}}, v_{\text{out}})$ and on original edges $(u_{\text{out}}, v_{\text{in}})$?
+  3. Prove that the maximum flow in the transformed network equals the maximum number of internally vertex-disjoint $s$-$t$ paths in $G$.
+  4. Prove **Menger's Theorem (Vertex Version)** as a direct corollary of the Max-Flow Min-Cut Theorem on the transformed graph.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-In all three problems, each vertex $v$ can be used at most once (or destroyed at unit cost). Split every vulnerable vertex $v$ into $v_{\text{in}} \to v_{\text{out}}$ with an internal arc of capacity $1$, and give all external pass/communication arcs capacity $\infty$.
+Setting capacity $c(v_{\text{in}}, v_{\text{out}}) = 1$ guarantees that at most 1 unit of flow can pass through vertex $v$.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-In parts (1) and (2), once the maximum flow $f^*$ and residual reachable set $A$ from the source are computed, which arcs cross the minimum cut $(A, B)$? Because external arcs have capacity $\infty$, every cut arc must be an internal vertex arc $(v_{\text{in}}, v_{\text{out}})$ with $v_{\text{in}} \in A$ and $v_{\text{out}} \in B$!
+Original edges $(u, v)$ become directed arcs from $u_{\text{out}}$ to $v_{\text{in}}$ with capacity $\infty$ (or 1).
 </details>
 
 ---
 
-### Exercise 8: Pathological Ford-Fulkerson: Exponential & Irrational Counterexamples
+### Exercise 5: Multi-Source Multi-Sink Supply-Demand Feasibility
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Prove why unguided Ford-Fulkerson is not a polynomial-time algorithm on integer networks and does not even terminate on irrational networks.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 12)](../theory/fundamentals.md#12-limitations-and-counterexamples)
-
-**Statement**:  
-1. Consider the 4-vertex diamond network with $V = \{s, u, v, t\}$ and capacities $c(s, u) = c(s, v) = c(u, t) = c(v, t) = 2^k$ and $c(u, v) = 1$. Show that the binary encoding of this instance has size $\Theta(k)$ bits, yet an adversarial DFS augmenting-path oracle forces Ford-Fulkerson to execute $2^{k+1}$ augmentations. How many augmentations does Edmonds-Karp (`BFS`) take on the exact same instance?
-2. Let $\phi = \frac{\sqrt{5}-1}{2}$ be the positive root of $\phi^2 + \phi - 1 = 0$. Prove by induction on $m \ge 1$ that $\phi^{m+2} = \phi^m - \phi^{m+1}$. Using this identity, trace the first $4$ augmentations of Zwick's 3-bridge network with bridge capacities $(e_1, e_2, e_3) = (1, \phi, \phi^2)$ and outer capacities $M = 10$, showing that after $2m+1$ augmentations the residual capacities of the three bridges are a permutation of $(\phi^{m+1}, \phi^{m+2}, 0)$, and compute the exact irrational limit $\lim_{m \to \infty} |f_m| = 2 + \sqrt{5} < 30 = |f^*|$.
+- **Learning Objectives**: Handle multiple sources and sinks with designated supply and demand quantities using super-source and super-sink gadgets.
+- **Statement**:
+  Let $G = (V, E)$ have capacities $c: E \to \mathbb{R}^+$. A subset of vertices $S \subset V$ are sources with supplies $s(u) > 0$ for $u \in S$. A disjoint subset $T \subset V$ are sinks with demands $d(v) > 0$ for $v \in T$. Conservation must hold at all intermediate nodes $V \setminus (S \cup T)$. Total supply equals total demand: $\sum_{u \in S} s(u) = \sum_{v \in T} d(v) = D$.
+  1. Construct a single-source single-sink network $\mathcal{N}^* = (G^*, c^*, s^*, t^*)$ equivalent to the multi-source multi-sink problem.
+  2. Prove that all demands can be satisfied if and only if the maximum flow in $\mathcal{N}^*$ has value exactly $D$.
+  3. State the generalized cut condition: prove that a feasible routing exists if and only if for every subset $A \subseteq V$, the capacity of edges exiting $A$ is at least the net demand of $A$:
+     $$c(A, V \setminus A) \ge \sum_{v \in A \cap T} d(v) - \sum_{u \in A \cap S} s(u)$$
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-For part (1), in Edmonds-Karp, the initial shortest paths in $G$ are $s \to u \to t$ (length 2, bottleneck $2^k$) and $s \to v \to t$ (length 2, bottleneck $2^k$), bypassing the length-3 path $s \to u \to v \to t$ completely!
+Add a super-source $s^*$ with edges $(s^*, u)$ of capacity $s(u)$, and a super-sink $t^*$ with edges $(v, t^*)$ of capacity $d(v)$.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-For part (2), multiply both sides of $\phi^2 = 1 - \phi$ by $\phi^m$ to immediately obtain $\phi^{m+2} = \phi^m - \phi^{m+1}$, which shows that pushing $\phi^{m+1}$ units of flow through an arc of residual capacity $\phi^m$ leaves residual capacity $\phi^{m+2}$.
+Apply the Max-Flow Min-Cut Theorem to $(S^*, T^*)$ where $S^* = \{s^*\} \cup A$.
 </details>
 
 ---
 
-### Exercise 9: Municipal Commission with Political Quotas
+### Exercise 6: Pathological Ford-Fulkerson: Exponential Augmentations & Irrational Divergence
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Construct a multi-layered flow network combining uniqueness constraints (1 club per person, 1 representative per club) with global group upper bounds ($\le \lfloor n/2 \rfloor$ per political party).
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.1)](../theory/fundamentals.md#131-maximum-bipartite-matching-k%C3%B6nigs-theorem-and-halls-theorem)
-
-**Statement**:  
-A town is forming a cultural commission consisting of one representative from each of its $n$ clubs $C_1, \dots, C_n$ (FIUBA `6_networkFlow` Ej. 14 & RPL `6_redes/ej14.py`). There are $H$ residents. Each resident $h \in \{1, \dots, H\}$ belongs to a single political party $p(h) \in \{P_1, \dots, P_k\}$ and is a member of zero or more clubs $\mathcal{C}(h) \subseteq \{C_1, \dots, C_n\}$.
-A valid commission must satisfy three rules:
-1. Every club $C_j$ is represented by **exactly one** of its members.
-2. Each resident $h$ can represent **at most one** club.
-3. Each political party $P_r$ can have **at most $\lfloor n/2 \rfloor$** members on the commission.
-
-Design a polynomial-time algorithm using Network Flows to find a valid list of $n$ club representatives (or report that none exists). Specify every vertex layer, every arc direction and capacity, prove correctness, and state the time complexity using Dinic's algorithm and Edmonds-Karp.
+- **Learning Objectives**: Understand the failure modes of generic Ford-Fulkerson when augmenting paths are chosen poorly or capacities are irrational.
+- **Statement**:
+  1. **Exponential Augmentations**: Construct an unscaled network with 4 vertices $\{s, u, v, t\}$ and integer capacity $M = 10^6$ on $(s, u), (s, v), (u, t), (v, t)$ and capacity $1$ on $(u, v)$. Show that generic Ford-Fulkerson can alternate augmentations through $(u, v)$, taking $2M$ augmentations.
+  2. **Zwick's Irrational Divergence**: Let $r = \frac{\sqrt{5} - 1}{2} \approx 0.618$ (the golden ratio conjugate, satisfying $r^2 = 1 - r$). Consider a 6-vertex network with irrational capacities $1, r, r^2$.
+     Describe why choosing a specific infinite sequence of augmenting paths causes the flow value to converge to $1 + \sum_{k=1}^\infty r^k < 4$, while the true maximum flow is $M > 100$.
+  3. Explain why Edmonds-Karp (BFS) and Dinic's algorithm are completely immune to both pathological behaviors.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-Instead of a 2-layer bipartite graph (`Residents` $\to$ `Clubs`), you must restrict the total flow passing through all residents of party $P_r$ to at most $\lfloor n/2 \rfloor$. Where should the `Party` vertices be placed?
+In the 4-vertex network, the alternating augmenting paths are $s \to u \to v \to t$ (bottleneck 1) and $s \to v \to u \to t$ (bottleneck 1, using residual backward edge $(v, u)$).
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-Route flow through four layers: $s \to \text{Clubs } C_j \text{ (cap } 1) \to \text{Residents } h \in C_j \text{ (cap } 1) \to \text{Party } p(h) \text{ (cap } 1) \to t \text{ (cap } \lfloor n/2 \rfloor)$!
+In Zwick's network, the residual capacities of critical edges form geometric sequences $r^k$ that shrink rapidly, causing the algorithm to loop infinitely without terminating or reaching the maximum flow.
 </details>
 
 ---
 
-## Level 3 — Non-Trivial Design & Tight Analysis
-
-### Exercise 10: Airline Fleet Scheduling via Circulations with Lower Bounds
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Model minimum-resource DAG path-covering problems using circulations with edge lower bounds $[1, 1]$ and node demands.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.5)](../theory/fundamentals.md#135-circulations-with-node-demands-and-edge-lower-bounds)
-
-**Statement**:  
-An airline must operate $m$ scheduled flight segments $F_1, \dots, F_m$ in a single day (FIUBA `6_networkFlow` Ej. 12 & Lecture 16; Kleinberg-Tardos 7.8). Each flight $i$ departs from origin airport $o_i$ at time $s_i$ and arrives at destination airport $d_i$ at time $f_i$ ($s_i < f_i$). We are also given the repositioning transit time $\tau(a, b)$ required to fly an empty plane from airport $a$ to airport $b$ (with $\tau(a, a) = 0$) plus minimum turnaround maintenance time $\delta \ge 0$.
-A single physical aircraft can serve flight $j$ after serving flight $i$ ($i$ can reach $j$) if and only if:
-$$f_i + \tau(d_i, o_j) + \delta \le s_j.$$
-Given an integer fleet size $k$, design a polynomial-time algorithm using **Circulations with Demands and Lower Bounds** to decide whether all $m$ flights can be operated using at most $k$ aircraft, and show how to find the minimum possible fleet size $k^*$.
+### Exercise 7: Municipal Committee Selection with Political and Demographic Quotas
+- **Difficulty**: `Level 2`
+- **Learning Objectives**: Model multiple simultaneous overlapping constraints (demographic, political, and institutional) via multi-layer flow networks.
+- **Statement**:
+  A city council must form a charter reform committee of $k$ citizens chosen from a pool of $n$ applicants. Each applicant $i$ has:
+  - An affiliation with one political party $P_a \in \{P_1, \dots, P_p\}$.
+  - A residence in one municipal district $D_b \in \{D_1, \dots, D_d\}$.
+  - An area of expertise $E_c \in \{E_1, \dots, E_e\}$.
+  The committee must satisfy simultaneously:
+  - At most $u_a$ members from political party $P_a$.
+  - At least $l_b$ and at most $r_b$ members from district $D_b$.
+  - At least $m_c$ members with expertise $E_c$.
+  1. Formulate this selection problem as a flow network with lower and upper bounds or as a circulation with demands.
+  2. Detail all vertex layers, directed arcs, and capacity bounds.
+  3. Explain how to extract the chosen committee from the resulting integral flow.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-Split each flight $i$ into two nodes $u_i$ (departure of flight $i$) and $v_i$ (arrival of flight $i$), connected by a mandatory flight arc $(u_i, v_i)$ with lower bound $L = 1$ and upper bound $C = 1$ (since every flight must be flown by exactly 1 plane).
+Construct a layered network: Source $\to$ Parties $\to$ Applicants $\to$ Districts $\to$ Expertise $\to$ Sink.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-If flight $j$ is reachable after flight $i$, add a transition arc $(v_i, u_j)$ with bounds $[0, 1]$. Add a source $s$ with demand $-k$, a sink $t$ with demand $+k$, arcs $(s, u_i)$ and $(v_i, t)$ with bounds $[0, 1]$, and a bypass arc $(s, t)$ with bounds $[0, k]$ to absorb unused planes!
+Each applicant is represented by an internal vertex with capacity 1 to ensure an applicant is chosen at most once.
 </details>
 
 ---
 
-### Exercise 11: Bounded-Frequency Survey Design
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Formulate two-sided degree-constrained subgraph problems as circulations with lower and upper capacity bounds $[L_e, C_e]$.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.5)](../theory/fundamentals.md#135-circulations-with-node-demands-and-edge-lower-bounds)
+## Level 4 — Rigorous Mathematical Proofs, Hardness & Invariants
 
-**Statement**:  
-A company sells $k$ products $P_1, \dots, P_k$ to $n$ customers $U_1, \dots, U_n$ (FIUBA Lecture 16 *"Diseño de encuestas"*; Kleinberg-Tardos 7.7). For each customer $i$, we know the subset $B_i \subseteq \{1, \dots, k\}$ of products they have purchased in the past. We want to design a personalized survey for each customer subject to four rules:
-1. Customer $i$ can only be asked about products they actually purchased ($j \in B_i$), and at most once per product.
-2. Customer $i$ must be asked between $c_i$ and $c'_i$ questions in total ($0 \le c_i \le c'_i \le |B_i|$).
-3. Product $j$ must be surveyed across between $p_j$ and $p'_j$ distinct customers in total ($0 \le p_j \le p'_j \le n$).
-
-Show how to model this problem as a **Circulation with Lower Bounds** in a directed graph with $n + k + 2$ vertices and zero node demands ($d(v) = 0$ for all $v$). Then apply the two-step reduction of Section 13.5 to convert it into a standard $s^*$-$t^*$ Max-Flow instance.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-
-Create a source node $s$, customer nodes $u_1, \dots, u_n$, product nodes $v_1, \dots, v_k$, and a sink node $t$. What capacity intervals $[L_e, C_e]$ should be placed on $(s, u_i)$, $(u_i, v_j)$, and $(v_j, t)$?
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-
-To turn the $s$-$t$ flow into a closed **circulation** where $f^{\text{in}}(v) = f^{\text{out}}(v)$ at *every* vertex including $s$ and $t$, add a single return arc $(t, s)$ with lower bound $0$ and upper bound $\infty$ (or $\sum_{i=1}^n c'_i$).
-</details>
-
----
-
-### Exercise 12: Constructive König's Theorem & Exact Minimum-Weight Vertex Cover on Bipartite Graphs
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Generalize König's Theorem from unweighted bipartite graphs to **arbitrary positive vertex weights** $w(v) > 0$, proving that Minimum-Weight Vertex Cover on bipartite graphs is solvable **exactly** in polynomial time via Minimum Cut.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.1)](../theory/fundamentals.md#131-maximum-bipartite-matching-k%C3%B6nigs-theorem-and-halls-theorem)
-
-**Statement**:  
-In FIUBA Parcial 2 (`3_10-11-25_PC2.pdf`, Exercise 4), students were given a bipartite graph $G = (L \cup R, E)$ with positive vertex weights $w : L \cup R \to \mathbb{R}_{>0}$ and told: *"We want to find a Vertex Cover of minimum total weight. This problem is NP-hard, so we will apply an approximation algorithm..."*
-1. **Refute the NP-hardness claim on bipartite graphs**: Prove that while Minimum-Weight Vertex Cover is NP-hard on *general* graphs, on **bipartite** graphs $G = (L \cup R, E)$ it can be solved **optimally in polynomial time** using a single Minimum $s$-$t$ Cut computation!
-2. Explicitly construct the flow network $\mathcal{N} = (G', c, s, t)$, prove that every finite-capacity $s$-$t$ cut $(A, B)$ corresponds bijectively to a valid vertex cover $C = (L \setminus A) \cup (R \cap A)$ of weight $w(C) = c(A, B)$, and deduce how to solve **Maximum-Weight Independent Set** on bipartite graphs in polynomial time as a corollary.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-
-Look closely at our proof of König's Theorem (Theorem 13.1 in `theory/fundamentals.md`): in the unweighted case, we set $c(s, u) = 1$ for $u \in L$, $c(v, t) = 1$ for $v \in R$, and $c(u, v) = \infty$ for $(u, v) \in E$. What happens if we replace $1$ with $w(u)$ and $w(v)$?
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-
-Recall that $I \subseteq V$ is an independent set if and only if $C = V \setminus I$ is a vertex cover, and $w(I) = \sum_{v \in V} w(v) - w(C)$.
-</details>
-
----
-
-### Exercise 13: Project Selection (Maximum Weight Closure) & Open-Pit Mining
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Apply the Maximum Weight Closure reduction to solve prerequisite-constrained portfolio and spatial excavation problems, and handle conditional synergy bonuses.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.3)](../theory/fundamentals.md#133-project-selection-maximum-weight-closure)
-
-**Statement**:  
-1. An open-pit mine is divided into underground blocks $B = \{1, \dots, n\}$. Block $i$ contains ore worth $v_i \ge 0$ dollars and costs $c_i \ge 0$ dollars to excavate (net value $p_i = v_i - c_i \in \mathbb{Z}$). To excavate block $i$, all blocks directly above it in the geological dependency set $D_i \subseteq B$ must first be excavated. Formulate the problem of selecting which blocks to excavate to maximize net profit as a Minimum Cut problem.
-2. **Synergy Extension**: Suppose additionally that for certain pairs of projects $\{i, j\}$, if **both** $i$ and $j$ are selected, the company receives an extra synergy bonus $b_{ij} > 0$. Show how to extend the closure network with one auxiliary vertex per synergy pair to still solve the problem optimally via Minimum Cut.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-
-For part (2), earning the bonus $b_{ij} > 0$ is like a "virtual project" $z_{ij}$ with positive profit $+b_{ij}$ that can only be selected if *both* project $i$ and project $j$ are selected!
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-
-Add a node $z_{ij}$ with profit $+b_{ij}$ (so an arc $(s, z_{ij})$ of capacity $b_{ij}$) and two dependency arcs $(z_{ij}, i)$ and $(z_{ij}, j)$ of capacity $\infty$. Verify that $z_{ij}$ can belong to the $s$-side of a finite cut if and only if both $i$ and $j$ belong to the $s$-side.
-</details>
-
----
-
-## Level 4 — Advanced Techniques, Reductions & Synthesis
-
-### Exercise 14: Mathematical Baseball Elimination & Certificate of Elimination
+### Exercise 8: Circulations with Demands and Lower Bounds (Hoffman's Condition)
 - **Difficulty**: `Level 4`
-- **Learning Objectives**: Construct the Schwartz (1966) Baseball Elimination flow network and prove that whenever a team is eliminated, the minimum $s$-$t$ cut yields a subset of teams $R$ whose average final win count strictly exceeds $w_z + r_z$.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.4)](../theory/fundamentals.md#134-baseball-elimination-schwartz-1966)
-
-**Statement**:  
-Consider a 4-team division with current standings and remaining head-to-head games:
-
-| Team $i$ | Wins $w_i$ | Remaining $r_i$ | vs. NY | vs. BAL | vs. BOS | vs. TOR |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **New York (NY)** | 75 | 28 | — | 3 | 8 | 7 |
-| **Baltimore (BAL)** | 71 | 28 | 3 | — | 2 | 7 |
-| **Boston (BOS)** | 69 | 27 | 8 | 2 | — | 0 |
-| **Toronto (TOR)** | 63 | 27 | 7 | 7 | 0 | — |
-
-*(Note: Remaining games outside this 4-team group are already accounted for in $r_z$; assume for testing Toronto that $r_{\text{TOR}} = 27$ so Toronto can finish with at most $W = 63 + 27 = 90$ wins, while the remaining games among $\{\text{NY, BAL, BOS}\}$ are as shown in the table.)*
-1. Construct the Baseball Elimination flow network for **Toronto ($z = \text{TOR}$)**, find the maximum flow and minimum cut, and determine whether Toronto is mathematically eliminated from finishing in first place (or tied for first).
-2. **General Proof**: Prove that for any League instance, if team $z$ is eliminated ($|f^*| < \sum_{i < j} g_{ij}$), the set of team vertices $R = \{i \ne z : v_i \in A^*\}$ on the $s$-side of the minimum cut $(A^*, B^*)$ satisfies
-   $$\frac{\sum_{i \in R} w_i + \sum_{\{i, j\} \subseteq R} g_{ij}}{|R|} > w_z + r_z.$$
+- **Learning Objectives**: Formulate and prove the circulation feasibility conditions with lower bounds $\ell(e) \le f(e) \le c(e)$ and demands $d(v)$, establishing Hoffman's Circulation Theorem.
+- **Statement**:
+  Let $G = (V, E)$ be a directed graph where each arc $e$ has lower bound $\ell(e) \ge 0$ and capacity $c(e) \ge \ell(e)$. Each vertex $v$ has demand $d(v) \in \mathbb{R}$ such that $\sum_{v \in V} d(v) = 0$.
+  A valid circulation satisfies:
+  $$\ell(e) \le f(e) \le c(e) \quad \forall e \in E$$
+  $$\sum_{e \in \delta^+(v)} f(e) - \sum_{e \in \delta^-(v)} f(e) = -d(v) \quad \forall v \in V$$
+  1. Transform this problem into a standard maximum flow problem without lower bounds by defining an offset flow $f_0(e) = \ell(e)$ and modified demands $d'(v) = d(v) + \ell^{\text{in}}(v) - \ell^{\text{out}}(v)$.
+  2. Construct the single-source single-sink network $\mathcal{N}^* = (G^*, c^*, s^*, t^*)$.
+  3. Prove **Hoffman's Circulation Theorem**: a feasible circulation exists if and only if for every subset of vertices $S \subseteq V$:
+     $$\sum_{e \in \delta^-(S)} c(e) \ge \sum_{e \in \delta^+(S)} \ell(e) + \sum_{v \in S} d(v)$$
+  4. Apply this theorem to an airline fleet scheduling problem where flights have minimum pilot requirements and time-window connection bounds.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-For part (1), Toronto can reach at most $W = 63 + 27 = 90$ wins. Notice that NY has $75$ wins, BOS has $69$ wins, and they play $g_{\text{NY, BOS}} = 8$ games against each other! Wait: $75 + 69 + 8 = 152$ across 2 teams (average 76), what if we include BAL? Check the capacities $W - w_i$: for NY it is $90 - 75 = 15$, for BAL it is $90 - 71 = 19$, for BOS it is $90 - 69 = 21$. Compare against a tighter test where TOR has $r_{\text{TOR}} = 14$ (so $W = 77$). Solve both $W = 90$ and $W = 77$!
+Let $f'(e) = f(e) - \ell(e)$. Then $0 \le f'(e) \le c(e) - \ell(e)$. The divergence constraint on $f'$ incorporates the net lower-bound imbalance at each vertex.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-For part (2), since $c(A^*, B^*) = |f^*| < G = \sum_{i<j} g_{ij}$, observe that for any pair $\{i, j\} \subseteq R$, the game node $u_{ij}$ must belong to $A^*$ (otherwise cutting $(s, u_{ij})$ of capacity $g_{ij}$ is strictly worse than keeping $u_{ij} \in A^*$, which adds $0$ to the cut since $v_i, v_j \in A^*$). Write out $c(A^*, B^*)$ and rearrange the inequality $c(A^*, B^*) < G$.
+A circulation is feasible iff the maximum flow in $\mathcal{N}^*$ saturates all edges leaving $s^*$. Apply the Max-Flow Min-Cut Theorem to $\mathcal{N}^*$.
 </details>
 
 ---
 
-### Exercise 15: Minimum-Cost Flow via Successive Shortest Path & Johnson Potentials
+### Exercise 9: Constructive Proof of König's Theorem & Exact Bipartite Vertex Cover
 - **Difficulty**: `Level 4`
-- **Learning Objectives**: Prove the correctness of the Successive Shortest Path algorithm and Johnson potential updates for Minimum-Cost Maximum Flow, and trace it on a concrete network.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.6)](../theory/fundamentals.md#136-minimum-cost-flow-cycle-canceling--successive-shortest-path)
-
-**Statement**:  
-Let $\mathcal{N} = (G=(V,E), c, a, s, t)$ be a flow network with capacities $c(e) \in \mathbb{Z}_{>0}$ and unit shipping costs $a(e) \in \mathbb{Z}_{\ge 0}$.
-1. Prove by induction on the augmentation steps that if $f$ has no negative-cost directed cycle in $G_f$ (so valid node potentials $\pi : V \to \mathbb{R}$ exist with $a_\pi(u, v) = a(u, v) + \pi(u) - \pi(v) \ge 0$ for all $(u, v) \in E_f$), and $P$ is a shortest $s$-$t$ path in $G_f$ with respect to edge weights $a_\pi$, then updating $\pi'(v) \leftarrow \pi(v) + d_\pi(s, v)$ and augmenting flow along $P$ yields a residual graph $G_{f'}$ in which **every residual arc (including newly created reverse arcs) satisfies $a_{\pi'}(u, v) \ge 0$**.
-2. Trace the Successive Shortest Path algorithm with Johnson potentials on the 4-vertex network $V = \{0, 1, 2, 3\}$ ($s=0, t=3$) with arcs $(u, v, \text{cap}, \text{cost})$:
-   $$(0, 1, 2, 1), \quad (0, 2, 2, 5), \quad (1, 2, 1, 1), \quad (1, 3, 1, 4), \quad (2, 3, 2, 1).$$
-   Record the potential vector $\pi$, shortest path $P$, bottleneck $\Delta$, and cumulative cost at each step.
+- **Learning Objectives**: Derive König's Duality Theorem ($|M^*| = |\text{VC}^*|$) constructively via the minimum cut in the flow network, and extend to weighted bipartite vertex cover.
+- **Statement**:
+  Let $G = (L \cup R, E)$ be an undirected bipartite graph.
+  1. Let $\mathcal{N} = (V', E', s, t)$ be the standard unit flow network: $s \to L$ (cap 1), $L \to R$ (cap $\infty$), $R \to t$ (cap 1). Let $(S, T)$ be a minimum $s$-$t$ cut in $\mathcal{N}$.
+     Define $L_S = L \cap S$, $L_T = L \cap T$, $R_S = R \cap S$, $R_T = R \cap T$.
+  2. Prove that the cut capacity is $c(S, T) = |L_T| + |R_S|$.
+  3. Prove that $C^* = L_T \cup R_S$ is a valid vertex cover of $G$.
+  4. Use the Max-Flow Min-Cut and Integrality Theorems to prove **König's Theorem**: the maximum cardinality of a matching in $G$ equals the minimum cardinality of a vertex cover in $G$.
+  5. Extend the construction to find the minimum-weight vertex cover on a bipartite graph with arbitrary positive vertex weights $w: V \to \mathbb{R}^+$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-By Bellman's shortest-path triangle inequality, for every existing residual arc $(u, v) \in E_f$ with $u, v$ reachable from $s$, $d_\pi(s, v) \le d_\pi(s, u) + a_\pi(u, v)$. Rearrange this to show $a_{\pi'}(u, v) \ge 0$.
+Because $(S, T)$ is a minimum cut, no edge can go from $L_S$ to $R_T$ with capacity $\infty$. What does this imply about edges between $L$ and $R$?
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-What if a new reverse residual arc $(v, u) \in E_{f'} \setminus E_f$ is created by the augmentation? Then $(u, v)$ belonged to the shortest path $P$, where equality $d_\pi(s, v) = d_\pi(s, u) + a_\pi(u, v)$ holds! What is $a_{\pi'}(u, v)$, and therefore what is $a_{\pi'}(v, u) = -a_{\pi'}(u, v)$?
+For weighted vertex cover, assign capacities $c(s, u) = w(u)$ for $u \in L$ and $c(v, t) = w(v)$ for $v \in R$.
 </details>
 
 ---
 
-### Exercise 16: Minimum Path Cover in a DAG & Dilworth's Theorem
+### Exercise 10: Project Selection (Maximum Weight Closure) via Min-Cut Duality
 - **Difficulty**: `Level 4`
-- **Learning Objectives**: Reduce the Minimum Disjoint Path Cover problem on a Directed Acyclic Graph (DAG) to Maximum Bipartite Matching in $O(E\sqrt{V})$ time, and connect it to Dilworth's Theorem on partially ordered sets.
-- **Prerequisites**: [`theory/fundamentals.md` (Sections 13.1, 13.5)](../theory/fundamentals.md#131-maximum-bipartite-matching-k%C3%B6nigs-theorem-and-halls-theorem)
-
-**Statement**:  
-Given a Directed Acyclic Graph (DAG) $G = (V, E)$ with $n = |V|$ vertices, a **vertex-disjoint path cover** is a collection of directed paths $\mathcal{P} = \{P_1, \dots, P_k\}$ in $G$ such that every vertex $v \in V$ belongs to **exactly one** path $P_i$ (paths of length 0 consisting of a single isolated vertex are allowed).
-1. Construct a bipartite graph $B_G = (V_{\text{out}} \cup V_{\text{in}}, E_B)$ where $V_{\text{out}} = \{u_{\text{out}} : u \in V\}$, $V_{\text{in}} = \{v_{\text{in}} : v \in V\}$, and $(u_{\text{out}}, v_{\text{in}}) \in E_B \iff (u, v) \in E$. Prove that $G$ can be covered by $k$ vertex-disjoint directed paths if and only if $B_G$ contains a matching $M$ of size $|M| = n - k$.
-2. Deduce that the minimum number of vertex-disjoint paths needed to cover $G$ is $k^* = n - |M^*|$, computable in $O(E\sqrt{V})$ time.
-3. Explain how to modify the reduction if paths are allowed to **share vertices** (general path cover / **Dilworth's Theorem** for transitive DAGs) by first taking the transitive closure of $G$.
+- **Learning Objectives**: Formulate the Maximum Weight Closure problem on DAGs as a minimum $s$-$t$ cut problem and prove exactness.
+- **Statement**:
+  In the Project Selection problem, we are given a set of projects $P$. Each project $i \in P$ has a profit $p_i \in \mathbb{R}$ (positive if lucrative, negative if costly). Dependencies are given by directed arcs: $(i, j) \in E_{\text{dep}}$ means project $i$ cannot be undertaken unless project $j$ is also undertaken. A feasible set of projects is a **closure**: if $i \in A$ and $(i, j) \in E_{\text{dep}}$, then $j \in A$. We seek a closure $A \subseteq P$ maximizing total profit $\sum_{i \in A} p_i$.
+  1. Construct flow network $\mathcal{N}$:
+     - For each project $i$ with $p_i > 0$, add arc $(s, i)$ with capacity $p_i$.
+     - For each project $j$ with $p_j < 0$, add arc $(j, t)$ with capacity $-p_j$.
+     - For each dependency $(i, j) \in E_{\text{dep}}$, add arc $(i, j)$ with capacity $\infty$.
+  2. Let $(S, T)$ be any $s$-$t$ cut with finite capacity. Prove that $A = S \setminus \{s\}$ is a valid closure of $P$.
+  3. Prove that $c(S, T) = \sum_{i: p_i > 0} p_i - \sum_{i \in A} p_i$.
+  4. Conclude that minimizing cut capacity $c(S, T)$ is mathematically equivalent to maximizing net profit $\sum_{i \in A} p_i$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-Initially, imagine $n$ trivial paths of $1$ vertex each ($k = n$, matching $M = \emptyset$). Each matched edge $(u_{\text{out}}, v_{\text{in}}) \in M$ joins the end of the path ending at $u$ to the start of the path beginning at $v$. Why can this never create a cycle?
+If $A$ were not a closure, there would exist $i \in A$ and $j \notin A$ with $(i, j) \in E_{\text{dep}}$. What would be the capacity of the cut $(S, T)$?
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-Because $G$ is a DAG, merging paths along edges of $G$ can never form a directed cycle! Furthermore, because $M$ is a matching, each vertex $u$ has at most one successor in $M$ ($\deg_M(u_{\text{out}}) \le 1$) and at most one predecessor in $M$ ($\deg_M(v_{\text{in}}) \le 1$), so the connected components of $M$ are exactly $n - |M|$ vertex-disjoint paths.
+Partition the cut arcs into those from $s$ to $T \cap P^+$ and those from $S \cap P^-$ to $t$.
 </details>
 
 ---
 
-## Level 5 — Research-Style Reasoning & Lower Bounds
+### Exercise 11: Baseball Elimination and Certificate of Elimination
+- **Difficulty**: `Level 4`
+- **Learning Objectives**: Model multi-team elimination via max-flow and extract a mathematical certificate of elimination $R \subseteq \text{Teams}$ proving impossibility.
+- **Statement**:
+  At a late point in a sports season, $n$ teams compete for first place. Team $i$ currently has $w_i$ wins and $g_i$ games remaining. Teams $i$ and $j$ still have $g_{ij}$ games to play against each other.
+  We want to determine whether team $z$ is mathematically eliminated from finishing in first place (even with ties).
+  1. Clearly, if $w_z + g_z < w_i$ for some team $i$, team $z$ is trivially eliminated. Assume $w_z + g_z \ge w_i$ for all $i$.
+  2. Construct a flow network $\mathcal{N}_z$:
+     - Source $s$, game nodes $\{i, j\}$ for all $i, j \neq z$, team nodes $i$ for all $i \neq z$, sink $t$.
+     - Capacities: $c(s, $\{i, j\}) = g_{ij}$, $c(\{i, j\}, i) = \infty$, $c(\{i, j\}, j) = \infty$, $c(i, t) = w_z + g_z - w_i$.
+  3. Prove that team $z$ is NOT mathematically eliminated if and only if the maximum flow in $\mathcal{N}_z$ saturates all edges exiting $s$: $|f^*| = \sum_{i < j, i,j \neq z} g_{ij}$.
+  4. If $|f^*| < \sum g_{ij}$, let $(S, T)$ be a minimum cut. Let $R = S \cap \text{Teams}$.
+     Prove that $R$ is a **Certificate of Elimination**: show that the average number of wins that teams in $R$ must achieve exceeds $w_z + g_z$.
 
-### Exercise 17: Dynamic Flows Over Time — Time-Expanded Networks vs. Ford-Fulkerson Temporally Repeated Flows
+<details>
+<summary><strong>Hint 1</strong></summary>
+In any scenario, the total games played among teams in $R$ must produce at least $\sum_{i \in R} w_i + \sum_{i, j \in R, i < j} g_{ij}$ wins.
+</details>
+
+<details>
+<summary><strong>Hint 2</strong></summary>
+If $|R|$ teams share these wins, by the Pigeonhole Principle at least one team in $R$ must achieve at least the average number of wins.
+</details>
+
+---
+
+### Exercise 12: Minimum Path Cover in a DAG & Dilworth's Theorem
+- **Difficulty**: `Level 4`
+- **Learning Objectives**: Convert minimum path cover problems on directed acyclic graphs into bipartite matching and prove Dilworth's Theorem.
+- **Statement**:
+  Let $G = (V, E)$ be a directed acyclic graph (DAG). A **path cover** is a set of directed paths in $G$ such that every vertex $v \in V$ belongs to at least one path. If the paths are pairwise vertex-disjoint, it is a **disjoint path cover**.
+  1. Construct a bipartite graph $H = (V_{\text{out}} \cup V_{\text{in}}, E_H)$ where for each $v \in V$ we have $v_{\text{out}} \in V_{\text{out}}$ and $v_{\text{in}} \in V_{\text{in}}$, and for each $(u, v) \in E$ we add edge $(u_{\text{out}}, v_{\text{in}})$.
+  2. Prove that if $H$ has a matching of size $k$, then $G$ has a disjoint path cover consisting of exactly $|V| - k$ paths.
+  3. Deduce that the minimum size of a disjoint path cover equals $|V| - |M^*|$, where $M^*$ is the maximum matching in $H$.
+  4. Use this reduction to prove **Dilworth's Theorem**: in any finite partially ordered set (poset), the length of the smallest chain cover equals the size of the largest antichain.
+
+<details>
+<summary><strong>Hint 1</strong></summary>
+Each matched edge $(u_{\text{out}}, v_{\text{in}})$ corresponds to concatenating vertex $u$ and vertex $v$ along a path, reducing the number of paths by 1.
+</details>
+
+<details>
+<summary><strong>Hint 2</strong></summary>
+An antichain in a poset is a set of elements with no directed path between any pair. Apply König's theorem to the transitive closure of $G$.
+</details>
+
+---
+
+## Level 5 — Research Frontier Challenge / State-of-the-Art / Open Barriers
+
+### Exercise 13: Minimum-Cost Flow Duality, Johnson Potentials & Negative-Cycle Canceling
 - **Difficulty**: `Level 5`
-- **Learning Objectives**: Construct the discrete Time-Expanded Network $G_T$, prove Ford and Fulkerson's (1958) theorem that temporally repeated flows maximize flow over time in strongly polynomial time with **zero intermediate storage**, and refute the flawed legacy `unidad_01` P-completeness claim.
-- **Prerequisites**: [`theory/fundamentals.md` (Section 13.7)](../theory/fundamentals.md#137-time-expanded-networks--ford-fulkerson-temporally-repeated-dynamic-flows)
-
-**Statement**:  
-Let $\mathcal{N} = (G=(V,E), c, \tau, s, t)$ be a dynamic flow network with integer capacities $c(e) > 0$, integer transit times $\tau(e) \ge 0$, and integer time horizon $T \ge 0$.
-1. Write down the exact vertex count $|V_T|$ and arc count $|E_T|$ of the time-expanded graph $G_T$ (both with and without intermediate holdover arcs $((v, \theta), (v, \theta+1))$), and explain why running Dinic's algorithm on $G_T$ is only pseudo-polynomial in the input bit-length when $T$ is given in binary.
-2. Given a static feasible flow $f$ on $G$ decomposed into simple $s$-$t$ paths $P_1, \dots, P_k$ with flow values $f(P_i)$ and transit times $\tau(P_i) = \sum_{e \in P_i} \tau(e) \le T$, prove that the **temporally repeated flow** dispatching $f(P_i)$ units along $P_i$ at every time step $\theta \in \{0, 1, \dots, T - \tau(P_i)\}$:
-   - Never exceeds capacity $c(e)$ on any arc $e$ at any time step $\theta$,
-   - Requires **zero storage at every intermediate vertex** ($S_v = 0$ for all $v \notin \{s, t\}$), and
-   - Delivers total volume $(T + 1)|f| - \sum_{e \in E} \tau(e) f(e)$ to $t$ by time $T$.
-3. Using the shortest-path optimality conditions of the static Minimum-Cost Flow algorithm (node potentials $\pi(v)$ representing arrival times), construct a cut in $G_T$ whose capacity equals $(T + 1)|f^*| - \sum_{e \in E} \tau(e) f^*(e)$, thereby proving **Ford and Fulkerson's (1958) Theorem**: the temporally repeated flow is globally optimal even when compared against arbitrary dynamic flows that are allowed unlimited intermediate node storage!
+- **Learning Objectives**: Master min-cost flow duality, node potentials $p(v)$, reduced costs $c_p(e) = c(e) + p(u) - p(v)$, Klein's cycle-canceling algorithm, and the successive shortest path algorithm.
+- **Statement**:
+  In the Minimum-Cost Flow problem, each arc $e$ has capacity $u(e) \ge 0$ and cost $c(e) \in \mathbb{R}$. We seek a flow $f$ of value $v$ minimizing $\sum_{e \in E} c(e) f(e)$.
+  1. Prove **Klein's Cycle Canceling Theorem (1967)**: a feasible flow $f$ is of minimum cost if and only if the residual graph $G_f$ contains no directed cycle with strictly negative total cost.
+  2. Define **reduced cost** $c_p(u, v) = c(u, v) + p(u) - p(v)$ for a node potential function $p: V \to \mathbb{R}$.
+     Prove that for any cycle $C$, $\sum_{e \in C} c_p(e) = \sum_{e \in C} c(e)$.
+  3. Prove the **Complementary Slackness Condition for Min-Cost Flow**: flow $f$ is optimal if and only if there exist potentials $p$ such that $c_p(u, v) \ge 0$ for all $(u, v) \in E(G_f)$.
+  4. Detail the **Successive Shortest Path Algorithm**: show how Dijkstra's algorithm with Johnson reduced costs computes min-cost flow in $O(v \cdot (m + n \log n))$ time.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-For part (2), at any time $\theta$ on arc $e = (u, v)$, which paths $P_i \ni e$ are currently traversing $e$? At most one copy of each path $P_i$ (namely the one that departed $s$ at time $\theta - \tau_{P_i}(s, u)$). Thus the total flow on $e$ at time $\theta$ is at most $\sum_{i : e \in P_i} f(P_i) = f(e) \le c(e)$!
+If $G_f$ has a negative cycle $\Gamma$, augmenting $\epsilon$ flow along $\Gamma$ preserves flow conservation at all vertices while strictly reducing total cost by $\epsilon \cdot c(\Gamma)$.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
-
-For part (3), let $\pi(v)$ be the shortest-path distances from $s$ in the final residual network $G_{f^*}$ when we stop augmenting at $\pi(t) = T + 1$ (with $\pi(s) = 0$). Define the time-expanded cut $A_T = \{(v, \theta) \in V_T : \theta \ge \pi(v)\}$. Count how many copies of each original arc $e = (u, v)$ cross from $A_T$ to $B_T = V_T \setminus A_T$: an arc $((u, \theta), (v, \theta + \tau(e)))$ crosses from $A_T$ to $B_T$ if and only if $\pi(u) \le \theta < \pi(v) - \tau(e)$, which means $\pi(v) - \pi(u) > \tau(e)$, so $a_\pi(u, v) = \tau(e) + \pi(u) - \pi(v) < 0$—implying $(u, v)$ must be **saturated** ($f^*(e) = c(e)$) in $f^*$, and the number of such time steps $\theta$ is exactly $\pi(v) - \pi(u) - \tau(e)$!
+Potentials $p(v)$ are updated using shortest-path distances $d(s, v)$ in the residual network with reduced costs.
 </details>
 
 ---
 
-### Exercise 18: Hoffman's Circulation Theorem & Maximum Density Subgraph via Parametric Min-Cut
+### Exercise 14: Dynamic Flows Over Time: Time-Expanded Networks vs. Temporally Repeated Flows
 - **Difficulty**: `Level 5`
-- **Learning Objectives**: Prove Hoffman's (1960) cut characterization of feasible circulations with lower bounds, and design Goldberg's (1984) polynomial-time exact algorithm for the Maximum Density Subgraph problem using binary search and $s$-$t$ Minimum Cut.
-- **Prerequisites**: [`theory/fundamentals.md` (Sections 10.1, 13.3, 13.5)](../theory/fundamentals.md#135-circulations-with-node-demands-and-edge-lower-bounds)
-
-**Statement**:  
-1. **Hoffman's Circulation Theorem (1960)**: Let $G = (V, E)$ be a directed graph with lower bounds $L : E \to \mathbb{R}_{\ge 0}$ and upper bounds $C : E \to \mathbb{R}_{\ge 0}$ ($L(e) \le C(e)$), and zero node demands ($d(v) = 0$). Prove using the Max-Flow Min-Cut Theorem on the transformed $s^*$-$t^*$ network of Section 13.5 that a feasible circulation $L(e) \le f(e) \le C(e)$ exists if and only if for **every vertex subset $A \subseteq V$**:
-   $$\sum_{e \in \delta^-(A)} L(e) \le \sum_{e \in \delta^+(A)} C(e).$$
-   *(In words: the minimum flow forced to enter $A$ cannot exceed the maximum capacity available to leave $A$.)*
-2. **Goldberg's Maximum Density Subgraph (1984)**: Given an undirected graph $G = (V, E)$ with $n = |V|$ and $m = |E|$, the **density** of a non-empty induced subgraph $G[S]$ ($\emptyset \ne S \subseteq V$) is
-   $$\rho(S) \triangleq \frac{|E(S)|}{|S|},$$
-   where $E(S) = \{\{u, v\} \in E : u \in S \text{ and } v \in S\}$.
-   - Show that for a fixed guess $g > 0$, deciding whether there exists a non-empty $S \subseteq V$ with $\rho(S) > g$ is equivalent to checking whether $\max_{\emptyset \ne S \subseteq V} \bigl(|E(S)| - g|S|\bigr) > 0$.
-   - Using the identity $2|E(S)| = \sum_{v \in S} \deg(v) - |\delta_G(S, V \setminus S)|$, construct a flow network $\mathcal{N}_g$ on $V \cup \{s, t\}$ where the minimum $s$-$t$ cut determines $\min_{S \subseteq V} \bigl(m + \sum_{v \in S}(2g - \deg(v)) + |\delta_G(S, V \setminus S)|\bigr)$.
-   - Prove that for any two distinct subgraphs $S_1, S_2$ with $\rho(S_1) \ne \rho(S_2)$, $|\rho(S_1) - \rho(S_2)| \ge \frac{1}{n(n-1)}$, and conclude that binary search over $g \in [0, m]$ finds the **exact** Maximum Density Subgraph in $O(\log n)$ Max-Flow calls!
+- **Learning Objectives**: Master Ford and Fulkerson's 1958 theory of dynamic flows over time, contrasting time-expanded networks with stationary temporally repeated flows.
+- **Statement**:
+  In a dynamic network, each arc $e = (u, v)$ has capacity $c(e)$ and transit time $\tau(e) \in \mathbb{Z}^+$. Flow departed from $u$ at time $\theta$ arrives at $v$ at time $\theta + \tau(e)$. We are given a time horizon $T \in \mathbb{Z}^+$.
+  1. Construct the **Time-Expanded Network** $G_T = (V_T, E_T)$ where $V_T = \{ v(t) : v \in V, t \in \{0, 1, \dots, T\} \}$. Show that $|V_T| = O(n T)$ and $|E_T| = O(m T)$.
+  2. Prove that an exact dynamic maximum flow over horizon $T$ can be solved as a static maximum flow in $G_T$.
+  3. Explain why the time-expanded approach is pseudo-polynomial when $T$ is encoded in binary.
+  4. Prove **Ford & Fulkerson's Temporally Repeated Flow Theorem (1958)**: a maximum dynamic flow over horizon $T$ can be computed in strongly polynomial time by solving a single *static minimum-cost flow* problem on $G$ with arc costs equal to transit times $\tau(e)$ and cost bound $T$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-
-For part (1), in the transformed network $G'$ of Section 13.5, any $s^*$-$t^*$ cut has the form $(\{s^*\} \cup A, \{t^*\} \cup B)$ where $B = V \setminus A$. Write out the capacity of this cut in $G'$ and set it $\ge D = \sum_{v : d'(v) > 0} d'(v)$, noting that $\sum_{v \in A} d'(v) = \sum_{e \in \delta^+(A)} L(e) - \sum_{e \in \delta^-(A)} L(e)$.
+In $G_T$, include holdover arcs $(v(t), v(t+1))$ of capacity $\infty$ to represent storage at vertices.
 </details>
 
 <details>
 <summary><strong>Hint 2</strong></summary>
+Each static path $P$ from $s$ to $t$ with transit time $\tau(P) \le T$ can be used to send flow continuously starting at time 0 until time $T - \tau(P)$, producing $(T - \tau(P)) \cdot f(P)$ total delivered flow.
+</details>
 
-For part (2), in $\mathcal{N}_g$, connect $s$ to every $v \in V$ with capacity $m$, connect every $v \in V$ to $t$ with capacity $m + 2g - \deg(v)$, and replace each undirected edge $\{u, v\} \in E$ with two directed arcs $(u, v)$ and $(v, u)$ of capacity $1$. Compute the capacity of the cut $(\{s\} \cup S, \{t\} \cup (V \setminus S))$!
+---
+
+### Exercise 15: Maximum Density Subgraph via Parametric Min-Cut
+- **Difficulty**: `Level 5`
+- **Learning Objectives**: Solve the Maximum Density Subgraph problem in exact polynomial time using Goldberg's parametric minimum cut binary search.
+- **Statement**:
+  Let $G = (V, E)$ be an undirected graph with $n$ vertices and $m$ edges. The **density** of a subset $S \subseteq V$ is $d(S) = \frac{|E(S)|}{|S|}$, where $E(S)$ is the set of edges with both endpoints in $S$. We seek $S \subseteq V$ maximizing $d(S)$.
+  1. Show that $d(S) \ge \alpha \iff 2 |E(S)| - 2 \alpha |S| \ge 0$.
+  2. Using $\sum_{v \in S} \deg(v) = 2 |E(S)| + |E(S, V \setminus S)|$, show that:
+     $$2 |E(S)| - 2 \alpha |S| \ge 0 \iff \sum_{v \in S} (2\alpha + \deg(v)) - |E(S, V \setminus S)| \le 2m$$
+  3. Construct a directed flow network $\mathcal{N}(\alpha) = (V \cup \{s, t\}, E', c)$ with parameter $\alpha > 0$:
+     - $c(s, v) = m$ for all $v \in V$.
+     - $c(v, t) = m + 2\alpha - \deg(v)$ for all $v \in V$.
+     - $c(u, v) = c(v, u) = 1$ for all $\{u, v\} \in E$.
+  4. Prove that a minimum $s$-$t$ cut in $\mathcal{N}(\alpha)$ has capacity $< m n$ if and only if there exists a subgraph with density strictly greater than $\alpha$.
+  5. Formulate Goldberg's exact binary search: determine the precision $\epsilon$ required to distinguish distinct subgraph densities, and state the total running time in terms of max-flow calls.
+
+<details>
+<summary><strong>Hint 1</strong></summary>
+The difference between two distinct densities $|E(S)|/|S|$ and $|E(S')|/|S'|$ is at least $\frac{1}{n(n-1)}$.
+</details>
+
+<details>
+<summary><strong>Hint 2</strong></summary>
+Binary search terminates in $O(\log(m \cdot n^2)) = O(\log n)$ max-flow computations.
 </details>

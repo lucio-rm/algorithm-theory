@@ -357,6 +357,189 @@ class NoRegretLearningCCE:
         return joint_play, max_regret_p1, max_regret_p2
 
 
+# =====================================================================
+# 6. Counterfactual Regret Minimization (CFR) in Extensive Games
+# =====================================================================
+
+class KuhnInformationSetNode:
+    """Represents an information set in Kuhn Poker for CFR."""
+    def __init__(self, info_set: str) -> None:
+        self.info_set = info_set
+        self.regret_sum = [0.0, 0.0]
+        self.strategy_sum = [0.0, 0.0]
+
+    def get_strategy(self, realization_weight: float) -> List[float]:
+        strategy = [max(0.0, r) for r in self.regret_sum]
+        total = sum(strategy)
+        if total > 0.0:
+            strategy = [s / total for s in strategy]
+        else:
+            strategy = [0.5, 0.5]
+        for a in range(2):
+            self.strategy_sum[a] += realization_weight * strategy[a]
+        return strategy
+
+    def get_average_strategy(self) -> List[float]:
+        total = sum(self.strategy_sum)
+        if total > 0.0:
+            return [s / total for s in self.strategy_sum]
+        return [0.5, 0.5]
+
+
+class CounterfactualRegretMinimizationKuhn:
+    """
+    Zinkevich et al. (NIPS 2007) Counterfactual Regret Minimization (CFR).
+    Solves Kuhn Poker (canonical imperfect-information 2-player zero-sum game).
+    Cards: 1 (Jack), 2 (Queen), 3 (King).
+    Actions: 0: Pass/Check/Fold ('p'), 1: Bet/Call ('b').
+    Theoretical game value: -1/18 ~= -0.05555... for Player 1.
+    """
+    def __init__(self) -> None:
+        self.nodes: Dict[str, KuhnInformationSetNode] = {}
+
+    def get_node(self, info_set: str) -> KuhnInformationSetNode:
+        if info_set not in self.nodes:
+            self.nodes[info_set] = KuhnInformationSetNode(info_set)
+        return self.nodes[info_set]
+
+    def cfr(self, cards: List[int], history: str, p0: float, p1: float) -> float:
+        plays = len(history)
+        player = plays % 2
+
+        # Check terminal states
+        if plays >= 2:
+            if history[-1] == 'p' and history[-2] == 'b':
+                # Previous player bet, current player folded
+                return 1.0 if player == 0 else -1.0
+            if (history[-1] == 'p' and history[-2] == 'p') or (history[-1] == 'b' and history[-2] == 'b'):
+                # Showdown
+                p0_wins = cards[0] > cards[1]
+                payoff = 2.0 if history[-1] == 'b' else 1.0
+                return payoff if p0_wins else -payoff
+
+        info_set = str(cards[player]) + history
+        node = self.get_node(info_set)
+        strategy = node.get_strategy(p0 if player == 0 else p1)
+
+        util = [0.0, 0.0]
+        node_util = 0.0
+
+        for a in range(2):
+            next_hist = history + ('p' if a == 0 else 'b')
+            if player == 0:
+                util[a] = self.cfr(cards, next_hist, p0 * strategy[a], p1)
+            else:
+                util[a] = self.cfr(cards, next_hist, p0, p1 * strategy[a])
+            node_util += strategy[a] * util[a]
+
+        for a in range(2):
+            regret = (util[a] - node_util) if player == 0 else (node_util - util[a])
+            node.regret_sum[a] += (p1 if player == 0 else p0) * regret
+
+        return node_util
+
+    def train(self, iterations: int = 6000) -> float:
+        deals = [
+            [1, 2], [1, 3],
+            [2, 1], [2, 3],
+            [3, 1], [3, 2]
+        ]
+        total_util = 0.0
+        for _ in range(iterations):
+            for cards in deals:
+                total_util += self.cfr(cards, "", 1.0, 1.0)
+        return total_util / (iterations * len(deals))
+
+
+# =====================================================================
+# 7. Myerson's Optimal Auction Design with Ironed Virtual Valuations
+# =====================================================================
+
+class MyersonOptimalAuction:
+    """
+    Roger Myerson (1981, Nobel Prize 2007) Optimal Auction Design.
+    Computes virtual valuations, ironed virtual valuations for non-regular
+    distributions, and truthful revenue-maximizing payments.
+    """
+    @staticmethod
+    def virtual_valuation_uniform(v: float, a: float = 0.0, b: float = 1.0) -> float:
+        """For v ~ U[a, b]: F(v) = (v - a) / (b - a), f(v) = 1 / (b - a).
+        psi(v) = v - (1 - F(v)) / f(v) = 2v - b.
+        """
+        return 2.0 * v - b
+
+    @staticmethod
+    def iron_revenue_curve(quantiles: List[float], revenues: List[float]) -> List[float]:
+        """
+        Computes the concave majorant (upper convex hull) of the revenue curve R(q)
+        in quantile space q in [0, 1].
+        Returns the ironed revenue values at the given quantiles.
+        """
+        n = len(quantiles)
+        # Monotone chain upper hull
+        points = list(zip(quantiles, revenues))
+        hull: List[Tuple[float, float]] = []
+
+        for p in points:
+            while len(hull) >= 2:
+                # Check cross product / orientation (must be concave, clockwise turning)
+                dx1, dy1 = hull[-1][0] - hull[-2][0], hull[-1][1] - hull[-2][1]
+                dx2, dy2 = p[0] - hull[-1][0], p[1] - hull[-1][1]
+                # slope dy2/dx2 <= dy1/dx1 for concavity
+                if dy2 * dx1 <= dy1 * dx2:
+                    break
+                hull.pop()
+            hull.append(p)
+
+        # Linearly interpolate hull values onto original quantiles
+        ironed = []
+        for q in quantiles:
+            # Find interval in hull
+            val = hull[0][1]
+            for i in range(len(hull) - 1):
+                if hull[i][0] <= q <= hull[i + 1][0]:
+                    t = (q - hull[i][0]) / max(hull[i + 1][0] - hull[i][0], 1e-12)
+                    val = (1.0 - t) * hull[i][1] + t * hull[i + 1][1]
+                    break
+            ironed.append(val)
+        return ironed
+
+    @staticmethod
+    def compute_truthful_payment(val: float, reserve: float, highest_competing_val: float) -> float:
+        """
+        Computes Myerson payment for single-item auction with reserve:
+        Payment = max(reserve, highest_competing_bid) if val >= max(reserve, competing) else 0.
+        """
+        threshold = max(reserve, highest_competing_val)
+        return threshold if val >= threshold else 0.0
+
+
+# =====================================================================
+# 8. Roughgarden's (lambda, mu)-Smoothness Framework
+# =====================================================================
+
+class RoughgardenSmoothnessVerifier:
+    """
+    Tim Roughgarden (2009, 2015) Robust Price of Anarchy via (lambda, mu)-Smoothness.
+    Verifies that for affine congestion latency l_e(x) = a_e * x + b_e:
+    y * (a * (x + 1) + b) <= (5/3) * y * (a * y + b) + (1/3) * x * (a * x + b).
+    This guarantees PoA <= (5/3) / (1 - 1/3) = 2.5 for all atomic congestion games.
+    """
+    @staticmethod
+    def verify_affine_smoothness(max_load: int = 30) -> bool:
+        lambda_val = 5.0 / 3.0
+        mu_val = 1.0 / 3.0
+        for x in range(max_load + 1):
+            for y in range(max_load + 1):
+                # Test for a=1, b=0 (pure linear) and a=1, b=1
+                for a, b in [(1.0, 0.0), (2.0, 3.0), (5.0, 1.0)]:
+                    cost_dev = y * (a * (x + 1) + b)
+                    bound = lambda_val * y * (a * y + b) + mu_val * x * (a * x + b)
+                    if cost_dev > bound + 1e-9:
+                        return False
+        return True
+
+
 def run_comprehensive_tests() -> None:
     print("========================================================================")
     print("1. Testing 2-Player Bimatrix Nash Equilibrium")
@@ -448,6 +631,62 @@ def run_comprehensive_tests() -> None:
     joint_P, reg1, reg2 = learner.run_hedge(iterations=600, eta=0.08)
     print(f"Hedge Max Regret: Player 1 = {reg1:.4f}, Player 2 = {reg2:.4f}")
     assert reg1 < 0.15 and reg2 < 0.15, "Average regret must approach 0!"
+
+    print("\n========================================================================")
+    print("6. Testing Counterfactual Regret Minimization (CFR) on Kuhn Poker")
+    print("========================================================================")
+    cfr_trainer = CounterfactualRegretMinimizationKuhn()
+    avg_game_val = cfr_trainer.train(iterations=6000)
+    print(f"CFR Kuhn Poker Average Value P1: {avg_game_val:.4f} (Theoretical -1/18 = {-1/18:.4f})")
+    assert abs(avg_game_val - (-1.0 / 18.0)) < 0.025, f"CFR failed to converge near -1/18: {avg_game_val}"
+
+    # Verify strategy characteristics:
+    # Player 1 should never bet Queen at the start (Node '2')
+    strat_q = cfr_trainer.nodes["2"].get_average_strategy()
+    print(f"Node '2' (Queen initial action) avg strategy: {strat_q} (should pass nearly 100%)")
+    assert strat_q[0] > 0.90, f"Queen initial pass probability should be near 1.0, got {strat_q[0]}"
+    print("[OK] CFR converged to Kuhn Poker Nash equilibrium.")
+
+    print("\n========================================================================")
+    print("7. Testing Myerson's Optimal Auction Design & Ironing")
+    print("========================================================================")
+    # Uniform U[0, 1] virtual valuation
+    psi_half = MyersonOptimalAuction.virtual_valuation_uniform(0.5)
+    psi_eight = MyersonOptimalAuction.virtual_valuation_uniform(0.8)
+    print(f"Myerson Virtual Valuation: psi(0.5) = {psi_half:.2f} (Reserve), psi(0.8) = {psi_eight:.2f}")
+    assert abs(psi_half - 0.0) < 1e-6, "Virtual valuation of reserve 0.5 must be 0!"
+    assert abs(psi_eight - 0.6) < 1e-6, "Virtual valuation of 0.8 must be 0.6!"
+
+    # Test truthful payment with reserve 0.5
+    pay_win = MyersonOptimalAuction.compute_truthful_payment(val=0.8, reserve=0.5, highest_competing_val=0.4)
+    pay_comp = MyersonOptimalAuction.compute_truthful_payment(val=0.8, reserve=0.5, highest_competing_val=0.7)
+    pay_lose = MyersonOptimalAuction.compute_truthful_payment(val=0.4, reserve=0.5, highest_competing_val=0.3)
+    assert abs(pay_win - 0.5) < 1e-6
+    assert abs(pay_comp - 0.7) < 1e-6
+    assert abs(pay_lose - 0.0) < 1e-6
+    print(f"Truthful Myerson Payments: win(res)= {pay_win:.2f}, win(comp)= {pay_comp:.2f}, lose= {pay_lose:.2f}")
+
+    # Test Ironing on non-concave revenue curve
+    quantiles = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+    # Non-concave revenues (dips in middle)
+    raw_revenues = [0.0, 0.3, 0.25, 0.5, 0.35, 0.0]
+    ironed_revs = MyersonOptimalAuction.iron_revenue_curve(quantiles, raw_revenues)
+    print(f"Raw Revenues:    {raw_revenues}")
+    print(f"Ironed Revenues: {[round(r, 3) for r in ironed_revs]}")
+    # Verify concavity: second differences <= 0
+    for i in range(1, len(ironed_revs) - 1):
+        diff2 = (ironed_revs[i + 1] - ironed_revs[i]) - (ironed_revs[i] - ironed_revs[i - 1])
+        assert diff2 <= 1e-6, f"Ironed curve must be concave, got diff2 = {diff2}"
+    print("[OK] Myerson virtual valuations and revenue ironing verified.")
+
+    print("\n========================================================================")
+    print("8. Testing Roughgarden's (lambda, mu)-Smoothness Framework")
+    print("========================================================================")
+    is_smooth = RoughgardenSmoothnessVerifier.verify_affine_smoothness(max_load=25)
+    assert is_smooth, "Affine congestion games must be (5/3, 1/3)-smooth!"
+    print(f"Roughgarden Affine Congestion (5/3, 1/3)-Smoothness: Verified = {is_smooth}")
+    print(f"Guaranteed Robust Price of Anarchy = (5/3) / (1 - 1/3) = {2.5:.1f}")
+    print("[OK] Roughgarden smoothness framework verified.")
 
     print("\n[OK] All Algorithmic Game Theory tests passed successfully.")
 

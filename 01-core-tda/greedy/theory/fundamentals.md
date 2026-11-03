@@ -15,6 +15,18 @@ A **Greedy Algorithm** bypasses exhaustive search by ranking or selecting elemen
 - **Network Design & Routing**: How can we connect $n$ cities with minimum total cable length (Kruskal, Prim) or route packets along minimum-latency paths (Dijkstra)?
 - **Cache Management**: Which page should an operating system evict from a cache of size $k$ to minimize total cache misses (Belady's Farthest-in-Future rule)?
 
+### 1.1 Historical Genesis and Foundational Breakthroughs
+
+The Greedy paradigm was forged through distinct historical milestones where local decision heuristics were either proven globally exact or shown to produce certified approximations:
+
+- **1952 — David A. Huffman (Optimal Prefix-Free Codes)**: As an MIT graduate student in Robert Fano's information theory course, Huffman faced the choice of taking a final exam or solving the open problem of constructing the most efficient binary code. While Shannon and Fano had devised top-down heuristic splits (Shannon–Fano coding) that were strictly sub-optimal, Huffman realized that building the code tree **bottom-up** by greedily merging the two least frequent symbols was provably optimal (*"A Method for the Construction of Minimum-Redundancy Codes"*, 1952).
+- **1956 — Joseph Kruskal (Minimum Spanning Trees)**: While investigating the Traveling Salesperson Problem at the Office of Naval Research and Bell Labs, Kruskal introduced the edge-sorting greedy forest algorithm in *"On the Shortest Spanning Subtree of a Graph"*, establishing the fundamental link between acyclicity and greedy selection.
+- **1957 — Robert Prim (Vertex-Growing MST)**: At Bell Telephone Laboratories, Prim tackled the practical engineering challenge of minimizing telephone wire mileage connecting regional exchanges, rediscovering Vojtěch Jarník's 1930 priority-queue cut expansion in *"Shortest Connection Networks and Some Generalizations"*.
+- **1959 — Edsger W. Dijkstra (Shortest Paths on Graphs)**: At the Mathematisch Centrum in Amsterdam, Dijkstra sought a non-trivial demonstration of the newly built ARMAC computer. Designed in a morning cafe session, his greedy boundary relaxation algorithm solved single-source shortest paths on non-negative graphs (*"A Note on Two Problems in Connexion with Graphs"*).
+- **1966 — László Bélády (Optimal Offline Caching — MIN)**: At IBM Thomas J. Watson Research Center, Bélády investigated paging performance for virtual memory operating systems (OS/360). In *"A Study of Replacement Algorithms for a Virtual-Storage Computer"*, he proved that evicting the page whose next request occurs farthest in the future minimizes total cache misses.
+- **1971 — Jack Edmonds (Matroids and Greedy Optimality)**: In his landmark paper *"Matroids and the Greedy Algorithm"*, Edmonds solved the meta-problem of greedy optimization: he proved that an independence system $(E, \mathcal{I})$ guarantees greedy optimality for *every* non-negative linear objective function if and only if it satisfies the Matroid exchange axioms.
+- **1979 — Vašek Chvátal (Greedy Set Cover Approximation)**: In *"A Greedy Heuristic for the Set-Covering Problem"*, Chvátal established that when greedy fails to find the exact optimum on NP-hard problems, it can still deliver mathematically certified approximation guarantees, proving the $H_n = \sum_{i=1}^n \frac{1}{i} \le \ln n + 1$ bound.
+
 > [!IMPORTANT]
 > **The Central Axiom of Greedy Algorithm Design**: Writing a greedy algorithm is usually easy (often just sorting followed by a linear scan); **knowing whether it is actually optimal is hard**. A plausible greedy heuristic without a rigorous proof is merely an unproven conjecture—and frequently false.
 

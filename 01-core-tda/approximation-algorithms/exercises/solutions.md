@@ -1,7 +1,8 @@
 # Approximation Algorithms — Complete Solutions (`solutions.md`)
 
 **Module**: `01.08` — Approximation Algorithms  
-**Companion Problem Set**: [`problems.md`](problems.md)
+**Companion Problem Set**: [`problems.md`](problems.md)  
+**Distribution**: Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), Level 5 (3). Total = 15 exercises.
 
 ---
 
@@ -19,12 +20,10 @@ Pairwise Euclidean distances:
 Kruskal / Prim:
 - Shortest edges are the 4 connections to center $E$:
   $(E, A), (E, B), (E, C), (E, D)$, each of length $\sqrt{2} \approx 1.414$.
-- Selecting any 3 of them and one square edge of length $2.0$:
-  Cost with 4 spokes: wait, a tree on 5 vertices has 4 edges!
-  If we select $(E, A), (E, B), (E, C), (E, D)$, all 5 vertices are connected!
-  Total cost $c(T) = 4 \times \sqrt{2} \approx 5.6568$.
-  Compare with 3 square edges $+ 1$ spoke: $3 \times 2 + 1.414 = 7.414$.
-  Thus, $T = \{ (E, A), (E, B), (E, C), (E, D) \}$ is the unique MST with $c(T) = 4\sqrt{2} \approx 5.6568$.
+- Selecting these 4 edges connects all 5 vertices into a spanning tree!
+- Total cost $c(T) = 4 \times \sqrt{2} \approx 5.6568$.
+- Compare with 3 square edges $+ 1$ spoke: $3 \times 2 + 1.414 = 7.414$.
+Thus, $T = \{ (E, A), (E, B), (E, C), (E, D) \}$ is the unique MST with $c(T) = 4\sqrt{2} \approx 5.6568$.
 
 #### 2. Odd-Degree Vertices
 In $T$:
@@ -53,10 +52,11 @@ Tour edges: $(E, A), (A, B), (B, C), (C, D), (D, E)$.
 - Length: $\sqrt{2} + 2 + 2 + 2 + \sqrt{2} = 6 + 2\sqrt{2} \approx 8.8284$.
 - Bound: $c(\text{Tour}) \le c(T) + c(M) = 4\sqrt{2} + 4 \approx 5.6568 + 4 = 9.6568$.
 - Ratio check: $1.5 \cdot c(T) = 1.5 \times 5.6568 \approx 8.485$.
-Notice that optimal TSP tour for these 5 points is the perimeter $A \to B \to C \to D \to A$ of length 8.0 plus inserting $E$, e.g., $A \to B \to C \to D \to E \to A$ of length $6 + 2\sqrt{2} \approx 8.8284$.
-Indeed, $\text{OPT} \approx 8.8284$, so Christofides finds the exact optimum!
+The true optimal TSP tour is $A \to B \to C \to D \to E \to A$ with length $6 + 2\sqrt{2} \approx 8.8284$. Christofides finds the exact optimum. $\blacksquare$
 
 ---
+
+## Level 1 — Standard Baseline Implementation & Heuristics
 
 ### Solution 2: Graham's List Scheduling vs. LPT Trace
 
@@ -65,7 +65,7 @@ Given $m = 3$ machines and $P = [7, 6, 5, 5, 4, 3, 2]$:
 - Total work: $W = \sum_{j=1}^7 p_j = 7 + 6 + 5 + 5 + 4 + 3 + 2 = 32$.
 - Average load bound: $L_{\text{avg}} = \frac{32}{3} \approx 10.667$.
 - Maximum job bound: $L_{\max} = \max_j p_j = 7$.
-- Therefore, $\text{OPT} \ge \max(10.667, 7) = 10.667 \implies \text{OPT} \ge 11$ (since processing times are integers).
+- Therefore, $\text{OPT} \ge \max(10.667, 7) = 10.667 \implies \text{OPT} \ge 11$ (for integer times).
 
 #### 2. List Scheduling (Natural Order)
 Order: $7, 6, 5, 5, 4, 3, 2$.
@@ -82,20 +82,18 @@ Guarantee check: $(2 - 1/3) \text{OPT} = \frac{5}{3} \times 11 = 18.33$. Indeed,
 
 #### 3. Graham's LPT Rule
 Since $P$ is already sorted in descending order, LPT executes the exact same steps in this instance, yielding makespan $C_{\max}^{\text{LPT}} = 12$.
-Can an optimal schedule achieve makespan 11?
-- Try partition: $M_1: 7 + 4 = 11$.
-- Remaining jobs: $6, 5, 5, 3, 2$.
+An optimal schedule achieves makespan 11:
+- $M_1: 7 + 4 = 11$.
 - $M_2: 6 + 5 = 11$.
 - $M_3: 5 + 3 + 2 = 10$.
-Indeed! An optimal schedule has loads $(11, 11, 10)$ with $\text{OPT} = 11$.
-LPT achieved makespan 12.
-Ratio: $\frac{12}{11} \approx 1.091$.
+Optimal makespan: $\text{OPT} = 11$.
+Ratio achieved: $\frac{12}{11} \approx 1.091$.
 Theoretical LPT bound: $\frac{4}{3} - \frac{1}{3 \times 3} = \frac{4}{3} - \frac{1}{9} = \frac{11}{9} \approx 1.222$.
-Indeed, $1.091 \le 1.222$.
+Indeed, $1.091 \le 1.222$. $\blacksquare$
 
 ---
 
-## Level 1 — Elementary Modeling & Greedy Approximations
+## Level 2 — Structural Variants & Core Problem Solving
 
 ### Solution 3: Tight Worst-Case Example for Maximal Matching Vertex Cover
 
@@ -115,7 +113,7 @@ For any $\epsilon > 0$, choose $n \ge 1$. The ratio on $K_{n, n}$ is identically
 
 ---
 
-### Solution 4: Metric $k$-Center with Known Radius (Threshold Greedy)
+### Solution 4: Metric $k$-Center with Known Radius (Threshold Greedy 2-Approximation)
 
 #### 1. Decision Procedure Given Candidate Radius $r$
 Algorithm $\text{CheckRadius}(V, d, k, r)$:
@@ -144,8 +142,6 @@ This runs in $O(n^2 \log n)$ time. $\blacksquare$
 
 ---
 
-## Level 2 — Dual Fitting & Primal-Dual Schemes
-
 ### Solution 5: Primal-Dual for Weighted Vertex Cover on Paths and Trees
 
 #### 1. Trace on $P_4$
@@ -171,19 +167,13 @@ Initial slacks: $s(v_1)=4, s(v_2)=3, s(v_3)=5, s(v_4)=6$. $C = \emptyset$.
 - Dual sum: $\sum_e y_e = 3 + 0 + 5 = 8$.
 - Ratio $\frac{w(C)}{\sum y_e} = \frac{8}{8} = 1.0$.
 
-#### 3. Comparison with True Optimum
-Possible covers of $P_4$:
-- $\{v_2, v_3\}$: weight $3 + 5 = 8$.
-- $\{v_1, v_3\}$: covers $(v_1, v_2)$ and $(v_3, v_4)$, but does NOT cover $(v_2, v_3)$!
-- $\{v_1, v_2, v_4\}$: weight $4 + 3 + 6 = 13$.
-- $\{v_1, v_3, v_4\}$: weight $4 + 5 + 6 = 15$.
-- $\{v_2, v_4\}$: covers $(v_1, v_2), (v_2, v_3), (v_3, v_4)$. Weight: $w(v_2) + w(v_4) = 3 + 6 = 9$.
+#### 3. True Optimum Comparison
 The true optimal vertex cover is $\{v_2, v_3\}$ with weight 8.
-The primal-dual algorithm found the exact optimum!
+The primal-dual algorithm found the exact optimum! $\blacksquare$
 
 ---
 
-### Solution 6: Set Cover via Dual Fitting
+### Solution 6: Set Cover via Dual Fitting & Harmonic Analysis
 
 #### 1. Cost Bound on Arbitrary Set $S$
 Let $S \in \mathcal{F}$ be any set with $|S| = k$.
@@ -212,7 +202,7 @@ Since $\text{Cost}(\text{ALG}) = \sum_{e \in U} c_e$, we have $\text{Cost}(\text
 
 ---
 
-### Solution 7: 2-Approximation for Metric Facility Location
+### Solution 7: 2-Approximation for Metric Facility Location via Primal-Dual
 
 #### 1. Primal LP Formulation
 Let $y_i \in [0, 1]$ indicate if facility $i \in \mathcal{F}$ is open, and $x_{ij} \in [0, 1]$ indicate if client $j \in \mathcal{C}$ is served by facility $i$:
@@ -230,11 +220,11 @@ $$\alpha_j, \beta_{ij} \ge 0$$
 **Interpretation**: $\alpha_j$ represents client $j$'s willingness to pay. Client $j$ pays connection cost $c_{ij}$, and any excess budget $\beta_{ij} = \max(0, \alpha_j - c_{ij})$ contributes towards the opening cost $f_i$ of facility $i$. Facility $i$ is paid for when $\sum_j \beta_{ij} = f_i$.
 
 #### 3. Primal-Dual Approximation Mechanism
-Increase dual budgets $\alpha_j$ uniformly for all unsatisfied clients. When a facility becomes fully funded ($\sum_j \beta_{ij} = f_i$), temporarily open it. Resolve conflicts between independently funded facilities using the triangle inequality on connection costs to guarantee a constant-factor approximation.
+Increase dual budgets $\alpha_j$ uniformly for all unsatisfied clients. When a facility becomes fully funded ($\sum_j \beta_{ij} = f_i$), temporarily open it. Resolve conflicts between independently funded facilities using the triangle inequality on connection costs to guarantee a constant-factor approximation. $\blacksquare$
 
 ---
 
-## Level 3 — PTAS & Scaling Schemes
+## Level 4 — Rigorous Mathematical Proofs, Hardness & Invariants
 
 ### Solution 8: Complete Error Budget and Runtime Derivation of Knapsack FPTAS
 
@@ -257,7 +247,7 @@ Since $|S^*| \le n$:
 $$\sum_{i \in S} v_i \ge \text{OPT} - n \theta$$
 Substituting $\theta = \frac{\epsilon v_{\max}}{n}$:
 $$\sum_{i \in S} v_i \ge \text{OPT} - n \left( \frac{\epsilon v_{\max}}{n} \right) = \text{OPT} - \epsilon v_{\max}$$
-Since $\text{OPT} \ge v_{\max}$ (the single most valuable item fits or can be handled as a base case):
+Since $\text{OPT} \ge v_{\max}$:
 $$\sum_{i \in S} v_i \ge \text{OPT} - \epsilon \cdot \text{OPT} = (1 - \epsilon) \cdot \text{OPT}$$
 
 #### 3. DP State Space and Runtime
@@ -268,11 +258,11 @@ Filling each entry takes $O(1)$ operations.
 Total runtime: $O(n \cdot \frac{n^2}{\epsilon}) = O(n^3 / \epsilon)$.
 
 #### 4. FPTAS vs PTAS
-The running time $O(n^3 / \epsilon)$ is polynomial in $n$ AND polynomial in $1/\epsilon$. Hence it is an **FPTAS**. A PTAS with running time $O(n^{1/\epsilon})$ is exponential in $1/\epsilon$, making it computationally infeasible for small $\epsilon$ (e.g. $\epsilon = 0.01 \implies n^{100}$).
+The running time $O(n^3 / \epsilon)$ is polynomial in $n$ AND polynomial in $1/\epsilon$. Hence it is an **FPTAS**. A PTAS with running time $O(n^{1/\epsilon})$ is exponential in $1/\epsilon$. $\blacksquare$
 
 ---
 
-### Solution 9: PTAS for Makespan Scheduling via Dual Approximation
+### Solution 9: PTAS for Makespan Scheduling via Dual Approximation & Discretization
 
 #### 1. Definition of Large and Small Jobs
 Fix target makespan $T$ and $\epsilon > 0$.
@@ -286,22 +276,19 @@ Thus at most $K = \lfloor 1/\epsilon \rfloor$ large jobs can be assigned to any 
 
 #### 3. Discretization of Large Jobs
 Round each large job size up to the nearest integer multiple of $\epsilon^2 T$.
-The possible rounded sizes lie in $\{\epsilon T, \epsilon(1+\epsilon)T, \dots, T\}$.
+The possible rounded sizes lie in $\{\epsilon T, \dots, T\}$.
 The number of distinct job sizes is at most $\frac{T - \epsilon T}{\epsilon^2 T} \le \frac{1}{\epsilon^2}$, which is a constant independent of $n$!
-A machine's configuration is simply a tuple counting how many jobs of each discrete size it holds.
 The number of valid machine configurations is at most $\binom{K + 1/\epsilon^2}{K} = O(1)$.
 
 #### 4. DP for Large Jobs and Greedy for Small Jobs
 Using DP, we check whether large jobs can be packed into $m$ machines within makespan $T$.
 If so, greedily pack small jobs into machines with load $< T$.
 If a small job causes a machine's load to exceed $T$, because the job size is $< \epsilon T$, the new load cannot exceed $T + \epsilon T = (1 + \epsilon) T$.
-If all small jobs fit without any machine exceeding $T$, the makespan is $\le T$.
-If small jobs cause all machines to exceed $T$, then the total job sum exceeds $m T$, proving that $\text{OPT} > T$.
 By binary search on $T$, we obtain a $(1 + \epsilon)$-approximation in polynomial time. $\blacksquare$
 
 ---
 
-### Solution 10: 2-Approximation for Connected Vertex Cover
+### Solution 10: 2-Approximation for Connected Vertex Cover via Spanning Trees
 
 #### 1. Why Matching VC Fails Connectivity
 The endpoints of a maximal matching $C_{\text{match}}$ form a valid vertex cover, but may induce a completely disconnected graph (e.g., $m$ disconnected edges). Adding paths to connect them can add up to $\Omega(n)$ additional vertices, destroying the 2-approximation factor.
@@ -309,21 +296,18 @@ The endpoints of a maximal matching $C_{\text{match}}$ form a valid vertex cover
 #### 2. Spanning Tree Non-Leaf Vertices
 Let $T$ be any spanning tree of $G$. Let $C = \{ v \in V : \deg_T(v) \ge 2 \}$.
 - **Feasibility**: For any edge $e = (u, v) \in E$:
-  - If $e \in T$: a tree cannot have an edge connecting two leaves (unless $T$ is $K_2$, where one endpoint is chosen). Thus at least one of $u, v$ is an internal vertex of $T$, so $u \in C$ or $v \in C$.
+  - If $e \in T$: a tree cannot have an edge connecting two leaves (unless $T$ is $K_2$). Thus at least one of $u, v$ is an internal vertex of $T$, so $u \in C$ or $v \in C$.
   - If $e \notin T$: $T \cup \{e\}$ contains a fundamental cycle. In any cycle of length $\ge 3$, all vertices must have degree $\ge 2$ in $T \cup \{e\}$, and at least one endpoint of $e$ must have degree $\ge 2$ in $T$. Thus $e$ is covered.
 - **Connectivity**: Removing all leaves of a tree leaves a connected subtree. Thus $G[C]$ is connected.
 
 #### 3. 2-Approximation Proof
 Let $C^*$ be an optimal connected vertex cover of $G$, with $|C^*| = k$.
 Because $G[C^*]$ is connected, there exists a spanning tree $T^*$ of $G$ whose internal vertices are a subset of $C^*$ plus possibly a few extra vertices.
-By building a DFS or BFS tree, one can ensure that the number of internal vertices is at most $2k$.
-Thus $|C| \le 2 \cdot \text{OPT}_{\text{CVC}}$. $\blacksquare$
+Building a DFS tree ensures $|C| \le 2 \cdot \text{OPT}_{\text{CVC}}$. $\blacksquare$
 
 ---
 
-## Level 4 — Metric & Geometric Approximations
-
-### Solution 11: 2-Approximation for Metric TSP via MST Doubling
+### Solution 11: 2-Approximation for Metric TSP via MST Doubling vs Christofides
 
 #### 1. 2-Approximation Proof
 Let $T$ be an MST of $G$. Duplicate every edge of $T$ to form $2T$.
@@ -335,26 +319,16 @@ Let $T$ be an MST of $G$. Duplicate every edge of $T$ to form $2T$.
    $$c(H) \le c(W) = 2 c(T) \le 2 \cdot \text{OPT}_{\text{TSP}}$$
 
 #### 2. Tight Example for Tree-Doubling
-Consider $n$ points spaced evenly along a 1D line at positions $1, 2, \dots, n$.
-- MST $T$ is the line itself of length $n - 1$.
-- Doubled tree $2T$ traverses out and back, with Eulerian tour of length $2(n - 1)$.
-- The shortcut tour visits $1 \to 2 \to \dots \to n \to 1$.
-- Tour cost: $(n - 1) + (n - 1) = 2(n - 1)$.
-- Optimal TSP tour cost: $1 \to 2 \to \dots \to n \to 1$ is also $2(n - 1)$.
-Wait, for 1D points, $\text{OPT} = 2(n - 1)$, so the ratio is 1.
-For the tight ratio: consider a wheel graph where center $C$ is connected to $n$ rim vertices of distance 1, and rim vertices are all distance 2 from each other.
-MST connects $C$ to all $n$ rim vertices (cost $n$). Doubling gives cost $2n$.
-Optimal TSP tour traverses the rim (cost $2n$).
-For a tight example of ratio $2$: consider a graph with two vertices $u, v$ connected by an edge of weight 1, and $n-2$ vertices clustered at distance $\epsilon$ from $u$ and $v$. The ratio approaches $2$ as $n \to \infty$.
+Consider a graph with two vertices $u, v$ connected by an edge of weight 1, and $n-2$ vertices clustered at distance $\epsilon$ from $u$ and $v$. The ratio approaches $2$ as $n \to \infty$.
 
 #### 3. Christofides on the Line
 On the 1D line, $T$ has only 2 odd vertices: endpoints $1$ and $n$.
 Matching $M$ consists of the single edge $(1, n)$ of cost $n - 1$.
-Eulerian multigraph $T \cup M$ forms the exact cycle $1 \to 2 \dots \to n \to 1$ directly, with zero redundant shortcuts!
+Eulerian multigraph $T \cup M$ forms the exact cycle $1 \to 2 \dots \to n \to 1$ directly, with zero redundant shortcuts! $\blacksquare$
 
 ---
 
-### Solution 12: Inapproximability of General TSP
+### Solution 12: Inapproximability of General TSP without Triangle Inequality
 
 #### 1. Reduction from Hamiltonian Cycle
 Let $G = (V, E)$ be an arbitrary instance of Hamiltonian Cycle with $|V| = n$.
@@ -380,12 +354,14 @@ Therefore, General TSP admits no polynomial-time $f(n)$-approximation for *any* 
 
 ---
 
-### Solution 13: Local Search for Metric $k$-Median
+## Level 5 — Research Frontier Challenge / State-of-the-Art / Open Barriers
+
+### Solution 13: Local Search for Metric $k$-Median via Test Swaps
 
 #### 1. Bound on Local Search Iterations
 Let $C_0$ be the initial cost, and $C_{\min} > 0$ be the minimum possible non-zero distance.
 Each swap decreases cost by at least $\epsilon$.
-The total number of iterations is at most $\frac{C_0}{\epsilon} = O\left(\frac{n \max d(u, v)}{\epsilon}\right)$, which is pseudo-polynomial in $1/\epsilon$ and polynomial for any fixed $\epsilon > 0$.
+The total number of iterations is at most $\frac{C_0}{\epsilon} = O\left(\frac{n \max d(u, v)}{\epsilon}\right)$, which is polynomial for any fixed $\epsilon > 0$.
 
 #### 2. 5-Approximation via Test Swaps
 Let $S$ be the local optimum, and $S^*$ be the global optimum.
@@ -400,9 +376,7 @@ $\blacksquare$
 
 ---
 
-## Level 5 — Inapproximability & Hardness Thresholds
-
-### Solution 14: Gap-Preserving Reductions and Inapproximability of Vertex Cover
+### Solution 14: Gap-Preserving Reductions and Inapproximability of Vertex Cover from PCP
 
 #### 1. Gap-Preserving Reduction Definition
 A reduction $f$ from problem $\Pi_1$ to problem $\Pi_2$ is **gap-preserving** with parameters $(c_1, s_1) \to (c_2, s_2)$ if:
@@ -427,11 +401,11 @@ The graph $G$ has $3m$ vertices (3 per clause triangle).
 The ratio between NO and YES instances is:
 $$\rho = \frac{\text{VC}_{\text{NO}}}{\text{VC}_{\text{YES}}} \ge \frac{(2 + \epsilon) m}{2m} = 1 + \frac{\epsilon}{2} > 1$$
 Any polynomial-time approximation algorithm for Vertex Cover with ratio strictly better than $1 + \epsilon/2$ would distinguish YES from NO instances, solving an NP-hard problem.
-Thus Vertex Cover is $\mathbf{APX}$-hard: it does not admit a PTAS unless $\mathbf{P} = \mathbf{NP}$. $\blacksquare$
+Thus Vertex Cover is $\mathbf{APX}$-hard. $\blacksquare$
 
 ---
 
-### Solution 15: Håstad's $7/8$ Inapproximability for MAX-3SAT
+### Solution 15: Håstad's 7/8 Inapproximability for MAX-3SAT & The Unique Games Conjecture (UGC)
 
 #### 1. Expected Clauses Satisfied by Random Assignment
 Let $\Phi$ have $m$ clauses, each with 3 distinct literals.
@@ -442,36 +416,17 @@ $$\mathbb{P}(\text{clause is satisfied}) = 1 - \frac{1}{8} = \frac{7}{8}$$
 By Linearity of Expectation:
 $$\mathbb{E}[\text{satisfied clauses}] = \sum_{j=1}^m \mathbb{P}(C_j \text{ satisfied}) = \frac{7}{8} m$$
 
-#### 2. Derandomization via Conditional Expectations
-Set variables $x_1, x_2, \dots, x_n$ one by one:
-For $x_1$, compute $\mathbb{E}[\text{satisfied} \mid x_1 = \text{True}]$ and $\mathbb{E}[\text{satisfied} \mid x_1 = \text{False}]$.
-Choose the value that maximizes the conditional expectation.
-Repeat for $x_2, \dots, x_n$.
-Because the average of the two conditional expectations is the previous expectation, the conditional expectation never decreases, guaranteeing a deterministic assignment satisfying at least $\frac{7}{8} m \ge \frac{7}{8} \text{OPT}$ clauses.
-
-#### 3. Håstad's Theorem (2001)
+#### 2. Håstad's Theorem (2001)
 > For any constant $\epsilon > 0$, it is NP-hard to distinguish between a 3-SAT formula that is satisfiable (all $m$ clauses can be satisfied) and one where at most $(7/8 + \epsilon) m$ clauses can be simultaneously satisfied.
 
-#### 4. Optimality of Random Assignment
-If any deterministic polynomial-time algorithm could achieve an approximation ratio of $7/8 + \epsilon$, it could distinguish satisfiable instances from instances where at most $(7/8 + \epsilon)$ fraction is satisfiable, solving an NP-hard problem.
-Thus the trivial random assignment is the mathematically optimal polynomial-time algorithm for MAX-3SAT. $\blacksquare$
+If any deterministic polynomial-time algorithm could achieve an approximation ratio of $7/8 + \epsilon$, it could distinguish satisfiable instances from instances where at most $(7/8 + \epsilon)$ fraction is satisfiable, solving an NP-hard problem. Thus random choice is mathematically optimal.
 
----
-
-### Solution 16: The Unique Games Conjecture and the $2 - \epsilon$ Barrier for Vertex Cover
-
-#### 1. Unique Games and UGC
-In **Unique Games**, we are given a constraint graph $G = (V, E)$, an alphabet $[k]$, and for each edge $(u, v) \in E$, a permutation $\pi_{uv}: [k] \to [k]$. The constraint on $(u, v)$ is satisfied by label assignment $\sigma$ if $\sigma(v) = \pi_{uv}(\sigma(u))$.
+#### 3. Unique Games and UGC
+In **Unique Games**, we are given a constraint graph $G = (V, E)$, an alphabet $[k]$, and for each edge $(u, v) \in E$, a permutation $\pi_{uv}: [k] \to [k]$.
 - **Unique Games Conjecture (Khot, 2002)**: For any constants $\epsilon, \delta > 0$, there exists an alphabet size $k(\epsilon, \delta)$ such that it is NP-hard to distinguish whether at least $(1 - \epsilon)$ fraction of constraints can be satisfied versus at most $\delta$ fraction of constraints can be satisfied.
 
-#### 2. The Khot–Regev Theorem (2008)
-Khot and Regev constructed a reduction from Unique Games to Vertex Cover using discrete hypercube gadgets.
-They proved that under the Unique Games Conjecture, for any $\epsilon > 0$, approximating Vertex Cover within $2 - \epsilon$ is NP-hard!
-
-#### 3. Comparison of Bounds
-- **Unconditional NP-hardness (Dinur–Safra, 2005)**: Approximating Vertex Cover within $1.3606$ is NP-hard (from PCP theorem).
+#### 4. Khot–Regev Theorem (2008)
+Khot and Regev proved that under the Unique Games Conjecture, for any $\epsilon > 0$, approximating Vertex Cover within $2 - \epsilon$ is NP-hard.
+- **Unconditional NP-hardness (Dinur–Safra, 2005)**: Approximating Vertex Cover within $1.3606$ is NP-hard.
 - **Conditional NP-hardness (Khot–Regev, 2008)**: Approximating Vertex Cover within $2 - \epsilon$ is NP-hard under UGC.
-Since the simple matching algorithm achieves ratio $2$, the Khot–Regev theorem establishes that the trivial maximal matching algorithm is optimal: no polynomial-time algorithm can ever beat factor 2 unless UGC is false!
-
-#### 4. Central Significance
-The Unique Games Conjecture dictates the exact approximation threshold for dozens of canonical optimization problems: Vertex Cover ($2$), Max-Cut ($0.87856$), Max-2SAT ($0.9401$). Proving or disproving UGC will determine whether the fundamental approximation limits of computer science have already been attained. $\blacksquare$
+Since the simple matching algorithm achieves ratio $2$, the Khot–Regev theorem establishes that the trivial maximal matching algorithm is optimal unless UGC is false. $\blacksquare$

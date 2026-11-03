@@ -6,12 +6,23 @@
 
 ---
 
-## 1. Motivation
+## 1. Motivation & Historical Genesis
 
-How much cargo can a railway network transport from factories to ports per hour? Which minimum set of communication links—or satellite nodes—must fail before a spacecraft loses contact with Earth? How can a hospital schedule doctors and patients across specialty and time-slot constraints to maximize appointments, or a venture firm select an interdependent portfolio of prerequisites and revenue-generating projects to maximize net profit?
+### 1.1 Historical Genesis and Practical Necessity
+The mathematical foundations of network flow theory arose from intense logistical and military pressures during the early Cold War:
 
-Historically, the **Maximum Flow** and **Minimum Cut** problems originated in 1954–1955 when T. E. Harris and General F. S. Ross studied the Soviet railway network connecting Eastern Europe to the western border, seeking its bottleneck capacity. **Lester R. Ford Jr. and Delbert R. Fulkerson (1956)**—and independently **Peter Elias, Amiel Feinstein, and Claude E. Shannon (1956)**—proved one of the crown jewels of combinatorial optimization: the **Max-Flow Min-Cut Theorem**, showing that the maximum steady-state flow from a source $s$ to a sink $t$ equals the minimum total capacity of an $s$-$t$ cut separating them.
+1. **The Soviet Railway Problem (Harris & Ross, 1954–1955)**:
+   In 1954, Ted E. Harris and General Frank S. Ross authored a declassified RAND Corporation research memorandum (RM-1522, *Fundamentals of a Method for Evaluating Rail Capacity*) examining the Soviet railway network connecting the Soviet interior to Eastern Europe. Their objective was dual: to evaluate how much freight could be pushed through the railway grid (maximum flow) and to identify the minimal set of railway track disruptions that would completely paralyze transport (minimum cut).
+2. **The Max-Flow Min-Cut Theorem (Ford & Fulkerson; Elias, Feinstein, Shannon, 1956)**:
+   Lester R. Ford Jr. and Delbert R. Fulkerson at RAND, and independently Peter Elias, Amiel Feinstein, and Claude E. Shannon at MIT, proved the fundamental duality theorem: the maximum flow between source and sink equals the minimum capacity of an $s$-$t$ cut. Ford and Fulkerson introduced the augmenting path method, formalizing the concept of the **residual network** with backward edges.
+3. **Soviet Independence & Layered Networks (Yefim Dinitz, 1970)**:
+   Unaware of Western work due to the Iron Curtain, Soviet mathematician Yefim Dinitz was tasked in 1969 with optimizing rail freight transport. He conceived the concept of **layered networks** and **blocking flows**, publishing his groundbreaking $O(V^2 E)$ algorithm in *Doklady Akademii Nauk SSSR* (1970), years before Western researchers developed comparable asymptotic bounds.
+4. **Shortest Augmenting Paths (Jack Edmonds & Richard Karp, 1972)**:
+   In 1972, Jack Edmonds and Richard Karp resolved the pathological non-termination and exponential runtimes of generic Ford-Fulkerson by proving that selecting augmenting paths via Breadth-First Search (shortest in terms of edge count) guarantees termination in $O(V E^2)$ steps.
+5. **Modern Push-Relabel and Almost-Linear Flow (Goldberg-Tarjan 1988, Chen et al. 2022)**:
+   Andrew Goldberg and Robert Tarjan introduced preflow-push algorithms with distance labels in 1988 ($O(V^3)$ and $O(V E \log(V^2/E))$). Finally, in 2022, Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, and Sushant Sachdeva achieved the long-sought holy grail: solving maximum flow and minimum-cost flow in almost-linear time $O(m^{1 + o(1)})$.
 
+### 1.2 The Algorithmic Paradigm Shift
 From an algorithmic perspective, Network Flows represent a profound conceptual leap beyond **Greedy Algorithms** ([`01.02`](../../greedy/README.md)) and **Dynamic Programming** ([`01.04`](../../dynamic-programming/README.md)):
 - A naive greedy algorithm that repeatedly routes flow along available $s$-$t$ paths can make a locally valid choice that blocks globally optimal routes.
 - Rather than resorting to exponential backtracking ([`01.03`](../../backtracking/README.md)), the **Ford-Fulkerson method** introduces the **residual graph** $G_f$, whose backward arcs allow subsequent iterations to *undo* and *reroute* earlier greedy commitments in polynomial time.

@@ -30,7 +30,7 @@ For part 2, given arbitrary $c > 0$ and $n_0 \in \mathbb{N}$, use the fact that 
 ---
 
 ### Problem 2: Master Theorem Classification Drill
-- **Difficulty**: `Level 0`
+- **Difficulty**: `Level 1`
 - **Learning Objectives**: Apply the three cases of the Master Theorem (and its logarithmic extension) to standard divide-and-conquer recurrences.
 - **Prerequisites**: Section 6.3 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -49,7 +49,7 @@ Compute $\log_b a$ for each: $\log_3 9 = 2$, $\log_2 8 = 3$, $\log_2 5 \approx 2
 ---
 
 ### Problem 3: Contraposition and Graph Degree Parity
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Construct direct and contrapositive proofs on discrete structures.
 - **Prerequisites**: Section 3.1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -65,7 +65,7 @@ For part 2, what is the set of possible degrees $\{0, 1, \dots, n-1\}$ in a simp
 ---
 
 ### Problem 4: Beating Strassen's Matrix Multiplication
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Use the Master Theorem to determine parameter thresholds when designing divide-and-conquer algorithms (adapted from FIUBA AyED Guide 2.15).
 - **Prerequisites**: Section 6.3 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -158,7 +158,7 @@ Every node in $L$ and $R$ has its depth increased by $1$. Therefore $E(T) = E(L)
 ---
 
 ### Problem 8: Amortized Analysis of a Two-Stack Queue and Multi-Pop Stack
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Design potential functions $\Phi(D_i)$ to prove $O(1)$ amortized bounds when individual operations take $\Theta(n)$ worst-case time.
 - **Prerequisites**: Section 4.3 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -181,7 +181,7 @@ Set $\Phi(S_{\text{in}}, S_{\text{out}}) = 2 |S_{\text{in}}|$. Verify that $\Phi
 ---
 
 ### Problem 9: Logarithmic Gaps and Change-of-Variables Recurrences
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Solve recurrences that fall into the logarithmic gap between Master Theorem cases or have variable-exponent arguments like $T(\sqrt{n})$.
 - **Prerequisites**: Section 6.2 & Section 6.4 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -203,7 +203,7 @@ For (3), substitute $m = \log_2 n$ (so $n = 2^m$ and $\sqrt{n} = 2^{m/2}$) and d
 ---
 
 ### Problem 10: Indicator Random Variables — Hat-Check and Coupon Collector
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Use indicator random variables and geometric distributions to analyze classical randomized processes.
 - **Prerequisites**: Section 7.1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -275,7 +275,7 @@ For part 2, substitute the ansatz $T(n) \approx A n \log_2 n$ into $T(n) = T(\al
 ---
 
 ### Problem 13: Probability Amplification via Multiplicative Chernoff Bounds
-- **Difficulty**: `Level 4`
+- **Difficulty**: `Level 5`
 - **Learning Objectives**: Prove that repeating a biased Monte Carlo algorithm $O(\log(1/\delta))$ times and taking the majority vote amplifies success probability to $1 - \delta$.
 - **Prerequisites**: Section 7.2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 04b: Advanced Dynamic Programming &amp; DAGs — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 04b</span>
+        <span class="deck-title-bar">04b · Advanced DP: DAG Wavefronts, Trees, Bitmasks &amp; Geometric Lattices</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & ADVANCED LANDSCAPE
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Advanced Dynamic Programming &amp; DAGs</h1>
+          <p class="lecture-subtitle">
+            Beyond flat rectangular tables: topological graph wavefronts, Bellman-Ford, Floyd-Warshall, tree decompositions, Held-Karp bitmasks, and 3D stratified pyramid lattices.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Unifying Principle</h4>
+              <p>Every dynamic programming problem is fundamentally a shortest/longest path in an implicit DAG!</p>
+            </div>
+            <div class="meta-card">
+              <h4>Advanced Structures</h4>
+              <p>Trees, Bitmask Subsets <span class="math">2^n</span>, Rolling Buffers, Divide-and-Conquer DP (Hirschberg)</p>
+            </div>
+            <div class="meta-card">
+              <h4>Signature Case Study</h4>
+              <p>The <span class="math">\Theta(k^3) = \Theta(N)</span> Stratified Triangular Pyramid Digraph Lattice</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 04b. In Lecture 04a, we covered standard 1D and 2D tabular DP. Here, we reveal the universal structural theorem: every DP problem is a Directed Acyclic Graph (DAG) shortest path computation in disguise!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: THE UNIVERSAL PERSPECTIVE: DP AS A DAG
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Universal Structural Theorem</span>
+              <h2>Every Dynamic Program is a Shortest Path in a DAG</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Subproblems are vertices; transitions are weighted directed edges; cycles are strictly forbidden</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The DAG Formulation</span></div>
+                <p>Let <span class="math">G_{DP} = (V, E)</span> be the state dependency graph:</p>
+                <ul class="clean-list">
+                  <li><strong>Vertices <span class="math">V</span>:</strong> Every distinct subproblem state is a vertex <span class="math">u \in V</span>.</li>
+                  <li><strong>Directed Arcs <span class="math">E</span>:</strong> Arc <span class="math">(u, v) \in E</span> exists with weight <span class="math">w(u, v)</span> if subproblem <span class="math">u</span> directly depends on subproblem <span class="math">v</span>.</li>
+                </ul>
+                <div class="math-block">
+                  <span class="math">G_{DP} \text{ must be a Directed Acyclic Graph (DAG)!}</span>
+                </div>
+                <p>If <span class="math">G_{DP}</span> had a directed cycle, a subproblem would depend on itself, causing an infinite loop (deadlock).</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Topological Wavefront Invariant</span></div>
+                <p>Any topological sort <span class="math">v_1, v_2, \dots, v_{|V|}</span> of <span class="math">G_{DP}</span> provides a valid linear execution order for bottom-up tabulation!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Complexity Theorem: <span class="math">O(|V| + |E|)</span></span></div>
+                <p>Once a topological sort is established, computing optimal values takes:</p>
+                <div class="math-block">
+                  <span class="math">\text{Time} = \sum_{u \in V} \text{out-deg}(u) = O(|V| + |E|)</span>
+                </div>
+                <ul class="clean-list">
+                  <li><strong>Fibonacci:</strong> <span class="math">|V| = n</span>, <span class="math">|E| = 2n \implies O(n)</span></li>
+                  <li><strong>0/1 Knapsack:</strong> <span class="math">|V| = nW</span>, <span class="math">|E| = 2nW \implies O(nW)</span></li>
+                  <li><strong>Edit Distance:</strong> <span class="math">|V| = mn</span>, <span class="math">|E| = 3mn \implies O(mn)</span></li>
+                  <li><strong>Matrix Chain:</strong> <span class="math">|V| = n^2</span>, <span class="math">|E| = \Theta(n^3) \implies O(n^3)</span></li>
+                </ul>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Cycles Require Value Iteration</span></div>
+                <p>If state transitions contain cycles with probabilities or discounts, DP transforms into a Markov Decision Process (MDP) or linear system, solved via Bellman-Ford or Value Iteration.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the beauty of this theorem: all of dynamic programming is just finding a topological ordering of G_DP and relaxing edges. The differences between algorithms come solely from the topology of their state graphs.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: INLINE SVG: GENERAL DAG TOPOLOGICAL WAVEFRONT
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing State Evaluation</span>
+              <h2>Topological Wavefront: Progressive DAG Relaxation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Layers <span class="math">L_0, L_1, L_2</span> evaluate sequentially; all incoming dependencies are precomputed</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="Topological Wavefront Evaluation on a General DAG">
+                <!-- Layer Columns Background -->
+                <rect x="25" y="25" width="105" height="260" rx="8" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,3" />
+                <text x="77" y="45" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">Layer 0 (Base)</text>
+
+                <rect x="165" y="25" width="115" height="260" rx="8" fill="rgba(6, 182, 212, 0.08)" stroke="#06b6d4" stroke-width="1.2" stroke-dasharray="3,3" />
+                <text x="222" y="45" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">Layer 1</text>
+
+                <rect x="315" y="25" width="115" height="260" rx="8" fill="rgba(99, 102, 241, 0.08)" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="3,3" />
+                <text x="372" y="45" fill="#6366f1" font-size="11" font-weight="bold" text-anchor="middle">Layer 2</text>
+
+                <rect x="465" y="25" width="115" height="260" rx="8" fill="rgba(245, 158, 11, 0.08)" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3" />
+                <text x="522" y="45" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">Layer 3 (Goal)</text>
+
+                <!-- Nodes Layer 0 -->
+                <circle cx="77" cy="100" r="15" fill="#0f172a" stroke="#10b981" stroke-width="2.5" />
+                <text x="77" y="104" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">b₁</text>
+
+                <circle cx="77" cy="210" r="15" fill="#0f172a" stroke="#10b981" stroke-width="2.5" />
+                <text x="77" y="214" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">b₂</text>
+
+                <!-- Nodes Layer 1 -->
+                <circle cx="222" cy="85" r="15" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="222" y="89" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">u₁</text>
+
+                <circle cx="222" cy="155" r="15" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="222" y="159" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">u₂</text>
+
+                <circle cx="222" cy="225" r="15" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="222" y="229" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">u₃</text>
+
+                <!-- Nodes Layer 2 -->
+                <circle cx="372" cy="115" r="15" fill="#0f172a" stroke="#6366f1" stroke-width="2" />
+                <text x="372" y="119" fill="#6366f1" font-size="10" font-weight="bold" text-anchor="middle">v₁</text>
+
+                <circle cx="372" cy="195" r="15" fill="#0f172a" stroke="#6366f1" stroke-width="2" />
+                <text x="372" y="199" fill="#6366f1" font-size="10" font-weight="bold" text-anchor="middle">v₂</text>
+
+                <!-- Goal Node Layer 3 -->
+                <circle cx="522" cy="155" r="18" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="3" />
+                <text x="522" y="159" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">OPT</text>
+
+                <!-- Directed Edges L0 -> L1 -->
+                <line x1="92" y1="97" x2="207" y2="86" stroke="#06b6d4" stroke-width="2" />
+                <line x1="92" y1="105" x2="207" y2="150" stroke="#06b6d4" stroke-width="2" />
+                <line x1="92" y1="212" x2="207" y2="160" stroke="#06b6d4" stroke-width="2" />
+                <line x1="92" y1="215" x2="207" y2="225" stroke="#06b6d4" stroke-width="2" />
+
+                <!-- Directed Edges L1 -> L2 -->
+                <line x1="237" y1="88" x2="357" y2="112" stroke="#6366f1" stroke-width="2" />
+                <line x1="237" y1="155" x2="357" y2="120" stroke="#6366f1" stroke-width="2" />
+                <line x1="237" y1="160" x2="357" y2="190" stroke="#6366f1" stroke-width="2" />
+                <line x1="237" y1="225" x2="357" y2="200" stroke="#6366f1" stroke-width="2" />
+
+                <!-- Directed Edges L2 -> L3 (Goal) -->
+                <line x1="387" y1="120" x2="504" y2="150" stroke="#f59e0b" stroke-width="3" />
+                <line x1="387" y1="190" x2="504" y2="160" stroke="#f59e0b" stroke-width="3" />
+
+                <!-- Bottom Wavefront Marker -->
+                <polygon points="222,295 212,285 232,285" fill="#06b6d4" />
+                <text x="222" y="305" fill="#06b6d4" font-size="8" font-weight="bold" text-anchor="middle">Active Wavefront</text>
+              </svg>
+              <div class="diagram-caption">
+                Topological DAG Wavefront: All states in layer <span class="math">L_k</span> can be computed as soon as <span class="math">L_{k-1}</span> is finalized. Nodes within the same layer are mutually independent and can even be evaluated in parallel!
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Topological Invariant</span></div>
+                <p>For any edge <span class="math">(u, v) \in E_{DP}</span>, node <span class="math">u</span> appears before <span class="math">v</span> in the topological sequence. No cycle exists, so dependencies form a partial order.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Parallel Dynamic Programming</span></div>
+                <p>Because all nodes in layer <span class="math">L_k</span> depend solely on <span class="math">L_0 \dots L_{k-1}</span>, GPUs can compute the entire layer <span class="math">L_k</span> in a single SIMD kernel launch!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Show how the DAG layering explains parallel computing: if you can identify topological levels, you can evaluate thousands of subproblems simultaneously on GPU hardware.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: BELLMAN-FORD & NEGATIVE CYCLES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Shortest Paths on General Graphs</span>
+              <h2>Bellman-Ford: DP with at Most <span class="math">k</span> Hops</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Subproblem state is parameterized by hop count: <span class="math">d^{(k)}(v)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Bellman-Ford Formulation (1958)</span></div>
+                <p>Given directed graph <span class="math">G = (V, E)</span> with arbitrary real edge weights (possibly negative!). Find shortest paths from source <span class="math">s</span>.</p>
+                <p><strong>Subproblem:</strong> Let <span class="math">d^{(k)}(v)</span> be the minimum length of an <span class="math">s</span>-<span class="math">v</span> path containing at most <span class="math">k</span> edges.</p>
+                <div class="math-block">
+                  <span class="math">d^{(k)}(v) = \min\Big( d^{(k-1)}(v), \; \min_{(u, v) \in E} \{ d^{(k-1)}(u) + w(u, v) \} \Big)</span>
+                </div>
+                <p><strong>Base Case:</strong> <span class="math">d^{(0)}(s) = 0</span>, and <span class="math">d^{(0)}(v) = \infty</span> for <span class="math">v \ne s</span>.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Simple Path Bound</span></div>
+                <p>In a graph without negative cycles, every shortest path is <strong>simple</strong> and contains at most <span class="math">|V| - 1</span> edges. Thus <span class="math">d^{(|V|-1)}(v)</span> is the true distance!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Negative Cycle Detection Invariant</span></div>
+                <p>Run the recurrence for one extra iteration <span class="math">k = |V|</span>:</p>
+                <div class="math-block">
+                  <span class="math">\exists (u, v) \in E : d^{(|V|-1)}(u) + w(u, v) < d^{(|V|-1)}(v) \iff \text{Negative Cycle!}</span>
+                </div>
+                <p>If any distance strictly decreases on step <span class="math">|V|</span>, a negative cycle exists and shortest path distance is <span class="math">-\infty</span>.</p>
+              </div>
+
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Algorithm</th>
+                      <th>Weights</th>
+                      <th>Complexity</th>
+                      <th>Method</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Dijkstra</strong></td>
+                      <td>Non-negative <span class="math">w \ge 0</span></td>
+                      <td class="cell-optimal"><span class="math">O(m + n \log n)</span></td>
+                      <td>Greedy Priority Queue</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DAG-SSSP</strong></td>
+                      <td>Any (Acyclic)</td>
+                      <td class="cell-optimal"><span class="math">O(m + n)</span></td>
+                      <td>Topological DP</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Bellman-Ford</strong></td>
+                      <td>Any (with cycle check)</td>
+                      <td><span class="math">O(mn)</span></td>
+                      <td>Hop-Bounded DP</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why Dijkstra fails with negative weights: Dijkstra commits greedily and never updates a vertex once extracted from the heap. Bellman-Ford's hop-bounded DP guarantees that an edge relaxation can propagate through all intermediate paths.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: FLOYD-WARSHALL ALL-PAIRS SHORTEST PATHS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">All-Pairs Shortest Paths</span>
+              <h2>Floyd-Warshall: Restricting Intermediate Vertices</h2>
+            </div>
+            <span class="slide-KeyTakeaway">State parameter <span class="math">k</span> restricts intermediate path vertices to <span class="math">\{1, \dots, k\}</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Floyd-Warshall Recurrence (1962)</span></div>
+                <p>Number vertices <span class="math">V = \{1, 2, \dots, n\}</span>.</p>
+                <p><strong>Subproblem:</strong> Let <span class="math">d^{(k)}(i, j)</span> be the length of the shortest path from <span class="math">i</span> to <span class="math">j</span> whose intermediate vertices all belong to <span class="math">\{1, 2, \dots, k\}</span>.</p>
+                <div class="math-block">
+                  <span class="math">d^{(k)}(i, j) = \min\Big( d^{(k-1)}(i, j), \; d^{(k-1)}(i, k) + d^{(k-1)}(k, j) \Big)</span>
+                </div>
+                <p><strong>Base Case (<span class="math">k = 0</span>):</strong> Direct edges <span class="math">d^{(0)}(i, j) = w(i, j)</span>, with <span class="math">d^{(0)}(i, i) = 0</span>.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Elegant 4-Line Python Core</span></div>
+                <pre class="code-block"><code><span class="kw">for</span> k <span class="kw">in</span> range(n):
+    <span class="kw">for</span> i <span class="kw">in</span> range(n):
+        <span class="kw">for</span> j <span class="kw">in</span> range(n):
+            d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+</code></pre>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Why the Loop Order is Immutable</span></div>
+                <p><strong>The outer loop MUST be <span class="math">k</span>!</strong></p>
+                <p>If you put <span class="math">i</span> or <span class="math">j</span> on the outer loop, you compute paths using only some pairs before allowing vertex <span class="math">k</span> to mediate, violating the subproblem definition.</p>
+                <p>Total time: <span class="math">\Theta(n^3)</span>. Space: <span class="math">\Theta(n^2)</span> in place!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Transitive Closure (Warshall 1962)</span></div>
+                <p>Replacing <span class="math">\min</span> with logical OR (<span class="math">\lor</span>) and <span class="math">+</span> with logical AND (<span class="math">\land</span>) computes the reachability matrix / transitive closure in <span class="math">O(n^3)</span> bit operations.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the classic programming contest trap: putting loop k on the inside! If k is inside, it produces completely wrong answers. Remind students that k is the inductive stage, not the graph coordinate.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: DYNAMIC PROGRAMMING ON TREES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Tree Decompositions</span>
+              <h2>Tree DP: Maximum Weight Independent Set (MWIS)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">NP-Hard on general graphs, but <span class="math">O(n)</span> on trees by post-order leaf-to-root aggregation</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Rooted Tree Subproblem</span></div>
+                <p>Given tree <span class="math">T = (V, E)</span> with vertex weights <span class="math">w(u) \ge 0</span>. Root <span class="math">T</span> arbitrarily at node <span class="math">r</span>.</p>
+                <p>For each node <span class="math">u</span> with children <span class="math">v \in \text{children}(u)</span>, define two mutual states for subtree <span class="math">T_u</span>:</p>
+                <ul class="clean-list">
+                  <li><span class="math">OPT_{\text{in}}(u)</span>: Maximum weight in <span class="math">T_u</span> assuming <span class="math">u</span> IS included.</li>
+                  <li><span class="math">OPT_{\text{out}}(u)</span>: Maximum weight in <span class="math">T_u</span> assuming <span class="math">u</span> IS NOT included.</li>
+                </ul>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Tree Recurrence</span></div>
+                <div class="math-block">
+                  <span class="math">OPT_{\text{in}}(u) = w(u) + \sum_{v \in \text{children}(u)} OPT_{\text{out}}(v)</span>
+                </div>
+                <div class="math-block">
+                  <span class="math">OPT_{\text{out}}(u) = \sum_{v \in \text{children}(u)} \max\Big( OPT_{\text{in}}(v), \; OPT_{\text{out}}(v) \Big)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Why Subtrees are Completely Independent</span></div>
+                <p>In a tree, deleting root <span class="math">u</span> breaks <span class="math">T_u</span> into completely <strong>disjoint connected components</strong> for each child <span class="math">v</span>!</p>
+                <p>There are no cross-edges between child subtrees. Therefore, we can sum their optimal values independently without coordinating choices across siblings!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Linear Time Guarantee</span></div>
+                <p>Using a post-order traversal (DFS), each node is visited once, and each edge is traversed once. Total runtime is strictly <span class="math">\Theta(n)</span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the contrast: on general graphs, Independent Set is NP-hard (Lecture 07). On trees, it is O(n) because deleting a vertex disconnects its children completely. This is the foundation of Courcelle's Theorem and treewidth (Stage 2).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: INLINE SVG: TREE DP SUBTREE AGGREGATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Tree DP</span>
+              <h2>Subtree Aggregation: Post-Order State Propagation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Green includes parent and forces children out; Blue excludes parent and frees children</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="Tree Dynamic Programming Subtree Aggregation">
+                <!-- Parent Root u -->
+                <circle cx="310" cy="45" r="22" fill="#0f172a" stroke="#6366f1" stroke-width="3" />
+                <text x="310" y="42" fill="#f0f4fc" font-size="11" font-weight="bold" text-anchor="middle">u</text>
+                <text x="310" y="55" fill="#f59e0b" font-size="9" text-anchor="middle">w=8</text>
+
+                <!-- Children v1, v2, v3 -->
+                <line x1="295" y1="62" x2="160" y2="125" stroke="#7e92b5" stroke-width="2" />
+                <line x1="310" y1="67" x2="310" y2="125" stroke="#7e92b5" stroke-width="2" />
+                <line x1="325" y1="62" x2="460" y2="125" stroke="#7e92b5" stroke-width="2" />
+
+                <!-- Child v1 -->
+                <circle cx="160" cy="145" r="20" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="160" y="142" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">v₁</text>
+                <text x="160" y="155" fill="#f59e0b" font-size="9" text-anchor="middle">w=5</text>
+
+                <!-- Child v2 -->
+                <circle cx="310" cy="145" r="20" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="310" y="142" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">v₂</text>
+                <text x="310" y="155" fill="#f59e0b" font-size="9" text-anchor="middle">w=12</text>
+
+                <!-- Child v3 -->
+                <circle cx="460" cy="145" r="20" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="460" y="142" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">v₃</text>
+                <text x="460" y="155" fill="#f59e0b" font-size="9" text-anchor="middle">w=7</text>
+
+                <!-- Subtree Cones under v1, v2, v3 -->
+                <polygon points="160,165 90,240 230,240" fill="rgba(6, 182, 212, 0.12)" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="3,3" />
+                <text x="160" y="215" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">Subtree T(v₁)</text>
+                <text x="160" y="230" fill="#b8c7e0" font-size="8" text-anchor="middle">in=5, out=9</text>
+
+                <polygon points="310,165 240,240 380,240" fill="rgba(6, 182, 212, 0.12)" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="3,3" />
+                <text x="310" y="215" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">Subtree T(v₂)</text>
+                <text x="310" y="230" fill="#b8c7e0" font-size="8" text-anchor="middle">in=12, out=4</text>
+
+                <polygon points="460,165 390,240 530,240" fill="rgba(6, 182, 212, 0.12)" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="3,3" />
+                <text x="460" y="215" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">Subtree T(v₃)</text>
+                <text x="460" y="230" fill="#b8c7e0" font-size="8" text-anchor="middle">in=7, out=11</text>
+
+                <!-- Aggregation Equations at Bottom -->
+                <rect x="35" y="255" width="550" height="42" rx="6" fill="#131b33" stroke="#10b981" stroke-width="1.5" />
+                <text x="310" y="272" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">
+                  OPT_in(u) = 8 + (9 + 4 + 11) = 32
+                </text>
+                <text x="310" y="287" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">
+                  OPT_out(u) = max(5,9) + max(12,4) + max(7,11) = 9 + 12 + 11 = 32
+                </text>
+              </svg>
+              <div class="diagram-caption">
+                Subtree aggregation: If parent <span class="math">u</span> is in, children must be out (<span class="math">9 + 4 + 11 = 24</span>). If <span class="math">u</span> is out, each child picks its own best state independently (<span class="math">9 + 12 + 11 = 32</span>).
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Post-Order Evaluation Order</span></div>
+                <p>Run DFS from root. Evaluate a node only <em>after</em> all its children have returned. This guarantees children values are ready in <span class="math">O(1)</span> time per edge.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Generalizing to Tree Automata</span></div>
+                <p>This exact schema solves Tree Dominating Set, Tree Vertex Cover, and Tree Coloring in <span class="math">O(n)</span> time.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the calculation in the diagram: parent has weight 8. If u is chosen, children v1, v2, v3 must be excluded, giving 8 + 9 + 4 + 11 = 32. If u is excluded, we can freely take the max of each child, giving 9 + 12 + 11 = 32.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: BITMASK DP: HELD-KARP TSP
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Exponential Compression</span>
+              <h2>Bitmask DP: Held-Karp TSP (<span class="math">O(n^2 2^n)</span>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Compressing the subset of visited vertices into an integer bitmask</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Traveling Salesperson Problem (TSP)</span></div>
+                <p>Find the shortest Hamiltonian cycle visiting all <span class="math">n</span> cities.</p>
+                <p>Brute force evaluates <span class="math">(n-1)! \approx \sqrt{2\pi n}(n/e)^n</span> permutations. For <span class="math">n = 20</span>, <span class="math">19! \approx 1.2 \times 10^{17}</span> operations (impossible!).</p>
+                <p><strong>Michael Held &amp; Richard Karp (1962):</strong> The exact path taken through visited vertices does not matter—only <strong>which subset <span class="math">S</span> was visited</strong> and <strong>which vertex <span class="math">v</span> is current</strong>!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Bitmask State Representation</span></div>
+                <p>Let <span class="math">S \subseteq V</span> be encoded as an integer bitmask: <span class="math">i \in S \iff (S \ \& \ (1 \ll i)) \ne 0</span>.</p>
+                <p><span class="math">C(S, v)</span> is the min-cost path starting at vertex 1, visiting exactly vertices in <span class="math">S</span>, ending at <span class="math">v \in S</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Held-Karp Recurrence</span></div>
+                <div class="math-block">
+                  <span class="math">C(S, v) = \min_{u \in S \setminus \{v\}} \Big( C(S \setminus \{v\}, \; u) + \text{dist}(u, v) \Big)</span>
+                </div>
+                <p><strong>Base Case:</strong> <span class="math">C(\{1\}, 1) = 0</span>.</p>
+                <p><strong>Final Tour Closure:</strong> <span class="math">\min_{v \ne 1} (C(V, v) + \text{dist}(v, 1))</span>.</p>
+              </div>
+
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th><span class="math">n</span></th>
+                      <th>Brute Force <span class="math">n!</span></th>
+                      <th>Held-Karp <span class="math">n^2 2^n</span></th>
+                      <th>Speedup Factor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>10</strong></td>
+                      <td><span class="math">3.6 \times 10^6</span></td>
+                      <td><span class="math">1.0 \times 10^5</span></td>
+                      <td>36x</td>
+                    </tr>
+                    <tr>
+                      <td><strong>15</strong></td>
+                      <td><span class="math">1.3 \times 10^{12}</span></td>
+                      <td><span class="math">7.3 \times 10^6</span></td>
+                      <td>178,000x</td>
+                    </tr>
+                    <tr>
+                      <td><strong>20</strong></td>
+                      <td><span class="math">2.4 \times 10^{18}</span></td>
+                      <td><span class="math">4.1 \times 10^8</span></td>
+                      <td class="cell-optimal"><strong>5.8 Billion x</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the bitmask encoding: 1 &lt;&lt; i sets the i-th bit. S &amp; ~(1 &lt;&lt; v) removes vertex v from subset S. Looping over subset size |S| from 2 to n ensures that smaller subsets are computed before larger ones.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: SIGNATURE RESEARCH CASE STUDY: STRATIFIED PYRAMID
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Signature Case Study</span>
+              <h2>Stratified Triangular Pyramid Digraph (<span class="math">k</span>-Level Lattice)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Geometric coordinate invariance collapses <span class="math">O(N!)</span> brute force to <span class="math">\Theta(k^3) = \Theta(N)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Lattice Geometry</span></div>
+                <p>A 3D simplicial lattice with <span class="math">k</span> horizontal layers. Layer <span class="math">l \in \{0, \dots, k-1\}</span> contains a triangular array of <span class="math">\frac{(l+1)(l+2)}{2}</span> vertices indexed by <span class="math">(l, r, c)</span> with <span class="math">0 \le r \le l</span> and <span class="math">0 \le c \le r</span>.</p>
+                <div class="math-block">
+                  <span class="math">N = \sum_{l=0}^{k-1} \frac{(l+1)(l+2)}{2} = \frac{k(k+1)(k+2)}{6} = \Theta(k^3)</span>
+                </div>
+                <p>Transitions flow strictly downward from <span class="math">l</span> to <span class="math">l+1</span> along three descent directions:</p>
+                <div class="math-block">
+                  <span class="math">(l+1, r, c), \quad (l+1, r+1, c), \quad (l+1, r+1, c+1)</span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Layer-to-Layer Conservation</span></div>
+                <p>Because edges only point from layer <span class="math">l</span> to <span class="math">l+1</span>, the graph is an <strong>acyclic stratified DAG</strong>. Layer index <span class="math">l</span> is the natural topological clock!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>The Triangular Pyramid DP Recurrence</span></div>
+                <p>Let <span class="math">dp[l, r, c]</span> be the optimal path weight from the apex <span class="math">(0,0,0)</span> down to node <span class="math">(l, r, c)</span>:</p>
+                <div class="math-block">
+                  <span class="math">dp[l, r, c] = w(l, r, c) + \max \begin{cases} dp[l-1, r, c] & \text{(if } r \le l-1 \text{ and } c \le r\text{)} \\ dp[l-1, r-1, c] & \text{(if } r \ge 1 \text{ and } c \le r-1\text{)} \\ dp[l-1, r-1, c-1] & \text{(if } r \ge 1 \text{ and } c \ge 1\text{)} \end{cases}</span>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Complexity Breakthrough</span></div>
+                <p>Brute force path exploration faces <span class="math">3^{k-1} = 3^{\Theta(N^{1/3})}</span> paths. DP evaluates every vertex exactly once, performing 3 comparisons per node!</p>
+                <p><strong>Total Runtime:</strong> <span class="math">\Theta(N) = \Theta(k^3)</span> — strictly linear in the number of vertices!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This problem comes directly from the FIUBA TDA research paper on triangular pyramid digraphs. It demonstrates how identifying a natural coordinate system (layer, row, col) turns an intimidating 3D network into an elegant O(N) dynamic program.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: INLINE SVG: 3D STRATIFIED PYRAMID LATTICE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing 3D DP Lattices</span>
+              <h2>3D Stratified Triangular Pyramid Lattice Structure</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Downward cones define the dependency fan-in for every vertex</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="3D Stratified Triangular Pyramid Digraph Lattice">
+                <!-- Layer 0 (Apex) -->
+                <circle cx="310" cy="35" r="14" fill="#0f172a" stroke="#6366f1" stroke-width="2.5" />
+                <text x="310" y="39" fill="#f0f4fc" font-size="9" font-weight="bold" text-anchor="middle">(0,0,0)</text>
+
+                <!-- Layer 1 Triangular Base (3 nodes) -->
+                <line x1="302" y1="46" x2="235" y2="105" stroke="#06b6d4" stroke-width="2" />
+                <line x1="310" y1="49" x2="310" y2="105" stroke="#06b6d4" stroke-width="2" />
+                <line x1="318" y1="46" x2="385" y2="105" stroke="#06b6d4" stroke-width="2" />
+
+                <circle cx="235" cy="115" r="12" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="235" y="118" fill="#06b6d4" font-size="8" text-anchor="middle">(1,0,0)</text>
+
+                <circle cx="310" cy="115" r="12" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="310" y="118" fill="#06b6d4" font-size="8" text-anchor="middle">(1,1,0)</text>
+
+                <circle cx="385" cy="115" r="12" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="385" y="118" fill="#06b6d4" font-size="8" text-anchor="middle">(1,1,1)</text>
+
+                <!-- Layer 2 Triangular Base (6 nodes) -->
+                <!-- Edges from L1 to L2 -->
+                <line x1="230" y1="126" x2="160" y2="195" stroke="#10b981" stroke-width="1.8" />
+                <line x1="235" y1="127" x2="235" y2="195" stroke="#10b981" stroke-width="1.8" />
+                <line x1="310" y1="127" x2="310" y2="195" stroke="#10b981" stroke-width="1.8" />
+                <line x1="385" y1="127" x2="385" y2="195" stroke="#10b981" stroke-width="1.8" />
+                <line x1="390" y1="126" x2="460" y2="195" stroke="#10b981" stroke-width="1.8" />
+
+                <!-- Nodes L2 -->
+                <circle cx="160" cy="205" r="11" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+                <text x="160" y="208" fill="#10b981" font-size="7" text-anchor="middle">(2,0,0)</text>
+
+                <circle cx="235" cy="205" r="11" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+                <text x="235" y="208" fill="#10b981" font-size="7" text-anchor="middle">(2,1,0)</text>
+
+                <circle cx="310" cy="205" r="11" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+                <text x="310" y="208" fill="#10b981" font-size="7" text-anchor="middle">(2,1,1)</text>
+
+                <circle cx="385" cy="205" r="11" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+                <text x="385" y="208" fill="#10b981" font-size="7" text-anchor="middle">(2,2,1)</text>
+
+                <circle cx="460" cy="205" r="11" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
+                <text x="460" y="208" fill="#10b981" font-size="7" text-anchor="middle">(2,2,2)</text>
+
+                <!-- Highlighting Optimal Path Flow (Amber) -->
+                <path d="M 310,48 L 310,103 L 385,194" fill="none" stroke="#f59e0b" stroke-width="3" />
+                <circle cx="310" cy="115" r="14" fill="rgba(245, 158, 11, 0.25)" stroke="#f59e0b" stroke-width="2.5" />
+                <circle cx="385" cy="205" r="13" fill="rgba(245, 158, 11, 0.25)" stroke="#f59e0b" stroke-width="2.5" />
+
+                <!-- Layer Labels on Right -->
+                <text x="540" y="38" fill="#6366f1" font-size="10" font-weight="bold">Layer l = 0 (1 node)</text>
+                <text x="540" y="118" fill="#06b6d4" font-size="10" font-weight="bold">Layer l = 1 (3 nodes)</text>
+                <text x="540" y="208" fill="#10b981" font-size="10" font-weight="bold">Layer l = 2 (6 nodes)</text>
+                <text x="540" y="270" fill="#f59e0b" font-size="10" font-weight="bold">Total N = k(k+1)(k+2)/6</text>
+              </svg>
+              <div class="diagram-caption">
+                Isometric view of the Stratified Triangular Pyramid Digraph. Downward directed edges connect layer <span class="math">l</span> to <span class="math">l+1</span>. The amber path demonstrates an optimal descent trajectory evaluated via bottom-up layer DP.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Topological Ordering</span></div>
+                <p>Looping <span class="math">l</span> from <span class="math">1</span> to <span class="math">k-1</span>, <span class="math">r</span> from <span class="math">0</span> to <span class="math">l</span>, and <span class="math">c</span> from <span class="math">0</span> to <span class="math">r</span> guarantees all three parent candidates are finalized before <span class="math">dp[l, r, c]</span> is evaluated.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Rolling Space Compression</span></div>
+                <p>To compute layer <span class="math">l</span>, only layer <span class="math">l-1</span> is required. Memory compresses from <span class="math">\Theta(k^3)</span> to <span class="math">\Theta(k^2)</span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Trace the descent directions: from (l, r, c), you can move to (l+1, r, c), (l+1, r+1, c), or (l+1, r+1, c+1). In reverse, each internal node has exactly 3 incoming parent edges.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: SPACE OPTIMIZATION 1: ROLLING BUFFERS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Memory Engineering</span>
+              <h2>Space Optimization 1: Rolling Buffers &amp; In-Place Arrays</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When transitions depend only on the immediate previous row, store only 2 rows (or 1 in reverse)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The 2-Row Alternating Buffer</span></div>
+                <p>In 0/1 Knapsack, LCS, and Edit Distance, <span class="math">dp[i][w]</span> depends strictly on row <span class="math">i-1</span>.</p>
+                <p>Replace the full <span class="math">n \times W</span> table with two rows of size <span class="math">W + 1</span>:</p>
+                <div class="math-block">
+                  <span class="math">dp[i \pmod 2][w] = \max\Big( dp[(i-1) \pmod 2][w], \; dp[(i-1) \pmod 2][w - w_i] + v_i \Big)</span>
+                </div>
+                <p><strong>Space drops from <span class="math">O(nW)</span> to <span class="math">O(W)</span>!</strong></p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Reconstruction Catch</span></div>
+                <p>Rolling buffers discard previous rows, so you <strong>cannot backtrack</strong> to recover the exact subset of items! If you need the solution vector, you need Hirschberg's algorithm (Slide 12).</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>1D In-Place Array (Reverse Iteration)</span></div>
+                <p>We can even reduce to a <strong>single 1D array</strong> <code>dp[w]</code> of size <span class="math">W + 1</span>!</p>
+                <pre class="code-block"><code><span class="kw">for</span> v, w_i <span class="kw">in</span> items:
+    <span class="kw">for</span> w <span class="kw">in</span> range(W, w_i - <span class="num">1</span>, -<span class="num">1</span>):  <span class="cm"># REVERSE ORDER!</span>
+        dp[w] = max(dp[w], dp[w - w_i] + v)
+</code></pre>
+                <p><strong>Why Reverse Order?</strong> Iterating backwards ensures <code>dp[w - w_i]</code> holds the value from the <em>previous item</em>, preventing the same item from being counted multiple times!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Forward vs. Reverse</span></div>
+                <p>Iterating <code>w</code> forward (<span class="math">w_i \to W</span>) computes <strong>Unbounded Knapsack</strong>! Iterating in reverse computes <strong>0/1 Knapsack</strong>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the difference between forward and reverse loop: if you loop forward, dp[w - w_i] has already been updated with item i, so you can take item i again (unbounded). If you loop backward, dp[w - w_i] is still untouched from item i-1 (0/1 knapsack).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: SPACE OPTIMIZATION 2: HIRSCHBERG'S ALGORITHM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Masterpiece</span>
+              <h2>Space Optimization 2: Hirschberg's Algorithm (1975)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Full sequence reconstruction in <span class="math">O(m + n)</span> space and <span class="math">O(mn)</span> time</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Space-Time Conundrum</span></div>
+                <p>In sequence alignment (human genome of length <span class="math">3 \times 10^9</span>), storing the full table requires <span class="math">O(mn) \approx 9 \times 10^{18}</span> bytes (9 Exabytes!).</p>
+                <p>Dan Hirschberg combined <strong>Divide and Conquer</strong> with <strong>Dynamic Programming</strong> to find the full alignment in:</p>
+                <div class="math-block">
+                  <span class="math">\text{Space} = O(m + n), \quad \text{Time} = O(m \cdot n)</span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Midpoint Split Invariant</span></div>
+                <p>Split string <span class="math">X</span> in half at midpoint <span class="math">mid = \lfloor m/2 \rfloor</span>. The optimal alignment path must cross row <span class="math">mid</span> at some column <span class="math">k^*</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Hirschberg's Algorithm Steps</span></div>
+                <ol class="clean-list">
+                  <li class="fragment">Run forward 1D DP from <span class="math">(0,0)</span> to row <span class="math">mid</span>: computes <span class="math">F[j] = \text{cost}(X[1..mid], Y[1..j])</span>.</li>
+                  <li class="fragment">Run backward 1D DP from <span class="math">(m,n)</span> to row <span class="math">mid</span>: computes <span class="math">B[j] = \text{cost}(X[mid+1..m], Y[j+1..n])</span>.</li>
+                  <li class="fragment">Find optimal crossing column: <span class="math">k^* = \arg\min_j (F[j] + B[j])</span>.</li>
+                  <li class="fragment">Recurse on top-left <span class="math">(X_{1..mid}, Y_{1..k^*})</span> and bottom-right <span class="math">(X_{mid+1..m}, Y_{k^*+1..n})</span>!</li>
+                </ol>
+                <div class="math-block">
+                  <span class="math">T(m, n) = mn + T\left(\frac{m}{2}, k^*\right) + T\left(\frac{m}{2}, n - k^*\right) \le 2mn = O(mn) \quad \text{∎}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The geometric series proof for Hirschberg is beautiful: mn + mn/2 + mn/4 + ... = 2mn. You double the constant factor from 1 to 2, but you drop memory from gigabytes to kilobytes!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON REFERENCE IMPLEMENTATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Bitmask TSP &amp; Pyramid DP in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Executable implementations of exponential bitmask compression and 3D lattice DP</span>
+          </div>
+          <div class="slide-body stack">
+            <pre class="code-block"><code><span class="kw">def</span> <span class="fn">held_karp_tsp</span>(dist_matrix):
+    n = len(dist_matrix)
+    <span class="cm"># memo[(mask, u)]: shortest path visiting subset `mask` ending at u</span>
+    memo = {}
+    <span class="kw">def</span> <span class="fn">tsp</span>(mask, u):
+        <span class="kw">if</span> mask == (<span class="num">1</span> &lt;&lt; n) - <span class="num">1</span>:
+            <span class="kw">return</span> dist_matrix[u][<span class="num">0</span>]  <span class="cm"># Return to start</span>
+        <span class="kw">if</span> (mask, u) <span class="kw">in</span> memo: <span class="kw">return</span> memo[(mask, u)]
+        res = float(<span class="st">'inf'</span>)
+        <span class="kw">for</span> v <span class="kw">in</span> range(n):
+            <span class="kw">if not</span> (mask &amp; (<span class="num">1</span> &lt;&lt; v)):
+                res = min(res, dist_matrix[u][v] + tsp(mask | (<span class="num">1</span> &lt;&lt; v), v))
+        memo[(mask, u)] = res
+        <span class="kw">return</span> res
+    <span class="kw">return</span> tsp(<span class="num">1</span>, <span class="num">0</span>)  <span class="cm"># Start at city 0 with mask {0}</span>
+
+<span class="kw">def</span> <span class="fn">triangular_pyramid_dp</span>(k, weights):
+    <span class="cm"># weights[l][r][c]: 3D lattice array</span>
+    dp = [[[<span class="num">0</span>] * (r + <span class="num">1</span>) <span class="kw">for</span> r <span class="kw">in</span> range(l + <span class="num">1</span>)] <span class="kw">for</span> l <span class="kw">in</span> range(k)]
+    dp[<span class="num">0</span>][<span class="num">0</span>][<span class="num">0</span>] = weights[<span class="num">0</span>][<span class="num">0</span>][<span class="num">0</span>]
+
+    <span class="kw">for</span> l <span class="kw">in</span> range(<span class="num">1</span>, k):
+        <span class="kw">for</span> r <span class="kw">in</span> range(l + <span class="num">1</span>):
+            <span class="kw">for</span> c <span class="kw">in</span> range(r + <span class="num">1</span>):
+                best_parent = -float(<span class="st">'inf'</span>)
+                <span class="kw">if</span> r &lt;= l - <span class="num">1</span> <span class="kw">and</span> c &lt;= r:
+                    best_parent = max(best_parent, dp[l - <span class="num">1</span>][r][c])
+                <span class="kw">if</span> r &gt;= <span class="num">1</span> <span class="kw">and</span> c &lt;= r - <span class="num">1</span>:
+                    best_parent = max(best_parent, dp[l - <span class="num">1</span>][r - <span class="num">1</span>][c])
+                <span class="kw">if</span> r &gt;= <span class="num">1</span> <span class="kw">and</span> c &gt;= <span class="num">1</span>:
+                    best_parent = max(best_parent, dp[l - <span class="num">1</span>][r - <span class="num">1</span>][c - <span class="num">1</span>])
+                dp[l][r][c] = weights[l][r][c] + best_parent
+    <span class="kw">return</span> max(dp[k - <span class="num">1</span>][r][c] <span class="kw">for</span> r <span class="kw">in</span> range(k) <span class="kw">for</span> c <span class="kw">in</span> range(r + <span class="num">1</span>))
+</code></pre>
+            <div class="insight-box">
+              <div class="box-title"><span>Verification Note</span></div>
+              <p>The pyramid solver runs in <span class="math">\Theta(k^3)</span> time and <span class="math">\Theta(k^3)</span> space (compressible to <span class="math">\Theta(k^2)</span> using rolling layer arrays), achieving exact optimality over all <span class="math">3^{k-1}</span> descent paths.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the simplicity of both implementations: Held-Karp uses bitwise operators (mask | (1 &lt;&lt; v)) to add cities. The pyramid DP uses boundary guards on (l-1, r, c) to cleanly handle border nodes.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Advanced Dynamic Programming</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your understanding of DAG topological orderings and space reduction</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Why can Floyd-Warshall's all-pairs shortest path algorithm be implemented with a single <span class="math">n \times n</span> 2D matrix in place, without overwriting values needed by other cells in stage <span class="math">k</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In stage k, updating d[i][j] uses d[i][k] and d[k][j]. But for row k and column k, d[i][k] = min(d[i][k], d[i][k] + d[k][k]) = d[i][k] (since d[k][k] = 0). Thus row k and col k never change value during iteration k, making in-place overwriting completely safe!">
+                  <strong>A.</strong> Because values in row <span class="math">k</span> and column <span class="math">k</span> remain strictly unchanged during stage <span class="math">k</span> (<span class="math">d^{(k)}(i, k) = d^{(k-1)}(i, k)</span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix symmetry only holds for undirected graphs with symmetric weights, but Floyd-Warshall works for directed graphs.">
+                  <strong>B.</strong> Because the distance matrix is always symmetric (<span class="math">d[i][j] = d[j][i]</span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Operating systems do not handle algorithm-level DP memoization.">
+                  <strong>C.</strong> Because the OS virtual memory creates copy-on-write snapshots.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Floyd-Warshall takes O(n^3) time regardless of matrix representation.">
+                  <strong>D.</strong> Because sparse matrix compression reduces the dimensions automatically.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In Hirschberg's linear space alignment algorithm, why is the total runtime <span class="math">O(mn)</span> even though we compute subproblem alignments recursively?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Hirschberg's recurrence is T(m, n) = mn + T(m/2, k*) + T(m/2, n-k*), which sums to <= 2mn, not O(mn log m).">
+                  <strong>A.</strong> The Master Theorem case 2 yields <span class="math">O(mn \log m)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! At the root, work is mn. At level 1, work is (m/2)*k* + (m/2)*(n - k*) = mn/2. At level 2, work is mn/4. The total work forms a geometric series mn(1 + 1/2 + 1/4 + ...) <= 2mn = O(mn)!">
+                  <strong>B.</strong> The work at each recursion level halves (<span class="math">mn + \frac{mn}{2} + \frac{mn}{4} + \cdots</span>), summing to a convergent geometric series <span class="math">\le 2mn</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Hirschberg is exact and finds the identical global alignment as standard Needleman-Wunsch.">
+                  <strong>C.</strong> Because Hirschberg only approximates the alignment without checking all characters.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Hirschberg works for any alphabet size, including 4-character DNA or arbitrary Unicode.">
+                  <strong>D.</strong> Because DNA alphabets are bounded to 4 letters.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 04b: we have explored the frontier of dynamic programming across DAGs, trees, bitmasks, and geometric simplicial lattices. Next, we transition to continuous optimization in Lecture 05: Linear Programming!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

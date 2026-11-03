@@ -1,7 +1,8 @@
 # Randomized Algorithms — Exercise Set (`problems.md`)
 
 **Module**: `01.09` — Randomized Algorithms  
-**Scale**: Internal 6-tier pedagogical scale (`Level 0` through `Level 5`, no Level 6).  
+**Scale**: Internal 6-tier pedagogical scale (`Level 0`, `Level 1`, `Level 2`, `Level 4`, `Level 5`). Exactly 15 exercises.  
+**Distribution**: Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), Level 5 (3). Total = 15 exercises.  
 **Instructions**: Solve each problem in your physical notebook before revealing the progressive `<details>` hints or consulting [`solutions.md`](solutions.md).
 
 ---
@@ -31,8 +32,10 @@ When contracting $(1, 2)$, multi-edges between the merged super-vertex $\{1, 2\}
 
 ---
 
+## Level 1 — Standard Baseline Implementation & Verification
+
 ### Exercise 2: Freivalds' Matrix Verification Step-by-Step Trace
-- **Difficulty**: `Level 0`
+- **Difficulty**: `Level 1`
 - **Learning Objectives**: Execute the associative matrix-vector verification $A(Br) - Cr$ and observe error detection.
 - **Statement**:
   Let $A = \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix}$, $B = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}$, and $C = \begin{pmatrix} 4 & 1 \\ 7 & 4 \end{pmatrix}$.
@@ -57,10 +60,10 @@ If $D r = \mathbf{0}$, the test fails to detect the error. For which non-zero ve
 
 ---
 
-## Level 1 — Elementary Modeling & Linearity of Expectation
+## Level 2 — Structural Variants & Core Problem Solving
 
-### Exercise 3: The Coupon Collector's Problem
-- **Difficulty**: `Level 1`
+### Exercise 3: The Coupon Collector's Problem via Geometric Distributions
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Apply Linearity of Expectation and geometric distributions to bound the coupon collector process.
 - **Statement**:
   A cereal box contains one of $n$ distinct coupons chosen uniformly at random. Let $X$ be the number of cereal boxes purchased until at least one of each of the $n$ distinct coupons is collected.
@@ -81,8 +84,8 @@ For a geometric random variable with parameter $p$, $\mathbb{E}[X] = 1/p$ and $\
 
 ---
 
-### Exercise 4: The Secretary Problem (Optimal Stopping)
-- **Difficulty**: `Level 1`
+### Exercise 4: The Secretary Problem (Optimal Stopping at $1/e$)
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Optimize an online randomized selection policy using calculus and probability.
 - **Statement**:
   An employer interviews $n$ candidates in a random order. After each interview, the employer must immediately accept or reject the candidate. Rejected candidates cannot be recalled.
@@ -103,9 +106,7 @@ The sum is $\frac{k}{n} \sum_{j=k+1}^n \frac{1}{j - 1} \approx x \int_x^1 \frac{
 
 ---
 
-## Level 2 — Tail Bounds & Hash Families
-
-### Exercise 5: Quicksort Comparisons via Indicator Variables
+### Exercise 5: Randomized Quicksort Comparisons via Indicator Variables
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Derive the exact expected comparison count of Randomized Quicksort using indicator random variables without solving recurrences.
 - **Statement**:
@@ -127,7 +128,7 @@ Substitute $k = j - i + 1$. The inner sum becomes $\sum_{k=2}^{n - i + 1} \frac{
 
 ---
 
-### Exercise 6: Collision Analysis in 2-Universal Hash Families
+### Exercise 6: Collision Analysis in 2-Universal Hash Families (Carter-Wegman)
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Prove the collision and load balancing bounds for Carter-Wegman universal hashing.
 - **Statement**:
@@ -173,10 +174,10 @@ If $x^*_u \ge 1/2$, what is $\min(1, 2 x^*_u)$?
 
 ---
 
-## Level 3 — Advanced Contraction & Primality
+## Level 4 — Rigorous Mathematical Proofs, Hardness & Invariants
 
-### Exercise 8: Karger-Stein Fast Recursive Contraction
-- **Difficulty**: `Level 3`
+### Exercise 8: Karger-Stein Fast Recursive Contraction Analysis
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Solve the recursive success probability recurrence and analyze runtime of the Karger-Stein algorithm.
 - **Statement**:
   In the Karger-Stein algorithm, an $n$-vertex multigraph is contracted to $t = \lceil n / \sqrt{2} \rceil + 1$ vertices, and two independent recursive calls are made.
@@ -197,8 +198,8 @@ The algorithm fails only if both independent recursive branches fail: $1 - P(n) 
 
 ---
 
-### Exercise 9: Miller-Rabin and Non-Trivial Square Roots of Unity
-- **Difficulty**: `Level 3`
+### Exercise 9: Miller-Rabin and Non-Trivial Square Roots of Unity Modulo Composite
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Prove the algebraic foundation of the Miller-Rabin test: composite numbers reveal non-trivial square roots of 1.
 - **Statement**:
   1. State Fermat's Little Theorem.
@@ -218,8 +219,8 @@ Evaluate $\gcd(6 - 1, 35) = \gcd(5, 35)$ and $\gcd(6 + 1, 35) = \gcd(7, 35)$.
 
 ---
 
-### Exercise 10: Derandomizing Max-3SAT via Conditional Expectations
-- **Difficulty**: `Level 3`
+### Exercise 10: Derandomizing Max-3SAT via the Method of Conditional Expectations
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Implement the deterministic method of conditional expectations for 3-SAT.
 - **Statement**:
   Consider a 3-CNF formula $\Phi = C_1 \land C_2 \land \dots \land C_m$ with $m$ clauses over variables $x_1, \dots, x_n$.
@@ -239,9 +240,7 @@ By Linearity of Expectation, the total conditional expectation is the sum of sat
 
 ---
 
-## Level 4 — The Probabilistic Method & Local Lemma
-
-### Exercise 11: Erdős' Lower Bound on Ramsey Numbers $R(k, k)$
+### Exercise 11: Erdős' Lower Bound on Ramsey Numbers $R(k, k)$ via the Probabilistic Method
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Master the classic 1947 Erdős probabilistic method argument establishing exponential lower bounds on Ramsey numbers.
 - **Statement**:
@@ -285,8 +284,10 @@ Dependency degree $d \le k(L - 1)$. Plug $d$ and $p$ into $e \cdot 2^{-k} (k(L -
 
 ---
 
+## Level 5 — Research Frontier Challenge / State-of-the-Art / Open Barriers
+
 ### Exercise 13: Moser-Tardos Resampling Analysis via Witness Trees
-- **Difficulty**: `Level 4`
+- **Difficulty**: `Level 5`
 - **Learning Objectives**: Understand the algorithmic proof of the Lovász Local Lemma via Moser's witness tree argument.
 - **Statement**:
   1. Describe the execution of the Moser-Tardos algorithm on a $k$-CNF formula.
@@ -305,8 +306,6 @@ All nodes in an independent set of the witness tree correspond to independent ra
 </details>
 
 ---
-
-## Level 5 — Structural Probabilistic Complexity & Derandomization
 
 ### Exercise 14: Adleman's Theorem: $\mathbf{BPP} \subseteq \mathbf{P/poly}$
 - **Difficulty**: `Level 5`
@@ -331,34 +330,9 @@ If the probability of bad strings is $\le 1/2$, the probability of good strings 
 
 ---
 
-### Exercise 15: Error Reduction and Majority Voting in BPP via Chernoff Bounds
+### Exercise 15: The Sipser–Gács–Lautemann Theorem: $\mathbf{BPP} \subseteq \Sigma_2^P \cap \Pi_2^P$
 - **Difficulty**: `Level 5`
-- **Learning Objectives**: Derive the quantitative Chernoff bound for two-sided error amplification in $\mathbf{BPP}$.
-- **Statement**:
-  Let $A(x, r)$ be a randomized algorithm for language $L$ with two-sided error probability $\le 1/3$:
-  $$\mathbb{P}(A(x, r) = L(x)) \ge \frac{2}{3}$$
-  Consider the majority voting algorithm $A_k(x)$ that draws $k$ independent random strings $r_1, \dots, r_k$, runs $A(x, r_i)$ for each, and outputs the majority answer.
-  1. Let $X_i = 1$ if the $i$-th trial is correct, and $0$ otherwise. What is $p = \mathbb{P}(X_i = 1)$?
-  2. The majority vote is incorrect if and only if $\sum_{i=1}^k X_i \le k/2$.
-  3. Apply the multiplicative Chernoff bound to prove that:
-     $$\mathbb{P}(A_k(x) \neq L(x)) \le \exp\left( -\frac{k}{18} \right)$$
-  4. Determine the number of trials $k$ needed to reduce the error probability below $2^{-100}$.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-$\mathbb{E}[\sum X_i] = \mu = \frac{2}{3} k$. We want $\mathbb{P}(\sum X_i \le (1 - \delta)\mu)$ where $(1 - \delta)\frac{2}{3} k = \frac{k}{2}$.
-</details>
-
-<details>
-<summary><strong>Hint 2</strong></summary>
-$1 - \delta = 3/4 \implies \delta = 1/4$. Chernoff bound: $\exp(-\mu \delta^2 / 2) = \exp(-\frac{2k}{3} \cdot \frac{1}{16} \cdot \frac{1}{2}) = \exp(-k/48)$ (or tighter with two-sided form).
-</details>
-
----
-
-### Exercise 16: The Sipser–Gács–Lautemann Theorem
-- **Difficulty**: `Level 5`
-- **Learning Objectives**: Prove that $\mathbf{BPP}$ is contained within the second level of the Polynomial Hierarchy: $\mathbf{BPP} \subseteq \Sigma_2^P \cap \Pi_2^P$.
+- **Learning Objectives**: Prove that $\mathbf{BPP}$ is contained within the second level of the Polynomial Hierarchy.
 - **Statement**:
   1. Explain why this theorem proves that if $\mathbf{P} = \mathbf{NP}$, then $\mathbf{BPP} = \mathbf{P}$.
   2. For a language $L \in \mathbf{BPP}$, let $S_x \subseteq \{0, 1\}^m$ be the set of accepting random strings for input $x$.
@@ -368,7 +342,7 @@ $1 - \delta = 3/4 \implies \delta = 1/4$. Chernoff bound: $\exp(-\mu \delta^2 / 
      Show that if $k = \lceil m / n \rceil + 1$:
      - If $x \in L$, there exist shifts $t_1, \dots, t_k$ such that $\bigcup_{i=1}^k (S_x \oplus t_i) = \{0, 1\}^m$.
      - If $x \notin L$, for *any* shifts $t_1, \dots, t_k$, $\bigcup_{i=1}^k (S_x \oplus t_i) \neq \{0, 1\}^m$.
-  4. Express this condition as a $\Sigma_2^P$ formula: $\exists t_1, \dots, t_k \, \forall r \in \{0, 1\}^m \bigvee_{i=1}^k (r \oplus t_i \in S_x)$, concluding that $\mathbf{BPP} \subseteq \Sigma_2^P$.
+  4. Express this condition as a $\Sigma_2^P$ formula: $\exists t_1, \dots, t_k \, \forall r \in \{0, 1\}^m \bigvee_{i=1}^k (r \oplus t_i \in S_x)$, concluding that $\mathbf{BPP} \subseteq \Sigma_2^P \cap \Pi_2^P$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>

@@ -2,13 +2,14 @@
 
 **Module**: `01.05` — Linear Programming  
 **Scale**: Internal 6-tier pedagogical scale (`Level 0` through `Level 5`).  
+**Distribution**: Exactly 15 exercises (1 Level 0, 1 Level 1, 5 Level 2, 5 Level 4, 3 Level 5).  
 **Instructions**: Attempt each problem in your physical notebook before expanding any `<details>` hint or consulting [`solutions.md`](solutions.md).
 
 ---
 
 ## Level 0 — Foundational Mechanics & Traces
 
-### Exercise 1: Graphical Solution of a 2D Linear Program
+### Exercise 1: Graphical 2D Linear Program Solution, Polytope Geometry, and Vertices
 - **Difficulty**: `Level 0`
 - **Learning Objectives**: Plot the feasible region polyhedron, identify all extreme point vertices, and slide the objective gradient to find the optimal solution.
 - **Prerequisites**: [`theory/fundamentals.md` §2, §3](../theory/fundamentals.md)
@@ -32,55 +33,41 @@ Find intersection points: $(0, 0)$, $(0, 6)$, $(7, 0)$, intersection of $x_1 = 7
 
 ---
 
-### Exercise 2: Standard and Slack Form Conversions
-- **Difficulty**: `Level 0`
-- **Learning Objectives**: Convert linear programs with general inequalities, equalities, and unrestricted variables into Standard Inequality and Slack forms.
-- **Prerequisites**: [`theory/fundamentals.md` §2.1, §6.2](../theory/fundamentals.md)
-- **Statement**:
-  Convert the following linear program into (a) Standard Inequality Form ($\max c^T x, Ax \le b, x \ge 0$) and (b) Equational Slack Form ($\max c^T x, \bar{A} \bar{x} = b, \bar{x} \ge 0$):
-  $$\begin{aligned}
-  \text{Minimize} \quad & 2 x_1 - 3 x_2 + x_3 \\
-  \text{Subject to} \quad & x_1 + x_2 - 2 x_3 \ge -4 \\
-  & 2 x_1 - x_2 + x_3 = 5 \\
-  & x_1 - 4 x_3 \le 6 \\
-  & x_1 \ge 0, \; x_2 \le 0, \; x_3 \in \mathbb{R} \text{ (unrestricted)}
-  \end{aligned}$$
+## Level 1 — Standard Baseline Implementation
 
-<details>
-<summary><strong>Hint 1</strong></summary>
-Minimizing $f(x)$ is maximizing $-f(x)$. Replace $x_2$ by $-x_2'$ with $x_2' \ge 0$. Split $x_3 = x_3^+ - x_3^-$ with $x_3^+, x_3^- \ge 0$. Negate the first constraint to make it $\le$. Split equality into two inequalities $\le$ and $\ge$.
-</details>
-
----
-
-### Exercise 3: Manual Step-by-Step Simplex Tableau Pivot
-- **Difficulty**: `Level 0`
-- **Learning Objectives**: Execute the Simplex tableau operations by hand: choose entering variable, perform minimum ratio test, and pivot using elementary row operations.
-- **Prerequisites**: [`theory/fundamentals.md` §7.1, §7.2](../theory/fundamentals.md)
-- **Statement**:
-  Given the LP in slack form:
-  $$\begin{aligned}
-  \text{Maximize} \quad & z = 3 x_1 + 2 x_2 \\
-  \text{Subject to} \quad & 2 x_1 + x_2 + s_1 = 100 \\
-  & x_1 + x_2 + s_2 = 80 \\
-  & x_1, x_2, s_1, s_2 \ge 0
-  \end{aligned}$$
-  1. Set up the initial Simplex tableau with basic variables $s_1, s_2$.
-  2. Perform the first pivot: identify the entering variable, calculate the theta ratios, choose the leaving variable, and update the tableau.
-  3. Perform the second pivot and show that all reduced costs in the objective row become non-positive, certifying optimality.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-Entering variable is $x_1$ (reduced cost $-3$). Ratios: $100/2 = 50$, $80/1 = 80 \implies s_1$ leaves.
-</details>
-
----
-
-## Level 1 — Duality Formulation & Verification
-
-### Exercise 4: Writing the Dual of a General Linear Program
+### Exercise 2: Baseline Implementation: Simplex Tableau Pivot and Canonical Form Conversion
 - **Difficulty**: `Level 1`
-- **Learning Objectives**: Systematically apply duality rules to write the dual of an arbitrary linear program with mixed constraints and unrestricted variables.
+- **Learning Objectives**: Convert general LPs into equational slack form and implement/trace the fundamental elementary row operations of a Simplex tableau pivot.
+- **Prerequisites**: [`theory/fundamentals.md` §2.1, §7.1, §7.2](../theory/fundamentals.md)
+- **Statement**:
+  1. Convert the following LP into Equational Slack Form ($\max c^T x$ s.t. $\bar{A} \bar{x} = b, \bar{x} \ge 0$) handling unrestricted variables and $\ge$ inequalities:
+     $$\begin{aligned}
+     \text{Minimize} \quad & 2 x_1 - 3 x_2 + x_3 \\
+     \text{Subject to} \quad & x_1 + x_2 - 2 x_3 \ge -4 \\
+     & 2 x_1 - x_2 + x_3 = 5 \\
+     & x_1 \ge 0, \; x_2 \le 0, \; x_3 \in \mathbb{R}
+     \end{aligned}$$
+  2. Given the canonical slack LP:
+     $$\begin{aligned}
+     \text{Maximize} \quad & z = 3 x_1 + 2 x_2 \\
+     \text{Subject to} \quad & 2 x_1 + x_2 + s_1 = 100 \\
+     & x_1 + x_2 + s_2 = 80 \\
+     & x_1, x_2, s_1, s_2 \ge 0
+     \end{aligned}$$
+     Set up the initial Simplex tableau, perform the first pivot step by hand (identifying entering variable, theta ratio test, and pivot row), and provide a clean Python function performing an in-place tableau pivot.
+
+<details>
+<summary><strong>Hint 1</strong></summary>
+Entering variable is $x_1$ with reduced cost $-3$. Ratios: $100/2 = 50$, $80/1 = 80 \implies s_1$ leaves.
+</details>
+
+---
+
+## Level 2 — Structural Variants & Core Problem Solving
+
+### Exercise 3: Dual Linear Program Formulation with Mixed Constraints
+- **Difficulty**: `Level 2`
+- **Learning Objectives**: Systematically apply duality transformation rules to write the dual of an arbitrary linear program with mixed constraint types and unrestricted variables.
 - **Prerequisites**: [`theory/fundamentals.md` §6.1, §6.2](../theory/fundamentals.md)
 - **Statement**:
   Formulate the exact Dual Linear Program for:
@@ -91,6 +78,7 @@ Entering variable is $x_1$ (reduced cost $-3$). Ratios: $100/2 = 50$, $80/1 = 80
   & 3 x_1 + x_2 + x_3 = 8 \\
   & x_1 \ge 0, \; x_2 \le 0, \; x_3 \in \mathbb{R}
   \end{aligned}$$
+  State the domain and sign restrictions for each dual variable $y_1, y_2, y_3$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
@@ -99,8 +87,8 @@ Let dual variables be $y_1, y_2, y_3$. The constraints imply: $y_1 \ge 0$ (from 
 
 ---
 
-### Exercise 5: Verification of Weak Duality and Duality Gap
-- **Difficulty**: `Level 1`
+### Exercise 4: Weak Duality Verification and Duality Gap Calculation
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Evaluate primal and dual objective values at feasible points and verify the Weak Duality inequality $c^T x \le b^T y$.
 - **Prerequisites**: [`theory/fundamentals.md` §8.1](../theory/fundamentals.md)
 - **Statement**:
@@ -123,9 +111,9 @@ Dual is $\min 8 y_1 + 7 y_2$ s.t. $y_1 + 2 y_2 \ge 2$, $2 y_1 + y_2 \ge 3$, $y_1
 
 ---
 
-### Exercise 6: Complementary Slackness Optimality Verification
-- **Difficulty**: `Level 1`
-- **Learning Objectives**: Use the Complementary Slackness conditions to verify whether a candidate solution is optimal without solving the full Simplex.
+### Exercise 5: Complementary Slackness Optimality Verification
+- **Difficulty**: `Level 2`
+- **Learning Objectives**: Use the Complementary Slackness conditions to verify whether a candidate solution is optimal without solving the full Simplex algorithm.
 - **Prerequisites**: [`theory/fundamentals.md` §8.3](../theory/fundamentals.md)
 - **Statement**:
   Consider the Primal LP:
@@ -137,7 +125,7 @@ Dual is $\min 8 y_1 + 7 y_2$ s.t. $y_1 + 2 y_2 \ge 2$, $2 y_1 + y_2 \ge 3$, $y_1
   \end{aligned}$$
   A candidate claims that $x^* = (0, 4/3, 0, 0)$ is an optimal solution.
   1. Verify that $x^*$ is primal-feasible. Which primal constraints are tight?
-  2. Write the Dual LP and apply Complementary Slackness to formulate a system of linear equations for the candidate dual variables $y^* = (y_1^*, y_2^*)$.
+  2. Write the Dual LP and apply Complementary Slackness to formulate a system of linear equations for candidate dual variables $y^* = (y_1^*, y_2^*)$.
   3. Solve for $y^*$ and verify whether $y^*$ is dual-feasible ($y^* \ge 0$ and $A^T y^* \ge c$).
   4. Is $x^*$ optimal? State your conclusion.
 
@@ -150,17 +138,15 @@ Since constraint 2 is slack, $y_2^* = 0$.
 
 ---
 
-## Level 2 — FIUBA TDA Canonical Problems & LP Modeling
-
-### Exercise 7: Stigler's Diet Problem
+### Exercise 6: Stigler's 1945 Diet Problem and Shadow Prices
 - **Difficulty**: `Level 2`
-- **Learning Objectives**: Formulate the classical 1945 Stigler Diet Problem and interpret the economic meaning of the dual variables.
-- **Prerequisites**: [`theory/fundamentals.md` §1, §6.1](../theory/fundamentals.md)
+- **Learning Objectives**: Formulate the classical 1945 Stigler Diet Problem and interpret the economic meaning of dual variables as shadow prices.
+- **Prerequisites**: [`theory/fundamentals.md` §1, §6.1, §8.3](../theory/fundamentals.md)
 - **Statement**:
   A person requires at least $N_i$ units of $m$ nutritional elements (calories, protein, vitamin C, etc.) per day. There are $n$ foods available; 1 unit of food $j$ costs $c_j > 0$ and contains $a_{ij} \ge 0$ units of nutrient $i$.
   1. Formulate the primal LP to minimize total daily food cost while satisfying all nutritional requirements.
   2. Formulate the Dual LP.
-  3. Give an economic interpretation of the dual variables $y_i$ as "synthetic nutrient pill prices." Explain why the dual objective represents the maximum price a nutrient pill company can charge.
+  3. Give an economic interpretation of the dual variables $y_i$ as "synthetic nutrient pill prices." Explain why the dual objective represents the maximum price a nutrient pill company can charge without being undercut by real food.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
@@ -169,7 +155,7 @@ Dual constraints $\sum_{i=1}^m a_{ij} y_i \le c_j$ state that the pill vendor ca
 
 ---
 
-### Exercise 8: Multi-Period Production Planning with Storage
+### Exercise 7: Multi-Period Production Planning with Inventory Dynamics
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Model multi-period inventory dynamics, carrying costs, and production capacity bounds as a linear program.
 - **Prerequisites**: [`theory/fundamentals.md` §6.1](../theory/fundamentals.md)
@@ -187,30 +173,12 @@ Let $x_t$ be regular production, $y_t$ overtime production, $I_t$ inventory at t
 
 ---
 
-### Exercise 9: Maximum Weight Bipartite Matching as an LP
-- **Difficulty**: `Level 2`
-- **Learning Objectives**: Formulate bipartite matching as an LP and understand how Total Unimodularity guarantees integrality.
-- **Prerequisites**: [`theory/fundamentals.md` §10.3](../theory/fundamentals.md)
-- **Statement**:
-  Let $G = (L \cup R, E)$ be a bipartite graph with non-negative edge weights $w_{uv} \ge 0$ for $(u, v) \in E$.
-  1. Formulate the Maximum Weight Bipartite Matching problem as a linear program over variables $x_{uv} \ge 0$.
-  2. Write the Dual LP.
-  3. Show that when all edge weights are $w_{uv} = 1$, the Dual LP is exactly the **Minimum Vertex Cover** problem on bipartite graphs, proving **König's Theorem** via Strong Duality!
+## Level 4 — Rigorous Mathematical Proofs, Hardness, & Structural Invariants
 
-<details>
-<summary><strong>Hint 1</strong></summary>
-Primal constraint: for each vertex $v$, $\sum_{u \in N(v)} x_{uv} \le 1$.
-Dual variables $p_u$ for $u \in L$ and $q_v$ for $v \in R$. Dual constraint: $p_u + q_v \ge w_{uv}$.
-</details>
-
----
-
-## Level 3 — Degeneracy, Two-Phase Simplex & Geometric Applications
-
-### Exercise 10: Phase 1 Simplex Execution on a Non-Trivial LP
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Set up and execute Phase 1 of the Two-Phase Simplex algorithm when the origin is not feasible.
-- **Prerequisites**: [`theory/fundamentals.md` §7.4](../theory/fundamentals.md)
+### Exercise 8: Phase 1 Simplex Execution on Infeasible and Non-Trivial LPs ($b_i < 0$)
+- **Difficulty**: `Level 4`
+- **Learning Objectives**: Set up and execute Phase 1 of the Two-Phase Simplex algorithm when the origin is not feasible, and detect infeasibility certificates.
+- **Prerequisites**: [`theory/fundamentals.md` §7.4, §8.4](../theory/fundamentals.md)
 - **Statement**:
   Consider the LP:
   $$\begin{aligned}
@@ -222,18 +190,19 @@ Dual variables $p_u$ for $u \in L$ and $q_v$ for $v \in R$. Dual constraint: $p_
   1. Explain why standard slack variables do not provide an immediate feasible basis.
   2. Formulate the Phase 1 auxiliary problem with artificial variable $a_1$.
   3. Solve Phase 1 to drive $a_1 = 0$, extract the resulting BFS, and execute Phase 2 to find the optimal solution.
+  4. State the mathematical condition during Phase 1 that proves an arbitrary LP is infeasible.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
-Constraint 1 in equational form: $x_1 + x_2 - s_1 + a_1 = 4$. Minimize $a_1$.
+Constraint 1 in equational form: $x_1 + x_2 - s_1 + a_1 = 4$. Minimize $a_1$. If optimal Phase 1 objective $w^* > 0$, the LP is infeasible.
 </details>
 
 ---
 
-### Exercise 11: Beale's Cycling Example & Bland's Anti-Cycling Rule
-- **Difficulty**: `Level 3`
-- **Learning Objectives**: Trace how degeneracy causes Simplex to cycle endlessly under Dantzig's rule, and prove that Bland's rule terminates.
-- **Prerequisites**: [`theory/fundamentals.md` §7.3](../theory/fundamentals.md)
+### Exercise 9: Beale's Degenerate Cycling Example & Bland's Anti-Cycling Rule Trace
+- **Difficulty**: `Level 4`
+- **Learning Objectives**: Trace how degeneracy causes Simplex to cycle endlessly under Dantzig's rule, and prove that Bland's rule guarantees finite termination.
+- **Prerequisites**: [`theory/fundamentals.md` §1.1, §7.3](../theory/fundamentals.md)
 - **Statement**:
   In 1955, E. M. L. Beale constructed the following degenerate linear program:
   $$\begin{aligned}
@@ -245,7 +214,7 @@ Constraint 1 in equational form: $x_1 + x_2 - s_1 + a_1 = 4$. Minimize $a_1$.
   \end{aligned}$$
   1. Show that the initial basic solution has $s_1 = 0, s_2 = 0, s_3 = 1$ (degenerate at the origin).
   2. Explain why Dantzig's rule (entering variable with largest positive reduced cost, breaking ratio ties arbitrarily) cycles through 6 distinct bases and returns to the initial tableau.
-  3. Apply **Bland's Smallest-Index Rule** and show that the algorithm avoids cycling and terminates with optimal objective value $z^* = 1$.
+  3. Apply **Bland's Smallest-Index Rule** and prove that the algorithm avoids cycling and terminates with optimal objective value $z^* = 1$.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
@@ -254,8 +223,8 @@ Under Bland's rule, candidate entering variables with positive reduced costs are
 
 ---
 
-### Exercise 12: Chebyshev Center of a Polyhedron
-- **Difficulty**: `Level 3`
+### Exercise 10: Chebyshev Center of a Polyhedron
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Formulate the geometric problem of finding the largest Euclidean ball inscribed inside a polyhedron as an LP.
 - **Prerequisites**: [`theory/fundamentals.md` §2.2, §10](../theory/fundamentals.md)
 - **Statement**:
@@ -263,7 +232,7 @@ Under Bland's rule, candidate entering variables with positive reduced costs are
   We want to find the **Chebyshev Center** of $\mathcal{P}$: the center $x_c \in \mathcal{P}$ of the largest Euclidean ball $\mathcal{B}(x_c, r) = \{x \in \mathbb{R}^n \mid \|x - x_c\|_2 \le r\}$ completely contained inside $\mathcal{P}$.
   1. Prove that ball $\mathcal{B}(x_c, r) \subseteq \mathcal{P}$ if and only if:
      $$a_i^T x_c + r \|a_i\|_2 \le b_i \quad \forall i \in \{1, \dots, m\}$$
-  2. Formulate the optimization problem over variables $(x_c, r)$ and show that it is a Linear Program!
+  2. Formulate the optimization problem over variables $(x_c, r)$ and prove that it is a Linear Program.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
@@ -273,11 +242,9 @@ Its inner product is $a_i^T x_c + r \|a_i\|_2$.
 
 ---
 
-## Level 4 — Combinatorial Reductions & Polyhedral Theory
-
-### Exercise 13: Max-Flow Min-Cut Theorem via Strong LP Duality
+### Exercise 11: Max-Flow Min-Cut Theorem via Strong LP Duality
 - **Difficulty**: `Level 4`
-- **Learning Objectives**: Prove the Max-Flow Min-Cut Theorem rigorously using Linear Programming Duality.
+- **Learning Objectives**: Prove the Max-Flow Min-Cut Theorem rigorously using Linear Programming Duality and total unimodularity.
 - **Prerequisites**: [`theory/fundamentals.md` §8.2, §10.1](../theory/fundamentals.md)
 - **Statement**:
   Consider a network $G = (V, E)$ with source $s$, sink $t$, and edge capacities $u_e \ge 0$.
@@ -294,9 +261,9 @@ Objective: minimize $\sum_{e \in E} u_e d_e$.
 
 ---
 
-### Exercise 14: Shortest Paths LP Duality and Bellman-Ford Potentials
+### Exercise 12: Shortest Paths LP Duality and Bellman-Ford Node Potentials
 - **Difficulty**: `Level 4`
-- **Learning Objectives**: Relate shortest paths to LP duality, showing that node distances are dual shadow prices.
+- **Learning Objectives**: Relate shortest paths to LP duality, showing that node distances are dual shadow prices and slack variables correspond to edge relaxations.
 - **Prerequisites**: [`theory/fundamentals.md` §10.2](../theory/fundamentals.md)
 - **Statement**:
   Given a directed graph $G = (V, E)$ with non-negative edge lengths $w_e \ge 0$, we wish to find the shortest path from $s$ to $t$.
@@ -312,16 +279,18 @@ Dual LP: $\max d_t - d_s$ s.t. $d_v - d_u \le w_{uv}$ for all $(u, v) \in E$.
 
 ---
 
-### Exercise 15: Total Unimodularity (TUM) of Bipartite Incidence Matrices
-- **Difficulty**: `Level 4`
-- **Learning Objectives**: Prove that the vertex-edge incidence matrix of any bipartite graph is totally unimodular.
-- **Prerequisites**: [`theory/fundamentals.md` §10.3](../theory/fundamentals.md)
+## Level 5 — Research Frontier Challenge / State-of-the-Art / Open Barriers
+
+### Exercise 13: Total Unimodularity (TUM) of Bipartite Incidence Matrices (Hoffman-Kruskal Theorem)
+- **Difficulty**: `Level 5`
+- **Learning Objectives**: Prove that the vertex-edge incidence matrix of any bipartite graph is totally unimodular, guaranteeing integrality of polyhedra.
+- **Prerequisites**: [`theory/fundamentals.md` §1.1, §10.3](../theory/fundamentals.md)
 - **Statement**:
   Let $A$ be the $n \times m$ vertex-edge incidence matrix of an undirected bipartite graph $G = (L \cup R, E)$:
   $$A_{v, e} = \begin{cases} 1 & \text{if vertex } v \text{ is an endpoint of edge } e \\ 0 & \text{otherwise} \end{cases}$$
   1. State the definition of a Totally Unimodular (TUM) matrix.
   2. Prove by induction on the size of submatrix $k \times k$ that every square submatrix of $A$ has determinant in $\{0, 1, -1\}$.
-  3. Apply the Hoffman–Kruskal Theorem to prove that the polytope $\{x \ge 0 \mid A x \le 1\}$ has integer extreme points.
+  3. Apply the Hoffman–Kruskal Theorem to prove that the polytope $\{x \ge 0 \mid A x \le 1\}$ has purely integer extreme points.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
@@ -331,11 +300,9 @@ If a column in the submatrix has zero 1s, det is 0. If it has one 1, expand by m
 
 ---
 
-## Level 5 — Research-Grade Linear Programming & Complexity
-
-### Exercise 16: Complete Proof of Farkas' Lemma via Separating Hyperplanes
+### Exercise 14: Complete Proof of Farkas' Lemma via the Strict Separating Hyperplane Theorem
 - **Difficulty**: `Level 5`
-- **Learning Objectives**: Prove the foundational theorem of alternative systems using the Hyperplane Separation Theorem.
+- **Learning Objectives**: Prove the foundational theorem of alternative systems using the geometric Hyperplane Separation Theorem.
 - **Prerequisites**: [`theory/fundamentals.md` §8.4](../theory/fundamentals.md)
 - **Statement**:
   Let $A \in \mathbb{R}^{m \times n}$ and $b \in \mathbb{R}^m$.
@@ -343,7 +310,7 @@ If a column in the submatrix has zero 1s, det is 0. If it has one 1, expand by m
   1. $\exists x \in \mathbb{R}^n$ such that $A x = b$ and $x \ge 0$.
   2. $\exists y \in \mathbb{R}^m$ such that $A^T y \ge 0$ and $b^T y < 0$.
   *Guide*:
-  - Prove that both cannot be true simultaneously using vector inner products.
+  - Prove that both statements cannot hold simultaneously using inner products.
   - Let $\mathcal{K} = \{A x \mid x \ge 0\}$ be the convex cone generated by the columns of $A$. Prove that $\mathcal{K}$ is closed and convex.
   - If $b \notin \mathcal{K}$, apply the Strict Separating Hyperplane Theorem between the closed convex set $\mathcal{K}$ and point $b$ to construct vector $y$.
 
@@ -354,10 +321,10 @@ If both held: $0 > b^T y = (Ax)^T y = x^T (A^T y) \ge 0$, since $x \ge 0$ and $A
 
 ---
 
-### Exercise 17: The Klee-Minty Cube: Exponential Worst-Case for Simplex
+### Exercise 15: The Klee-Minty Cube: Proof of Exponential $\Theta(2^n)$ Pivots for Dantzig's Simplex Rule
 - **Difficulty**: `Level 5`
-- **Learning Objectives**: Analyze the construction of the deformed hypercube where Dantzig's Simplex rule takes $2^n - 1$ pivots.
-- **Prerequisites**: [`theory/fundamentals.md` §11, §12.1](../theory/fundamentals.md)
+- **Learning Objectives**: Analyze the construction of the deformed hypercube where Dantzig's Simplex rule takes $2^n - 1$ pivots, proving exponential worst-case complexity.
+- **Prerequisites**: [`theory/fundamentals.md` §1.1, §11, §12.1](../theory/fundamentals.md)
 - **Statement**:
   Consider the Klee-Minty LP in $\mathbb{R}^n$ with perturbation parameter $0 < \epsilon < 1/2$:
   $$\begin{aligned}
@@ -367,32 +334,9 @@ If both held: $0 > b^T y = (Ax)^T y = x^T (A^T y) \ge 0$, since $x \ge 0$ and $A
   \end{aligned}$$
   1. Show that the feasible region is a perturbed $n$-dimensional hypercube with $2^n$ vertices.
   2. Prove that there exists a sequence of $2^n - 1$ pivot steps connecting all $2^n$ vertices such that the objective $x_n$ strictly increases at every single step.
-  3. Explain why the standard Dantzig pivot rule follows this Hamiltonian path of vertices, establishing a worst-case lower bound of $\Omega(2^n)$ for Simplex.
+  3. Explain why the standard Dantzig pivot rule follows this Hamiltonian path of vertices, establishing a worst-case lower bound of $\Omega(2^n)$ for Simplex, and how Spielman-Teng Smoothed Analysis resolves this paradox.
 
 <details>
 <summary><strong>Hint 1</strong></summary>
 The transformation tilts each face of the hypercube slightly so that traveling along the edges visits vertices in Gray code order!
-</details>
-
----
-
-### Exercise 18: $L_1$ and $L_\infty$ Robust Linear Regression via Linear Programming
-- **Difficulty**: `Level 5`
-- **Learning Objectives**: Formulate non-smooth, outlier-resistant regression as a linear program.
-- **Prerequisites**: [`theory/fundamentals.md` §1, §6.1](../theory/fundamentals.md)
-- **Statement**:
-  Given data points $(x_i, y_i) \in \mathbb{R}^d \times \mathbb{R}$ for $i = 1, \dots, N$, we wish to fit a linear model $f(x) = \beta^T x + \beta_0$.
-  Instead of Ordinary Least Squares ($L_2$ norm), which is sensitive to outliers:
-  1. Formulate the **$L_1$ Norm Regression (Least Absolute Deviations)**:
-     $$\min_{\beta, \beta_0} \sum_{i=1}^N |y_i - (\beta^T x_i + \beta_0)|$$
-     as a Linear Program by introducing slack variables $u_i \ge 0$.
-  2. Formulate the **$L_\infty$ Norm Regression (Minimax Chebyshev Fit)**:
-     $$\min_{\beta, \beta_0} \max_{1 \le i \le N} |y_i - (\beta^T x_i + \beta_0)|$$
-     as a Linear Program by introducing a single scalar variable $t$.
-  3. Prove that both formulations are exact and linear in variables and constraints.
-
-<details>
-<summary><strong>Hint 1</strong></summary>
-For $L_1$: $|r_i| \le u_i \iff -u_i \le r_i \le u_i \iff r_i - u_i \le 0 \text{ and } -r_i - u_i \le 0$. Minimize $\sum u_i$.
-For $L_\infty$: minimize $t$ subject to $-t \le y_i - (\beta^T x_i + \beta_0) \le t$ for all $i$.
 </details>

@@ -7,8 +7,24 @@
 
 ---
 
-## 1. Motivation
+## 1. Motivation & Historical Genesis
 
+### 1.1 Historical Genesis and Theoretical Necessity
+The architecture of computational complexity arose from the profound need to formalize what problems can and cannot be solved efficiently by physical computers:
+
+1. **The Foundations of Computability (Alan Turing, 1936)**:
+   In his landmark 1936 paper *On Computable Numbers, with an Application to the Entscheidungsproblem*, Alan Turing formalized computation using abstract state machines (Turing Machines). He proved that the Halting Problem is undecidable using Cantor's diagonalization, establishing the technique of **reduction**: if problem $A$ reduces to problem $B$, and $A$ is undecidable, then $B$ is undecidable.
+2. **The Gödel–von Neumann Precursor (Kurt Gödel, 1956)**:
+   In a recently rediscovered 1956 letter to John von Neumann, Kurt Gödel asked whether finding a mathematical proof of length $n$ in a first-order logical system can be decided in $O(n)$ or $O(n^2)$ steps, or whether exhaustive search over $c^n$ strings is fundamentally unavoidable. This was the first explicit historical statement of the $\mathbf{P} \text{ vs } \mathbf{NP}$ question.
+3. **The Cook–Levin Theorem (Stephen Cook, 1971; Leonid Levin, 1973)**:
+   - **Stephen A. Cook (1971)**: In *The Complexity of Theorem-Proving Procedures* (STOC 1971), Cook formalized the class $\mathbf{NP}$, polynomial-time reductions, and proved that Boolean Satisfiability (SAT) is universal for all nondeterministic polynomial-time computations. His practical motivation was understanding the computational barriers facing automated theorem proving and propositional logic engines.
+   - **Leonid A. Levin (1973)**: Independently working in Moscow under Andrei Kolmogorov, Levin published *Universal Search Problems* (*Problemy Peredachi Informatsii*, 1973), identifying six combinatorial search problems (including SAT and tiling) that are "universal" (NP-complete).
+4. **Karp's 21 Combinatorial Problems (Richard M. Karp, 1972)**:
+   In his monumental paper *Reducibility Among Combinatorial Problems* (1972), Richard Karp recognized that Cook's theorem was not a technical curiosity restricted to formal logic. By introducing polynomial-time many-one reductions (now called **Karp reductions**, $A \le_P B$), Karp demonstrated that 21 ubiquitously arising combinatorial problems across graph theory (Clique, Vertex Cover, Hamiltonian Cycle), set systems (Set Cover, Exact Cover), and arithmetic (Subset Sum, Knapsack) are all mutually inter-reducible and NP-complete.
+5. **The Structural Landscape (Ladner 1975, Baker–Gill–Solovay 1975)**:
+   Richard Ladner (1975) established that if $\mathbf{P} \neq \mathbf{NP}$, there exist NP-intermediate problems that are neither in $\mathbf{P}$ nor NP-complete. Theodore Baker, John Gill, and Robert Solovay (1975) established the **Relativization Barrier**, proving that no proof technique that relativizes (holds relative to an arbitrary oracle) can ever resolve whether $\mathbf{P} = \mathbf{NP}$.
+
+### 1.2 The Algorithmic Paradigm Shift
 Every algorithmic technique examined thus far—divide-and-conquer recurrences, greedy choice invariants, memoized dynamic programming, and augmenting flow paths—shares a fundamental premise: the underlying computational problem admits an algorithm whose worst-case running time is bounded by a polynomial $O(n^c)$ in the input size.
 
 Yet across discrete optimization, operations research, cryptography, hardware verification, and combinatorics, hundreds of natural, ubiquitously arising computational problems seem stubbornly to resist polynomial-time solutions. When a logistics planner seeks the shortest route visiting $n$ cities (Traveling Salesperson), a chip designer seeks a non-conflicting placement of components (Vertex Cover / Independent Set), or a cryptanalyst seeks an assignment satisfying boolean constraints (SAT), the best-known deterministic algorithms require exponential time $\Omega(2^{\Omega(n)})$.

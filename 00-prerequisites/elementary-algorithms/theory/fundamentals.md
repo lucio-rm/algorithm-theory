@@ -8,7 +8,7 @@
 
 ## 1. Binary Search on Monotone Predicates
 
-While elementary textbooks present binary search strictly as finding a number in a sorted array, the true mathematical power of binary search lies in finding the transition boundary of a **monotone predicate** over a discrete or continuous domain.
+First formalized for stored-program computers by **John Mauchly (1946)** on the EDVAC, binary search is one of the most fundamental algorithmic paradigms in computer science. While elementary textbooks present binary search strictly as finding a number in a sorted array, the true mathematical power of binary search lies in finding the transition boundary of a **monotone predicate** over a discrete or continuous domain.
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,7 @@ A **comparative sorting algorithm** determines the sorted permutation solely by 
 
 ### 2.1 The Information-Theoretic Lower Bound: $\Omega(n \log n)$
 
-Why can no comparison-based sort beat $O(n \log n)$ in the worst case?
+Why can no comparison-based sort beat $O(n \log n)$ in the worst case? The decision tree lower bound formalizes Claude Shannon's (1948) information theory into combinatorial sorting, established comprehensively by Donald Knuth (1973).
 
 ```mermaid
 flowchart TD
@@ -134,12 +134,12 @@ flowchart LR
 - **Average case**: An average random permutation has $\mathbb{E}[I] = \frac{n(n-1)}{4} = \Theta(n^2)$ inversions, giving $\Theta(n^2)$ average time.
 - **Nearly sorted arrays**: When each element is at most $k$ positions away from its sorted spot, $I \le k \cdot n$, giving $O(n \cdot k)$ linear-time performance when $k = O(1)$.
 
-#### 2. Merge Sort
+#### 2. Merge Sort (John von Neumann, 1945)
 - **Recurrence**: $T(n) = 2T(n/2) + \Theta(n) \implies \Theta(n \log n)$ via Master Theorem Case 2.
 - **Stability**: Elements from left subarray take precedence on equality ($L[i] \le R[j]$).
 - **Space**: Requires $\Theta(n)$ auxiliary memory for merging buffers.
 
-#### 3. Quicksort
+#### 3. Quicksort (C.A.R. Hoare, 1961)
 - **Partitioning**: Hoare (two converging pointers) or Lomuto (expanding boundary).
 - **Pivot Selection**: Median-of-three or uniform random pivot prevents $O(n^2)$ degenerate behavior on presorted inputs.
 - **Expected Running Time**:
@@ -148,7 +148,7 @@ flowchart LR
   $$
 - **Space**: $O(\log n)$ call stack space when recursing on the smaller partition first and looping on the larger (tail-call elimination).
 
-#### 4. Heapsort
+#### 4. Heapsort (J.W.J. Williams & Robert W. Floyd, 1964)
 - **Phase 1**: Floyd's bottom-up `heapify` transforms array into a Max-Heap in $\Theta(n)$ time.
 - **Phase 2**: Extract maximum $n-1$ times, swapping $A[0]$ with $A[\text{end}]$ and sifting down in $O(\log n)$.
 - **Worst-case Time**: Guaranteed $2n \log_2 n + O(n) = \Theta(n \log n)$.
@@ -196,9 +196,9 @@ flowchart TD
     end
 ```
 
-### 4.1 Counting Sort
+### 4.1 Counting Sort (Harold H. Seward, 1954)
 
-Assumes input elements have integer keys in range $[0, K-1]$.
+Assumes input elements have integer keys in range $[0, K-1]$. Pioneered by **Harold H. Seward (1954)** in his MIT master's thesis, Counting Sort computes exact record positions in $O(n + K)$ time without comparisons.
 
 **Algorithm Steps**:
 1. Compute histogram of key frequencies: $C[k] = |\{x \in A : \text{key}(x) = k\}|$ in $O(n)$ time.
@@ -212,7 +212,7 @@ Assumes input elements have integer keys in range $[0, K-1]$.
 
 ### 4.2 Radix Sort (Least Significant Digit - LSD)
 
-Sorts numbers or strings with $d$ digits/characters in base $b$ by executing $d$ sequential passes of a **stable** sorting routine (typically Counting Sort), progressing from the least significant digit (LSD) to the most significant digit (MSD).
+Rooted in the mechanical tabulating machines of **Herman Hollerith (1887)** and formalized for electronic computation by **Harold H. Seward (1954)**, Radix Sort sorts numbers or strings with $d$ digits/characters in base $b$ by executing $d$ sequential passes of a **stable** sorting routine (typically Counting Sort), progressing from the least significant digit (LSD) to the most significant digit (MSD).
 
 **Theorem (LSD Radix Sort Correctness)**:
 After pass $k$ (sorting by digit $k$), the array is correctly sorted with respect to the $k$ least significant digits.
@@ -227,9 +227,9 @@ After pass $k$ (sorting by digit $k$), the array is correctly sorted with respec
 - **Complexity**: $O(d \cdot (n + b))$ time, where $d = \lceil \log_b(\max A) \rceil$.
 - If $d = O(1)$ and $b = O(n)$, Radix Sort runs in strictly $O(n)$ linear time.
 
-### 4.3 Bucket Sort
+### 4.3 Bucket Sort (E.J. Isaac & R.C. Singleton, 1956)
 
-Assumes input elements $A[0 \dots n-1]$ are independent random variables drawn from a **uniform continuous distribution** over the half-open interval $[0, 1)$.
+Described by **E. J. Isaac and R. C. Singleton (1956)**, Bucket Sort assumes input elements $A[0 \dots n-1]$ are independent random variables drawn from a **uniform continuous distribution** over the half-open interval $[0, 1)$.
 
 **Algorithm**:
 1. Partition $[0, 1)$ into $n$ equal-sized buckets $B[0 \dots n-1]$, where bucket $i$ covers $[\frac{i}{n}, \frac{i+1}{n})$.
@@ -259,8 +259,8 @@ $$
 
 Finding the $k$-th smallest (or top-$k$ largest) elements without sorting the entire array is a core algorithmic primitive.
 
-### 5.1 Quickselect (Hoare's Selection)
-- Partitions around a random pivot (identical to Quicksort), but recurses **only into the partition containing the target rank $k$**.
+### 5.1 Quickselect (C.A.R. Hoare, 1961)
+- Invented by **C.A.R. Hoare (1961)** alongside Quicksort, Quickselect partitions around a random pivot, recursing **only into the partition containing the target rank $k$**.
 - **Recurrence**: $T(n) = T(n/2) + \Theta(n) \implies \Theta(n)$ expected time.
 - **Worst-case**: $O(n^2)$ if degenerate pivots are chosen (can be made $O(n)$ guaranteed using the Median-of-Medians algorithm).
 

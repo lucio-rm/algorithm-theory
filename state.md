@@ -35,11 +35,20 @@
   - Built offline single-page web application `index.html` featuring View A (The Algorithmic Timeline, 36 milestones 1936–2026) and View B (The Study Roadmap, 36 curriculum nodes across Stages 00–04), modal details, search/filters, and persistent `localStorage` study tracker.
   - Structured data stores: `data/timeline.json` and `data/study-path.json`.
   - Recorded [`history/0007-root-dashboard/`](history/0007-root-dashboard/).
-- **Phase 8: Testing and Final Review**:
+- **Phase 8: Testing and Final Review (`5c0d32c`)**:
   - Built validation suite: `scripts/validate_structure.py`, `scripts/validate_html.py`, `tests/test_all_algorithms.py`.
   - Authored comprehensive root `README.md` and MIT `LICENSE`.
   - Validated 0 broken relative markdown links, 0 forbidden legacy scope contamination terms, 0 HTML errors, and 100% Python test execution pass rate.
   - Recorded [`history/0008-testing-and-final-review/`](history/0008-testing-and-final-review/).
+- **Phase 9: Exercise Standardization, Student Workspace & Frontier Expansion**:
+  - Audited and standardized all foundational and core problem sets (Stages 00 and 01) to **EXACTLY 15 exercises per theme** under the strict requested distribution: 1 Level 0, 1 Level 1, 5 Level 2, 5 Level 4, 3 Level 5 (zero Level 3, zero Level 6). Every problem paired 1-to-1 with complete proofs in `solutions.md` and historical genesis in `fundamentals.md`.
+  - Built dedicated Personal Student Lab in [`workspace/`](workspace/README.md) (`my-solutions/` answer sheets, `notes-and-questions/` inquiry logs and cheatsheets, `sandbox/` Python testbed).
+  - Built new module [`03-beyond-tda/evolutionary-algorithms/`](03-beyond-tda/evolutionary-algorithms/README.md) and companion `evolutionary_algorithms.py` (Genetic Algorithms, Schema Theorem, Differential Evolution, CMA-ES, Simulated Annealing, Ant Colony Optimization, Particle Swarm Optimization; 100% pass rate).
+  - Deepened Algorithmic Game Theory in [`03-beyond-tda/algorithmic-game-theory/`](03-beyond-tda/algorithmic-game-theory/README.md) with Counterfactual Regret Minimization (CFR) on Kuhn Poker, Myerson optimal auction design with revenue curve ironing, and Roughgarden $(\lambda, \mu)$-smoothness.
+  - Deepened Dynamic Programming in [`01-core-tda/dynamic-programming/`](01-core-tda/dynamic-programming/README.md) with Speedups Monograph (`theory/dp-speedups-and-frontiers.md`) and companion `python/dp_speedup_algorithms.py` (Monge quadrangle inequality, Divide & Conquer DP, Knuth $O(n^2)$ OBST, Convex Hull Trick, Li Chao trees, Aliens trick / WQS binary search, Broken-profile grid tilings).
+  - Expanded HTML Lecture Slide System to **20 complete presentations** in [`slides/`](slides/README.md), introducing modular split decks for core lectures: `04a`/`04b` (DP Foundations & Advanced DAG), `05a`/`05b` (LP Polyhedra/Simplex & Duality/Farkas), and `06a`/`06b` (Flow Networks & Dinic/Bipartite Matching).
+  - Expanded Master Bibliography in [`docs/bibliography.md`](docs/bibliography.md) and `data/references.json` to **115 verified primary literature records** with active DOIs.
+  - Recorded [`history/0009-deepening-and-standardization/`](history/0009-deepening-and-standardization/).
 
 ---
 
@@ -49,14 +58,14 @@
 | :--- | :--- | :---: |
 | **Language Consistency** | 100% English across all documentation, code, slides, and commits | PASSED |
 | **Programming Language** | Pure Python 3 standard library only (zero external packages) | PASSED |
-| **Presentations Format** | 13 HTML decks (0 `.pptx` files) | PASSED |
+| **Presentations Format** | 20 HTML decks (0 `.pptx` files) | PASSED |
 | **Scope Contamination** | 0 occurrences in active theory, code, and presentations | PASSED |
-| **Exercise Difficulty** | Strictly Levels 0 through 5 (0 invented Level 6) | PASSED |
+| **Exercise Distribution** | Exactly 15 exercises per topic (1 L0, 1 L1, 5 L2, 5 L4, 3 L5) | PASSED |
 | **Markdown Relative Links** | 0 broken relative links across all files | PASSED |
 | **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` | PASSED |
-| **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` | PASSED |
-| **End-to-End Script Execution** | All companion scripts in Stages 00..03 exit with code 0 | PASSED |
-| **Scientific Bibliography** | 97 verified works with active DOIs and bidirectional links | PASSED |
+| **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` (8 test suites) | PASSED |
+| **End-to-End Script Execution** | All companion scripts in Stages 00..03 and workspace exit with code 0 | PASSED |
+| **Scientific Bibliography** | 115 verified works with active DOIs and bidirectional links | PASSED |
 
 ---
 
@@ -64,17 +73,18 @@
 
 ```text
 theory-of-algorithms/
+├── workspace/                     # Dedicated Personal Student Lab & Learning Environment
 ├── 00-prerequisites/             # Stage 00: Foundations, Data Structures, Graphs, Elementary
 ├── 01-core-tda/                   # Stage 01: 9 Core TDA Paradigms (FIUBA Baseline + Extensions)
 ├── 02-advanced-tda/               # Stage 02: 11 Advanced Algorithmic Paradigms
-├── 03-beyond-tda/                 # Stage 03: AGT, Info Theory, Computability, 9 Connected Fields
+├── 03-beyond-tda/                 # Stage 03: AGT, Evolutionary, Info Theory, Computability, 9 Connected Fields
 ├── 04-research-frontier/          # Stage 04: Research Areas, Landmark Papers, Open Problems, PhD
 ├── data/                          # Structured JSON (references, timeline, study-path)
 ├── docs/                          # Intellectual provenance, curriculum map, mathematical audits
-├── history/                       # Detailed iteration logs (0001 through 0008)
+├── history/                       # Detailed iteration logs (0001 through 0009)
 ├── python/                        # Reference algorithms, benchmarks, top-level package
 ├── scripts/                       # Integrity and structural validation tooling
-├── slides/                        # 13 complete offline HTML lecture presentations
+├── slides/                        # 20 complete offline HTML lecture presentations
 ├── tests/                         # Automated test suites
 ├── index.html                     # Offline interactive root dashboard
 ├── README.md                      # Primary repository documentation

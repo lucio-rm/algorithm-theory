@@ -7,8 +7,25 @@
 
 ---
 
-## 1. Motivation
+## 1. Motivation & Historical Genesis
 
+### 1.1 Historical Genesis and Practical Necessity
+Approximation algorithms arose from the practical necessity of solving computationally intractable optimization problems in industrial, military, and telecommunication systems:
+
+1. **The Pioneer of Worst-Case Bounds (Ronald L. Graham, 1966–1969)**:
+   In his landmark 1966 paper *Bounds for Certain Multiprocessing Anomalies* (*Bell System Technical Journal*), Ronald Graham initiated the field of approximation algorithms. Analyzing multiprocessor job scheduling at Bell Labs, Graham discovered that greedy heuristics could exhibit bizarre counter-intuitive anomalies (e.g., adding more processors or speeding up tasks could lengthen the total makespan). To tame these anomalies, he proved the first rigorous worst-case approximation bound: $(2 - 1/m)$ for list scheduling. In 1969, he introduced the Longest Processing Time (LPT) rule, proving the tight $(4/3 - 1/(3m))$ performance guarantee.
+2. **The Systematic Landscape (David S. Johnson, 1974)**:
+   Following Karp's 1972 catalog of 21 NP-complete problems, David S. Johnson published *Approximation Algorithms for Combinatorial Problems* (1974), establishing the first unified framework classifying NP-hard optimization problems by how closely their optima could be approached in polynomial time (introducing ratio analyses for Set Cover, Vertex Cover, and Bin Packing).
+3. **The First Approximation Schemes (Oscar H. Ibarra & Chul E. Kim, 1975)**:
+   In *Fast Approximation Algorithms for the Knapsack and Related Problems* (JACM 1975), Ibarra and Kim introduced the paradigm of **input scaling and discretization**, designing the first **Fully Polynomial-Time Approximation Scheme (FPTAS)** for 0/1 Knapsack, proving that arbitrarily fine accuracy $(1 - \epsilon)$ can be purchased in $O(n^3/\epsilon)$ time.
+4. **The Metric TSP Breakthrough (Nicos Christofides, 1976)**:
+   Faced with the critical logistics problem of vehicle routing and postal delivery, Nicos Christofides (1976) designed the celebrated $3/2$-approximation algorithm for Metric TSP. By identifying the odd-degree vertices of a minimum spanning tree and computing a minimum-weight perfect matching on them, Christofides forged an Eulerian graph that bypassed the standard 2-approximation barrier.
+5. **Semidefinite Programming & Random Rounding (Goemans & Williamson, 1995)**:
+   Michel Goemans and David Williamson revolutionized approximation algorithms by using **Semidefinite Programming (SDP)** relaxations. By embedding vertices into unit spheres in $\mathbb{R}^n$ and cutting them with random hyperplanes, they achieved the celebrated $0.87856$ approximation ratio for Maximum Cut, transcending the LP integrality gap.
+6. **The Inapproximability Era (PCP Theorem 1998, Håstad 2001, Khot 2002)**:
+   Sanjoy Arora et al. (1998) established the **PCP Theorem**, proving that approximation is intrinsically tied to proof verification. Johan Håstad (2001) established optimal inapproximability bounds (including 7/8 for MAX-3SAT). Subhash Khot (2002) formulated the **Unique Games Conjecture (UGC)**, which underpins the optimality of the factor 2 for Vertex Cover and $0.878$ for Max-Cut.
+
+### 1.2 The Algorithmic Paradigm Shift
 In [`01.07 Reductions and Complexity`](../../reductions-and-complexity/README.md), we proved that hundreds of critical optimization problems are **NP-hard**: under the standard assumption that $\mathbf{P} \neq \mathbf{NP}$, no deterministic algorithm can compute their exact global optima in polynomial time.
 
 Faced with this computational barrier, we must relax our demands. Rather than demanding an exact solution on every instance, an **approximation algorithm** guarantees:

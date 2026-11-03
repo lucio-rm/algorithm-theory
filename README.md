@@ -84,6 +84,12 @@ theory-of-algorithms/
 ├── README.md                      # Primary repository documentation
 ├── state.md                       # Current execution state and milestones
 │
+├── workspace/                     # Dedicated Personal Student Lab & Learning Environment
+│   ├── README.md                  # Student onboarding and workflow guide
+│   ├── my-solutions/              # Personal markdown answer sheets for Stages 00, 01, 02, 03
+│   ├── notes-and-questions/       # Question logs, intuition journal, and exam cheatsheets
+│   └── sandbox/                   # Python laboratory (sandbox.py, test_my_solutions.py)
+│
 ├── 00-prerequisites/             # Stage 00: Foundations & Undergraduate Prerequisites
 │   ├── mathematical-foundations/  # Induction, recurrence relations, Master/Akra-Bazzi theorems
 │   ├── data-structures/           # Balanced BSTs, Hash tables, Heaps, Disjoint Sets
@@ -95,7 +101,7 @@ theory-of-algorithms/
 │   ├── divide-and-conquer/        # Karatsuba, Strassen, Closest Pair, Median of Medians
 │   ├── greedy/                    # Exchange arguments, matroid basis, interval scheduling, Huffman
 │   ├── backtracking/              # State trees, pruning bounds, Branch and Bound, TSP
-│   ├── dynamic-programming/       # DAG reachability, stratified DP, memoization, triangular pyramids
+│   ├── dynamic-programming/       # DAG reachability, stratified DP, Speedups (Monge, Knuth, CHT, Aliens)
 │   ├── linear-programming/        # Simplex, dual certificates, complementary slackness, Farkas
 │   ├── network-flows/             # Residual graphs, Edmonds-Karp, Dinic, min-cut applications
 │   ├── reductions-and-complexity/ # Polynomial reductions, Cook-Levin, Karp's 21 NP-complete problems
@@ -116,35 +122,36 @@ theory-of-algorithms/
 │   └── fine-grained-complexity/
 │
 ├── 03-beyond-tda/                 # Stage 03: Intersections and Neighboring Theoretical Fields
-│   ├── algorithmic-game-theory/   # Nash equilibria, Price of Anarchy, VCG mechanisms, fair division
+│   ├── algorithmic-game-theory/   # Nash equilibria, CFR Kuhn Poker, Myerson auctions, PoA smoothness
+│   ├── evolutionary-algorithms/   # Genetic Algorithms, Schema Theorem, DE, CMA-ES, SA, ACO, PSO
 │   ├── information-theory/        # Shannon entropy, Pinsker inequality, communication complexity
 │   ├── computability-theory/      # Turing undecidability, Rice theorem, Parity games, Curry-Howard
 │   └── other-fields/              # Spectral graph theory, lattices, differential privacy, conformal
 │
 ├── 04-research-frontier/          # Stage 04: Research Frontier, Papers, and Doctoral Pathways
-│   ├── research-areas/            # 6 active TCS areas (Expanders, Derandomization, Quantum, etc.)
+│   ├── research-areas/            # 7 active TCS areas (Flows, Catalytic Space, Quantum, Metaheuristics)
 │   ├── research-papers/           # 52 landmark papers analyzed with bidirectional links
-│   ├── open-problems/             # P vs NP, Unique Games, 3SUM, matrix multiplication $\omega$
+│   ├── open-problems/             # P vs NP, 2-to-2 Games, 3SUM, matrix multiplication $\omega$ bounds
 │   └── phd-pathways/              # Detailed graduate study sequences across 6 specializations
 │
-├── slides/                        # Offline presentation system (13 complete HTML decks)
+├── slides/                        # Offline presentation system (20 complete HTML decks)
 │   ├── shared/                    # Shared stylesheets, quiz engine, and keyboard controller
 │   ├── prerequisites/             # Slide deck for Stage 00
-│   ├── core-tda/                  # 9 individual lecture decks for Stage 01
+│   ├── core-tda/                  # 9 consolidated decks + 6 modular split decks (04a/b, 05a/b, 06a/b)
 │   ├── advanced-tda/              # Survey presentation for Stage 02
 │   ├── beyond-tda/                # Survey presentation for Stage 03
 │   └── research-frontier/         # Breakthroughs (2022–2026) deck for Stage 04
 │
 ├── python/                        # Reference standard-library algorithm implementations
-│   ├── __init__.py                # Root package re-exporting 50 canonical symbols
+│   ├── __init__.py                # Root package re-exporting 50+ canonical symbols
 │   ├── algorithms/                # Categorized algorithmic modules
 │   ├── benchmarks/                # Benchmarking suites (e.g. DP vs Dijkstra vs Greedy)
 │   └── tools/                     # Repository inspection and verification utilities
 │
 ├── data/                          # Structured JSON data stores
-│   ├── references.json            # 97 authoritative bibliography records with active DOIs
+│   ├── references.json            # 115 authoritative bibliography records with active DOIs
 │   ├── timeline.json              # 36 historical algorithmic milestones (1936–2026)
-│   └── study-path.json            # 36 curriculum roadmap nodes across Stages 00–04
+│   └── study-path.json            # 37 curriculum roadmap nodes across Stages 00–04
 │
 ├── docs/                          # Intellectual provenance, audits, and curriculum specifications
 │   ├── audit/legacy-mathematics.md # Mathematical refutation of 35+ legacy errors
@@ -263,20 +270,33 @@ python3 python/benchmarks/triangular_pyramid_dp.py
 
 ---
 
-## 6. Pedagogical Exercise Framework: Levels 0 to 5
+## 6. Pedagogical Exercise Framework: Standardized 15-Problem Distribution
 
-Exercises in this repository strictly adhere to an audited six-tier difficulty framework (Levels 0 through 5):
+Exercises in this repository strictly adhere to an audited 15-exercise standard across every foundational and core algorithmic module:
 
 ```text
-Level 0: Direct Mechanical Application (plugging into formulas, tracing steps on small instances)
-Level 1: Standard Implementation (writing correct, unadorned algorithms matching formal specs)
-Level 2: Structural Variant (adapting invariants or bounds to accommodate non-standard constraints)
-Level 3: Multi-Paradigm Synthesis (combining disparate paradigms, e.g., DP over tree decompositions)
-Level 4: Rigorous Mathematical Proof (auditing edge cases, proving hardness, proving competitive ratios)
-Level 5: Research Frontier Challenge (open problems, state-of-the-art lower bounds, recent breakthroughs)
+Level 0: Direct Mechanical Application (1 exercise)
+         Plugging into formulas, step-by-step hand execution on small instances.
+Level 1: Standard Implementation (1 exercise)
+         Writing clean, unadorned reference algorithms matching formal specs.
+Level 2: Structural Variant (5 exercises)
+         Adapting invariants, data structures, or recurrence bounds to non-standard constraints.
+Level 4: Rigorous Mathematical Proof (5 exercises)
+         Exchange arguments, duality certificates, NP-completeness reductions, approximation ratios.
+Level 5: Research Frontier Challenge (3 exercises)
+         Open problems, lower bounds, state-of-the-art competitive ratios, post-PhD breakthroughs.
+--------------------------------------------------------------------------------------------------
+Total:   EXACTLY 15 EXERCISES PER TOPIC (1 + 1 + 5 + 5 + 3 = 15; 0 Level 3, 0 Level 6)
 ```
 
-Every problem set provides complete, mathematically rigorous solutions with full proofs, counterexamples, and state transition derivations in collapsible markdown sections.
+Every single exercise is paired 1-to-1 with a complete, mathematically rigorous proof and implementation trace in `solutions.md`, backed by primary historical references in `fundamentals.md`.
+
+### 6.1 Dedicated Student Workspace (`workspace/`)
+
+A dedicated student laboratory is provided at [`workspace/`](workspace/README.md) to facilitate active recall, exercise solving, question logging, and Python experimentation:
+- [`workspace/my-solutions/`](workspace/my-solutions/): Pre-structured markdown answer sheets for Stages 00, 01, 02, and 03 where students write their own solutions before consulting `solutions.md`.
+- [`workspace/notes-and-questions/`](workspace/notes-and-questions/): Active inquiry logs including [`questions-log.md`](workspace/notes-and-questions/questions-log.md), [`intuition-journal.md`](workspace/notes-and-questions/intuition-journal.md), and [`exam-prep-cheatsheet.md`](workspace/notes-and-questions/exam-prep-cheatsheet.md).
+- [`workspace/sandbox/`](workspace/sandbox/): Python experimentation laboratory with [`sandbox.py`](workspace/sandbox/sandbox.py) (importing `python as top`) and [`test_my_solutions.py`](workspace/sandbox/test_my_solutions.py).
 
 ---
 

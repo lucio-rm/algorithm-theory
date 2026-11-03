@@ -44,8 +44,8 @@ flowchart TD
 | File | Description |
 | :--- | :--- |
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part theoretical treatise covering approximation ratios, classes (FPTAS, PTAS, APX, Log-APX), all 8 pillars, full mathematical proofs, tight counterexamples, and inapproximability. |
-| [`exercises/problems.md`](exercises/problems.md) | 16 graded exercises spanning **Levels 0–5**, equipped with progressive `<details>` hints covering Christofides traces, LPT traces, primal-dual on paths, dual fitting, knapsack scaling derivations, and UGC. |
-| [`exercises/solutions.md`](exercises/solutions.md) | Comprehensive mathematical solutions, tight ratio constructions, and proofs for all 16 exercises. |
+| [`exercises/problems.md`](exercises/problems.md) | **15 graded exercises (Levels 0, 1, 2, 4, 5)** equipped with progressive `<details>` hints, rigorously distributed as Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), and Level 5 (3). |
+| [`exercises/solutions.md`](exercises/solutions.md) | Comprehensive mathematical solutions, tight ratio constructions, and proofs for all 15 exercises. |
 | [`python/approximation_algorithms.py`](python/approximation_algorithms.py) | Pure-Python standard library implementations of all 8 approximation algorithms with automated self-tests. |
 | [`references.md`](references.md) | Annotated bibliography of foundational papers (Graham 1966/1969, Ibarra-Kim 1975, Christofides 1976, Chvátal 1979, Goemans-Williamson 1995, Håstad 2001, Khot 2002). |
 | [`gaps.md`](gaps.md) | Analysis of curriculum gaps in the undergraduate FIUBA coverage of approximation algorithms. |

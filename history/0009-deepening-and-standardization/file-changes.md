@@ -1,0 +1,72 @@
+# Iteration 0009 — File Changes (`history/0009-deepening-and-standardization/file-changes.md`)
+
+## 1. Newly Created Directories & Modules
+- `workspace/`
+  - `workspace/README.md`
+  - `workspace/my-solutions/stage-00-prerequisites.md`
+  - `workspace/my-solutions/stage-01-core-tda.md`
+  - `workspace/my-solutions/stage-02-advanced-tda.md`
+  - `workspace/my-solutions/stage-03-beyond-tda.md`
+  - `workspace/notes-and-questions/questions-log.md`
+  - `workspace/notes-and-questions/intuition-journal.md`
+  - `workspace/notes-and-questions/exam-prep-cheatsheet.md`
+  - `workspace/sandbox/sandbox.py`
+  - `workspace/sandbox/test_my_solutions.py`
+- `03-beyond-tda/evolutionary-algorithms/`
+  - `03-beyond-tda/evolutionary-algorithms/README.md`
+  - `03-beyond-tda/evolutionary-algorithms/evolutionary_algorithms.py`
+- `01-core-tda/dynamic-programming/` (Speedups addition)
+  - `01-core-tda/dynamic-programming/theory/dp-speedups-and-frontiers.md`
+  - `01-core-tda/dynamic-programming/python/dp_speedup_algorithms.py`
+- `04-research-frontier/research-areas/` (Survey addition)
+  - `04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md`
+- `slides/core-tda/` (Split decks addition)
+  - `slides/core-tda/04a-dynamic-programming-foundations.html`
+  - `slides/core-tda/04b-dynamic-programming-advanced-and-dag.html`
+  - `slides/core-tda/05a-linear-programming-polyhedra-simplex.html`
+  - `slides/core-tda/05b-linear-programming-duality-and-farkas.html`
+  - `slides/core-tda/06a-network-flows-foundations.html`
+  - `slides/core-tda/06b-network-flows-dinic-and-matching.html`
+- `scripts/` (Workspace helper)
+  - `scripts/generate_workspace_templates.py`
+
+## 2. Modified Files
+- `00-prerequisites/` (Standardized to 15 exercises per module with solutions and history):
+  - `mathematical-foundations/exercises/problems.md`
+  - `data-structures/exercises/problems.md`
+  - `graph-foundations/theory/fundamentals.md`, `exercises/problems.md`
+  - `elementary-algorithms/theory/fundamentals.md`, `exercises/problems.md`
+- `01-core-tda/` (Standardized to 15 exercises per module with solutions and history):
+  - `divide-and-conquer/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`
+  - `greedy/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`
+  - `backtracking/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`
+  - `dynamic-programming/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`, `README.md`
+  - `linear-programming/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`, `README.md`
+  - `network-flows/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`, `README.md`
+  - `reductions-and-complexity/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`, `README.md`
+  - `approximation-algorithms/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`, `README.md`
+  - `randomized-algorithms/theory/fundamentals.md`, `exercises/problems.md`, `exercises/solutions.md`, `README.md`
+- `03-beyond-tda/`:
+  - `README.md`
+  - `algorithmic-game-theory/README.md`
+  - `algorithmic-game-theory/game_theory_algorithms.py`
+- `04-research-frontier/`:
+  - `research-areas/README.md`
+  - `research-areas/quantum-algorithms-and-counting-complexity.md`
+  - `open-problems/README.md`
+- `slides/README.md`:
+  - Indexed all 20 presentation decks and modular splits.
+- `python/`:
+  - `python/__init__.py`: Re-exports canonical symbols.
+  - `python/algorithms/__init__.py`: Re-exports algorithmic classes and functions.
+- `data/`:
+  - `data/references.json`: Expanded to 115 records with verified DOIs.
+  - `data/study-path.json`: Added `03-evolutionary` node and updated graph links.
+- `docs/`:
+  - `docs/bibliography.md`: Expanded to 115 verified primary literature records.
+- `tests/`:
+  - `tests/test_all_algorithms.py`: Expanded with DP Speedups, Algorithmic Game Theory, Evolutionary Algorithms, and Workspace test suites (8 comprehensive tests, 100% pass).
+- Root files:
+  - `index.html`: Added Student Workspace nav pill, updated stats ribbon to 20 decks and 15-exercise standard.
+  - `README.md`: Updated directory tree, Section 6 15-exercise framework, and Section 6.1 Student Workspace.
+  - `state.md`: Documented Phase 9 milestones and verification status.

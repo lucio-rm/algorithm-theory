@@ -26,7 +26,7 @@ Consider the difference $g(i) = A[i] - i$. If $A[i] > i$, then $g(i) > 0$. Since
 ---
 
 ### Problem 2: First Zero in a Monotone Binary Array
-- **Difficulty**: `Level 0`
+- **Difficulty**: `Level 1`
 - **Learning Objectives**: Apply binary search on monotone bit strings and formulate recurrence relations.
 - **Prerequisites**: Section 1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -43,7 +43,7 @@ Define predicate $P(i) = (A[i] == 0)$. This predicate is monotone non-decreasing
 ---
 
 ### Problem 3: Integer Square Root via Bisection
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Search the solution space using binary search on monotone numerical predicates.
 - **Prerequisites**: Section 1.2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -60,7 +60,7 @@ The search space is $[0, n]$. The predicate $k^2 \le n$ is monotonically non-inc
 ---
 
 ### Problem 4: Element Out of Place in Almost-Sorted Array
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Exploit localized invariants in divide-and-conquer binary search.
 - **Prerequisites**: Section 1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -77,7 +77,7 @@ Compare $A[mid]$ with $A[0]$ and $A[n-1]$, or check whether the left half $[0 \d
 ---
 
 ### Problem 5: Linear-Time Sorting of Calendar Dates
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Apply Radix Sort / Counting Sort to structured compound keys.
 - **Prerequisites**: Section 4.2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -129,7 +129,7 @@ Compare two scientific numbers: $a_1.b_1 \times 10^{c_1}$ vs $a_2.b_2 \times 10^
 ---
 
 ### Problem 8: Categorizing Movies by Genre with Few Classes
-- **Difficulty**: `Level 2`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Apply Counting Sort / Dutch National Flag partitioning when the alphabet size $K \ll n$.
 - **Prerequisites**: Section 4.1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -146,7 +146,7 @@ Make a first pass over the array to collect all distinct genres and assign each 
 ---
 
 ### Problem 9: Majority Element via Divide and Conquer
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Design a divide-and-conquer recurrence and verify candidates without hash tables.
 - **Prerequisites**: Section 2.2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -164,7 +164,7 @@ Divide $A$ into halves $A_L$ and $A_R$. If a majority element exists in $A$, it 
 ---
 
 ### Problem 10: Optimizing Divide-and-Conquer Recurrences
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Manipulate Master Theorem parameters to beat benchmark asymptotic complexities.
 - **Prerequisites**: Section 6 of Module 00.1 and Section 2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -184,7 +184,7 @@ The critical exponent is $\log_4 A$. For the complexity to be $O(n^{\log_4 A})$ 
 ---
 
 ### Problem 11: Constant-Time Interval Frequency Queries
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Combine Counting Sort histograms with prefix sums for $O(1)$ range queries.
 - **Prerequisites**: Section 4.1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -225,7 +225,7 @@ Pick a random bolt $B$ as a pivot. Partition all nuts into three sets: smaller t
 ---
 
 ### Problem 13: Sorting $n$ Presorted Elements with $f(n)$ Unsorted Appended
-- **Difficulty**: `Level 4`
+- **Difficulty**: `Level 5`
 - **Learning Objectives**: Choose adaptive sorting strategies based on perturbation functions.
 - **Prerequisites**: Section 2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 

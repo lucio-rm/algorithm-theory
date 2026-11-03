@@ -30,7 +30,7 @@ In the Adjacency Matrix, $|V|^2 = (2 \times 10^6)^2 = 4 \times 10^{12}$ bytes. C
 ---
 
 ### Problem 2: BFS Level Traversal & Exact Distance Filtering
-- **Difficulty**: `Level 0`
+- **Difficulty**: `Level 1`
 - **Learning Objectives**: Execute BFS step-by-step and implement distance filtering.
 - **Prerequisites**: Section 3 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -47,7 +47,7 @@ BFS explores vertices in order of increasing distance. Can you stop early once t
 ---
 
 ### Problem 3: Two-Bus Student Assignment (Bipartite 2-Coloring)
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Model mutual animosity as an undirected graph and apply 2-coloring to detect bipartiteness or certify odd cycles.
 - **Prerequisites**: Section 3.2 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -65,7 +65,7 @@ This is the graph 2-coloring problem. The graph may be disconnected; ensure you 
 ---
 
 ### Problem 4: Deadlock Cycle Extraction in Microservices
-- **Difficulty**: `Level 1`
+- **Difficulty**: `Level 2`
 - **Learning Objectives**: Detect and reconstruct a simple directed cycle using DFS edge classification.
 - **Prerequisites**: Section 4 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -141,7 +141,7 @@ Run BFS from every vertex $u \in V$. Each BFS takes $O(V + E)$ time.
 ---
 
 ### Problem 8: Shortest Path with $K=2$ Quantum Leaps (Multi-Layer Graph)
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Construct a layered state-space graph to solve constrained shortest path problems.
 - **Prerequisites**: Section 8 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -160,7 +160,7 @@ Define state $(u, k)$ where $u \in V$ is the current city and $k \in \{0, 1, 2\}
 ---
 
 ### Problem 9: Minimum Spanning Tree with Mandatory Edges
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Modify Kruskal's algorithm and apply the Cut and Cycle properties to satisfy hard constraints.
 - **Prerequisites**: Section 9 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -179,7 +179,7 @@ Initialize Kruskal's Union-Find structure by pre-unifying the endpoints of all e
 ---
 
 ### Problem 10: Archipelago Shortest Waypoint Path
-- **Difficulty**: `Level 3`
+- **Difficulty**: `Level 4`
 - **Learning Objectives**: Compose shortest path queries and handle intermediate waypoints.
 - **Prerequisites**: Section 8.1 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 
@@ -237,7 +237,7 @@ Taking the logarithm: $\prod R > 1 \iff \sum \log R > 0 \iff \sum (-\log R) < 0$
 ---
 
 ### Problem 13: Keystone Species in Ecosystem Food Webs
-- **Difficulty**: `Level 4`
+- **Difficulty**: `Level 5`
 - **Learning Objectives**: Detect articulation points and bridges in ecological interaction networks.
 - **Prerequisites**: Section 7 of [`theory/fundamentals.md`](../theory/fundamentals.md).
 

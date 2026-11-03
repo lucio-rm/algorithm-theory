@@ -90,6 +90,8 @@ An array of triples $(u, v, w)$ for each edge in $E$.
 
 ## 3. Breadth-First Search (BFS) and Bipartiteness
 
+Breadth-First Search was independently pioneered by **Konrad Zuse (1945)** in the context of the *Plankalkül* programming language and later formalized for maze routing and graph exploration by **Edward F. Moore (1959)** and **C. Y. Lee (1961)**.
+
 BFS systematically explores a graph in concentric waves of increasing distance from a given source $s \in V$ using a First-In, First-Out (FIFO) queue.
 
 ### 3.1 Algorithm Invariant and Shortest-Path Property
@@ -112,7 +114,7 @@ Let $d[v]$ denote the distance assigned to vertex $v$ upon enqueueing, with $d[s
 
 A graph $G = (V, E)$ is **bipartite** if its vertex set can be partitioned into two disjoint subsets $V = V_1 \cup V_2$ ($V_1 \cap V_2 = \emptyset$) such that every edge connects a vertex in $V_1$ to a vertex in $V_2$.
 
-**Fundamental Theorem of Bipartite Graphs**: A graph $G$ is bipartite if and only if it contains no odd-length cycles.
+**Fundamental Theorem of Bipartite Graphs (Dénes Kőnig, 1916 / 1936)**: A graph $G$ is bipartite if and only if it contains no odd-length cycles.
 
 *Proof*:
 1. $(\implies)$ Suppose $G$ is bipartite with partition $(V_1, V_2)$. Any cycle $C = \langle v_0, v_1, \dots, v_k = v_0 \rangle$ must alternate between $V_1$ and $V_2$. Since $v_k = v_0 \in V_1$, the path must make an even number of steps to return to $V_1$. Thus $k$ is even.
@@ -135,6 +137,8 @@ A graph $G = (V, E)$ is **bipartite** if its vertex set can be partitioned into 
 ---
 
 ## 4. Depth-First Search (DFS) & Structural Edge Classification
+
+While 19th-century maze-traversal strategies (such as Trémaux's algorithm) explored search paths systematically, Depth-First Search was elevated into a cornerstone of theoretical computer science and linear-time graph analysis by **Robert E. Tarjan (1972)**.
 
 DFS explores deeply along each branch before backtracking. It maintains a logical recursion stack, producing two essential timestamps for each vertex $u$:
 - **Discovery time** $d[u]$: The step at which $u$ is first pushed onto the stack.
@@ -178,7 +182,7 @@ flowchart TD
 
 ## 5. Topological Sorting: Kahn's Algorithm & DFS Post-Order
 
-A **topological sort** of a directed graph $G = (V, E)$ is a linear ordering of vertices $v_1, v_2, \dots, v_n$ such that for every directed edge $(u, v) \in E$, $u$ appears before $v$ in the ordering.
+A **topological sort** of a directed graph $G = (V, E)$ is a linear ordering of vertices $v_1, v_2, \dots, v_n$ such that for every directed edge $(u, v) \in E$, $u$ appears before $v$ in the ordering. Linear-time algorithms were developed by **Arthur B. Kahn (1962)** using in-degree queues and by **Robert E. Tarjan (1972)** using reverse DFS finishing times.
 
 **Theorem**: A directed graph admits a topological sort if and only if it is a **Directed Acyclic Graph (DAG)**.
 
@@ -207,6 +211,8 @@ Execute DFS across all components. When a vertex finishes all explorations (ente
 ---
 
 ## 6. Tarjan's Strongly Connected Components (SCC)
+
+Introduced by **Robert E. Tarjan (1972)**, this algorithm decomposes an arbitrary directed graph into its maximal strongly connected components in a single linear-time DFS pass.
 
 A **Strongly Connected Component (SCC)** of a directed graph $G = (V, E)$ is a maximal subset of vertices $C \subseteq V$ such that for every pair $u, v \in C$, there exists a directed path from $u$ to $v$ and from $v$ to $u$.
 
@@ -258,6 +264,8 @@ When DFS finishes exploring $u$ and this equality holds, all vertices above $u$ 
 
 ## 7. Articulation Points (Cut Vertices) & Bridges
 
+Pioneered by **John Hopcroft and Robert E. Tarjan (1973)**, linear-time biconnectivity analysis finds all cut vertices and separation bridges in an undirected graph using a single DFS tree traversal.
+
 In a connected undirected graph $G = (V, E)$:
 - An **articulation point** (or cut vertex) is a vertex $u$ whose deletion increases the number of connected components of $G$.
 - A **bridge** (or cut edge) is an edge $e = (u, v)$ whose deletion increases the number of connected components of $G$.
@@ -299,6 +307,8 @@ Given a directed weighted graph $G = (V, E, w)$ and source $s \in V$, find the m
 
 ### 8.1 Dijkstra's Algorithm (Non-Negative Edge Weights)
 
+Published by **Edsger W. Dijkstra (1959)** in a landmark three-page paper (*"A note on two problems in connexion with graphs"*), Dijkstra's algorithm solves the single-source shortest path problem on graphs with non-negative edge weights ($w \ge 0$).
+
 Dijkstra maintains a set of finalized vertices $S \subseteq V$ and tentative upper bounds $d[v]$. At each step, it extracts the unvisited vertex $u \notin S$ with minimum $d[u]$ and relaxes all its outgoing edges.
 
 > [!NOTE]
@@ -336,7 +346,7 @@ Dijkstra maintains a set of finalized vertices $S \subseteq V$ and tentative upp
 
 ### 8.2 Bellman-Ford Algorithm (General & Negative Weights)
 
-Bellman-Ford solves SSSP on arbitrary edge weights and detects **negative-weight cycles**.
+Developed iteratively through contributions by **Alfonso Shimbel (1955)**, **Lester R. Ford Jr. (1956)**, **Richard E. Bellman (1958)**, and **Edward F. Moore (1959)**, the Bellman-Ford algorithm solves SSSP on arbitrary real edge weights and detects **negative-weight cycles**.
 
 **Algorithm**:
 1. Set $d[s] = 0$ and $d[v] = \infty$ for all $v \ne s$.
@@ -353,6 +363,8 @@ Bellman-Ford solves SSSP on arbitrary edge weights and detects **negative-weight
 ---
 
 ## 9. Minimum Spanning Trees (MST)
+
+The Minimum Spanning Tree problem is one of the oldest and most deeply studied problems in combinatorial optimization. Its algorithmic history spans **Otakar Borůvka (1926)** (designing an efficient rural electrification network in Moravia), **Vojtěch Jarník (1930)**, **Joseph B. Kruskal (1956)**, and **Robert C. Prim (1957)**.
 
 For a connected, undirected, weighted graph $G = (V, E, w)$, a **Spanning Tree** $T \subseteq E$ is an acyclic subset of edges connecting all vertices ($|T| = |V| - 1$). The **Minimum Spanning Tree (MST)** minimizes the total weight $w(T) = \sum_{e \in T} w(e)$.
 
