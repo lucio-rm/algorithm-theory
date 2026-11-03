@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture Template — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Template · Stage X</span>
+        <span class="deck-title-bar">Reusable Academic Lecture Deck Template</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 6</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE SLIDE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Lecture Template</span>
+          <h1>Algorithmic Paradigm Title &amp; Formal Foundations</h1>
+          <p class="lecture-subtitle">
+            A self-contained, zero-dependency HTML presentation template demonstrating mathematical typography, inline SVG diagrams, progressive proofs, Python traces, and interactive self-assessment.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How do structural invariants convert exponential search into polynomial computation?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Key Theorems</h4>
+              <p>Exchange Arguments, Bellman Optimality, LP Duality</p>
+            </div>
+            <div class="meta-card">
+              <h4>Keyboard Shortcuts</h4>
+              <p>[←/→/Space] Navigate · [O] Grid · [N] Notes · [T] Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to the Theory of Algorithms reusable HTML slide template. Use [N] to toggle these pedagogical notes, [O] for the slide overview grid, and [T] to switch between Dark and Light academic themes.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: WORKED EXAMPLE & INLINE SVG -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Concrete Worked Example</span>
+              <h2>Visualizing Structural Properties with Inline SVG</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Build intuition on small instances before formalizing</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 560 260" role="img" aria-label="Sample Graph Diagram">
+                <line x1="110" y1="130" x2="280" y2="60" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="110" y1="130" x2="280" y2="200" stroke="var(--svg-highlight)" stroke-width="4" />
+                <line x1="280" y1="60" x2="450" y2="130" stroke="var(--svg-highlight)" stroke-width="4" />
+                <line x1="280" y1="200" x2="450" y2="130" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="280" y1="200" x2="280" y2="60" stroke="var(--svg-highlight)" stroke-width="4" />
+                <circle cx="110" cy="130" r="26" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="110" y="136" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">s</text>
+                <circle cx="280" cy="60" r="26" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="280" y="66" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">u</text>
+                <circle cx="280" cy="200" r="26" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="280" y="206" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v</text>
+                <circle cx="450" cy="130" r="26" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="450" y="136" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">t</text>
+              </svg>
+              <div class="diagram-caption">Figure 1: Inline SVG using theme-aware CSS variables (<code>var(--svg-*)</code>).</div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why Naive Approaches Fail</span></div>
+                <p>Choosing the locally shortest hop <span class="math">(s, u)</span> misses the globally optimal path <span class="math">s → v → u → t</span> when negative or residual edges exist.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Structural Invariant</span></div>
+                <p>At iteration <span class="math">k</span>, the maintained state <span class="math">S_k</span> satisfies <span class="math">\text{OPT}(S_k) = \text{OPT}</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out how all SVG colors use CSS variables so they automatically adapt when toggling between dark and light themes.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: PROGRESSIVE PROOF REVEAL -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Formal Proof Architecture</span>
+              <h2>Step-by-Step Progressive Proof Reveal</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Press Space / Right Arrow to reveal each logical deduction</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="theorem-box">
+              <div class="box-title"><span>Theorem 1 (Sample Optimality Guarantee)</span></div>
+              <p>For every instance <span class="math">I</span> of size <span class="math">n</span>, the algorithm outputs a feasible solution <span class="math">A</span> such that <span class="math">c(A) = \text{OPT}(I)</span> in <span class="math">O(n \log n)</span> time.</p>
+            </div>
+            <div class="proof-box stack">
+              <div class="box-title"><span>Proof by Induction &amp; Exchange</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Base Case (<span class="math">k = 0</span>):</strong> The empty prefix <span class="math">A_0 = \emptyset</span> is trivially extendable to an optimal solution <span class="math">O^*</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Inductive Step:</strong> Suppose <span class="math">A_{k-1} \subseteq O^*</span>. Let <span class="math">x_k</span> be the algorithm's choice and <span class="math">y_k \in O^* \setminus A_{k-1}</span> be the earliest-finishing element in <span class="math">O^*</span>.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Exchange Property:</strong> By our selection rule, <span class="math">f(x_k) \le f(y_k)</span>. Replacing <span class="math">y_k</span> with <span class="math">x_k</span> yields <span class="math">O' = (O^* \setminus \{y_k\}) \cup \{x_k\}</span>, which remains feasible and has equal cardinality. <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through one fragment at a time. Ask the class why replacing y_k with x_k cannot create any new overlap before revealing Step 3.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: PYTHON IMPLEMENTATION & TRACE TABLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Implementation &amp; Execution Trace</span>
+              <h2>Clean Reference Implementation in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Direct translation from recurrence/invariant to code</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block"><code class="language-python">def solve_example(items: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    # Sort intervals by finish time in O(n log n)
+    ordered = sorted(items, key=lambda x: x[1])
+    selected = []
+    last_end = -1
+    for start, end in ordered:
+        if start >= last_end:
+            selected.append((start, end))
+            last_end = end
+    return selected</code></pre>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Step</th>
+                    <th>Candidate <span class="math">[s_i, f_i)</span></th>
+                    <th>Condition <span class="math">s_i \ge \text{last\_end}</span></th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td><code>[1, 4)</code></td>
+                    <td><code>1 &gt;= -1</code> (True)</td>
+                    <td class="cell-optimal">Accepted</td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td><code>[2, 5)</code></td>
+                    <td><code>2 &gt;= 4</code> (False)</td>
+                    <td class="cell-pruned">Rejected</td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td><code>[4, 7)</code></td>
+                    <td><code>4 &gt;= 4</code> (True)</td>
+                    <td class="cell-optimal">Accepted</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that `slides.js` automatically applies syntax highlighting to Python blocks and styles `.cell-optimal` and `.cell-pruned` cells.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: INTERACTIVE QUIZ CARD -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Interactive Self-Assessment Question</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Click an option to verify understanding immediately</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                Suppose we modify unweighted Interval Scheduling so that each interval <span class="math">i</span> has a positive weight <span class="math">w_i &gt; 0</span>. Does sorting by earliest finish time still guarantee an optimal solution?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="A single long interval of weight 1000 can be blocked by an early-finishing interval of weight 1.">
+                  <strong>A.</strong> Yes, the exchange argument still holds unchanged.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Earliest-finish-time can pick a light interval [1, 2) of weight 1 that blocks a heavy interval [1, 10) of weight 100. We need Dynamic Programming in O(n log n) time.">
+                  <strong>B.</strong> No, a light early-finishing interval can block a much heavier interval; we need Dynamic Programming.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Sorting by weight alone fails when a weight-10 interval overlaps two compatible weight-8 intervals.">
+                  <strong>C.</strong> No, but sorting greedily by maximum weight <span class="math">w_i</span> solves it optimally.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Weighted Interval Scheduling is solvable in O(n log n) time via Dynamic Programming, so it is in P.">
+                  <strong>D.</strong> No, because Weighted Interval Scheduling is NP-hard.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Have students vote before clicking an option. Emphasize the transition from Greedy (Lecture 02) to Dynamic Programming (Lecture 04).
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

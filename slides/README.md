@@ -1,0 +1,79 @@
+# Theory of Algorithms — Interactive HTML Lecture Slide System (`slides/`)
+
+Welcome to the interactive HTML lecture slide deck system for the **Theory of Algorithms (Teoría de Algoritmos)** repository. Every deck in this directory is a self-contained, zero-dependency, 100% offline academic presentation engineered for university lectures, self-paced mastery, and PDF handout generation.
+
+---
+
+## 1. Architectural Highlights & Pedagogical Design
+
+- **Zero External Dependencies (100% Offline)**: All presentation styling (`slides/shared/slides.css`) and interactive controller logic (`slides/shared/slides.js`) reside locally in `slides/shared/`. No external CDNs, fonts, or network requests are required.
+- **University-Grade Pedagogical Arc**: Each lecture deck contains **12 to 16 rich, independent slides** structured around:
+  1. **Learning Objectives & Motivating Question**
+  2. **Concrete Worked Example with Inline SVG Diagrams**
+  3. **Why Naive / Greedy / Unpruned Approaches Fail (Counterexamples)**
+  4. **Formal Mathematical Model & Structural Invariants**
+  5. **Step-by-Step Visual Algorithm Trace**
+  6. **Clean Python Reference Implementation**
+  7. **Progressive Step-by-Step Mathematical Proofs (`.fragment`)**
+  8. **Asymptotic Complexity Comparison Tables**
+  9. **Interactive Self-Assessment Quiz Cards with Instant Verification**
+  10. **Connections Across Paradigms & Research Frontier Preview**
+
+---
+
+## 2. Keyboard Shortcuts & Interactive Controls
+
+Open any `.html` file directly in any modern browser (`file://` or local static server).
+
+| Shortcut / Control | Action |
+| :--- | :--- |
+| `ArrowRight` / `Space` / `PageDown` | Reveal next progressive proof/trace step (`.fragment`), or advance to the next slide |
+| `ArrowLeft` / `PageUp` | Hide the last revealed `.fragment` step, or return to the previous slide |
+| `Home` / `End` | Jump to the first slide (`Home`) or final slide (`End`) of the deck |
+| `T` or **Theme Button** | Toggle between **Dark Mode** (deep slate/indigo) and **Light Mode** (clean university ivory/ink), persisted via `localStorage` |
+| `O` or **Overview Button** | Open the interactive **Slide Overview Grid** showing all slides and fragment counts for instant navigation |
+| `N` or **Notes Button** | Open the **Pedagogical & Speaker Notes Drawer** displaying lecture commentary, board tips, and common student pitfalls |
+| `Escape` | Close the Slide Overview Grid or Pedagogical Notes Drawer |
+| **Click Quiz Option** | Immediately verify self-assessment answers with mathematical explanations |
+
+---
+
+## 3. Printing Lecture Decks to PDF (`@media print`)
+
+Every slide deck includes dedicated `@media print` rules in `slides/shared/slides.css`:
+1. Open the desired `.html` lecture deck in Chromium, Chrome, Firefox, or Safari.
+2. Press `Ctrl+P` (or `Cmd+P` on macOS) to open the system Print dialog.
+3. Select **Save as PDF**, **Landscape** orientation, and enable **Background graphics**.
+4. All slides automatically unroll sequentially with one slide per page, all progressive `.fragment` proof steps expanded to full visibility, and speaker notes appended cleanly beneath each slide.
+
+---
+
+## 4. Complete Index of Lecture Slide Decks
+
+### Shared Presentation Engine (`slides/shared/`)
+- [`shared/slides.css`](shared/slides.css) — Academic theme stylesheet, mathematical typography (`.math`, `.frac`, `.theorem-box`, `.proof-box`, `.invariant-box`, `.counterexample-box`), SVG theming, and `@media print` rules.
+- [`shared/slides.js`](shared/slides.js) — Vanilla JavaScript presentation controller (keyboard navigation, `.fragment` reveal, Overview Grid `[O]`, Speaker Notes `[N]`, Theme Switcher `[T]`, offline Python syntax highlighter, and Quiz Engine).
+- [`shared/template.html`](shared/template.html) — Documented starter template showcasing all slide components.
+
+### Stage I: Prerequisites & Mathematical Foundations (`slides/prerequisites/`)
+- [`prerequisites/00-foundations-and-data-structures.html`](prerequisites/00-foundations-and-data-structures.html) — **Foundations, Proof Techniques, Amortized Analysis & Core Data Structures** (Induction, contradiction, invariants, asymptotic hierarchy, aggregate/accounting/potential amortization, universal hashing, AVL & binary heaps, BFS/DFS/Dijkstra/Kruskal/Prim visual tour).
+
+### Stage II: Core Theory of Algorithms (`slides/core-tda/`) — *Mandatory 9-Lecture Sequence*
+1. [`core-tda/01-divide-and-conquer.html`](core-tda/01-divide-and-conquer.html) — **Lecture 01: Divide and Conquer** (Recurrence relations, Master Theorem & Akra-Bazzi recursion tree SVG, Counting Inversions merge trace, Closest Pair of Points 7-neighbor strip geometry SVG, Karatsuba & Strassen algebraic decompositions, FFT roots of unity).
+2. [`core-tda/02-greedy-algorithms.html`](core-tda/02-greedy-algorithms.html) — **Lecture 02: Greedy Algorithms & Matroid Foundations** (Interval Scheduling timeline SVG, "Greedy Stays Ahead" structural induction, Exchange Argument for Minimizing Maximum Lateness, Optimal Caching / Belady's Farthest-in-Future, Huffman prefix tree SVG, Counterexample gallery, Matroid Rado-Edmonds theorem).
+3. [`core-tda/03-backtracking-and-branch-and-bound.html`](core-tda/03-backtracking-and-branch-and-bound.html) — **Lecture 03: Backtracking & Branch and Bound** (State-space search tree SVG, Feasibility vs. Optimality pruning trace, $N$-Queens bitmask symmetry breaking, Graph Coloring forward checking, Maximum Independent Set & TSP Branch-and-Bound LP/1-tree relaxations, Dancing Links DLX).
+4. [`core-tda/04-dynamic-programming.html`](core-tda/04-dynamic-programming.html) — **Lecture 04: Dynamic Programming** (Bellman Principle of Optimality & DAG topological view SVG, Weighted Interval Scheduling binary-search trace, 0/1 Knapsack table & pseudo-polynomial complexity, Edit Distance alignment grid, Bellman-Ford vs. Floyd-Warshall, Tree/Bitmask DP, and the $\Theta(n^2)$ **Stratified Triangular Pyramid Digraph** case study SVG).
+5. [`core-tda/05-linear-programming.html`](core-tda/05-linear-programming.html) — **Lecture 05: Linear Programming & Duality Theory** (2D polytope & Simplex vertex-walk SVG, Standard/Slack forms, Weak & Strong Duality theorems, Farkas' Lemma geometric separation, Complementary Slackness primal-dual optimality conditions, Total Unimodularity Hoffman-Kruskal theorem, Vertex Cover integrality gap on $K_n$).
+6. [`core-tda/06-network-flows.html`](core-tda/06-network-flows.html) — **Lecture 06: Network Flows, Cuts & Matchings** (Flow conservation & Residual Graph $G_f$ backward-edge SVG, Why naive path packing fails zig-zag counterexample SVG, Ford-Fulkerson & Max-Flow Min-Cut 3-way equivalence proof, Edmonds-Karp $O(VE^2)$ vs. Dinic's blocking flow $O(V^2E)$, Bipartite Matching $O(E\sqrt{V})$, Project Selection closure).
+7. [`core-tda/07-reductions-and-complexity.html`](core-tda/07-reductions-and-complexity.html) — **Lecture 07: Polynomial-Time Reductions & NP-Completeness** (Complexity landscape Euler diagram SVG of $\text{P}, \text{NP}, \text{co-NP}, \text{NP-hard}, \text{NP-complete}$, Reduction directionality trap, Cook-Levin tableau overview, 3-SAT $\to$ Independent Set $\leftrightarrow$ Vertex Cover $\to$ Clique gadget SVGs, 3-SAT $\to$ 3-Coloring & Subset Sum base-$B$ table, 2-SAT SCCs vs. 3-SAT phase transition).
+8. [`core-tda/08-approximation-algorithms.html`](core-tda/08-approximation-algorithms.html) — **Lecture 08: Approximation Algorithms & Inapproximability** (PTAS/FPTAS/APX taxonomy, Vertex Cover 2-approximation maximal matching SVG vs. naive max-degree counterexample, Set Cover $H_n \approx \ln n$ harmonic dual charging, Metric TSP 2-approx vs. Christofides-Serdyukov $3/2$-approx Eulerian tour SVG, Knapsack FPTAS value scaling, Deterministic & Randomized LP rounding).
+9. [`core-tda/09-randomized-algorithms.html`](core-tda/09-randomized-algorithms.html) — **Lecture 09: Randomized Algorithms & Concentration Inequalities** (Las Vegas vs. Monte Carlo probability amplification diagram, Randomized Quicksort $2n \ln n$ indicator analysis, Karger's Min-Cut edge contraction SVG & Karger-Stein $O(n^2 \log^3 n)$, Markov/Chebyshev/Chernoff tail bounds, Freivalds' $O(n^2)$ matrix verification & Schwartz-Zippel PIT, Method of Conditional Expectations derandomization).
+
+### Stage III: Advanced Algorithmic Paradigms (`slides/advanced-tda/`)
+- [`advanced-tda/01-advanced-algorithmic-paradigms.html`](advanced-tda/01-advanced-algorithmic-paradigms.html) — **Submodular Optimization, Treewidth, SDP Rounding, Cell-Probe Lower Bounds, Streaming, Metric Embeddings & Fine-Grained Complexity** (Nemhauser-Wolsey $(1-1/e)$ & Continuous Greedy, Nice Tree Decompositions & Courcelle's Theorem, Goemans-Williamson $0.87856$ SDP hyperplane rounding SVG, Pătrașcu cell-probe bounds, Count-Min/AMS sketches, Bourgain & FRT tree embeddings, SETH/OV/3SUM/APSP hardness web).
+
+### Stage IV: Beyond TDA — Game Theory, Information & Computability (`slides/beyond-tda/`)
+- [`beyond-tda/01-game-theory-information-and-computability.html`](beyond-tda/01-game-theory-information-and-computability.html) — **Algorithmic Game Theory, Information Theory, Communication Complexity & Computability** (Nash Equilibria, PPAD, Price of Anarchy in Pigou/Braess networks SVG, VCG truthfulness, EF1/EFX/MMS fair division, Shannon entropy & Kraft inequality, Set Disjointness $\Omega(n)$ communication lower bound, Turing diagonalization, Rice's theorem, Safra's Büchi determinization & Parity Games).
+
+### Stage V: Research Frontier 2022–2026 (`slides/research-frontier/`)
+- [`research-frontier/01-contemporary-breakthroughs-2022-2026.html`](research-frontier/01-contemporary-breakthroughs-2022-2026.html) — **Contemporary Breakthroughs in Theoretical Computer Science (2022–2026)** (Chen et al. FOCS 2022 $m^{1+o(1)}$ Min-Cost Flow dynamic $\ell_1$-IPM, Fineman STOC 2024 $\tilde{O}(mn^{8/9})$ Negative-Weight Shortest Paths, Duan et al. STOC 2025 $O(m \log^{2/3} n)$ deterministic SSSP bypassing the sorting barrier, Cook-Mertz STOC 2024 Tree Evaluation & Williams STOC 2025 $\text{TIME}[t] \subseteq \text{SPACE}[\sqrt{t \log t}]$, Bender et al. FOCS 2024 Elastic & Funnel Hashing).

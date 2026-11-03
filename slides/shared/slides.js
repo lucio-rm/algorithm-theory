@@ -1,0 +1,423 @@
+/**
+ * THEORY OF ALGORITHMS — ACADEMIC HTML PRESENTATION CONTROLLER (slides.js)
+ * Zero External Dependencies · 100% Offline · Keyboard, Touch, Fragments,
+ * Overview Grid [O], Pedagogical Notes [N], Theme Switcher [T], Quiz Engine
+ */
+(function () {
+  'use strict';
+
+  const STORAGE_THEME_KEY = 'tda_slides_theme';
+
+  class PresentationController {
+    constructor() {
+      this.slides = Array.from(document.querySelectorAll('section.slide'));
+      this.currentIndex = 0;
+      this.notesOpen = false;
+      this.overviewOpen = false;
+
+      if (this.slides.length === 0) return;
+
+      this.initTheme();
+      this.ensureAuxiliaryDOM();
+      this.bindElements();
+      this.highlightCodeBlocks();
+      this.initQuizzes();
+      this.bindEvents();
+
+      // Check URL hash (#slide-3)
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      if (hashMatch) {
+        const idx = parseInt(hashMatch[1], 10) - 1;
+        if (idx >= 0 && idx < this.slides.length) {
+          this.currentIndex = idx;
+        }
+      }
+
+      this.render();
+    }
+
+    initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(STORAGE_THEME_KEY);
+      } catch (_) {}
+      const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+
+    toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem(STORAGE_THEME_KEY, next);
+      } catch (_) {}
+      this.updateThemeButton(next);
+    }
+
+    updateThemeButton(theme) {
+      if (!this.btnTheme) return;
+      const modeLabel = theme === 'dark' ? 'Light [T]' : 'Dark [T]';
+      this.btnTheme.textContent = modeLabel;
+    }
+
+    ensureAuxiliaryDOM() {
+      // Ensure Notes Drawer exists
+      if (!document.getElementById('notes-drawer')) {
+        const drawer = document.createElement('div');
+        drawer.id = 'notes-drawer';
+        drawer.className = 'notes-drawer';
+        drawer.innerHTML = `
+          <div class="notes-drawer-header">
+            <span>Pedagogical &amp; Speaker Notes (Press [N] to toggle)</span>
+            <button type="button" class="tb-btn" id="btn-close-notes">Close [Esc]</button>
+          </div>
+          <div class="notes-drawer-content" id="notes-drawer-content"></div>
+        `;
+        document.body.appendChild(drawer);
+      }
+
+      // Ensure Overview Modal exists
+      if (!document.getElementById('overview-modal')) {
+        const modal = document.createElement('div');
+        modal.id = 'overview-modal';
+        modal.className = 'overview-modal';
+        modal.innerHTML = `
+          <div class="overview-top">
+            <h2>Slide Overview Grid (${this.slides.length} Slides)</h2>
+            <button type="button" class="tb-btn" id="btn-close-overview">Close [Esc / O]</button>
+          </div>
+          <div class="overview-grid" id="overview-grid"></div>
+        `;
+        document.body.appendChild(modal);
+      }
+    }
+
+    bindElements() {
+      this.btnPrev = document.getElementById('btn-prev');
+      this.btnNext = document.getElementById('btn-next');
+      this.btnReveal = document.getElementById('btn-reveal');
+      this.btnOverview = document.getElementById('btn-overview');
+      this.btnNotes = document.getElementById('btn-notes');
+      this.btnTheme = document.getElementById('btn-theme');
+      this.counterEl = document.getElementById('slide-counter');
+      this.progressEl = document.getElementById('progress-fill');
+
+      this.notesDrawer = document.getElementById('notes-drawer');
+      this.notesContent = document.getElementById('notes-drawer-content');
+      this.btnCloseNotes = document.getElementById('btn-close-notes');
+
+      this.overviewModal = document.getElementById('overview-modal');
+      this.overviewGrid = document.getElementById('overview-grid');
+      this.btnCloseOverview = document.getElementById('btn-close-overview');
+
+      this.buildOverviewCards();
+      this.updateThemeButton(document.documentElement.getAttribute('data-theme') || 'dark');
+    }
+
+    buildOverviewCards() {
+      if (!this.overviewGrid) return;
+      this.overviewGrid.innerHTML = '';
+      this.slides.forEach((slide, idx) => {
+        const titleEl = slide.querySelector('h1, h2');
+        const tagEl = slide.querySelector('.slide-tag, .lecture-kicker');
+        const frags = slide.querySelectorAll('.fragment').length;
+
+        const card = document.createElement('div');
+        card.className = 'overview-card';
+        card.dataset.index = String(idx);
+        card.innerHTML = `
+          <div class="ov-num">Slide ${idx + 1} / ${this.slides.length}${ tagEl ? ' · ' + tagEl.textContent : '' }</div>
+          <div class="ov-title">${titleEl ? titleEl.textContent : 'Slide ' + (idx + 1)}</div>
+          <div class="ov-meta">${frags > 0 ? frags + ' progressive step(s)' : 'Direct view'}</div>
+        `;
+        card.addEventListener('click', () => {
+          this.goToSlide(idx, true);
+          this.toggleOverview(false);
+        });
+        this.overviewGrid.appendChild(card);
+      });
+    }
+
+    getFragments(slideIndex = this.currentIndex) {
+      const slide = this.slides[slideIndex];
+      if (!slide) return [];
+      return Array.from(slide.querySelectorAll('.fragment'));
+    }
+
+    nextStepOrSlide() {
+      const frags = this.getFragments();
+      const nextHidden = frags.find((el) => !el.classList.contains('visible'));
+      if (nextHidden) {
+        nextHidden.classList.add('visible');
+        nextHidden.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        this.updateControls();
+        return;
+      }
+      if (this.currentIndex < this.slides.length - 1) {
+        this.currentIndex += 1;
+        this.render();
+      }
+    }
+
+    prevStepOrSlide() {
+      const frags = this.getFragments();
+      const visibleFrags = frags.filter((el) => el.classList.contains('visible'));
+      if (visibleFrags.length > 0) {
+        visibleFrags[visibleFrags.length - 1].classList.remove('visible');
+        this.updateControls();
+        return;
+      }
+      if (this.currentIndex > 0) {
+        this.currentIndex -= 1;
+        this.render();
+      }
+    }
+
+    revealAllFragmentsOnCurrentSlide() {
+      const frags = this.getFragments();
+      const nextHidden = frags.find((el) => !el.classList.contains('visible'));
+      if (nextHidden) {
+        nextHidden.classList.add('visible');
+        nextHidden.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      this.updateControls();
+    }
+
+    goToSlide(index, revealFragments = false) {
+      if (index < 0 || index >= this.slides.length) return;
+      this.currentIndex = index;
+      if (revealFragments) {
+        this.getFragments(index).forEach((f) => f.classList.add('visible'));
+      }
+      this.render();
+    }
+
+    render() {
+      this.slides.forEach((slide, idx) => {
+        if (idx === this.currentIndex) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      try {
+        window.history.replaceState(null, '', `#slide-${this.currentIndex + 1}`);
+      } catch (_) {}
+
+      this.updateControls();
+      this.updateNotesContent();
+      this.updateOverviewHighlight();
+    }
+
+    updateControls() {
+      const total = this.slides.length;
+      const current = this.currentIndex + 1;
+
+      if (this.counterEl) {
+        this.counterEl.textContent = `${current} / ${total}`;
+      }
+
+      if (this.progressEl) {
+        const pct = total > 0 ? (current / total) * 100 : 0;
+        this.progressEl.style.width = `${pct.toFixed(2)}%`;
+      }
+
+      const frags = this.getFragments();
+      const hiddenCount = frags.filter((el) => !el.classList.contains('visible')).length;
+      const visibleCount = frags.length - hiddenCount;
+
+      if (this.btnPrev) {
+        this.btnPrev.disabled = this.currentIndex === 0 && visibleCount === 0;
+      }
+      if (this.btnNext) {
+        this.btnNext.disabled = this.currentIndex === total - 1 && hiddenCount === 0;
+      }
+      if (this.btnReveal) {
+        if (hiddenCount > 0) {
+          this.btnReveal.style.display = 'inline-flex';
+          this.btnReveal.textContent = `Reveal Step (${hiddenCount})`;
+        } else {
+          this.btnReveal.style.display = 'none';
+        }
+      }
+    }
+
+    updateNotesContent() {
+      if (!this.notesContent) return;
+      const activeSlide = this.slides[this.currentIndex];
+      const notesEl = activeSlide ? activeSlide.querySelector('aside.notes') : null;
+      if (notesEl && notesEl.innerHTML.trim()) {
+        this.notesContent.innerHTML = notesEl.innerHTML;
+      } else {
+        this.notesContent.innerHTML = '<em>No speaker notes recorded for this slide.</em>';
+      }
+    }
+
+    updateOverviewHighlight() {
+      if (!this.overviewGrid) return;
+      const cards = this.overviewGrid.querySelectorAll('.overview-card');
+      cards.forEach((card, idx) => {
+        card.classList.toggle('current', idx === this.currentIndex);
+      });
+    }
+
+    toggleNotes(forceState) {
+      this.notesOpen = typeof forceState === 'boolean' ? forceState : !this.notesOpen;
+      if (this.notesDrawer) {
+        this.notesDrawer.classList.toggle('open', this.notesOpen);
+      }
+    }
+
+    toggleOverview(forceState) {
+      this.overviewOpen = typeof forceState === 'boolean' ? forceState : !this.overviewOpen;
+      if (this.overviewModal) {
+        this.overviewModal.classList.toggle('open', this.overviewOpen);
+      }
+    }
+
+    initQuizzes() {
+      const quizCards = document.querySelectorAll('.quiz-card');
+      quizCards.forEach((card) => {
+        const options = Array.from(card.querySelectorAll('.quiz-opt'));
+        const feedback = card.querySelector('.quiz-feedback');
+
+        options.forEach((opt) => {
+          opt.addEventListener('click', () => {
+            const isCorrect = opt.getAttribute('data-correct') === 'true';
+            options.forEach((o) => {
+              o.classList.remove('correct', 'incorrect');
+              if (o.getAttribute('data-correct') === 'true') {
+                o.classList.add('correct');
+              }
+            });
+            if (!isCorrect) {
+              opt.classList.add('incorrect');
+            }
+            if (feedback) {
+              const customExp = opt.getAttribute('data-explanation');
+              if (customExp) {
+                const prefix = isCorrect ? '✓ Correct! ' : '✗ Not quite. ';
+                feedback.innerHTML = `<strong>${prefix}</strong>${customExp}`;
+              }
+              feedback.classList.add('show');
+            }
+          });
+        });
+      });
+    }
+
+    highlightCodeBlocks() {
+      const codeBlocks = document.querySelectorAll('pre.code-block code');
+      const pyKeywords = new Set([
+        'def', 'return', 'if', 'elif', 'else', 'for', 'while', 'in', 'not',
+        'and', 'or', 'import', 'from', 'as', 'class', 'pass', 'break',
+        'continue', 'True', 'False', 'None', 'lambda', 'yield', 'with', 'assert'
+      ]);
+      const pyBuiltins = new Set([
+        'len', 'range', 'min', 'max', 'sum', 'sorted', 'enumerate', 'zip',
+        'set', 'dict', 'list', 'tuple', 'float', 'int', 'abs', 'any', 'all'
+      ]);
+
+      codeBlocks.forEach((block) => {
+        // Skip if already contains manual span highlighting
+        if (block.querySelector('span')) return;
+        const raw = block.textContent || '';
+        const lines = raw.split('\n');
+        const highlightedLines = lines.map((line) => {
+          // Separate trailing comment
+          const commentIdx = line.indexOf('#');
+          let codePart = line;
+          let commentPart = '';
+          if (commentIdx !== -1) {
+            codePart = line.slice(0, commentIdx);
+            commentPart = line.slice(commentIdx);
+          }
+          // Escape HTML
+          const esc = (s) =>
+            s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+          let html = esc(codePart).replace(
+            /\b([A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?)\b/g,
+            (match) => {
+              if (pyKeywords.has(match)) return `<span class="kw">${match}</span>`;
+              if (pyBuiltins.has(match)) return `<span class="fn">${match}</span>`;
+              if (/^\d/.test(match)) return `<span class="num">${match}</span>`;
+              return match;
+            }
+          );
+          if (commentPart) {
+            html += `<span class="cm">${esc(commentPart)}</span>`;
+          }
+          return html;
+        });
+        block.innerHTML = highlightedLines.join('\n');
+      });
+    }
+
+    bindEvents() {
+      if (this.btnPrev) {
+        this.btnPrev.addEventListener('click', () => this.prevStepOrSlide());
+      }
+      if (this.btnNext) {
+        this.btnNext.addEventListener('click', () => this.nextStepOrSlide());
+      }
+      if (this.btnReveal) {
+        this.btnReveal.addEventListener('click', () => this.revealAllFragmentsOnCurrentSlide());
+      }
+      if (this.btnOverview) {
+        this.btnOverview.addEventListener('click', () => this.toggleOverview());
+      }
+      if (this.btnNotes) {
+        this.btnNotes.addEventListener('click', () => this.toggleNotes());
+      }
+      if (this.btnTheme) {
+        this.btnTheme.addEventListener('click', () => this.toggleTheme());
+      }
+      if (this.btnCloseNotes) {
+        this.btnCloseNotes.addEventListener('click', () => this.toggleNotes(false));
+      }
+      if (this.btnCloseOverview) {
+        this.btnCloseOverview.addEventListener('click', () => this.toggleOverview(false));
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          if (this.overviewOpen) return;
+          e.preventDefault();
+          this.nextStepOrSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          if (this.overviewOpen) return;
+          e.preventDefault();
+          this.prevStepOrSlide();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          this.goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          this.goToSlide(this.slides.length - 1);
+        } else if (e.key === 't' || e.key === 'T') {
+          e.preventDefault();
+          this.toggleTheme();
+        } else if (e.key === 'o' || e.key === 'O') {
+          e.preventDefault();
+          this.toggleOverview();
+        } else if (e.key === 'n' || e.key === 'N') {
+          e.preventDefault();
+          this.toggleNotes();
+        } else if (e.key === 'Escape') {
+          this.toggleOverview(false);
+          this.toggleNotes(false);
+        }
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    window.tdaDeck = new PresentationController();
+  });
+})();

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stage III: Advanced Algorithmic Paradigms — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage III · Advanced TDA</span>
+        <span class="deck-title-bar">Advanced Paradigms: Submodularity, Treewidth, SDP, Streaming &amp; Fine-Grained Complexity</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 13</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage III · Advanced Algorithmic Paradigms · Graduate Synthesis</span>
+          <h1>Submodular Optimization, Treewidth, SDP Rounding, Streaming &amp; Fine-Grained Complexity</h1>
+          <p class="lecture-subtitle">
+            Extending the nine core paradigms into modern graduate algorithm design: continuous relaxations of discrete functions, structural parameterized tractability, semidefinite geometry, cell-probe lower bounds, and conditional hardness within P.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Optimization Beyond LP</h4>
+              <p>Matroid Intersection, Continuous Greedy (1 − 1/e), Goemans-Williamson 0.87856 SDP &amp; Sum-of-Squares.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Structural &amp; Sublinear</h4>
+              <p>FPT Kernelization, Nice Treewidth DP, Splay/Link-Cut Trees, Cell-Probe Lower Bounds &amp; Streaming Sketches.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Geometry &amp; Fine-Grained</h4>
+              <p>Bourgain/FRT Metric Embeddings, Multiplicative Weights (MWU), and SETH / 3SUM / APSP Conditional Lower Bounds.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Stage III bridges classical undergraduate Theory of Algorithms with graduate research. Each slide distills a deep paradigm that generalizes one or more of the nine core subjects.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: MATROID INTERSECTION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Combinatorial Optimization</span>
+              <h2>Matroid Intersection (<span class="math">M_1 \cap M_2</span>) &amp; The 3-Matroid Barrier</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Two matroids are polynomial-time tractable; three matroids are NP-hard</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Edmonds' Matroid Intersection Theorem (1970)</span></div>
+                <p>For any two matroids <span class="math">M_1 = (E, \mathcal{I}_1)</span> and <span class="math">M_2 = (E, \mathcal{I}_2)</span> with rank functions <span class="math">r_1, r_2</span>, the maximum size of a common independent set satisfies strong min-max duality:</p>
+                <div class="math-block">
+                  max<sub>I ∈ 𝓘₁ ∩ 𝓘₂</sub> |I| = min<sub>U ⊆ E</sub> (r₁(U) + r₂(E \ U))
+                </div>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Augmenting Paths in the Exchange Bipartite Graph <span class="math">D_{M_1, M_2}(I)</span></span></div>
+                <p>Maintain <span class="math">I \in \mathcal{I}_1 \cap \mathcal{I}_2</span>. Build directed bipartite graph between <span class="math">I</span> and <span class="math">E \setminus I</span> representing valid single-element swaps in <span class="math">M_1</span> and <span class="math">M_2</span>. Shortest <span class="math">X_1 \to X_2</span> augmenting path increases <span class="math">|I|</span> by 1 in polynomial independence-oracle calls!</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Classic Problems Unified by <span class="math">M_1 \cap M_2</span></h3>
+                <ul>
+                  <li><strong>Bipartite Matching:</strong> Intersection of two partition matroids (<span class="math">L</span>-endpoints and <span class="math">R</span>-endpoints).</li>
+                  <li><strong>Arborescences (Directed Spanning Trees):</strong> Graphic matroid <span class="math">M_1</span> <span class="math">\cap</span> in-degree <span class="math">\le 1</span> partition matroid <span class="math">M_2</span>.</li>
+                  <li><strong>Colorful Spanning Trees:</strong> Graphic matroid <span class="math">\cap</span> color partition matroid.</li>
+                </ul>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why 3-Matroid Intersection is NP-Hard</span></div>
+                <p><strong>Directed Hamiltonian Path</strong> is the intersection of three matroids: (1) Graphic matroid (acyclic), (2) Out-degree <span class="math">\le 1</span> partition matroid, and (3) In-degree <span class="math">\le 1</span> partition matroid.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the dramatic complexity cliff between k=2 matroids (polynomial time + total dual integrality of intersecting polymatroids) and k=3 matroids (NP-complete because it encodes Directed Hamiltonian Path and 3D Matching).
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: SUBMODULAR MAXIMIZATION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Discrete Diminishing Returns</span>
+              <h2>Submodular Optimization &amp; The <span class="math">(1 - 1/e)</span> Continuous Greedy Paradigm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Submodularity is the discrete analogue of concavity (and convexity for minimization)</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Definition: Monotone Submodular Set Function</span></div>
+                <p><span class="math">f : 2^E \to \mathbb{R}_{\ge 0}</span> is submodular if for all <span class="math">A \subseteq B \subseteq E</span> and <span class="math">e \notin B</span>, the marginal gain diminishes: <span class="math">f(e \mid A) = f(A \cup \{e\}) - f(A) \ge f(e \mid B)</span>.</p>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Nemhauser-Wolsey (1978) <span class="math">1 - 1/e \approx 0.632</span> Proof</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>Marginal Deficit Bound:</strong> At step <span class="math">i</span>, by monotonicity and submodularity over <span class="math">O^* = \{o_1, \dots, o_k\}</span>, <span class="math">\text{OPT} - f(S_{i-1}) \le \sum_{o \in O^*} f(o \mid S_{i-1}) \le k \cdot \max_e f(e \mid S_{i-1})</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Greedy Gain Recurrence:</strong> Since greedy picks <span class="math">e_i</span> maximizing marginal gain, <span class="math">f(S_i) - f(S_{i-1}) \ge \frac{1}{k}(\text{OPT} - f(S_{i-1}))</span>.</p>
+                <p class="fragment"><span class="step-badge">3</span><strong>Geometric Contraction:</strong> Rearranging gives <span class="math">\text{OPT} - f(S_k) \le \left(1 - \frac{1}{k}\right)^k \text{OPT} \le \frac{1}{e}\text{OPT} \implies f(S_k) \ge \left(1 - \frac{1}{e}\right)\text{OPT}</span>. <span class="qed">∎</span></p>
+              </div>
+            </div>
+            <div class="card stack">
+              <h3>Continuous Greedy (Vondrák 2008)</h3>
+              <p>For general matroid constraints <span class="math">S \in \mathcal{I}</span>, combinatorial greedy only achieves <span class="math">1/2</span>. To recover <span class="math">1 - 1/e</span>:</p>
+              <ol>
+                <li>Lift <span class="math">f</span> to its smooth <strong>Multilinear Extension</strong> <span class="math">F(x) = \mathbb{E}_{R \sim x}[f(R)]</span> on the matroid polytope <span class="math">x \in P(\mathcal{M})</span>.</li>
+                <li>Integrate <span class="math">\frac{dx}{dt} = v^*(x(t))</span> where <span class="math">v^* = \arg\max_{v \in P(\mathcal{M})} \langle v, \nabla F(x) \rangle</span> along <span class="math">t \in [0, 1]</span>.</li>
+                <li>Round <span class="math">x(1) \in P(\mathcal{M})</span> losslessly to an integral basis via <strong>Pipage / Swap Rounding</strong>.</li>
+              </ol>
+            </div>
+          </div>
+          <aside class="notes">
+            By Feige (1998), achieving (1 - 1/e + ε) for Max k-Cover is NP-hard, and Nemhauser &amp; Wolsey proved it requires exponentially many value-oracle queries even unconditionally!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: PARAMETERIZED COMPLEXITY & TREEWIDTH -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Parameterized Algorithms &amp; Structural Graph Theory</span>
+              <h2>FPT Kernelization &amp; Dynamic Programming on Nice Tree Decompositions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Isolating exponential blowup to a structural parameter k or treewidth tw(G)</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>FPT (<span class="math">f(k) \cdot n^{O(1)}</span>) vs. XP (<span class="math">n^{g(k)}</span>) Hierarchy</span></div>
+                <p>A problem parameterized by <span class="math">k</span> is <strong>Fixed-Parameter Tractable (FPT)</strong> iff it admits a polynomial-time <strong>Kernelization</strong> reducing any instance <span class="math">(I, k)</span> to an equivalent kernel <span class="math">(I', k')</span> of total size <span class="math">|I'| \le h(k)</span>.</p>
+                <p><em>Example:</em> <span class="math">k</span>-Vertex Cover has a bounded-search-tree <span class="math">O(2^k n)</span> algorithm, a Buss kernel of <span class="math">O(k^2)</span> vertices, and an LP half-integrality (Nemhauser-Trotter) kernel of <span class="math">2k</span> vertices.</p>
+              </div>
+              <div class="card">
+                <h3>Nice Tree Decomposition DP (<span class="math">\text{tw}(G) = w</span>)</h3>
+                <p>Every bag <span class="math">X_t \subseteq V</span> has size <span class="math">|X_t| \le w + 1</span> and acts as a balanced separator. Bottom-up DP processes four canonical node types in <span class="math">O(2^w \cdot n)</span> time for Independent Set:</p>
+                <ul>
+                  <li><strong>Leaf (<span class="math">X_t = \emptyset</span>):</strong> <span class="math">\text{DP}[t, \emptyset] = 0</span>.</li>
+                  <li><strong>Introduce <span class="math">v \notin X_c</span>:</strong> Check compatibility of <span class="math">v</span> with <span class="math">S \subseteq X_c</span>.</li>
+                  <li><strong>Forget <span class="math">v \in X_c</span>:</strong> <span class="math">\text{DP}[t, S] = \max(\text{DP}[c, S],\, \text{DP}[c, S \cup \{v\}])</span>.</li>
+                  <li><strong>Join (<span class="math">X_t = X_{c_1} = X_{c_2}</span>):</strong> <span class="math">\text{DP}[t, S] = \text{DP}[c_1, S] + \text{DP}[c_2, S] - w(S)</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Problem (<span class="math">k</span> = solution size)</th>
+                      <th>Parameterized Class</th>
+                      <th>Runtime</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="math">k</span>-Vertex Cover</td>
+                      <td class="cell-optimal">FPT</td>
+                      <td><span class="math">O(1.2738^k + kn)</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="math">k</span>-Path / Longest Path</td>
+                      <td class="cell-optimal">FPT (Color Coding)</td>
+                      <td><span class="math">O((2e)^k \cdot m \log n)</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="math">k</span>-Clique</td>
+                      <td class="cell-pruned"><span class="math">W[1]</span>-complete</td>
+                      <td><span class="math">n^{\Omega(k)}</span> (under ETH)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="math">k</span>-Dominating Set</td>
+                      <td class="cell-pruned"><span class="math">W[2]</span>-complete</td>
+                      <td><span class="math">n^{\Omega(k)}</span> (under ETH)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Courcelle's Meta-Theorem (1990)</span></div>
+                <p>Any graph property expressible in Monadic Second-Order Logic (<span class="math">\text{MSO}_2</span>) is solvable in linear <span class="math">f(\text{tw}(G)) \cdot O(n)</span> time on bounded-treewidth graphs.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the contrast: Vertex Cover is FPT in solution size k, whereas Independent Set and Clique are W[1]-complete in k—yet ALL THREE are FPT when parameterized by treewidth tw(G)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: GOEMANS-WILLIAMSON SDP ROUNDING SVG -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Semidefinite Programming (SDP)</span>
+              <h2>Goemans-Williamson <span class="math">0.87856</span> MAX-CUT Sphere Rounding</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Lifting discrete ±1 variables to unit vectors on Sⁿ⁻¹ and slicing with a random hyperplane</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 560 270" role="img" aria-label="Goemans-Williamson Random Hyperplane Rounding on Unit Sphere">
+                <!-- Unit Circle -->
+                <circle cx="230" cy="135" r="105" fill="var(--bg-tertiary)" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <!-- Shaded Wedge of angle θ -->
+                <path d="M 230 135 L 316 75 A 105 105 0 0 1 316 195 Z" fill="rgba(45, 212, 191, 0.22)" />
+                <!-- Random Hyperplane r^⊥ -->
+                <line x1="145" y1="35" x2="315" y2="235" stroke="var(--accent-rose)" stroke-width="3" stroke-dasharray="6,4" />
+                <text x="115" y="30" fill="var(--accent-rose)" font-size="12" font-weight="bold">Random Hyperplane H = r^⊥</text>
+                <!-- Normal vector r -->
+                <line x1="230" y1="135" x2="295" y2="80" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="275" y="70" fill="var(--accent-amber)" font-size="12" font-weight="bold">r ∼ N(0, I_n)</text>
+                <!-- Vector v_i -->
+                <line x1="230" y1="135" x2="316" y2="75" stroke="var(--accent-primary)" stroke-width="3.5" />
+                <circle cx="316" cy="75" r="5" fill="var(--accent-primary)" />
+                <text x="355" y="75" fill="var(--accent-primary)" font-size="13" font-weight="bold">v_i (sign = +1)</text>
+                <!-- Vector v_j -->
+                <line x1="230" y1="135" x2="316" y2="195" stroke="var(--accent-teal)" stroke-width="3.5" />
+                <circle cx="316" cy="195" r="5" fill="var(--accent-teal)" />
+                <text x="355" y="198" fill="var(--accent-teal)" font-size="13" font-weight="bold">v_j (sign = −1)</text>
+                <!-- Angle arc θ_ij -->
+                <path d="M 272 105 A 52 52 0 0 1 272 165" fill="none" stroke="var(--svg-text)" stroke-width="2" />
+                <text x="292" y="140" fill="var(--svg-text)" font-size="13" font-weight="bold">θ_ij</text>
+                <text x="455" y="135" text-anchor="middle" fill="var(--svg-text)" font-size="12">Pr[cut(i, j)] = θ_ij / π</text>
+              </svg>
+              <div class="diagram-caption">Figure 3.1: Unit vectors <span class="math">v_i, v_j \in S^{n-1}</span> at angle <span class="math">\theta_{ij} = \arccos(\langle v_i, v_j \rangle)</span> are separated by a uniformly random hyperplane with probability exactly <span class="math">\theta_{ij}/\pi</span>.</div>
+            </div>
+            <div class="proof-box stack">
+              <div class="box-title"><span>Goemans-Williamson (1995) Proof Steps</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>SDP Relaxation:</strong> Relax <span class="math">x_i \in \{-1, +1\}</span> to <span class="math">v_i \in S^{n-1}</span> maximizing <span class="math">\sum_{ij} w_{ij} \frac{1 - \langle v_i, v_j \rangle}{2} = \sum_{ij} w_{ij} \frac{1 - \cos \theta_{ij}}{2}</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Hyperplane Cut Probability:</strong> Draw <span class="math">r \sim \mathcal{N}(0, I_n)</span> and set <span class="math">x_i = \text{sgn}(\langle v_i, r \rangle)</span>. By rotational invariance in the 2D span of <span class="math">\{v_i, v_j\}</span>, <span class="math">\Pr[x_i \ne x_j] = \frac{\theta_{ij}}{\pi}</span>.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Trigonometric Calculus Bound:</strong> Term-by-term ratio is <span class="math">\alpha_{\text{GW}} = \min_{0 &lt; \theta \le \pi} \frac{2\theta / \pi}{1 - \cos \theta} \approx 0.878567</span>, which is optimal under the Unique Games Conjecture (Khot et al. 2007)! <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast this with LP relaxations for MAX-CUT, which have an integrality gap of 1/2 (setting all edge variables to 1 on an odd cycle), no better than flipping an oblivious fair coin!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SPLAY TREES & SELF-ADJUSTING DATA STRUCTURES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Self-Adjusting Data Structures</span>
+              <h2>Splay Trees, Link-Cut Trees &amp; The Access Lemma</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zig-Zig and Zig-Zag double rotations achieve O(log n) amortized time without storing balance bits</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Sleator-Tarjan Access Lemma (1985)</span></div>
+                <p>Assign each node <span class="math">x</span> subtree size <span class="math">s(x) = \sum_{y \in T_x} w(y)</span> and rank <span class="math">r(x) = \lfloor \log_2 s(x) \rfloor</span>. Using potential <span class="math">\Phi(T) = \sum_{x \in T} r(x)</span>, the amortized cost to splay <span class="math">x</span> to root <span class="math">t</span> satisfies:</p>
+                <div class="math-block">
+                  ĉ<sub>splay</sub>(x) ≤ 3 (r(t) − r(x)) + 1 = O(log n)
+                </div>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why Naive Move-to-Root Single Rotations Fail</span></div>
+                <p>Repeatedly rotating <span class="math">x</span> upward one step at a time (<code>Zig</code> only) on a degenerate chain leaves the chain depth <span class="math">\Theta(n)</span>, causing <span class="math">\Theta(n)</span> amortized time per access! The <strong>Zig-Zig step</strong> (<span class="math">r'(x) + r'(g) \le 2r'(x) - 2</span>) is essential to halve path lengths.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Distribution-Sensitive Optimality Properties</h3>
+                <ul>
+                  <li><strong>Static Optimality:</strong> Matches the entropy <span class="math">O\left(\sum p_i \log(1/p_i)\right)</span> of any optimal static BST.</li>
+                  <li><strong>Working-Set Property:</strong> Accessing an item accessed <span class="math">d</span> distinct queries ago costs <span class="math">O(\log d)</span> amortized time.</li>
+                  <li><strong>Dynamic Optimality Conjecture:</strong> Are Splay Trees <span class="math">O(1)</span>-competitive against <em>any</em> offline rotation-based BST? (Best known: Tango Trees achieve <span class="math">O(\log \log n)</span>-competitiveness, Demaine et al. 2007).</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Link-Cut Trees (Dynamic Trees in <span class="math">O(\log n)</span>)</span></div>
+                <p>Decompose a forest into <strong>preferred paths</strong> (last-accessed child edges), maintaining each path in an auxiliary Splay Tree keyed by depth. Enables dynamic path aggregates and <span class="math">O(V E \log V)</span> Max-Flow!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The Dynamic Optimality Conjecture (Sleator &amp; Tarjan 1985) remains one of the most famous open problems in data structures after 40 years.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: CELL-PROBE LOWER BOUNDS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Unconditional Data Structure Lower Bounds</span>
+              <h2>Yao's Cell-Probe Model &amp; Information-Transfer Lower Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Computation is free; only memory word reads and writes (w = Θ(log n) bits) are charged</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Why Cell-Probe Lower Bounds Are Unconditional</span></div>
+                <p>Because the Cell-Probe Model (Yao 1981) grants the algorithm <strong>unlimited free computation</strong> and only counts the number of <span class="math">w</span>-bit memory cells probed during updates (<span class="math">t_u</span>) and queries (<span class="math">t_q</span>), any lower bound holds against <em>all</em> possible RAM data structures via pure information theory!</p>
+              </div>
+              <div class="card">
+                <h3>Chronogram &amp; Information-Transfer Technique</h3>
+                <ol>
+                  <li><strong>Fredman-Saks Chronogram (1989):</strong> Partition update epochs geometrically. Prove Partial Sums (<span class="math">\text{Add}(i, \Delta), \text{Sum}(k)</span>) and Dynamic Connectivity require <span class="math">\max(t_u, t_q) = \Omega(\log n / \log \log n)</span>.</li>
+                  <li><strong>Pătrașcu-Demaine (STOC 2004):</strong> Introduce the <strong>Information-Transfer Tree</strong> over time intervals <span class="math">[t_0, t_1] \times [t_1, t_2]</span>. The cells written during <span class="math">[t_0, t_1]</span> and read during <span class="math">[t_1, t_2]</span> must encode the conditional entropy of updates, proving <span class="math">\Omega(\log n)</span> tight lower bounds for Partial Sums and Dynamic Graphs!</li>
+                </ol>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Dynamic Problem</th>
+                    <th>Upper Bound</th>
+                    <th>Cell-Probe Lower Bound</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Disjoint-Set Union</td>
+                    <td><span class="math">O(\alpha(n))</span> (Tarjan)</td>
+                    <td class="cell-optimal"><span class="math">\Omega(\alpha(n))</span> (Tight!)</td>
+                  </tr>
+                  <tr>
+                    <td>Dynamic Partial Sums</td>
+                    <td><span class="math">O(\log n)</span> (Fenwick)</td>
+                    <td class="cell-optimal"><span class="math">\Omega(\log n)</span> (Pătrașcu)</td>
+                  </tr>
+                  <tr>
+                    <td>Dynamic Tree Connectivity</td>
+                    <td><span class="math">O(\log n)</span> (Link-Cut)</td>
+                    <td class="cell-optimal"><span class="math">\Omega(\log n)</span> (Pătrașcu)</td>
+                  </tr>
+                  <tr>
+                    <td>Static Predecessor (<span class="math">u</span>-bit)</td>
+                    <td>vEB / Fusion Trees</td>
+                    <td class="cell-optimal">Pătrașcu-Thorup Dichotomy</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Mihai Pătrașcu's Information-Transfer technique revolutionized data structure lower bounds by replacing one-way communication complexity with balanced binary trees over time epochs.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: SUBLINEAR & STREAMING ALGORITHMS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Massive Data Streams</span>
+              <h2>Streaming Algorithms: Frequency Moments, Count-Min &amp; AMS Sketches</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Single-pass polylogarithmic O(poly(ε⁻¹, log n)) space via linear random projections</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Stream Statistic</th>
+                      <th>Sketch Algorithm</th>
+                      <th>Space Complexity</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Deterministic Heavy Hitters (<span class="math">&gt; m/k</span>)</td>
+                      <td>Misra-Gries Counter Cancellation</td>
+                      <td><span class="math">O(k \log n)</span> bits</td>
+                    </tr>
+                    <tr>
+                      <td>Point Frequency <span class="math">\hat{f}_i \le f_i + \varepsilon \|f\|_1</span></td>
+                      <td>Count-Min Sketch (Cormode-Muthukrishnan)</td>
+                      <td><span class="math">O(\frac{1}{\varepsilon} \log \frac{1}{\delta} \log n)</span></td>
+                    </tr>
+                    <tr>
+                      <td>Distinct Elements <span class="math">F_0 = |\{i : f_i &gt; 0\}|</span></td>
+                      <td>Flajolet-Martin / HyperLogLog</td>
+                      <td><span class="math">O(\varepsilon^{-2} + \log n)</span></td>
+                    </tr>
+                    <tr>
+                      <td>Second Moment <span class="math">F_2 = \sum f_i^2</span></td>
+                      <td>Alon-Matias-Szegedy (AMS) Tug-of-War</td>
+                      <td><span class="math">O(\varepsilon^{-2} \log \frac{1}{\delta} \log n)</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>AMS <span class="math">F_2</span> Sketch Unbiasedness &amp; 4-Wise Independence</span></div>
+                <p>Draw 4-wise independent signs <span class="math">\sigma : [n] \to \{-1, +1\}</span> and maintain <span class="math">Z = \sum_i \sigma(i) f_i</span>. Then <span class="math">\mathbb{E}[Z^2] = \sum_i f_i^2 + \sum_{i \ne j} \mathbb{E}[\sigma(i)\sigma(j)] f_i f_j = F_2</span>, and <span class="math">\text{Var}(Z^2) \le 2 F_2^2</span>!</p>
+              </div>
+            </div>
+            <pre class="code-block"><code class="language-python">import random
+
+class CountMinSketch:
+    """Linear sketch estimating frequency f_x within +eps * ||f||_1."""
+    def __init__(self, width: int, depth: int, p: int = (1 << 31) - 1):
+        self.w, self.d, self.p = width, depth, p
+        self.table = [[0] * width for _ in range(depth)]
+        self.seeds = [
+            (random.randint(1, p - 1), random.randint(0, p - 1))
+            for _ in range(depth)
+        ]
+
+    def _hash(self, r: int, x: int) -> int:
+        a, b = self.seeds[r]
+        return ((a * x + b) % self.p) % self.w
+
+    def update(self, x: int, delta: int = 1) -> None:
+        for r in range(self.d):
+            self.table[r][self._hash(r, x)] += delta
+
+    def query(self, x: int) -> int:
+        # Non-negative stream: collisions only overestimate, so take min!
+        return min(self.table[r][self._hash(r, x)] for r in range(self.d))</code></pre>
+          </div>
+          <aside class="notes">
+            Note that for F_k with k > 2, Indyk &amp; Woodruff (STOC 2005) proved a remarkable polynomial space threshold: F_0, F_1, F_2 take polylogarithmic space, whereas F_k (k > 2) requires Ω(n^{1 - 2/k}) space!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: METRIC EMBEDDINGS & MULTIPLICATIVE WEIGHTS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">High-Dimensional Geometry &amp; Online Learning</span>
+              <h2>Metric Embeddings (JL, Bourgain, FRT) &amp; Multiplicative Weights (MWU)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Simplifying arbitrary metrics into trees or low-dimensional spaces with bounded distortion</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>The Metric Embedding Trilogy</h3>
+                <ul>
+                  <li><strong>Johnson-Lindenstrauss Lemma (1984):</strong> Any <span class="math">n</span> points in <span class="math">\ell_2^D</span> project via a random Gaussian matrix into <span class="math">k = O(\varepsilon^{-2} \log n)</span> dimensions with <span class="math">(1 \pm \varepsilon)</span> distortion (dimension-free!).</li>
+                  <li><strong>Bourgain's Theorem (1985):</strong> Any <span class="math">n</span>-point metric space <span class="math">(X, d)</span> embeds into <span class="math">\ell_1^{O(\log^2 n)}</span> with distortion <span class="math">O(\log n)</span> (tight for constant-degree expanders, Linial-London-Rabinovich 1995).</li>
+                  <li><strong>FRT Tree Embeddings (Fakcharoenphol-Rao-Talwar 2004):</strong> Any <span class="math">n</span>-point metric embeds into a distribution over dominating <strong>hierarchically well-separated trees (HSTs)</strong> with expected stretch <span class="math">O(\log n)</span>, immediately yielding <span class="math">O(\log n)</span>-approximations for Buy-at-Bulk Network Design and <span class="math">k</span>-Median!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Multiplicative Weights Update (MWU) Meta-Algorithm</span></div>
+                <p>Maintain weights <span class="math">w_i^{(t+1)} = w_i^{(t)}(1 - \eta \cdot m_i^{(t)})</span> over <span class="math">N</span> experts/constraints with loss vectors <span class="math">m^{(t)} \in [-1, 1]^N</span>. After <span class="math">T</span> rounds with <span class="math">\eta = \sqrt{\ln N / T}</span>, average regret against the best fixed expert <span class="math">i^*</span> is:</p>
+                <div class="math-block">
+                  <span class="frac"><span class="num">1</span><span class="den">T</span></span> ∑<sub>t=1</sub><sup>T</sup> ⟨p<sup>(t)</sup>, m<sup>(t)</sup>⟩ ≤ <span class="frac"><span class="num">1</span><span class="den">T</span></span> ∑<sub>t=1</sub><sup>T</sup> m<sub>i*</sub><sup>(t)</sup> + 2<span class="math">√((ln N) / T)</span>
+                </div>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Why MWU Solves Packing/Covering LPs &amp; Zero-Sum Games</span></div>
+                <p>By treating LP constraints as "experts" and running a simple 1-constraint oracle in each round, Plotkin-Shmoys-Tardos (1995) and Arora-Hazan-Kale (2012) solve Packing/Covering LPs and Semidefinite Programs to <span class="math">(1+\varepsilon)</span> accuracy in <span class="math">O(\varepsilon^{-2} \log m)</span> oracle calls.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that Multiplicative Weights Update (Hedge) has been independently rediscovered across game theory (Brown-von Neumann dynamics), machine learning (AdaBoost), and fast LP/flow solvers (Christiano et al. electrical flows).
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: FINE-GRAINED COMPLEXITY WEB SVG -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Hardness Within P</span>
+              <h2>Fine-Grained Complexity: SETH, 3SUM &amp; APSP Conditional Lower Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Explaining why O(n²) Edit Distance, O(n²) 3SUM, and O(n³) APSP resist polynomial speedups</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 265" role="img" aria-label="Fine-Grained Complexity Reduction Web">
+                <!-- Pillar 1: SETH -->
+                <rect x="20" y="25" width="165" height="50" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="102" y="47" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">SETH (k-SAT 2^{(1-ε)n})</text>
+                <text x="102" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11">Impagliazzo-Paturi</text>
+
+                <line x1="102" y1="75" x2="102" y2="112" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <rect x="20" y="112" width="165" height="48" rx="8" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="102" y="133" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">Orthogonal Vectors (OV)</text>
+                <text x="102" y="150" text-anchor="middle" fill="var(--text-muted)" font-size="11">No O(n^{2-ε} poly(d))</text>
+
+                <line x1="102" y1="160" x2="102" y2="195" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <rect x="15" y="195" width="175" height="52" rx="8" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="102" y="216" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="11.5">Edit Distance, LCS, Fréchet</text>
+                <text x="102" y="234" text-anchor="middle" fill="var(--accent-primary)" font-size="11">Ω(n^{2-o(1)}) Lower Bound</text>
+
+                <!-- Pillar 2: 3SUM -->
+                <rect x="218" y="25" width="165" height="50" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="300" y="47" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="13">3SUM Conjecture</text>
+                <text x="300" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11">a + b + c = 0 no O(n^{2-ε})</text>
+
+                <line x1="300" y1="75" x2="300" y2="195" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <rect x="215" y="195" width="170" height="52" rx="8" fill="var(--bg-tertiary)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="300" y="216" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="11.5">Collinear Points, Geom.</text>
+                <text x="300" y="234" text-anchor="middle" fill="var(--accent-amber)" font-size="11">Ω(n^{2-o(1)}) Lower Bound</text>
+
+                <!-- Pillar 3: APSP -->
+                <rect x="415" y="25" width="165" height="50" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="497" y="47" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">APSP Conjecture</text>
+                <text x="497" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11">No O(n^{3-ε}) ( Min-Plus ⊗ )</text>
+
+                <line x1="497" y1="75" x2="497" y2="195" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <rect x="410" y="195" width="175" height="52" rx="8" fill="var(--bg-tertiary)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="497" y="216" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="11.5">Negative Triangle, Radius</text>
+                <text x="497" y="234" text-anchor="middle" fill="var(--accent-teal)" font-size="11">Subcubic Equivalent</text>
+              </svg>
+              <div class="diagram-caption">Figure 3.2: The Three Pillars of Fine-Grained Complexity via sub-quadratic <span class="math">(\le_{\text{FGR}})</span> and sub-cubic reductions.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Williams' OV Lemma (2005) &amp; Backurs-Indyk (2015)</span></div>
+                <p>Under the <strong>Strong Exponential Time Hypothesis (SETH)</strong>, finding two orthogonal vectors <span class="math">\langle u, v \rangle = 0</span> among <span class="math">n</span> vectors in <span class="math">\{0,1\}^d</span> (<span class="math">d = \omega(\log n)</span>) cannot be solved in <span class="math">O(n^{2-\varepsilon})</span> time. Embedding OV into string alignment proves <strong>Edit Distance</strong> and <strong>LCS</strong> require <span class="math">n^{2-o(1)}</span> time!</p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Subcubic Equivalence of APSP &amp; Min-Plus Product</span></div>
+                <p>Vassilevska Williams &amp; Williams (FOCS 2010) proved that computing <span class="math">(A \star B)_{ij} = \min_k (A_{ik} + B_{kj})</span>, finding a Minimum Weight Triangle, and computing Graph Radius are all subcubically equivalent to <span class="math">O(n^{3-\varepsilon})</span> All-Pairs Shortest Paths.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Connect this directly to Lecture 04 (Dynamic Programming): students often ask "Can we improve O(n^2) Edit Distance or O(n^3) Floyd-Warshall to O(n^{1.5})?" Fine-grained complexity proves that doing so would refute SETH or the APSP conjecture!
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: SUM OF SQUARES & CONVEX HIERARCHIES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Convex Relaxation Hierarchies</span>
+              <h2>Sum-of-Squares (SoS / Lasserre) &amp; Sherali-Adams Hierarchies</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Systematic degree-d SDP relaxations bridging P and NP</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card stack">
+              <h3>Pseudo-Distributions &amp; Degree-<span class="math">d</span> SoS</h3>
+              <p>Instead of searching for a single solution <span class="math">x \in \{0,1\}^n</span>, optimize a linear <strong>pseudo-expectation operator</strong> <span class="math">\tilde{\mathbb{E}} : \mathbb{R}[x]_{\le d} \to \mathbb{R}</span> satisfying:</p>
+              <ul>
+                <li><strong>Normalization:</strong> <span class="math">\tilde{\mathbb{E}}[1] = 1</span>.</li>
+                <li><strong>Booleanity:</strong> <span class="math">\tilde{\mathbb{E}}[x_i^2 \cdot p(x)] = \tilde{\mathbb{E}}[x_i \cdot p(x)]</span> for <span class="math">\deg(p) \le d-2</span>.</li>
+                <li><strong>Positivity on Squares:</strong> <span class="math">\tilde{\mathbb{E}}[q(x)^2] \ge 0</span> for every polynomial <span class="math">\deg(q) \le d/2</span>.</li>
+              </ul>
+              <p>Solvable in <span class="math">n^{O(d)}</span> time via an SDP of size <span class="math">\binom{n}{\le d/2} \times \binom{n}{\le d/2}</span>. At <span class="math">d = 2</span>, SoS recovers Goemans-Williamson SDP; at <span class="math">d = n</span>, it is exact for any 0/1 integer program!</p>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Power of Constant-Degree SoS</span></div>
+                <p>Degree-<span class="math">O(1)</span> Sum-of-Squares automatically captures Goemans-Williamson MAX-CUT, Arora-Rao-Vazirani <span class="math">O(\sqrt{\log n})</span> Sparsest Cut (triangle inequality + <span class="math">\ell_2^2</span> metric), and breaks the planted clique barrier in high-dimensional statistics.</p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Grigoriev / Schoenebeck Lower Bound</span></div>
+                <p>Random 3-XOR / 3-SAT instances on <span class="math">n</span> variables are unsatisfiable with high probability, yet fool degree-<span class="math">\Omega(n)</span> SoS relaxations—proving <span class="math">2^{\Omega(n)}</span> SDP size lower bounds!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Mention the landmark "Proofs to Algorithms" paradigm (Barak, Kelner, Steurer): any low-degree Sum-of-Squares proof of an inequality automatically yields a polynomial-time SDP rounding algorithm!
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: SYNTHESIS TABLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage III Synthesis</span>
+              <h2>Comparative Summary of Advanced Algorithmic Paradigms</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Selecting the right mathematical lens for intractable or massive problems</span>
+          </div>
+          <div class="slide-body">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Advanced Paradigm</th>
+                    <th>Core Mathematical Object</th>
+                    <th>Signature Guarantee / Bound</th>
+                    <th>Canonical Application</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Matroid Intersection</strong></td>
+                    <td>Exchange Directed Graph <span class="math">D_{M_1, M_2}(I)</span></td>
+                    <td>Exact poly-time min-max <span class="math">\min_U (r_1(U)+r_2(E\setminus U))</span></td>
+                    <td>Bipartite Matching, Arborescences</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Submodular Optimization</strong></td>
+                    <td>Multilinear Extension <span class="math">F(x) = \mathbb{E}[f(R)]</span></td>
+                    <td>Tight <span class="math">(1 - 1/e) \approx 0.632</span> approximation</td>
+                    <td>Sensor Placement, Welfare Maximization</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Parameterized / Treewidth</strong></td>
+                    <td>Kernel <span class="math">|I'| \le h(k)</span> &amp; Nice Tree Bags <span class="math">X_t</span></td>
+                    <td><span class="math">O(2^{\text{tw}} \cdot n)</span> exact DP</td>
+                    <td>Sparse Graph NP-Hard Optimization</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SDP &amp; Sphere Rounding</strong></td>
+                    <td>PSD Gram Matrix <span class="math">X_{ij} = \langle v_i, v_j \rangle</span></td>
+                    <td><span class="math">\alpha_{\text{GW}} \approx 0.87856</span> (UGC-optimal)</td>
+                    <td>MAX-CUT, MAX-2SAT, Sparsest Cut</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Streaming Sketches</strong></td>
+                    <td><span class="math">k</span>-Wise Independent Linear Projections</td>
+                    <td><span class="math">O(\varepsilon^{-2} \log n)</span> bits single-pass</td>
+                    <td>Count-Min, AMS <span class="math">F_2</span>, HyperLogLog</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Metric Embeddings</strong></td>
+                    <td>Distribution over Dominating HST Trees</td>
+                    <td><span class="math">O(\log n)</span> expected stretch (FRT)</td>
+                    <td>Buy-at-Bulk, <span class="math">k</span>-Server, Online Routing</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Fine-Grained Complexity</strong></td>
+                    <td>SETH, 3SUM, APSP Sub-quadratic Reductions</td>
+                    <td>Conditional <span class="math">n^{2-o(1)}</span> / <span class="math">n^{3-o(1)}</span> lower bounds</td>
+                    <td>Edit Distance, LCS, Graph Radius</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Use this synthesis table to help students map out how Stage III tools generalize Stage II Core TDA paradigms.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE QUIZ -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Advanced Algorithmic Paradigms</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of Stage III concepts</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                1. In the Goemans-Williamson SDP algorithm for MAX-CUT, suppose two unit vectors <span class="math">v_i, v_j \in S^{n-1}</span> in the optimal SDP solution are <strong>antipodal</strong> (<span class="math">\langle v_i, v_j \rangle = -1</span>, angle <span class="math">\theta_{ij} = \pi</span>). What is the probability that a uniformly random hyperplane through the origin separates <span class="math">v_i</span> and <span class="math">v_j</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="0.87856 is the worst-case ratio min_{θ} (2θ/π)/(1 - cos θ) achieved at θ ≈ 2.33 radians (133.6°), not at θ = π.">
+                  <strong>A.</strong> Approximately <span class="math">0.87856</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Since θ_ij = π, Pr[sgn(⟨v_i, r⟩) ≠ sgn(⟨v_j, r⟩)] = θ_ij / π = π / π = 1 (with probability 1, any hyperplane not containing v_i puts v_i and −v_i on opposite sides).">
+                  <strong>B.</strong> Exactly <span class="math">1</span> (since <span class="math">\theta_{ij}/\pi = \pi/\pi = 1</span>, so the SDP is integral on bipartite graphs!).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Probability 1/2 occurs when v_i and v_j are orthogonal (θ_ij = π/2).">
+                  <strong>C.</strong> Exactly <span class="math">1/2</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="1 - 1/e ≈ 0.632 is the submodular maximization bound, unrelated to hyperplane rounding.">
+                  <strong>D.</strong> <span class="math">1 - 1/e \approx 0.632</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                2. Under the <strong>Strong Exponential Time Hypothesis (SETH)</strong>, why can there be no <span class="math">O(n^{1.99})</span> time algorithm for computing the Edit Distance (or Longest Common Subsequence) of two binary strings of length <span class="math">n</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Edit Distance is solvable in O(n²) polynomial time via Dynamic Programming, so it is in P, not NP-complete.">
+                  <strong>A.</strong> Because Edit Distance is NP-complete.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Counting output cells only applies if the algorithm must print the entire n × n table; computing the scalar distance outputs a single integer.">
+                  <strong>B.</strong> Because writing the <span class="math">n \times n</span> DP matrix always requires <span class="math">\Omega(n^2)</span> output bits.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Williams' OV Lemma and Backurs-Indyk (STOC 2015), an O(n^{2-ε}) Edit Distance algorithm solves Orthogonal Vectors in O(N^{2-ε}) time, which in turn solves k-SAT in O(2^{(1-δ)n}) time, refuting SETH!">
+                  <strong>C.</strong> Because a sub-quadratic reduction embeds Orthogonal Vectors (OV) into string alignment gadgets, which would solve <span class="math">k</span>-SAT in <span class="math">2^{(1-\delta)n}</span> time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The cell-probe lower bound for static string distance is not Ω(n²).">
+                  <strong>D.</strong> Because Yao's Cell-Probe Model unconditionally forbids sub-quadratic string comparisons.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            In Question 1, note the beautiful consequence: if G is bipartite, MAX-CUT = |E|, all optimal SDP vectors satisfy v_i = -v_j across the bipartition (θ_ij = π), and Goemans-Williamson recovers the exact bipartite cut with probability 1!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

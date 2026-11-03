@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 01: Divide and Conquer — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 1 · Lecture 01</span>
+        <span class="deck-title-bar">Divide and Conquer: Recurrences, Algebraic Transforms &amp; Geometric Partitioning</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Divide and Conquer</h1>
+          <p class="lecture-subtitle">
+            Decomposing computational bottlenecks via balanced partitioning, algebraic cancellation of recursive subproblems, and geometric sparsity invariants.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>When does decomposing an instance of size <span class="math">n</span> into <span class="math">a</span> subproblems of size <span class="math">n/b</span> strictly beat <span class="math">Θ(n<sup>2</sup>)</span> brute force?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Key Theorems</h4>
+              <p>Master Theorem, Akra–Bazzi Method, 7-Point Geometric Packing Lemma, BFPRT Linear Selection</p>
+            </div>
+            <div class="meta-card">
+              <h4>Canonical Problems</h4>
+              <p>Counting Inversions, Closest Pair in ℝ², Karatsuba &amp; Strassen, Cooley–Tukey FFT, Median-of-Medians</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>Pedagogical Goal:</strong> Establish that Divide and Conquer is not merely "recursion." Recursion is a programming mechanism; Divide and Conquer is an algorithmic design paradigm that achieves asymptotic speedups either by <em>reducing the combine cost</em> (Merge Sort, Closest Pair, FFT) or by <em>algebraically reducing the branching factor a</em> (Karatsuba, Strassen, BFPRT).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: PARADIGM ARCHITECTURE (DIVIDE / CONQUER / COMBINE)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Paradigm Architecture</span>
+              <h2>The Three-Phase Anatomy of Divide and Conquer</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Disjoint subproblems + structural combine invariant</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="grid-3">
+              <div class="card">
+                <h3>1. Divide — <span class="math">D(n)</span></h3>
+                <p>Partition the input instance <span class="math">I</span> of size <span class="math">n</span> into <span class="math">k</span> smaller, independent instances <span class="math">I<sub>1</sub>, I<sub>2</sub>, …, I<sub>k</sub></span> of sizes <span class="math">n<sub>1</sub>, …, n<sub>k</sub> &lt; n</span>.</p>
+                <p style="margin-top:0.45rem;"><strong>Design Target:</strong> Balanced splits (<span class="math">n<sub>i</sub> ≈ n/b</span> with <span class="math">b &gt; 1</span>) to bound tree height by <span class="math">O(log<sub>b</sub> n)</span>.</p>
+              </div>
+              <div class="card">
+                <h3>2. Conquer — <span class="math">∑ T(n<sub>i</sub>)</span></h3>
+                <p>Solve <span class="math">a ≤ k</span> subproblems recursively using the exact same contract. When <span class="math">n ≤ n<sub>0</sub></span>, solve the base case directly in <span class="math">Θ(1)</span> time.</p>
+                <p style="margin-top:0.45rem;"><strong>Design Target:</strong> Eliminate redundant recursive calls via algebraic identities so <span class="math">a</span> is minimized.</p>
+              </div>
+              <div class="card">
+                <h3>3. Combine — <span class="math">C(n)</span></h3>
+                <p>Synthesize the global solution for <span class="math">I</span> from the subproblem outputs by resolving only <strong>cross-boundary interactions</strong>.</p>
+                <p style="margin-top:0.45rem;"><strong>Design Target:</strong> Exploit structural invariants (sortedness, geometric strips) to keep <span class="math">C(n)</span> subquadratic.</p>
+              </div>
+            </div>
+
+            <div class="math-block">
+              <span class="math">T(n) = </span>
+              <span class="math">Θ(1)</span> if <span class="math">n ≤ n<sub>0</sub></span>, &nbsp;&nbsp;&nbsp; and &nbsp;&nbsp;&nbsp;
+              <span class="math">T(n) = ∑<sub>i=1</sub><sup>a</sup> T(n<sub>i</sub>) + D(n) + C(n)</span> if <span class="math">n &gt; n<sub>0</sub></span>
+            </div>
+
+            <div class="grid-2">
+              <div class="invariant-box">
+                <div class="box-title"><span>Inductive Correctness Invariant</span></div>
+                <p>By <strong>Strong Induction</strong> on <span class="math">n</span>: if the base case (<span class="math">n ≤ n<sub>0</sub></span>) satisfies the output specification, and the <em>Combine</em> step preserves the specification assuming every strictly smaller subproblem (<span class="math">n<sub>i</sub> &lt; n</span>) is solved correctly, then the algorithm is globally correct for all <span class="math">n ≥ 1</span>.</p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Two Levers of Asymptotic Speedup</span></div>
+                <ul>
+                  <li><strong>Lever A (Compress Combine <span class="math">f(n)</span>):</strong> Keep <span class="math">a = 2, b = 2</span> so <span class="math">n<sup>log<sub>b</sub> a</sup> = n</span>, and reduce cross-boundary work from <span class="math">Θ(n<sup>2</sup>)</span> to <span class="math">Θ(n)</span> (Inversions, Closest Pair, FFT).</li>
+                  <li><strong>Lever B (Shrink Branching <span class="math">a</span>):</strong> Trade expensive recursive calls for cheap additions so <span class="math">log<sub>b</sub> a</span> drops strictly below the naive exponent (Karatsuba <span class="math">4 → 3</span>, Strassen <span class="math">8 → 7</span>).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the two distinct engineering levers. Students often think D&amp;C is always "split in half and merge in O(n)." Point out that Karatsuba and Strassen already have linear/quadratic combine steps; their breakthrough is shrinking the number of recursive calls <span class="math">a</span>!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: RECURRENCE RELATIONS & RECURSION TREE SVG
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Asymptotic Analysis</span>
+              <h2>Recurrence Relations &amp; The Recursion Tree Method</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Total work = Sum of non-recursive work across all depth levels</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 680 330" role="img" aria-label="Recursion Tree Diagram for T(n) = a T(n/b) + f(n)">
+                <!-- Level Horizontal Guides -->
+                <line x1="20" y1="45" x2="510" y2="45" stroke="var(--border-subtle)" stroke-dasharray="4 4" stroke-width="1" />
+                <line x1="20" y1="125" x2="510" y2="125" stroke="var(--border-subtle)" stroke-dasharray="4 4" stroke-width="1" />
+                <line x1="20" y1="210" x2="510" y2="210" stroke="var(--border-subtle)" stroke-dasharray="4 4" stroke-width="1" />
+                <line x1="20" y1="290" x2="510" y2="290" stroke="var(--border-subtle)" stroke-dasharray="4 4" stroke-width="1" />
+
+                <!-- Edges Root to Level 1 -->
+                <line x1="250" y1="45" x2="110" y2="125" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="250" y1="45" x2="250" y2="125" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="250" y1="45" x2="390" y2="125" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Edges Level 1 to Level 2 -->
+                <line x1="110" y1="125" x2="65" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="110" y1="125" x2="110" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="110" y1="125" x2="155" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <line x1="250" y1="125" x2="205" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="250" y1="125" x2="250" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="250" y1="125" x2="295" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <line x1="390" y1="125" x2="345" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="390" y1="125" x2="390" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="390" y1="125" x2="435" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <!-- Dashed vertical links to leaves -->
+                <line x1="65" y1="232" x2="65" y2="270" stroke="var(--svg-edge)" stroke-dasharray="3 3" stroke-width="1.5" />
+                <line x1="155" y1="232" x2="155" y2="270" stroke="var(--svg-edge)" stroke-dasharray="3 3" stroke-width="1.5" />
+                <line x1="250" y1="232" x2="250" y2="270" stroke="var(--svg-edge)" stroke-dasharray="3 3" stroke-width="1.5" />
+                <line x1="345" y1="232" x2="345" y2="270" stroke="var(--svg-edge)" stroke-dasharray="3 3" stroke-width="1.5" />
+                <line x1="435" y1="232" x2="435" y2="270" stroke="var(--svg-edge)" stroke-dasharray="3 3" stroke-width="1.5" />
+
+                <!-- Level 0 Node (Root) -->
+                <rect x="205" y="25" width="90" height="38" rx="8" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="2.5" />
+                <text x="250" y="49" text-anchor="middle" fill="var(--svg-text)" font-size="14" font-weight="bold">f(n)</text>
+
+                <!-- Level 1 Nodes (a nodes) -->
+                <rect x="70" y="106" width="80" height="36" rx="7" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="110" y="129" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">f(n/b)</text>
+
+                <rect x="210" y="106" width="80" height="36" rx="7" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="250" y="129" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">f(n/b)</text>
+
+                <rect x="350" y="106" width="80" height="36" rx="7" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="390" y="129" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">f(n/b)</text>
+
+                <!-- Level 2 Nodes -->
+                <rect x="42" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="65" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+                <rect x="87" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="110" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+                <rect x="132" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="155" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+
+                <rect x="182" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="205" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+                <rect x="227" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="250" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+                <rect x="272" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="295" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+
+                <rect x="322" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="345" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+                <rect x="367" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="390" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+                <rect x="412" y="194" width="46" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.5" />
+                <text x="435" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="11">f(n/b²)</text>
+
+                <!-- Leaf Level Nodes (h = log_b n) -->
+                <rect x="45" y="274" width="40" height="28" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="65" y="292" text-anchor="middle" fill="var(--svg-text)" font-size="11">Θ(1)</text>
+                <rect x="135" y="274" width="40" height="28" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="155" y="292" text-anchor="middle" fill="var(--svg-text)" font-size="11">Θ(1)</text>
+                <text x="202" y="293" text-anchor="middle" fill="var(--svg-text)" font-size="14" font-weight="bold">⋯</text>
+                <rect x="230" y="274" width="40" height="28" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="250" y="292" text-anchor="middle" fill="var(--svg-text)" font-size="11">Θ(1)</text>
+                <text x="298" y="293" text-anchor="middle" fill="var(--svg-text)" font-size="14" font-weight="bold">⋯</text>
+                <rect x="325" y="274" width="40" height="28" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="345" y="292" text-anchor="middle" fill="var(--svg-text)" font-size="11">Θ(1)</text>
+                <rect x="415" y="274" width="40" height="28" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="435" y="292" text-anchor="middle" fill="var(--svg-text)" font-size="11">Θ(1)</text>
+
+                <!-- Right Column: Level Totals -->
+                <text x="590" y="18" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="bold">LEVEL WORK</text>
+                <text x="590" y="49" text-anchor="middle" fill="var(--svg-highlight)" font-size="13" font-weight="bold">j=0:  f(n)</text>
+                <text x="590" y="129" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">j=1:  a · f(n/b)</text>
+                <text x="590" y="213" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">j=2:  a² · f(n/b²)</text>
+                <text x="590" y="252" text-anchor="middle" fill="var(--svg-edge)" font-size="14" font-weight="bold">⋮</text>
+                <text x="590" y="292" text-anchor="middle" fill="var(--accent-teal)" font-size="13" font-weight="bold">Leaves: Θ(n^(log_b a))</text>
+              </svg>
+              <div class="diagram-caption">Figure 1.1: Unrolling <span class="math">T(n) = a T(n/b) + f(n)</span> across <span class="math">h = log<sub>b</sub> n</span> levels (illustrated for branching factor <span class="math">a = 3</span>).</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Tree Anatomy at Depth <span class="math">j</span></span></div>
+                <ul>
+                  <li><strong>Subproblem Size:</strong> <span class="math">n<sub>j</sub> = n / b<sup>j</sup></span></li>
+                  <li><strong>Number of Nodes:</strong> <span class="math">a<sup>j</sup></span> active subproblems</li>
+                  <li><strong>Work at Depth <span class="math">j</span>:</strong> <span class="math">W(j) = a<sup>j</sup> · f(n / b<sup>j</sup>)</span></li>
+                  <li><strong>Tree Height <span class="math">h</span>:</strong> Base case <span class="math">n / b<sup>h</sup> = 1 ⟺ h = log<sub>b</sub> n</span></li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Logarithmic Leaf-Count Identity</span></div>
+                <p>At the bottom level <span class="math">h = log<sub>b</sub> n</span>, the total number of leaves is:</p>
+                <div class="math-block">
+                  <span class="math">a<sup>log<sub>b</sub> n</sup> = (b<sup>log<sub>b</sub> a</sup>)<sup>log<sub>b</sub> n</sup> = (b<sup>log<sub>b</sub> n</sup>)<sup>log<sub>b</sub> a</sup> = n<sup>log<sub>b</sub> a</sup></span>
+                </div>
+                <p>This exponent <span class="math">c<sub>crit</sub> = log<sub>b</sub> a</span> is the <strong>watershed exponent</strong> governing the entire recurrence.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students can derive <span class="math">a<sup>log<sub>b</sub> n</sup> = n<sup>log<sub>b</sub> a</sup></span> from memory. Ask them: "If we double the branching factor from <span class="math">a=2</span> to <span class="math">a=4</span> with <span class="math">b=2</span>, what happens to the leaf count?" It jumps from <span class="math">n<sup>1</sup></span> to <span class="math">n<sup>2</sup></span>!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: MASTER THEOREM & AKRA-BAZZI
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Fundamental Theorem</span>
+              <h2>The Master Theorem &amp; Akra–Bazzi Generalization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Compare combine cost f(n) against the watershed n^(log_b a)</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="theorem-box">
+              <div class="box-title"><span>Theorem 1.1 — The Master Theorem (Bentley, Haken, Saxe 1980; CLRS)</span></div>
+              <p>Let <span class="math">a ≥ 1</span> and <span class="math">b &gt; 1</span> be constants, let <span class="math">f(n)</span> be an asymptotically positive function, and let <span class="math">T(n) = a T(n/b) + f(n)</span>. Define the watershed exponent <span class="math">c<sub>crit</sub> = log<sub>b</sub> a</span>. Then:</p>
+              <ol style="margin-top:0.5rem;">
+                <li><strong>Case 1 (Leaf-Heavy / Polynomially Smaller <span class="math">f(n)</span>):</strong> If <span class="math">f(n) = O(n<sup>log<sub>b</sub> a − ε</sup>)</span> for some constant <span class="math">ε &gt; 0</span>, then <span class="math">T(n) = Θ(n<sup>log<sub>b</sub> a</sup>)</span>.</li>
+                <li><strong>Case 2 (Balanced Across All Levels):</strong> If <span class="math">f(n) = Θ(n<sup>log<sub>b</sub> a</sup> log<sup>k</sup> n)</span> for some constant <span class="math">k ≥ 0</span>, then <span class="math">T(n) = Θ(n<sup>log<sub>b</sub> a</sup> log<sup>k+1</sup> n)</span>.</li>
+                <li><strong>Case 3 (Root-Heavy / Polynomially Larger <span class="math">f(n)</span>):</strong> If <span class="math">f(n) = Ω(n<sup>log<sub>b</sub> a + ε</sup>)</span> for some <span class="math">ε &gt; 0</span> <strong>AND</strong> <span class="math">f(n)</span> satisfies the <em>Regularity Condition</em> <span class="math">a · f(n/b) ≤ c · f(n)</span> for some constant <span class="math">c &lt; 1</span> and all sufficiently large <span class="math">n</span>, then <span class="math">T(n) = Θ(f(n))</span>.</li>
+              </ol>
+            </div>
+
+            <div class="grid-2">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Master Theorem Gaps (When It Does Not Apply)</span></div>
+                <ul>
+                  <li><strong>Sub-polynomial Gap:</strong> <span class="math">T(n) = 2T(n/2) + <span class="frac"><span class="num">n</span><span class="den">log n</span></span></span>. Here <span class="math">f(n)</span> is smaller than <span class="math">n<sup>1</sup></span> only by <span class="math">log n</span>, not <span class="math">n<sup>ε</sup></span>. (True bound via harmonic sum: <span class="math">Θ(n log log n)</span>.)</li>
+                  <li><strong>Regularity Failure:</strong> <span class="math">T(n) = 2T(n/2) + n<sup>2</sup>(2 − cos n)</span> oscillates and violates <span class="math">a f(n/b) ≤ c f(n)</span>.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Theorem 1.2 — Akra–Bazzi (1998) for Unequal Splits</span></div>
+                <p>For <span class="math">T(n) = ∑<sub>i=1</sub><sup>k</sup> a<sub>i</sub> T(b<sub>i</sub> n) + f(n)</span> with <span class="math">a<sub>i</sub> &gt; 0</span> and <span class="math">b<sub>i</sub> ∈ (0, 1)</span>, find the unique real exponent <span class="math">p</span> satisfying:</p>
+                <div class="math-block">
+                  <span class="math">∑<sub>i=1</sub><sup>k</sup> a<sub>i</sub> b<sub>i</sub><sup>p</sup> = 1 &nbsp;&nbsp;⟹&nbsp;&nbsp; T(n) = Θ(n<sup>p</sup> (1 + ∫<sub>1</sub><sup>n</sup> <span class="frac"><span class="num">f(u)</span><span class="den">u<sup>p+1</sup></span></span> du))</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the phrase <strong>polynomially smaller/larger</strong> (<span class="math">n<sup>±ε</sup></span>). A common exam mistake is applying Case 1 to <span class="math">T(n) = 2T(n/2) + n / log n</span>. Also introduce Akra–Bazzi because we will need unequal splits (<span class="math">n/5</span> and <span class="math">7n/10</span>) on Slide 11 for BFPRT Median-of-Medians!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: STEP-BY-STEP PROOF OF THE MASTER THEOREM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Formal Proof Architecture</span>
+              <h2>Step-by-Step Proof of the Master Theorem</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Press Space / Right Arrow to reveal each logical step</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="theorem-box">
+              <div class="box-title"><span>Proposition (Exact Domain Power-of-b Reduction)</span></div>
+              <p>Assume <span class="math">n = b<sup>h</sup></span> and <span class="math">f(n) = Θ(n<sup>d</sup>)</span>. The asymptotic behavior of <span class="math">T(n) = a T(n/b) + Θ(n<sup>d</sup>)</span> is completely determined by the geometric ratio <span class="math">r = <span class="frac"><span class="num">a</span><span class="den">b<sup>d</sup></span></span></span> between adjacent tree levels.</p>
+            </div>
+
+            <div class="proof-box stack">
+              <div class="box-title"><span>Proof by Recursion Tree Summation &amp; Geometric Series</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Total Work Summation:</strong> Summing work across all <span class="math">h = log<sub>b</sub> n</span> internal levels plus the <span class="math">a<sup>h</sup> = n<sup>log<sub>b</sub> a</sup></span> leaves gives:<br />
+              <span class="math">T(n) = Θ(n<sup>log<sub>b</sub> a</sup>) + ∑<sub>j=0</sub><sup>h−1</sup> a<sup>j</sup> c (n / b<sup>j</sup>)<sup>d</sup> = Θ(n<sup>log<sub>b</sub> a</sup>) + c · n<sup>d</sup> ∑<sub>j=0</sub><sup>h−1</sup> (<span class="frac"><span class="num">a</span><span class="den">b<sup>d</sup></span></span>)<sup>j</sup></span>.</p>
+
+              <p class="fragment"><span class="step-badge">2</span><strong>Case 1 (<span class="math">r = a / b<sup>d</sup> &gt; 1 ⟺ d &lt; log<sub>b</sub> a</span>):</strong> Work grows exponentially down the tree. The geometric sum is dominated by its last term <span class="math">r<sup>h</sup> = (a / b<sup>d</sup>)<sup>log<sub>b</sub> n</sup> = n<sup>log<sub>b</sub> a − d</sup></span>. Multiplying by <span class="math">n<sup>d</sup></span> gives <span class="math">T(n) = Θ(n<sup>log<sub>b</sub> a</sup>)</span>.</p>
+
+              <p class="fragment"><span class="step-badge">3</span><strong>Case 2 (<span class="math">r = a / b<sup>d</sup> = 1 ⟺ d = log<sub>b</sub> a</span>):</strong> Every term in the sum equals <span class="math">1<sup>j</sup> = 1</span>. Since there are <span class="math">h = log<sub>b</sub> n</span> levels, <span class="math">∑<sub>j=0</sub><sup>h−1</sup> 1 = log<sub>b</sub> n</span>, yielding <span class="math">T(n) = Θ(n<sup>d</sup> log n) = Θ(n<sup>log<sub>b</sub> a</sup> log n)</span>.</p>
+
+              <p class="fragment"><span class="step-badge">4</span><strong>Case 3 (<span class="math">r = a / b<sup>d</sup> &lt; 1 ⟺ d &gt; log<sub>b</sub> a</span>):</strong> By the regularity condition <span class="math">a f(n/b) ≤ c f(n)</span> with <span class="math">c = r &lt; 1</span>, the series <span class="math">∑<sub>j=0</sub><sup>∞</sup> r<sup>j</sup> = <span class="frac"><span class="num">1</span><span class="den">1 − r</span></span> = O(1)</span> converges to a constant. Thus the root level <span class="math">j = 0</span> dominates: <span class="math">T(n) = Θ(n<sup>d</sup>) = Θ(f(n))</span>. <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the 4 steps progressively. Point out how transparent the Master Theorem becomes once you factor <span class="math">n<sup>d</sup></span> out of the summation: the entire theorem reduces to high-school geometric series <span class="math">1 + r + r<sup>2</sup> + … + r<sup>h−1</sup></span> for <span class="math">r &gt; 1</span>, <span class="math">r = 1</span>, and <span class="math">r &lt; 1</span>!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: COUNTING INVERSIONS — MERGE-AND-COUNT & PYTHON CODE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 1 · Collaborative Filtering</span>
+              <h2>Counting Inversions in <span class="math">Θ(n log n)</span> Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When L[i] &gt; R[j], all remaining len(L) − i elements in L invert with R[j]</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Split-Inversion Batch Counting Invariant</span></div>
+                <p>An <strong>inversion</strong> is a pair <span class="math">(i, j)</span> with <span class="math">i &lt; j</span> and <span class="math">A[i] &gt; A[j]</span>. Suppose left half <span class="math">L</span> and right half <span class="math">R</span> are both <strong>sorted</strong>. During the two-pointer merge, if <span class="math">L[i] &gt; R[j]</span>, then because <span class="math">L[i … |L|−1]</span> is sorted ascending, <strong>every</strong> <span class="math">L[k]</span> for <span class="math">k ∈ [i, |L|−1]</span> satisfies <span class="math">L[k] ≥ L[i] &gt; R[j]</span>, contributing exactly <span class="math">(|L| − i)</span> split inversions in <span class="math">O(1)</span> time!</p>
+              </div>
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Step</th>
+                      <th><span class="math">L[i:]</span></th>
+                      <th><span class="math">R[j:]</span></th>
+                      <th>Comparison</th>
+                      <th><span class="math">Δ</span> Inv</th>
+                      <th>Merged Prefix</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1</td>
+                      <td><code>[2, 4]</code></td>
+                      <td><code>[1, 3, 5]</code></td>
+                      <td><code>2 &gt; 1</code> (R)</td>
+                      <td class="cell-highlight">+2</td>
+                      <td><code>[1]</code></td>
+                    </tr>
+                    <tr>
+                      <td>2</td>
+                      <td><code>[2, 4]</code></td>
+                      <td><code>[3, 5]</code></td>
+                      <td><code>2 ≤ 3</code> (L)</td>
+                      <td>+0</td>
+                      <td><code>[1, 2]</code></td>
+                    </tr>
+                    <tr>
+                      <td>3</td>
+                      <td><code>[4]</code></td>
+                      <td><code>[3, 5]</code></td>
+                      <td><code>4 &gt; 3</code> (R)</td>
+                      <td class="cell-highlight">+1</td>
+                      <td><code>[1, 2, 3]</code></td>
+                    </tr>
+                    <tr>
+                      <td>4</td>
+                      <td><code>[4]</code></td>
+                      <td><code>[5]</code></td>
+                      <td><code>4 ≤ 5</code> (L)</td>
+                      <td>+0</td>
+                      <td class="cell-optimal"><code>[1, 2, 3, 4, 5]</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <pre class="code-block"><code class="language-python">def count_inversions(arr: list[int]) -> tuple[list[int], int]:
+    n = len(arr)
+    if n <= 1:
+        return arr, 0
+
+    mid = n // 2
+    left, inv_l = count_inversions(arr[:mid])
+    right, inv_r = count_inversions(arr[mid:])
+
+    merged = []
+    i = j = inv_split = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            # All remaining elements in left[i:] > right[j]
+            inv_split += len(left) - i
+            j += 1
+
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged, inv_l + inv_r + inv_split</code></pre>
+          </div>
+          <aside class="notes">
+            Trace <span class="math">A = [2, 4, 1, 3, 5]</span> on the table: <span class="math">L = [2, 4]</span> has 0 internal inversions, <span class="math">R = [1, 3, 5]</span> has 0 internal inversions, and the merge step discovers <span class="math">(2,1), (4,1)</span> at Step 1 (+2) and <span class="math">(4,3)</span> at Step 3 (+1), totaling 3 inversions. Notice the tie-breaking rule <code>left[i] &lt;= right[j]</code>: equal elements are NOT inversions!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: WHY NAIVE O(n^2) OR UNSORTED PARTITIONING FAILS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Counterexample &amp; Pitfall Analysis</span>
+              <h2>Why Unsorted Partitioning Fails to Beat <span class="math">Θ(n<sup>2</sup>)</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Divide-and-Conquer without a combine-accelerating invariant is still Θ(n²)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="counterexample-box stack">
+              <div class="box-title"><span>Failure Mode 1: Divide Without Sorting</span></div>
+              <p>Suppose we split <span class="math">A</span> into <span class="math">L = A[0 : n/2]</span> and <span class="math">R = A[n/2 : n]</span>, recursively count inversions inside <span class="math">L</span> and <span class="math">R</span>, but <strong>do not return sorted subarrays</strong>.</p>
+              <p><strong>Consequence:</strong> To count split inversions <span class="math">(i ∈ L, j ∈ R)</span> with <span class="math">L[i] &gt; R[j]</span> between two <em>unsorted</em> halves, knowing <span class="math">L[i] &gt; R[j]</span> tells us nothing about <span class="math">L[i+1]</span> vs. <span class="math">R[j]</span>. We must compare all <span class="math">(n/2) × (n/2) = n<sup>2</sup>/4</span> cross-pairs:</p>
+              <div class="math-block">
+                <span class="math">T<sub>unsorted</sub>(n) = 2 T(n/2) + Θ(n<sup>2</sup>) &nbsp;⟹&nbsp; Θ(n<sup>2</sup>)</span> &nbsp;(Master Case 3)
+              </div>
+              <p>Even worse: if we sort <span class="math">L</span> and <span class="math">R</span> from scratch inside every Combine step using <span class="math">Θ(n log n)</span>, we get <span class="math">T(n) = 2T(n/2) + Θ(n log n) = Θ(n log<sup>2</sup> n)</span> (Master Case 2 with <span class="math">k=1</span>).</p>
+            </div>
+
+            <div class="invariant-box stack">
+              <div class="box-title"><span>Resolution: Strengthening the Recursive Contract</span></div>
+              <p>Why does sorting <span class="math">L</span> and <span class="math">R</span> <strong>not</strong> corrupt the count of split inversions?</p>
+              <ul>
+                <li><strong>Permutation Invariance Across the Cut:</strong> For any <span class="math">x ∈ L</span> and <span class="math">y ∈ R</span>, every index in <span class="math">L</span> strictly precedes every index in <span class="math">R</span> (<span class="math">0 ≤ i &lt; mid ≤ j &lt; n</span>).</li>
+                <li>Permuting elements <em>within</em> <span class="math">L</span> and <em>within</em> <span class="math">R</span> changes internal inversions (which were already counted before sorting!), but preserves the exact multiset of cross-boundary pairs <span class="math">(x, y) ∈ L × R</span>.</li>
+                <li>By strengthening the recursive return type from <code>int</code> to <code>tuple[list[int], int]</code>, the <span class="math">Θ(n)</span> merge maintains sortedness for the parent level at zero extra asymptotic cost:</li>
+              </ul>
+              <div class="math-block">
+                <span class="math">T<sub>merge</sub>(n) = 2 T(n/2) + Θ(n) &nbsp;⟹&nbsp; Θ(n log n)</span> &nbsp;(Master Case 2)
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This is one of the deepest lessons in algorithm design (akin to Polya's "Inventor's Paradox"): sometimes solving a <em>harder</em> problem (both sorting AND counting inversions) is asymptotically faster than solving the simpler problem (only counting inversions), because the extra output structure accelerates the parent's Combine phase!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: CLOSEST PAIR OF POINTS IN R^2 & 7-POINT PROOF
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 2 · Computational Geometry</span>
+              <h2>Closest Pair of Points in ℝ² in <span class="math">Θ(n log n)</span> Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Geometric packing bounds the inner strip search to at most 7 neighbors</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 315" role="img" aria-label="2-delta by delta strip divided into eight delta/2 boxes">
+                <!-- Outer strip background -->
+                <rect x="130" y="35" width="320" height="160" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                <!-- 8 delta/2 x delta/2 boxes -->
+                <!-- Vertical grid lines at x = 130, 210, 290 (L), 370, 450 -->
+                <line x1="210" y1="35" x2="210" y2="195" stroke="var(--svg-edge)" stroke-dasharray="4 4" stroke-width="1.5" />
+                <line x1="290" y1="15" x2="290" y2="275" stroke="var(--svg-highlight)" stroke-width="3" />
+                <line x1="370" y1="35" x2="370" y2="195" stroke="var(--svg-edge)" stroke-dasharray="4 4" stroke-width="1.5" />
+                <!-- Horizontal grid line at y = 115 -->
+                <line x1="130" y1="115" x2="450" y2="115" stroke="var(--svg-edge)" stroke-dasharray="4 4" stroke-width="1.5" />
+
+                <!-- Labels for dimensions -->
+                <text x="290" y="13" text-anchor="middle" fill="var(--svg-highlight)" font-size="12" font-weight="bold">Dividing Line L (x = x*)</text>
+                <text x="170" y="28" text-anchor="middle" fill="var(--svg-text)" font-size="11">δ/2</text>
+                <text x="250" y="28" text-anchor="middle" fill="var(--svg-text)" font-size="11">δ/2</text>
+                <text x="330" y="28" text-anchor="middle" fill="var(--svg-text)" font-size="11">δ/2</text>
+                <text x="410" y="28" text-anchor="middle" fill="var(--svg-text)" font-size="11">δ/2</text>
+
+                <text x="485" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="11">δ/2</text>
+                <text x="485" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="11">δ/2</text>
+                <text x="75" y="118" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="bold">Height = δ</text>
+
+                <!-- Diagonal indicator inside top-left box -->
+                <line x1="130" y1="115" x2="210" y2="35" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="172" y="88" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">diag = δ/√2 &lt; δ</text>
+
+                <!-- Sample points (at most 1 per box) -->
+                <circle cx="245" cy="195" r="7" fill="var(--svg-highlight)" stroke="#fff" stroke-width="2" />
+                <text x="245" y="218" text-anchor="middle" fill="var(--svg-highlight)" font-size="12" font-weight="bold">p_i (anchor)</text>
+
+                <circle cx="160" cy="155" r="5.5" fill="var(--accent-teal)" />
+                <circle cx="330" cy="165" r="5.5" fill="var(--accent-teal)" />
+                <circle cx="415" cy="145" r="5.5" fill="var(--accent-teal)" />
+                <circle cx="175" cy="65" r="5.5" fill="var(--accent-teal)" />
+                <circle cx="255" cy="75" r="5.5" fill="var(--accent-teal)" />
+                <circle cx="335" cy="70" r="5.5" fill="var(--accent-teal)" />
+                <circle cx="405" cy="65" r="5.5" fill="var(--accent-teal)" />
+
+                <text x="290" y="298" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">2δ × δ Bounding Box above p_i partitions into 8 squares of side δ/2</text>
+              </svg>
+              <div class="diagram-caption">Figure 1.2: Each <span class="math">(δ/2) × (δ/2)</span> square has diameter <span class="math">δ/√2 &lt; δ</span>, so each holds at most 1 point from <span class="math">P<sub>L</sub></span> or <span class="math">P<sub>R</sub></span>.</div>
+            </div>
+
+            <div class="proof-box stack">
+              <div class="box-title"><span>Theorem 1.3 — The 7-Neighbor Strip Bound</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Strip Filtering:</strong> Let <span class="math">δ = min(δ<sub>L</sub>, δ<sub>R</sub>)</span>. Any cross-pair closer than <span class="math">δ</span> must lie in the vertical strip <span class="math">S = {p : |p.x − x<sup>*</sup>| &lt; δ}</span> and satisfy <span class="math">|p<sub>j</sub>.y − p<sub>i</sub>.y| &lt; δ</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Pigeonhole Packing:</strong> Partition the <span class="math">2δ × δ</span> rectangle above <span class="math">p<sub>i</sub></span> into eight <span class="math">(δ/2) × (δ/2)</span> squares (4 in <span class="math">P<sub>L</sub></span>, 4 in <span class="math">P<sub>R</sub></span>). The max distance inside one square is <span class="math"><span class="frac"><span class="num">δ</span><span class="den">√2</span></span> ≈ 0.707δ &lt; δ</span>.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Constant Inner Loop:</strong> Since points on the same side of <span class="math">L</span> are at least <span class="math">δ</span> apart, at most <strong>1 point</strong> can occupy each square (8 total, including <span class="math">p<sub>i</sub></span>). Thus scanning the next <strong>7 points</strong> in <span class="math">S<sub>y</sub></span> takes <span class="math">O(1)</span> per point, giving <span class="math">C(n) = Θ(n)</span> and <span class="math">T(n) = Θ(n log n)</span>! <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Crucial implementation detail: do NOT re-sort <span class="math">S<sub>y</sub></span> by <span class="math">y</span>-coordinate at every recursive call! Pre-sort <span class="math">P<sub>x</sub></span> and <span class="math">P<sub>y</sub></span> once at the start in <span class="math">O(n log n)</span> and filter <span class="math">P<sub>y</sub></span> in <span class="math">O(n)</span> time at each level. Otherwise <span class="math">T(n) = 2T(n/2) + Θ(n log n) = Θ(n log<sup>2</sup> n)</span>.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: ALGEBRAIC D&C — KARATSUBA & STRASSEN
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 3 · Algebraic Cancellation</span>
+              <h2>Breaking Quadratic &amp; Cubic Barriers: Karatsuba &amp; Strassen</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Trade expensive recursive multiplications for cheap linear additions</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Karatsuba Integer Multiplication (1960)</span></div>
+                <p>Split <span class="math">n</span>-bit integers at <span class="math">m = ⌊n/2⌋</span>: <span class="math">X = X<sub>1</sub> 2<sup>m</sup> + X<sub>0</sub></span> and <span class="math">Y = Y<sub>1</sub> 2<sup>m</sup> + Y<sub>0</sub></span>. Naive expansion needs <span class="math">a = 4</span> products (<span class="math">Θ(n<sup>2</sup>)</span>). Karatsuba uses <strong>3 recursive products</strong>:</p>
+                <ul>
+                  <li><span class="math">P<sub>1</sub> = X<sub>1</sub> Y<sub>1</sub></span>, &nbsp; <span class="math">P<sub>2</sub> = X<sub>0</sub> Y<sub>0</sub></span>, &nbsp; <span class="math">P<sub>3</sub> = (X<sub>1</sub> + X<sub>0</sub>)(Y<sub>1</sub> + Y<sub>0</sub>)</span></li>
+                  <li>Cross term: <span class="math">X<sub>1</sub>Y<sub>0</sub> + X<sub>0</sub>Y<sub>1</sub> = P<sub>3</sub> − P<sub>1</sub> − P<sub>2</sub></span></li>
+                  <li><strong>Recurrence:</strong> <span class="math">T(n) = 3 T(n/2) + Θ(n) ⟹ Θ(n<sup>log<sub>2</sub> 3</sup>) ≈ O(n<sup>1.585</sup>)</span></li>
+                </ul>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Strassen Matrix Multiplication (1969)</span></div>
+                <p>Multiplying two <span class="math">n × n</span> matrices via <span class="math">2 × 2</span> block partitioning naively requires <span class="math">a = 8</span> block products: <span class="math">T(n) = 8 T(n/2) + Θ(n<sup>2</sup>) = Θ(n<sup>3</sup>)</span>.</p>
+                <p>Strassen constructs <strong>7 linear combinations</strong> <span class="math">M<sub>1</sub>, …, M<sub>7</sub></span> of the <span class="math">(n/2) × (n/2)</span> submatrices:</p>
+                <div class="math-block">
+                  <span class="math">T(n) = 7 T(n/2) + Θ(n<sup>2</sup>) &nbsp;⟹&nbsp; Θ(n<sup>log<sub>2</sub> 7</sup>) ≈ O(n<sup>2.807</sup>)</span>
+                </div>
+              </div>
+            </div>
+
+            <pre class="code-block"><code class="language-python">def karatsuba(x: int, y: int) -> int:
+    # Base case for small machine-word integers
+    if x < 1024 or y < 1024:
+        return x * y
+
+    n = max(x.bit_length(), y.bit_length())
+    m = n // 2
+    mask = (1 << m) - 1
+
+    # Split into high and low m-bit halves in O(n)
+    x1, x0 = x >> m, x & mask
+    y1, y0 = y >> m, y & mask
+
+    # 3 recursive calls instead of 4
+    p1 = karatsuba(x1, y1)
+    p2 = karatsuba(x0, y0)
+    p3 = karatsuba(x1 + x0, y1 + y0)
+
+    # Combine via shifts and subtractions in O(n)
+    cross = p3 - p1 - p2
+    return (p1 << (2 * m)) + (cross << m) + p2</code></pre>
+          </div>
+          <aside class="notes">
+            Tell the historical story: Andrey Kolmogorov conjectured in 1956 that <span class="math">Ω(n<sup>2</sup>)</span> was optimal for multiplication. In 1960, 23-year-old student Anatolii Karatsuba disproved the conjecture in one week using the <span class="math">P<sub>3</sub> − P<sub>1</sub> − P<sub>2</sub></span> identity! Both Karatsuba and Strassen are pure Master Theorem Case 1 examples where leaf count <span class="math">n<sup>log<sub>b</sub> a</sup></span> dominates.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: FAST FOURIER TRANSFORM (FFT) BUTTERFLY & ROOTS OF UNITY
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 4 · Algebraic Transforms</span>
+              <h2>Fast Fourier Transform (FFT) in <span class="math">Θ(n log n)</span> Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Squaring the n-th roots of unity halves the evaluation set size</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 310" role="img" aria-label="Roots of Unity Halving and Cooley-Tukey Butterfly">
+                <!-- Left Panel: Complex Unit Circle (n=8) -->
+                <circle cx="145" cy="155" r="95" fill="none" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <line x1="35" y1="155" x2="255" y2="155" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="145" y1="45" x2="145" y2="265" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="78" y1="88" x2="212" y2="222" stroke="var(--border-subtle)" stroke-dasharray="3 3" stroke-width="1.5" />
+                <line x1="78" y1="222" x2="212" y2="88" stroke="var(--border-subtle)" stroke-dasharray="3 3" stroke-width="1.5" />
+
+                <!-- 8th roots of unity dots -->
+                <circle cx="240" cy="155" r="6" fill="var(--svg-highlight)" />
+                <text x="262" y="159" fill="var(--svg-highlight)" font-size="11" font-weight="bold">ω⁰=1</text>
+
+                <circle cx="212" cy="88" r="6" fill="var(--accent-teal)" />
+                <text x="230" y="82" fill="var(--accent-teal)" font-size="11" font-weight="bold">ω¹</text>
+
+                <circle cx="145" cy="60" r="6" fill="var(--svg-highlight)" />
+                <text x="145" y="42" text-anchor="middle" fill="var(--svg-highlight)" font-size="11" font-weight="bold">ω²=i</text>
+
+                <circle cx="78" cy="88" r="6" fill="var(--accent-teal)" />
+                <text x="55" y="82" fill="var(--accent-teal)" font-size="11" font-weight="bold">ω³</text>
+
+                <circle cx="50" cy="155" r="6" fill="var(--svg-highlight)" />
+                <text x="22" y="159" fill="var(--svg-highlight)" font-size="11" font-weight="bold">ω⁴=-1</text>
+
+                <circle cx="78" cy="222" r="6" fill="var(--accent-rose)" />
+                <text x="52" y="236" fill="var(--accent-rose)" font-size="11" font-weight="bold">ω⁵=-ω¹</text>
+
+                <circle cx="145" cy="250" r="6" fill="var(--svg-highlight)" />
+                <text x="145" y="280" text-anchor="middle" fill="var(--svg-highlight)" font-size="11" font-weight="bold">ω⁶=-i</text>
+
+                <circle cx="212" cy="222" r="6" fill="var(--accent-rose)" />
+                <text x="235" y="236" fill="var(--accent-rose)" font-size="11" font-weight="bold">ω⁷=-ω³</text>
+
+                <!-- Right Panel: Cooley-Tukey Butterfly Operation -->
+                <rect x="310" y="35" width="275" height="240" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="447" y="60" text-anchor="middle" fill="var(--accent-primary)" font-size="13" font-weight="bold">Cooley–Tukey Butterfly Unit</text>
+
+                <!-- Inputs -->
+                <circle cx="360" cy="110" r="6" fill="var(--accent-teal)" />
+                <text x="348" y="114" text-anchor="end" fill="var(--svg-text)" font-size="12" font-weight="bold">y_even[k]</text>
+
+                <circle cx="360" cy="210" r="6" fill="var(--accent-teal)" />
+                <text x="348" y="214" text-anchor="end" fill="var(--svg-text)" font-size="12" font-weight="bold">y_odd[k]</text>
+
+                <!-- Twiddle factor multiplier -->
+                <rect x="385" y="196" width="38" height="26" rx="5" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="2" />
+                <text x="404" y="213" text-anchor="middle" fill="var(--svg-highlight)" font-size="11" font-weight="bold">×ωⁿᵏ</text>
+
+                <!-- Butterfly cross lines -->
+                <line x1="366" y1="110" x2="514" y2="110" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <line x1="423" y1="210" x2="514" y2="110" stroke="var(--svg-highlight)" stroke-width="2.5" />
+                <line x1="366" y1="110" x2="514" y2="210" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <line x1="423" y1="210" x2="514" y2="210" stroke="var(--accent-rose)" stroke-width="2.5" />
+
+                <!-- Outputs -->
+                <circle cx="520" cy="110" r="9" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="520" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">+</text>
+                <text x="536" y="114" fill="var(--svg-text)" font-size="12" font-weight="bold">y[k]</text>
+
+                <circle cx="520" cy="210" r="9" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="520" y="214" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">−</text>
+                <text x="536" y="214" fill="var(--svg-text)" font-size="12" font-weight="bold">y[k+n/2]</text>
+
+                <text x="447" y="255" text-anchor="middle" fill="var(--text-muted)" font-size="11">y[k + n/2] = y_even[k] − ω_n^k · y_odd[k]</text>
+              </svg>
+              <div class="diagram-caption">Figure 1.3: Evaluating at <span class="math">n</span>-th roots of unity <span class="math">ω<sub>n</sub><sup>k</sup> = e<sup>2πik/n</sup></span> collapses <span class="math">n</span> squared points into <span class="math">n/2</span> points.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Odd–Even Polynomial Decomposition</span></div>
+                <p>Write <span class="math">A(x) = ∑<sub>j=0</sub><sup>n−1</sup> a<sub>j</sub> x<sup>j</sup></span> in terms of degree-<span class="math">(n/2)</span> polynomials:</p>
+                <div class="math-block">
+                  <span class="math">A(x) = A<sub>even</sub>(x<sup>2</sup>) + x · A<sub>odd</sub>(x<sup>2</sup>)</span>
+                </div>
+                <p>For arbitrary points <span class="math">x<sub>0</sub>, …, x<sub>n−1</sub></span>, the squares <span class="math">x<sub>k</sub><sup>2</sup></span> still form <span class="math">n</span> distinct values (no reduction!). By choosing <span class="math">ω<sub>n</sub><sup>k</sup> = e<sup>2πik/n</sup></span>:</p>
+                <ul>
+                  <li><strong>Halving Lemma:</strong> <span class="math">(ω<sub>n</sub><sup>k + n/2</sup>)<sup>2</sup> = (ω<sub>n</sub><sup>k</sup>)<sup>2</sup> = ω<sub>n/2</sub><sup>k</sup></span> — only <span class="math">n/2</span> distinct squares!</li>
+                  <li><strong>Reflection Lemma:</strong> <span class="math">ω<sub>n</sub><sup>k + n/2</sup> = −ω<sub>n</sub><sup>k</sup></span>.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Convolution Theorem Pipeline</span></div>
+                <p>1. Zero-pad to <span class="math">2n</span> and run FFT on <span class="math">A, B</span> in <span class="math">Θ(n log n)</span>.<br />
+                2. Pointwise multiply <span class="math">C(ω<sup>k</sup>) = A(ω<sup>k</sup>)·B(ω<sup>k</sup>)</span> in <span class="math">Θ(n)</span>.<br />
+                3. Inverse FFT (<span class="math">ω<sub>n</sub><sup>−1</sup></span>, scaled by <span class="math">1/n</span>) in <span class="math">Θ(n log n)</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out why arbitrary evaluation points fail: if you pick <span class="math">±1, ±2, ±3, …</span>, at the first level squaring halves the set to <span class="math">1, 4, 9, …</span> (all positive!), so at the second level you can no longer pair <span class="math">+x</span> and <span class="math">−x</span>! Only complex roots of unity remain closed under squaring across all <span class="math">log<sub>2</sub> n</span> levels.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: QUICKSELECT & BFPRT MEDIAN-OF-MEDIANS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 5 · Prune &amp; Search</span>
+              <h2>Order Statistics: Quickselect vs. BFPRT Median-of-Medians</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Groups of 5 guarantee 30%-70% balanced splits in worst-case Θ(n) time</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 1.4 — Blum, Floyd, Pratt, Rivest, Tarjan (1973)</span></div>
+                <p>To find the <span class="math">k</span>-th smallest element in worst-case <span class="math">Θ(n)</span> time:</p>
+                <ol>
+                  <li>Divide the <span class="math">n</span> elements into <span class="math">⌈n/5⌉</span> groups of 5 and sort each group in <span class="math">O(1)</span> time to find its median (<span class="math">Θ(n)</span> total).</li>
+                  <li>Recursively find the true median <span class="math">p</span> of the <span class="math">⌈n/5⌉</span> group medians: cost <span class="math">T(⌈n/5⌉)</span>.</li>
+                  <li>Partition around <span class="math">p</span>. At least half of the <span class="math">⌈n/5⌉</span> groups have medians <span class="math">≤ p</span>, and in each such group, 3 elements are <span class="math">≤ p</span>. Thus at least <span class="math">3 · <span class="frac"><span class="num">n</span><span class="den">10</span></span></span> elements are discarded on either side!</li>
+                </ol>
+              </div>
+              <div class="math-block">
+                <span class="math">T(n) ≤ T(⌊n/5⌋) + T(⌊7n/10⌋) + c n</span>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Why 5 Works and 3 Fails (Sub-Unit Sum Condition)</span></div>
+                <p>In each level, the fraction of work shrinks to <span class="math"><span class="frac"><span class="num">1</span><span class="den">5</span></span> + <span class="frac"><span class="num">7</span><span class="den">10</span></span> = <span class="frac"><span class="num">9</span><span class="den">10</span></span> &lt; 1</span>! By induction (<span class="math">T(m) ≤ 10 c m</span>): <span class="math">T(n) ≤ 10c(n/5) + 10c(7n/10) + cn = 9cn + cn = 10cn = Θ(n)</span>.<br />
+                With <strong>groups of 3</strong>, the split is <span class="math">T(n/3) + T(2n/3) + Θ(n)</span> where <span class="math"><span class="frac"><span class="num">1</span><span class="den">3</span></span> + <span class="frac"><span class="num">2</span><span class="den">3</span></span> = 1 ⟹ Θ(n log n)</span>!</p>
+              </div>
+            </div>
+
+            <pre class="code-block"><code class="language-python">def bfprt_select(arr: list[int], k: int) -> int:
+    if len(arr) <= 5:
+        return sorted(arr)[k]
+
+    # 1. Medians of groups of 5 in O(n)
+    chunks = [sorted(arr[i : i + 5]) for i in range(0, len(arr), 5)]
+    medians = [chunk[len(chunk) // 2] for chunk in chunks]
+
+    # 2. Pivot = median of medians via T(n/5)
+    pivot = bfprt_select(medians, len(medians) // 2)
+
+    # 3. Three-way partition in O(n), recurse on <= 7n/10
+    low = [x for x in arr if x < pivot]
+    equal = [x for x in arr if x == pivot]
+    high = [x for x in arr if x > pivot]
+
+    if k < len(low):
+        return bfprt_select(low, k)
+    elif k < len(low) + len(equal):
+        return pivot
+    else:
+        return bfprt_select(high, k - len(low) - len(equal))</code></pre>
+          </div>
+          <aside class="notes">
+            Compare Randomized Quickselect (<span class="math">O(n)</span> expected time with tiny constant factor, <span class="math">Θ(n<sup>2</sup>)</span> adversarial worst case) against BFPRT (<span class="math">Θ(n)</span> deterministic worst-case guarantee). Real-world libraries (like C++ <code>std::nth_element</code> via Introselect) run Quickselect and switch to BFPRT only if recursion depth exceeds a threshold!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: COMPLEXITY COMPARISON TABLE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Reference</span>
+              <h2>Master Complexity Comparison of Divide &amp; Conquer Algorithms</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every speedup traces back to either shrinking a or compressing f(n)</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Problem / Algorithm</th>
+                    <th>Recurrence <span class="math">T(n)</span></th>
+                    <th>Parameters <span class="math">(a, b, f(n))</span></th>
+                    <th>Watershed <span class="math">n<sup>log<sub>b</sub> a</sup></span></th>
+                    <th>Regime / Case</th>
+                    <th>D&amp;C Runtime</th>
+                    <th>Naive Baseline</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Binary Search</strong></td>
+                    <td><span class="math">T(n/2) + Θ(1)</span></td>
+                    <td><span class="math">a=1, b=2, Θ(1)</span></td>
+                    <td><span class="math">n<sup>0</sup> = 1</span></td>
+                    <td>Master Case 2</td>
+                    <td class="cell-optimal"><span class="math">Θ(log n)</span></td>
+                    <td><span class="math">Θ(n)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Merge Sort &amp; Inversions</strong></td>
+                    <td><span class="math">2T(n/2) + Θ(n)</span></td>
+                    <td><span class="math">a=2, b=2, Θ(n)</span></td>
+                    <td><span class="math">n<sup>1</sup> = n</span></td>
+                    <td>Master Case 2</td>
+                    <td class="cell-optimal"><span class="math">Θ(n log n)</span></td>
+                    <td><span class="math">Θ(n<sup>2</sup>)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Closest Pair in ℝ²</strong></td>
+                    <td><span class="math">2T(n/2) + Θ(n)</span></td>
+                    <td><span class="math">a=2, b=2, Θ(n)</span></td>
+                    <td><span class="math">n<sup>1</sup> = n</span></td>
+                    <td>Master Case 2</td>
+                    <td class="cell-optimal"><span class="math">Θ(n log n)</span></td>
+                    <td><span class="math">Θ(n<sup>2</sup>)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Karatsuba Multiplication</strong></td>
+                    <td><span class="math">3T(n/2) + Θ(n)</span></td>
+                    <td><span class="math">a=3, b=2, Θ(n)</span></td>
+                    <td><span class="math">n<sup>log<sub>2</sub> 3</sup> ≈ n<sup>1.585</sup></span></td>
+                    <td>Master Case 1</td>
+                    <td class="cell-optimal"><span class="math">Θ(n<sup>1.585</sup>)</span></td>
+                    <td><span class="math">Θ(n<sup>2</sup>)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Strassen Matrix Mult.</strong></td>
+                    <td><span class="math">7T(n/2) + Θ(n<sup>2</sup>)</span></td>
+                    <td><span class="math">a=7, b=2, Θ(n<sup>2</sup>)</span></td>
+                    <td><span class="math">n<sup>log<sub>2</sub> 7</sup> ≈ n<sup>2.807</sup></span></td>
+                    <td>Master Case 1</td>
+                    <td class="cell-optimal"><span class="math">Θ(n<sup>2.807</sup>)</span></td>
+                    <td><span class="math">Θ(n<sup>3</sup>)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cooley–Tukey FFT</strong></td>
+                    <td><span class="math">2T(n/2) + Θ(n)</span></td>
+                    <td><span class="math">a=2, b=2, Θ(n)</span></td>
+                    <td><span class="math">n<sup>1</sup> = n</span></td>
+                    <td>Master Case 2</td>
+                    <td class="cell-optimal"><span class="math">Θ(n log n)</span></td>
+                    <td><span class="math">Θ(n<sup>2</sup>)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Randomized Quickselect</strong></td>
+                    <td><span class="math">T(αn) + Θ(n)</span></td>
+                    <td><span class="math">E[α] ≤ 3/4, Θ(n)</span></td>
+                    <td><span class="math">n<sup>0</sup> = 1</span></td>
+                    <td>Master Case 3</td>
+                    <td class="cell-highlight"><span class="math">Θ(n)</span> expected</td>
+                    <td><span class="math">Θ(n log n)</span> sort</td>
+                  </tr>
+                  <tr>
+                    <td><strong>BFPRT Median-of-Medians</strong></td>
+                    <td><span class="math">T(n/5) + T(7n/10) + Θ(n)</span></td>
+                    <td><span class="math">1/5 + 7/10 = 9/10 &lt; 1</span></td>
+                    <td><span class="math">p &lt; 1</span> (Akra–Bazzi)</td>
+                    <td>Root-Dominated</td>
+                    <td class="cell-optimal"><span class="math">Θ(n)</span> worst-case</td>
+                    <td><span class="math">Θ(n log n)</span> sort</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Use this slide as a synthesis checkpoint. Ask students to identify examples of all three Master Theorem regimes in the table: Case 1 (Karatsuba, Strassen), Case 2 (Binary Search, Merge Sort, Closest Pair, FFT), and Case 3 / Root-Dominated (Quickselect, BFPRT).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: INTERACTIVE SELF-ASSESSMENT QUIZ (2 QUESTIONS)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Interactive Self-Assessment Quiz</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Click an option on each card to verify your reasoning</span>
+          </div>
+          <div class="slide-body grid-2">
+            <!-- Quiz 1 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Consider the recurrence <span class="math">T(n) = 4 T(n/2) + n<sup>2</sup> log<sup>2</sup> n</span>. What is its tight asymptotic bound?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Case 3 requires f(n) = Ω(n^(2+ε)) to be polynomially larger than n^2, but log^2 n grows slower than n^ε for any ε > 0.">
+                  <strong>A.</strong> <span class="math">Θ(n<sup>2</sup> log<sup>2</sup> n)</span> by Master Theorem Case 3
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Here a=4, b=2 so n^(log_2 4) = n^2. Since f(n) = Θ(n^2 log^k n) with k=2, Extended Case 2 multiplies by an extra log n factor, giving Θ(n^2 log^3 n).">
+                  <strong>B.</strong> <span class="math">Θ(n<sup>2</sup> log<sup>3</sup> n)</span> by Extended Master Case 2 (<span class="math">k = 2</span>)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The watershed is n^2, and f(n) is larger—not smaller—than n^2, so Case 1 does not apply.">
+                  <strong>C.</strong> <span class="math">Θ(n<sup>2</sup>)</span> by Master Theorem Case 1
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Each of the log_2 n levels contributes n^2 log^2(n/2^j), which sums to Θ(n^2 log^3 n), not n^3.">
+                  <strong>D.</strong> <span class="math">Θ(n<sup>3</sup>)</span>
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz 2 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In the Closest Pair of Points algorithm, what happens to the time complexity if we re-sort the strip <span class="math">S<sub>y</sub></span> by <span class="math">y</span>-coordinate from scratch inside every recursive call?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="In the worst case, all n points can lie inside the 2δ strip, making the sort inside Combine take Θ(n log n) work at the root level.">
+                  <strong>A.</strong> Still <span class="math">Θ(n log n)</span> because the strip is sparse
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Re-sorting inside Combine costs f(n) = Θ(n log n). By Extended Master Case 2 (a=2, b=2, k=1), T(n) = 2T(n/2) + Θ(n log n) = Θ(n log^2 n).">
+                  <strong>B.</strong> Degrades to <span class="math">Θ(n log<sup>2</sup> n)</span> (Master Case 2 with <span class="math">k = 1</span>)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Sorting takes Θ(n log n), not Θ(n^2), so it does not degrade all the way to quadratic time.">
+                  <strong>C.</strong> Degrades to <span class="math">Θ(n<sup>2</sup>)</span> (Master Case 3)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Pre-sorting P_y once at the top level and filtering in O(n) is only needed for time complexity, not correctness.">
+                  <strong>D.</strong> The algorithm becomes incorrect and misses cross-pairs
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Give students 60 seconds to discuss both questions in pairs before clicking the options. Both questions test the exact boundary between Case 2 (<span class="math">log<sup>k</sup> n</span> factors) and Case 3 (<span class="math">n<sup>ε</sup></span> polynomial factors).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: PARADIGM CONNECTIONS & FRONTIER (CACHE-OBLIVIOUS D&C)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Algorithmic Frontier</span>
+              <h2>Paradigm Connections &amp; Cache-Oblivious Divide and Conquer</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Recursive subdivision automatically adapts to every level of the memory hierarchy</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="grid-3">
+              <div class="card">
+                <h3>D&amp;C vs. Greedy (Lecture 02)</h3>
+                <p>Greedy is the degenerate <span class="math">a = 1</span> limit where a local structural invariant (Exchange Argument) lets us commit to <strong>one branch immediately</strong> without solving sibling subproblems or running a Combine phase.</p>
+              </div>
+              <div class="card">
+                <h3>D&amp;C vs. Backtracking (Lecture 03)</h3>
+                <p>When <span class="math">b ≈ 1</span> (<span class="math">T(n) = a T(n−1) + O(1)</span>), the recursion tree explodes to <span class="math">Θ(a<sup>n</sup>)</span> leaves. Backtracking and Branch &amp; Bound survive only by pruning infeasible/suboptimal subtrees.</p>
+              </div>
+              <div class="card">
+                <h3>D&amp;C vs. Dynamic Programming (Lecture 04)</h3>
+                <p>D&amp;C requires <strong>disjoint</strong> subproblems. When recursive subproblems <strong>overlap</strong> heavily (e.g., <span class="math">Θ(n<sup>2</sup>)</span> distinct states visited <span class="math">2<sup>n</sup></span> times), top-down D&amp;C must be memoized into a DAG.</p>
+              </div>
+            </div>
+
+            <div class="theorem-box">
+              <div class="box-title"><span>Frontier Spotlight — Cache-Oblivious Algorithms (Frigo, Leiserson, Prokop, Ramachandran 1999)</span></div>
+              <p>In the <strong>Ideal-Cache Model</strong> (cache size <span class="math">M</span>, block transfer size <span class="math">B</span>, both unknown to the code), recursive Divide and Conquer naturally achieves optimal spatial and temporal locality across <em>all</em> cache levels (L1, L2, L3, RAM, SSD) simultaneously: as soon as a recursive subproblem reaches size <span class="math">n<sub>j</sub> ≤ M</span>, its entire subtree fits in cache with zero further capacity misses!</p>
+              <div class="math-block">
+                <span class="math">Q<sub>Cache-Oblivious MatMul</sub>(n) = Θ(<span class="frac"><span class="num">n<sup>3</sup></span><span class="den">B √M</span></span>)</span> cache misses &nbsp;&nbsp;·&nbsp;&nbsp;
+                <span class="math">Q<sub>Funnelsort</sub>(n) = Θ(<span class="frac"><span class="num">n</span><span class="den">B</span></span> log<sub>M/B</sub> (<span class="frac"><span class="num">n</span><span class="den">B</span></span>))</span> (Optimal I/O bound!)
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude the lecture by connecting theory to hardware reality: modern CPUs are memory-bandwidth bound, and recursive D&amp;C (like recursive Z-Morton matrix layout and FFTW's recursive planner) beats flat loops precisely because recursion trees fit inside L1/L2/L3 caches automatically without knowing cache sizes <span class="math">(M, B)</span>!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

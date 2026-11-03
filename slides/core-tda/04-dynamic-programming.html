@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 04: Dynamic Programming — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 04</span>
+        <span class="deck-title-bar">04 · Dynamic Programming &amp; Bellman Optimality</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & OBJECTIVES -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Core Paradigm IV</span>
+          <h1>Dynamic Programming &amp; Structural Optimality</h1>
+          <p class="lecture-subtitle">
+            Transforming exponential search spaces into polynomial-time DAG evaluations via Bellman's Principle of Optimality, state-space compression, and topological recurrence design.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>When a local greedy choice fails, how can we systematically cache overlapping subproblems to compute global optima?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Canonical Models</h4>
+              <p>Weighted Intervals, Knapsack, Sequence Alignment, Bellman-Ford, Tree &amp; Bitmask DP</p>
+            </div>
+            <div class="meta-card">
+              <h4>Signature Case Study</h4>
+              <p>Stratified Triangular Pyramid Digraphs: <span class="math">O(N!) → Θ(N)</span> Layer DP</p>
+            </div>
+            <div class="meta-card">
+              <h4>Complexity Nuance</h4>
+              <p>Weak NP-Completeness, Pseudo-Polynomial Time <span class="math">O(n · 2<sup>b</sup>)</span>, Hirschberg Space Reduction</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 04 on Dynamic Programming (DP). Unlike Divide and Conquer—which partitions an instance into disjoint subproblems—Dynamic Programming targets problems where subproblems overlap heavily and local greedy choices fail. Emphasize that "Programming" here is Richard Bellman's 1950s term for tabular mathematical optimization, not writing source code.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: BELLMAN'S PRINCIPLE OF OPTIMALITY & IMPLICIT DAG VIEW -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Theoretical Foundations</span>
+              <h2>Bellman's Principle of Optimality &amp; Implicit DAG View</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every valid DP recurrence is shortest/longest path on a state DAG</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 280" role="img" aria-label="Exponential Recursion Tree vs Polynomial State DAG">
+                <!-- Left: Exponential Tree -->
+                <text x="145" y="24" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Naive Recursion Tree: O(2ⁿ) Calls</text>
+                <line x1="145" y1="55" x2="85" y2="115" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="145" y1="55" x2="205" y2="115" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="85" y1="115" x2="50" y2="180" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="85" y1="115" x2="120" y2="180" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <line x1="205" y1="115" x2="170" y2="180" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <line x1="205" y1="115" x2="240" y2="180" stroke="var(--svg-edge)" stroke-width="2" />
+                <circle cx="145" cy="55" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <text x="145" y="60" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">F(4)</text>
+                <circle cx="85" cy="115" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <text x="85" y="120" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">F(3)</text>
+                <circle cx="205" cy="115" r="20" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="205" y="120" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">F(2)</text>
+                <circle cx="50" cy="180" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="50" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">F(2)</text>
+                <circle cx="120" cy="180" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="120" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="11">F(1)</text>
+                <circle cx="170" cy="180" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="170" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="11">F(1)</text>
+                <circle cx="240" cy="180" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="240" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="11">F(0)</text>
+                <text x="145" y="235" text-anchor="middle" fill="var(--text-muted)" font-size="12">Duplicate subtrees recomputed</text>
+
+                <!-- Divider -->
+                <line x1="295" y1="20" x2="295" y2="255" stroke="var(--border-subtle)" stroke-dasharray="5,5" stroke-width="2" />
+
+                <!-- Right: Collapsed State DAG -->
+                <text x="450" y="24" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="13">Collapsed DP State DAG: Θ(n) States</text>
+                <path d="M 335 135 Q 370 85 405 135" fill="none" stroke="var(--svg-highlight)" stroke-width="2.5" />
+                <path d="M 335 135 Q 405 55 475 135" fill="none" stroke="var(--svg-edge)" stroke-width="2" />
+                <path d="M 405 135 Q 440 85 475 135" fill="none" stroke="var(--svg-highlight)" stroke-width="2.5" />
+                <path d="M 405 135 Q 475 195 545 135" fill="none" stroke="var(--svg-edge)" stroke-width="2" />
+                <path d="M 475 135 Q 510 85 545 135" fill="none" stroke="var(--svg-highlight)" stroke-width="2.5" />
+                <circle cx="335" cy="135" r="20" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="335" y="140" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">S₀</text>
+                <circle cx="405" cy="135" r="20" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="405" y="140" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">S₁</text>
+                <circle cx="475" cy="135" r="20" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="475" y="140" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">S₂</text>
+                <circle cx="545" cy="135" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <text x="545" y="140" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">Sₙ</text>
+                <text x="450" y="235" text-anchor="middle" fill="var(--text-muted)" font-size="12">Topological order: each state evaluated once</text>
+              </svg>
+              <div class="diagram-caption">Figure 4.1: Memoization collapses an exponential call tree into a polynomial-size Directed Acyclic Graph (DAG).</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Bellman's Principle of Optimality (1957)</span></div>
+                <p>An optimal policy has the property that whatever the initial state and initial decision are, the remaining decisions must constitute an <strong>optimal policy</strong> with regard to the state resulting from the first decision.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Three Pillar Requirements</span></div>
+                <ul>
+                  <li><strong>Optimal Substructure:</strong> Global optimum contains optima of well-defined subproblems.</li>
+                  <li><strong>Overlapping Subproblems:</strong> Recursive branching revisits the same polynomial set of states <span class="math">V<sub>DP</sub></span>.</li>
+                  <li><strong>Acyclicity (No Circular Dependencies):</strong> Dependency graph <span class="math">G = (V<sub>DP</sub>, E<sub>DP</sub>)</span> is a DAG.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Stress the third requirement: acyclicity. If state A depends on state B and state B depends on state A with positive or negative cycles, standard DP fails unless we unfold states by path length (as Bellman-Ford does over V-1 steps).
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: TOP-DOWN MEMOIZATION VS BOTTOM-UP TABULATION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Execution Strategies</span>
+              <h2>Top-Down Memoization vs. Bottom-Up Tabulation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Identical asymptotic work <span class="math">Θ(|V<sub>DP</sub>| + |E<sub>DP</sub>|)</span>, distinct engineering trade-offs</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Top-Down Memoization (DFS + Cache)</th>
+                    <th>Bottom-Up Tabulation (Topological Iteration)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Traversal Order</strong></td>
+                    <td>Lazy on-demand DFS from target state <span class="math">S<sub>target</sub></span></td>
+                    <td>Explicit topological sort of state DAG from base cases</td>
+                  </tr>
+                  <tr>
+                    <td><strong>State Reachability</strong></td>
+                    <td class="cell-optimal">Visits only reachable states from initial query</td>
+                    <td>Computes every state in the index grid</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Call Stack &amp; Overhead</strong></td>
+                    <td>Recursion depth <span class="math">O(D)</span>; hash/lookup overhead</td>
+                    <td class="cell-optimal">Zero recursion overhead; contiguous cache-friendly loops</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Space Reduction</strong></td>
+                    <td>Must retain full memo table of visited states</td>
+                    <td class="cell-optimal">Supports rolling arrays (drop dimension <span class="math">O(nW) → O(W)</span>)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="insight-box">
+                <div class="box-title"><span>Universal DP Complexity Metatheorem</span></div>
+                <p>If a DP has <span class="math">|V<sub>DP</sub>|</span> states and each state aggregates over at most <span class="math">d</span> predecessor transitions in <span class="math">O(1)</span> time per transition, total runtime is:</p>
+                <div class="math-block">
+                  <span class="math">T(n) = Θ(|V<sub>DP</sub>| + |E<sub>DP</sub>|) = O(|V<sub>DP</sub>| · d)</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>When to Prefer Which?</h3>
+                <ul>
+                  <li><strong>Use Top-Down</strong> when the state space is sparse (e.g., game trees, digit DP, irregular constraints) and many grid states are unreachable.</li>
+                  <li><strong>Use Bottom-Up</strong> when the state grid is dense (e.g., Edit Distance, Floyd-Warshall) or memory limits demand rolling rows.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Students often ask whether Memoization or Tabulation is "better". Point to the table: Top-Down wins when the reachable subgraph is a tiny fraction of the Cartesian product of state parameters; Bottom-Up wins in tight inner loops and when space optimization is required.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: WEIGHTED INTERVAL SCHEDULING -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical 1D Model</span>
+              <h2>Weighted Interval Scheduling &amp; Predecessor <span class="math">p(j)</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sorting by finish time + binary search yields <span class="math">O(n \log n)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Bellman Recurrence (Sorted by <span class="math">f₁ ≤ f₂ ≤ … ≤ fₙ</span>)</span></div>
+                <p>Define <span class="math">p(j)</span> as the largest index <span class="math">i &lt; j</span> such that interval <span class="math">i</span> is compatible with <span class="math">j</span> (<span class="math">fᵢ ≤ sⱼ</span>), or <span class="math">0</span> if none exists:</p>
+                <div class="math-block">
+                  <span class="math">OPT(j) = \max\big\{\, vⱼ + OPT(p(j)),\;\; OPT(j - 1) \,\big\}</span>
+                </div>
+              </div>
+              <pre class="code-block"><code class="language-python">from bisect import bisect_right
+
+def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
+    # intervals: (start, finish, weight) -> sort by finish
+    iv = sorted(intervals, key=lambda x: x[1])
+    ends = [f for _, f, _ in iv]
+    n = len(iv)
+    dp = [0] * (n + 1)
+    for j in range(1, n + 1):
+        s_j, f_j, v_j = iv[j - 1]
+        p_j = bisect_right(ends, s_j, 0, j - 1)
+        dp[j] = max(dp[j - 1], v_j + dp[p_j])
+    return dp[n]</code></pre>
+            </div>
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th><span class="math">j</span></th>
+                      <th>Interval <span class="math">[sⱼ, fⱼ)</span></th>
+                      <th>Weight <span class="math">vⱼ</span></th>
+                      <th><span class="math">p(j)</span></th>
+                      <th><span class="math">vⱼ + OPT(p(j))</span> vs <span class="math">OPT(j-1)</span></th>
+                      <th><span class="math">OPT(j)</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1</td>
+                      <td><code>[1, 3)</code></td>
+                      <td>4</td>
+                      <td>0</td>
+                      <td><code>4 + 0</code> vs <code>0</code></td>
+                      <td class="cell-highlight">4</td>
+                    </tr>
+                    <tr>
+                      <td>2</td>
+                      <td><code>[2, 5)</code></td>
+                      <td>7</td>
+                      <td>0</td>
+                      <td><code>7 + 0</code> vs <code>4</code></td>
+                      <td class="cell-highlight">7</td>
+                    </tr>
+                    <tr>
+                      <td>3</td>
+                      <td><code>[3, 6)</code></td>
+                      <td>5</td>
+                      <td>1</td>
+                      <td><code>5 + 4 = 9</code> vs <code>7</code></td>
+                      <td class="cell-optimal">9</td>
+                    </tr>
+                    <tr>
+                      <td>4</td>
+                      <td><code>[5, 8)</code></td>
+                      <td>6</td>
+                      <td>2</td>
+                      <td><code>6 + 7 = 13</code> vs <code>9</code></td>
+                      <td class="cell-optimal">13</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Why <span class="math">O(n \log n)</span> Total Time?</span></div>
+                <p>Sorting takes <span class="math">O(n \log n)</span>, computing all <span class="math">p(j)</span> via binary search takes <span class="math">O(n \log n)</span>, and the <span class="math">n</span> transitions take <span class="math">O(1)</span> each.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through j=3 and j=4 in the trace table. At j=3 ([3,6), weight 5), compatible predecessor is j=1 ([1,3), weight 4), giving 9 &gt; 7. Then at j=4 ([5,8), weight 6), its predecessor is j=2 ([2,5), OPT(2)=7), giving 6 + 7 = 13 &gt; 9! Notice how OPT(2) was temporarily beaten by OPT(3) at step 3, yet became the crucial prefix for step 4.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: WHY GREEDY FAILS ON WEIGHTED INTERVALS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Counterexample Analysis</span>
+              <h2>Why Every Natural Greedy Heuristic Fails on Weights</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Local exchange arguments collapse when cardinality ≠ value</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 265" role="img" aria-label="Weighted Interval Counterexamples">
+                <!-- Case 1: Earliest Finish Time Fails -->
+                <text x="20" y="28" fill="var(--accent-rose)" font-weight="bold" font-size="13">Failure 1: Earliest Finish Time (Picks [1, 3) w=1, blocks [2, 9) w=100)</text>
+                <rect x="40" y="42" width="110" height="32" rx="6" fill="var(--box-counter-bg)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="95" y="63" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">I₁: [1, 3) w = 1</text>
+                <rect x="95" y="82" width="420" height="32" rx="6" fill="var(--box-theorem-bg)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="305" y="103" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">I₂ (OPT): [2, 9) w = 100</text>
+
+                <line x1="20" y1="132" x2="560" y2="132" stroke="var(--border-subtle)" stroke-dasharray="4,4" />
+
+                <!-- Case 2: Heaviest Weight First Fails -->
+                <text x="20" y="158" fill="var(--accent-rose)" font-weight="bold" font-size="13">Failure 2: Maximum Weight First (Picks [3, 7) w=10, blocks two w=8 intervals)</text>
+                <rect x="40" y="172" width="210" height="32" rx="6" fill="var(--box-theorem-bg)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="145" y="193" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">A₁ (OPT): [1, 4) w = 8</text>
+                <rect x="310" y="172" width="210" height="32" rx="6" fill="var(--box-theorem-bg)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="415" y="193" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">A₂ (OPT): [6, 9) w = 8</text>
+                <rect x="175" y="214" width="210" height="32" rx="6" fill="var(--box-counter-bg)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="280" y="235" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">B (Greedy): [3, 7) w = 10</text>
+              </svg>
+              <div class="diagram-caption">Figure 4.2: Two adversarial gadgets refuting Earliest-Finish-Time and Maximum-Weight-First heuristics.</div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Where the Exchange Proof Breaks</span></div>
+                <p>In unweighted scheduling, replacing the first interval <span class="math">y₁ ∈ O*</span> with earliest-finishing <span class="math">x₁</span> preserves total count (<span class="math">1 = 1</span>). With weights, <span class="math">v(x₁)</span> can be arbitrarily smaller than <span class="math">v(y₁)</span>, or a single heavy interval can straddle two compatible intervals with <span class="math">v(A₁) + v(A₂) &gt; v(B)</span>.</p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Why DP Succeeds</span></div>
+                <p>Instead of committing irrevocably to <span class="math">j</span> or discarding <span class="math">j</span>, the binary recurrence <span class="math">\max\{vⱼ + OPT(p(j)), OPT(j-1)\}</span> evaluates <strong>both</strong> branches in <span class="math">O(1)</span> amortized time via cached prefix optima.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Connect directly back to Lecture 02 (Greedy Algorithms). In Lecture 02, earliest-finish-time worked because every interval contributed 1 to the objective. The moment weights vary, one choice can invalidate multiple non-overlapping partners, requiring us to maintain prefix optima for all finish times.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: 0/1 KNAPSACK VS UNBOUNDED KNAPSACK & PSEUDO-POLYNOMIAL TIME -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">2D State Expansion &amp; Complexity Theory</span>
+              <h2>0/1 Knapsack vs. Unbounded Knapsack &amp; Pseudo-Polynomial Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway"><span class="math">O(nW)</span> is exponential in the binary input length <span class="math">b = \lceil \log₂ W \rceil</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>0/1 vs. Unbounded Recurrences</span></div>
+                <p><strong>0/1 Knapsack</strong> (at most 1 copy of item <span class="math">i</span>; transitions from row <span class="math">i-1</span>):</p>
+                <div class="math-block">
+                  <span class="math">DP[i][w] = \max\big\{\, DP[i-1][w],\;\; vᵢ + DP[i-1][w - wᵢ] \,\big\}</span>
+                </div>
+                <p><strong>Unbounded Knapsack</strong> (unlimited copies; transitions within state <span class="math">w</span>):</p>
+                <div class="math-block">
+                  <span class="math">U[w] = \max_{wᵢ ≤ w} \big\{\, vᵢ + U[w - wᵢ] \,\big\}</span>
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Item <span class="math">(wᵢ, vᵢ)</span></th>
+                      <th><span class="math">w=0</span></th>
+                      <th><span class="math">w=1</span></th>
+                      <th><span class="math">w=2</span></th>
+                      <th><span class="math">w=3</span></th>
+                      <th><span class="math">w=4</span></th>
+                      <th><span class="math">w=5</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1: <code>(2, $3)</code></td>
+                      <td>0</td><td>0</td><td class="cell-highlight">3</td><td>3</td><td>3</td><td>3</td>
+                    </tr>
+                    <tr>
+                      <td>2: <code>(3, $4)</code></td>
+                      <td>0</td><td>0</td><td>3</td><td class="cell-highlight">4</td><td>4</td><td class="cell-optimal">7</td>
+                    </tr>
+                    <tr>
+                      <td>3: <code>(4, $6)</code></td>
+                      <td>0</td><td>0</td><td>3</td><td>4</td><td class="cell-highlight">6</td><td class="cell-optimal">7</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="proof-box stack">
+              <div class="box-title"><span>Proof: Why <span class="math">O(nW)</span> is Pseudo-Polynomial (Press Space)</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Input Encoding Size:</strong> In complexity theory, an integer capacity <span class="math">W</span> is encoded in binary using <span class="math">b = \lfloor \log₂ W \rfloor + 1 = Θ(\log W)</span> bits.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Magnitude vs. Bit-Length:</strong> Expressing <span class="math">W</span> in terms of its bit-length <span class="math">b</span> yields <span class="math">W = Θ(2<sup>b</sup>)</span>.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>True Asymptotic Growth:</strong> Substituting <span class="math">W = 2<sup>b</sup></span> into the table size <span class="math">O(nW)</span> gives:</p>
+              <div class="math-block fragment">
+                <span class="math">T(n, b) = Θ(n · W) = Θ(n · 2<sup>b</sup>)</span>
+              </div>
+              <p class="fragment"><span class="step-badge">4</span><strong>Conclusion:</strong> If <span class="math">W = 10^{12}</span> (<span class="math">b ≈ 40</span> bits), <span class="math">O(nW)</span> requires <span class="math">10^{12} n</span> operations. Thus 0/1 Knapsack is <strong>weakly NP-complete</strong>: polynomial in unary, exponential in binary. <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Use the progressive reveal (Space) to walk through the pseudo-polynomial proof carefully. Students frequently think O(nW) means P = NP since Knapsack is NP-complete. Clarify that polynomial time means polynomial in the bit-length of the input representation, and W requires only log2(W) bits to write down.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: SEQUENCE ALIGNMENT / LEVENSHTEIN EDIT DISTANCE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">2D Grid DP &amp; Backpointers</span>
+              <h2>Sequence Alignment &amp; Levenshtein Edit Distance</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Optimal value takes <span class="math">Θ(mn)</span>; optimal alignment is traced backward in <span class="math">O(m + n)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Needleman-Wunsch / Levenshtein Recurrence</span></div>
+                <p>For strings <span class="math">X[1..m]</span> and <span class="math">Y[1..n]</span> with gap penalty <span class="math">δ</span> and mismatch cost <span class="math">α(xᵢ, yⱼ)</span>:</p>
+                <div class="math-block">
+                  <span class="math">E[i][j] = \min\Big\{\, E[i-1][j-1] + α(xᵢ, yⱼ),\;\; E[i-1][j] + δ,\;\; E[i][j-1] + δ \,\Big\}</span>
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th><span class="math">X \ Y</span></th>
+                      <th><code>ε</code></th>
+                      <th><code>A</code></th>
+                      <th><code>L</code></th>
+                      <th><code>G</code></th>
+                      <th><code>O</code></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>ε</code></td>
+                      <td class="cell-optimal">0</td><td>1</td><td>2</td><td>3</td><td>4</td>
+                    </tr>
+                    <tr>
+                      <td><code>A</code></td>
+                      <td>1</td><td class="cell-optimal">0 ↖</td><td class="cell-optimal">1 ←</td><td>2</td><td>3</td>
+                    </tr>
+                    <tr>
+                      <td><code>G</code></td>
+                      <td>2</td><td>1</td><td>1</td><td class="cell-optimal">1 ↖</td><td>2</td>
+                    </tr>
+                    <tr>
+                      <td><code>O</code></td>
+                      <td>3</td><td>2</td><td>2</td><td>2</td><td class="cell-optimal">1 ↖</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="stack">
+              <pre class="code-block"><code class="language-python">def edit_distance_align(X: str, Y: str) -> tuple[int, list[str]]:
+    m, n = len(X), len(Y)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m + 1): dp[i][0] = i
+    for j in range(n + 1): dp[0][j] = j
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            cost = 0 if X[i - 1] == Y[j - 1] else 1
+            dp[i][j] = min(
+                dp[i - 1][j - 1] + cost,  # Match / Substitute (↖)
+                dp[i - 1][j] + 1,         # Delete X[i-1] (↑)
+                dp[i][j - 1] + 1          # Insert Y[j-1] (←)
+            )
+    # Backpointer reconstruction in O(m + n)
+    i, j, ops = m, n, []
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and dp[i][j] == dp[i-1][j-1] + (X[i-1] != Y[j-1]):
+            ops.append(f"{X[i-1]}->{Y[j-1]}"); i -= 1; j -= 1
+        elif i > 0 and dp[i][j] == dp[i - 1][j] + 1:
+            ops.append(f"del {X[i-1]}"); i -= 1
+        else:
+            ops.append(f"ins {Y[j-1]}"); j -= 1
+    return dp[m][n], ops[::-1]</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the table on the bottom left: aligning "AGO" with "ALGO" has edit distance 1 (insert 'L'). Point out that storing explicit backpointers is optional when we can re-test the 3 neighbors in O(1) time during the backward walk from (m, n) to (0, 0).
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: SHORTEST PATHS WITH NEGATIVE EDGES (BELLMAN-FORD & FLOYD-WARSHALL) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">DP on General Graphs</span>
+              <h2>Shortest Paths: Bellman-Ford &amp; Floyd-Warshall</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Unfolding cycles by edge-count <span class="math">i</span> or intermediate vertex set <span class="math">\{1..k\}</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Bellman-Ford: Edge-Budget Parameterization</span></div>
+                <p>Since a general graph <span class="math">G=(V,E)</span> may contain cycles, we restore acyclicity by indexing states by hop budget <span class="math">i ∈ \{0, …, V-1\}</span>:</p>
+                <div class="math-block">
+                  <span class="math">d^{(i)}(v) = \min\Big\{\, d^{(i-1)}(v),\;\; \min_{(u,v) ∈ E} \{ d^{(i-1)}(u) + w(u,v) \} \,\Big\}</span>
+                </div>
+                <p><strong>Negative Cycle Detection:</strong> A negative cycle is reachable from <span class="math">s</span> iff <span class="math">d^{(V)}(v) &lt; d^{(V-1)}(v)</span> for some <span class="math">v ∈ V</span>. Runtime: <span class="math">Θ(VE)</span>.</p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why Dijkstra's Greedy Rule Fails</span></div>
+                <p>Dijkstra assumes adding an edge never decreases path weight. With <span class="math">w(u,v) &lt; 0</span>, a longer prefix path can later drop below an already-finalized vertex distance.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Floyd-Warshall: Intermediate Vertex Restriction</span></div>
+                <p>Let <span class="math">D^{(k)}[i][j]</span> be the shortest path from <span class="math">i</span> to <span class="math">j</span> using only internal vertices from <span class="math">\{1, 2, …, k\}</span>:</p>
+                <div class="math-block">
+                  <span class="math">D^{(k)}[i][j] = \min\Big\{\, D^{(k-1)}[i][j],\;\; D^{(k-1)}[i][k] + D^{(k-1)}[k][j] \,\Big\}</span>
+                </div>
+                <p><strong>All-Pairs Complexity:</strong> <span class="math">Θ(V³)</span> time and <span class="math">Θ(V²)</span> in-place space. Negative cycle exists iff <span class="math">D^{(V)}[i][i] &lt; 0</span> for some <span class="math">i</span>.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Crucial Loop Order Invariant</span></div>
+                <p>In Floyd-Warshall, the intermediate vertex <span class="math">k</span> <strong>must</strong> be the outermost loop: <code>for k: for i: for j:</code>. Swapping <code>i, j, k</code> breaks the prefix induction on <span class="math">\{1..k\}</span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare how Bellman-Ford and Floyd-Warshall turn a potentially cyclic graph into an acyclic DP DAG: Bellman-Ford adds a "number of edges used" coordinate i in 0..V-1, while Floyd-Warshall adds an "allowed intermediate vertex prefix" coordinate k in 0..V.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: DP ON TREES & BITMASK DP -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Structural &amp; Subset State Spaces</span>
+              <h2>DP on Trees (MWIS) &amp; Bitmask DP (Held-Karp TSP)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Subtrees yield linear <span class="math">Θ(n)</span> DP; subsets compress <span class="math">n!</span> permutations into <span class="math">n² 2ⁿ</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Tree DP: Max-Weight Independent Set (MWIS)</span></div>
+                <p>Root the tree at <span class="math">r</span>. For each node <span class="math">u</span>, compute two states over its subtree <span class="math">Tᵤ</span> in post-order:</p>
+                <div class="math-block">
+                  <span class="math">I[u] = w(u) + ∑_{v ∈ \text{children}(u)} E[v]</span><br/>
+                  <span class="math">E[u] = ∑_{v ∈ \text{children}(u)} \max\big\{ I[v],\; E[v] \big\}</span>
+                </div>
+                <p>Where <span class="math">I[u]</span> includes <span class="math">u</span> (forcing all children excluded) and <span class="math">E[u]</span> excludes <span class="math">u</span>. Total time: <span class="math">Θ(n)</span>.</p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>NP-Hard on Graphs, Linear on Trees</span></div>
+                <p>Removing a tree node disconnects its children's subtrees completely—eliminating cross-edges and enabling exact post-order synthesis.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Bitmask DP: Held-Karp TSP (1962)</span></div>
+                <p>Instead of tracking the full visitation order (<span class="math">n!</span> permutations), only the <strong>visited subset</strong> <span class="math">S ⊆ V</span> (encoded as an <span class="math">n</span>-bit integer mask) and the <strong>current endpoint</strong> <span class="math">v ∈ S</span> matter:</p>
+                <div class="math-block">
+                  <span class="math">C(S, v) = \min_{u ∈ S \setminus \{v\}} \Big\{\, C(S \setminus \{v\}, u) + d(u, v) \,\Big\}</span>
+                </div>
+                <p><strong>Complexity:</strong> <span class="math">|V<sub>DP</sub>| = n · 2ⁿ</span> states, <span class="math">O(n)</span> transitions per state ⇒ <span class="math">Θ(n² 2ⁿ)</span> time vs. <span class="math">Θ(n!)</span> brute force.</p>
+              </div>
+              <div class="card">
+                <h3>Concrete Speedup at <span class="math">n = 20</span> Cities</h3>
+                <p>Brute force <span class="math">20! ≈ 2.43 × 10^{18}</span> operations (centuries) vs. Held-Karp <span class="math">20² · 2^{20} ≈ 4.19 × 10⁸</span> operations (&lt; 0.5 seconds).</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Held-Karp is a prime example of state compression: to extend a partial tour from city v to the remaining unvisited cities V \ S, we do not care in what order the cities in S \ {v} were visited, only that the set S was visited and we currently stand at v.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: SIGNATURE CASE STUDY PART 1 — STRATIFIED TRIANGULAR PYRAMID DIGRAPH -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Signature Case Study · Part I (Geometry &amp; Topology)</span>
+              <h2>Stratified Triangular Pyramid Digraph (<span class="math">k</span>-Level Lattice)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exploiting layered decomposition <span class="math">V = ⋃<sub>r=1</sub><sup>k</sup> L<sub>r</sub></span> to tame cyclic subgraphs</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 310" role="img" aria-label="Stratified Triangular Pyramid Digraph">
+                <!-- Layer Backgrounds -->
+                <polygon points="300,18 235,68 365,68" fill="rgba(96, 165, 250, 0.10)" stroke="var(--accent-primary)" stroke-dasharray="4,3" />
+                <text x="155" y="48" fill="var(--accent-primary)" font-size="12" font-weight="bold">Layer L₁ (|L₁| = 1)</text>
+
+                <polygon points="300,88 180,175 420,175" fill="rgba(45, 212, 191, 0.09)" stroke="var(--accent-teal)" stroke-dasharray="4,3" />
+                <text x="105" y="138" fill="var(--accent-teal)" font-size="12" font-weight="bold">Layer L₂ (|L₂| = 3)</text>
+
+                <polygon points="300,192 120,295 480,295" fill="rgba(251, 191, 36, 0.08)" stroke="var(--accent-amber)" stroke-dasharray="4,3" />
+                <text x="55" y="255" fill="var(--accent-amber)" font-size="12" font-weight="bold">Layer L₃ (|L₃| = 6)</text>
+
+                <!-- Inter-layer downward arcs (L1 -> L2) -->
+                <line x1="300" y1="48" x2="300" y2="112" stroke="var(--svg-highlight)" stroke-width="2.5" />
+                <line x1="300" y1="48" x2="245" y2="155" stroke="var(--svg-edge)" stroke-width="1.8" stroke-dasharray="3,3" />
+                <line x1="300" y1="48" x2="355" y2="155" stroke="var(--svg-edge)" stroke-width="1.8" stroke-dasharray="3,3" />
+
+                <!-- Intra-layer directed 3-cycle in L2 -->
+                <line x1="300" y1="112" x2="245" y2="155" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <line x1="245" y1="155" x2="355" y2="155" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <line x1="355" y1="155" x2="300" y2="112" stroke="var(--accent-teal)" stroke-width="2.5" />
+
+                <!-- Inter-layer downward arcs (L2 -> L3) -->
+                <line x1="300" y1="112" x2="300" y2="212" stroke="var(--svg-edge)" stroke-width="1.8" stroke-dasharray="3,3" />
+                <line x1="245" y1="155" x2="245" y2="248" stroke="var(--svg-edge)" stroke-width="1.8" stroke-dasharray="3,3" />
+                <line x1="355" y1="155" x2="355" y2="248" stroke="var(--svg-highlight)" stroke-width="2.5" />
+
+                <!-- Intra-layer triangle edges in L3 -->
+                <line x1="300" y1="212" x2="245" y2="248" stroke="var(--accent-amber)" stroke-width="2" />
+                <line x1="245" y1="248" x2="355" y2="248" stroke="var(--accent-amber)" stroke-width="2" />
+                <line x1="355" y1="248" x2="300" y2="212" stroke="var(--accent-amber)" stroke-width="2" />
+                <line x1="245" y1="248" x2="195" y2="282" stroke="var(--accent-amber)" stroke-width="2" />
+                <line x1="195" y1="282" x2="300" y2="282" stroke="var(--accent-amber)" stroke-width="2" />
+                <line x1="300" y1="282" x2="245" y2="248" stroke="var(--accent-amber)" stroke-width="2" />
+                <line x1="355" y1="248" x2="300" y2="282" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <line x1="300" y1="282" x2="405" y2="282" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <line x1="405" y1="282" x2="355" y2="248" stroke="var(--accent-amber)" stroke-width="2" />
+
+                <!-- Nodes L1 -->
+                <circle cx="300" cy="48" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="300" y="52" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">1,0,0</text>
+
+                <!-- Nodes L2 -->
+                <circle cx="300" cy="112" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <circle cx="245" cy="155" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <circle cx="355" cy="155" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="3" />
+
+                <!-- Nodes L3 -->
+                <circle cx="300" cy="212" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <circle cx="245" cy="248" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <circle cx="355" cy="248" r="12" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <circle cx="195" cy="282" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <circle cx="300" cy="282" r="12" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <circle cx="405" cy="282" r="12" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="3" />
+              </svg>
+              <div class="diagram-caption">Figure 4.3: A <span class="math">k=3</span> Stratified Triangular Pyramid Digraph (<span class="math">N = 10</span> vertices) with intra-layer cycles and downward inter-layer arcs.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Structural Definition of the Pyramid Digraph</span></div>
+                <p>A <span class="math">k</span>-level triangular pyramid digraph <span class="math">G = (V, E)</span> is stratified into <span class="math">k</span> horizontal triangular lattices <span class="math">V = ⋃<sub>r=1</sub><sup>k</sup> L<sub>r</sub></span>:</p>
+                <div class="math-block">
+                  <span class="math">|L<sub>r</sub>| = <span class="frac"><span class="num">r(r + 1)</span><span class="den">2</span></span>, \quad N = |V| = ∑_{r=1}^k |L<sub>r</sub>| = <span class="frac"><span class="num">k(k + 1)(k + 2)</span><span class="den">6</span></span></span>
+                </div>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Two Edge Families &amp; Quotient DAG</span></div>
+                <ul>
+                  <li><strong>Intra-Layer Arcs <span class="math">E<sub>intra</sub>(r)</span>:</strong> Elementary directed <span class="math">3</span>-cycles tiling layer <span class="math">L<sub>r</sub></span> (<span class="math">r²</span> unit triangles).</li>
+                  <li><strong>Inter-Layer Downward Arcs <span class="math">E<sub>down</sub>(r → r+1)</span>:</strong> From <span class="math">(r, i, j) ∈ L<sub>r</sub></span> to its <span class="math">3</span> children <span class="math">(r+1, i, j)</span>, <span class="math">(r+1, i+1, j)</span>, <span class="math">(r+1, i, j+1) ∈ L<sub>r+1</sub></span>.</li>
+                  <li><strong>Key Property:</strong> Although each layer <span class="math">L<sub>r</sub></span> has cycles, contracting each layer yields a strict path DAG <span class="math">L₁ → L₂ → … → L<sub>k</sub></span>!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This is our signature multi-slide case study. At first glance, a student sees directed cycles inside every triangular layer L_r and fears that Dynamic Programming is impossible or requires exponential time O(N!). Point out the crucial structural insight: inter-layer edges only go strictly downward from L_r to L_{r+1}, so the quotient graph over layers is a clean 1D DAG.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: SIGNATURE CASE STUDY PART 2 — LAYER-TO-LAYER DP REDUCTION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Signature Case Study · Part II (DP Formulation &amp; Code)</span>
+              <h2>From <span class="math">O(N!)</span> Brute Force to <span class="math">Θ(k³) = Θ(N)</span> Stratified DP</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Decouple intra-layer routing <span class="math">δ<sub>r</sub>(u, v)</span> from inter-layer transitions</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Two-Phase Stratified Bellman Recurrence</span></div>
+                <p>To find the minimum-cost apex-to-base path (allowing at most one simple intra-layer traversal of cost <span class="math">δ<sub>r</sub>(u, v)</span> per layer <span class="math">L<sub>r</sub></span>):</p>
+                <div class="math-block">
+                  <span class="math">DP_{in}[r][u] = \min_{p ∈ \text{Pred}_{r-1}(u)} \big\{\, DP_{out}[r-1][p] + w_{\text{down}}(p, u) \,\big\}</span><br/>
+                  <span class="math">DP_{out}[r][v] = \min_{u ∈ L_r} \big\{\, DP_{in}[r][u] + δ_r(u, v) + c_{\text{cycle}}(L_r \setminus P_{u → v}) \,\big\}</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Asymptotic Reduction Analysis</span></div>
+                <ul>
+                  <li><strong>Pure Downward Pyramid Path (or Bounded Intra-Layer Steps):</strong> Each node <span class="math">v ∈ L<sub>r</sub></span> has <span class="math">O(1)</span> predecessors in <span class="math">L<sub>r-1</sub></span> and <span class="math">O(1)</span> local triangle transitions ⇒ <span class="math">∑<sub>r=1</sub><sup>k</sup> Θ(r²) = Θ(k³) = Θ(N)</span> linear time!</li>
+                  <li><strong>All-Pairs Intra-Layer Entry/Exit Transitions:</strong> Evaluating all pairs <span class="math">(u, v) ∈ L<sub>r</sub> × L<sub>r</sub></span> costs <span class="math">∑<sub>r=1</sub><sup>k</sup> |L<sub>r</sub>|² = Θ(k⁵) = Θ(N<sup>5/3</sup>)</span>—still strictly polynomial vs. <span class="math">O(N!)</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <pre class="code-block"><code class="language-python">def solve_pyramid_dp(k: int, w_down: dict, w_intra: dict) -> float:
+    # Layer r has nodes (i, j) with i >= 0, j >= 0, i + j < r
+    dp_out = {(0, 0): 0.0}  # Base case at apex L_1
+    for r in range(2, k + 1):
+        nodes_r = [(i, j) for i in range(r) for j in range(r - i)]
+        dp_in = {}
+        # Phase 1: Inter-layer downward transitions L_{r-1} -> L_r
+        for i, j in nodes_r:
+            preds = [(i, j), (i - 1, j), (i, j - 1)]
+            dp_in[(i, j)] = min(
+                dp_out[p] + w_down.get((r - 1, p, (i, j)), float("inf"))
+                for p in preds if p in dp_out
+            )
+        # Phase 2: Intra-layer triangle cycle relaxation inside L_r
+        dp_out = dict(dp_in)
+        for _ in range(2):  # 3-cycle local triangle relaxation
+            for u in nodes_r:
+                for v, cost in w_intra.get((r, u), []):
+                    dp_out[v] = min(dp_out[v], dp_out[u] + cost)
+    return min(dp_out.values())</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the two-phase recurrence in the code: Phase 1 crosses the DAG cut from layer r-1 to layer r in O(|L_r|) time (at most 3 parents per node). Phase 2 relaxes the intra-layer triangle edges inside layer L_r. Because each elementary triangle has 3 vertices, 2 relaxation passes propagate local triangle shortcuts in O(|L_r|) time, yielding Θ(k^3) = Θ(N) total time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: SPACE OPTIMIZATION (ROLLING ARRAYS & HIRSCHBERG) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Memory Engineering</span>
+              <h2>Space Optimization: Rolling Arrays &amp; Hirschberg's Algorithm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Recovering the full alignment path in <span class="math">O(\min(m, n))</span> linear space</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Rolling Array Trick (Value Only)</span></div>
+                <p>When <span class="math">DP[i][\cdot]</span> depends only on <span class="math">DP[i-1][\cdot]</span>, keep only 2 rows (or 1 array updated right-to-left for 0/1 Knapsack):</p>
+                <div class="math-block">
+                  <span class="math">\text{Space: } Θ(nW) → Θ(W) \quad \text{or} \quad Θ(mn) → Θ(\min(m, n))</span>
+                </div>
+                <p><strong>Catch:</strong> Overwriting previous rows destroys the backpointer table needed to reconstruct the optimal solution!</p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>2. Hirschberg's Divide &amp; Conquer + DP (1975)</span></div>
+                <p>Run space-efficient forward DP from <span class="math">(0,0)</span> to middle row <span class="math">m/2</span>, and backward DP from <span class="math">(m,n)</span> to row <span class="math">m/2</span>. Find split column <span class="math">j*</span> minimizing:</p>
+                <div class="math-block">
+                  <span class="math">j^* = \arg\min_{0 ≤ j ≤ n} \big\{\, DP_{\text{fwd}}[m/2][j] + DP_{\text{bwd}}[m/2][j] \,\big\}</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 500 225" role="img" aria-label="Hirschberg Midpoint Split">
+                  <rect x="60" y="20" width="380" height="180" fill="none" stroke="var(--border-strong)" stroke-width="2" />
+                  <!-- Top-left quadrant -->
+                  <rect x="60" y="20" width="180" height="90" fill="rgba(96, 165, 250, 0.16)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <!-- Bottom-right quadrant -->
+                  <rect x="240" y="110" width="200" height="90" fill="rgba(45, 212, 191, 0.16)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <!-- Midline m/2 -->
+                  <line x1="60" y1="110" x2="440" y2="110" stroke="var(--svg-highlight)" stroke-width="2.5" stroke-dasharray="6,4" />
+                  <text x="452" y="114" fill="var(--svg-highlight)" font-size="12" font-weight="bold">m/2</text>
+                  <!-- Optimal Path -->
+                  <path d="M 60 20 Q 160 55 240 110 T 440 200" fill="none" stroke="var(--accent-emerald)" stroke-width="3.5" />
+                  <circle cx="60" cy="20" r="6" fill="var(--accent-primary)" />
+                  <circle cx="240" cy="110" r="8" fill="var(--svg-highlight)" stroke="#fff" stroke-width="2" />
+                  <circle cx="440" cy="200" r="6" fill="var(--accent-teal)" />
+                  <text x="240" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">(m/2, j*)</text>
+                  <text x="150" y="70" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="bold">Area: ½ m j*</text>
+                  <text x="340" y="160" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="bold">Area: ½ m (n − j*)</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.4: Hirschberg's recursion halves the total subproblem area at each level: <span class="math">mn + \frac{1}{2}mn + \frac{1}{4}mn + … ≤ 2mn</span>.</div>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Geometric Series Runtime Proof</span></div>
+                <p>The two subproblems have areas <span class="math">\frac{m}{2} j^*</span> and <span class="math">\frac{m}{2}(n - j^*)</span>, summing to <span class="math">\frac{1}{2}mn</span>! Thus <span class="math">T(m, n) = \sum_{d=0}^{\log m} \frac{mn}{2^d} = 2mn = Θ(mn)</span> time and <span class="math">Θ(\min(m, n))</span> space. <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Hirschberg's algorithm is one of the most elegant syntheses of Divide &amp; Conquer and Dynamic Programming in computer science. In genomics, aligning two chromosomes of length 10^5 would require 40 GB for an O(mn) table, whereas Hirschberg uses less than 1 MB with only a 2x runtime factor!
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: COMPLEXITY COMPARISON TABLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Taxonomy</span>
+              <h2>Dynamic Programming Complexity Comparison Table</h2>
+            </div>
+            <span class="slide-KeyTakeaway">State parameterization dictates both time and space bounds</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Problem</th>
+                    <th>Subproblem State</th>
+                    <th># States <span class="math">|V<sub>DP</sub>|</span></th>
+                    <th>Transition Cost</th>
+                    <th>Total Time</th>
+                    <th>Optimized Space</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Weighted Interval Scheduling</strong></td>
+                    <td>Prefix <span class="math">j ∈ \{0..n\}</span></td>
+                    <td><span class="math">Θ(n)</span></td>
+                    <td><span class="math">O(1)</span> (after <span class="math">p(j)</span>)</td>
+                    <td class="cell-optimal"><span class="math">Θ(n \log n)</span></td>
+                    <td><span class="math">Θ(n)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>0/1 &amp; Unbounded Knapsack</strong></td>
+                    <td>Item <span class="math">i</span>, capacity <span class="math">w</span></td>
+                    <td><span class="math">Θ(nW)</span></td>
+                    <td><span class="math">O(1)</span></td>
+                    <td class="cell-highlight"><span class="math">Θ(nW)</span> (Pseudo-P)</td>
+                    <td><span class="math">Θ(W)</span> (value)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sequence Alignment / Edit Dist.</strong></td>
+                    <td>Prefixes <span class="math">(i, j)</span></td>
+                    <td><span class="math">Θ(mn)</span></td>
+                    <td><span class="math">O(1)</span></td>
+                    <td><span class="math">Θ(mn)</span></td>
+                    <td class="cell-optimal"><span class="math">Θ(\min(m, n))</span> (Hirschberg)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bellman-Ford Shortest Paths</strong></td>
+                    <td>Edge budget <span class="math">i</span>, node <span class="math">v</span></td>
+                    <td><span class="math">Θ(V²)</span></td>
+                    <td><span class="math">Θ(\text{deg}^-(v))</span></td>
+                    <td><span class="math">Θ(VE)</span></td>
+                    <td><span class="math">Θ(V)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Floyd-Warshall All-Pairs SP</strong></td>
+                    <td>Prefix <span class="math">k</span>, pair <span class="math">(i, j)</span></td>
+                    <td><span class="math">Θ(V³)</span></td>
+                    <td><span class="math">O(1)</span></td>
+                    <td><span class="math">Θ(V³)</span></td>
+                    <td><span class="math">Θ(V²)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tree MWIS</strong></td>
+                    <td>Subtree <span class="math">u</span>, flag <span class="math">∈ \{0,1\}</span></td>
+                    <td><span class="math">Θ(n)</span></td>
+                    <td><span class="math">Θ(\text{deg}(u))</span></td>
+                    <td class="cell-optimal"><span class="math">Θ(n)</span></td>
+                    <td><span class="math">Θ(n)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Held-Karp TSP (Bitmask)</strong></td>
+                    <td>Subset <span class="math">S ⊆ V</span>, last <span class="math">v</span></td>
+                    <td><span class="math">Θ(n 2ⁿ)</span></td>
+                    <td><span class="math">Θ(n)</span></td>
+                    <td><span class="math">Θ(n² 2ⁿ)</span></td>
+                    <td><span class="math">Θ(n 2ⁿ)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Stratified Pyramid Digraph</strong></td>
+                    <td>Layer <span class="math">r</span>, node <span class="math">(i, j) ∈ L<sub>r</sub></span></td>
+                    <td><span class="math">Θ(k³) = Θ(N)</span></td>
+                    <td><span class="math">O(1)</span> local</td>
+                    <td class="cell-optimal"><span class="math">Θ(k³) = Θ(N)</span></td>
+                    <td><span class="math">Θ(k²) = Θ(N^{2/3})</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Use this table as a master reference sheet. Point out the last row: in the Stratified Pyramid Digraph, rolling arrays across layers L_{r-1} and L_r reduce space from Θ(k^3) = Θ(N) down to the size of the largest single layer |L_k| = Θ(k^2) = Θ(N^{2/3}).
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ CARD -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Dynamic Programming &amp; Complexity</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your mastery of pseudo-polynomial bounds and space-time trade-offs</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Suppose an instance of 0/1 Knapsack has <span class="math">n = 100</span> items and capacity <span class="math">W = 2^{50}</span>. Why does the standard <span class="math">O(nW)</span> Dynamic Programming algorithm fail to prove that <span class="math">\text{P} = \text{NP}</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The DP recurrence for 0/1 Knapsack is 100% exact and always finds the global optimum.">
+                  <strong>A.</strong> Because the <span class="math">O(nW)</span> recurrence is only a heuristic approximation for 0/1 Knapsack.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! The integer W is encoded in b = log2(W) = 50 bits, so W = 2^b. Thus O(nW) = O(n * 2^b) is exponential in the bit-length of the input (pseudo-polynomial time).">
+                  <strong>B.</strong> Because <span class="math">W</span> is encoded in <span class="math">b = \lceil \log₂ W \rceil = 50</span> bits, making <span class="math">O(nW) = O(n · 2^b)</span> exponential in the input bit-length.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="0/1 Knapsack is NP-complete (specifically, weakly NP-complete).">
+                  <strong>C.</strong> Because 0/1 Knapsack is actually in <span class="math">\text{P}</span> and is not NP-hard.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Rolling arrays reduce space to O(W), which is still 2^50 words of memory and does not reduce the O(nW) time.">
+                  <strong>D.</strong> Because only space is exponential; rolling arrays reduce the runtime to <span class="math">O(n \log W)</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> When aligning two DNA sequences of length <span class="math">m = n = 50{,}000</span> using Hirschberg's divide-and-conquer DP algorithm, what are the asymptotic time and auxiliary space complexities to reconstruct the full optimal alignment?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Standard tabulation uses Θ(mn) space (approx 10 GB), whereas Hirschberg avoids storing the full grid.">
+                  <strong>A.</strong> <span class="math">Θ(mn)</span> time and <span class="math">Θ(mn)</span> space.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Because the subproblem areas halve at each level (mn + mn/2 + mn/4 + ... = 2mn), there is no log n overhead in runtime!">
+                  <strong>B.</strong> <span class="math">Θ(mn \log n)</span> time and <span class="math">Θ(n)</span> space.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Geometric series over the halved subproblem areas keeps runtime at ≤ 2mn = Θ(mn) while storing only 2 rows of size Θ(min(m, n)).">
+                  <strong>C.</strong> <span class="math">Θ(mn)</span> time (at most <span class="math">2mn</span> cell evaluations) and <span class="math">Θ(\min(m, n))</span> linear space.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Exact sequence alignment requires Ω(mn) operations under the Strong Exponential Time Hypothesis (SETH).">
+                  <strong>D.</strong> <span class="math">Θ(n \log n)</span> time and <span class="math">Θ(n)</span> space.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Give students 60 seconds to answer both questions. Question 2 reinforces why Hirschberg's algorithm does not pick up an extra log(m) factor in runtime: the sum of areas of the two recursive boxes is (m/2)*j* + (m/2)*(n - j*) = mn/2, a geometric series summing to 2mn.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: SUMMARY & FRONTIER -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Next Paradigm</span>
+              <h2>Lecture 04 Summary &amp; Algorithmic Frontier</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Next in Lecture 05: Linear Programming &amp; Duality</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Five-Step DP Recipe</span></div>
+                <ol>
+                  <li><strong>Identify Subproblem State:</strong> Choose minimal coordinates (prefix <span class="math">i</span>, substring <span class="math">[i,j]</span>, subtree <span class="math">u</span>, mask <span class="math">S</span>, layer <span class="math">r</span>) that make the future independent of the past.</li>
+                  <li><strong>Formulate Bellman Recurrence:</strong> Express <span class="math">OPT(\text{state})</span> over all legal last decisions.</li>
+                  <li><strong>Verify DAG Acyclicity:</strong> Ensure transitions strictly decrease a topological measure.</li>
+                  <li><strong>Bound State &amp; Transition Counts:</strong> <span class="math">T = Θ(|V<sub>DP</sub>| + |E<sub>DP</sub>|)</span>.</li>
+                  <li><strong>Optimize Space &amp; Reconstruct:</strong> Apply rolling arrays or Hirschberg splitting.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Advanced DP Speedups &amp; Fine-Grained Frontiers</span></div>
+                <ul>
+                  <li><strong>Convex Hull Trick &amp; Divide-and-Conquer DP:</strong> When cost functions satisfy the Quadrangle Inequality (<span class="math">w(a,d) + w(b,c) ≥ w(a,c) + w(b,d)</span>), Monge/Knuth optimizations reduce <span class="math">O(n³) → O(n²)</span> or <span class="math">O(n² ) → O(n \log n)</span>.</li>
+                  <li><strong>Treewidth &amp; Courcelle's Theorem:</strong> Graphs of bounded treewidth <span class="math">tw(G) ≤ k</span> admit linear-time <span class="math">f(k) · O(n)</span> DP over tree decompositions.</li>
+                  <li><strong>SETH Lower Bounds:</strong> Backurs &amp; Indyk (2015) proved Edit Distance cannot be solved in <span class="math">O(n^{2 - ε})</span> time unless the Strong Exponential Time Hypothesis fails.</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Bridge to Lecture 05 (Linear Programming)</span></div>
+                <p>Every shortest-path / DAG DP recurrence can be written as a continuous Linear Program: <span class="math">\max d(t) - d(s)</span> subject to <span class="math">d(v) - d(u) ≤ w(u,v)</span>. What happens when we generalize to arbitrary linear constraints?</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude by linking Lecture 04 to Lecture 05: Bellman-Ford's optimality condition d(v) &lt;= d(u) + w(u,v) is literally a system of linear inequalities (difference constraints), and LP Duality will connect shortest paths directly to flows and cuts!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

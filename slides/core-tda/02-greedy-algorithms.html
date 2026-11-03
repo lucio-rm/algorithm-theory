@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 02: Greedy Algorithms — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 1 · Lecture 02</span>
+        <span class="deck-title-bar">Greedy Algorithms: Exchange Arguments, Matroids &amp; Optimality Invariants</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Greedy Algorithms</h1>
+          <p class="lecture-subtitle">
+            When irrevocable local choices achieve global optimality: structural induction, exchange arguments, prefix-free coding, cut/cycle properties, and matroid foundations.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>What structural invariants allow an algorithm to commit to a single local choice without backtracking or exploring sibling branches?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Proof Paradigms</h4>
+              <p>"Greedy Stays Ahead" Induction, Adjacent Inversion Exchange, Cut/Cycle Invariants, Matroid Axioms</p>
+            </div>
+            <div class="meta-card">
+              <h4>Canonical Problems</h4>
+              <p>Interval Scheduling, Min Max Lateness, Belady Caching, Huffman Coding, Kruskal/Prim MST</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>Pedagogical Goal:</strong> Students often find Greedy algorithms easy to code (usually a sort followed by a single pass) but notoriously difficult to prove correct—and dangerously easy to misapply! In this lecture we build two rigorous tools: (1) constructing minimal counterexamples to kill flawed heuristics fast, and (2) proving valid greedy rules via Stays-Ahead and Exchange Arguments.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: GREEDY CHOICE PROPERTY VS. DYNAMIC PROGRAMMING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Paradigm Architecture</span>
+              <h2>Greedy Choice Property vs. Dynamic Programming</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Greedy commits before solving subproblems; DP solves subproblems before committing</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. The Greedy Choice Property</span></div>
+                <p>There exists a locally computable selection rule choosing candidate <span class="math">x<sub>1</sub> ∈ C</span> such that <strong>some</strong> globally optimal solution <span class="math">O<sup>*</sup></span> contains <span class="math">x<sub>1</sub></span>:</p>
+                <div class="math-block">
+                  <span class="math">∃ O<sup>*</sup> ∈ OPT(I) &nbsp;such that&nbsp; x<sub>1</sub> ∈ O<sup>*</sup></span>
+                </div>
+                <p>Crucially, <span class="math">x<sub>1</sub></span> is chosen <strong>irrevocably</strong> in <span class="math">O(1)</span> or <span class="math">O(log n)</span> time <em>without</em> evaluating the objective value of the resulting subproblems.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>2. Optimal Substructure</span></div>
+                <p>After committing to <span class="math">x<sub>1</sub></span>, the reduced instance <span class="math">I' = Filter(I, x<sub>1</sub>)</span> satisfies:</p>
+                <div class="math-block">
+                  <span class="math">OPT(I) = {x<sub>1</sub>} ∪ OPT(I')</span>
+                </div>
+                <p>Both Greedy and Dynamic Programming require Optimal Substructure. Only Greedy additionally possesses the <strong>Greedy Choice Property</strong>.</p>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Divide &amp; Conquer (Lecture 01)</th>
+                    <th>Greedy Algorithms (Lecture 02)</th>
+                    <th>Dynamic Programming (Lecture 04)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Branching Factor</strong></td>
+                    <td><span class="math">a ≥ 2</span> disjoint subproblems</td>
+                    <td class="cell-optimal"><span class="math">a = 1</span> linear chain of reductions</td>
+                    <td>DAG of overlapping subproblems</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Decision Direction</strong></td>
+                    <td>Top-down split, bottom-up combine</td>
+                    <td class="cell-optimal">Top-down irrevocable commitment</td>
+                    <td>Bottom-up (or memoized) over all choices</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Canonical Example</strong></td>
+                    <td>Merge Sort / Closest Pair</td>
+                    <td class="cell-optimal">Unweighted Interval Scheduling (<span class="math">w<sub>i</sub> = 1</span>)</td>
+                    <td>Weighted Interval Scheduling (<span class="math">w<sub>i</sub> &gt; 0</span>)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Stress the quantifier in the Greedy Choice Property: we do NOT need <em>every</em> optimal solution to contain <span class="math">x<sub>1</sub></span>; we only need <strong>at least one</strong> optimal solution <span class="math">O<sup>*</sup></span> to contain <span class="math">x<sub>1</sub></span>! That is why Exchange Arguments take an arbitrary <span class="math">O<sup>*</sup></span> and surgery-swap <span class="math">x<sub>1</sub></span> into it without losing quality.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: UNWEIGHTED INTERVAL SCHEDULING WORKED EXAMPLE & SVG
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 1 · Activity Selection</span>
+              <h2>Unweighted Interval Scheduling: Earliest Finish Time (EFT)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Free the resource as early as possible to maximize remaining timeline capacity</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Interval Scheduling Timeline SVG">
+                <!-- Time axis at bottom -->
+                <line x1="40" y1="260" x2="570" y2="260" stroke="var(--svg-edge)" stroke-width="2" />
+                <!-- Time ticks: t = 0..11, each unit = 45px -->
+                <text x="45" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">0</text>
+                <text x="90" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">1</text>
+                <text x="180" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">3</text>
+                <text x="225" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">4</text>
+                <text x="270" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">5</text>
+                <text x="315" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">6</text>
+                <text x="360" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">7</text>
+                <text x="405" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">8</text>
+                <text x="495" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">10</text>
+                <text x="540" y="280" text-anchor="middle" fill="var(--svg-text)" font-size="11">11</text>
+
+                <!-- Vertical finish-time checkpoint lines -->
+                <line x1="225" y1="20" x2="225" y2="260" stroke="var(--accent-teal)" stroke-dasharray="4 4" stroke-width="1.5" />
+                <line x1="360" y1="20" x2="360" y2="260" stroke="var(--accent-teal)" stroke-dasharray="4 4" stroke-width="1.5" />
+                <line x1="540" y1="20" x2="540" y2="260" stroke="var(--accent-teal)" stroke-dasharray="4 4" stroke-width="1.5" />
+
+                <!-- I1: [1, 4) ACCEPTED -->
+                <rect x="90" y="25" width="135" height="28" rx="6" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="157" y="44" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">I₁ [1, 4) ✓</text>
+
+                <!-- I2: [3, 5) PRUNED -->
+                <rect x="180" y="62" width="90" height="26" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-dasharray="4 2" stroke-width="1.5" />
+                <text x="225" y="79" text-anchor="middle" fill="var(--text-muted)" font-size="11">I₂ [3, 5) ✗</text>
+
+                <!-- I3: [0, 6) PRUNED -->
+                <rect x="45" y="96" width="270" height="26" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-dasharray="4 2" stroke-width="1.5" />
+                <text x="180" y="113" text-anchor="middle" fill="var(--text-muted)" font-size="11">I₃ [0, 6) ✗</text>
+
+                <!-- I4: [4, 7) ACCEPTED -->
+                <rect x="225" y="130" width="135" height="28" rx="6" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="292" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">I₄ [4, 7) ✓</text>
+
+                <!-- I5: [5, 9) PRUNED -->
+                <rect x="270" y="166" width="180" height="26" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-dasharray="4 2" stroke-width="1.5" />
+                <text x="360" y="183" text-anchor="middle" fill="var(--text-muted)" font-size="11">I₅ [5, 9) ✗</text>
+
+                <!-- I6: [8, 11) ACCEPTED -->
+                <rect x="405" y="202" width="135" height="28" rx="6" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="472" y="221" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">I₆ [8, 11) ✓</text>
+              </svg>
+              <div class="diagram-caption">Figure 2.1: Sorting by finish time <span class="math">f<sub>1</sub> ≤ f<sub>2</sub> ≤ … ≤ f<sub>n</sub></span> selects <span class="math">{I<sub>1</sub>, I<sub>4</sub>, I<sub>6</sub>}</span> of size <span class="math">OPT = 3</span>.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Earliest Finish Time (EFT) Algorithm</span></div>
+                <ol>
+                  <li>Sort intervals so <span class="math">f(I<sub>1</sub>) ≤ f(I<sub>2</sub>) ≤ … ≤ f(I<sub>n</sub>)</span> in <span class="math">O(n log n)</span> time.</li>
+                  <li>Initialize <span class="math">A = ∅</span> and <span class="math">last_f = −∞</span>.</li>
+                  <li>Scan <span class="math">i = 1 … n</span>: if <span class="math">s(I<sub>i</sub>) ≥ last_f</span>, append <span class="math">I<sub>i</sub></span> to <span class="math">A</span> and set <span class="math">last_f = f(I<sub>i</sub>)</span> (<span class="math">O(n)</span> scan).</li>
+                </ol>
+              </div>
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Sorted <span class="math">I<sub>k</sub></span></th>
+                      <th><span class="math">[s<sub>k</sub>, f<sub>k</sub>)</span></th>
+                      <th>Test <span class="math">s<sub>k</sub> ≥ last_f</span></th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="math">I<sub>1</sub></span></td>
+                      <td><code>[1, 4)</code></td>
+                      <td><code>1 ≥ -∞</code></td>
+                      <td class="cell-optimal">Pick (last_f = 4)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="math">I<sub>2</sub>, I<sub>3</sub></span></td>
+                      <td><code>[3,5), [0,6)</code></td>
+                      <td><code>s_k &lt; 4</code></td>
+                      <td class="cell-pruned">Prune</td>
+                    </tr>
+                    <tr>
+                      <td><span class="math">I<sub>4</sub></span></td>
+                      <td><code>[4, 7)</code></td>
+                      <td><code>4 ≥ 4</code></td>
+                      <td class="cell-optimal">Pick (last_f = 7)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="math">I<sub>5</sub></span></td>
+                      <td><code>[5, 9)</code></td>
+                      <td><code>5 &lt; 7</code></td>
+                      <td class="cell-pruned">Prune</td>
+                    </tr>
+                    <tr>
+                      <td><span class="math">I<sub>6</sub></span></td>
+                      <td><code>[8, 11)</code></td>
+                      <td><code>8 ≥ 7</code></td>
+                      <td class="cell-optimal">Pick (last_f = 11)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the vertical dashed lines at <span class="math">t = 4, 7, 11</span>: every accepted interval <span class="math">I<sub>1</sub>, I<sub>4</sub>, I<sub>6</sub></span> acts as a "witness" (dual certificate!) that intersects a distinct clique of mutually overlapping intervals, immediately proving that no feasible schedule can have size <span class="math">&gt; 3</span>.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: COUNTEREXAMPLE GALLERY SVG (WHY OTHER RULES FAIL)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Adversarial Counterexamples</span>
+              <h2>Counterexample Gallery: Why Three Intuitive Greedy Rules Fail</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A single concrete counterexample refutes a universal optimality claim</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="diagram-card">
+              <svg viewBox="0 0 820 225" role="img" aria-label="Three Counterexamples for Interval Scheduling">
+                <!-- Panel 1: Earliest Start Time Fails -->
+                <rect x="10" y="10" width="255" height="205" rx="8" fill="var(--bg-primary)" stroke="var(--box-counter-border)" stroke-width="1.5" />
+                <text x="137" y="34" text-anchor="middle" fill="var(--accent-rose)" font-size="13" font-weight="bold">1. Earliest Start Time Fails</text>
+                <rect x="25" y="55" width="225" height="26" rx="5" fill="rgba(251, 113, 133, 0.2)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="137" y="72" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">Greedy: [0, 10)  (Size = 1)</text>
+
+                <rect x="35" y="105" width="60" height="26" rx="5" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="65" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10">[1, 3)</text>
+                <rect x="105" y="105" width="60" height="26" rx="5" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="135" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10">[4, 6)</text>
+                <rect x="175" y="105" width="60" height="26" rx="5" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="205" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10">[7, 9)</text>
+                <text x="137" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">OPT = 3  (Ratio = 1/k → 0)</text>
+                <text x="137" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="10">One marathon job blocks k sprints</text>
+
+                <!-- Panel 2: Shortest Duration Fails -->
+                <rect x="282" y="10" width="255" height="205" rx="8" fill="var(--bg-primary)" stroke="var(--box-counter-border)" stroke-width="1.5" />
+                <text x="410" y="34" text-anchor="middle" fill="var(--accent-rose)" font-size="13" font-weight="bold">2. Shortest Duration Fails</text>
+                <rect x="368" y="55" width="84" height="26" rx="5" fill="rgba(251, 113, 133, 0.2)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="410" y="72" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">Greedy: [3, 6)  (Len 3)</text>
+
+                <rect x="298" y="105" width="104" height="26" rx="5" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="350" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10">OPT₁ [0, 4) (Len 4)</text>
+                <rect x="418" y="105" width="104" height="26" rx="5" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="470" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10">OPT₂ [5, 9) (Len 4)</text>
+                <text x="410" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">Greedy = 1  vs.  OPT = 2</text>
+                <text x="410" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="10">Short bridge straddles two compatible jobs</text>
+
+                <!-- Panel 3: Fewest Conflicts Fails -->
+                <rect x="555" y="10" width="255" height="205" rx="8" fill="var(--bg-primary)" stroke="var(--box-counter-border)" stroke-width="1.5" />
+                <text x="682" y="34" text-anchor="middle" fill="var(--accent-rose)" font-size="13" font-weight="bold">3. Fewest Conflicts Fails</text>
+                <!-- Top row: 4 OPT intervals -->
+                <rect x="568" y="55" width="50" height="22" rx="4" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <rect x="626" y="55" width="50" height="22" rx="4" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <rect x="688" y="55" width="50" height="22" rx="4" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <rect x="746" y="55" width="50" height="22" rx="4" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+
+                <!-- Middle: Greedy picks center bridge (degree 2) -->
+                <rect x="657" y="92" width="50" height="24" rx="4" fill="rgba(251, 113, 133, 0.25)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="682" y="108" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">deg=2</text>
+
+                <!-- Cliques on left and right raising degrees of inner OPT nodes to 4 -->
+                <rect x="600" y="88" width="46" height="10" rx="2" fill="var(--svg-edge)" />
+                <rect x="600" y="102" width="46" height="10" rx="2" fill="var(--svg-edge)" />
+                <rect x="600" y="116" width="46" height="10" rx="2" fill="var(--svg-edge)" />
+
+                <rect x="718" y="88" width="46" height="10" rx="2" fill="var(--svg-edge)" />
+                <rect x="718" y="102" width="46" height="10" rx="2" fill="var(--svg-edge)" />
+                <rect x="718" y="116" width="46" height="10" rx="2" fill="var(--svg-edge)" />
+
+                <text x="682" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">Greedy = 3  vs.  OPT = 4</text>
+                <text x="682" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="10">Center interval has deg 2 but forces parity loss</text>
+              </svg>
+              <div class="diagram-caption">Figure 2.2: Adversarial gadgets refuting Earliest Start Time, Shortest Duration, and Minimum Conflict Degree.</div>
+            </div>
+
+            <div class="insight-box">
+              <div class="box-title"><span>How to Construct Counterexamples Systematically</span></div>
+              <p>Ask: <em>"What resource parameter does this heuristic ignore?"</em> Earliest Start ignores <strong>duration</strong> (so make it infinitely long); Shortest Duration ignores <strong>boundary alignment</strong> (so place a short interval straddling the boundary of two slightly longer intervals); Fewest Conflicts ignores <strong>global parity</strong> (so pad the inner optimal intervals with parallel copies to inflate their conflict count).</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Students almost always propose "Shortest Duration" or "Fewest Conflicts" in class! Walk through Panel 3 carefully: the top row has 4 disjoint intervals (<span class="math">OPT = 4</span>). The middle interval overlaps the 2nd and 3rd top intervals (so its conflict degree is 2). Meanwhile, we stack 3 parallel intervals bridging the 1st-2nd and 3rd-4th top intervals so every other interval has degree <span class="math">≥ 3</span>. Greedy picks the middle degree-2 interval, killing both inner top intervals and limiting the total to 3!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: FORMAL PROOF VIA "GREEDY STAYS AHEAD"
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Proof Pattern I · Structural Induction</span>
+              <h2>Formal Proof of EFT via "Greedy Stays Ahead"</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Press Space / Right Arrow to reveal each inductive step</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="theorem-box">
+              <div class="box-title"><span>Theorem 2.1 — Optimality of Earliest Finish Time</span></div>
+              <p>Let <span class="math">A = ⟨i<sub>1</sub>, i<sub>2</sub>, …, i<sub>k</sub>⟩</span> be the intervals selected by EFT sorted by time, and let <span class="math">O<sup>*</sup> = ⟨j<sub>1</sub>, j<sub>2</sub>, …, j<sub>m</sub>⟩</span> be any globally optimal compatible schedule sorted by time. Then <span class="math">k = m</span>.</p>
+            </div>
+
+            <div class="proof-box stack">
+              <div class="box-title"><span>Proof by "Greedy Stays Ahead" Lemma + Contradiction</span></div>
+
+              <p class="fragment"><span class="step-badge">1</span><strong>Stays-Ahead Lemma:</strong> We claim that for every index <span class="math">r ∈ {1, 2, …, k}</span>, the <span class="math">r</span>-th greedy interval finishes no later than the <span class="math">r</span>-th optimal interval: <span class="math">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</span>.</p>
+
+              <p class="fragment"><span class="step-badge">2</span><strong>Base Case (<span class="math">r = 1</span>):</strong> <span class="math">i<sub>1</sub></span> minimizes finish time over <em>all</em> intervals in the input, so in particular <span class="math">f(i<sub>1</sub>) ≤ f(j<sub>1</sub>)</span>.</p>
+
+              <p class="fragment"><span class="step-badge">3</span><strong>Inductive Step (<span class="math">r − 1 → r</span>):</strong> Assume <span class="math">f(i<sub>r−1</sub>) ≤ f(j<sub>r−1</sub>)</span>. Since <span class="math">O<sup>*</sup></span> is feasible, <span class="math">j<sub>r</sub></span> is compatible with <span class="math">j<sub>r−1</sub></span>, meaning <span class="math">s(j<sub>r</sub>) ≥ f(j<sub>r−1</sub>) ≥ f(i<sub>r−1</sub>)</span>. Thus <span class="math">j<sub>r</sub></span> is in the candidate pool of available intervals when Greedy chooses <span class="math">i<sub>r</sub></span>! Since Greedy picks the earliest-finishing available candidate, <span class="math">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</span>.</p>
+
+              <p class="fragment"><span class="step-badge">4</span><strong>Global Optimality by Contradiction:</strong> Suppose <span class="math">m &gt; k</span>. Applying the Lemma at <span class="math">r = k</span> gives <span class="math">f(i<sub>k</sub>) ≤ f(j<sub>k</sub>) ≤ s(j<sub>k+1</sub>)</span>. Hence <span class="math">j<sub>k+1</sub></span> starts after <span class="math">i<sub>k</sub></span> finishes and was available for EFT to pick at step <span class="math">k + 1</span>—contradicting that EFT terminated after <span class="math">k</span> intervals! Thus <span class="math">k = m</span>. <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight Step 3: why is <span class="math">j<sub>r</sub></span> guaranteed to be available to the greedy algorithm? Because <span class="math">f(i<sub>r−1</sub>) ≤ f(j<sub>r−1</sub>) ≤ s(j<sub>r</sub>)</span>! That single chain of inequalities is the heart of the entire "Greedy Stays Ahead" paradigm.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: MINIMIZING MAXIMUM LATENESS & EXCHANGE ARGUMENT
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Proof Pattern II · Adjacent Exchange Argument</span>
+              <h2>Scheduling to Minimize Maximum Lateness (EDF)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Eliminate inversions in O* one adjacent swap at a time without hurting the objective</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Problem &amp; Earliest Deadline First (EDF)</span></div>
+                <p>Each job <span class="math">i</span> has processing time <span class="math">t<sub>i</sub> &gt; 0</span> and deadline <span class="math">d<sub>i</sub></span>. Scheduled on a single machine at <span class="math">[s<sub>i</sub>, f<sub>i</sub>)</span> with <span class="math">f<sub>i</sub> = s<sub>i</sub> + t<sub>i</sub></span>, its lateness is <span class="math">L<sub>i</sub> = max(0, f<sub>i</sub> − d<sub>i</sub>)</span>.</p>
+                <p style="margin-top:0.35rem;"><strong>EDF Rule:</strong> Sort jobs in non-decreasing order of deadlines <span class="math">d<sub>1</sub> ≤ d<sub>2</sub> ≤ … ≤ d<sub>n</sub></span> (ignoring <span class="math">t<sub>i</sub></span>!). An <strong>inversion</strong> is a pair <span class="math">(i, j)</span> scheduled with <span class="math">i</span> before <span class="math">j</span> but <span class="math">d<sub>i</sub> &gt; d<sub>j</sub></span>.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Bubble-Sort / Inversion Invariant</span></div>
+                <p>Any schedule with at least one inversion has a pair of <strong>adjacent</strong> inverted jobs <span class="math">(i, j)</span> with <span class="math">d<sub>i</sub> &gt; d<sub>j</sub></span>. Swapping <span class="math">i</span> and <span class="math">j</span> reduces the total number of inversions by 1 and leaves all other jobs' finish times unchanged.</p>
+              </div>
+            </div>
+
+            <div class="proof-box stack">
+              <div class="box-title"><span>Proof of the Adjacent Exchange Lemma</span></div>
+
+              <p class="fragment"><span class="step-badge">1</span><strong>Setup Before Swap:</strong> Let adjacent jobs <span class="math">i</span> then <span class="math">j</span> occupy <span class="math">[t<sub>0</sub>, t<sub>0</sub> + t<sub>i</sub> + t<sub>j</sub>)</span> with <span class="math">d<sub>i</sub> &gt; d<sub>j</sub></span>. Before swapping, <span class="math">f<sub>i</sub> = t<sub>0</sub> + t<sub>i</sub></span> and <span class="math">f<sub>j</sub> = t<sub>0</sub> + t<sub>i</sub> + t<sub>j</sub></span>.</p>
+
+              <p class="fragment"><span class="step-badge">2</span><strong>Setup After Swap:</strong> Swap <span class="math">i</span> and <span class="math">j</span> so <span class="math">j</span> runs first. New finish times: <span class="math">f'<sub>j</sub> = t<sub>0</sub> + t<sub>j</sub> &lt; f<sub>j</sub></span> (job <span class="math">j</span> finishes earlier, so <span class="math">L'<sub>j</sub> ≤ L<sub>j</sub></span>!) and <span class="math">f'<sub>i</sub> = t<sub>0</sub> + t<sub>i</sub> + t<sub>j</sub> = f<sub>j</sub></span>.</p>
+
+              <p class="fragment"><span class="step-badge">3</span><strong>Bounding the Delayed Job <span class="math">i</span>:</strong> Only job <span class="math">i</span> is delayed. Because <span class="math">f'<sub>i</sub> = f<sub>j</sub></span> and the inversion condition gives <span class="math">d<sub>i</sub> &gt; d<sub>j</sub> ⟺ −d<sub>i</sub> &lt; −d<sub>j</sub></span>, we have:<br />
+              <span class="math">L'<sub>i</sub> = f'<sub>i</sub> − d<sub>i</sub> = f<sub>j</sub> − d<sub>i</sub> &lt; f<sub>j</sub> − d<sub>j</sub> = L<sub>j</sub> ≤ max<sub>k</sub> L<sub>k</sub></span>.</p>
+
+              <p class="fragment"><span class="step-badge">4</span><strong>Conclusion:</strong> Thus <span class="math">max(L'<sub>i</sub>, L'<sub>j</sub>) ≤ max(L<sub>i</sub>, L<sub>j</sub>)</span>. Repeating at most <span class="math">n(n−1)/2</span> adjacent swaps transforms any optimal schedule <span class="math">O<sup>*</sup></span> into the inversion-free EDF schedule without ever increasing <span class="math">L<sub>max</sub></span>! <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Write Step 3 on the board or highlight it: <span class="math">L'<sub>i</sub> = f<sub>j</sub> − d<sub>i</sub> &lt; f<sub>j</sub> − d<sub>j</sub> = L<sub>j</sub></span>. The new lateness of job <span class="math">i</span> after being pushed back is bounded by the <em>old</em> lateness of job <span class="math">j</span> before the swap! That is why <span class="math">d<sub>i</sub> &gt; d<sub>j</sub></span> is the exact algebraic condition needed.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: OPTIMAL OFFLINE CACHING (BELADY'S FARTHEST-IN-FUTURE)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 3 · Memory Hierarchy</span>
+              <h2>Optimal Offline Caching: Belady's Farthest-in-Future Rule</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Evict the cached item whose next request occurs farthest in the future</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 2.2 — Belady's MIN / Farthest-in-Future (1966)</span></div>
+                <p>Given a cache of capacity <span class="math">k</span> and a known request sequence <span class="math">σ = ⟨r<sub>1</sub>, r<sub>2</sub>, …, r<sub>m</sub>⟩</span>, when a cache miss occurs at step <span class="math">t</span>, evicting the resident page whose next appearance in <span class="math">⟨r<sub>t+1</sub>, …, r<sub>m</sub>⟩</span> is <strong>farthest in the future</strong> (or never requested again) minimizes total cache misses over all possible eviction schedules.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Exchange Invariant (Reduced Schedules)</span></div>
+                <p>If schedule <span class="math">S</span> agrees with Farthest-in-Future for the first <span class="math">t − 1</span> steps, and at step <span class="math">t</span> evicts <span class="math">b ≠ a</span> (where <span class="math">a</span> is requested strictly after <span class="math">b</span>), then up until <span class="math">b</span>'s next request, <span class="math">a</span> is never referenced! Thus maintaining <span class="math">b</span> instead of <span class="math">a</span> in cache is strictly advantageous when <span class="math">b</span> is requested, and costs at most 1 corrective swap if another miss occurs first.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <h3>Trace: Cache Size <span class="math">k = 3</span>, Initial Cache <span class="math">{A, B, C}</span></h3>
+              <p>Request stream: <code>D, A, B, D, C, A, B</code></p>
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Step &amp; Req</th>
+                      <th>Next Use of Cached Items</th>
+                      <th>Belady Cache</th>
+                      <th>LRU Cache</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Init</td>
+                      <td>A(@2), B(@3), C(@5)</td>
+                      <td><code>{A, B, C}</code></td>
+                      <td><code>[A, B, C]</code></td>
+                    </tr>
+                    <tr>
+                      <td>1: <strong>D</strong></td>
+                      <td><strong>C</strong> is farthest (@5)</td>
+                      <td class="cell-highlight">Miss: Evict C → <code>{A,B,D}</code></td>
+                      <td>Miss: Evict A → <code>[B,C,D]</code></td>
+                    </tr>
+                    <tr>
+                      <td>2: <strong>A</strong></td>
+                      <td>In cache!</td>
+                      <td class="cell-optimal">Hit <code>{A,B,D}</code></td>
+                      <td class="cell-pruned">Miss: Evict B → <code>[C,D,A]</code></td>
+                    </tr>
+                    <tr>
+                      <td>3: <strong>B</strong></td>
+                      <td>In cache!</td>
+                      <td class="cell-optimal">Hit <code>{A,B,D}</code></td>
+                      <td class="cell-pruned">Miss: Evict C → <code>[D,A,B]</code></td>
+                    </tr>
+                    <tr>
+                      <td>4: <strong>D</strong></td>
+                      <td>In cache!</td>
+                      <td class="cell-optimal">Hit <code>{A,B,D}</code></td>
+                      <td>Hit <code>[A,B,D]</code></td>
+                    </tr>
+                    <tr>
+                      <td>5: <strong>C</strong></td>
+                      <td><strong>D</strong> never used again (@∞)</td>
+                      <td class="cell-highlight">Miss: Evict D → <code>{A,B,C}</code></td>
+                      <td>Miss: Evict A → <code>[B,D,C]</code></td>
+                    </tr>
+                    <tr>
+                      <td>6–7: <strong>A, B</strong></td>
+                      <td>Both in cache!</td>
+                      <td class="cell-optimal"><strong>Total: 2 Misses</strong></td>
+                      <td class="cell-pruned"><strong>Total: 6 Misses</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out how LRU suffers a catastrophic cascade of 6 misses on this 7-element sequence because evicting <span class="math">A</span> at step 1 triggers a miss on <span class="math">A</span> at step 2, which evicts <span class="math">B</span> right before step 3, which evicts <span class="math">C</span> right before step 5! In practice, Online LRU approximates Belady by using <em>past</em> recency as a proxy for future distance, and serves as the gold-standard benchmark against which hardware caches are measured.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: HUFFMAN PREFIX-FREE CODING & BINARY TREE SVG
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 4 · Information Theory &amp; Compression</span>
+              <h2>Huffman Optimal Prefix-Free Codes in <span class="math">O(n log n)</span> Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Place the two lowest-frequency symbols as deepest sibling leaves</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 310" role="img" aria-label="Huffman Binary Tree for frequencies A:45, B:13, C:12, D:16, E:9, F:5">
+                <!-- Tree Edges -->
+                <!-- Root(100) to Left A(45) and Right(55) -->
+                <line x1="270" y1="38" x2="130" y2="110" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="188" y="68" fill="var(--accent-teal)" font-size="12" font-weight="bold">0</text>
+                <line x1="270" y1="38" x2="380" y2="110" stroke="var(--svg-highlight)" stroke-width="2.5" />
+                <text x="335" y="68" fill="var(--svg-highlight)" font-size="12" font-weight="bold">1</text>
+
+                <!-- Node(55) to Left(25) and Right(30) -->
+                <line x1="380" y1="110" x2="275" y2="182" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="315" y="142" fill="var(--accent-teal)" font-size="11" font-weight="bold">0</text>
+                <line x1="380" y1="110" x2="480" y2="182" stroke="var(--svg-highlight)" stroke-width="2" />
+                <text x="440" y="142" fill="var(--svg-highlight)" font-size="11" font-weight="bold">1</text>
+
+                <!-- Node(25) to C(12) and B(13) -->
+                <line x1="275" y1="182" x2="220" y2="255" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="236" y="218" fill="var(--accent-teal)" font-size="11" font-weight="bold">0</text>
+                <line x1="275" y1="182" x2="330" y2="255" stroke="var(--svg-highlight)" stroke-width="2" />
+                <text x="312" y="218" fill="var(--svg-highlight)" font-size="11" font-weight="bold">1</text>
+
+                <!-- Node(30) to Node(14) and D(16) -->
+                <line x1="480" y1="182" x2="425" y2="238" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="442" y="210" fill="var(--accent-teal)" font-size="11" font-weight="bold">0</text>
+                <line x1="480" y1="182" x2="535" y2="255" stroke="var(--svg-highlight)" stroke-width="2" />
+                <text x="518" y="218" fill="var(--svg-highlight)" font-size="11" font-weight="bold">1</text>
+
+                <!-- Node(14) to F(5) and E(9) -->
+                <line x1="425" y1="238" x2="390" y2="288" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <line x1="425" y1="238" x2="460" y2="288" stroke="var(--svg-highlight)" stroke-width="1.5" />
+
+                <!-- Internal Nodes -->
+                <circle cx="270" cy="38" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <text x="270" y="43" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">100</text>
+
+                <circle cx="380" cy="110" r="19" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="380" y="115" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">55</text>
+
+                <circle cx="275" cy="182" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="275" y="187" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">25</text>
+
+                <circle cx="480" cy="182" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="480" y="187" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">30</text>
+
+                <circle cx="425" cy="238" r="15" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="425" y="242" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">14</text>
+
+                <!-- Leaf Nodes -->
+                <rect x="92" y="95" width="76" height="32" rx="6" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="130" y="115" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">A:45 (0)</text>
+
+                <rect x="184" y="250" width="72" height="28" rx="5" fill="var(--bg-primary)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="220" y="268" text-anchor="middle" fill="var(--svg-text)" font-size="11">C:12 (100)</text>
+
+                <rect x="294" y="250" width="72" height="28" rx="5" fill="var(--bg-primary)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="330" y="268" text-anchor="middle" fill="var(--svg-text)" font-size="11">B:13 (101)</text>
+
+                <rect x="500" y="250" width="72" height="28" rx="5" fill="var(--bg-primary)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="536" y="268" text-anchor="middle" fill="var(--svg-text)" font-size="11">D:16 (111)</text>
+
+                <rect x="352" y="280" width="68" height="24" rx="4" fill="var(--bg-primary)" stroke="var(--svg-highlight)" stroke-width="1.5" />
+                <text x="386" y="296" text-anchor="middle" fill="var(--svg-text)" font-size="10">F:5 (1100)</text>
+
+                <rect x="430" y="280" width="68" height="24" rx="4" fill="var(--bg-primary)" stroke="var(--svg-highlight)" stroke-width="1.5" />
+                <text x="464" y="296" text-anchor="middle" fill="var(--svg-text)" font-size="10">E:9 (1101)</text>
+              </svg>
+              <div class="diagram-caption">Figure 2.3: Huffman Tree for <span class="math">{A:45, D:16, B:13, C:12, E:9, F:5}</span> achieves <span class="math">B(T) = 2.24</span> bits/symbol vs. 3.00 fixed-length.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Objective &amp; Prefix-Free Tree Duality</span></div>
+                <p>No codeword is a prefix of another <span class="math">⟺</span> symbols sit exclusively at the <strong>leaves</strong> of a binary tree <span class="math">T</span>. We minimize weighted path length:</p>
+                <div class="math-block">
+                  <span class="math">B(T) = ∑<sub>x ∈ Σ</sub> f<sub>x</sub> · depth<sub>T</sub>(x)</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Two-Step Proof of Huffman Optimality</span></div>
+                <ol>
+                  <li><strong>Sibling Exchange Lemma:</strong> Let <span class="math">x, y</span> be the two lowest-frequency letters (<span class="math">f<sub>x</sub> ≤ f<sub>y</sub> ≤ f<sub>z</sub></span>). Given any optimal full tree <span class="math">T<sup>*</sup></span> with deepest sibling leaves <span class="math">a, b</span> at depth <span class="math">d<sub>max</sub></span>, swapping <span class="math">(a ↔ x)</span> changes cost by <span class="math">(f<sub>x</sub> − f<sub>a</sub>)(d<sub>max</sub> − d<sub>x</sub>) ≤ 0</span>.</li>
+                  <li><strong>Inductive Collapse:</strong> Merging <span class="math">(x, y)</span> into meta-symbol <span class="math">ω</span> with <span class="math">f<sub>ω</sub> = f<sub>x</sub> + f<sub>y</sub></span> satisfies <span class="math">B(T) = B(T') + f<sub>x</sub> + f<sub>y</sub></span>. Since <span class="math">f<sub>x</sub> + f<sub>y</sub></span> is constant, minimizing <span class="math">B(T')</span> recursively minimizes <span class="math">B(T)</span>! <span class="qed">∎</span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the algebraic beauty of Step 1: <span class="math">B(T') − B(T<sup>*</sup>) = (f<sub>x</sub> − f<sub>a</sub>)(d<sub>a</sub> − d<sub>x</sub>)</span>. Since <span class="math">f<sub>x</sub> ≤ f<sub>a</sub></span> (lowest frequency) and <span class="math">d<sub>a</sub> ≥ d<sub>x</sub></span> (deepest leaf), the product of a non-positive and a non-negative number is <span class="math">≤ 0</span>!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: MINIMUM SPANNING TREES (CUT & CYCLE PROPERTIES)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Problem 5 · Network Design</span>
+              <h2>Minimum Spanning Trees: Cut &amp; Cycle Optimality Laws</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every MST algorithm is a scheduling strategy for applying the Cut and Cycle Laws</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 2.3 — The Cut Property (Inclusion Law)</span></div>
+                <p>For any cut <span class="math">(S, V \setminus S)</span> in <span class="math">G = (V, E)</span>, if edge <span class="math">e<sup>*</sup> = (u, v)</span> is a strictly lightest edge crossing the cut, then <span class="math">e<sup>*</sup></span> belongs to <strong>every</strong> Minimum Spanning Tree of <span class="math">G</span>.</p>
+                <p style="margin-top:0.4rem;"><strong>Exchange Proof:</strong> If <span class="math">T</span> is a spanning tree without <span class="math">e<sup>*</sup></span>, adding <span class="math">e<sup>*</sup></span> to <span class="math">T</span> creates a unique cycle <span class="math">C</span>. Since <span class="math">e<sup>*</sup></span> crosses <span class="math">(S, V \setminus S)</span>, <span class="math">C</span> must cross back via another edge <span class="math">e' ∈ T</span>. Then <span class="math">T' = T ∪ {e<sup>*</sup>} \setminus {e'}</span> is a spanning tree with <span class="math">w(T') = w(T) + w(e<sup>*</sup>) − w(e') &lt; w(T)</span>.</p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Theorem 2.4 — The Cycle Property (Exclusion Law)</span></div>
+                <p>For any cycle <span class="math">C ⊆ E</span>, if edge <span class="math">e<sub>max</sub> ∈ C</span> is a strictly heaviest edge on <span class="math">C</span>, then <span class="math">e<sub>max</sub></span> cannot belong to <strong>any</strong> Minimum Spanning Tree of <span class="math">G</span>.</p>
+                <p style="margin-top:0.4rem;"><strong>Exchange Proof:</strong> If <span class="math">e<sub>max</sub> ∈ T</span>, deleting <span class="math">e<sub>max</sub></span> splits <span class="math">T</span> into two components <span class="math">(S, V \setminus S)</span>. Cycle <span class="math">C</span> must cross <span class="math">(S, V \setminus S)</span> via some other edge <span class="math">e' ∈ C \setminus {e<sub>max</sub>}</span>, and swapping <span class="math">e'</span> for <span class="math">e<sub>max</sub></span> lowers tree weight.</p>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>Greedy Selection Rule</th>
+                    <th>Cut <span class="math">(S, V \setminus S)</span> Certifying Safety</th>
+                    <th>Data Structure</th>
+                    <th>Time Complexity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Kruskal (1956)</strong></td>
+                    <td>Scan edges by weight <span class="math">w(e<sub>1</sub>) ≤ … ≤ w(e<sub>m</sub>)</span>; add if endpoints disconnected</td>
+                    <td><span class="math">S =</span> connected component of <span class="math">u</span> in current forest</td>
+                    <td>Disjoint-Set Union (Union-Find)</td>
+                    <td class="cell-optimal"><span class="math">O(m log n)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Prim / Jarník (1930)</strong></td>
+                    <td>Grow a single tree <span class="math">S</span> from root <span class="math">r</span> by adding cheapest frontier edge</td>
+                    <td><span class="math">S =</span> vertices currently in Prim's tree</td>
+                    <td>Binary / Fibonacci Min-Heap</td>
+                    <td class="cell-optimal"><span class="math">O(m log n)</span> or <span class="math">O(m + n log n)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Borůvka (1926)</strong></td>
+                    <td>In parallel, every component picks its cheapest outgoing edge</td>
+                    <td>Each component <span class="math">C<sub>i</sub></span> vs. <span class="math">V \setminus C<sub>i</sub></span></td>
+                    <td>Component Labeling (<span class="math">O(log n)</span> rounds)</td>
+                    <td class="cell-highlight"><span class="math">O(m log n)</span> parallel</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students see the duality between Cut and Cycle: adding an edge to a tree creates a unique <em>cycle</em> (used to prove the Cut Property); removing an edge from a tree creates a unique <em>cut</em> (used to prove the Cycle Property)!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: WHEN GREEDY FAILS GLOBALLY (COIN CHANGE & 0/1 KNAPSACK)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Boundary of the Paradigm</span>
+              <h2>When Greedy Fails Globally: Coin Change &amp; 0/1 Knapsack</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Discrete indivisibility destroys the Greedy Exchange Property</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="counterexample-box stack">
+              <div class="box-title"><span>Failure 1: Non-Canonical Coin Change</span></div>
+              <p><strong>Problem:</strong> Make change for amount <span class="math">N</span> using the minimum number of coins from denomination set <span class="math">D</span>.</p>
+              <p><strong>Canonical vs. Non-Canonical:</strong> For US coins <span class="math">{1, 5, 10, 25}</span>, largest-coin-first is optimal. Now consider <span class="math">D = {1, 3, 4}</span> and target <span class="math">N = 6</span>:</p>
+              <ul>
+                <li><strong>Greedy Choice:</strong> Picks largest coin <span class="math">4</span> first, leaving residual <span class="math">6 − 4 = 2</span>, which forces <span class="math">1 + 1</span>:<br />
+                <span class="math">Greedy(6) = 4 + 1 + 1</span> &nbsp; (<strong>3 coins</strong> ✗)</li>
+                <li><strong>Global Optimum:</strong> <span class="math">OPT(6) = 3 + 3</span> &nbsp; (<strong>2 coins</strong> ✓)</li>
+              </ul>
+              <p><strong>Why Exchange Fails:</strong> Replacing one <span class="math">3</span> in <span class="math">{3, 3}</span> with <span class="math">4</span> leaves residual <span class="math">2</span>, which cannot be paid by a single coin!</p>
+            </div>
+
+            <div class="counterexample-box stack">
+              <div class="box-title"><span>Failure 2: 0/1 Knapsack vs. Fractional Knapsack</span></div>
+              <p><strong>Instance:</strong> Capacity <span class="math">W = 50</span> and three items sorted by density <span class="math">v<sub>i</sub> / w<sub>i</sub></span>:</p>
+              <ul>
+                <li><strong>Item 1:</strong> <span class="math">w<sub>1</sub> = 10, v<sub>1</sub> = $60</span> &nbsp; (<span class="math">v<sub>1</sub>/w<sub>1</sub> = 6.0</span>)</li>
+                <li><strong>Item 2:</strong> <span class="math">w<sub>2</sub> = 20, v<sub>2</sub> = $100</span> &nbsp; (<span class="math">v<sub>2</sub>/w<sub>2</sub> = 5.0</span>)</li>
+                <li><strong>Item 3:</strong> <span class="math">w<sub>3</sub> = 30, v<sub>3</sub> = $120</span> &nbsp; (<span class="math">v<sub>3</sub>/w<sub>3</sub> = 4.0</span>)</li>
+              </ul>
+              <p><strong>Fractional Knapsack (Greedy Exact!):</strong> Takes <span class="math">100%</span> of Item 1, <span class="math">100%</span> of Item 2, and <span class="math"><span class="frac"><span class="num">20</span><span class="den">30</span></span></span> of Item 3 <span class="math">⟹ $60 + $100 + $80 = $240</span>.</p>
+              <p><strong>0/1 Knapsack (Greedy Fails!):</strong> Picking Item 1 + Item 2 (<span class="math">w = 30, v = $160</span>) leaves <strong>20 units of stranded slack</strong> that cannot fit Item 3, losing to <span class="math">OPT = {Item 2, Item 3} = $220</span>!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out that Fractional Knapsack works greedily because continuous divisibility lets us exchange any <span class="math">Δw</span> of a lower-density item for <span class="math">Δw</span> of Item 1. In 0/1 Knapsack, that fractional upper bound <span class="math">$240</span> is not lost: in Lecture 03 we will use it as our LP Upper Bound for Branch-and-Bound!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: MATROID THEORY & THE RADO-EDMONDS THEOREM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Theoretical Unification</span>
+              <h2>Matroid Theory &amp; The Rado–Edmonds Theorem</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Matroids characterize the exact algebraic boundary where sorting-greedy is universally optimal</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="theorem-box">
+              <div class="box-title"><span>Definition — Matroid <span class="math">M = (E, ℐ)</span> (Whitney 1935)</span></div>
+              <p>A finite ground set <span class="math">E</span> and a non-empty family of <em>independent subsets</em> <span class="math">ℐ ⊆ 2<sup>E</sup></span> form a <strong>matroid</strong> if they satisfy:</p>
+              <ol style="margin-top:0.4rem;">
+                <li><strong>Hereditary Axiom:</strong> If <span class="math">B ∈ ℐ</span> and <span class="math">A ⊆ B</span>, then <span class="math">A ∈ ℐ</span> (every subset of a feasible set is feasible).</li>
+                <li><strong>Augmentation / Exchange Axiom:</strong> If <span class="math">A, B ∈ ℐ</span> and <span class="math">|A| &lt; |B|</span>, then there exists some element <span class="math">x ∈ B \setminus A</span> such that <span class="math">A ∪ {x} ∈ ℐ</span> (consequence: all maximal independent sets—<em>bases</em>—have identical cardinality!).</li>
+              </ol>
+            </div>
+
+            <div class="grid-2">
+              <div class="invariant-box">
+                <div class="box-title"><span>Theorem 2.5 — Rado (1957) &amp; Edmonds (1971)</span></div>
+                <p>Let <span class="math">(E, ℐ)</span> be any hereditary system (<span class="math">A ⊆ B ∈ ℐ ⟹ A ∈ ℐ</span>). The canonical greedy algorithm (sort <span class="math">E</span> by decreasing weight <span class="math">w(e<sub>1</sub>) ≥ … ≥ w(e<sub>n</sub>)</span> and add <span class="math">e<sub>i</sub></span> iff <span class="math">S ∪ {e<sub>i</sub>} ∈ ℐ</span>) returns a maximum-weight independent set for <strong>every</strong> weight function <span class="math">w : E → ℝ<sub>≥0</sub></span> <strong>if and only if</strong> <span class="math">M = (E, ℐ)</span> is a matroid.</p>
+              </div>
+              <div class="card">
+                <h3>Canonical Matroids vs. Non-Matroids</h3>
+                <ul>
+                  <li><strong>Graphic Matroid (Kruskal):</strong> <span class="math">E =</span> edges, <span class="math">ℐ =</span> acyclic forests. (<span class="math">✓</span> Matroid!)</li>
+                  <li><strong>Linear Matroid:</strong> <span class="math">E =</span> vectors, <span class="math">ℐ =</span> linearly independent subsets. (<span class="math">✓</span> Matroid!)</li>
+                  <li><strong>Bipartite Matching / Interval Scheduling:</strong> <span class="math">A = {[1,3), [3,5)}</span> (<span class="math">|A|=2</span>) vs. <span class="math">B = {[2,4)}</span> (<span class="math">|B|=1</span>) fails Augmentation! Why? Because Interval Scheduling is the <em>intersection of two matroids</em>, so Greedy works for <span class="math">w<sub>i</sub> = 1</span> but fails for general <span class="math">w<sub>i</sub> &gt; 0</span>!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the third bullet in the card: students are often amazed to learn why Unweighted Interval Scheduling works greedily while Weighted Interval Scheduling requires DP. By the Rado–Edmonds Theorem, because compatible intervals fail the Matroid Exchange Axiom (<span class="math">B={[2,4)}</span> cannot be augmented from <span class="math">A={[1,3), [3,5)}</span>), there <em>must</em> exist a weight assignment where sorting-by-weight fails!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: PYTHON REFERENCE IMPLEMENTATIONS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Reference Implementations</span>
+              <h2>Clean Python Implementations: Scheduling &amp; Huffman</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sorting + O(n) scan or Priority Queue extraction in O(n log n)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block"><code class="language-python">def schedule_intervals_eft(
+    intervals: list[tuple[int, int]]
+) -> list[tuple[int, int]]:
+    # Sort by finish time f_i in O(n log n)
+    by_finish = sorted(intervals, key=lambda iv: iv[1])
+    accepted: list[tuple[int, int]] = []
+    last_finish = float("-inf")
+
+    # Single linear pass in O(n)
+    for start, finish in by_finish:
+        if start >= last_finish:
+            accepted.append((start, finish))
+            last_finish = finish
+    return accepted
+
+
+def minimize_max_lateness(
+    jobs: list[tuple[int, int]]
+) -> tuple[int, list[tuple[int, int]]]:
+    # jobs = [(duration t_i, deadline d_i)]
+    # EDF: Sort by deadline d_i in O(n log n)
+    edf_order = sorted(jobs, key=lambda job: job[1])
+    t_curr = 0
+    max_lateness = 0
+    schedule = []
+    for duration, deadline in edf_order:
+        s_i, f_i = t_curr, t_curr + duration
+        max_lateness = max(max_lateness, max(0, f_i - deadline))
+        schedule.append((s_i, f_i))
+        t_curr = f_i
+    return max_lateness, schedule</code></pre>
+
+            <pre class="code-block"><code class="language-python">import heapq
+
+def huffman_code_lengths(freqs: dict[str, int]) -> dict[str, int]:
+    # Heap items: (frequency, tie_id, {symbol: depth})
+    heap = [
+        (freq, idx, {sym: 0})
+        for idx, (sym, freq) in enumerate(freqs.items())
+    ]
+    heapq.heapify(heap)
+    next_id = len(heap)
+
+    if len(heap) == 1:
+        sym = next(iter(freqs))
+        return {sym: 1}
+
+    # n - 1 greedy merges in O(n log n)
+    while len(heap) > 1:
+        f1, _, left_depths = heapq.heappop(heap)
+        f2, _, right_depths = heapq.heappop(heap)
+        merged = {
+            s: d + 1
+            for group in (left_depths, right_depths)
+            for s, d in group.items()
+        }
+        heapq.heappush(heap, (f1 + f2, next_id, merged))
+        next_id += 1
+
+    return heap[0][2]</code></pre>
+          </div>
+          <aside class="notes">
+            Point out the tie-breaker <code>next_id</code> in the Huffman priority queue: in Python, tuples compare element-by-element, and dicts are not comparable. Including a monotonic integer ID guarantees <span class="math">O(log n)</span> heap operations without ever comparing the dictionary payload.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Interactive Self-Assessment Quiz</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your ability to spot counterexamples and preserve invariants</span>
+          </div>
+          <div class="slide-body grid-2">
+            <!-- Quiz 1 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> For Minimizing Maximum Lateness, suppose a student proposes sorting jobs by ascending <strong>Slack Time</strong> <span class="math">s<sub>i</sub> = d<sub>i</sub> − t<sub>i</sub></span> instead of Earliest Deadline First (<span class="math">d<sub>i</sub></span>). Is Slack Time optimal?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Try Job 1 = (t=1, d=2, slack=1) and Job 2 = (t=10, d=10, slack=0). Slack order [J2, J1] gives L_max = 9, whereas EDF [J1, J2] gives L_max = 1!">
+                  <strong>A.</strong> Yes, smallest slack is equivalent to EDF
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Counterexample: Job 1 (t_1=1, d_1=2, slack=1) and Job 2 (t_2=10, d_2=10, slack=0). Smallest slack schedules Job 2 first, finishing Job 1 at t=11 (lateness 11-2 = 9), whereas EDF [Job 1, Job 2] has max lateness 1!">
+                  <strong>B.</strong> No — a long job with zero slack can delay an urgent short job with tight deadline
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="EDF already solves Minimizing Maximum Lateness in O(n log n) time.">
+                  <strong>C.</strong> No, because Minimizing Maximum Lateness is NP-hard
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Even when all slacks are non-negative, Slack Time can fail to minimize maximum lateness.">
+                  <strong>D.</strong> Yes, provided all jobs have <span class="math">d<sub>i</sub> ≥ t<sub>i</sub></span>
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz 2 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Let <span class="math">T<sup>*</sup></span> be a Minimum Spanning Tree of a connected graph <span class="math">G</span> with positive edge weights <span class="math">w(e) &gt; 0</span>. If we square every edge weight (<span class="math">w'(e) = w(e)<sup>2</sup></span>), is <span class="math">T<sup>*</sup></span> still guaranteed to be an MST?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="That confuses MST with Shortest Paths! In Shortest Paths, squaring weights can change the optimal path (since 2^2 + 2^2 = 8 < 3^2 = 9), but Kruskal only depends on the relative sorted order of single edges!">
+                  <strong>A.</strong> No, because <span class="math">a<sup>2</sup> + b<sup>2</sup> ≠ (a + b)<sup>2</sup></span> changes the tree sum
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="For w(e) > 0, f(x) = x^2 is strictly increasing: w(e_1) < w(e_2) iff w(e_1)^2 < w(e_2)^2. Kruskal's sorted edge order and all Cut/Cycle comparisons remain 100% identical!">
+                  <strong>B.</strong> Yes — any strictly increasing function on <span class="math">ℝ<sub>&gt;0</sub></span> preserves edge rank order and Cut/Cycle properties
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Kruskal and Prim depend only on pairwise edge comparisons, regardless of whether G is bipartite.">
+                  <strong>C.</strong> Only if <span class="math">G</span> is bipartite
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Prim and Kruskal both produce valid MSTs under any strictly monotone transformation.">
+                  <strong>D.</strong> Only for Kruskal, not for Prim
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Question 2 is a classic exam favorite: contrast MST (where any strictly increasing transformation <span class="math">f(w)</span> preserves the MST because Kruskal only compares individual edges <span class="math">w(e<sub>1</sub>) ≤ w(e<sub>2</sub>)</span>) against Dijkstra Shortest Paths (where squaring edge weights changes the optimal path because <span class="math">2 + 2 &gt; 3</span> but <span class="math">2<sup>2</sup> + 2<sup>2</sup> = 8 &lt; 3<sup>2</sup> = 9</span>!).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: SUMMARY & PARADIGM CONNECTIONS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Lecture Synthesis</span>
+              <h2>Summary of Greedy Invariants &amp; Paradigm Transitions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When an exchange argument breaks, upgrade to DP or Branch-and-Bound</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Problem</th>
+                    <th>Greedy Rule</th>
+                    <th>Proof Technique</th>
+                    <th>Complexity</th>
+                    <th>Variant Where Greedy Fails</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Interval Scheduling</strong></td>
+                    <td>Earliest Finish Time (<span class="math">min f<sub>i</sub></span>)</td>
+                    <td>Greedy Stays Ahead (<span class="math">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</span>)</td>
+                    <td><span class="math">O(n log n)</span></td>
+                    <td>Weighted Intervals <span class="math">→</span> <strong>DP (Lecture 04)</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Interval Partitioning</strong></td>
+                    <td>Earliest Start Time (<span class="math">min s<sub>i</sub></span>)</td>
+                    <td>Structural Lower Bound (<span class="math">depth</span>)</td>
+                    <td><span class="math">O(n log n)</span></td>
+                    <td>General Graph Coloring <span class="math">→</span> <strong>Backtracking (Lecture 03)</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Min Max Lateness</strong></td>
+                    <td>Earliest Deadline First (<span class="math">min d<sub>i</sub></span>)</td>
+                    <td>Adjacent Inversion Exchange</td>
+                    <td><span class="math">O(n log n)</span></td>
+                    <td>Release Dates <span class="math">r<sub>i</sub></span> (Non-preemptive) <span class="math">→</span> <strong>NP-Hard</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Offline Caching</strong></td>
+                    <td>Farthest-in-Future (Belady)</td>
+                    <td>Reduced Schedule Exchange</td>
+                    <td><span class="math">O(m log k)</span></td>
+                    <td>Variable Item Sizes + Weights <span class="math">→</span> <strong>Paging LP</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Huffman Coding</strong></td>
+                    <td>Merge two smallest <span class="math">f<sub>x</sub>, f<sub>y</sub></span></td>
+                    <td>Sibling Exchange + Induction</td>
+                    <td><span class="math">O(n log n)</span></td>
+                    <td>Order-Preserving Alphabetic Tree <span class="math">→</span> <strong>DP</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Minimum Spanning Tree</strong></td>
+                    <td>Lightest safe edge (Kruskal/Prim)</td>
+                    <td>Cut &amp; Cycle Properties / Matroid</td>
+                    <td><span class="math">O(m log n)</span></td>
+                    <td>Degree-Constrained MST <span class="math">→</span> <strong>Branch &amp; Bound (Lecture 03)</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the right-most column: every single row shows how adding one realistic constraint (weights, arbitrary graph conflicts, release times, degree bounds) breaks the Matroid/Exchange property and motivates our next two lectures: Backtracking &amp; Branch-and-Bound (Lecture 03) and Dynamic Programming (Lecture 04).
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

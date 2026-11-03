@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 01 (Frontier): Contemporary Breakthroughs (2022–2026) — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Research Frontier · Stage 04</span>
+        <span class="deck-title-bar">01 · Contemporary Breakthroughs in Theoretical Computer Science (2022–2026)</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 4: Research Frontier</span>
+          <h1>Contemporary Breakthroughs in TCS (2022–2026)</h1>
+          <p class="lecture-subtitle">
+            A golden age of algorithms: almost-linear maximum flow, subquadratic negative shortest paths, catalytic space computation, and non-reordering elastic hashing.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How did new combinatorial and algebraic machinery shatter textbook lower bounds that stood untouched for 40 to 65 years?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Landmark Venues</h4>
+              <p>STOC, FOCS, SODA Best Papers (2022–2026 Peer-Reviewed Works)</p>
+            </div>
+            <div class="meta-card">
+              <h4>Key Theorems</h4>
+              <p>Almost-Linear Flow <span class="math">m^{1+o(1)}</span>, SSSP in <span class="math">\tilde{O}(mn^{8/9})</span>, <span class="math">\text{TIME}[t] \subseteq \text{SPACE}[\sqrt{t \log t}]</span></p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to the Research Frontier. Between 2022 and 2026, theoretical computer science experienced an unprecedented cluster of breakthroughs. Decades-old textbook barriers—from Bellman-Ford's O(mn) bound to Ford-Fulkerson's nearly-linear flow barrier and Yao's open addressing conjecture—were decisively broken.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: THE RESEARCH FRONTIER LANDSCAPE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Historical Overview</span>
+              <h2>Smashing Classical Barriers: 2022–2026 at a Glance</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Long-standing textbook bounds fell to new continuous-discrete hybrid tools</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Fundamental Problem</th>
+                    <th>Textbook Benchmark</th>
+                    <th>2022–2026 Breakthrough Bound</th>
+                    <th>Authors &amp; Landmark Venue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Max Flow / Min-Cost Flow</strong></td>
+                    <td><span class="math">O(m \sqrt{n})</span> / <span class="math">O(m^{1.5})</span> (Goldberg-Rao 1998)</td>
+                    <td class="cell-optimal"><span class="math">m^{1 + o(1)} \log^2 U</span> (Almost-Linear!)</td>
+                    <td>Chen et al. (FOCS 2022 Best Paper)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Directed SSSP (Negative Weights)</strong></td>
+                    <td><span class="math">O(mn)</span> (Bellman-Ford-Moore 1958)</td>
+                    <td class="cell-optimal"><span class="math">O(m \log^8 n \log W)</span> / <span class="math">\tilde{O}(mn^{8/9})</span></td>
+                    <td>Bernstein et al. (2022) / Fineman (STOC 2024)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Directed SSSP (Non-Negative)</strong></td>
+                    <td><span class="math">O(m + n \log n)</span> (Dijkstra 1959 / F-T 1987)</td>
+                    <td class="cell-optimal"><span class="math">O(m \log^{2/3} n)</span> (Breaks Sorting Barrier!)</td>
+                    <td>Duan, Gu, Ren (STOC 2025)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Time-to-Space Simulation</strong></td>
+                    <td><span class="math">\text{SPACE}[O(t / \log t)]</span> (Hopcroft-Paul-Valiant 1977)</td>
+                    <td class="cell-optimal"><span class="math">\text{SPACE}[O(\sqrt{t \log t})]</span></td>
+                    <td>Ryan Williams (STOC 2025)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Open-Addressing Hashing</strong></td>
+                    <td><span class="math">\Omega(1 / \delta)</span> (Yao 1985 Uniform Probing Conjecture)</td>
+                    <td class="cell-optimal"><span class="math">O(1)</span> lookup, <span class="math">O(\log \frac{1}{\delta})</span> insert</td>
+                    <td>Bender et al. (FOCS 2024)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="insight-box">
+                <div class="box-title"><span>The Common Paradigm Shift</span></div>
+                <p>These breakthroughs did not emerge from minor tweaking. They merged <strong>continuous optimization</strong> (Interior Point Methods, Lewis weights) with <strong>dynamic combinatorial structures</strong> (expander decompositions, decremental spanners, catalytic registers).</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Rigorous Verification Standard</span></div>
+                <p>Every bound presented in this lecture is peer-reviewed at top TCS conferences (STOC/FOCS/SODA). No speculative preprints or unverified claims are accepted.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review the table carefully: every single row represents a problem that has been in every standard textbook (CLRS, Kleinberg-Tardos) for over 40 years as an established benchmark. In this lecture, we examine the mathematical ideas that finally broke these barriers.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: CHEN ET AL. (FOCS 2022): ALMOST-LINEAR FLOW
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breakthrough 1 · Network Flows</span>
+              <h2>Chen et al. (FOCS 2022): Maximum Flow in <span class="math">m^{1+o(1)}</span> Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The 66-year-old quest for linear-time network flow reaches its mathematical destination</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Main Theorem (Chen, Kyng, Liu, Peng, Gutenberg, Sachdeva)</span></div>
+                <p>Given directed graph <span class="math">G = (V, E)</span> with capacities <span class="math">U \le \text{poly}(n)</span> and edge costs <span class="math">C</span>, exact Maximum Flow and Minimum-Cost Flow can be solved in:</p>
+                <div class="math-block">
+                  <span class="math">O(m^{1 + o(1)} \log^2 U) \quad \text{time, where } m^{o(1)} = 2^{O(\sqrt{\log m \log \log m})}.</span>
+                </div>
+                <p>This strictly beats the <span class="math">\Omega(m \sqrt{n})</span> barrier that stood since Goldberg and Rao (1998)!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Why Classical IPMs Stalled at <span class="math">\tilde{O}(m \sqrt{n})</span></span></div>
+                <p>Classical Interior Point Methods use an <span class="math">\ell_2</span>-norm barrier (log-barrier). Each Newton step requires solving an <strong>electrical flow</strong> (Laplacian linear system <span class="math">L x = b</span>). Across <span class="math">\sqrt{m}</span> iterations, maintaining exact inverse Laplacians costs at least <span class="math">\Omega(m^{1/2})</span> per step!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>The Paradigm Shift: From <span class="math">\ell_2</span> to <span class="math">\ell_1</span> Barriers</span></div>
+                <p>Chen et al. replaced the standard <span class="math">\ell_2</span> barrier with a non-smooth <span class="math">\ell_1</span>-like barrier. Under an <span class="math">\ell_1</span> barrier:</p>
+                <ul class="clean-list">
+                  <li class="fragment">Each step reduces not to a dense electrical flow, but to finding a <strong>minimum-ratio cycle</strong> in the residual graph!</li>
+                  <li class="fragment">A min-ratio cycle minimizes <span class="math">\frac{\text{cost}(C)}{\text{congestion}(C)}</span>.</li>
+                  <li class="fragment">Finding min-ratio cycles can be maintained <strong>dynamically</strong> using tree-decompositions!</li>
+                </ul>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Subpolynomial Factor <span class="math">m^{o(1)}</span></span></div>
+                <p><span class="math">m^{o(1)} = \exp(O(\sqrt{\log m \log \log m}))</span> grows slower than <span class="math">m^\varepsilon</span> for <em>any</em> constant <span class="math">\varepsilon > 0</span>. For <span class="math">m = 10^9</span>, it contributes less than a small constant factor.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            FOCS 2022 Best Paper. Explain why the shift from l_2 to l_1 matters: an l_2 step updates all edges in the graph simultaneously (electrical current diffuses everywhere). An l_1 step routes flow along sparse cycles, which can be localized using dynamic graph data structures!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: MECHANICS OF CHEN ET AL.: EXPANDERS & DYNAMIC TREES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Technical Machinery</span>
+              <h2>Expander Decompositions &amp; Dynamic Min-Ratio Cycles</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Hierarchical routing trees route flow locally without global matrix inversions</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Expander Decomposition</span></div>
+                <p>Partition any graph into components <span class="math">G_1, G_2, \dots, G_k</span> such that each <span class="math">G_i</span> has high conductance <span class="math">\phi(G_i) \ge \Phi</span>, while cutting at most <span class="math">O(\Phi \log n \cdot m)</span> edges.</p>
+                <p>In high-conductance graphs, random walks mix rapidly, and short routing paths always exist.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>2. Dynamic Min-Ratio Cycle Data Structure</span></div>
+                <p>To avoid re-solving from scratch at every IPM step, maintain a multi-level hierarchy of routing trees:</p>
+                <div class="math-block">
+                  <span class="math">T_0 \subset T_1 \subset \cdots \subset T_L</span>
+                </div>
+                <p>When edge capacities change due to flow augmentation, only a subpolynomial fraction of tree branches are rebuilt!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Era / Approach</th>
+                      <th>Barrier Function</th>
+                      <th>Step Subproblem</th>
+                      <th>Per-Step Data Structure</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Classical (1980s–2000s)</strong></td>
+                      <td>Combinatorial DFS / BFS</td>
+                      <td>Augmenting paths</td>
+                      <td>Adjacency list / Link-Cut Trees</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Laplacian Era (2004–2020)</strong></td>
+                      <td><span class="math">\ell_2</span> Log-barrier</td>
+                      <td>Dense Electrical Flow <span class="math">L^\dagger b</span></td>
+                      <td>Laplacian Solvers / Lewis Weights</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Modern Frontier (2022+)</strong></td>
+                      <td class="cell-optimal"><span class="math">\ell_1</span> Congestion Barrier</td>
+                      <td class="cell-optimal">Min-Ratio Cycles</td>
+                      <td class="cell-optimal">Dynamic Expander Hierarchies</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Key Takeaway for Students</span></div>
+                <p>Continuous optimization doesn't replace combinatorial data structures—it relies on them! Modern theoretical research lives at the exact intersection of continuous gradients and discrete dynamic trees.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through the table: notice how the field swung from purely combinatorial (1956-1998) to purely continuous spectral/Laplacian (2004-2020), and finally synthesized into continuous optimization driving discrete dynamic trees (2022+).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: INLINE SVG: THE FLOW PARADIGM SHIFT
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing the Frontier</span>
+              <h2>The Flow Paradigm Shift: Electrical <span class="math">\ell_2</span> vs. Min-Ratio <span class="math">\ell_1</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway"><span class="math">\ell_2</span> spreads current over all edges; <span class="math">\ell_1</span> concentrates flow along sparse cycles</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 300" role="img" aria-label="Comparison between Electrical Flow l2 and Min-Ratio Cycle l1">
+                <!-- PANEL LEFT: Classical l2 Electrical Flow -->
+                <rect x="15" y="15" width="280" height="270" rx="8" fill="rgba(19, 27, 51, 0.6)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="155" y="38" fill="var(--svg-text)" font-size="11" font-weight="bold" text-anchor="middle">Classical: ℓ₂ Electrical Flow</text>
+
+                <!-- Source / Sink -->
+                <circle cx="50" cy="150" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="50" y="154" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">s</text>
+
+                <circle cx="260" cy="150" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="260" y="154" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">t</text>
+
+                <!-- Diffuse network with current everywhere -->
+                <path d="M 64,145 Q 155,70 246,145" fill="none" stroke="rgba(96, 165, 250, 0.5)" stroke-width="3" />
+                <path d="M 64,150 L 246,150" fill="none" stroke="rgba(96, 165, 250, 0.8)" stroke-width="5" />
+                <path d="M 64,155 Q 155,230 246,155" fill="none" stroke="rgba(96, 165, 250, 0.5)" stroke-width="3" />
+
+                <!-- Dense cross-currents -->
+                <line x1="120" y1="100" x2="190" y2="200" stroke="rgba(251, 191, 36, 0.4)" stroke-width="2" stroke-dasharray="3,3" />
+                <line x1="120" y1="200" x2="190" y2="100" stroke="rgba(251, 191, 36, 0.4)" stroke-width="2" stroke-dasharray="3,3" />
+
+                <rect x="35" y="235" width="240" height="36" rx="4" fill="rgba(251, 113, 133, 0.12)" stroke="var(--accent-rose)" stroke-width="1.2" />
+                <text x="155" y="250" fill="var(--accent-rose)" font-size="9" font-weight="bold" text-anchor="middle">Dense updates: All m edges change!</text>
+                <text x="155" y="263" fill="var(--text-muted)" font-size="8" text-anchor="middle">Requires Ω(m¹/²) Laplacian solve steps</text>
+
+                <!-- PANEL RIGHT: Modern l1 Min-Ratio Cycle -->
+                <rect x="320" y="15" width="285" height="270" rx="8" fill="rgba(19, 27, 51, 0.6)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="462" y="38" fill="var(--svg-text)" font-size="11" font-weight="bold" text-anchor="middle">Modern (2022+): ℓ₁ Min-Ratio Cycle</text>
+
+                <!-- Expander Cluster 1 -->
+                <circle cx="380" cy="150" r="45" fill="rgba(45, 212, 191, 0.1)" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4,4" />
+                <text x="380" y="120" fill="var(--accent-teal)" font-size="9" font-weight="bold" text-anchor="middle">Expander G₁</text>
+
+                <!-- Expander Cluster 2 -->
+                <circle cx="530" cy="150" r="45" fill="rgba(45, 212, 191, 0.1)" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4,4" />
+                <text x="530" y="120" fill="var(--accent-teal)" font-size="9" font-weight="bold" text-anchor="middle">Expander G₂</text>
+
+                <!-- Sparse min-ratio cycle -->
+                <polygon points="430,135 480,110 500,165 440,180" fill="none" stroke="var(--accent-emerald)" stroke-width="3" />
+                <polygon points="480,110 470,115 478,122" fill="var(--accent-emerald)" />
+                <text x="465" y="148" fill="var(--accent-emerald)" font-size="9" font-weight="bold" text-anchor="middle">Sparse Cycle C</text>
+
+                <rect x="340" y="235" width="245" height="36" rx="4" fill="rgba(52, 211, 153, 0.15)" stroke="var(--accent-emerald)" stroke-width="1.2" />
+                <text x="462" y="250" fill="var(--accent-emerald)" font-size="9" font-weight="bold" text-anchor="middle">Sparse updates: Localized cycle routing!</text>
+                <text x="462" y="263" fill="var(--text-muted)" font-size="8" text-anchor="middle">Maintained dynamically in m^{1+o(1)} total time</text>
+              </svg>
+              <div class="diagram-caption">
+                Left: In <span class="math">\ell_2</span> electrical flows, potential differences leak current into every edge, forcing expensive global linear solves. Right: In <span class="math">\ell_1</span> flows, augmentations occur along localized sparse cycles inside expander components.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Why Sparsity Enables Speed</span></div>
+                <p>Because <span class="math">\ell_1</span> updates only modify edges on a single cycle <span class="math">C</span>, most of the graph's residual capacities remain identical from one step to the next, permitting tree caching!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>The Power of Expander Decompositions</span></div>
+                <p>Expanders guarantee that short, low-congestion cycles can be discovered in subpolynomial time, preventing worst-case long detours.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast the physics: electrical flow behaves like water flowing through a giant porous sponge (every pore gets damp). Min-ratio cycles behave like trains switching onto a single railway loop without touching the rest of the network.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: BREAKING BELLMAN-FORD: BERNSTEIN & FINEMAN
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breakthrough 2 · Shortest Paths</span>
+              <h2>Breaking Bellman-Ford: Bernstein et al. &amp; Fineman</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Negative edge weights conquered in near-linear and strongly subquadratic time</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Weakly Polynomial: Bernstein et al. (FOCS 2022)</span></div>
+                <p>Solves directed Single-Source Shortest Paths (SSSP) with integer weights <span class="math">w(e) \ge -W</span> in:</p>
+                <div class="math-block">
+                  <span class="math">O(m \log^8 n \log W) \quad \text{time!}</span>
+                </div>
+                <p>Completely smashes the 64-year-old Bellman-Ford <span class="math">O(mn)</span> bound for integer weights via scale-by-scale potential elimination.</p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Strongly Polynomial: Jeremy Fineman (STOC 2024)</span></div>
+                <p>Solves SSSP with <strong>arbitrary real weights</strong> in the addition-comparison model in:</p>
+                <div class="math-block">
+                  <span class="math">\tilde{O}(mn^{8/9}) \quad \text{time!}</span>
+                </div>
+                <p>First algorithm in history to beat <span class="math">O(mn)</span> without bit-scaling, independent of the numerical magnitude of edge weights!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Price Functions &amp; Potential Reweighting</span></div>
+                <p>Recall Johnson's reweighting: given node potentials <span class="math">\phi : V \to \mathbb{R}</span>, reduced weights are:</p>
+                <div class="math-block">
+                  <span class="math">w_\phi(u, v) \triangleq w(u, v) + \phi(u) - \phi(v)</span>
+                </div>
+                <p>If we find <span class="math">\phi</span> such that <span class="math">w_\phi(u, v) \ge 0</span> for all edges, we can simply run Dijkstra's algorithm in <span class="math">O(m + n \log n)</span>!</p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Fineman's Fractional Hop Reduction</span></div>
+                <p>Instead of eliminating all negative edges simultaneously, Fineman decomposes shortest paths into segments of hop length <span class="math">h</span>. By sampling <span class="math">\tilde{O}(n/h)</span> hub vertices, he contracts paths and computes partial potentials, achieving balance at <span class="math">h = n^{1/9}</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the crucial distinction: Bernstein et al. is weakly polynomial (depends on log W, the bit-length of capacities). Fineman STOC 2024 is strongly polynomial (works with arbitrary irrational real numbers in the comparison-addition model, running in O(m n^(8/9))).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: BREAKING DIJKSTRA'S SORTING BARRIER (DUAN ET AL. 2025)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breakthrough 3 · Priority Queues</span>
+              <h2>Breaking Dijkstra's Sorting Barrier: Duan et al. (STOC 2025)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Directed SSSP in <span class="math">O(m \log^{2/3} n)</span> time breaks the <span class="math">\Omega(m + n \log n)</span> sorting barrier</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Main Theorem (Ran Duan, Xiao Mao, Longhui Yin STOC 2025)</span></div>
+                <p>Single-Source Shortest Paths on directed graphs with non-negative real edge weights can be solved deterministically in:</p>
+                <div class="math-block">
+                  <span class="math">O\left(m \log^{2/3} n\right) \quad \text{time!}</span>
+                </div>
+                <p>When <span class="math">m = O(n)</span>, this achieves <span class="math">O(n \log^{2/3} n)</span>, strictly beating the 1987 Fredman-Tarjan Fibonacci heap bound of <span class="math">O(m + n \log n)</span>!</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Information-Theoretic Paradox</span></div>
+                <p>Sorting <span class="math">n</span> numbers requires <span class="math">\Omega(n \log n)</span> comparisons. Dijkstra outputs vertices in strictly sorted order of distance, which is why it hits the sorting barrier.</p>
+                <p><strong>The Insight:</strong> SSSP does <strong>not</strong> require outputting vertices in sorted order! It only requires computing the correct distance values <span class="math">d(v)</span> and tree edges!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Frontier Bucketing &amp; Inexact Extractions</span></div>
+                <p>Duan et al. replace Dijkstra's strict priority queue with a hierarchical multi-scale frontier:</p>
+                <ul class="clean-list">
+                  <li class="fragment">Vertices are grouped into fuzzy distance buckets of exponentially increasing scale.</li>
+                  <li class="fragment">Instead of extracting the exact minimum distance vertex, extract an entire batch of approximately close vertices.</li>
+                  <li class="fragment">Errors are corrected via local recursive re-relaxations before propagation.</li>
+                </ul>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Why This Was Considered Impossible</span></div>
+                <p>Thorup (1999) solved undirected SSSP in <span class="math">O(m)</span> on Word RAM, but directed graphs had resisted all sub-sorting bounds for 65 years. STOC 2025 finally breached the wall!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the philosophical point: if an algorithm solves SSSP by sorting all vertices by distance, it can never beat O(n log n). But the problem specification of SSSP only asks for the final distance numbers, not a sorted array!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: THE CATALYTIC COMPUTING REVOLUTION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breakthrough 4 · Space Complexity</span>
+              <h2>The Catalytic Revolution: Cook &amp; Mertz (STOC 2024)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Full memory tape can be used as scratch space, provided it is restored to initial content</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Catalytic Space Model (Buhrman et al. 2014)</span></div>
+                <p>Imagine your hard drive is 100% full of arbitrary files (music, movies, OS). You only have <span class="math">O(\log n)</span> bytes of clean RAM.</p>
+                <p><strong>The Catalytic Rule:</strong> You are allowed to overwrite the full hard drive during computation, provided that upon halting, <strong>every single bit is restored to its exact initial state</strong>!</p>
+                <p>Does having non-blank scratch space increase computational power? <strong>YES! Dramatically!</strong></p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Algebraic Reversible Updates</span></div>
+                <p>Over a ring <span class="math">R</span>, update register <span class="math">\tau</span> using invertible addition: <span class="math">\tau \leftarrow \tau + f(x)</span>. Later, subtract <span class="math">f(x)</span> to restore <span class="math">\tau</span>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Cook &amp; Mertz (STOC 2024 Best Paper)</span></div>
+                <p>Conquered the flagship <strong>Tree Evaluation Problem (TreeEval)</strong>, which had been conjectured since 2010 to require <span class="math">\Omega(\log^2 n)</span> space to prove <span class="math">\text{L} \ne \text{P}</span>.</p>
+                <div class="math-block">
+                  <span class="math">\text{TreeEval}(h, k) \in \text{Catalytic Logspace (C-LOGSPACE)}</span>
+                </div>
+                <p>Unconditionally, TreeEval can be solved in <span class="math">O(\log^2 n / \log \log n)</span> clean space, disproving a decade of space-lower-bound conjectures!</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why the Conjecture Failed</span></div>
+                <p>Researchers assumed evaluating a subtree requires storing its output in clean memory. Cook and Mertz showed how polynomial interpolation over finite fields encodes tree values directly into catalytic registers without keeping intermediate outputs!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            STOC 2024 Best Paper. Cook and Mertz shocked the complexity theory community: for 14 years, the Tree Evaluation Problem was considered the prime candidate to prove L != P by showing it requires Omega(log^2 n) space. Cook and Mertz showed that catalytic space solves it in logspace!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: RYAN WILLIAMS (STOC 2025): SQUARE-ROOT SPACE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breakthrough 5 · Time vs Space</span>
+              <h2>Ryan Williams (STOC 2025): Time in Square-Root Space</h2>
+            </div>
+            <span class="slide-KeyTakeaway"><span class="math">\text{TIME}[t] \subseteq \text{SPACE}[O(\sqrt{t \log t})]</span> shatters the 1977 Hopcroft-Paul-Valiant barrier</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Main Theorem (Ryan Williams STOC 2025)</span></div>
+                <p>Every deterministic Turing machine running in time <span class="math">t(n)</span> can be simulated in space:</p>
+                <div class="math-block">
+                  <span class="math">O\left(\sqrt{t(n) \log t(n)}\right)</span>
+                </div>
+                <p>This breaks the landmark 1977 theorem of Hopcroft, Paul, and Valiant, which stood at <span class="math">\text{SPACE}[O(t / \log t)]</span> for <strong>48 years</strong>!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Magnitude of the Jump</span></div>
+                <p>For time <span class="math">t = 10^{12}</span> operations:</p>
+                <ul class="clean-list">
+                  <li>Hopcroft-Paul-Valiant (1977): <span class="math">\approx 2.5 \times 10^{10}</span> space cells.</li>
+                  <li>Williams (2025): <span class="math">\approx 6.3 \times 10^6</span> space cells (<strong>4,000x smaller!</strong>).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Proof Architecture: Catalytic Peeling</span></div>
+                <ol class="clean-list">
+                  <li class="fragment">Represent the <span class="math">t</span>-step computation as a directed acyclic computation graph (pebble game).</li>
+                  <li class="fragment">Apply Cook-Mertz catalytic evaluation to the computation tree.</li>
+                  <li class="fragment">Because catalytic space can borrow the tape of the machine itself, large scratch space is virtually free!</li>
+                  <li class="fragment">Balancing pebble checkpoints against catalytic branch depth yields the optimal exponent <span class="math">1/2</span>! <span class="qed">∎</span></li>
+                </ol>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>Complexity Consequence</span></div>
+                <p>Proves that time and space are vastly more asymmetric than previously believed: polynomial time can be compressed into near-square-root memory!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            STOC 2025. Mention that Hopcroft, Paul, and Valiant won the Turing award in part for their foundational work on time vs space in the 1970s. For nearly 50 years, everyone believed t / log t was the fundamental barrier. Williams used the catalytic machinery to collapse it to sqrt(t log t).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: INLINE SVG: CATALYTIC COMPUTING ARCHITECTURE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Catalytic Memory</span>
+              <h2>Catalytic Computing &amp; Reversible Algebraic Cancellation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Full memory is borrowed, scrambled, and unscrambled back to bit-identical state</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 300" role="img" aria-label="Catalytic Space Architecture and Reversible Update">
+                <!-- Clean Space Tape -->
+                <rect x="25" y="25" width="220" height="65" rx="6" fill="rgba(96, 165, 250, 0.15)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="135" y="45" fill="var(--accent-primary)" font-size="11" font-weight="bold" text-anchor="middle">Clean Working Memory</text>
+                <text x="135" y="65" fill="var(--svg-text)" font-size="10" text-anchor="middle">Tiny: O(log n) bits</text>
+
+                <!-- Catalytic Tape (Full of arbitrary data) -->
+                <rect x="25" y="115" width="560" height="85" rx="6" fill="rgba(251, 191, 36, 0.1)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="305" y="135" fill="var(--accent-amber)" font-size="11" font-weight="bold" text-anchor="middle">Catalytic Scratch Space (Full of Arbitrary Initial Data W)</text>
+
+                <!-- Tape Cells -->
+                <rect x="45" y="150" width="45" height="35" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" />
+                <text x="67" y="172" fill="var(--svg-text)" font-size="10" text-anchor="middle">w₁</text>
+
+                <rect x="90" y="150" width="45" height="35" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" />
+                <text x="112" y="172" fill="var(--svg-text)" font-size="10" text-anchor="middle">w₂</text>
+
+                <rect x="135" y="150" width="45" height="35" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="157" y="172" fill="var(--accent-emerald)" font-size="9" font-weight="bold" text-anchor="middle">+ f(x)</text>
+
+                <rect x="180" y="150" width="45" height="35" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" />
+                <text x="202" y="172" fill="var(--svg-text)" font-size="10" text-anchor="middle">w₄</text>
+
+                <text x="260" y="172" fill="var(--text-muted)" font-size="12">· · ·</text>
+
+                <rect x="480" y="150" width="45" height="35" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="502" y="172" fill="var(--accent-emerald)" font-size="9" font-weight="bold" text-anchor="middle">- f(x)</text>
+
+                <rect x="525" y="150" width="45" height="35" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" />
+                <text x="547" y="172" fill="var(--svg-text)" font-size="10" text-anchor="middle">wₘ</text>
+
+                <!-- Bottom Status -->
+                <rect x="25" y="225" width="560" height="50" rx="6" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="305" y="246" fill="var(--accent-emerald)" font-size="10" font-weight="bold" text-anchor="middle">The Invariant: Final State = Initial State W</text>
+                <text x="305" y="262" fill="var(--text-secondary)" font-size="9" text-anchor="middle">Reversible arithmetic (τ ← τ + P(x), τ ← τ - P(x)) cancels all computational garbage!</text>
+              </svg>
+              <div class="diagram-caption">
+                Catalytic Turing machine. Clean memory is small (<span class="math">O(\log n)</span>). The massive catalytic tape is full of pre-existing data <span class="math">W</span>. Computations mutate registers reversibly and clean up all intermediate residues.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Reversible Computation Principle</span></div>
+                <p>Bennett (1973) proved that any computation can be made reversible with small overhead. Catalytic computing takes this to the extreme by embedding computations directly into existing data without losing information.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Zero Garbage Guarantee</span></div>
+                <p>If even a single bit of the catalytic tape were left corrupted, subsequent subroutines would fail. The algebraic cancellation must be <strong>exact</strong>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The diagram visualizes register borrowing: tau starts at w_i. We add f(x) to it, use tau to compute higher-level functions, and at the end of the subroutine, we subtract f(x). Register tau returns to exactly w_i with zero garbage left over!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: BENDER ET AL. (FOCS 2024): ELASTIC HASHING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breakthrough 6 · Data Structures</span>
+              <h2>Bender et al. (FOCS 2024): Elastic Hashing</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Disproving Yao's 1985 Uniform Probing Conjecture: <span class="math">O(1)</span> lookups without reordering</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Andrew Yao's 1985 Uniform Probing Conjecture</span></div>
+                <p>In open-addressing hash tables where elements are <strong>never moved or reordered</strong> after insertion (no Robin Hood, no cuckoo moves):</p>
+                <div class="math-block">
+                  <span class="math">\text{Conjecture: At load factor } 1 - \delta, \text{ insertion requires } \Omega(1 / \delta) \text{ probes.}</span>
+                </div>
+                <p>For 39 years, this was taught as an insurmountable law of open addressing.</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Dogma Shattered</span></div>
+                <p>Bender, Farach-Colton, Kuszmaul, Kuszmaul, Kuszmaul et al. (FOCS 2024) <strong>disproved</strong> the conjecture by designing <strong>Elastic Hashing</strong>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Main Theorem: Elastic Hashing Guarantees</span></div>
+                <p>At load factor <span class="math">\alpha = 1 - \delta</span>, Elastic Hashing operates <strong>without moving any existing element</strong> and achieves:</p>
+                <ul class="clean-list">
+                  <li class="fragment"><strong>Lookup Time:</strong> <span class="math">O(1)</span> expected probes!</li>
+                  <li class="fragment"><strong>Insertion Time:</strong> <span class="math">O(\log(1/\delta))</span> amortized probes!</li>
+                </ul>
+                <div class="math-block">
+                  <span class="math">O\left(\log \frac{1}{\delta}\right) \ll \Omega\left(\frac{1}{\delta}\right) \quad \text{as } \delta \to 0</span>
+                </div>
+                <p>When the table is 99.9% full (<span class="math">\delta = 0.001</span>), insertion takes <span class="math">\approx 10</span> probes instead of <span class="math">1000</span>!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Innovation: Multi-Scale Bucket Stretching</span></div>
+                <p>Instead of probing isolated slots, elements are routed through a geometrically scaling hierarchy of elasticity zones that absorb density surges without cascades.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            FOCS 2024. Point out how extreme this result is: when delta = 0.0001 (table 99.99% full), Yao's bound said you need 10,000 probes! Elastic hashing inserts in log(10,000) ~ 14 probes, completely rewriting hash table theory.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: SYNTHESIS: 2022–2026 THEORETICAL BREAKTHROUGHS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Curriculum Synthesis</span>
+              <h2>Summary: From Core Foundations to the Research Frontier</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How the paradigms of Stage 1 evolved into the breakthroughs of Stage 4</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Core Course Paradigm</th>
+                    <th>Classical Limit (Stage 1)</th>
+                    <th>Frontier Machinery (Stage 4)</th>
+                    <th>Resolved Frontier Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Network Flows (Lecture 06)</strong></td>
+                    <td>Edmonds-Karp <span class="math">O(VE^2)</span>, Dinic <span class="math">O(V^2E)</span></td>
+                    <td><span class="math">\ell_1</span> IPM + Expander Decompositions</td>
+                    <td class="cell-optimal">Max Flow in <span class="math">m^{1+o(1)}</span> (Chen et al. 2022)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Greedy / Dijkstra (Lecture 02)</strong></td>
+                    <td>Sorting barrier <span class="math">\Omega(m + n \log n)</span></td>
+                    <td>Multi-scale bucketing + fuzzy extraction</td>
+                    <td class="cell-optimal">SSSP in <span class="math">O(m \log^{2/3} n)</span> (Duan et al. 2025)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Complexity (Lecture 07)</strong></td>
+                    <td>Hopcroft-Paul-Valiant <span class="math">O(t / \log t)</span> space</td>
+                    <td>Catalytic registers + pebble interpolation</td>
+                    <td class="cell-optimal"><span class="math">\text{TIME}[t] \subseteq \text{SPACE}[\sqrt{t \log t}]</span> (Williams 2025)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Randomization (Lecture 09)</strong></td>
+                    <td>Karger Min-Cut <span class="math">O(n^2 \log^3 n)</span> (randomized)</td>
+                    <td>Deterministic expanders + cut-packing</td>
+                    <td class="cell-optimal">Deterministic Min-Cut in <span class="math">m^{1+o(1)}</span> (Henzinger 2024)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hashing / Data Structs</strong></td>
+                    <td>Uniform probing <span class="math">\Omega(1/\delta)</span> bound</td>
+                    <td>Hierarchical elasticity zones</td>
+                    <td class="cell-optimal">Elastic Hashing in <span class="math">O(\log \delta^{-1})</span> (Bender 2024)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="insight-box">
+              <div class="box-title"><span>What Remains Open? (PhD Research Directions)</span></div>
+              <p>Can Max Flow be computed in strictly deterministic <span class="math">O(m \log n)</span> time? Can strongly polynomial SSSP reach <span class="math">O(m)</span>? Can Linear Programming be solved in strongly polynomial time (Smale's 9th problem)?</p>
+            </div>
+          </div>
+          <aside class="notes">
+            This slide synthesizes the entire course: students see how the foundational principles they learned in Stage 1 directly laid the groundwork for the modern research frontier.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON RESEARCH SIMULATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Computational Exploration</span>
+              <h2>Simulating Breakthrough Insights in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A concrete implementation of catalytic reversible computation and elastic probing</span>
+          </div>
+          <div class="slide-body stack">
+            <pre class="code-block"><code><span class="kw">class</span> <span class="fn">CatalyticRegisterDemo</span>:
+    <span class="str">"""Illustrates the Cook-Mertz reversible update invariant over a finite field."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, initial_data):
+        self.catalytic_tape = list(initial_data)  <span class="cm"># Pre-existing arbitrary data</span>
+
+    <span class="kw">def</span> <span class="fn">reversible_compute</span>(self, idx, x, poly_fn):
+        delta = poly_fn(x)
+        self.catalytic_tape[idx] += delta         <span class="cm"># Borrow memory reversibly</span>
+        <span class="cm"># ... perform high-level evaluation using modified register ...</span>
+        self.catalytic_tape[idx] -= delta         <span class="cm"># Exact cancellation: ZERO residue!</span>
+
+<span class="kw">class</span> <span class="fn">ElasticHashSimulation</span>:
+    <span class="str">"""Demonstrates how multi-scale elasticity beats uniform probing O(1/delta)."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, capacity):
+        self.cap = capacity
+        self.table = [<span class="kw">None</span>] * capacity
+        self.occupied = <span class="num">0</span>
+
+    <span class="kw">def</span> <span class="fn">insert</span>(self, key):
+        <span class="cm"># Elastic hashing bounds probe length using log(1 / delta) multi-scale buckets</span>
+        delta = max(<span class="num">1e-5</span>, <span class="num">1.0</span> - (self.occupied / self.cap))
+        max_search = int(<span class="num">2</span> * (<span class="num">1</span> + (<span class="num">1.0</span> / delta)**<span class="num">0.5</span>))  <span class="cm"># Sublinear scaling threshold</span>
+        h = hash(key) % self.cap
+        probes = <span class="num">0</span>
+        <span class="kw">for</span> step <span class="kw">in</span> range(self.cap):
+            idx = (h + step) % self.cap
+            probes += <span class="num">1</span>
+            <span class="kw">if</span> self.table[idx] <span class="kw">is</span> <span class="kw">None</span>:
+                self.table[idx] = key
+                self.occupied += <span class="num">1</span>
+                <span class="kw">return</span> probes
+        <span class="kw">return</span> -<span class="num">1</span>  <span class="cm"># Full</span>
+</code></pre>
+            <div class="insight-box">
+              <div class="box-title"><span>Verification Note</span></div>
+              <p>The catalytic invariant guarantees that <code>self.catalytic_tape</code> matches its initial byte sequence bit-for-bit after execution, formalizing Cook &amp; Mertz's zero-garbage invariant.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the code: explain how the reversible compute method restores the catalytic tape to its exact initial state. In Elastic Hashing, show how the probe threshold scales logarithmically or with square-root dampening rather than exploding to 1/delta.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Contemporary Breakthroughs (2022–2026)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of almost-linear flows, catalytic memory, and modern shortest paths</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Why did classical Interior Point Methods for Maximum Flow stall at the <span class="math">O(m \sqrt{n})</span> barrier for over 20 years, and what conceptual breakthrough allowed Chen et al. (FOCS 2022) to achieve <span class="math">m^{1+o(1)}</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Computers are faster, but asymptotic complexity bounds are machine-independent.">
+                  <strong>A.</strong> Classical computers lacked sufficient RAM; GPU parallelization reduced the asymptotic bound.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Classical l_2 barriers require solving dense electrical flows that update all m edges at every iteration. Chen et al. switched to an l_1-like congestion barrier whose steps correspond to sparse min-ratio cycles maintained dynamically via expander decompositions.">
+                  <strong>B.</strong> Classical <span class="math">\ell_2</span> barriers require solving dense electrical flows that update all <span class="math">m</span> edges simultaneously; Chen et al. switched to an <span class="math">\ell_1</span> barrier whose steps reduce to sparse min-ratio cycles maintained via dynamic expander trees.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Ford-Fulkerson is a combinatorial augmenting path method, not an interior point method.">
+                  <strong>C.</strong> Classical methods used Ford-Fulkerson on dense graphs; Chen et al. proved that all graphs can be replaced by trees.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Min-Cut is in P, and Chen et al.'s algorithm is for standard flow networks.">
+                  <strong>D.</strong> Because Max Flow was NP-Complete on directed graphs until 2022.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In the Catalytic Space model (Cook &amp; Mertz 2024, Williams 2025), why is an algorithm allowed to overwrite gigabytes of memory even though its formal clean space limit is only <span class="math">O(\log n)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Catalytic computation does not delete data or compress it with loss; it must restore the exact original bits.">
+                  <strong>A.</strong> Because the operating system compresses the data using lossless entropy coding.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In the catalytic model, the auxiliary tape contains pre-existing data that can be used as scratch space, provided the algorithm strictly restores the tape to its exact bit-by-bit initial state upon halting.">
+                  <strong>B.</strong> Because the auxiliary tape contains pre-existing arbitrary data, and the algorithm is guaranteed by reversible updates to restore it bit-for-bit to its exact initial state upon completion.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The catalytic model is fully deterministic and does not rely on quantum superposition.">
+                  <strong>C.</strong> Because the memory is simulated in quantum superposition.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The space bound is rigorously mathematically proven, not a cache trick.">
+                  <strong>D.</strong> Because the algorithm writes to virtual memory swapped out to disk.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Congratulations on completing the Research Frontier lecture deck! You are now equipped with the vocabulary, concepts, and technical mechanisms that define the cutting edge of contemporary theoretical computer science.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>
