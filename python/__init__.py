@@ -1,0 +1,91 @@
+"""
+theory-of-algorithms package
+Algorithmic theory, data structures, benchmarks, and educational implementations.
+"""
+
+from python.algorithms import (
+    BST,
+    AVLTree,
+    BinaryHeap,
+    ChainedHashTable,
+    DisjointSet,
+    DynamicStack,
+    Graph,
+    LinkedQueue,
+    ListIterator,
+    OpenAddressingHashTable,
+    SinglyLinkedList,
+    articulation_points_and_bridges,
+    bellman_ford,
+    bfs,
+    binary_search,
+    binary_search_predicate,
+    bucket_sort,
+    compare_tail_bounds_bernoulli_sum,
+    counting_sort,
+    dfs_cycle_detection,
+    dijkstra,
+    evaluate_recurrence_exact,
+    find_peak,
+    fnv1a_64,
+    heapsort,
+    is_bipartite,
+    kruskal_mst,
+    merge_sort,
+    prim_mst,
+    quicksort,
+    radix_sort_lsd,
+    simulate_dynamic_array_potential,
+    solve_akra_bazzi_exponent,
+    solve_master_theorem,
+    streaming_top_k,
+    tarjan_scc,
+    topological_sort_kahn,
+)
+
+__version__ = "1.0.0"
+__author__ = "theory-of-algorithms research group"
+
+__all__ = [
+    # Data Structures
+    "DynamicStack",
+    "LinkedQueue",
+    "SinglyLinkedList",
+    "ListIterator",
+    "fnv1a_64",
+    "ChainedHashTable",
+    "OpenAddressingHashTable",
+    "BST",
+    "AVLTree",
+    "BinaryHeap",
+    "DisjointSet",
+    # Graph Algorithms
+    "Graph",
+    "bfs",
+    "is_bipartite",
+    "dfs_cycle_detection",
+    "topological_sort_kahn",
+    "tarjan_scc",
+    "articulation_points_and_bridges",
+    "dijkstra",
+    "bellman_ford",
+    "prim_mst",
+    "kruskal_mst",
+    # Sorting and Searching
+    "binary_search",
+    "binary_search_predicate",
+    "find_peak",
+    "merge_sort",
+    "quicksort",
+    "heapsort",
+    "counting_sort",
+    "radix_sort_lsd",
+    "bucket_sort",
+    "streaming_top_k",
+    # Math & Recurrences
+    "solve_master_theorem",
+    "solve_akra_bazzi_exponent",
+    "evaluate_recurrence_exact",
+    "simulate_dynamic_array_potential",
+    "compare_tail_bounds_bernoulli_sum",
+]

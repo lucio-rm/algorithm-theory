@@ -1,0 +1,309 @@
+# Dynamic Programming: Mathematical Foundations, State Invariants, and Canonical Pillars
+
+**Module**: `01.04` — Dynamic Programming  
+**Stage**: [`01-core-tda`](../README.md)  
+**Prerequisites**: [`00.1 Mathematical Foundations`](../../../00-prerequisites/mathematical-foundations/README.md), [`00.2 Core Data Structures`](../../../00-prerequisites/data-structures/README.md), [`00.3 Graph Foundations`](../../../00-prerequisites/graph-foundations/README.md), [`01.01 Divide and Conquer`](../../divide-and-conquer/README.md)
+
+---
+
+## 1. Motivation
+
+In Divide and Conquer, a problem is partitioned into *independent* subproblems, each solved recursively, and combined in polynomial time. However, in a vast class of combinatorial problems, recursive subproblems are **not** independent: naive recursion solves identical subproblems an exponential number of times.
+
+**Dynamic Programming (DP)**, pioneered by Richard Bellman in the 1950s, solves every distinct subproblem **exactly once**, caching its result in a structured memory table (or DAG) for instant retrieval. Where brute force requires astronomical runtimes ($2^n$, $n!$), Dynamic Programming achieves polynomial bounds ($O(n^2)$, $O(n^3)$, $O(n W)$) by exploiting two fundamental structural properties:
+1. **Optimal Substructure**: An optimal solution to an instance contains within it optimal solutions to its sub-instances.
+2. **Overlapping Subproblems**: The recursive space of subproblems is small (polynomial in the input size), and identical subproblems are queried repeatedly.
+
+```mermaid
+flowchart TD
+    Problem["Optimization Problem"] --> Sub{"Does it possess\nOptimal Substructure?"}
+    Sub -- "No" --> Heuristic["Backtracking / Branch-and-Bound (01.03)"]
+    Sub -- "Yes" --> Overlap{"Are subproblems\noverlapping?"}
+    Overlap -- "No (Independent)" --> DC["Divide and Conquer (01.01)\n(e.g., MergeSort, FFT)"]
+    Overlap -- "Yes (Re-used)" --> GreedyCheck{"Does a locally optimal\nchoice always suffice?"}
+    GreedyCheck -- "Yes" --> Greedy["Greedy Paradigm (01.02)\n(e.g., Interval Scheduling, MST)"]
+    GreedyCheck -- "No" --> DP["Dynamic Programming (01.04)\n(Tabulation or Memoization)"]
+```
+
+---
+
+## 2. Mathematical Foundations: The DAG Formulation of Bellman's Principle
+
+### 2.1 The Principle of Optimality
+
+> **Bellman's Principle of Optimality (1957)**:  
+> *An optimal policy has the property that whatever the initial state and initial decision are, the remaining decisions must constitute an optimal policy with regard to the state resulting from the first decision.*
+
+Mathematically, let $\mathcal{S}$ be the finite set of subproblem states, and let $V: \mathcal{S} \to \mathbb{R}$ denote the optimal value function. The **Bellman Optimality Equation** takes the recursive form:
+$$V(s) = \min_{a \in \mathcal{A}(s)} \big\{ c(s, a) + \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \, V(s') \big\}$$
+In deterministic combinatorial settings, this simplifies to taking the extremum over a finite set of transitions:
+$$V(s) = \min_{s' \in \text{Pred}(s)} \big\{ V(s') + \text{cost}(s', s) \big\}$$
+
+### 2.2 Dynamic Programming as Shortest Path on a DAG
+
+Every dynamic programming formulation can be rigorously interpreted as computing the **shortest (or longest) path on a Directed Acyclic Graph (DAG)** $\mathcal{G} = (\mathcal{V}, \mathcal{E})$:
+1. **Vertices $\mathcal{V}$**: Represent subproblem states.
+2. **Directed Edges $\mathcal{E}$**: Represent valid transitions from smaller subproblems to larger subproblems.
+3. **Edge Weights $w(u, v)$**: Represent the incremental cost or benefit incurred by the decision transition.
+4. **Aciclicity**: Because state transitions respect a well-defined topological order (e.g., increasing prefix length $i$, increasing interval length $l$, or increasing bitmask size), $\mathcal{G}$ contains **no directed cycles**.
+
+By computing a **topological sort** of the state graph, DP evaluates each state $s \in \mathcal{V}$ in linear time:
+$$T = \sum_{s \in \mathcal{V}} \text{deg}^-(s) = \Theta(|\mathcal{V}| + |\mathcal{E}|)$$
+
+---
+
+## 3. Intuition Through a Small Example: Longest Increasing Subsequence (LIS)
+
+Given array $A = [10, 9, 2, 5, 3, 7, 101, 18]$:
+We wish to find the length of the longest strictly increasing subsequence.
+
+1. **State Definition**: Let $L[i]$ be the length of the longest increasing subsequence that ends strictly at index $i$.
+2. **Base Case**: Every single element is an increasing subsequence of length 1: $L[i] = 1$.
+3. **Recurrence Relation**:
+   $$L[i] = 1 + \max \big( \{ L[j] \mid 0 \le j < i \text{ and } A[j] < A[i] \} \cup \{0\} \big)$$
+4. **Trace**:
+   - $A[0] = 10 \implies L[0] = 1$
+   - $A[1] = 9 \implies L[1] = 1$
+   - $A[2] = 2 \implies L[2] = 1$
+   - $A[3] = 5 \implies \max(L[2]) + 1 = 2$ (subsequence $[2, 5]$)
+   - $A[4] = 3 \implies \max(L[2]) + 1 = 2$ (subsequence $[2, 3]$)
+   - $A[5] = 7 \implies \max(L[2], L[3], L[4]) + 1 = 3$ (subsequence $[2, 5, 7]$)
+   - $A[6] = 101 \implies \max(L[0 \dots 5]) + 1 = 4$ (subsequence $[2, 5, 7, 101]$)
+   - $A[7] = 18 \implies \max(L[0 \dots 5]) + 1 = 4$ (subsequence $[2, 5, 7, 18]$)
+5. **Global Optimum**: $\max_{i} L[i] = 4$.
+
+Total transitions evaluated: $\sum_{i=0}^{n-1} i = \frac{n(n-1)}{2} = \Theta(n^2)$.
+*(Note: Patience sorting with binary search improves this to $O(n \log n)$, as shown in §8).*
+
+---
+
+## 4. Naive Approaches across Canonical DP Domains
+
+| Problem | Naive Recursive Search | Complexity | Repeated Subproblem Pathology |
+| :--- | :--- | :--- | :--- |
+| **Fibonacci Numbers** | $F(n) = F(n-1) + F(n-2)$ | $\Theta(\phi^n) \approx \Theta(1.618^n)$ | $F(n-2)$ is computed independently inside both branches |
+| **0/1 Knapsack** | Include/Exclude each item | $\Theta(2^n)$ | States with identical remaining capacity $W$ explored thousands of times |
+| **Edit Distance** | Branch on Insert/Delete/Replace | $\Theta(3^{\max(m, n)})$ | Matching prefixes $(i, j)$ evaluated over and over |
+| **Matrix Chain Mult.** | Try all binary parenthesizations | $\Theta(\text{Catalan}(n)) \approx \Theta(4^n / n^{1.5})$ | Subchains $A_i \dots A_j$ re-parenthesized exponentially |
+| **Travelling Salesperson** | Permutations of vertices | $\Theta(n!)$ | Paths visiting same subset $S$ with same ending vertex $u$ repeated |
+
+---
+
+## 5. Why Naive Approaches Fail: Subproblem Explosion
+
+Consider the recursion tree for the 0/1 Knapsack Problem with $n = 50$ items and capacity $W = 1000$.
+A recursive function `knapsack(i, rem_w)` generates a binary tree of depth 50.
+The total number of leaves is $2^{50} \approx 1.125 \times 10^{15}$.
+At 1 billion operations per second, naive recursion runs for **13 days**.
+
+However, observe the distinct argument pairs $(i, \text{rem\_w})$:
+- $i \in \{0, 1, \dots, 50\}$ (51 values)
+- $\text{rem\_w} \in \{0, 1, \dots, 1000\}$ (1001 values)
+The total number of **distinct states** is at most $51 \times 1001 = 51,051$.
+Naive recursion visits $1.125 \times 10^{15}$ nodes to solve only $51,051$ unique subproblems—computing the exact same state an average of **22 billion times**!
+
+Dynamic Programming tabulates these $51,051$ states in an array, solving the entire problem in under **5 milliseconds**.
+
+---
+
+## 6. Formal Problem Definitions
+
+### 6.1 0/1 Knapsack Problem
+Given $n$ items with values $v_i > 0$ and integer weights $w_i > 0$, and knapsack capacity $W \in \mathbb{Z}^+$:
+$$\max \sum_{i=1}^n v_i x_i \quad \text{subject to} \quad \sum_{i=1}^n w_i x_i \le W, \quad x_i \in \{0, 1\}$$
+
+### 6.2 Sequence Alignment / Edit Distance (Levenshtein)
+Given two strings $X = x_1 \dots x_m$ and $Y = y_1 \dots y_n$ over alphabet $\Sigma$, find the minimum cost sequence of insertions, deletions, and substitutions to transform $X$ into $Y$.
+
+### 6.3 Matrix Chain Multiplication
+Given a sequence of matrices $\langle A_1, A_2, \dots, A_n \rangle$ where matrix $A_i$ has dimension $p_{i-1} \times p_i$, parenthesize the product $A_1 A_2 \dots A_n$ to minimize the total number of scalar multiplications.
+
+### 6.4 Stratified Planar Digraph Optimization with Horizontal Cycles
+Given an $n$-layer triangular pyramid with $N = n(n+1)/2$ vertices with downward directed edges and intra-layer bidirectional horizontal edges ($(i, j) \leftrightarrow (i, j+1)$), find the minimum cost path from apex $(0, 0)$ to the base. *(Full flagship research analysis detailed in [`theory/dag-and-stratified-dp.md`](dag-and-stratified-dp.md))*.
+
+---
+
+## 7. Algorithmic Models and Invariants
+
+### 7.1 Top-Down Memoization vs. Bottom-Up Tabulation
+
+```
+┌─────────────────────────────────┬─────────────────────────────────┐
+│     Top-Down (Memoization)      │      Bottom-Up (Tabulation)     │
+├─────────────────────────────────┼─────────────────────────────────┤
+│ • Natural recursive formulation │ • Iterative loops, no recursion │
+│ • Evaluates only REACHABLE      │ • Evaluates entire table        │
+│   states (sparse subproblem DAG)│   (dense subproblem DAG)        │
+│ • Stack overhead / recursion    │ • Optimal cache locality &      │
+│   depth limits in Python        │   vectorization friendly        │
+│ • Harder to optimize space      │ • Space optimizable to O(n) or  │
+│                                 │   O(W) via rolling arrays       │
+└─────────────────────────────────┴─────────────────────────────────┘
+```
+
+### 7.2 Space Optimization: Rolling Arrays and In-Place Updates
+When evaluating a DP recurrence where row $i$ depends strictly on row $i-1$:
+$$DP[i][j] = f(DP[i-1][j], DP[i-1][j - w_i])$$
+we do not need to preserve all $n$ rows in memory.
+1. **Two-Row Rolling Buffer**: Keep only `prev_row` and `curr_row`. Space drops from $O(n W)$ to $O(W)$.
+2. **Single-Row In-Place Overwrite**:
+   In 0/1 Knapsack, if we iterate capacity $w$ **backwards** from $W$ down to $w_i$:
+   $$DP[w] = \max(DP[w], DP[w - w_i] + v_i)$$
+   the cell $DP[w - w_i]$ still holds the value from iteration $i-1$ because it has not yet been overwritten! Space drops to a single array of size $W + 1$.
+
+> [!CAUTION]
+> **The Knapsack Direction Trap**: If you iterate $w$ *forwards* from $w_i$ up to $W$, $DP[w - w_i]$ has already been updated with item $i$. This solves the **Unbounded Knapsack Problem** (items can be picked an infinite number of times) rather than 0/1 Knapsack!
+
+---
+
+## 8. Algorithm Construction across Canonical Pillars
+
+### 8.1 Pillar 1: 0/1 Knapsack with $O(W)$ Space
+```python
+def knapsack_01_optimized(values, weights, W):
+    dp = [0] * (W + 1)
+    for v, w in zip(values, weights):
+        for cap in range(W, w - 1, -1):  # REVERSE ITERATION IS CRUCIAL
+            dp[cap] = max(dp[cap], dp[cap - w] + v)
+    return dp[W]
+```
+
+### 8.2 Pillar 2: Edit Distance (Levenshtein Distance)
+State $E[i][j]$: minimum edit distance between prefix $X[1 \dots i]$ and $Y[1 \dots j]$.
+$$E[i][j] = \begin{cases}
+    i & \text{if } j = 0 \\
+    j & \text{if } i = 0 \\
+    E[i-1][j-1] & \text{if } X[i] = Y[j] \\
+    1 + \min(E[i-1][j], \; E[i][j-1], \; E[i-1][j-1]) & \text{if } X[i] \ne Y[j]
+\end{cases}$$
+Time Complexity: $\Theta(m n)$. Space Complexity: $\Theta(\min(m, n))$ with rolling row.
+
+### 8.3 Pillar 3: Matrix Chain Multiplication (Interval DP)
+State $M[i][j]$: minimum scalar multiplications to compute $A_i \dots A_j$ ($1 \le i \le j \le n$).
+$$M[i][j] = \begin{cases}
+    0 & \text{if } i = j \\
+    \min_{i \le k < j} \big( M[i][k] + M[k+1][j] + p_{i-1} p_k p_j \big) & \text{if } i < j
+\end{cases}$$
+Loop order: outer loop by chain length $l = 2 \dots n$, inner loop by start index $i = 1 \dots n - l + 1$.
+Time Complexity: $\Theta(n^3)$. Space Complexity: $\Theta(n^2)$.
+
+### 8.4 Pillar 4: Bitmask DP (Held-Karp Traveling Salesperson Problem)
+State $C(S, v)$: minimum cost of a path starting at vertex $0$, visiting all vertices in subset $S \subseteq V$, and terminating at vertex $v \in S$.
+$$C(S, v) = \min_{u \in S \setminus \{v\}} \big( C(S \setminus \{v\}, u) + \text{dist}(u, v) \big)$$
+Time Complexity: $O(n^2 2^n)$. (Drastic improvement over naive $O(n!)$ search).
+
+### 8.5 Pillar 5: Stratified Triangular DP with Horizontal Cycles
+State decomposition into two monotonic sweeps:
+1. Phase 1 (Right-to-Left $\mathcal{OPT}^*$): captures downward and leftward horizontal steps.
+2. Phase 2 (Left-to-Right $\mathcal{OPT}$): consolidates global minimum using left neighbor.
+Boundary dominance theorem prunes corner states $(i, 0)$ and $(i, i)$.
+Time Complexity: $\Theta(N) = \Theta(n^2)$ (eliminating Dijkstra's $O(n^2 \log n)$).
+Space Complexity: $\Theta(n)$ scalar with rolling array, $\Theta(n^2)$ staggered matrix for reconstruction.
+*(See [`dag-and-stratified-dp.md`](dag-and-stratified-dp.md) for full mathematical treatise).*
+
+---
+
+## 9. Reference Python Implementation
+
+See [`python/dynamic_programming.py`](../python/dynamic_programming.py) for the complete runnable suite featuring:
+- 0/1 Knapsack with table tabulation and in-place rolling array.
+- Longest Common Subsequence (LCS) and Levenshtein Edit Distance with path reconstruction.
+- Matrix Chain Multiplication with parenthesization tree reconstruction.
+- Longest Increasing Subsequence (LIS) in both $O(n^2)$ and $O(n \log n)$ patience sorting.
+- Triangular Pyramid DP with bidirectional horizontal relaxation, corner dominance pruning, and Dijkstra benchmark.
+
+---
+
+## 10. Rigorous Correctness Proofs
+
+### 10.1 Cut-and-Paste Proof of Optimal Substructure
+
+**Theorem 10.1**: Let $P^* = \langle v_0, v_1, \dots, v_k \rangle$ be a shortest path from $v_0$ to $v_k$ in graph $G$. Then for any intermediate vertices $i, j$ with $0 \le i < j \le k$, the subpath $P_{ij}^* = \langle v_i, v_{i+1}, \dots, v_j \rangle$ is a shortest path from $v_i$ to $v_j$.
+
+**Proof**:
+Suppose for contradiction that $P_{ij}^*$ is not a shortest path from $v_i$ to $v_j$.
+Then there exists an alternative path $P'_{ij}$ from $v_i$ to $v_j$ such that:
+$$\text{cost}(P'_{ij}) < \text{cost}(P_{ij}^*)$$
+Construct a new candidate path $P_{\text{new}}$ from $v_0$ to $v_k$ by cutting out $P_{ij}^*$ and pasting $P'_{ij}$ in its place:
+$$P_{\text{new}} = \langle v_0, \dots, v_i \rangle \circ P'_{ij} \circ \langle v_j, \dots, v_k \rangle$$
+The cost of $P_{\text{new}}$ is:
+$$\text{cost}(P_{\text{new}}) = \text{cost}(v_0 \to v_i) + \text{cost}(P'_{ij}) + \text{cost}(v_j \to v_k) < \text{cost}(v_0 \to v_i) + \text{cost}(P_{ij}^*) + \text{cost}(v_j \to v_k) = \text{cost}(P^*)$$
+This implies $\text{cost}(P_{\text{new}}) < \text{cost}(P^*)$, contradicting the assumption that $P^*$ was a shortest path.
+Therefore, $P_{ij}^*$ must be a shortest path. $\blacksquare$
+
+### 10.2 Proof of Correctness for Matrix Chain Multiplication
+
+**Theorem 10.2**: The recurrence $M[i][j] = \min_{i \le k < j} (M[i][k] + M[k+1][j] + p_{i-1} p_k p_j)$ correctly computes the minimum number of scalar multiplications for the product $A_i \dots A_j$.
+
+**Proof by Strong Induction on chain length $l = j - i + 1$**:
+- *Base Case ($l = 1$, $i = j$)*: A single matrix requires 0 multiplications. $M[i][i] = 0$, which is exact.
+- *Inductive Step*: Assume that for all subchains of length $l' < l$, $M[a][b]$ is exact.
+  In any valid parenthesization of $A_i \dots A_j$, the final matrix multiplication must split the chain at some index $k \in \{i, \dots, j-1\}$:
+  $$(A_i \dots A_k) \times (A_{k+1} \dots A_j)$$
+  The left product has dimension $p_{i-1} \times p_k$, and the right product has dimension $p_k \times p_j$.
+  Performing the final multiplication costs exactly $p_{i-1} p_k p_j$ scalar operations.
+  By the induction hypothesis, the optimal costs to produce the left and right factors are $M[i][k]$ and $M[k+1][j]$ respectively (since both have length strictly $< l$).
+  The minimum cost across all possible final split positions $k$ is therefore $\min_{i \le k < j} (M[i][k] + M[k+1][j] + p_{i-1} p_k p_j)$.
+  Because this takes the infimum over all exhaustive split choices, $M[i][j]$ is globally optimal. $\blacksquare$
+
+---
+
+## 11. Complexity Analysis Summary
+
+| Algorithm | State Space $|\mathcal{V}|$ | Transitions per State | Time Complexity | Auxiliary Space (Naive) | Auxiliary Space (Optimized) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **0/1 Knapsack** | $n \times W$ | 2 | $\Theta(n W)$ | $\Theta(n W)$ | $\Theta(W)$ (In-place reverse) |
+| **Unbounded Knapsack** | $W$ | $n$ | $\Theta(n W)$ | $\Theta(W)$ | $\Theta(W)$ (Forward iteration) |
+| **Longest Common Subseq.** | $m \times n$ | 3 | $\Theta(m n)$ | $\Theta(m n)$ | $\Theta(\min(m, n))$ (Rolling) |
+| **Edit Distance (Levenshtein)**| $m \times n$ | 3 | $\Theta(m n)$ | $\Theta(m n)$ | $\Theta(\min(m, n))$ (Rolling) |
+| **Matrix Chain Multiplication**| $n^2 / 2$ | $\Theta(n)$ | $\Theta(n^3)$ | $\Theta(n^2)$ | $\Theta(n^2)$ |
+| **Longest Increasing Subseq.**| $n$ | $\Theta(n)$ | $\Theta(n^2)$ | $\Theta(n)$ | $\Theta(n \log n)$ (Patience) |
+| **Held-Karp TSP** | $n 2^n$ | $\Theta(n)$ | $\Theta(n^2 2^n)$ | $\Theta(n 2^n)$ | $\Theta(n 2^n)$ |
+| **Stratified Triangular DP** | $n^2 / 2 = N$ | 2 sweeps of $O(1)$ | $\Theta(n^2) = \Theta(N)$| $\Theta(n^2)$ | $\Theta(n)$ (Rolling row) |
+
+---
+
+## 12. Limitations, Counterexamples, and Classic Traps
+
+### 12.1 The Pseudo-Polynomial Complexity Trap
+Students often mistakenly classify 0/1 Knapsack's $O(n W)$ bound as "polynomial time."
+In computational complexity, input size is measured in **number of bits**.
+The integer $W$ requires $\beta = \lceil \log_2(W + 1) \rceil$ bits to encode.
+Thus, $W = 2^\beta$ is **exponential in the input length**.
+Hence $O(n W) = O(n \cdot 2^\beta)$ is **pseudo-polynomial**. When $W \approx 2^n$, dynamic programming runs in $O(n 2^n)$, identical to brute force.
+
+### 12.2 Missing State Dimensions
+If subproblem future choices depend on an additional constraint not included in the state tuple, optimal substructure is violated.
+*Example*: Longest Simple Path on a general graph cannot be solved via $DP[u]$ because visiting vertex $u$ constrains which vertices remain available later. The set of visited vertices must be tracked, exploding state size to $2^n$.
+
+### 12.3 Off-by-One in Rolling Array Dependencies
+When compressing a 2D table $DP[i][j]$ into a 1D array $DP[j]$:
+If $DP[i][j]$ depends on $DP[i-1][j-1]$ (as in Edit Distance), updating $DP[j]$ in-place overwrites $DP[i-1][j]$, destroying the value needed by $DP[j+1]$ in the same row.
+*Correction*: Store `dp[j-1]` in a temporary scalar variable `prev_diag` before overwriting.
+
+---
+
+## 13. Alternative Approaches and Trade-Offs
+
+- **Dynamic Programming vs. Memoization**:
+  Memoization avoids calculating unreachable states in sparse DAGs. However, when the state DAG is dense, bottom-up tabulation achieves better performance by eliminating recursion stack frames and maximizing CPU cache prefetching.
+- **Dynamic Programming vs. Greedy**:
+  Greedy makes an irrevocable locally optimal decision at each step. Dynamic Programming evaluates all feasible decisions and commits only after substructure values are fully computed. When greedy choices satisfy the exchange property (e.g. Fractional Knapsack), greedy should always be preferred ($O(n \log n)$ vs $O(n W)$).
+
+---
+
+## 14. Connections with Other Paradigms and Stages
+
+- **Stage `01.05` (Linear Programming & Duality)**: Shortest path dynamic programming is the dual of a linear program maximizing potential differences: $\max d_t - d_s \text{ s.t. } d_v - d_u \le w(u, v)$.
+- **Stage `01.07` (Reductions & Complexity)**: Knapsack and Subset Sum are weakly NP-complete because they admit pseudo-polynomial DP algorithms. Problems that remain NP-complete even when numerical inputs are bounded in unary are strongly NP-complete.
+- **Stage `02.11` (Fine-Grained Complexity)**: The Strong Exponential Time Hypothesis (SETH) implies that Edit Distance cannot be computed in $O(n^{2 - \epsilon})$ for any $\epsilon > 0$, proving that standard $O(n^2)$ DP is essentially optimal!
+
+---
+
+## 15. Self-Assessment Checkpoints
+
+1. Why does 0/1 Knapsack require reverse loop iteration in its 1D rolling array implementation, whereas Unbounded Knapsack requires forward loop iteration?
+2. How does the DAG interpretation of DP prove that problems with cyclic state dependencies cannot be solved by standard Bellman tabulation?
+3. In Matrix Chain Multiplication, why must the outer loop iterate over chain length $l$ rather than matrix index $i$?
+4. What is the difference between a polynomial-time algorithm and a pseudo-polynomial-time algorithm?
+5. How does the two-phase bidirectional sweep in [`dag-and-stratified-dp.md`](dag-and-stratified-dp.md) solve directed 2-cycles in $O(N)$ time without Dijkstra's priority queue?
