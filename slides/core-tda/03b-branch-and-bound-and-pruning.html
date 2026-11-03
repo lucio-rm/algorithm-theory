@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 03b: Branch and Bound &amp; Optimization — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 03b</span>
+        <span class="deck-title-bar">03b · Branch and Bound: Dual Relaxations, Fathoming &amp; Integer Optimization</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Branch &amp; Bound: Dual Relaxations &amp; Fathoming</h1>
+          <p class="lecture-subtitle">
+            Exact global optimization over NP-hard combinatorial domains via continuous dual relaxations, incumbent tracking, and mathematical fathoming criteria.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Separation &amp; Bounding</h4>
+              <p>Partitioning feasible regions (Branch) and computing rigorous optimistic dual bounds (Bound) via relaxations.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Three Fathoming Rules</h4>
+              <p>Pruning subproblems by Infeasibility, Optimality, or Dominance against the incumbent: <span class="math">\bar{z}(u) \le z^*</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Dantzig LP Bound</h4>
+              <p>Solving the continuous fractional knapsack relaxation in <span class="math">O(n \log n)</span> to fathom discrete subtrees.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Search Strategy Tradeoffs</h4>
+              <p>Depth-First (linear memory <span class="math">O(d)</span>) vs. Best-First A* (minimum expansions, exponential frontier).</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 03b! While Backtracking targets feasibility problems (finding ANY valid solution), Branch and Bound solves OPTIMIZATION problems (finding the BEST solution). Today we explore how continuous relaxations give us bounds that eliminate massive regions of discrete space.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: THE BRANCH-AND-BOUND PARADIGM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Optimization Framework</span>
+              <h2>The Branch-and-Bound Paradigm (Land &amp; Doig 1960)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Divide the search space into subproblems and bound their best possible solutions</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Backtracking vs. Branch and Bound</h4>
+                <table class="data-table" style="font-size:0.8rem;">
+                  <thead>
+                    <tr>
+                      <th>Dimension</th>
+                      <th>Backtracking</th>
+                      <th>Branch &amp; Bound</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Problem Goal</strong></td>
+                      <td>Feasibility (CSP, 3-SAT)</td>
+                      <td>Optimization (Min / Max)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pruning Criterion</strong></td>
+                      <td>Constraint violation (<span class="math">P = \text{False}</span>)</td>
+                      <td>Dual bound (<span class="math">\bar{z}(u) \le z^*</span>)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Search Policy</strong></td>
+                      <td>Strict Depth-First Search</td>
+                      <td>DFS, Best-First, or Hybrid</td>
+                    </tr>
+                    <tr>
+                      <td><strong>State Memory</strong></td>
+                      <td>Only current recursion path</td>
+                      <td>Active frontier of subproblems</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>The Triad of Operations</h4>
+                <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
+                  <li><strong>1. Branch (Separation):</strong> Divide an unsolved subproblem into two or more mutually exclusive subproblems (e.g., <span class="math">x_i = 1</span> vs. <span class="math">x_i = 0</span>).</li>
+                  <li style="margin-top:0.3rem;"><strong>2. Bound:</strong> Compute a rigorous dual bound <span class="math">\bar{z}(u)</span> on the optimal value attainable in subproblem <span class="math">u</span> by solving a continuous relaxation.</li>
+                  <li style="margin-top:0.3rem;"><strong>3. Fathom (Prune):</strong> Discard subproblem <span class="math">u</span> if its bound cannot beat the current best known solution (the <strong>incumbent <span class="math">z^*</span></strong>).</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Ailsa Land and Alison Doig published their seminal paper in 1960 at the London School of Economics. It remains the foundation of all commercial integer linear programming solvers (Gurobi, CPLEX, SCIP).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: DUAL BOUNDING RELAXATIONS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Mathematical Relaxation</span>
+              <h2>Dual Bounding Relaxations: Dropping Hard Constraints</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A relaxation enlarges the feasible region, guaranteeing an optimistic bound</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>What is a Relaxation?</h4>
+                <p style="font-size:0.85rem;">
+                  Given discrete optimization problem:
+                </p>
+                <div class="math-display">
+                  (P): \quad \max_{\vec{x} \in X} f(\vec{x})
+                </div>
+                <p style="font-size:0.85rem; margin-top:0.3rem;">
+                  A problem <span class="math">(R): \max_{\vec{x} \in X_R} f_R(\vec{x})</span> is a <strong>valid relaxation</strong> of <span class="math">(P)</span> if:
+                </p>
+                <ol class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>1. Feasible region is enlarged: <span class="math">X \subseteq X_R</span>.</li>
+                  <li>2. Objective is optimistic: <span class="math">f_R(\vec{x}) \ge f(\vec{x})</span> for all <span class="math">\vec{x} \in X</span>.</li>
+                </ol>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box">
+                <h4>The Dual Bounding Property</h4>
+                <p style="font-size:0.85rem;">
+                  Let <span class="math">z^*(P)</span> be the optimal value of <span class="math">(P)</span>, and <span class="math">z^*(R)</span> be the optimal value of <span class="math">(R)</span>:
+                </p>
+                <div class="math-display" style="margin:0.3rem 0; color:#10b981; font-weight:bold;">
+                  z^*(R) \ge z^*(P) \quad \text{(For Maximization)}
+                </div>
+                <div class="card" style="margin-top:0.4rem; font-size:0.82rem; border-left:3px solid #06b6d4;">
+                  <strong>Why this enables pruning:</strong>
+                  If the relaxation of subproblem <span class="math">u</span> yields <span class="math">z^*(R_u) \le z^*</span> (where <span class="math">z^*</span> is our best known integer solution), then <strong>no integer solution in <span class="math">u</span> can ever beat <span class="math">z^*</span></strong>!
+                  <br />We can safely discard subproblem <span class="math">u</span> entirely!
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that the bound must be sound (truly dual). If your bounding function ever underestimates the maximum, you might prune the optimal solution and return a suboptimal answer!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: INCUMBENT TRACKING & THE THREE FATHOMING CONDITIONS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Core Subroutine</span>
+              <h2>Incumbent Tracking &amp; The Three Fathoming Criteria</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A node is fathomed (killed) if it is infeasible, fully solved, or mathematically dominated</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Incumbent <span class="math">z^*</span></h4>
+                <p style="font-size:0.85rem;">
+                  The <strong>incumbent</strong> is the highest objective value among all fully feasible integer solutions found so far:
+                </p>
+                <div class="math-display">
+                  z^* = \max \{ f(\vec{x}) : \vec{x} \in X \text{ evaluated so far} \}
+                </div>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
+                  Initialized to <span class="math">-\infty</span> (or a fast greedy heuristic solution). Monotonically increases over time.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box">
+                <h4>The Three Fathoming Conditions</h4>
+                <p style="font-size:0.85rem;">
+                  A subproblem node <span class="math">u</span> is <strong>fathomed</strong> (no further branching needed) if:
+                </p>
+                <ol class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li><strong>Case 1: Fathomed by Infeasibility:</strong>
+                    <br />The relaxed subproblem <span class="math">R_u</span> has no feasible solution (e.g., remaining capacity <span class="math">< 0</span>).
+                  </li>
+                  <li style="margin-top:0.3rem;"><strong>Case 2: Fathomed by Optimality:</strong>
+                    <br />The optimal solution to <span class="math">R_u</span> happens to be completely <strong>integer feasible</strong>!
+                    <br />If <span class="math">z^*(R_u) > z^*</span>, update the incumbent: <span class="math">z^* \leftarrow z^*(R_u)</span>.
+                  </li>
+                  <li style="margin-top:0.3rem;"><strong>Case 3: Fathomed by Bound:</strong>
+                    <br />The dual upper bound is no better than the incumbent:
+                    <div class="math-display" style="margin:0.2rem 0; color:#f43f5e;">
+                      \bar{z}(u) = \lfloor z^*(R_u) \rfloor \le z^*
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the word 'fathom': it comes from nautical depth measurement ('plumbing the depths'). To fathom a node means to reach the bottom of it—its fate is completely resolved, so we never need to branch on it again.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: 0/1 KNAPSACK: DANTZIG'S FRACTIONAL LP RELAXATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Canonical Bound</span>
+              <h2>0/1 Knapsack via Dantzig's Fractional LP Bound</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Continuous relaxation allows taking a fraction of the critical item, computable in O(n)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>0/1 Knapsack Formulation</h4>
+                <p style="font-size:0.85rem;">
+                  Given capacity <span class="math">W</span> and <span class="math">n</span> items with values <span class="math">v_i</span> and weights <span class="math">w_i</span>:
+                </p>
+                <div class="math-display">
+                  \max \sum_{i=1}^n v_i x_i \quad \text{s.t.} \quad \sum_{i=1}^n w_i x_i \le W, \quad x_i \in \{0, 1\}
+                </div>
+                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>Continuous LP Relaxation:</strong>
+                  Relax integrality constraint: <span class="math">x_i \in [0, 1]</span> instead of <span class="math">\{0, 1\}</span>.
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>George Dantzig's Greedy Rule (1957)</h4>
+                <ol class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>1. Sort items by efficiency: <span class="math">\frac{v_1}{w_1} \ge \frac{v_2}{w_2} \ge \dots \ge \frac{v_n}{w_n}</span>.</li>
+                  <li>2. Greedily pack whole items until item <span class="math">s</span> does not fit.</li>
+                  <li>3. Item <span class="math">s</span> is the <strong>critical item</strong> (split item).</li>
+                  <li>4. Take a fraction <span class="math">\frac{W - \text{weight packed}}{w_s}</span> of item <span class="math">s</span>.</li>
+                </ol>
+                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
+                  <strong>Dantzig Dual Upper Bound:</strong>
+                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
+                    \text{UB} = \sum_{j=1}^{s-1} v_j + \left( W - \sum_{j=1}^{s-1} w_j \right) \cdot \frac{v_s}{w_s}
+                  </div>
+                  Provides an extremely tight upper bound for any fixed partial assignment!
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how elegant this is: Dantzig showed that the fractional knapsack LP can be solved purely greedily without running the Simplex algorithm! This gives us an O(n) upper bound at every node in the Branch and Bound tree.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: INLINE SVG: KNAPSACK BRANCH AND BOUND TREE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Visual Execution Trace</span>
+              <h2>Visualizing the Knapsack Branch &amp; Bound Tree with Fathoming</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Once incumbent z* = 82 is discovered, entire subtrees with UB ≤ 82 are fathomed</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-container" style="background:var(--svg-bg, #0b1120); border-radius:8px; border:1px solid var(--svg-border, #1e293b); padding:10px;">
+              <svg viewBox="0 0 680 290" width="100%" height="260" style="display:block; margin:0 auto;" aria-label="Knapsack Branch and Bound Tree">
+                <!-- Root -->
+                <circle cx="340" cy="30" r="17" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+                <text x="340" y="27" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">Root</text>
+                <text x="340" y="39" fill="#f59e0b" font-size="9" text-anchor="middle">UB = 82</text>
+
+                <!-- Left Branch: x1 = 1 -->
+                <line x1="325" y1="42" x2="200" y2="95" stroke="#10b981" stroke-width="2.5" />
+                <text x="245" y="65" fill="#10b981" font-size="10" font-weight="bold">x₁ = 1</text>
+                <circle cx="200" cy="105" r="17" fill="#1e293b" stroke="#10b981" stroke-width="2.5" />
+                <text x="200" y="102" fill="#f8fafc" font-size="9" font-weight="bold" text-anchor="middle">val=40</text>
+                <text x="200" y="114" fill="#f59e0b" font-size="9" text-anchor="middle">UB = 82</text>
+
+                <!-- Right Branch: x1 = 0 -->
+                <line x1="355" y1="42" x2="480" y2="95" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4,4" />
+                <text x="440" y="65" fill="#f43f5e" font-size="10">x₁ = 0</text>
+                <circle cx="480" cy="105" r="17" fill="#2d121b" stroke="#f43f5e" stroke-width="2" />
+                <text x="480" y="102" fill="#fca5a5" font-size="9" font-weight="bold" text-anchor="middle">val=0</text>
+                <text x="480" y="114" fill="#fca5a5" font-size="9" text-anchor="middle">UB = 62</text>
+
+                <!-- Prune badge on x1 = 0 -->
+                <rect x="425" y="135" width="110" height="20" rx="4" fill="#2d121b" stroke="#f43f5e" stroke-width="1.5" />
+                <text x="480" y="149" fill="#f43f5e" font-size="9" font-weight="bold" text-anchor="middle">FATHOMED (UB ≤ z*)</text>
+
+                <!-- Level 2 from x1 = 1: x2 = 1 -->
+                <line x1="188" y1="120" x2="120" y2="180" stroke="#10b981" stroke-width="2.5" />
+                <text x="135" y="145" fill="#10b981" font-size="10">x₂ = 1</text>
+                <circle cx="120" cy="195" r="17" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
+                <text x="120" y="192" fill="#a7f3d0" font-size="9" font-weight="bold" text-anchor="middle">val=82</text>
+                <text x="120" y="204" fill="#a7f3d0" font-size="8" text-anchor="middle">rem W=0</text>
+
+                <!-- Incumbent Badge -->
+                <rect x="55" y="225" width="130" height="24" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="2" />
+                <text x="120" y="241" fill="#a7f3d0" font-size="9" font-weight="bold" text-anchor="middle">★ Incumbent z* = 82</text>
+
+                <!-- Level 2 from x1 = 1: x2 = 0 -->
+                <line x1="212" y1="120" x2="280" y2="180" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3,3" />
+                <text x="265" y="145" fill="#f43f5e" font-size="10">x₂ = 0</text>
+                <circle cx="280" cy="195" r="17" fill="#2d121b" stroke="#f43f5e" stroke-width="2" />
+                <text x="280" y="192" fill="#fca5a5" font-size="9" text-anchor="middle">val=40</text>
+                <text x="280" y="204" fill="#fca5a5" font-size="9" text-anchor="middle">UB = 70</text>
+
+                <!-- Fathom badge on x2 = 0 -->
+                <rect x="225" y="225" width="110" height="20" rx="4" fill="#2d121b" stroke="#f43f5e" stroke-width="1.5" />
+                <text x="280" y="239" fill="#f43f5e" font-size="9" font-weight="bold" text-anchor="middle">FATHOMED: UB &lt; 82</text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how fast this converges: as soon as the algorithm goes down x1=1, x2=1, it finds an integer solution with value 82. Instantly, all other nodes in the tree have their upper bounds compared to 82. Since node x1=0 has UB=62 <= 82, and x2=0 has UB=70 <= 82, BOTH ARE PRUNED IMMEDIATELY without expanding any children!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: TRAVELING SALESPERSON: HELD-KARP 1-TREE RELAXATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Hard Optimization</span>
+              <h2>Traveling Salesperson Problem: Held-Karp 1-Tree Relaxation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A TSP tour is a 1-tree where every vertex has degree 2; 1-tree gives a valid dual lower bound</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The TSP Challenge</h4>
+                <p style="font-size:0.85rem;">
+                  Find a Hamiltonian cycle of minimum total weight in graph <span class="math">G = (V, E)</span>.
+                </p>
+                <p style="font-size:0.82rem; margin-top:0.3rem;">
+                  Search space of permutations: <span class="math">\frac{(n-1)!}{2}</span>. For <span class="math">n = 25</span>, <span class="math">\approx 3.1 \times 10^{23}</span> tours!
+                </p>
+              </div>
+              <div class="card fragment" style="margin-top:0.5rem;">
+                <h4>What is a 1-Tree?</h4>
+                <p style="font-size:0.82rem;">
+                  Pick an arbitrary vertex (say, vertex 1):
+                </p>
+                <ul class="clean-list" style="font-size:0.8rem; margin-top:0.2rem;">
+                  <li>1. Compute Minimum Spanning Tree on remaining vertices <span class="math">V \setminus \{1\}</span>.</li>
+                  <li>2. Attach the <strong>two cheapest edges</strong> connecting vertex 1 to <span class="math">V \setminus \{1\}</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box">
+                <h4>Held-Karp Duality (1970)</h4>
+                <p style="font-size:0.85rem;">
+                  <strong>Observation:</strong> Every valid TSP tour is a 1-tree (it is a spanning subgraph with <span class="math">n</span> edges and exactly one cycle) where <strong>every vertex has degree exactly 2</strong>!
+                </p>
+                <div class="card" style="margin-top:0.4rem; font-size:0.82rem; border-left:3px solid #10b981;">
+                  <strong>Lower Bound Property:</strong>
+                  Because a TSP tour is a constrained 1-tree:
+                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
+                    \text{weight}(\text{Minimum 1-Tree}) \le \text{weight}(\text{Optimal TSP Tour})
+                  </div>
+                  Computing a minimum 1-tree takes only <span class="math">O(m \log n)</span> via Kruskal/Prim!
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain Michael Held and Richard Karp's breakthrough: By introducing Lagrange multipliers on vertex degrees (subgradient optimization), the 1-tree bound can be tightened until it is within 1% of the optimal TSP tour!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: SEARCH STRATEGIES: DFS VS. BEST-FIRST (A*) VS. BFS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Search Architectures</span>
+              <h2>Search Strategies: Depth-First vs. Best-First (A*)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Best-First strictly minimizes node expansions, but DFS uses only O(d) linear memory</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>1. Depth-First Branch &amp; Bound (DFBnB)</h4>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>• <strong>Frontier:</strong> LIFO stack (or call stack).</li>
+                  <li>• <strong>Memory:</strong> <span class="math">O(b \cdot d)</span> (linear in tree depth <span class="math">d</span>). Can never run out of RAM!</li>
+                  <li>• <strong>Incumbent:</strong> Reaches leaf solutions very quickly, establishing an early integer bound <span class="math">z^*</span> to prune subsequent branches.</li>
+                  <li>• <strong>Weakness:</strong> May dive deep into a bad subtree before discovering its upper bound is poor.</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>2. Best-First Search (A* / Priority Queue)</h4>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>• <strong>Frontier:</strong> Min/Max-heap keyed by dual bound <span class="math">\bar{z}(u)</span>.</li>
+                  <li>• Always expands the node with the <strong>globally most promising bound</strong>.</li>
+                  <li>• <strong>Optimality:</strong> Provably expands the <strong>minimum number of nodes</strong> required to prove optimality!</li>
+                  <li>• <strong>Fatal Weakness:</strong> Memory consumption is proportional to the entire active frontier: <span class="math">O(b^d)</span>! Crashes on large instances when RAM is exhausted.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This is the classic space-time trade-off: Best-First does fewer node expansions, but uses exponential memory. DFS expands more nodes, but uses linear memory.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: THE MEMORY VS. NODE EXPANSION DILEMMA
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Engineering Tradeoffs</span>
+              <h2>The Memory Frontier Crisis &amp; Hybrid Solvers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Modern industrial solvers combine Best-First node selection with Depth-First plunging</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="counterexample-box">
+                <h4>The Frontier Exhaustion Crisis</h4>
+                <p style="font-size:0.85rem;">
+                  In Best-First search on difficult MIP instances:
+                </p>
+                <div class="math-display" style="color:#f43f5e; margin:0.3rem 0;">
+                  |\text{Active Queue}| > 10^7 \text{ nodes} \implies > 32 \text{ GB RAM}
+                </div>
+                <p style="font-size:0.82rem;">
+                  Once the active priority queue exceeds physical memory, OS disk thrashing brings solver throughput to a grinding halt.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Modern Hybrid Solution: Best-Estimate Diving</h4>
+                <p style="font-size:0.85rem;">
+                  Solvers like Gurobi and SCIP use sophisticated hybrid strategies:
+                </p>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>1. <strong>Best-Bound Node Selection:</strong> Use a priority queue to pick the global node to work on.</li>
+                  <li>2. <strong>Depth-First Plunging (Diving):</strong> Once a node is chosen, plunge down a branch using DFS for 5–10 levels to quickly discover a new integer incumbent!</li>
+                  <li>3. <strong>Node Purging:</strong> Once an improved incumbent <span class="math">z^*</span> is found, immediately scan the priority queue and delete all nodes with <span class="math">\bar{z}(u) \le z^*</span>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Diving heuristics simulate human intuition: when you start exploring a promising path, you follow it down to completion to see if you get a good solution, rather than constantly jumping around the tree.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: MODERN MIP: FROM BRANCH & BOUND TO BRANCH & CUT
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Modern MIP Solvers</span>
+              <h2>Modern Mixed-Integer Programming: Branch-and-Cut</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Add valid cutting planes at nodes to tighten the continuous LP relaxation without branching</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Limitation of Pure Branch &amp; Bound</h4>
+                <p style="font-size:0.85rem;">
+                  Pure Branch and Bound relies entirely on branching to eliminate fractional solutions.
+                </p>
+                <p style="font-size:0.82rem; margin-top:0.3rem;">
+                  If the LP relaxation is loose, the tree must branch thousands of times just to push a fractional coordinate from 0.5 to 0 or 1.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Ralph Gomory's Cutting Planes (1958)</h4>
+                <p style="font-size:0.85rem;">
+                  A <strong>cutting plane (cut)</strong> is a linear inequality <span class="math">\vec{\alpha}^T \vec{x} \le \beta</span> that:
+                </p>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>• Cuts off the current fractional LP solution <span class="math">\vec{x}^*_{\text{LP}}</span>: <span class="math">\vec{\alpha}^T \vec{x}^*_{\text{LP}} > \beta</span>.</li>
+                  <li>• Does NOT remove <em>any</em> feasible integer solution!</li>
+                </ul>
+                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
+                  <strong>Branch-and-Cut Algorithm:</strong>
+                  At each node:
+                  <br />1. Solve continuous LP relaxation.
+                  <br />2. Generate separating cuts (Gomory cuts, Knapsack cover cuts, Clique cuts).
+                  <br />3. Re-solve LP until bound improvement stalls.
+                  <br />4. Only branch when cuts are exhausted!
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch-and-Cut is why modern solvers solve problems in seconds that took days in the 1980s. Tightening the polytope with cutting planes before branching reduces the tree size by orders of magnitude.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: KNAPSACK B&B: STEP-BY-STEP NUMERICAL TRACE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Numerical Trace</span>
+              <h2>Knapsack Branch-and-Bound: Complete Worked Trace</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Trace showing item decisions, fractional LP upper bounds, and fathomed branches</span>
+          </div>
+          <div class="slide-body">
+            <div class="card">
+              <p style="font-size:0.85rem;">
+                Instance: Capacity <span class="math">W = 10</span>. Items sorted by efficiency <span class="math">v_i / w_i</span>:
+                <br />Item 1: <span class="math">(v=40, w=4, \text{ratio}=10)</span>; Item 2: <span class="math">(v=42, w=6, \text{ratio}=7)</span>; Item 3: <span class="math">(v=25, w=5, \text{ratio}=5)</span>; Item 4: <span class="math">(v=12, w=3, \text{ratio}=4)</span>.
+              </p>
+              <table class="data-table" style="font-size:0.8rem; margin-top:0.4rem;">
+                <thead>
+                  <tr>
+                    <th>Node</th>
+                    <th>Decisions</th>
+                    <th>Weight</th>
+                    <th>Value</th>
+                    <th>Fractional Extension</th>
+                    <th>Upper Bound (UB)</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>0 (Root)</strong></td>
+                    <td><span class="math">()</span></td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>Take items 1, 2 (wt 10)</td>
+                    <td><span class="math">40 + 42 = 82</span></td>
+                    <td>Branch on <span class="math">x_1</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>1</strong></td>
+                    <td><span class="math">x_1 = 1</span></td>
+                    <td>4</td>
+                    <td>40</td>
+                    <td>Take item 2 (wt 6)</td>
+                    <td><span class="math">40 + 42 = 82</span></td>
+                    <td>Branch on <span class="math">x_2</span></td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <td><strong>2</strong></td>
+                    <td><span class="math">x_1 = 1, x_2 = 1</span></td>
+                    <td>10</td>
+                    <td>82</td>
+                    <td>Capacity full (rem 0)</td>
+                    <td><span class="math">82</span></td>
+                    <td><strong>★ Incumbent <span class="math">z^* = 82</span> (Fathomed!)</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>3</strong></td>
+                    <td><span class="math">x_1 = 1, x_2 = 0</span></td>
+                    <td>4</td>
+                    <td>40</td>
+                    <td>Take item 3 (wt 5), 1/3 of item 4</td>
+                    <td><span class="math">40 + 25 + 4 = 69</span></td>
+                    <td><span style="color:#f43f5e; font-weight:bold;">Fathomed: UB = 69 &le; 82</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>4</strong></td>
+                    <td><span class="math">x_1 = 0</span></td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>Take item 2 (wt 6), 4/5 of item 3</td>
+                    <td><span class="math">42 + (4/5)\cdot 25 = 62</span></td>
+                    <td><span style="color:#f43f5e; font-weight:bold;">Fathomed: UB = 62 &le; 82</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <p style="font-size:0.82rem; color:#10b981; font-weight:bold; margin-top:0.4rem;">
+                Entire tree resolved by expanding only 5 nodes! Optimal solution: <span class="math">x = (1, 1, 0, 0)</span>, value = 82.
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through each row of the table. Notice how Node 4 (setting x1 = 0) is pruned at depth 1 without exploring items 2, 3, or 4 at all, because its fractional upper bound is only 62, which is already crushed by the incumbent 82!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: BRANCH & BOUND VS. DYNAMIC PROGRAMMING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Algorithmic Synthesis</span>
+              <h2>Branch &amp; Bound vs. Dynamic Programming: When Does Each Win?</h2>
+            </div>
+            <span class="slide-KeyTakeaway">DP requires integer weights and small capacity W; Branch & Bound thrives on huge continuous domains</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>When Dynamic Programming Dominates</h4>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>• Capacities and weights are <strong>strictly small integers</strong> (<span class="math">W \le 10^6</span>).</li>
+                  <li>• Table size is bounded by pseudo-polynomial bound <span class="math">O(n W)</span>.</li>
+                  <li>• Many distinct branches lead to identical subproblem states <span class="math">(i, w)</span>: overlapping subproblems are heavily memoized!</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>When Branch and Bound Dominates</h4>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>• Capacities are <strong>massive integers</strong> (e.g., <span class="math">W = 10^{15}</span>): DP table allocation crashes with out-of-memory error.</li>
+                  <li>• Weights or values are <strong>real numbers (floats)</strong>: DP state indexing is completely impossible!</li>
+                  <li>• Multiple knapsack constraints (multidimensional knapsack): DP table grows exponentially <span class="math">O(n W_1 W_2 \dots W_k)</span>. B&B solves multidimensional LP relaxations with equal ease!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This comparison is a favorite university exam question. Students must know that DP is pseudo-polynomial and brittle to continuous weights, whereas Branch and Bound is naturally suited for large capacities and arbitrary real-valued coefficients.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON REFERENCE IMPLEMENTATION: KNAPSACK B&B
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Python 3: Best-First Branch &amp; Bound for 0/1 Knapsack</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Using heapq to prioritize nodes with highest fractional LP upper bound</span>
+          </div>
+          <div class="slide-body">
+            <div class="code-block" style="font-size:0.73rem; max-height:360px; overflow-y:auto;">
+              <pre><code class="language-python">import heapq
+
+def knapsack_branch_and_bound(values, weights, W):
+    """
+    Solve 0/1 Knapsack using Best-First Branch-and-Bound with Dantzig LP bound.
+    """
+    n = len(values)
+    # Sort items by value-to-weight ratio in descending order
+    items = sorted(zip(values, weights), key=lambda x: x[0]/x[1], reverse=True)
+    v_sorted = [x[0] for x in items]
+    w_sorted = [x[1] for x in items]
+
+    def get_bound(idx, cur_val, cur_wt):
+        if cur_wt > W:
+            return 0
+        bound = cur_val
+        total_wt = cur_wt
+        for j in range(idx, n):
+            if total_wt + w_sorted[j] <= W:
+                total_wt += w_sorted[j]
+                bound += v_sorted[j]
+            else:
+                # Fractional LP relaxation
+                bound += (W - total_wt) * (v_sorted[j] / w_sorted[j])
+                break
+        return bound
+
+    # Priority queue stores (-upper_bound, level, cur_val, cur_wt)
+    root_bound = get_bound(0, 0, 0)
+    pq = [(-root_bound, 0, 0, 0)]
+    best_val = 0
+
+    while pq:
+        neg_ub, level, cur_val, cur_wt = heapq.heappop(pq)
+        ub = -neg_ub
+
+        # Fathomed by Bound
+        if ub <= best_val:
+            continue
+
+        if level == n:
+            best_val = max(best_val, cur_val)
+            continue
+
+        # Branch 1: Include item[level]
+        if cur_wt + w_sorted[level] <= W:
+            nxt_val = cur_val + v_sorted[level]
+            nxt_wt = cur_wt + w_sorted[level]
+            best_val = max(best_val, nxt_val)
+            nxt_bound = get_bound(level + 1, nxt_val, nxt_wt)
+            if nxt_bound > best_val:
+                heapq.heappush(pq, (-nxt_bound, level + 1, nxt_val, nxt_wt))
+
+        # Branch 2: Exclude item[level]
+        nxt_bound = get_bound(level + 1, cur_val, cur_wt)
+        if nxt_bound > best_val:
+            heapq.heappush(pq, (-nxt_bound, level + 1, cur_val, cur_wt))
+
+    return best_val</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the Python implementation: heapq uses min-heaps, so we push -nxt_bound to extract the node with the maximum upper bound. Notice the check `if ub <= best_val: continue`, which instantly fathoms outdated subproblems popped from the queue!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ CARDS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Branch &amp; Bound Principles</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of dual relaxations, fathoming criteria, and search frontiers</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> In a maximization Branch-and-Bound search, current incumbent value is <span class="math">z^* = 100</span>. Subproblem node <span class="math">u</span> has a continuous LP relaxation that yields optimal value <span class="math">z^*(R_u) = 96.4</span>. What should the solver do?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Branching on u is completely unnecessary and wasteful because its best possible integer solution cannot exceed 96.">
+                  <strong>A.</strong> Branch on subproblem <span class="math">u</span> by creating children <span class="math">x_i = 0</span> and <span class="math">x_i = 1</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because the continuous LP relaxation is an upper bound on all integer solutions in u, no integer completion can achieve more than floor(96.4) = 96. Since our incumbent is already z* = 100, node u is fathomed by bound and safely discarded!">
+                  <strong>B.</strong> Fathom node <span class="math">u</span> by bound and prune its entire subtree immediately, because <span class="math">\lfloor 96.4 \rfloor = 96 \le 100</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The incumbent is only updated when a FEASIBLE INTEGER solution beats z*. 96.4 is a fractional relaxation bound, and it is worse than 100.">
+                  <strong>C.</strong> Update incumbent <span class="math">z^* \leftarrow 96.4</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Relaxations provide rigorous dual bounds; no integer solution in u can beat 96.">
+                  <strong>D.</strong> Switch from Depth-First Search to Breadth-First Search.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Why is Best-First Search (expanding the node with highest upper bound) often impractical for very large, difficult integer optimization problems?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Best-First search provably expands the minimum number of nodes among all deterministic algorithms with the same bounds.">
+                  <strong>A.</strong> Because it expands more nodes than Depth-First Search.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Best-First search maintains all active, unexpanded leaf nodes in a global priority queue. In the worst case, this active frontier grows exponentially O(b^d), quickly exhausting physical RAM and crashing the solver.">
+                  <strong>B.</strong> The active priority queue stores the entire search frontier, consuming <span class="math">O(b^d)</span> exponential memory and exhausting RAM.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Best-First search is an exact algorithm; it guarantees optimal solutions upon termination.">
+                  <strong>C.</strong> Because it cannot guarantee an optimal solution.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Dantzig bounds are computed in polynomial time.">
+                  <strong>D.</strong> Because computing the upper bound takes exponential time.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 03b: We have established the full machinery of Branch and Bound, dual relaxations, fathoming criteria, and modern branch-and-cut optimization. Next, in Lecture 04, we explore Dynamic Programming!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

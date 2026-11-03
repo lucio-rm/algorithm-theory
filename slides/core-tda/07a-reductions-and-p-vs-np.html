@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 07a: Reductions &amp; P vs. NP Foundations — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 07a</span>
+        <span class="deck-title-bar">07a · Reductions &amp; P vs. NP: Decision Problems, Karp Reductions &amp; Cook-Levin</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- ==================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================== -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Polynomial-Time Reductions &amp; P vs. NP</h1>
+          <p class="lecture-subtitle">
+            When Greedy, Divide &amp; Conquer, Dynamic Programming, and Network Flow all stall: classifying computational intractability through Karp reductions, gadget engineering, and the Cook–Levin Theorem.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Foundational Question</h4>
+              <p>How can we mathematically prove a problem cannot be solved efficiently, without enumerating all possible algorithms?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Karp Reduction</h4>
+              <p><span class="math">A \le_P B \iff \exists \text{ poly } f : x \in A \iff f(x) \in B</span></p>
+            </div>
+            <div class="meta-card">
+              <h4>The First Anchor</h4>
+              <p>Cook–Levin Theorem (1971): <span class="math">\text{SAT}</span> is NP-complete via computation tableau encoding.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Graph Dualities</h4>
+              <p>Independent Set <span class="math">\equiv_P</span> Vertex Cover <span class="math">\equiv_P</span> Clique</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 07a. Up to this point in Core TDA, we studied algorithmic design paradigms that solve problems efficiently. Today, we confront the wall: computational hardness, Karp reductions, and Cook-Levin.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 2: OPTIMIZATION VS DECISION PROBLEMS
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Formal Foundations</span>
+              <h2>Optimization vs. Decision Problems &amp; Polynomial Equivalence</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Decision versions capture the full computational hardness of optimization</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>Decision Formulation</h3>
+                <p>Complexity theory defines classes (<span class="math">P, NP, co-NP</span>) over <strong>decision problems</strong>: languages <span class="math">L \subseteq \{0,1\}^*</span> with binary YES/NO answers. Any combinatorial optimization problem converts to a decision problem by introducing a numerical threshold <span class="math">k</span>:</p>
+                <ul>
+                  <li><strong>Optimization (MAX-IND-SET):</strong> Find an independent set of maximum cardinality in <span class="math">G</span>.</li>
+                  <li><strong>Decision (IND-SET):</strong> Given <span class="math">(G, k)</span>, does <span class="math">G</span> contain an independent set of size <span class="math">\ge k</span>?</li>
+                  <li><strong>Optimization (MIN-VERTEX-COVER):</strong> Find a vertex cover of minimum cardinality.</li>
+                  <li><strong>Decision (VERTEX-COVER):</strong> Given <span class="math">(G, k)</span>, does <span class="math">G</span> contain a vertex cover of size <span class="math">\le k</span>?</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Polynomial Equivalence via Self-Reduction</span></div>
+                <p>If the decision problem can be solved in polynomial time <span class="math">T(n)</span>, both the optimal value and an optimal certificate can be found in polynomial time:</p>
+                <ol>
+                  <li><strong>Binary Search for Threshold:</strong> Find maximum <span class="math">k^*</span> in <span class="math">O(\log |V| \cdot T(n))</span> queries.</li>
+                  <li><strong>Self-Reducibility:</strong> To construct the exact set <span class="math">S</span>, iterate over each <span class="math">v \in V</span>: test if <span class="math">G \setminus \{v\}</span> still has an independent set of size <span class="math">k^*</span>. If yes, drop <span class="math">v</span>; if no, <span class="math">v</span> must belong to <span class="math">S</span>!</li>
+                </ol>
+                <p>Total reconstruction time: <span class="math">O(|V| \cdot T(n))</span> calls. Thus, decision and optimization are polynomially equivalent.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that restricting our attention to decision problems is without loss of generality: any algorithm solving decision in poly-time gives optimization and certificate extraction via binary search and self-reducibility in poly-time!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 3: THE COMPLEXITY CLASS P
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Deterministic Tractability</span>
+              <h2>The Complexity Class P: Deterministic Polynomial Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway">P is mathematically robust across all standard computational models</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>Formal Definition</h3>
+                <p>The complexity class <span class="math">\mathbf{P}</span> contains all decision problems solvable by a deterministic Turing Machine in time bounded by a polynomial in input length <span class="math">n</span>:</p>
+                <div class="math-display">
+                  \mathbf{P} = \bigcup_{k \ge 1} \mathbf{DTIME}(n^k)
+                </div>
+                <p><strong>Cobham–Edmonds Thesis (1965):</strong> Polynomial time serves as the canonical mathematical surrogate for computational tractability and efficiency.</p>
+                <p><strong>Closure Properties:</strong> <span class="math">\mathbf{P}</span> is closed under complement (<span class="math">\mathbf{P} = \mathbf{co\text{-}P}</span>), union, intersection, concatenation, and polynomial-time composition.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Invariance Thesis</span></div>
+                <p>Any physically realizable, deterministic computational model can be simulated by a standard multi-tape Turing machine with at most a <strong>polynomial slowdown</strong>:</p>
+                <ul>
+                  <li><strong>Random Access Machines (RAM):</strong> Under logarithmic cost model, RAM <span class="math">\le_P</span> Multi-tape TM.</li>
+                  <li><strong>$\lambda$-Calculus &amp; Recursive Functions:</strong> Polynomially equivalent to Turing machines.</li>
+                  <li><strong>Composition Invariance:</strong> If <span class="math">f(n) = O(n^a)</span> and <span class="math">g(n) = O(n^b)</span>, then <span class="math">f(g(n)) = O(n^{ab})</span>. Polynomials are closed under composition!</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Why Not $O(n)$ or $O(n^2)$?</span></div>
+                <p>Fixed degrees are fragile: changing the machine model from 2 tapes to 1 tape squares running time (<span class="math">O(T) \to O(T^2)</span>). But polynomial time <span class="math">\mathbf{P}</span> remains invariant.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why P is defined as the union over all k: it is immune to machine specifics. An algorithm running in O(n^3) on a RAM machine runs in O(n^6) on a single-tape TM, but both are in P.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 4: THE COMPLEXITY CLASS NP: VERIFIERS & CERTIFICATES
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Non-Deterministic Polynomial Time</span>
+              <h2>The Complexity Class NP: Verifiers &amp; Short Certificates</h2>
+            </div>
+            <span class="slide-KeyTakeaway">NP captures problems where YES-instances have concise, checkable proofs</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>The Verifier Definition of NP</h3>
+                <p>A language <span class="math">L \subseteq \{0,1\}^*</span> belongs to <span class="math">\mathbf{NP}</span> if there exists a deterministic polynomial-time algorithm <span class="math">V(x, y)</span> (the <em>verifier</em>) and a constant <span class="math">c</span> such that:</p>
+                <div class="math-display">
+                  x \in L \iff \exists y \in \{0, 1\}^* \text{ with } |y| \le |x|^c \text{ such that } V(x, y) = 1
+                </div>
+                <ul>
+                  <li><span class="math">x</span>: Problem instance (e.g., Boolean formula <span class="math">\Phi</span>).</li>
+                  <li><span class="math">y</span>: The <em>certificate</em> or <em>witness</em> (e.g., truth assignment <span class="math">\tau</span>).</li>
+                  <li><span class="math">V(x, y)</span>: Evaluates in time polynomial in <span class="math">|x|</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Soundness &amp; Completeness</span></div>
+                <ul>
+                  <li><strong>Completeness:</strong> If <span class="math">x \in L</span> (YES-instance), there exists at least one valid certificate <span class="math">y</span> that makes <span class="math">V(x, y)</span> accept.</li>
+                  <li><strong>Soundness:</strong> If <span class="math">x \notin L</span> (NO-instance), <em>no certificate whatsoever</em> can convince <span class="math">V</span> to accept (<span class="math">\forall y, V(x, y) = 0</span>).</li>
+                </ul>
+              </div>
+              <div class="counter-box">
+                <div class="box-title"><span>The Fundamental Asymmetry</span></div>
+                <p>NP requires short proofs for <strong>YES-instances</strong>. It does not require short proofs for NO-instances! Problems with short proofs for NO-instances belong to <span class="math">\mathbf{co\text{-}NP}</span> (e.g., UNSAT, TAUTOLOGY).</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the two pillars: Soundness (no adversary can fake a certificate) and Completeness (the truth can always be certified). Point out that NP does NOT mean 'Non-Polynomial'—it means 'Non-deterministic Polynomial'.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 5: KARP REDUCTIONS (A <=_P B)
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Structural Reductions</span>
+              <h2>Karp Reductions: Mapping Hardness Between Problems</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A Karp reduction translates YES to YES and NO to NO in polynomial time</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>Formal Definition (Many-One Reduction)</h3>
+                <p>A language <span class="math">A</span> is <strong>polynomial-time Karp reducible</strong> to <span class="math">B</span> (written <span class="math">A \le_P B</span>) if there exists a function <span class="math">f: \Sigma^* \to \Sigma^*</span> computable in deterministic polynomial time such that for all <span class="math">x \in \Sigma^*</span>:</p>
+                <div class="math-display">
+                  x \in A \iff f(x) \in B
+                </div>
+                <ul>
+                  <li>If <span class="math">x</span> is a YES-instance of <span class="math">A</span>, then <span class="math">f(x)</span> is a YES-instance of <span class="math">B</span>.</li>
+                  <li>If <span class="math">x</span> is a NO-instance of <span class="math">A</span>, then <span class="math">f(x)</span> is a NO-instance of <span class="math">B</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Fundamental Reducibility Theorem</span></div>
+                <p>Suppose <span class="math">A \le_P B</span>. Then:</p>
+                <ol>
+                  <li><strong>Tractability Transfer:</strong> If <span class="math">B \in \mathbf{P}</span>, then <span class="math">A \in \mathbf{P}</span>.<br />
+                    <em>Proof:</em> To decide <span class="math">x \in A</span>, compute <span class="math">f(x)</span> in poly-time, then run decider for <span class="math">B</span> on <span class="math">f(x)</span>. Total time is polynomial!</li>
+                  <li><strong>Hardness Transfer:</strong> If <span class="math">A \notin \mathbf{P}</span>, then <span class="math">B \notin \mathbf{P}</span> (contrapositive).</li>
+                  <li><strong>Transitivity:</strong> If <span class="math">A \le_P B</span> and <span class="math">B \le_P C</span>, then <span class="math">A \le_P C</span>.</li>
+                </ol>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Karp vs. Cook Reductions</span></div>
+                <p>Karp reduction (<span class="math">\le_P</span>) uses a single mapping <span class="math">f(x)</span>. Cook reduction (<span class="math">\le_T^P</span>) allows multiple adaptive oracle queries to <span class="math">B</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the transitivity chain: Karp reductions form a preorder. Once we have a single anchor problem proven hard, the entire universe of NP-complete problems can be established by chaining reductions!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 6: THE DIRECTIONALITY TRAP
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Pedagogical Alert · Most Common Exam Error</span>
+              <h2>The Reduction Directionality Trap</h2>
+            </div>
+            <span class="slide-KeyTakeaway">To prove target B is NP-hard, reduce FROM a known hard problem A TO B</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 310" role="img" aria-label="Reduction Directionality Comparison">
+                <!-- Correct Top Half -->
+                <rect x="16" y="14" width="608" height="132" rx="8" fill="rgba(52, 211, 153, 0.08)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="32" y="38" fill="var(--accent-emerald)" font-weight="bold" font-size="14">✓ CORRECT: Proving Target Problem B is NP-Hard (3-SAT ≤_p B)</text>
+                
+                <rect x="34" y="54" width="160" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="114" y="83" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="14">Known Hard A</text>
+                <text x="114" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="12">(e.g., arbitrary 3-SAT φ)</text>
+
+                <line x1="194" y1="90" x2="296" y2="90" stroke="var(--accent-emerald)" stroke-width="3" />
+                <polygon points="296,84 310,90 296,96" fill="var(--accent-emerald)" />
+                <text x="252" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Poly-time f(φ)</text>
+
+                <rect x="312" y="54" width="160" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <text x="392" y="83" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="14">Target Problem B</text>
+                <text x="392" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="12">Instance (G, k) = f(φ)</text>
+
+                <text x="550" y="80" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="13">If B were in P</text>
+                <text x="550" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="12">⇒ 3-SAT ∈ P!</text>
+
+                <!-- Trap Bottom Half -->
+                <rect x="16" y="164" width="608" height="132" rx="8" fill="rgba(251, 113, 133, 0.08)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="32" y="188" fill="var(--accent-rose)" font-weight="bold" font-size="14">✗ DIRECTIONALITY TRAP: Reducing B ≤_p 3-SAT (Proves NOTHING about hardness!)</text>
+
+                <rect x="34" y="204" width="160" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="114" y="233" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="14">Target Problem B</text>
+                <text x="114" y="255" text-anchor="middle" fill="var(--text-muted)" font-size="12">(e.g., Shortest Path?)</text>
+
+                <line x1="194" y1="240" x2="296" y2="240" stroke="var(--accent-rose)" stroke-width="3" />
+                <polygon points="296,234 310,240 296,246" fill="var(--accent-rose)" />
+                <text x="252" y="228" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Encode as SAT</text>
+
+                <rect x="312" y="204" width="160" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <text x="392" y="233" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="14">3-SAT Solver</text>
+                <text x="392" y="255" text-anchor="middle" fill="var(--text-muted)" font-size="12">(Exponential Oracle)</text>
+
+                <text x="550" y="230" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Only shows B ∈ NP</text>
+                <text x="550" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="12">2-SAT ≤_p 3-SAT too!</text>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="counter-box">
+                <div class="box-title"><span>The Fatal Fallacy: Reducing Target to 3-SAT</span></div>
+                <p>Students frequently attempt to prove problem <span class="math">B</span> is NP-hard by showing how to solve <span class="math">B</span> via 3-SAT: <span class="math">B \le_P \text{3-SAT}</span>.</p>
+                <p><strong>This proves NOTHING about the hardness of B!</strong></p>
+                <p>Every problem in NP (including 2-SAT and Shortest Path) reduces to 3-SAT. Showing <span class="math">B \le_P \text{3-SAT}</span> merely demonstrates that <span class="math">B \in \mathbf{NP}</span>.</p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>The Hardness Invariant</span></div>
+                <p>The relation <span class="math">A \le_P B</span> asserts: <em>"B is at least as hard as A"</em>.</p>
+                <p>To establish that <span class="math">B</span> is intractable, anchor to an already established hard problem <span class="math">A</span> and force <span class="math">B</span> to solve <span class="math">A</span>: <span class="math">\text{KnownHard} \le_P \text{Target}</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This slide addresses the single most frequent student blunder on complexity exams: reversing the reduction. Reiterate: Known Hard -> Target Problem.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 7: COMPLEXITY CLASSES LANDSCAPE
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Structural Complexity</span>
+              <h2>The Complexity Landscape: P, NP, co-NP, NP-Hard, NP-Complete</h2>
+            </div>
+            <span class="slide-KeyTakeaway">NP-Complete is the hardest frontier inside NP; NP-Hard extends beyond NP</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 320" role="img" aria-label="Euler diagram of P, NP, co-NP, NP-Hard, and NP-Complete">
+                <!-- Left Panel: P != NP -->
+                <rect x="12" y="12" width="415" height="296" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="220" y="34" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="14">World 1: Assuming P ≠ NP (Conjectured)</text>
+
+                <!-- NP-Hard upper region -->
+                <path d="M 55 190 Q 55 48 220 48 Q 385 48 385 190" fill="rgba(251, 113, 133, 0.10)" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="6,4" />
+                <text x="220" y="70" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">NP-Hard (Halting, QBF, Opt-TSP)</text>
+
+                <!-- NP ellipse -->
+                <ellipse cx="165" cy="195" rx="115" ry="88" fill="rgba(96, 165, 250, 0.12)" stroke="var(--accent-primary)" stroke-width="2.5" />
+                <text x="95" y="160" fill="var(--accent-primary)" font-weight="bold" font-size="14">NP</text>
+
+                <!-- co-NP ellipse -->
+                <ellipse cx="275" cy="195" rx="115" ry="88" fill="rgba(167, 139, 250, 0.10)" stroke="var(--accent-secondary)" stroke-width="2.5" />
+                <text x="330" y="160" fill="var(--accent-secondary)" font-weight="bold" font-size="14">co-NP</text>
+                <text x="335" y="195" text-anchor="middle" fill="var(--text-muted)" font-size="11">UNSAT</text>
+                <text x="335" y="210" text-anchor="middle" fill="var(--text-muted)" font-size="11">Tautology</text>
+
+                <!-- NPC intersection at top of NP -->
+                <ellipse cx="165" cy="132" rx="64" ry="24" fill="rgba(251, 191, 36, 0.22)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="165" y="136" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">NP-Complete</text>
+
+                <!-- P circle inside NP ∩ co-NP -->
+                <ellipse cx="220" cy="228" rx="48" ry="34" fill="rgba(45, 212, 191, 0.20)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="220" y="226" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">P</text>
+                <text x="220" y="242" text-anchor="middle" fill="var(--svg-text)" font-size="10">2-SAT, Flow</text>
+
+                <text x="220" y="182" text-anchor="middle" fill="var(--svg-text)" font-size="11">Factoring</text>
+
+                <!-- Right Panel: P = NP -->
+                <rect x="438" y="12" width="190" height="296" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="533" y="34" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="14">World 2: If P = NP</text>
+
+                <path d="M 463 220 Q 463 60 533 60 Q 603 60 603 220" fill="rgba(251, 113, 133, 0.10)" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="6,4" />
+                <text x="533" y="95" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="12">NP-Hard</text>
+
+                <circle cx="533" cy="210" r="68" fill="rgba(45, 212, 191, 0.18)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="533" y="198" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">P = NP</text>
+                <text x="533" y="216" text-anchor="middle" fill="var(--svg-text)" font-size="12">= co-NP</text>
+                <text x="533" y="234" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">= NPC</text>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Formal Taxonomy</h3>
+                <ul>
+                  <li><strong>NP-Hard:</strong> A problem <span class="math">H</span> such that <span class="math">\forall L \in \mathbf{NP}, L \le_P H</span>. (Need not be in NP; can be undecidable, e.g., Halting).</li>
+                  <li><strong>NP-Complete (NPC):</strong> Problems at the intersection: <span class="math">\mathbf{NPC} = \mathbf{NP} \cap \mathbf{NP\text{-}Hard}</span>.</li>
+                  <li><strong>co-NP:</strong> Complements of NP languages (<span class="math">\{L \mid \overline{L} \in \mathbf{NP}\}</span>). Known to contain TAUTOLOGY and UNSAT.</li>
+                </ul>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>The P vs. NP Dilemma</span></div>
+                <p>If <em>any single</em> NP-complete problem has a polynomial-time algorithm, then <span class="math">\mathbf{P} = \mathbf{NP}</span>, collapsing the entire landscape: <span class="math">\mathbf{P} = \mathbf{NP} = \mathbf{co\text{-}NP} = \mathbf{NPC}</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through both diagrams in the SVG. Highlight the right box: if P=NP, the whole structure collapses into a single circle.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 8: THE COOK-LEVIN THEOREM
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">The Root of NP-Completeness</span>
+              <h2>The Cook–Levin Theorem (1971–1973): Circuit-SAT &amp; SAT</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every verifier computation is mechanically translatable into a Boolean formula</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="diagram-card">
+              <svg viewBox="0 0 520 310" role="img" aria-label="Cook-Levin Computation Tableau and Tseitin Chain">
+                <text x="260" y="24" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">T × T Verifier Computation Tableau → Boolean Clauses</text>
+                <!-- Grid representing T x T tableau -->
+                <rect x="60" y="40" width="400" height="165" fill="var(--bg-primary)" stroke="var(--border-strong)" stroke-width="2" />
+                <!-- Row lines -->
+                <line x1="60" y1="73" x2="460" y2="73" stroke="var(--border-subtle)" />
+                <line x1="60" y1="106" x2="460" y2="106" stroke="var(--border-subtle)" />
+                <line x1="60" y1="139" x2="460" y2="139" stroke="var(--border-subtle)" />
+                <line x1="60" y1="172" x2="460" y2="172" stroke="var(--border-subtle)" />
+                <!-- Col lines -->
+                <line x1="140" y1="40" x2="140" y2="205" stroke="var(--border-subtle)" />
+                <line x1="220" y1="40" x2="220" y2="205" stroke="var(--border-subtle)" />
+                <line x1="300" y1="40" x2="300" y2="205" stroke="var(--border-subtle)" />
+                <line x1="380" y1="40" x2="380" y2="205" stroke="var(--border-subtle)" />
+
+                <!-- Labels on row 0 (Initial input x + certificate c) -->
+                <text x="48" y="61" text-anchor="end" fill="var(--text-muted)" font-size="11">t = 0</text>
+                <text x="100" y="61" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="12">q₀, x₁</text>
+                <text x="180" y="61" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="12">x₂ … xₙ</text>
+                <text x="260" y="61" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">cert c₁</text>
+                <text x="340" y="61" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">cert c₂</text>
+                <text x="420" y="61" text-anchor="middle" fill="var(--text-muted)" font-size="12">⊔ (blank)</text>
+
+                <!-- 2x3 local transition window highlight -->
+                <rect x="142" y="75" width="236" height="62" rx="4" fill="rgba(251, 191, 36, 0.16)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="180" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="11">cell(t-1,i-1)</text>
+                <text x="260" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="11">cell(t-1, i)</text>
+                <text x="340" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="11">cell(t-1,i+1)</text>
+                <text x="260" y="128" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">⇒ cell(t, i)</text>
+
+                <text x="48" y="193" text-anchor="end" fill="var(--text-muted)" font-size="11">t = T</text>
+                <text x="260" y="193" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="12">∃ cell in state q_ACCEPT</text>
+
+                <!-- Bottom: Formula combination -->
+                <rect x="35" y="224" width="450" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.8" />
+                <text x="260" y="248" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">φ = Φ_start(x) ∧ Φ_transition(2×3 windows) ∧ Φ_accept</text>
+                <text x="260" y="270" text-anchor="middle" fill="var(--text-muted)" font-size="11">Fixed input bits x_i; free variables represent certificate c_j and internal cells.</text>
+                <text x="260" y="286" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">Size |φ| = O(T²) = poly(|x|) · Satisfiable ⇔ ∃c : V(x,c) = YES</text>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>The Tableau Encoding</h3>
+                <p>How do we prove the very first problem is NP-hard without having a prior problem to reduce from? Cook and Levin simulated <strong>the definition of an NP machine directly</strong>.</p>
+                <p>Let <span class="math">M</span> verify <span class="math">x \in L</span> in time <span class="math">T = |x|^c</span>. Construct a <span class="math">T \times T</span> tableau where row <span class="math">t</span> records tape contents, head position, and state at step <span class="math">t</span>.</p>
+                <p>Four sets of CNF clauses encode physical validity:</p>
+                <ul>
+                  <li><span class="math">\phi_{\text{cell}}</span>: Each grid cell contains exactly one tape symbol.</li>
+                  <li><span class="math">\phi_{\text{start}}</span>: Row 0 encodes initial state <span class="math">q_0</span>, input <span class="math">x</span>, and certificate <span class="math">y</span>.</li>
+                  <li><span class="math">\phi_{\text{accept}}</span>: Row <span class="math">T</span> contains the accepting state <span class="math">q_{\text{accept}}</span>.</li>
+                  <li><span class="math">\phi_{\text{step}}</span>: Every <span class="math">2 \times 3</span> local window follows transition function <span class="math">\delta</span>.</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Local Consistency Suffices!</span></div>
+                <p>Because Turing machine heads move at most 1 cell per step, cell <span class="math">(t, i)</span> depends ONLY on cells <span class="math">(t-1, i-1), (t-1, i), (t-1, i+1)</span>. Checking local validity guarantees global execution correctness!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the genius of Cook and Levin: local 2x3 windows allow writing a polynomial number of constant-sized clauses that force the tableau to represent a valid execution of M on certificate y.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 9: 3-SAT TO INDEPENDENT SET GADGET
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Gadget Reduction</span>
+              <h2>From Logic to Graphs: 3-SAT $\le_P$ Independent Set</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Clause triangles force 1 true literal per clause; conflict edges forbid contradictions</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 320" role="img" aria-label="3-SAT to Independent Set gadget construction">
+                <text x="300" y="22" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Instance: φ = (x₁ ∨ ¬x₂ ∨ x₃) ∧ (¬x₁ ∨ x₂ ∨ x₃)  (m = 2 clauses, target k = 2)</text>
+
+                <!-- Variable Pair Gadgets on Top -->
+                <rect x="45" y="38" width="130" height="54" rx="27" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <line x1="78" y1="65" x2="142" y2="65" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <circle cx="78" cy="65" r="18" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="78" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₁</text>
+                <circle cx="142" cy="65" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="142" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12">¬x₁</text>
+
+                <rect x="235" y="38" width="130" height="54" rx="27" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <line x1="268" y1="65" x2="332" y2="65" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <circle cx="268" cy="65" r="18" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="268" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₂</text>
+                <circle cx="332" cy="65" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="332" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12">¬x₂</text>
+
+                <rect x="425" y="38" width="130" height="54" rx="27" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <line x1="458" y1="65" x2="522" y2="65" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <circle cx="458" cy="65" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="458" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12">x₃</text>
+                <circle cx="522" cy="65" r="18" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="522" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">¬x₃</text>
+
+                <!-- Clause 1 Triangle (Left) -->
+                <rect x="55" y="135" width="210" height="165" rx="10" fill="rgba(96, 165, 250, 0.06)" stroke="var(--border-subtle)" stroke-dasharray="4,4" />
+                <text x="160" y="290" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="bold">Clause C₁ = (x₁ ∨ ¬x₂ ∨ x₃)</text>
+                <line x1="160" y1="165" x2="105" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="160" y1="165" x2="215" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="105" y1="250" x2="215" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Clause 2 Triangle (Right) -->
+                <rect x="335" y="135" width="210" height="165" rx="10" fill="rgba(96, 165, 250, 0.06)" stroke="var(--border-subtle)" stroke-dasharray="4,4" />
+                <text x="440" y="290" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="bold">Clause C₂ = (¬x₁ ∨ x₂ ∨ x₃)</text>
+                <line x1="440" y1="165" x2="385" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="440" y1="165" x2="495" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="385" y1="250" x2="495" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Conflict Edges between C1 and C2 -->
+                <path d="M 160 165 Q 272 125 385 250" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="5,4" />
+                <path d="M 105 250 Q 272 215 440 165" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="5,4" />
+                <text x="300" y="146" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">Conflict edges (u, ¬u)</text>
+
+                <!-- Nodes C1 -->
+                <circle cx="160" cy="165" r="20" fill="rgba(251, 191, 36, 0.28)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <text x="160" y="170" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">x₁</text>
+                <circle cx="105" cy="250" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="105" y="255" text-anchor="middle" fill="var(--svg-text)" font-size="13">¬x₂</text>
+                <circle cx="215" cy="250" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="215" y="255" text-anchor="middle" fill="var(--svg-text)" font-size="13">x₃</text>
+
+                <!-- Nodes C2 -->
+                <circle cx="385" cy="250" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="385" y="255" text-anchor="middle" fill="var(--svg-text)" font-size="13">¬x₁</text>
+                <circle cx="440" cy="165" r="20" fill="rgba(251, 191, 36, 0.28)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <text x="440" y="170" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">x₂</text>
+                <circle cx="495" cy="250" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="495" y="255" text-anchor="middle" fill="var(--svg-text)" font-size="13">x₃</text>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>The Gadget Architecture</h3>
+                <p>Given 3-CNF formula <span class="math">\Phi = C_1 \land C_2 \land \dots \land C_m</span> with <span class="math">m</span> clauses over <span class="math">n</span> variables:</p>
+                <ol>
+                  <li><strong>Clause Triangles:</strong> For each clause <span class="math">C_j = (l_{j,1} \lor l_{j,2} \lor l_{j,3})</span>, construct a triangle <span class="math">K_3</span> with 3 vertices labeled by the literals.</li>
+                  <li><strong>Conflict Edges:</strong> For all <span class="math">j \ne k</span>, add an edge between vertex <span class="math">u</span> in <span class="math">C_j</span> and vertex <span class="math">v</span> in <span class="math">C_k</span> if and only if <span class="math">u = \neg v</span> (negation pairs).</li>
+                  <li><strong>Target Size:</strong> Set <span class="math">k = m</span>.</li>
+                </ol>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>Polynomial Construction Complexity</span></div>
+                <ul>
+                  <li><span class="math">|V| = 3m</span> vertices.</li>
+                  <li><span class="math">|E| \le 3m + 3m^2 = O(m^2)</span> edges.</li>
+                  <li>Construction runtime: <span class="math">O(m^2)</span> deterministic polynomial time.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the visual gadget: 2 clauses create 2 triangles (6 vertices). The conflict edge between x1 and ~x1 ensures we cannot pick both to be True simultaneously.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 10: BIDIRECTIONAL PROOF: 3-SAT <=_P INDEPENDENT SET
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mathematical Rigor</span>
+              <h2>Soundness &amp; Completeness: The Bidirectional Proof</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A reduction is valid if and only if BOTH directions hold: YES <=> YES</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Direction 1: Completeness ($\Phi$ SAT $\implies$ IS of size $m$)</span></div>
+                <p>Assume <span class="math">\Phi</span> has a satisfying truth assignment <span class="math">\tau</span>.</p>
+                <ul>
+                  <li>Under <span class="math">\tau</span>, every clause <span class="math">C_j</span> has at least one literal that evaluates to <span class="math">\text{True}</span>.</li>
+                  <li>For each clause <span class="math">C_j</span>, choose exactly one vertex <span class="math">v_j</span> corresponding to a True literal.</li>
+                  <li>Let <span class="math">S = \{v_1, v_2, \dots, v_m\}</span>. Clearly <span class="math">|S| = m</span>.</li>
+                  <li><strong>Check Independence:</strong>
+                    <ul>
+                      <li>No two vertices in <span class="math">S</span> belong to the same clause (we picked exactly 1 per triangle).</li>
+                      <li>No two vertices in <span class="math">S</span> are joined by a conflict edge, because <span class="math">\tau</span> is a valid truth assignment and cannot set both <span class="math">x_i</span> and <span class="math">\neg x_i</span> to True!</li>
+                    </ul>
+                  </li>
+                  <li>Thus, <span class="math">S</span> is an independent set of size <span class="math">m</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Direction 2: Soundness (IS of size $m \implies \Phi$ SAT)</span></div>
+                <p>Assume <span class="math">G</span> contains an independent set <span class="math">S</span> of size <span class="math">\ge m</span>.</p>
+                <ul>
+                  <li>Each clause triangle <span class="math">C_j</span> is a complete graph <span class="math">K_3</span>, so <span class="math">S</span> can contain <strong>at most 1 vertex</strong> from each triangle.</li>
+                  <li>Since there are <span class="math">m</span> triangles and <span class="math">|S| \ge m</span>, <span class="math">S</span> must contain <strong>exactly 1 vertex</strong> from each clause triangle!</li>
+                  <li>Because <span class="math">S</span> is independent, no edge connects any two vertices in <span class="math">S</span>. Therefore, <span class="math">S</span> never contains both <span class="math">x_i</span> and <span class="math">\neg x_i</span>.</li>
+                  <li>Set literal <span class="math">l = \text{True}</span> for all <span class="math">l \in S</span>; assign unassigned variables arbitrarily.</li>
+                  <li>Every clause contains a True literal <span class="math">\implies \Phi</span> is satisfied!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that missing either direction in an exam is an immediate loss of marks. Completeness shows YES maps to YES; Soundness shows NO maps to NO (or contrapositively, YES maps back to YES).
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 11: GRAPH EQUIVALENCE TRIANGLE: IS = VC = CLIQUE
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Graph Dualities</span>
+              <h2>The Equivalence Triangle: Independent Set $\equiv_P$ Vertex Cover $\equiv_P$ Clique</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Complementing vertex subsets or edge sets preserves polynomial reducibility</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 280" role="img" aria-label="Independent Set, Vertex Cover, and Clique in Complement Graph">
+                <!-- Left: Graph G (IS and VC) -->
+                <rect x="18" y="18" width="270" height="244" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="153" y="42" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Graph G = (V, E)  (|V| = 5)</text>
+                
+                <!-- Edges of G -->
+                <line x1="153" y1="75" x2="83" y2="135" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="153" y1="75" x2="223" y2="135" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="83" y1="135" x2="223" y2="135" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="83" y1="135" x2="105" y2="215" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="223" y1="135" x2="201" y2="215" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="83" y1="135" x2="201" y2="215" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Nodes of G: {1, 4, 5} is IS (amber), {2, 3} is VC (teal) -->
+                <circle cx="153" cy="75" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="153" y="80" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₁</text>
+
+                <circle cx="83" cy="135" r="19" fill="rgba(45, 212, 191, 0.28)" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="83" y="140" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₂</text>
+
+                <circle cx="223" cy="135" r="19" fill="rgba(45, 212, 191, 0.28)" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="223" y="140" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₃</text>
+
+                <circle cx="105" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="105" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₄</text>
+
+                <circle cx="201" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="201" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₅</text>
+
+                <text x="153" y="250" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">IS S = {v₁, v₄, v₅} (k=3) · VC V\S = {v₂, v₃} (n−k=2)</text>
+
+                <!-- Right: Complement Graph G-bar -->
+                <rect x="312" y="18" width="270" height="244" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="447" y="42" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="13">Complement Graph Ḡ = (V, Ē)</text>
+
+                <!-- Non-edges of G become Clique edges in G-bar -->
+                <line x1="447" y1="75" x2="399" y2="215" stroke="var(--accent-amber)" stroke-width="3.5" />
+                <line x1="447" y1="75" x2="495" y2="215" stroke="var(--accent-amber)" stroke-width="3.5" />
+                <line x1="399" y1="215" x2="495" y2="215" stroke="var(--accent-amber)" stroke-width="3.5" />
+                <line x1="517" y1="135" x2="399" y2="215" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="4,3" />
+
+                <circle cx="447" cy="75" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="447" y="80" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₁</text>
+
+                <circle cx="377" cy="135" r="19" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="2" />
+                <text x="377" y="140" text-anchor="middle" fill="var(--text-muted)">v₂</text>
+
+                <circle cx="517" cy="135" r="19" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="2" />
+                <text x="517" y="140" text-anchor="middle" fill="var(--text-muted)">v₃</text>
+
+                <circle cx="399" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="399" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₄</text>
+
+                <circle cx="495" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="495" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₅</text>
+
+                <text x="447" y="250" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">Clique S = {v₁, v₄, v₅} of size k = 3 in Ḡ</text>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Gallai's Identity: IS $\equiv_P$ Vertex Cover</span></div>
+                <p><strong>Theorem:</strong> In any graph <span class="math">G = (V, E)</span>, <span class="math">S \subseteq V</span> is an independent set if and only if <span class="math">V \setminus S</span> is a vertex cover.</p>
+                <p><em>Proof:</em> <span class="math">S</span> is independent <span class="math">\iff \forall (u, v) \in E</span>, not both <span class="math">u, v \in S \iff \forall (u, v) \in E</span>, at least one of <span class="math">u</span> or <span class="math">v</span> is in <span class="math">V \setminus S \iff V \setminus S</span> covers all edges.</p>
+                <div class="math-display">
+                  \alpha(G) + \beta(G) = |V|
+                </div>
+              </div>
+              <div class="card">
+                <h3>Complement Duality: IS $\equiv_P$ Clique</h3>
+                <p>In the complement graph <span class="math">\overline{G} = (V, \binom{V}{2} \setminus E)</span>:</p>
+                <p><span class="math">S</span> has no edges in <span class="math">G \iff S</span> has all possible edges in <span class="math">\overline{G}</span>.</p>
+                <p>Thus, <span class="math">S</span> is an Independent Set in <span class="math">G \iff S</span> is a Clique in <span class="math">\overline{G}</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain Gallai's identity: finding the maximum independent set of size k is identical to finding the minimum vertex cover of size |V| - k.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 12: PYTHON VERIFIERS IMPLEMENTATION
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Implementation</span>
+              <h2>Verifier Mechanics in Python: 3-SAT &amp; Independent Set</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verifiers run in deterministic $O(n + m)$ time given a proposed certificate</span>
+          </div>
+          <div class="slide-body stack">
+            <pre class="code-block"><code><span class="kw">class</span> <span class="fn">Verifiers</span>:
+    <span class="str">"""Polynomial-Time Verifiers for NP Problems (Standard Library)."""</span>
+
+    <span class="kw">def</span> <span class="fn">verify_3sat</span>(self, clauses: list[list[int]], certificate: dict[int, bool]) -> bool:
+        <span class="str">"""O(m) verification of 3-SAT certificate (truth assignment)."""</span>
+        <span class="kw">for</span> clause <span class="kw">in</span> clauses:
+            clause_sat = <span class="kw">False</span>
+            <span class="kw">for</span> lit <span class="kw">in</span> clause:
+                var = abs(lit)
+                val = certificate.get(var, <span class="kw">False</span>)
+                lit_val = val <span class="kw">if</span> lit > 0 <span class="kw">else</span> (<span class="kw">not</span> val)
+                <span class="kw">if</span> lit_val:
+                    clause_sat = <span class="kw">True</span>
+                    <span class="kw">break</span>
+            <span class="kw">if</span> <span class="kw">not</span> clause_sat:
+                <span class="kw">return</span> <span class="kw">False</span>
+        <span class="kw">return</span> <span class="kw">True</span>
+
+    <span class="kw">def</span> <span class="fn">verify_independent_set</span>(self, n: int, edges: list[tuple[int, int]],
+                               k: int, certificate: set[int]) -> bool:
+        <span class="str">"""O(|V| + |E|) verification of Independent Set certificate."""</span>
+        <span class="kw">if</span> len(certificate) < k:
+            <span class="kw">return</span> <span class="kw">False</span>
+        <span class="kw">for</span> u, v <span class="kw">in</span> edges:
+            <span class="kw">if</span> u <span class="kw">in</span> certificate <span class="kw">and</span> v <span class="kw">in</span> certificate:
+                <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># Conflict edge violated</span>
+        <span class="kw">return</span> <span class="kw">True</span>
+</code></pre>
+            <div class="insight-box">
+              <div class="box-title"><span>Verification vs. Search Complexity</span></div>
+              <p>Notice the stark computational contrast: checking whether <code>certificate</code> satisfies the graph takes <span class="math">O(|E|)</span> time. But finding that certificate via exhaustive brute-force search requires inspecting <span class="math">\binom{|V|}{k} = \Omega(2^{|V|})</span> subsets!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Review the code: lines 5-18 check each clause in linear time. Lines 20-27 check that the certificate has at least k vertices and that no edge connects two vertices in the set.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 13: SUMMARY & COGNITIVE SYNTHESIS
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Playbook</span>
+              <h2>Foundations of Hardness: The Reduction Playbook</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Follow the 4-step blueprint to establish NP-completeness rigorously</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>The 4-Step NP-Completeness Proof Protocol</h3>
+                <ol>
+                  <li><strong>Prove Membership in NP:</strong> Describe a concise certificate <span class="math">y</span> and specify a deterministic polynomial-time verifier <span class="math">V(x, y)</span>.</li>
+                  <li><strong>Select Known NP-Complete Problem <span class="math">A</span>:</strong> Choose an anchor closest to your target problem <span class="math">B</span> (e.g., 3-SAT, Independent Set, Vertex Cover).</li>
+                  <li><strong>Construct Polynomial Mapping <span class="math">f</span>:</strong> Detail how any instance <span class="math">x \in A</span> converts into an instance <span class="math">f(x) \in B</span> in polynomial time.</li>
+                  <li><strong>Prove Bidirectionality:</strong>
+                    <ul>
+                      <li><em>Completeness:</em> <span class="math">x \in A \implies f(x) \in B</span>.</li>
+                      <li><em>Soundness:</em> <span class="math">f(x) \in B \implies x \in A</span>.</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Key Takeaways from Lecture 07a</span></div>
+                <ul>
+                  <li>Decision problems capture the exact hardness of optimization.</li>
+                  <li><span class="math">\mathbf{P}</span> represents deterministic polynomial tractability; <span class="math">\mathbf{NP}</span> represents efficient verifiability.</li>
+                  <li>Cook–Levin provided the universal anchor: SAT is NP-complete.</li>
+                  <li>Graph gadgets connect logic to graph structures: Independent Set, Vertex Cover, and Clique form an equivalence triad.</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Coming Up in Lecture 07b</span></div>
+                <p>Beyond NP-completeness: Karp's full 21-problem web, pseudo-polynomial time, why 2-SAT is in P while 3-SAT is hard, Space Complexity (PSPACE), ETH, and industrial SAT solvers!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Summarize the core takeaways: students now possess the formal machinery to prove NP-completeness. In 07b, we explore the broader complexity landscape and modern algorithms.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Reductions &amp; P vs. NP Foundations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your mastery of reduction directionality, verifiers, and graph dualities</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> An exam student attempts to prove that their new problem <span class="math">X</span> is NP-hard. They formulate an algorithm that converts any instance of <span class="math">X</span> into an equivalent 3-SAT formula in polynomial time. What did the student actually accomplish?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect! To prove X is NP-hard, the reduction must go FROM a known hard problem (3-SAT) TO X.">
+                  <strong>A.</strong> Successfully proved that <span class="math">X</span> is NP-hard.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Reducing X <=_p 3-SAT shows X can be solved by an NP oracle, proving X in NP. It says nothing about hardness!">
+                  <strong>B.</strong> Proved that <span class="math">X \in \mathbf{NP}</span>, but proved nothing about NP-hardness (Directionality Trap).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Polynomial time algorithms have not been proven to exist for 3-SAT.">
+                  <strong>C.</strong> Proved that <span class="math">X \in \mathbf{P}</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Showing X <=_p 3-SAT does not prove P = NP.">
+                  <strong>D.</strong> Proved that <span class="math">\mathbf{P} = \mathbf{NP}</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Graph <span class="math">G</span> has <span class="math">|V| = 24</span> vertices and a maximum independent set of size <span class="math">\alpha(G) = 9</span>. By Gallai's Identity, what is the cardinality of the minimum vertex cover <span class="math">\beta(G)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. alpha(G) and beta(G) are complementary, not equal.">
+                  <strong>A.</strong> <span class="math">\beta(G) = 9</span>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Gallai's Identity states alpha(G) + beta(G) = |V|. Thus, beta(G) = 24 - 9 = 15.">
+                  <strong>B.</strong> <span class="math">\beta(G) = 15</span>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Sum must equal |V| = 24.">
+                  <strong>C.</strong> <span class="math">\beta(G) = 12</span>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. S is an independent set iff V \ S is a vertex cover.">
+                  <strong>D.</strong> Cannot be determined without edge set <span class="math">E</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 3:</strong> Why is the Turing machine computation tableau in the Cook–Levin theorem able to enforce execution validity using only local <span class="math">2 \times 3</span> cell windows?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In one time step, a Turing machine tape head can only remain in place or move at most one cell left or right. Hence cell (t, i) depends strictly on cells (t-1, i-1), (t-1, i), and (t-1, i+1).">
+                  <strong>A.</strong> The tape head can move at most 1 cell left or right per step, so state transitions depend strictly on 3 adjacent cells from the previous step.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Turing machines can have arbitrary alphabet sizes and states.">
+                  <strong>B.</strong> Because Boolean variables can only hold 2 values (0 or 1).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 2 x 3 is an exact deterministic neighborhood window, not an approximation.">
+                  <strong>C.</strong> Because 3-CNF clauses are an approximation of multi-variable logic.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Cook-Levin works for general deterministic and non-deterministic machines.">
+                  <strong>D.</strong> Because RAM architectures restrict memory access to 3 registers.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 07a: students have verified their grasp of reduction directionality, Gallai duality, and Cook-Levin tableau mechanics. Continue to Lecture 07b!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

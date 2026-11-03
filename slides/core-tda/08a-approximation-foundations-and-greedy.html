@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 08a: Approximation Foundations &amp; Greedy Guarantees — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 08a</span>
+        <span class="deck-title-bar">08a · Approximation Foundations: Lower Bounds, Greedy Ratios &amp; Metric TSP</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Approximation Foundations &amp; Greedy Guarantees</h1>
+          <p class="lecture-subtitle">
+            From intractable search spaces to certified polynomial guarantees: lower-bound surrogates, maximal matching, harmonic charging in Set Cover, and Christofides' 3/2-tour on Eulerian multigraphs.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How can we mathematically bound our distance to <span class="math">OPT(I)</span> without ever calculating <span class="math">OPT(I)</span>?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Structural Surrogates</h4>
+              <p>Maximal Matching <span class="math">|M| \le |VC^*|</span>; MST cost <span class="math">\le OPT_{TSP}</span>; Average Machine Load <span class="math">\frac{1}{m}\sum p_j \le OPT</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Landmark Ratios</h4>
+              <p>2-VC Matching, <span class="math">H_n</span> Harmonic Set Cover, <span class="math">3/2</span> Christofides Metric TSP, <span class="math">(2 - 1/m)</span> Graham Makespan.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 08a: Approximation Foundations and Greedy Guarantees. In Lecture 07, we established that NP-hard problems resist exact polynomial-time solution unless P = NP. Today we pivot: we give up exactness in exchange for worst-case polynomial speed, proving rigorous mathematical bounds on solution quality.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: COPING WITH NP-HARDNESS & THE APPROXIMATION PARADIGM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Theoretical Framework</span>
+              <h2>Coping with Intractability: The Approximation Paradigm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Trade exact optimality for polynomial time with a mathematically certified bound</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Intractability Trilemma (Garey &amp; Johnson)</span></div>
+                <p>For any NP-hard optimization problem, assuming <span class="math">\mathbf{P} \ne \mathbf{NP}</span>, no algorithm can simultaneously achieve all three virtues:</p>
+                <ol class="clean-list" style="margin-top:0.4rem;">
+                  <li><strong>1. Exact Optimality:</strong> Guaranteed to output <span class="math">ALG(I) = OPT(I)</span> on every input.</li>
+                  <li><strong>2. Polynomial Runtime:</strong> Worst-case runtime bounded by <span class="math">O(n^k)</span>.</li>
+                  <li><strong>3. Universal Applicability:</strong> Solves all arbitrary, unconstrained instances.</li>
+                </ol>
+                <p style="margin-top:0.4rem;">Backtracking sacrifices (2); heuristics sacrifice guarantees on (1). <strong>Approximation algorithms strictly relax (1)</strong> to preserve (2) and (3) with a rigorous worst-case bound.</p>
+              </div>
+
+              <div class="counter-box">
+                <div class="box-title"><span>The Trap of Uncertified Heuristics</span></div>
+                <p>Simulated annealing, genetic algorithms, and greedy rules without proofs often produce good average results, but lack worst-case safety: an adversary can construct inputs where they deviate by factors of <span class="math">\Omega(n)</span> or <span class="math">2^{\Omega(n)}</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Formal Definition: <span class="math">\rho(n)</span>-Approximation Algorithm</span></div>
+                <p>Let <span class="math">\Pi</span> be an optimization problem. A polynomial-time algorithm <span class="math">\mathcal{A}</span> is a <strong><span class="math">\rho(n)</span>-approximation</strong> (with <span class="math">\rho(n) \ge 1</span>) if for every instance <span class="math">I</span> of size <span class="math">n</span>, its output satisfies:</p>
+                <div class="math-block">
+                  <span class="math">\text{Minimization: } \quad \frac{ALG(I)}{OPT(I)} \le \rho(n)</span>
+                </div>
+                <div class="math-block">
+                  <span class="math">\text{Maximization: } \quad \frac{OPT(I)}{ALG(I)} \le \rho(n) \iff ALG(I) \ge \frac{1}{\rho(n)} OPT(I)</span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Key Operational Requirement</span></div>
+                <p>The guarantee must hold for <em>every</em> instance in the universe, including adversarial corner cases. Average-case behavior is irrelevant to the approximation ratio.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Stress the difference between heuristic search and approximation algorithms: an approximation algorithm is accompanied by a mathematical theorem proving its worst-case performance under all conditions.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: THE APPROXIMATION HIERARCHY & STRUCTURAL PROXIES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity Taxonomy</span>
+              <h2>The Approximation Taxonomy &amp; The Lower-Bound Pattern</h2>
+            </div>
+            <span class="slide-KeyTakeaway">NP-hard problems diverge into radically distinct approximation classes</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Class</th>
+                      <th>Guaranteed Ratio <span class="math">\rho</span></th>
+                      <th>Canonical Problem</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>FPTAS</strong></td>
+                      <td><span class="math">1 + \epsilon</span> in <span class="math">\text{poly}(n, 1/\epsilon)</span></td>
+                      <td>Knapsack</td>
+                    </tr>
+                    <tr>
+                      <td><strong>PTAS</strong></td>
+                      <td><span class="math">1 + \epsilon</span> in <span class="math">O(n^{f(1/\epsilon)})</span></td>
+                      <td>Euclidean TSP</td>
+                    </tr>
+                    <tr>
+                      <td><strong>APX</strong></td>
+                      <td><span class="math">O(1)</span> constant factor</td>
+                      <td>Vertex Cover, Metric TSP</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Log-APX</strong></td>
+                      <td><span class="math">\Theta(\log n)</span></td>
+                      <td>Set Cover, Dominating Set</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Inapproximable</strong></td>
+                      <td><span class="math">n^{1-\epsilon}</span> or <span class="math">2^{p(n)}</span></td>
+                      <td>General TSP, Max Clique</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
+                Unlike decision problems where NP-completeness homogenizes difficulty, optimization problems exhibit stark structural variance in approximability!
+              </p>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Central Proof Pattern: Lower-Bounding <span class="math">OPT</span></span></div>
+                <p>Because computing <span class="math">OPT(I)</span> is NP-hard, we can never evaluate <span class="math">ALG(I) / OPT(I)</span> directly. Instead, every approximation proof constructs an efficient <strong>structural proxy</strong> <span class="math">LB(I)</span> satisfying:</p>
+                <div class="math-block">
+                  <span class="math">LB(I) \le OPT(I) \le ALG(I) \le \rho \cdot LB(I)</span>
+                </div>
+                <p style="margin-top:0.3rem;">Dividing by <span class="math">OPT(I) \ge LB(I)</span> proves the ratio:</p>
+                <div class="math-block">
+                  <span class="math">\frac{ALG(I)}{OPT(I)} \le \frac{\rho \cdot LB(I)}{LB(I)} = \rho</span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Engine of Approximation</span></div>
+                <p>Finding a tractable lower bound (matching, spanning tree, average load, or LP relaxation) that stays close to <span class="math">OPT</span> is 90% of algorithm design.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain this sandwich inequality carefully. If LB is within factor ρ of ALG, and OPT is trapped in between, ALG is automatically within factor ρ of OPT!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: VERTEX COVER: MAXIMAL MATCHING 2-APPROXIMATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithm Design</span>
+              <h2>Minimum Vertex Cover: Maximal Matching 2-Approximation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Degree greedy fails with ratio Θ(log n); taking both endpoints of a matching guarantees factor 2</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counter-box">
+                <div class="box-title"><span>The Failure of the Degree Heuristic</span></div>
+                <p>A natural greedy rule picks the vertex of maximum current degree. However, on bipartite crown graphs or star clusters, degree greedy achieves a ratio of <span class="math">\Theta(\log n)</span>!</p>
+                <p style="margin-top:0.3rem; font-size:0.85rem;">Greedy is tricked by ties into picking many high-degree vertices that overlap, while a smaller set of low-degree vertices covers all edges.</p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>Algorithm: 2-Approx Vertex Cover via Maximal Matching</span></div>
+                <p>Given graph <span class="math">G = (V, E)</span>:</p>
+                <ol class="clean-list" style="margin-top:0.3rem;">
+                  <li>1. Initialize cover <span class="math">C = \emptyset</span> and active edge set <span class="math">E' = E</span>.</li>
+                  <li>2. While <span class="math">E' \ne \emptyset</span>:</li>
+                  <li style="padding-left:1rem;">a. Select an arbitrary edge <span class="math">e = (u, v) \in E'</span>.</li>
+                  <li style="padding-left:1rem;">b. Add <strong>both endpoints</strong> to cover: <span class="math">C \gets C \cup \{u, v\}</span>.</li>
+                  <li style="padding-left:1rem;">c. Remove from <span class="math">E'</span> all edges incident to <span class="math">u</span> or <span class="math">v</span>.</li>
+                  <li>3. Return <span class="math">C</span>.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Structural Invariant: The Edge Set <span class="math">M</span></span></div>
+                <p>Let <span class="math">M</span> denote the set of edges selected in step 2a.</p>
+                <p>Because step 2c purges all edges sharing a vertex with <span class="math">u</span> or <span class="math">v</span>, no two edges in <span class="math">M</span> can ever share an endpoint. Therefore:</p>
+                <div class="math-block">
+                  <span class="math">M \text{ is a valid MATCHING in } G</span>
+                </div>
+                <p style="margin-top:0.3rem;">Furthermore, when the algorithm terminates, every edge in <span class="math">E</span> is incident to at least one edge in <span class="math">M</span>. Thus, <span class="math">M</span> is a <strong>maximal matching</strong>.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Counter-Intuitive Brilliance</span></div>
+                <p>The algorithm deliberately adds <em>redundant</em> vertices (both <span class="math">u</span> and <span class="math">v</span>, even though one would suffice to cover <span class="math">e</span>) to cleanly decouple the remaining edges!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that the edges chosen form a matching. This matching property is the secret key to lower-bounding OPT.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: VERTEX COVER: PROOF & TIGHTNESS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Formal Proof</span>
+              <h2>Vertex Cover: 2-Approximation Proof &amp; Tightness</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every matching edge demands at least one distinct vertex in OPT: |VC*| ≥ |M|</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Theorem: Approximation Ratio is Exactly 2</span></div>
+                <p><strong>Proof:</strong></p>
+                <ol class="clean-list" style="margin-top:0.3rem;">
+                  <li><strong>1. Feasibility:</strong> The while-loop only terminates when <span class="math">E' = \emptyset</span>. Every edge in <span class="math">E</span> is incident to some vertex added to <span class="math">C</span>. Hence <span class="math">C</span> is a valid vertex cover.</li>
+                  <li><strong>2. Lower Bound:</strong> Let <span class="math">VC^*</span> be an optimal vertex cover. Since <span class="math">M</span> is a matching, its edges are pairwise disjoint. To cover the edges of <span class="math">M</span>, <span class="math">VC^*</span> must contain at least one vertex from <em>each</em> edge in <span class="math">M</span>. Because no two edges in <span class="math">M</span> share a vertex, these covering vertices are distinct:
+                    <div class="math-block">
+                      <span class="math">|VC^*| \ge |M|</span>
+                    </div>
+                  </li>
+                  <li><strong>3. Algorithm Size:</strong> The algorithm adds exactly 2 vertices per edge in <span class="math">M</span>:
+                    <div class="math-block">
+                      <span class="math">|C| = 2 |M| \le 2 |VC^*|</span>
+                    </div>
+                  </li>
+                </ol>
+                <p style="margin-top:0.3rem;">Thus, <span class="math">|C| / |VC^*| \le 2</span>. <span style="float:right;">■</span></p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="counter-box">
+                <div class="box-title"><span>Tightness: Complete Bipartite Graph <span class="math">K_{n, n}</span></span></div>
+                <p>Consider <span class="math">K_{n, n}</span> with partitions <span class="math">L = \{u_1 \dots u_n\}</span> and <span class="math">R = \{v_1 \dots v_n\}</span>:</p>
+                <ul class="clean-list" style="margin-top:0.2rem;">
+                  <li>• A maximal matching can pick all <span class="math">n</span> disjoint edges <span class="math">(u_i, v_i)</span>.</li>
+                  <li>• Algorithm takes both endpoints: <span class="math">|C| = 2n</span> (all vertices).</li>
+                  <li>• An optimal vertex cover simply takes all of <span class="math">L</span>: <span class="math">|VC^*| = n</span>.</li>
+                  <li>• Ratio: <span class="math">\frac{2n}{n} = 2</span>. The bound of 2 is asymptotically tight!</li>
+                </ul>
+              </div>
+
+              <!-- Inline SVG: K_{3,3} Tightness Example -->
+              <div style="background:var(--svg-bg); border:1px solid var(--border-subtle); border-radius:8px; padding:10px; display:flex; justify-content:center;">
+                <svg width="340" height="130" viewBox="0 0 340 130" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Left side nodes L -->
+                  <circle cx="60" cy="25" r="10" fill="#fb7185" stroke="#f43f5e" stroke-width="2" />
+                  <circle cx="60" cy="65" r="10" fill="#fb7185" stroke="#f43f5e" stroke-width="2" />
+                  <circle cx="60" cy="105" r="10" fill="#fb7185" stroke="#f43f5e" stroke-width="2" />
+                  <text x="35" y="68" fill="#fb7185" font-size="11" font-weight="bold">L</text>
+                  <!-- Right side nodes R -->
+                  <circle cx="280" cy="25" r="10" fill="#60a5fa" stroke="#3b82f6" stroke-width="2" />
+                  <circle cx="280" cy="65" r="10" fill="#60a5fa" stroke="#3b82f6" stroke-width="2" />
+                  <circle cx="280" cy="105" r="10" fill="#60a5fa" stroke="#3b82f6" stroke-width="2" />
+                  <text x="300" y="68" fill="#60a5fa" font-size="11" font-weight="bold">R</text>
+
+                  <!-- Matching edges (solid amber) -->
+                  <line x1="70" y1="25" x2="270" y2="25" stroke="#fbbf24" stroke-width="3" />
+                  <line x1="70" y1="65" x2="270" y2="65" stroke="#fbbf24" stroke-width="3" />
+                  <line x1="70" y1="105" x2="270" y2="105" stroke="#fbbf24" stroke-width="3" />
+
+                  <!-- Cross edges (faint dashed) -->
+                  <line x1="70" y1="25" x2="270" y2="65" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" />
+                  <line x1="70" y1="65" x2="270" y2="105" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" />
+                  <line x1="70" y1="105" x2="270" y2="25" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" />
+
+                  <text x="170" y="18" fill="#fbbf24" font-size="11" text-anchor="middle">Matching M: 3 edges</text>
+                  <text x="170" y="125" fill="#94a3b8" font-size="10" text-anchor="middle">ALG picks 6 vertices (L∪R); OPT picks 3 (L only) ⇒ Ratio = 2</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the visual: OPT only needs the 3 red vertices on the left. The matching algorithm picks all 3 edges, forcing it to take both endpoints (all 6 vertices). Hence ratio = 2.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: SET COVER: GREEDY COST-EFFECTIVENESS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Problem Formulation</span>
+              <h2>Set Cover: The Cost-Effectiveness Greedy Strategy</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Set Cover generalizes Vertex Cover; greedy choice by price-per-new-element yields Log-APX</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Problem Definition: Set Cover</span></div>
+                <p>Given universe <span class="math">U = \{e_1, \dots, e_n\}</span> and a collection of subsets <span class="math">\mathcal{S} = \{S_1, \dots, S_m\}</span> with non-negative costs <span class="math">c(S_j) \ge 0</span>.</p>
+                <p>Find a sub-collection <span class="math">\mathcal{C} \subseteq \mathcal{S}</span> whose union covers <span class="math">U</span>, minimizing total cost:</p>
+                <div class="math-block">
+                  <span class="math">\text{Minimize} \quad \sum_{S \in \mathcal{C}} c(S) \quad \text{s.t.} \quad \bigcup_{S \in \mathcal{C}} S = U</span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Why Vertex Cover is a Special Case</span></div>
+                <p>If each element <span class="math">e \in U</span> appears in exactly 2 sets (the edges of a graph, where sets represent vertices), Set Cover becomes Vertex Cover!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Greedy Choice: Cost-Effectiveness <span class="math">\alpha</span></span></div>
+                <p>Let <span class="math">R</span> be the set of currently uncovered elements (initially <span class="math">R = U</span>).</p>
+                <p>At each step, select the set <span class="math">S_j</span> minimizing average cost per <em>newly covered</em> element:</p>
+                <div class="math-block">
+                  <span class="math">\alpha_j = \frac{c(S_j)}{|S_j \cap R|}</span>
+                </div>
+                <p style="margin-top:0.3rem;">Charge each newly covered element <span class="math">e \in S_j \cap R</span> price:</p>
+                <div class="math-block">
+                  <span class="math">\text{price}(e) = \alpha_j</span>
+                </div>
+                <p style="margin-top:0.2rem;">By construction, the total cost equals the sum of element prices:</p>
+                <div class="math-block">
+                  <span class="math">\sum_{S \in \mathcal{C}} c(S) = \sum_{e \in U} \text{price}(e)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Set Cover is fundamental. The pricing argument is an accounting technique: we distribute the cost of each purchased set onto the new elements it covers.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: SET COVER: HARMONIC BOUND & TIGHT COUNTEREXAMPLE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Rigorous Analysis</span>
+              <h2>Harmonic <span class="math">H_n</span> Bound Proof &amp; Tight Counterexample</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When k elements remain, the greedy step costs ≤ OPT/k, leading directly to H_n · OPT</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Theorem: Greedy Set Cover is an <span class="math">H_n</span>-Approximation</span></div>
+                <p>where <span class="math">H_n = 1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n} \le \ln n + 1</span>.</p>
+                <p><strong>Proof via Element Pricing:</strong></p>
+                <ol class="clean-list" style="margin-top:0.3rem;">
+                  <li>1. Label elements <span class="math">e_1, e_2, \dots, e_n</span> in the order they are covered by greedy.</li>
+                  <li>2. When element <span class="math">e_i</span> is about to be covered, at least <span class="math">n - i + 1</span> elements remain in <span class="math">R</span>.</li>
+                  <li>3. The optimal collection <span class="math">OPT</span> covers all elements in <span class="math">R</span> for total cost <span class="math">\le OPT</span>.</li>
+                  <li>4. By the pigeonhole / averaging principle, there exists a set in <span class="math">OPT</span> covering remaining elements at average cost at most <span class="math">\frac{OPT}{|R|} \le \frac{OPT}{n - i + 1}</span>.</li>
+                  <li>5. Because greedy minimizes cost per element:
+                    <div class="math-block">
+                      <span class="math">\text{price}(e_i) \le \frac{OPT}{n - i + 1}</span>
+                    </div>
+                  </li>
+                  <li>6. Summing over all <span class="math">n</span> elements:
+                    <div class="math-block">
+                      <span class="math">ALG = \sum_{i=1}^n \text{price}(e_i) \le OPT \sum_{i=1}^n \frac{1}{n - i + 1} = H_n \cdot OPT. \quad \blacksquare</span>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <!-- Inline SVG: Tight Counterexample for Greedy Set Cover -->
+              <div style="background:var(--svg-bg); border:1px solid var(--border-subtle); border-radius:8px; padding:12px;">
+                <div style="font-size:0.85rem; font-weight:bold; color:var(--accent-amber); margin-bottom:6px;">
+                  Tight Counterexample: <span class="math">ALG \approx \ln n \cdot OPT</span>
+                </div>
+                <svg width="340" height="150" viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Optimal Sets O1, O2 -->
+                  <rect x="20" y="20" width="140" height="25" rx="5" fill="rgba(52, 211, 153, 0.15)" stroke="#34d399" stroke-width="1.5" />
+                  <text x="90" y="37" fill="#34d399" font-size="11" text-anchor="middle" font-weight="bold">OPT Set 1 (cost 1 + ε)</text>
+
+                  <rect x="180" y="20" width="140" height="25" rx="5" fill="rgba(52, 211, 153, 0.15)" stroke="#34d399" stroke-width="1.5" />
+                  <text x="250" y="37" fill="#34d399" font-size="11" text-anchor="middle" font-weight="bold">OPT Set 2 (cost 1 + ε)</text>
+
+                  <!-- Elements in buckets -->
+                  <circle cx="45" cy="75" r="5" fill="#f0f4fc" />
+                  <circle cx="65" cy="75" r="5" fill="#f0f4fc" />
+                  <circle cx="85" cy="75" r="5" fill="#f0f4fc" />
+                  <circle cx="105" cy="75" r="5" fill="#f0f4fc" />
+                  <text x="75" y="93" fill="#94a3b8" font-size="10" text-anchor="middle">size 2^k</text>
+
+                  <circle cx="215" cy="75" r="5" fill="#f0f4fc" />
+                  <circle cx="245" cy="75" r="5" fill="#f0f4fc" />
+                  <text x="230" y="93" fill="#94a3b8" font-size="10" text-anchor="middle">size 2^{k-1}</text>
+
+                  <circle cx="295" cy="75" r="5" fill="#f0f4fc" />
+                  <text x="295" y="93" fill="#94a3b8" font-size="10" text-anchor="middle">... 1</text>
+
+                  <!-- Greedy sets S_i -->
+                  <rect x="20" y="105" width="105" height="22" rx="4" fill="rgba(251, 191, 36, 0.15)" stroke="#fbbf24" stroke-width="1.5" />
+                  <text x="72" y="120" fill="#fbbf24" font-size="10" text-anchor="middle">S_1 (cost 1)</text>
+
+                  <rect x="190" y="105" width="75" height="22" rx="4" fill="rgba(251, 191, 36, 0.15)" stroke="#fbbf24" stroke-width="1.5" />
+                  <text x="227" y="120" fill="#fbbf24" font-size="10" text-anchor="middle">S_2 (cost 1)</text>
+
+                  <rect x="280" y="105" width="40" height="22" rx="4" fill="rgba(251, 191, 36, 0.15)" stroke="#fbbf24" stroke-width="1.5" />
+                  <text x="300" y="120" fill="#fbbf24" font-size="10" text-anchor="middle">S_k</text>
+                </svg>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+                  Greedy picks sets <span class="math">S_1, S_2, \dots, S_k</span> each paying cost 1 for marginal gain, incurring total cost <span class="math">k \approx \log_2 n</span>, while <span class="math">OPT</span> picks 2 green sets of cost <span class="math">\approx 2</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the harmonic sum: when k elements remain, the average cost per element across the optimal solution is at most OPT / k. Since greedy picks the best, it pays at most OPT / k. Summing 1/k gives H_n!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: METRIC TSP & GEOMETRY OF TRIANGLE INEQUALITY
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Metric Space Geometry</span>
+              <h2>Metric TSP &amp; The Intractability of General TSP</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Without the triangle inequality, TSP is inapproximable; with it, constant factors exist</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counter-box">
+                <div class="box-title"><span>Theorem: General TSP is Inapproximable</span></div>
+                <p>For <em>general</em> TSP (arbitrary edge costs), if <span class="math">\mathbf{P} \ne \mathbf{NP}</span>, no polynomial-time algorithm can achieve an approximation ratio of <span class="math">2^{p(n)}</span> for any polynomial <span class="math">p(n)</span>.</p>
+                <p style="margin-top:0.3rem; font-size:0.85rem;"><strong>Reduction from Hamiltonian Cycle:</strong></p>
+                <p style="font-size:0.83rem;">Given graph <span class="math">G</span>, assign complete edge weights <span class="math">c(e) = 1</span> if <span class="math">e \in G</span>, and <span class="math">c(e) = \rho \cdot n + 1</span> if <span class="math">e \notin G</span>. A <span class="math">\rho</span>-approximation would output a tour of cost <span class="math">\le \rho n</span> if and only if <span class="math">G</span> has a Hamiltonian cycle, solving an NP-complete problem!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Triangle Inequality to the Rescue</span></div>
+                <p>In all physical road and network routing systems, detours never decrease distance:</p>
+                <div class="math-block">
+                  <span class="math">c(u, w) \le c(u, v) + c(v, w) \quad \forall u, v, w \in V</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Shortcutting Principle</span></div>
+                <p>In any metric space, if a walk visits a sequence of vertices <span class="math">v_1 \to v_2 \to v_3 \dots \to v_k</span>, skipping repeated intermediate vertices directly to the next unvisited vertex never increases total cost:</p>
+                <div class="math-block">
+                  <span class="math">c(v_1, v_k) \le \sum_{i=1}^{k-1} c(v_i, v_{i+1})</span>
+                </div>
+                <p style="margin-top:0.3rem;">This allows us to convert any connected Eulerian graph or multigraph traversal into a simple Hamiltonian cycle of <strong>equal or strictly smaller cost</strong>!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>The MST Lower Bound on TSP</span></div>
+                <p>Deleting any single edge from the optimal TSP cycle <span class="math">C^*</span> yields a spanning path, which is a spanning tree. Therefore:</p>
+                <div class="math-block">
+                  <span class="math">c(MST) \le c(\text{Spanning Path}) \le c(C^*) = OPT_{TSP}</span>
+                </div>
+                <p style="margin-top:0.2rem;">The Minimum Spanning Tree is our primary polynomial surrogate!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Crucial distinction: general TSP has no constant approximation, but Metric TSP belongs to APX. The triangle inequality is the entire foundation of shortcutting.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: METRIC TSP 2-APPROXIMATION VIA TREE DOUBLING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Classic Construction</span>
+              <h2>Metric TSP: 2-Approximation via Tree Doubling</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Doubling MST edges creates an Eulerian tour of cost ≤ 2 OPT; shortcutting preserves the bound</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Algorithm: Double-Tree 2-Approximation</span></div>
+                <ol class="clean-list" style="margin-top:0.3rem;">
+                  <li>1. Compute a Minimum Spanning Tree <span class="math">T</span> of <span class="math">G</span> in <span class="math">O(E \log V)</span> time.</li>
+                  <li>2. Replace each edge of <span class="math">T</span> with <strong>two parallel copies</strong>, forming multigraph <span class="math">2T</span>.</li>
+                  <li>3. In <span class="math">2T</span>, the degree of every vertex is even:
+                    <div class="math-block">
+                      <span class="math">\deg_{2T}(v) = 2 \cdot \deg_T(v) \equiv 0 \pmod 2</span>
+                    </div>
+                    By Euler's Theorem, <span class="math">2T</span> contains an Eulerian tour <span class="math">W</span>.
+                  </li>
+                  <li>4. Traverse <span class="math">W</span>, <strong>shortcutting</strong> past any vertex already visited.</li>
+                  <li>5. Return the resulting Hamiltonian cycle <span class="math">C</span>.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Proof of the 2-Approximation Ratio</span></div>
+                <ol class="clean-list" style="margin-top:0.3rem;">
+                  <li><strong>Step 1 (Cost of Multigraph):</strong> Every edge of <span class="math">T</span> is used twice:
+                    <div class="math-block">
+                      <span class="math">c(W) = 2 \cdot c(T)</span>
+                    </div>
+                  </li>
+                  <li><strong>Step 2 (MST Lower Bound):</strong> We already proved <span class="math">c(T) \le OPT_{TSP}</span>:
+                    <div class="math-block">
+                      <span class="math">c(W) \le 2 \cdot OPT_{TSP}</span>
+                    </div>
+                  </li>
+                  <li><strong>Step 3 (Shortcutting by Metric Inequality):</strong> Shortcutting replaces multi-edge paths with direct chords:
+                    <div class="math-block">
+                      <span class="math">c(C) \le c(W) \le 2 \cdot OPT_{TSP}</span>
+                    </div>
+                  </li>
+                </ol>
+                <p style="margin-top:0.3rem;">Thus <span class="math">c(C) / OPT_{TSP} \le 2</span>. Total runtime is <span class="math">O(V^2)</span>. <span style="float:right;">■</span></p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Bottleneck</span></div>
+                <p>Why factor 2? Because we doubled <em>every</em> edge to fix vertex parity. Can we fix odd parity cheaper than doubling everything?</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Double-tree TSP is simple and intuitive. But doubling all edges is overkill: we only needed to fix the vertices that had odd degrees!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: CHRISTOFIDES-SERDYUKOV 3/2-APPROXIMATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Flagship Milestone</span>
+              <h2>The Christofides-Serdyukov 3/2-Approximation (1976)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Only match odd-degree vertices: minimum weight perfect matching costs ≤ 0.5 OPT</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Christofides Algorithm Architecture</span></div>
+                <ol class="clean-list" style="margin-top:0.3rem;">
+                  <li>1. Compute MST <span class="math">T</span> of <span class="math">G</span>.</li>
+                  <li>2. Identify set <span class="math">O \subset V</span> of vertices with <strong>odd degree</strong> in <span class="math">T</span>.
+                    <br /><span style="font-size:0.8rem; color:var(--text-muted);">(By the Handshaking Lemma, <span class="math">|O|</span> is always even!)</span>
+                  </li>
+                  <li>3. Compute a <strong>Minimum Weight Perfect Matching</strong> <span class="math">M</span> on the complete subgraph induced by <span class="math">O</span> (using Edmonds' Blossom Algorithm).</li>
+                  <li>4. Combine edges of <span class="math">T</span> and <span class="math">M</span> into multigraph <span class="math">H = T \cup M</span>.
+                    <br /><span style="font-size:0.8rem; color:var(--text-muted);">Every vertex in <span class="math">H</span> has even degree!</span>
+                  </li>
+                  <li>5. Find an Eulerian tour of <span class="math">H</span>, shortcut past repeats, and return tour <span class="math">C</span>.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>The Pivotal Matching Lemma: <span class="math">c(M) \le \frac{1}{2} OPT</span></span></div>
+                <p><strong>Proof:</strong></p>
+                <ol class="clean-list" style="margin-top:0.2rem;">
+                  <li>1. Let <span class="math">C^*</span> be the optimal TSP tour. Shortcutting <span class="math">C^*</span> past all vertices not in <span class="math">O</span> produces a cycle <span class="math">C_O^*</span> on <span class="math">O</span> with cost <span class="math">c(C_O^*) \le c(C^*) = OPT</span>.</li>
+                  <li>2. Since <span class="math">|O|</span> is even, the cycle <span class="math">C_O^*</span> decomposes into <strong>two alternating perfect matchings</strong> <span class="math">M_1</span> and <span class="math">M_2</span>:
+                    <div class="math-block">
+                      <span class="math">c(M_1) + c(M_2) = c(C_O^*) \le OPT</span>
+                    </div>
+                  </li>
+                  <li>3. By the pigeonhole principle, the cheaper matching costs at most <span class="math">\frac{1}{2} OPT</span>:
+                    <div class="math-block">
+                      <span class="math">\min(c(M_1), c(M_2)) \le \frac{1}{2} OPT</span>
+                    </div>
+                  </li>
+                  <li>4. Since <span class="math">M</span> is the <em>minimum weight</em> matching on <span class="math">O</span>:
+                    <div class="math-block">
+                      <span class="math">c(M) \le \min(c(M_1), c(M_2)) \le \frac{1}{2} OPT</span>
+                    </div>
+                  </li>
+                </ol>
+                <p style="margin-top:0.2rem;"><strong>Total Cost:</strong> <span class="math">c(C) \le c(T) + c(M) \le OPT + \frac{1}{2} OPT = \frac{3}{2} OPT</span>! <span style="float:right;">■</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through lines 2-4 of the proof carefully: any even cycle decomposes into two disjoint matchings. The sum of their weights is the cycle weight <= OPT. So one must be <= 0.5 OPT!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: CHRISTOFIDES VISUAL WALKTHROUGH
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Geometric Trace</span>
+              <h2>Christofides Visual Walkthrough: The 5-Step Pipeline</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Even parity achieved with minimum weight, producing a certified 3/2-tour</span>
+          </div>
+          <div class="slide-body stack">
+            <!-- Inline SVG: 4-Panel Christofides Execution -->
+            <div style="background:var(--svg-bg); border:1px solid var(--border-subtle); border-radius:8px; padding:12px; display:flex; justify-content:center;">
+              <svg width="780" height="210" viewBox="0 0 780 210" xmlns="http://www.w3.org/2000/svg">
+                <!-- Panel 1: MST with Odd Vertices -->
+                <g transform="translate(10, 10)">
+                  <rect width="175" height="190" rx="6" fill="#131b33" stroke="#28365e" />
+                  <text x="87" y="22" fill="#60a5fa" font-size="11" font-weight="bold" text-anchor="middle">1. MST T (Odd Vertices)</text>
+                  <!-- Tree edges -->
+                  <line x1="40" y1="60" x2="87" y2="100" stroke="#60a5fa" stroke-width="2.5" />
+                  <line x1="87" y1="100" x2="135" y2="60" stroke="#60a5fa" stroke-width="2.5" />
+                  <line x1="87" y1="100" x2="87" y2="155" stroke="#60a5fa" stroke-width="2.5" />
+                  <line x1="87" y1="155" x2="40" y2="175" stroke="#60a5fa" stroke-width="2.5" />
+                  <!-- Vertices: odd in amber, even in slate -->
+                  <circle cx="40" cy="60" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                  <circle cx="135" cy="60" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                  <circle cx="87" cy="100" r="8" fill="#475569" stroke="#334155" stroke-width="2" />
+                  <circle cx="87" cy="155" r="8" fill="#475569" stroke="#334155" stroke-width="2" />
+                  <circle cx="40" cy="175" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                  <circle cx="135" cy="175" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                  <line x1="87" y1="155" x2="135" y2="175" stroke="#60a5fa" stroke-width="2.5" />
+                  <text x="87" y="185" fill="#fbbf24" font-size="9" text-anchor="middle">|O| = 4 odd vertices</text>
+                </g>
+
+                <!-- Panel 2: Minimum Weight Matching M -->
+                <g transform="translate(205, 10)">
+                  <rect width="175" height="190" rx="6" fill="#131b33" stroke="#28365e" />
+                  <text x="87" y="22" fill="#fb7185" font-size="11" font-weight="bold" text-anchor="middle">2. Min-Weight Matching M</text>
+                  <!-- Matching edges across O -->
+                  <line x1="40" y1="60" x2="135" y2="60" stroke="#fb7185" stroke-width="3" stroke-dasharray="4,3" />
+                  <line x1="40" y1="175" x2="135" y2="175" stroke="#fb7185" stroke-width="3" stroke-dasharray="4,3" />
+                  <!-- Vertices of O -->
+                  <circle cx="40" cy="60" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                  <circle cx="135" cy="60" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                  <circle cx="40" cy="175" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                  <circle cx="135" cy="175" r="8" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                  <text x="87" y="120" fill="#fb7185" font-size="10" text-anchor="middle">c(M) ≤ 0.5 OPT</text>
+                  <text x="87" y="185" fill="#94a3b8" font-size="9" text-anchor="middle">2 disjoint pairs matched</text>
+                </g>
+
+                <!-- Panel 3: Eulerian Multigraph H = T ∪ M -->
+                <g transform="translate(400, 10)">
+                  <rect width="175" height="190" rx="6" fill="#131b33" stroke="#28365e" />
+                  <text x="87" y="22" fill="#a78bfa" font-size="11" font-weight="bold" text-anchor="middle">3. Multigraph H = T ∪ M</text>
+                  <!-- Tree edges -->
+                  <line x1="40" y1="60" x2="87" y2="100" stroke="#60a5fa" stroke-width="2" />
+                  <line x1="87" y1="100" x2="135" y2="60" stroke="#60a5fa" stroke-width="2" />
+                  <line x1="87" y1="100" x2="87" y2="155" stroke="#60a5fa" stroke-width="2" />
+                  <line x1="87" y1="155" x2="40" y2="175" stroke="#60a5fa" stroke-width="2" />
+                  <line x1="87" y1="155" x2="135" y2="175" stroke="#60a5fa" stroke-width="2" />
+                  <!-- Matching edges -->
+                  <line x1="40" y1="60" x2="135" y2="60" stroke="#fb7185" stroke-width="2.5" />
+                  <line x1="40" y1="175" x2="135" y2="175" stroke="#fb7185" stroke-width="2.5" />
+                  <!-- All vertices now even -->
+                  <circle cx="40" cy="60" r="7" fill="#2dd4bf" />
+                  <circle cx="135" cy="60" r="7" fill="#2dd4bf" />
+                  <circle cx="87" cy="100" r="7" fill="#2dd4bf" />
+                  <circle cx="87" cy="155" r="7" fill="#2dd4bf" />
+                  <circle cx="40" cy="175" r="7" fill="#2dd4bf" />
+                  <circle cx="135" cy="175" r="7" fill="#2dd4bf" />
+                  <text x="87" y="185" fill="#2dd4bf" font-size="9" text-anchor="middle">All degrees even (Eulerian!)</text>
+                </g>
+
+                <!-- Panel 4: Final Shortcutted Cycle C -->
+                <g transform="translate(595, 10)">
+                  <rect width="175" height="190" rx="6" fill="#131b33" stroke="#28365e" />
+                  <text x="87" y="22" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">4. Shortcut Cycle C</text>
+                  <!-- Final Tour -->
+                  <polygon points="40,60 135,60 87,100 135,175 40,175 87,155" fill="none" stroke="#34d399" stroke-width="2.5" />
+                  <circle cx="40" cy="60" r="6" fill="#34d399" />
+                  <circle cx="135" cy="60" r="6" fill="#34d399" />
+                  <circle cx="87" cy="100" r="6" fill="#34d399" />
+                  <circle cx="87" cy="155" r="6" fill="#34d399" />
+                  <circle cx="40" cy="175" r="6" fill="#34d399" />
+                  <circle cx="135" cy="175" r="6" fill="#34d399" />
+                  <text x="87" y="185" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">Total Cost ≤ 1.5 OPT</text>
+                </g>
+              </svg>
+            </div>
+            <div class="insight-box" style="margin-top:0.4rem;">
+              <div class="box-title"><span>Historical Note</span></div>
+              <p>Discovered independently by Nicos Christofides (1976) and Anatoliy Serdyukov (Novosibirsk, 1978). This algorithm stood as the undisputed world record for Metric TSP for 44 years until the 2020 Karlin-Klein-Oveis Gharan breakthrough!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through the 4 stages in the diagram: MST (leaves odd nodes), matching (pairs them up cheaply), Eulerian graph (all nodes even), and final shortcut cycle.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: MAKESPAN SCHEDULING: GRAHAM'S LIST SCHEDULING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Scheduling &amp; Load Balancing</span>
+              <h2>Makespan Scheduling: Graham's List Scheduling (1966)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Ronald Graham's 1966 theorem is the earliest formal approximation: greedy achieves (2 - 1/m)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Problem Definition: <span class="math">P \parallel C_{\max}</span></span></div>
+                <p>Given <span class="math">n</span> jobs with processing times <span class="math">p_1, \dots, p_n > 0</span> and <span class="math">m</span> identical machines.</p>
+                <p>Assign each job to a machine to minimize the <strong>makespan</strong> (maximum completion time):</p>
+                <div class="math-block">
+                  <span class="math">\text{Minimize} \quad C_{\max} = \max_{1 \le i \le m} L_i, \quad L_i = \sum_{j \in M_i} p_j</span>
+                </div>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Two Tractable Lower Bounds on <span class="math">OPT</span></span></div>
+                <ol class="clean-list" style="margin-top:0.2rem;">
+                  <li><strong>1. Average Load Bound:</strong> The optimum cannot be less than the total workload evenly distributed:
+                    <div class="math-block"><span class="math">OPT \ge \frac{1}{m} \sum_{j=1}^n p_j</span></div>
+                  </li>
+                  <li><strong>2. Longest Job Bound:</strong> The machine assigned the longest single job must run for at least its duration:
+                    <div class="math-block"><span class="math">OPT \ge \max_{1 \le j \le n} p_j</span></div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Graham's <span class="math">(2 - 1/m)</span>-Approximation Proof</span></div>
+                <p><strong>Greedy Rule:</strong> Place the next job on the machine with minimal current load.</p>
+                <p>Let machine <span class="math">M_i</span> achieve maximum makespan <span class="math">C_{\max}</span>, and let job <span class="math">k</span> be the <em>last</em> job assigned to <span class="math">M_i</span>.</p>
+                <ol class="clean-list" style="margin-top:0.2rem;">
+                  <li>1. When job <span class="math">k</span> was assigned, <span class="math">M_i</span> had the smallest load among all <span class="math">m</span> machines: <span class="math">L_i - p_k \le L_r</span> for all <span class="math">r</span>.</li>
+                  <li>2. Summing over all <span class="math">m</span> machines:
+                    <div class="math-block">
+                      <span class="math">m(L_i - p_k) \le \sum_{r=1}^m (L_r - p_k) \le \sum_{j \ne k} p_j</span>
+                    </div>
+                  </li>
+                  <li>3. Dividing by <span class="math">m</span> and adding <span class="math">p_k</span>:
+                    <div class="math-block">
+                      <span class="math">C_{\max} \le \frac{1}{m} \sum_{j \ne k} p_j + p_k = \frac{1}{m}\sum_{j=1}^n p_j + \left(1 - \frac{1}{m}\right)p_k</span>
+                    </div>
+                  </li>
+                  <li>4. Applying both lower bounds:
+                    <div class="math-block">
+                      <span class="math">C_{\max} \le OPT + \left(1 - \frac{1}{m}\right) OPT = \left(2 - \frac{1}{m}\right) OPT. \quad \blacksquare</span>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Graham's 1966 paper is considered by many to be the very first approximation paper in history. Notice how cleanly the two lower bounds combine!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: SORTED MAKESPAN (LPT) & PYTHON SOLVERS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Advanced Greedy &amp; Code</span>
+              <h2>Longest Processing Time First (LPT 4/3) &amp; Python Solver</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sorting jobs beforehand sharpens makespan to 4/3; executable solvers verify bounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Graham's LPT Algorithm (1969): <span class="math">4/3</span>-Approximation</span></div>
+                <p>Sort jobs in descending order of size: <span class="math">p_1 \ge p_2 \ge \dots \ge p_n</span>, then run greedy List Scheduling.</p>
+                <div class="math-block">
+                  <span class="math">\frac{C_{\max}^{\text{LPT}}}{OPT} \le \frac{4}{3} - \frac{1}{3m}</span>
+                </div>
+                <p style="font-size:0.83rem; margin-top:0.3rem;"><strong>Proof Idea:</strong> If LPT violates <span class="math">4/3 OPT</span>, the final job <span class="math">p_k</span> must be small (<span class="math">p_k \le OPT/3</span>). This forces the bottleneck machine to hold at least 3 jobs. But if every machine has <span class="math">\ge 3</span> jobs, <span class="math">n \ge 3m</span>, which by pigeonhole contradicts <span class="math">OPT</span>'s packing!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Practical Significance</span></div>
+                <p>Sorting converts arbitrary schedule chaos into an immediate, industry-standard 1.33 approximation with trivial <span class="math">O(n \log n)</span> sorting overhead.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.75rem;"><code class="language-python"><span class="cm"># Minimal 2-Approximation Vertex Cover via Maximal Matching</span>
+<span class="kw">def</span> <span class="fn">approx_vertex_cover</span>(edges):
+    matched_edges = []
+    covered_vertices = set()
+    <span class="kw">for</span> u, v <span class="kw">in</span> edges:
+        <span class="kw">if</span> u <span class="kw">not in</span> covered_vertices <span class="kw">and</span> v <span class="kw">not in</span> covered_vertices:
+            covered_vertices.add(u)
+            covered_vertices.add(v)
+            matched_edges.append((u, v))
+    <span class="kw">return</span> covered_vertices, matched_edges
+
+<span class="cm"># Graham's List Scheduling on Identical Parallel Machines</span>
+<span class="kw">def</span> <span class="fn">list_scheduling</span>(jobs, m, sort_lpt=<span class="kw">False</span>):
+    <span class="kw">if</span> sort_lpt:
+        jobs = sorted(jobs, reverse=<span class="kw">True</span>)
+    loads = [<span class="num">0</span>] * m
+    schedule = [[] <span class="kw">for</span> _ <span class="kw">in</span> range(m)]
+    <span class="kw">for</span> job <span class="kw">in</span> jobs:
+        min_m = min(range(m), key=<span class="kw">lambda</span> i: loads[i])
+        loads[min_m] += job
+        schedule[min_m].append(job)
+    <span class="kw">return</span> max(loads), schedule
+</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            LPT sorts largest-to-smallest. This prevents the nightmare case where a huge job arrives at the very end when machines are already nearly full.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Approximation Foundations &amp; Greedy Guarantees</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of lower-bound proxies, matching bounds, and Christofides' tour</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> In the 2-approximation Vertex Cover algorithm, why does picking <em>both</em> endpoints of every edge in a maximal matching <span class="math">M</span> mathematically guarantee that <span class="math">|C| \le 2 |VC^*|</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="A maximal matching is not necessarily maximum; its size can be smaller than the maximum matching. The proof does not require M to be maximum.">
+                  <strong>A.</strong> Because a maximal matching has the maximum possible number of edges in any graph.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because edges in M are pairwise disjoint, any valid vertex cover must select at least one distinct vertex from each edge in M to cover it. Thus |VC*| ≥ |M|. Taking both endpoints takes 2|M| ≤ 2|VC*|.">
+                  <strong>B.</strong> Because edges in <span class="math">M</span> are pairwise disjoint, any valid cover must pick at least one distinct vertex per matching edge (<span class="math">|VC^*| \ge |M|</span>); taking both gives <span class="math">2|M| \le 2|VC^*|</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The algorithm does not solve an LP relaxation; it runs in linear combinatorial time using disjoint edges.">
+                  <strong>C.</strong> Because the dual linear programming formulation guarantees that half-integral variables round up without error.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Every graph has a vertex cover of size at most V, but this does not prove the ratio 2 against OPT.">
+                  <strong>D.</strong> Because every graph can be 2-colored, ensuring an even split of vertices.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In the Christofides-Serdyukov 3/2-approximation algorithm for Metric TSP, why is the cost of the minimum weight perfect matching <span class="math">M</span> on the odd-degree vertices <span class="math">O</span> guaranteed to be at most <span class="math">\frac{1}{2} OPT_{TSP}</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The matching is computed on the metric distance matrix, not solely along the edges of the spanning tree T.">
+                  <strong>A.</strong> Because the edges of <span class="math">M</span> are chosen strictly from the edges of the Minimum Spanning Tree <span class="math">T</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The number of odd vertices is even, but that only guarantees a perfect matching exists, not that its cost is ≤ 0.5 OPT.">
+                  <strong>B.</strong> Because by the Handshaking Lemma, the number of odd-degree vertices is bounded by <span class="math">|V|/2</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Shortcutting the optimal tour OPT to visit only odd vertices yields a cycle on O of cost ≤ OPT. This even cycle decomposes into two alternating disjoint perfect matchings whose sum of costs is ≤ OPT. The cheaper one must cost ≤ 0.5 OPT!">
+                  <strong>C.</strong> Shortcutting <span class="math">OPT</span> to visit only <span class="math">O</span> produces an even cycle of cost <span class="math">\le OPT</span>, which decomposes into two disjoint matchings; the cheaper matching costs <span class="math">\le \frac{1}{2} OPT</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Triangle inequality makes shortcutting valid, but the 1/2 factor comes from the 2-matching decomposition of the shortcutted cycle.">
+                  <strong>D.</strong> Because the triangle inequality reduces edge costs by exactly 50% on every second jump.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review the quiz results with students. Emphasize that understanding why OPT decomposes into two matchings in Question 2 is the hallmark of mathematical maturity in approximation algorithms!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 **Module ID**: `01.09`  
 **Stage**: [`01-core-tda`](../README.md)  
 **Prerequisites**: [`00.1 Mathematical Foundations`](../../00-prerequisites/mathematical-foundations/README.md), [`01.01 Divide and Conquer`](../divide-and-conquer/README.md), [`01.07 Reductions & Complexity`](../reductions-and-complexity/README.md), [`01.08 Approximation Algorithms`](../approximation-algorithms/README.md)  
-**Unlocks**: [`02.09 Sublinear Algorithms`](../../02-advanced-tda/sublinear-algorithms-and-property-testing/README.md), [`02.10 Streaming Algorithms`](../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md), [`04.04 Derandomization & Pseudorandomness`](../../04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md)
+**Unlocks**: [`02.09 Sublinear Algorithms`](../../02-advanced-tda/sublinear-algorithms-and-property-testing/README.md), [`02.10 Streaming Algorithms`](../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md), [`04.04 Derandomization & Pseudorandomness`](../../04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md)  
+**Slide Decks**: [`slides/core-tda/09a-randomized-las-vegas-and-monte-carlo.html`](../../slides/core-tda/09a-randomized-las-vegas-and-monte-carlo.html) · [`slides/core-tda/09b-derandomization-and-probabilistic-method.html`](../../slides/core-tda/09b-derandomization-and-probabilistic-method.html)
 
 ---
 
@@ -51,6 +52,8 @@ flowchart TD
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part theoretical exposition covering probability spaces, tail inequalities (Markov, Chebyshev, Chernoff), Las Vegas vs Monte Carlo, all 9 pillars, full mathematical proofs, and structural complexity (BPP, Adleman, Sipser-Gács-Lautemann). |
 | [`exercises/problems.md`](exercises/problems.md) | **15 graded exercises (Levels 0, 1, 2, 4, 5)** equipped with progressive `<details>` hints, rigorously distributed as Level 0 (1), Level 1 (1), Level 2 (5), Level 4 (5), and Level 5 (3). |
 | [`exercises/solutions.md`](exercises/solutions.md) | Comprehensive mathematical solutions and proofs for all 15 exercises. |
+| [`slides/core-tda/09a-randomized-las-vegas-and-monte-carlo.html`](../../slides/core-tda/09a-randomized-las-vegas-and-monte-carlo.html) | Interactive 14-slide presentation on Las Vegas vs. Monte Carlo, tail bounds (Markov, Chebyshev, Chernoff), Quickselect, and Karger's contraction. |
+| [`slides/core-tda/09b-derandomization-and-probabilistic-method.html`](../../slides/core-tda/09b-derandomization-and-probabilistic-method.html) | Interactive 14-slide presentation on Karger-Stein recursive contraction, Freivalds verification, Erdős's Probabilistic Method, conditional expectations, and P = BPP. |
 | [`python/randomized_algorithms.py`](python/randomized_algorithms.py) | Pure-Python standard library implementations of all 9 randomized algorithms with automated self-tests. |
 | [`references.md`](references.md) | Annotated bibliography of foundational papers (Rabin 1976/1980, Freivalds 1977, Carter-Wegman 1979, Karger 1993, Karger-Stein 1996, Moser-Tardos 2010). |
 | [`gaps.md`](gaps.md) | Analysis of curriculum gaps in the undergraduate FIUBA coverage of randomized algorithms. |
