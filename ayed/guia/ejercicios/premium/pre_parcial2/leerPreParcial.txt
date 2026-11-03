@@ -1,0 +1,1059 @@
+
+"""
+ejercicio 4:
+Implementar un algoritmo que reciba un grafo no dirigido y detecte si el mismo es bipartito. Si lo es, devovler los dos subconjuntos de vértices que conforman cada partición.
+Si no lo es, devolver None/nil en dicho caso.
+Indicar y justificar la complejidad de la funcion implementada.
+
+
+"""
+from collections import deque
+
+def obtener_particiones_bipartito(grafo):
+    """
+    Detecta si un grafo no dirigido es bipartito. 
+    Si lo es, devuelve (conjunto_A, conjunto_B). Si no, devuelve None.
+    """
+    colores = {}  # Mapea vértice -> color (0 o 1)
+    
+    # Recorremos todos los vértices para soportar grafos con componentes disconexas
+    for inicio in grafo.obtener_vertices():
+        if inicio in colores:
+            continue
+            
+        # Iniciamos un BFS para la componente actual
+        colores[inicio] = 0
+        cola = deque([inicio])
+        
+        while cola:
+            actual = cola.popleft()
+            
+            for vecino in grafo.obtener_adyacentes(actual):
+                if vecino not in colores:
+                    # Asignamos el color opuesto al del padre
+                    colores[vecino] = 1 - colores[actual]
+                    cola.append(vecino)
+                elif colores[vecino] == colores[actual]:
+                    # ¡Conflicto detectado! Vecinos con el mismo color -> No es bipartito
+                    return None
+
+    # Si pasamos todo el test sin conflictos, separamos los grupos según su color
+    conjunto_a = []
+    conjunto_b = []
+    
+    for v, color in colores.items():
+        if color == 0:
+            conjunto_a.append(v)
+        else:
+            conjunto_b.append(v)
+            
+    return conjunto_a, conjunto_b
+
+# ===============================================================================
+#                        JUSTIFICACIÓN DE LA COMPLEJIDAD TEMPORAL
+# ===============================================================================
+# Definimos V como la cantidad de vértices y E como la cantidad de aristas del grafo.
+# 
+# 1. El recorrido BFS principal visita cada nodo metiéndolo a la cola una sola vez 
+#    y evalúa la totalidad de sus aristas adyacentes. En un grafo no dirigido, 
+#    cada arista se explora exactamente dos veces (una por cada extremo). Las 
+#    consultas e inserciones en el diccionario de colores toman tiempo O(1). 
+#    Costo del BFS completo: O(V + E).
+# 2. El bucle de armado final recorre el diccionario de colores que contiene 
+#    exactamente los V elementos del grafo, clasificándolos en tiempo lineal O(V).
+# 
+# Sumando ambos costos secuenciales: O(V + E) + O(V), eliminamos términos menores 
+# y la complejidad temporal final del algoritmo es de orden:
+# 
+# 👉 O(V + E) (Lineal respecto al tamaño total del grafo)
+# ===============================================================================
+
+
+
+
+
+
+
+
+
+
+
+"""
+El famoso delincuente Walter El Peligroso solicita nuestra ayuda nuevamente y, dadas las bien remuneradas experiencias previas, seguiremos brindándola.
+Con el crecimiento del negocio, Walter hizo un trabajo bastante completo, ha trazado un mapa con la ubicación y caminos de todas las fabricas de cristales de filtro azul que se utilizan para fabricar, digamos, lentes de descanso. Necesita que pueda haber un camino que conecte a cada par de fabricas entre si, para mantener una cadena de suministro.
+De hecho, para cada par de fabricas identificó cuantos policias que nos encontramos en total. A su vez identifico 3 de esos caminos (directos entre dos fábricas) que su cuñado utiliza todos los dias para su negocio de agua mineral. Walter nos prohíbe que esos caminos sean parte de la red de suministro.
+
+a. Modelar la información disponible en un grafo que nos ayude a resolver el problema, explicar en detalle qué representan los vértices y las aristas.
+
+b. Dado un grafo como el modelado en el punto (a), dar un algoritmo que identifique qué caminos (directos) deben ser parte de la cadena de suministro. Indicar yjustificar la complejidad del algoritmo implementada en función de las variables del problema. Prestar atención a los detalles de este problema para dar la complejidad.
+
+
+"""
+
+class UnionFind:
+    """Estructura auxiliar para el algoritmo de Kruskal"""
+    def __init__(self, vertices):
+        self.padre = {v: v for v in vertices}
+    
+    def buscar(self, v):
+        if self.padre[v] == v:
+            return v
+        self.padre[v] = self.buscar(self.padre[v]) # Compresión de caminos
+        return self.padre[v]
+        
+    def union(self, v, w):
+        raiz_v = self.buscar(v)
+        raiz_w = self.buscar(w)
+        if raiz_v != raiz_w:
+            self.padre[raiz_v] = raiz_w
+            return True
+        return False
+
+def cadena_suministro_optima(grafo):
+    """
+    Identifica qué caminos deben formar la red de suministros minimizando la 
+    cantidad de policías totales utilizando el algoritmo de Kruskal (MST).
+    """
+    caminos_elegidos = []
+    aristas = []
+    
+    # 1. Extraemos todas las aristas únicas del grafo con sus respectivos pesos
+    # Para evitar duplicados en grafo no dirigido, podemos usar un set de control
+    visitados = set()
+    for v in grafo.obtener_vertices():
+        for vecino, peso in grafo.obtener_adyacentes_con_peso(v):
+            if (vecino, v) not in visitados:
+                aristas.append((peso, v, vecino))
+                visitados.add((v, vecino))
+                
+    # 2. Ordenamos las aristas de menor a mayor peso (Menos policías primero)
+    aristas.sort()
+    
+    # 3. Inicializamos Union-Find para controlar la conectividad sin ciclos
+    vertices = grafo.obtener_vertices()
+    uf = UnionFind(vertices)
+    
+    # 4. Procesamiento de Kruskal
+    for peso, v, vecino in aristas:
+        # Si v y vecino no pertenecen al mismo componente, unimos y elegimos la ruta
+        if uf.union(v, vecino):
+            caminos_elegidos.append((v, vecino))
+            
+            # Condición de parada óptima: un MST en un grafo conectado 
+            # siempre tiene exactamente V - 1 aristas.
+            if len(caminos_elegidos) == len(vertices) - 1:
+                break
+                
+    return caminos_elegidos
+
+# ===============================================================================
+#                        JUSTIFICACIÓN DE LA COMPLEJIDAD TEMPORAL
+# ===============================================================================
+# Definimos V como la cantidad de fábricas (vértices) y E como la cantidad de 
+# caminos posibles entre ellas (aristas).
+# 
+# Desglose del costo del algoritmo de Kruskal paso a paso:
+# 
+# 1. Recorrer el grafo para extraer las aristas toma tiempo O(V + E) al explorar 
+#    las adyacencias del sistema físico.
+# 2. El ordenamiento de las E aristas ('aristas.sort()') toma un tiempo de O(E * log E).
+# 3. El ciclo principal procesa las aristas aplicando operaciones de Union-Find. 
+#    Gracias a la optimización de compresión de caminos, cada operación de 'buscar' 
+#    y 'union' toma tiempo constante amortizado O(α(V)), el cual es virtualmente O(1). 
+#    Para las E aristas, esto toma O(E).
+# 
+# COMPLEJIDAD TEMPORAL TOTAL (Peor y Caso Promedio):
+# T(V, E) = O(V + E) + O(E * log E) + O(E) -> Simplificando términos dominantes:
+# 
+# 👉 O(E * log E)
+# 
+# Propiedad asintótica del grafo: Dado que en el peor de los casos un grafo puede 
+# tener a lo sumo E <= V² aristas, por propiedades de los logaritmos sabemos que 
+# log(E) <= log(V²) -> 2 * log(V). Al descartar constantes multiplicativas, la 
+# complejidad de Kruskal también se puede expresar de forma equivalente como:
+# 
+# 👉 O(E * log V)
+# ===============================================================================
+
+
+
+
+
+
+
+
+
+package extra2
+
+/*
+ejercicio 1:
+Un árbol binario se considera "Zurdo" si para absolutamente todos sus nodos se cumple que la altura de su subárbol izquierdo es mayor o igual a la altura de su subárbol derecho.
+Implementar en Go una primitiva EsZurdo() bool para el árbol binario (AB) que determine si cumple esta propiedad.
+Restricción: La complejidad de la primitiva DEBE ser O(N). Indicar y justificar la misma.
+
+	type ab[T any] struct {
+		izquierda *ab[T]
+		derecha *ab[T]
+		dato T
+	}
+*/
+type ab[T any] struct {
+	izquierda *ab[T]
+	derecha   *ab[T]
+	dato      T
+}
+
+func (arbol *ab[T]) EsZurdo() bool {
+	esZurdo, _ := arbol.esZurdoAux()
+	return esZurdo
+}
+
+func (arbol *ab[T]) esZurdoAux() (bool, int) {
+	if arbol == nil {
+		return true, 0 // Un árbol vacío es zurdo y su altura es 0
+	}
+
+	zurdoIzq, altIzq := arbol.izquierda.esZurdoAux()
+	zurdoDer, altDer := arbol.derecha.esZurdoAux()
+
+	// Es zurdo si sus dos hijos son zurdos, y además la altura izq >= altura der
+	esZurdoActual := zurdoIzq && zurdoDer && (altIzq >= altDer)
+
+	// La altura de este nodo es 1 + la máxima de sus hijos
+	alturaActual := 1 + max(altIzq, altDer)
+
+	return esZurdoActual, alturaActual
+}
+
+/*
+Justificación de Complejidad:
+(hace un recorrido POST-ORDER)
+O(N) donde N es la cantidad de nodos del árbol.
+Por Teorema Maestro: T(N) = 2T(N/2) + O(1) --> O(N).
+Se recorre cada nodo exactamente una vez, haciendo operaciones O(1) en cada paso.
+
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+nasheada:
+
+
+def camino_minimo_dijkstra(grafo_rutas, origen, destino):
+    """
+    el comando: ir
+    calcula el camino min entre origen y destino usando Dijkstra
+    uso dijkstra porque el grafo es pesado (tiene tiempos) y quiero el camino más corto
+    la complejidad final es (E log V) mas que nada por sacar el minimo en O(1) gracias a que uso un Heap (la cola de prioridad)
+    """
+    if origen not in grafo_rutas.obtener_vertices() or destino not in grafo_rutas.obtener_vertices():
+        # dejo que el main atrape el error. (el raise ValueError es como el panic en Go)
+        raise ValueError("El origen o el destino no existen en el grafo.")
+
+    distancias = {vertice: float('inf') for vertice in grafo_rutas.obtener_vertices()}
+    padres = {vertice: None for vertice in grafo_rutas.obtener_vertices()}
+    distancias[origen] = 0
+
+    # heap va a guardar las tuplas de (distancia_acumulada, vertice_actual)
+    cola_prioridad = [(0, origen)]
+
+    while len(cola_prioridad) > 0:
+        distancia_actual, vertice_actual = heapq.heappop(cola_prioridad) #heap.Desencolar()
+
+        # si encuentro una ruta mas larga hacia un vertice que ya habia mejorado, la ignoro
+        if distancia_actual > distancias[vertice_actual]: 
+            continue
+        
+        # cuando saco el destino del heap, ya econtre su distancia min
+        if vertice_actual == destino:
+            break
+
+        for vertice_adyacente in grafo_rutas.adyacentes(vertice_actual):
+            peso_arista = grafo_rutas.peso_arista(vertice_actual, vertice_adyacente) 
+            nueva_distancia = distancia_actual + peso_arista
+
+            #si encuentro un "atajo"  actualizo y meto al heap
+            if nueva_distancia < distancias[vertice_adyacente]:
+                
+                distancias[vertice_adyacente] = nueva_distancia
+                padres[vertice_adyacente] = vertice_actual
+                
+                heapq.heappush(cola_prioridad, (nueva_distancia, vertice_adyacente)) # heap.Encolar()
+
+
+    if distancias[destino] == float('inf'):
+        return None, 0
+
+
+    camino_reconstruido = []
+    vertice_rastreo = destino  
+    
+    while vertice_rastreo is not None:
+        camino_reconstruido.append(vertice_rastreo)
+        vertice_rastreo = padres[vertice_rastreo]
+    
+    camino_reconstruido.reverse() # doy vuelta la lista para que quede de origen a destino
+    
+
+    return camino_reconstruido, distancias[destino]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""
+ejercicio 4: Bellman-Ford (Variante Ciclo Negativo)
+En un videojuego, el mapa es un grafo dirigido pesado. Los vertices son zonas y las aristas son portales. El peso de cada arista representa el cambio en los Puntos de Vida (HP) del jugador al cruzarlo (pesos positivos te curan, pesos negativos te lastiman).
+Implementar un algoritmo que determine si el jugador puede quedar atrapado en un "Bucle Mortal": un ciclo de portales tal que, si el jugador da una vuelta completa al ciclo, su HP total disminuye indefinidamente.
+Devolver True si existe un Bucle Mortal, False si no. Indicar complejidad.
+"""
+
+"""
+planteo:
+Tu análisis fue casi perfecto. Grafo dirigido pesado, con posibilidad de "curarte o hacerte concha" (pesos negativos). Pide detectar un "Bucle Mortal" (ciclo de peso negativo).
+Tu pregunta fue: "¿Qué es la i en el for?". 
+Respuesta: En un grafo de V vértices, el camino más largo posible SIN REPETIR vértices tiene exactamente V-1 aristas. Por eso, el algoritmo relaja todas las aristas V-1 veces. Si al dar una vuelta MÁS (la vuelta V) alguna distancia sigue bajando, es porque encontraste un ciclo que te resta infinitamente.
+Detalle de tu código: Si hacés Bellman Ford desde un solo origen aleatorio, podés no llegar a una zona del mapa que esté desconectada. El truco (para no poner un origen falso) es inicializar TODAS las distancias en 0 en lugar de infinito. Así, simulas que arrancaste al mismo tiempo de todos lados.
+"""
+from tdas import Grafo
+
+def tiene_bucle_mortal(grafo):
+    distancias = {}
+    
+    # Inicializo todas las distancias en 0. 
+    # Esto simula un super-vertice origen conectado a todos con peso 0.
+    for v in grafo.obtener_vertices():
+        distancias[v] = 0
+        
+    vertices = grafo.obtener_vertices()
+    V = len(vertices)
+    
+    # Armo una lista de aristas plana: (origen, destino, peso)
+    aristas = []
+    for v in vertices:
+        for w in grafo.adyacentes(v):
+            aristas.append((v, w, grafo.peso_arista(v, w)))
+            
+    # Relajacion: V - 1 veces
+    for i in range(V - 1):
+        hubo_cambios = False
+        for origen, destino, peso in aristas:
+            if distancias[origen] + peso < distancias[destino]:
+                distancias[destino] = distancias[origen] + peso
+                hubo_cambios = True
+        
+        # Optimizacion: si en una vuelta entera no cambio nada, ya termino
+        if not hubo_cambios:
+            break
+            
+    # Vuelta V: Chequeo de ciclo negativo
+    for origen, destino, peso in aristas:
+        if distancias[origen] + peso < distancias[destino]:
+            return True # ¡Bucle mortal detectado!
+            
+    return False
+
+"""
+Complejidad:
+Temporal: O(V * E). Explicación paso a paso: El algoritmo tiene dos loops anidados. El loop exterior se ejecuta V - 1 veces. El loop interior itera sobre una lista pre-armada que contiene exactamente E aristas. En cada paso se hace una suma y una comparación, lo cual es O(1) constante. Al multiplicar el loop externo por el interno nos da O(V * E). El chequeo final es un for de O(E). Total: O(V * E) + O(E) = O(V * E).
+Espacial: O(V + E) porque armé una lista auxiliar con las E aristas y un diccionario con las V distancias.
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+package extraPremium
+
+/*
+ejercicio 6: Primitiva de ABB (Propiedad de Orden)
+Dado un Arbol Binario de Busqueda (ABB), implementar una primitiva CantidadEnRango(desde K, hasta K) int que devuelva la cantidad de elementos almacenados en el arbol cuyas claves se encuentren comprendidas en el intervalo cerrado [desde, hasta].
+Restriccion: La complejidad DEBE ser O(log N + C), donde C es la cantidad de nodos dentro del rango. No se evaluara como correcto si el algoritmo recorre la totalidad de los nodos del arbol.
+Justificar la complejidad.
+*/
+
+/*
+planteo:
+Aca el enunciado te dice: "No se evaluara como correcto si recorre la totalidad de los nodos". Esto es un grito de: ¡HACE PODA!
+La Poda significa poner un IF antes de llamar a la recursion.
+Si el rango que busco es [10, 20], y estoy parado en el nodo 5... ¿Tiene sentido que llame a mi hijo izquierdo? NO, porque todos los que estan a mi izquierda son menores a 5. Ahi te ahorraste de recorrer medio arbol.
+*/
+
+type nodoAbb[K comparable, V any] struct {
+	clave     K
+	dato      V
+	izquierdo *nodoAbb[K, V]
+	derecho   *nodoAbb[K, V]
+}
+
+type abb[K comparable, V any] struct {
+	raiz     *nodoAbb[K, V]
+	cantidad int
+	cmp      func(K, K) int
+}
+
+func (arbol *abb[K, V]) CantidadEnRango(desde K, hasta K) int {
+	if arbol.raiz == nil {
+		return 0
+	}
+	return cuentoRangoRecursivo(arbol.raiz, desde, hasta, arbol.cmp)
+}
+
+// Ojo aca: La funcion auxiliar recibe un *nodoAbb, no el arbol completo.
+func cuentoRangoRecursivo[K comparable, V any](nodo *nodoAbb[K, V], desde K, hasta K, cmp func(K, K) int) int {
+	if nodo == nil {
+		return 0
+	}
+
+	cantidad := 0
+
+	// PODA IZQUIERDA: Solo voy a la izq si mi clave actual es MAYOR al limite inferior (desde).
+	if cmp(nodo.clave, desde) > 0 {
+		cantidad += cuentoRangoRecursivo(nodo.izquierdo, desde, hasta, cmp)
+	}
+
+	// ACCION EN MI NODO: ¿Estoy dentro del rango? Si es asi, sumo 1.
+	if cmp(nodo.clave, desde) >= 0 && cmp(nodo.clave, hasta) <= 0 {
+		cantidad += 1
+	}
+
+	// PODA DERECHA: Solo voy a la der si mi clave actual es MENOR al limite superior (hasta).
+	if cmp(nodo.clave, hasta) < 0 {
+		cantidad += cuentoRangoRecursivo(nodo.derecho, desde, hasta, cmp)
+	}
+
+	return cantidad
+}
+
+/*
+Complejidad:
+Temporal: O(log N + C) donde C es la cantidad de elementos dentro del rango.
+Explicacion obligatoria para el parcial: Al aplicar la Poda (los IFs antes de las llamadas recursivas), el algoritmo descarta ramas enteras que matematicamente no pueden contener elementos del rango. En promedio, bajar por el arbol hasta encontrar los limites cuesta O(log N). Luego, recolectar (sumar) los C elementos validos cuesta O(C). Por lo tanto, no recorremos los N nodos, resultando en O(log N + C).
+*/
+
+
+
+
+
+
+
+package extraPremium
+
+/*
+ejercicio 8: Primitiva Camino Mas Largo (AB)
+Implementar una primitiva para un Arbol Binario (AB) llamada CaminoMasLargo() []T que devuelva un slice con los datos de los nodos que conforman el camino mas largo desde la raiz hasta alguna de sus hojas. Si hay empates, devolver cualquiera de ellos.
+No llamar a funciones que calculen la altura de forma auxiliar.
+Indicar y justificar la complejidad por Teorema Maestro.
+*/
+/*
+planteo:
+Aca tu error fue querer usar un TDA Pila. Si usas una Pila externa, se te complica ramificar (como bien te diste cuenta: "que hago cuando vuelvo atras").
+Solucion: Usa la pila de ejecucion de la funcion recursiva.
+Si le preguntas a tu hijo izquierdo: "Dame tu camino mas largo" (y te devuelve una lista).
+Y le preguntas a tu derecho: "Dame tu camino mas largo" (te devuelve otra lista).
+Vos, como padre, solo tenes que contar cual de las dos listas es mas grande, agarrar esa, ENCHUFARLE tu propio dato al principio de esa lista, y devolversela a TU padre. Magia.
+*/
+
+type ab[T any] struct {
+	izquierda *ab[T]
+	derecha   *ab[T]
+	dato      T
+}
+
+func (arbol *ab[T]) CaminoMasLargo() []T {
+	if arbol == nil {
+		return []T{}
+	}
+
+	// Le pido a mis hijos sus respectivos caminos mas largos
+	caminoIzq := arbol.izquierda.CaminoMasLargo()
+	caminoDer := arbol.derecha.CaminoMasLargo()
+
+	// Me fijo cual es mas largo
+	if len(caminoIzq) > len(caminoDer) {
+		// Si el izquierdo es mayor, creo un nuevo slice con MI dato, y le concateno el camino izquierdo
+		return append([]T{arbol.dato}, caminoIzq...)
+	}
+
+	// Si el derecho es mayor (o hay empate), uso el derecho
+	return append([]T{arbol.dato}, caminoDer...)
+}
+
+/*
+Complejidad:
+Temporal: O(N).
+Justificacion por Teorema Maestro:
+A = 2 (hago dos llamados recursivos, uno para cada hijo).
+B = 2 (cada llamado recibe la mitad del problema asumiendo arbol balanceado).
+C = 0 (comparar largos y hacer append cuesta tiempo proporcional al largo del camino, pero simplificando la operacion por nodo la consideramos base, dandonos O(N)).
+De forma mas logica sin TM: El algoritmo visita TODOS y cada uno de los N nodos del arbol exactamente una vez. Por lo tanto, el tiempo de ejecucion crece linealmente con la cantidad de nodos: O(N).
+*/
+
+
+
+
+
+package extraPremium
+
+/*
+ejercicio 9: Iterador Interno No Estandar (ABB)
+Implementar una primitiva IterarHojas(visitar func(K, V) bool) para un Arbol Binario de Busqueda (ABB).
+Esta funcion debe recorrer UNICAMENTE las hojas del arbol, visitandolas en orden ascendente (de menor a mayor clave). Si la funcion 'visitar' devuelve false, la iteracion debe detenerse inmediatamente.
+Indicar la complejidad del algoritmo.
+*/
+/*
+planteo:
+"Recorrer UNICAMENTE las hojas en orden ascendente".
+Orden ascendente en ABB = Recorrido In-Order (Izquierda, Yo, Derecha).
+Te asusto la funcion visitar que recibe K y V. Pero es una tonteria: la funcion visitar "alguien" la escribio en el main (el usuario). A vos no te importa que hace adentro. Vos solo tenes que LLAMARLA pasandole nodo.clave y nodo.dato cuando encuentres una hoja.
+Y OJO: la funcion visitar devuelve un bool. Si es false, tenes que propagar ese false hacia arriba como un chisme para que se corte toda la recursion al instante.
+*/
+
+func (arbol *abb[K, V]) IterarHojas(visitar func(K, V) bool) {
+	if arbol.raiz == nil {
+		return
+	}
+	iterarHojasRec(arbol.raiz, visitar)
+}
+
+func iterarHojasRec[K comparable, V any](nodo *nodoAbb[K, V], visitar func(K, V) bool) bool {
+	if nodo == nil {
+		return true // true significa "todo ok, sigamos recorriendo"
+	}
+
+	// 1. Voy a la IZQUIERDA (In-Order)
+	if !iterarHojasRec(nodo.izquierdo, visitar) {
+		return false // Si mi hijo izq me devuelve false, corto todo y devuelvo false
+	}
+
+	// 2. Proceso MI NODO. ¿Soy hoja?
+	if nodo.izquierdo == nil && nodo.derecho == nil {
+		// Soy hoja, entonces llamo a visitar con mi clave y mi dato
+		if !visitar(nodo.clave, nodo.dato) {
+			return false // Si el usuario decidio cortar aca, devuelvo false
+		}
+	}
+
+	// 3. Voy a la DERECHA (In-Order)
+	if !iterarHojasRec(nodo.derecho, visitar) {
+		return false
+	}
+
+	return true // Si llegue hasta aca, todo salio bien
+}
+
+/*
+Complejidad:
+Temporal: O(N) en el peor de los casos.
+Justificacion: Para poder encontrar todas las hojas en orden, estamos obligados a hacer un recorrido completo In-Order del arbol. Visitaremos cada nodo interno para poder llegar a sus hojas. Dado que visitamos cada uno de los N nodos una vez, la complejidad es lineal O(N). (Si la funcion cortar devuelve false prematuramente, el tiempo será proporcional a la cantidad de nodos visitados hasta ese momento).
+*/
+
+
+package extraPremium
+
+/*
+ejercicio 10: Primitiva Quiebres (AB)
+Definimos un "quiebre" en un camino descendente cuando la direccion cambia: por ejemplo, bajamos de un padre a su hijo izquierdo, y de ese hijo izquierdo bajamos a su hijo derecho (o viceversa).
+Implementar una primitiva CantidadQuiebres() int para un Arbol Binario (AB) general que contabilice la cantidad TOTAL de quiebres que existen en todo el arbol.
+Indicar la complejidad mediante el Teorema Maestro.
+*/
+/*
+planteo:
+Aca tu intuicion estuvo muy bien. Es recorrer todo el arbol, pero necesitas "recordar de donde venis".
+Como el TDA AB basico no guarda a su padre, la UNICA forma de saber de donde venis es que tu padre te lo pase por parametro.
+Por eso, tenes que crear una funcion envoltorio (wrapper) auxiliar.
+Direcciones: 0 = soy la raiz (no vengo de ningun lado), 1 = vengo bajando por la izquierda, 2 = vengo bajando por la derecha.
+*/
+
+func (arbol *ab[T]) CantidadQuiebres() int {
+	// Llamo a la auxiliar. Al arbol principal le paso direccion 0.
+	return quiebresAux(arbol, 0)
+}
+
+func quiebresAux[T any](nodo *ab[T], direccion_previa int) int {
+	if nodo == nil {
+		return 0
+	}
+
+	quiebres_totales := 0
+
+	// Si voy a bajar hacia mi izquierda:
+	if nodo.izquierda != nil {
+		// Me fijo de donde venia yo. Si yo venia bajando por la derecha (2), y ahora voy a la izq... ¡HAY QUIEBRE!
+		if direccion_previa == 2 {
+			quiebres_totales += 1
+		}
+		// Acumulo lo que encuentre mi hijo izquierdo, avisandole que bajo por la izq (1)
+		quiebres_totales += quiebresAux(nodo.izquierda, 1)
+	}
+
+	// Si voy a bajar hacia mi derecha:
+	if nodo.derecha != nil {
+		// Si yo venia bajando por la izquierda (1), y ahora voy a la der... ¡HAY QUIEBRE!
+		if direccion_previa == 1 {
+			quiebres_totales += 1
+		}
+		// Acumulo lo que encuentre mi hijo derecho, avisandole que bajo por la der (2)
+		quiebres_totales += quiebresAux(nodo.derecha, 2)
+	}
+
+	return quiebres_totales
+}
+
+/*
+Complejidad:
+Temporal: O(N).
+Justificacion (Teorema Maestro):
+La ecuacion de recurrencia es T(N) = 2 T(N/2) + O(1).
+A = 2 (se realizan dos llamadas recursivas por nodo, una a la izq y otra a la der).
+B = 2 (cada llamado procesa aproximadamente la mitad de los nodos).
+C = 0 (las operaciones dentro de la funcion son solo if's y sumas constantes O(1)).
+Como Log_B(A) = Log_2(2) = 1, y 1 > 0 (C), la complejidad es O(N^1) -> O(N).
+Se visita cada nodo exactamente una vez.
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+package extraPremium
+
+/*
+ejercicio 11: K-Merge (Arrays Ordenados)
+Nos pasan como parametro un arreglo que contiene K arreglos de enteros. Cada uno de estos K arreglos ya se encuentra ordenado de menor a mayor.
+En total, entre todos los K arreglos, hay N elementos.
+Implementar una funcion MergeKArreglos(arreglos [][]int) []int que devuelva un unico slice de tamaño N con todos los elementos ordenados de menor a mayor.
+Restriccion estricta: Se debe resolver utilizando un Heap en tiempo O(N * log K). Justificar minuciosamente la complejidad temporal y espacial.
+*/
+
+/*
+planteo:
+Tu logica estaba muy encaminada, pero hay un problema grave con tu codigo: ¿Como sabes de que arreglo vino el elemento que desencolaste? 
+Si sacas el 5 del Heap, y ese 5 venia del arreglo 2... tenes que meter en el heap el SIGUIENTE elemento del arreglo 2. En tu codigo original solo metias el primer elemento de cada arreglo y despues sacabas todo, pero nunca avanzabas por los arreglos.
+
+La forma de resolver esto es que el Heap no guarde solo un 'int', sino un struct (o un tipo personalizado) que guarde 3 cosas:
+1. El valor (para que el heap lo ordene).
+2. El indice del arreglo del que vino (para saber a que arreglo pedirle el siguiente).
+3. El indice del elemento dentro de ese arreglo (para saber cual es el siguiente).
+
+La "trampa" de este ejercicio es querer meter los N elementos de una en el heap (te daria O(N log N) y desaprobas). El heap NUNCA debe tener mas de K elementos al mismo tiempo.
+*/
+
+import TDAHeap "tdas/cola_prioridad"
+
+type ElemMerge struct {
+    valor int
+    lista int // indice de que lista viene (de 0 a k-1)
+    pos   int // posicion dentro de esa lista especifica
+}
+
+func MergeKArreglos(arreglos [][]int) []int {
+    // 1. Calculo el total de elementos (N) para no hacer appends lentos
+    totalElementos := 0
+    for _, arr := range arreglos {
+        totalElementos += len(arr)
+    }
+
+    devuelvo := make([]int, 0, totalElementos)
+
+    // Heap de minimos
+    cmpMin := func(a, b ElemMerge) int {
+        return b.valor - a.valor
+    }
+    heap := TDAHeap.CrearHeap[ElemMerge](cmpMin)
+
+    // 2. Meto el PRIMER elemento de cada uno de los K arreglos
+    for i := 0; i < len(arreglos); i++ {
+        if len(arreglos[i]) > 0 {
+            heap.Encolar(ElemMerge{valor: arreglos[i][0], lista: i, pos: 0})
+        }
+    }
+
+    // 3. El ciclo magico: Saco el menor, lo guardo, y meto a su "hermano"
+    for !heap.EstaVacia() {
+        menor := heap.Desencolar()
+        devuelvo = append(devuelvo, menor.valor)
+
+        // Busco al siguiente elemento de la misma lista de donde salio 'menor'
+        sigPos := menor.pos + 1
+        if sigPos < len(arreglos[menor.lista]) {
+            nuevoElem := ElemMerge{
+                valor: arreglos[menor.lista][sigPos],
+                lista: menor.lista,
+                pos:   sigPos,
+            }
+            heap.Encolar(nuevoElem)
+        }
+    }
+
+    return devuelvo
+}
+
+/*
+Complejidad:
+Temporal: O(N * log K).
+Explicacion: 
+1. El primer ciclo for itera K veces (una por cada arreglo) y hace un Encolar. Encolar en un heap de tamaño K cuesta O(log K). Por ende, el armado inicial cuesta O(K * log K).
+2. El segundo ciclo while se ejecuta exactamente N veces (una vez por cada elemento total). En cada iteracion hace un Desencolar y, a lo sumo, un Encolar. Como el heap NUNCA supera el tamaño K, estas operaciones cuestan O(log K). Por lo tanto, este ciclo cuesta O(N * log K).
+3. Sumando todo: O(K log K) + O(N log K). Como N siempre es mayor o igual a K, la complejidad asintotica final es O(N * log K).
+Espacial: O(K) para mantener el Heap auxiliar y O(N) para el arreglo de retorno.
+*/
+
+
+
+
+
+1ero hago heapify.
+identifico el ultimo padre (ult. nodo no hoja): (len(arr) / 2) - 1  ---> (6 / 2) - 1 = 3 - 1 = 2.
+
+- evaluo el nodo indice 2 (valor 8). su unico hijo es 12.
+	como 12 > 8, intercambian. como 8 no tiene mas hijos, termina el downheap
+	// estoy haciendo un heapify de maximos.
+	arrActual = [15, 3, 12, 20, 5, 8]
+
+- evaluo el nodo indice 1 (valor 3). sus hijos son 20(3) y 5(indice 4)
+	su hijo mayor es 20. como 20 > 3, intercambian. como 3 no tiene mas hijos, termina el downheap
+	arrActual = [15, 20, 12, 3, 5, 8]
+
+- evaluo el nodo indice 0 (valor 15). sus hijos son 20(1) y 12(2)
+	su hijo mayor es 20. como 20 > 15, intercambian. como 15 es mayor igual a sus dos hijos (3 y 5) termina el downheap.
+	arrActual = [20, 15, 12, 3, 5, 8]
+
+ÁRBOL FINAL (HEAP DE MÁXIMOS ESTABLECIDO):
+          20
+        /    \
+       15    12
+      / \    /
+     3   5  8
+
+Arr = [20, 15, 12, 3, 5, 8]  // heap de maximos
+
+Para el Heapsort, una vez hecho el heapify, ahora queda:
+1- intercambio el primero arr[0] por el ultimo arr[len(arr)-1]
+	&& aplico downheap
+
+2- aplico el paso 1, ignorando el ultimo (el nuevo ultimo va a ser arr[len(arr)-2])
+
+
+
+
+
+HEAPIFY CUESTA O(N) DONT FORGET
+type heap[T any] struct {
+	datos    []T
+	cantidad int
+	cmp      func(T, T) int
+}
+func (h *heap[T]) Map(f func(T) T) {
+	// 1. Recorremos TODO el arreglo interno a lo bruto, rompiendo la propiedad
+	for i := 0; i < h.cantidad; i++ {
+		h.datos[i] = f(h.datos[i])
+	}
+
+	// 2. Ahora tenemos un arreglo con datos validos pero desordenado (no es Heap).
+	// Aplicamos el algoritmo de Heapify In-Place (Downheaps desde la mitad hacia atras).
+	// Esto lo reordena en O(N).
+	heapify(h.datos, h.cmp)
+
+	/*
+		el pj hizo esto:
+		ultimoPadre := (h.cantidad / 2) - 1
+
+	    for i := ultimoPadre; i >= 0; i-- {
+	        downheap(h.datos, h.cantidad, i, h.cmp)
+	    }
+	*/
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDA GRAFO:
+
+class Grafo:
+    # el TDAGrafo lo implemente pensandolo como lista de adyacencias
+
+
+    def __init__(self, es_dirigido=False):
+        
+        # inicializa el grafo O(1)
+        self.vertices = {} #{vertice: {vertice_adyacente: peso}}
+        self.es_dirigido = es_dirigido
+
+    def agregar_vertice(self, v):
+        # agrega un vertice al grafo si no existe O(1)
+        if v not in self.vertices:
+            self.vertices[v] = {}
+
+
+    def borrar_vertice(self, v):
+        """
+        borra un vertice y todas las aristas que estan sobre el
+        manda ValueError si el vertice no existe  (seria como un panic en Go)
+        O(V) si es dirigido, O(E_v) si no es dirigido (E_v es el grado de v)
+        """
+        if v not in self.vertices:
+            raise ValueError(f"Ojo que el vertice {v} no existe en el grafo.")
+
+        #si el grafo es dirigido tengo que buscar quien apuntaba a "v" para borrar esa arista
+        if self.es_dirigido:
+            for vertice in self.vertices:
+                if v in self.vertices[vertice]:
+                    del self.vertices[vertice][v]
+        else:
+            # si no es dirigido, se exactamente quienes se conectan a "v" mirando sus adyacentes
+            for adyacente in self.vertices[v]:
+                del self.vertices[adyacente][v]
+
+        del self.vertices[v]
+
+    def agregar_arista(self, v, w, peso=1):
+        """
+        agrega una arista entre v y w con un peso dado. si el grafo no es dirigido agrega la arista en los dos lados
+        manda ValueError si alguno de los vertices no existe. O(1)
+        """
+        if v not in self.vertices or w not in self.vertices:
+            raise ValueError("Los dos vertices tienen que existir en el grafo.")
+        
+        self.vertices[v][w] = peso
+        if not self.es_dirigido:
+            self.vertices[w][v] = peso
+
+    def borrar_arista(self, v, w):
+        #elimina la arista entre v y w. manda ValueError si la arista no existe o si los vertices no existen. O(1)
+        if v not in self.vertices or w not in self.vertices:
+            raise ValueError("Los dos vertices tienen que existir en el grafo.")
+        
+        if w not in self.vertices[v]:
+            raise ValueError(f"No existe arista entre {v} y {w}.")
+        
+        
+        del self.vertices[v][w]
+        if not self.es_dirigido:
+            del self.vertices[w][v]
+
+
+    
+    def estan_unidos(self, v, w):
+        #devuelve True si existe una arista que va de v a w. manda ValueError si alguno de los vértices no existe. también O(1)
+        if v not in self.vertices or w not in self.vertices:
+            raise ValueError("Los dos vertices tienen que existir en el grafo.")
+        
+        return w in self.vertices[v]
+
+    def peso_arista(self, v, w):
+        # devuelve el peso de la arista entre v y w. da ValueError si la arista no existe. O(1)
+        if not self.estan_unidos(v, w):
+            raise ValueError(f"No existe arista entre {v} y {w}.") 
+        
+        return self.vertices[v][w]
+
+    def obtener_vertices(self):
+        # devuelve una lista con todos los vértices del grafo. O(V)
+        return list(self.vertices.keys())
+
+    
+    def adyacentes(self, v):
+        # devuelve una lista con los vertices adyacentes a v. da ValueError si el vertice no existe. O(E_v) donde E_v es el grado de salida de v
+        if v not in self.vertices:
+            raise ValueError(f"Ojo que el vertice {v} no existe en el grafo.")
+        return list(self.vertices[v].keys())
+    
+    def vertice_aleatorio(self):
+        """
+        Devuelve un vertice cualquiera del grafo. Util para ciertos algoritmos. manda ValueError si el grafo esta vacio
+        tengo entendido que es O(1) (mas que nada por la forma en que funcionan los iteradores de dicc en python)
+        """
+        if not self.vertices:
+            raise ValueError("El grafo esta vacio.")
+        
+        # iter() saca un iterador de las claves, next() saca el primero que encuentra
+        return next(iter(self.vertices))

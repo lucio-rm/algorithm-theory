@@ -1,0 +1,52 @@
+\section{Diseño del Algoritmo}
+¿Por qué se elige para Sophia la mayor de las monedas y para Mateo la menor entre cada par?
+Si la regla hubiera omitido la maximización de la distancia, una posible regla greedy podría ser: ``Para cada par, se elige la mayor'', pero con eso mismo se le está dando la opción a Mateo de tener mayor puntaje. Y además el riesgo de Sophia, de que eligiendo la moneda de mayor valor en el momento, puede seguir después de esa una mayor a la elegida.
+
+A veces la intuición falla, por eso hubo que pensar bien la técnica a realizar. Habiendo ya hablado de la secuencia de elecciones que se realizan para llegar a la solución del problema (Sophia gana), hay que pasar esa parte a la \textit{lógica algorítmica}. ¿Cuál es el paso a paso en cualquier caso de monedas? ¿Cuál puede ser el peor caso posible? ¿Cómo interactúa el algoritmo con los datos del problema? ¿Cómo se pasan los datos del problema al idioma computacional?
+
+\subsection{Lógica}
+
+Una fila de $n$ monedas, se puede implementar con un simple arreglo de números enteros. Donde cada posición representa una moneda, con su valor asociado.
+El turno va a empezar siendo de Sophia, y es donde va a empezar la elección. 
+
+La lógica se gestiona utilizando dos punteros que delimitan los extremos disponibles de la fila:  \texttt{inicio} (inicializado en la primera posición) y \texttt{fin} (inicializado en la última). En cada turno, se evalúan los valores apuntados por los dos extremos. Después de cada elección, el puntero correspondiente se desplaza hacia el centro de la fila, reduciendo el espacio de búsqueda (porque ya seleccionamos dicha moneda).
+
+Una vez que terminan las selecciones de una ronda, el control se alterna de forma automática. Siguiendo el marco teórico \textit{greedy}, esta secuencia iterativa sigue hasta que el juego termina, escenario que ocurre cuando los punteros se cruzan, indicando que ya no quedan monedas disponibles en la mesa para seleccionar. Cada valor de la moneda seleccionada fue guardada en una variable \texttt{puntos} para ir guardando los resultados obtenidos.
+
+
+
+
+\subsection{Código}\label{rec:codigo} % para llamarlo después. en el analisis de la complejidad.
+
+\begin{lstlisting}[mathescape=true]
+JuegoMonedas(monedas[1, 2, 3,..., n]):
+    puntos_sophia = 0
+    puntos_mateo = 0
+    inicio = 0
+    fin = n-1
+    turno = True
+    
+    While inicio $\le$ fin:
+        If turno:
+            // Turno de Sophia (maximiza su ganancia local)
+            If monedas[inicio] > monedas[fin]:
+                puntos_sophia = puntos_sophia + monedas[inicio]
+                inicio = inicio + 1
+            Else:
+                puntos_sophia = puntos_sophia + monedas[fin]
+                fin = fin - 1
+    
+        Else:
+            // Turno de Mateo (Sophia minimiza la ganancia de el)
+            If monedas[inicio] $\ge$ monedas[fin]:
+                puntos_mateo = puntos_mateo + monedas[fin]
+                fin = fin - 1
+            Else:
+                puntos_mateo = puntos_mateo + monedas[inicio]
+                inicio = inicio + 1
+        
+        turno = no turno // alternar el control del juego, indica el contrario del valor actual
+    
+    Devuelvo (puntos_sophia, puntos_mateo)
+
+\end{lstlisting}

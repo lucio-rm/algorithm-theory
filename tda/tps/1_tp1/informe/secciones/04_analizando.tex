@@ -1,0 +1,125 @@
+\section{Analizando el Algoritmo}
+
+Para analizar el algoritmo propuesto anteriormente, va a resultar útil plantear un ejemplo para analizar el comportamiento:
+Sea el arreglo de monedas $A = [1, 3, 4, 9, 6, 2]$.
+\begin{itemize}
+    \item \textbf{Turno 1 (Sophia):} Evalúa los extremos $[1, 2]$. Selecciona $2$. (Resto: $[1, 3, 4, 9, 6]$).
+    \item \textbf{Turno 2 (Mateo):} Extremos $[1, 6]$. Sophia elige $1$ para él. (Resto: $[3, 4, 9, 6]$).
+    \item \textbf{Turno 3 (Sophia):} Extremos $[3, 6]$. Selecciona $6$. (Resto: $[3, 4, 9]$).
+    \item \textbf{Turno 4 (Mateo):} Extremos $[3, 9]$. Sophia elige $3$ para él. (Resto: $[4, 9]$).
+    \item \textbf{Turno 5 (Sophia):} Extremos $[4, 9]$. Selecciona $9$. (Resto: $[4]$).
+    \item \textbf{Turno 6 (Mateo):} Se le asigna la moneda restante $4$.
+\end{itemize}
+\textit{Resultados:} Puntos de Sophia = $2 + 6 + 9 = 17$. Puntos de Mateo = $1 + 3 + 4 = 8$. Sophia gana.
+
+
+Se puede analizar el algoritmo implementado de varias formas, que vamos a estar explicando a continuación. Entre ellas, se va a hablar de la complejidad temporal y espacial algorítmica del algoritmo, y si es posible mejorarla.
+
+También se habla de la optimalidad del algoritmo, anteriormente se hizo una breve presentación de ésta la cual ahora se va a explayar más y se va a demostrar matemáticamente por el método inductivo.
+
+Por último se van a realizar experimentos sobre el mismo algoritmo, poniendolo sobre arreglos de distintos tamaños para hacer y visualizar mediciones de tiempo distintos.
+
+
+\subsection{Complejidad}
+
+Cuando se habla de \textit{complejidad algorítmica}, buscamos en el algoritmo analizar el algoritmo de dos maneras: \textit{espacial} y \textit{temporal}. La complejidad espacial determina el espacio adicional ocupado en memoria por las estructuras de datos auxiliares, mientras que la complejidad temporal evalúa el tiempo de ejecución del algoritmo a medida que el tamaño de instancia (cantidad de monedas) crece. ¿Cómo se comporta el algoritmo?
+
+Para este análisis se adopta el enfoque del \textit{peor caso posible}\footnote{Es importante destacar que en este algoritmo greedy, la distribución o el orden de los valores de las monedas no altera el analisis. Por lo tanto, el peor caso, el mejor caso y el caso promedio son iguales en términos numéricos de operaciones ejecutadas, lo cual simplifica la validación experimental.}, el cual se formaliza matemáticamente mediante la notación Big-Oh ($\mathcal{O}$).
+
+La \textbf{complejidad temporal} del algoritmo diseñado para representar la sesión de juego de Sophia y Mateo es de $\mathcal{O}(n)$, donde $n$ es la cantidad inicial de monedas en el arreglo. Esto debido a que se recorre todo el arreglo y por cada iteración lo único que se hace es comparar el elemento del principio con el del final, en base a eso y según de quién sea el turno, se elige el más alto o el más bajo. Por cada pasada simplemente se mueven los punteros hacia el centro (dependiendo de la moneda elegida).
+
+\begin{itemize}
+    \item Comparar \verb|monedas[inicio]| con \verb|monedas[fin]| es $\mathcal{O}(1)$ (constante).
+    \item Elegir el mayor o el menor según el turno es $\mathcal{O}(1)$.
+    \item Mover los punteros de \verb|inicio| y \verb|fin| sumando o restando requiere tiempo $\mathcal{O}(1)$.
+\end{itemize}
+
+
+Como cada iteración del algoritmo saca una moneda y el ciclo se detiene cuando los punteros se cruzan, el bucle se ejecuta exactamente $n$ veces. El tiempo de ejecución total se modela mediante la siguiente sumatoria de operaciones independientes:
+\begin{equation*} 
+    \mathcal{T}(n) = \sum_{i=0}^{n-1} \mathcal{O}(1) = \mathcal{O}(n)
+\end{equation*}
+
+Por otro lado, el análisis de la \textbf{complejidad espacial} del algoritmo greedy implementado, se puede considerar un poco más directo. Si observan la estructura del código \ref{rec:codigo}, la solución no duplica el arreglo original ni genera subarreglos intermedios mediante operaciones de copia. El algoritmo se limita a crear y actualizar un número fijo de variables (\verb|inicio|, \verb|fin|, \verb|turno| y los contadores de puntaje). Acceder a los valores de un arreglo (representando las monedas), también tiene un valor constante.
+La complejidad espacial queda acotada de forma óptima en $\mathcal{O}(1)$.
+
+\subsection{Demostración de la Optimalidad}
+
+Que el algoritmo planteado sea \textit{óptimo} implica que la estrategia \textit{greedy} es suficiente para garantizar que Sophia gane siempre matemáticamente (obtener una sumatoria de valores mayor o igual a la de Mateo) en cualquier escenario posible, independientemente de la distribución de los valores. 
+Se va a sacar de esta demostración el caso borde de un arreglo de tamaño $n$ par donde todos los elementos son iguales, ya que va a resultar en un empate. 
+
+Cuando se habla de algoritmos greedy, su demostración de que sean óptimos puede ser un tanto difícil. Una vez demostrada y habiendo justificado que sea óptimo, se puede asumir que el mismo algoritmo lleva una de las mejores soluciones de ``manera'' greedy.
+
+Para demostrar que funcione siempre la regla greedy propuesta, se va utilizar la \textit{Demostración por Inducción Matemática}. Se define nuestra variable de inducción $k$ como la cantidad de \textit{rondas} del juego. En cada ronda, se extraen exactamente 2 monedas (la elección de Sophia y la elección de Sophia sobre Mateo). Por lo tanto, un juego con $2k$ monedas equivale a $k$ rondas.
+
+\textbf{Hipótesis Inductiva $P(k)$:} 
+Dada una fila de $2k$ monedas, la estrategia greedy garantiza que la ganancia acumulada de Sophia ($S_{total}$) será mayor  a la ganancia acumulada de Mateo ($M_{total}$). Es decir, $S_{total} > M_{total}$ (gracias a haber descartado el empate).
+
+\vspace{1ex}
+\noindent\textbf{Paso Base ($k = 1$):} \\
+El juego contiene $2(1) = 2$ monedas, guardadas en el arreglo $A = [c_1, c_2]$ (c de coin). 
+Sophia, de manera avariciosa bajo su regla greedy, elegirá el máximo de los extremos. Su ganancia será $S_1 = \max(c_1, c_2)$.
+En consecuencia, el arreglo se reduce a una sola moneda, la cual Mateo está obligado a tomar. Su ganancia será $M_1 = \min(c_1, c_2)$.
+Al descartar el caso del empate (que esas mismas 2 monedas sean de igual valor), se cumple que:
+\[ \max(c_1, c_2) > \min(c_1, c_2) \implies S_1 > M_1 \]
+El caso base $P(1)$ es verdadero.
+
+\vspace{1ex}
+\noindent\textbf{Paso Inductivo: ($P(k + 1)$)} \\
+Se asume que $P(k)$ es verdadero. Eso significa que, para cualquier arreglo de $2k$ monedas, la estrategia garantiza que $S_{k\_rondas} > M_{k\_rondas}$.
+Ahora se tiene que demostrar que $P(k+1)$ también es verdadero para un arreglo inicial de $2(k+1) = 2k + 2$ monedas.
+
+En la primera ronda del juego con $2k + 2$ monedas, los extremos disponibles son $c_1$ y $c_{2k+2}$.
+Sophia aplica la regla y elige $S_{ronda\_1} = \max(c_1, c_{2k+2})$. 
+Supongamos que elige $c_1$. El arreglo se reduce a los elementos desde $c_2$ hasta $c_{2k+2}$.
+
+Después, Sophia ejecuta el turno de Mateo aplicando la regla greedy de maximizar la distancia para él: elegir el mínimo de los nuevos extremos disponibles ($c_2$ y $c_{2k+2}$).
+Mateo gana $M_{ronda\_1} = \min(c_2, c_{2k+2})$.
+
+Por la definición de la función mínimo\footnote{La función mínimo, en el ámbito de matemáticas y programación, simplemente toma un grupo de números y devuelve el más pequeño de todos.}, sabemos que $M_{ronda\_1} \le c_{2k+2}$. 
+A su vez, como Sophia eligió $c_1$ por ser el máximo inicial, sabemos que $c_1 \ge c_{2k+2}$.
+Se puede deducir que:
+\[ S_{ronda\_1} = c_1 \ge c_{2k+2} \ge \min(c_2, c_{2k+2}) = M_{ronda\_1} \]
+\[ S_{ronda\_1} \ge M_{ronda\_1} \]
+
+Luego de esta primera ronda, quedan exactamente $2k$ monedas en la mesa. Por nuestra \textbf{Hipótesis Inductiva}, se sabe que si ambos jugadores continúan aplicando la misma estrategia sobre estas $2k$ monedas restantes, se cumplirá que la ganancia de las rondas que siguen será $S_{resto} \ge M_{resto}$.
+
+La ganancia total del juego será la suma de la primera ronda más el resto de las rondas:
+\[ S_{total} = S_{ronda\_1} + S_{resto} \]
+\[ M_{total} = M_{ronda\_1} + M_{resto} \]
+
+Y como se ha demostrado que $S_{ronda\_1} \ge M_{ronda\_1}$, que no existe la opción de empate y asumido que $S_{resto} \ge M_{resto}$, al sumar ambas desigualdades se concluye que:
+\[ S_{total} > M_{total} \]
+
+Por lo tanto, si $P(k)$ es verdadero, $P(k+1)$ también lo es. Queda demostrado por inducción que Sophia siempre va a obtener un puntaje mayor al de Mateo. En caso de que el tamaño inicial del arreglo $n$ sea impar, después de $\lfloor N/2 \rfloor$ rondas completas, Sophia tendrá el turno final para tomar la moneda restante $c_{final} \ge 0$, lo que incrementará aún más su puntaje final, manteniendo la desigualdad $S_{total} > M_{total}$.
+
+\subsubsection{Impacto de la Variabilidad en la Optimalidad}
+%\textbf{Todo OK. Me hubiese gustado que se extendieran un poco más analizando si la variabilidad de los valores impacta o no, y como, al tiempo del algoritmo. Este analisis y el que sigue pueden contrastarlos con mediciones realizadas para el punto 6 (o el respectivo a futuros tps). (-0.25)}
+
+Siguiendo el análisis del algoritmo, lo vamos a poner frente a una variabilidad grande entre los valores de las monedas. Por ejemplo, una distribución exponencial como $A = [1, 10, 100, 1000]$ con una varianza asimétrica\footnote{La varianza es una medida estadística que indica qué tan dispersos están los datos de un conjunto respecto a su valor promedio. El concepto de varianza asimétrica (o semivarianza) se utiliza cuando solo importa medir el riesgo o la dispersión en una dirección específica.}, es indispensable destacar que la optimalidad no se ve afectada en ningún momento. La demostración por inducción desarrollada en la sección anterior no depende de la magnitud de los valores, sino de su relación de orden (mayor, menor o igual).
+
+Dado que la regla greedy propuesta evalúa las desigualdades locales en cada turno (donde siempre se cumple que $c_1 \ge \min(c_2, c_{2k+2})$), y recordar que la estrategia greedy \textit{no ve} las decisiones del impacto de valores futuros. Sin importar la diferencia de valor entre dos monedas es de valor $1$ o de $1.000.000$, Sophia siempre asegura matemáticamente la cota superior en la elección de esa ronda. Por lo tanto, la variabilidad del conjunto de datos \textit{afecta la escala del puntaje final}, pero es imposible de invertir la condición de victoria $S_{total} > M_{total}$.
+
+\subsection{Experimentos}
+%\textbf{Faltan ejemplos de ejecución (más alla de las mediciones hechas, se espera que estos ejemplos sirvan para ilustrar cómo se comporta el algoritmo en distintos casos particulares del problema, a.k.a. casos bordes o de interes). Recuerden que el informe debe contener estos más allá de lo que hayan ejecutado (se espera que el informe sea 100\% autocontenido). (-0.75)}
+
+Se realizaron distintos experimentos en función de crear veinte arreglos de distintos tamaños, cada uno con una cantidad de elementos que van desde cien hasta diez millones de elementos equiespaciados, por lo que la separación entre cada número es de aproximadamente 526.310 números. Luego cada arreglo va a recibir números pseudoaleatorios que van desde el cero hasta cien mil (módulo \texttt{random}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\textwidth]{images/Tiempo_y_ajuste.png}
+	\caption{Tiempo de ejecución en función de la cantidad de elementos ($n$).}
+	\label{fig:tiempo}
+\end{figure}
+
+Como se observa en la Figura \ref{fig:tiempo}, la medida presenta una superposición prácticamente exacta con la recta de ajuste de Cuadrados Mínimos\footnote{La técnica de Cuadrados Mínimos es un método de optimización matemática que, en este análisis, permite encontrar la función lineal que mejor se ajusta al conjunto de datos experimentales, \textit{minimizando} la suma de los errores al cuadrado entre los \textit{tiempos de ejecución} medidos y la recta $\mathcal{O}(n)$.}. Esto evidencia un comportamiento lineal respecto al incremento de elementos en el arreglo, confirmando que la complejidad temporal es $\mathcal{O}(n)$.
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\textwidth]{images/Error_ajuste.png}
+	\caption{Error absoluto del ajuste por Cuadrados Mínimos.}
+	\label{fig:error}
+\end{figure}
+
+En la Figura \ref{fig:error} se refuerza el argumento, observando que el error absoluto se mantiene acotado y en magnitudes despreciables a lo largo de todo el rango de $n$, validando la complejidad temporal del algoritmo \textit{greedy} implementado.

@@ -1,0 +1,435 @@
+- EJERCICIO RESUELTO:
+"""
+PRIMITIVAS DEL TDA GRAFO:
+agregar_vertice(self, v) # O(1)
+agregar_arista(self, v, w, peso=1) # En un grafo dirigido, v apunta a w # O(1)
+adyacentes(self, v) # O(1) obtener las claves
+peso(self, v, w) # O(1)
+
+
+Ejercicio resuelto: - pag 32
+Implementar un algoritmo que, dado un grafo no dirigido, nos devuelva un ciclo dentro del mismo, si es que los tiene. Indicar el orden del algoritmo.
+
+
+
+
+grafo no dirigido.
+si tengo
+
+	  A
+   / \
+  B---C
+
+grafo(A) = [B, C] ?
+un diccionario de listas es?
+grafo = {A: [B, C], B: [A, C], C: [A, B]} asi seria?
+
+
+"""
+from tdas.grafo.grafo import Grafo
+
+def tiene_ciclo(grafo):
+
+    visitados = set()
+    padre = {}
+    for v in grafo.vertices:
+        if v not in visitados:
+            padre[v] = None
+            if averiguoCiclo(grafo, v, visitados, padre):
+                return True
+    
+    return False 
+
+def averiguoCiclo(grafo, v, visitados, padre):
+    visitados.add(v)
+    for w in grafo.adyacentes(v):
+        if w not in visitados:
+            padre[w] = v
+            if averiguoCiclo(grafo, w, visitados, padre):
+                return True
+        else:
+            if w != padre[v]:
+                return True
+    return False
+
+
+
+
+"""
+de la guia:
+"""
+def obtener_ciclo_dfs(grafo):
+    visitados = {}
+    padre = {}
+    for v in grafo:
+        if v not in visitados:
+            ciclo = dfs_ciclo(grafo, v, visitados, padre)
+            if ciclo is not None:
+                return ciclo
+    return None
+
+def dfs_ciclo(grafo, v, visitados, padre):
+    visitados[v] = True
+    for w in grafo.adyacentes(v):
+        if w in visitados:
+            if w != padre[v]:
+                return reconstruir_ciclo(padre, w, v)
+        else:
+            padre[w] = v
+            ciclo = dfs_ciclo(grafo, w, visitados, padre)
+            if ciclo is not None:
+                return ciclo
+            
+    return None
+
+def reconstruir_ciclo(padre, inicio, fin):
+    v = fin
+    camino = []
+    while v != inicio:
+        camino.append(v)
+        v = padre[v]
+    camino.append(inicio)
+    return camino.invertir()
+
+
+"""
+ORDEN:
+
+vamos a pasar por cada vértice una vez, y solo una vez (a fin de cuentas, no volvemos a estar sobre un vértice ya visitado). 
+Por cada vértice vemos sus aristas. Recordar que es muy importante no caer en la tentación de decir que entonces el algoritmo es O(V × E), porque si bien es cierto, es una muy mala cota. Por cada vértice pasamos por sus aristas, que distan de ser las totales del grafo. Si por cada vértice vemos sus aristas (y no las de todo el grafo), en total estamos viendo todas las aristas del grafo, dos veces (una por cada
+extremo). Entonces, el orden será O(V + 2E) = O(V + E). Todo esto, considerando
+que la implementación es con listas de adyacencias (implementadas con diccionarios, o bien siendo los vértices valores numéricos para indexar en un arreglo). 
+Si fuera otra la implementación, obtener los adyacentes a un vértice dado nos costará más (O(V ), en el caso de una matriz de adyacencia, u O(E) en el caso de una matriz de incidencia).
+
+
+Haciendo un poco más de análisis: ¿es acaso el caso de no tener ciclos nuestro peor
+caso? Supongamos que el grafo es conexo, por simplifcación. Si el grafo no tiene
+ciclos, y es conexo, necesariamente se trata de un árbol. Para este caso, |E| = |V|-1
+por ende nuestro orden a fin de cuentas terminaría siendo O(V). 
+¿Esto implica que entonces nuestro algoritmo es en realidad O(V )?
+No, significa que ese, que a priori podíamos pensar que era nuestro peor caso, en realidad no lo es. 
+Nuestro peor caso implica que haya un ciclo, pero tener la mala suerte de tardar en encontrarlo. 
+Ya sea porque el vértice en el que se empieza el recorrido está lejos del ciclo, o por el orden aleatorio de las cosas.
+
+
+"""
+
+from collections import deque
+
+
+
+def tieneCiclo(grafo, origen):
+    visitados = set()
+    
+    padres = {}
+    orden = {}
+    
+    cola = deque()
+    
+    padres[origen] = None
+    orden[origen] = 0
+    cola.append(origen)
+    visitados.add(origen)
+    
+    while len(cola) > 0:
+        v = cola.popleft()
+        visitadosEmi = 0
+        for w in grafo.adyacentes(v):
+            if w not in visitados:
+                
+                visitados.add(w)
+                orden[w] = orden[v] + 1
+                padres[w] = v
+                cola.append(w)
+            else:
+                visitadosEmi + 1
+                if visitadosEmi > 1:
+                    return True
+                # if w != padres[v]:
+                #     return True
+    return False
+    
+
+
+
+
+graFO = {
+    1: [3, 7]
+    
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO 5:
+'''
+
+pag 36 - 7.5: -
+(***) Implementar un algoritmo que, dado un grafo dirigido, nos devuelva un ciclo dentro del mismo, si es que lo tiene. Indicar el orden del algoritmo.
+
+'''
+
+
+def tiene_ciclo_dirigido(grafo):
+    visitados = set()
+    en_camino = set() # Los nodos "Gris" (los que estoy pisando en esta rama)
+    
+    for v in grafo.vertices:
+        if v not in visitados:
+            if dfs_ciclo_dirigido(grafo, v, visitados, en_camino):
+                return True
+    return False
+
+def dfs_ciclo_dirigido(grafo, v, visitados, en_camino):
+    # 1. Piso el vértice AHORA MISMO
+    en_camino.add(v)
+    
+    for w in grafo.adyacentes(v):
+        # 2. Si veo un vecino que AHORA MISMO estoy pisando... ¡Muerde la cola! ¡Ciclo!
+        if w in en_camino:
+            return True
+            
+        if w not in visitados:
+            if dfs_ciclo_dirigido(grafo, w, visitados, en_camino):
+                return True
+                
+    # 3. Terminé de explorar toda esta rama. Me retiro del vértice.
+    en_camino.remove(v)
+    visitados.add(v)
+    return False
+
+
+"""
+COMPLEJIDAD?
+
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO 8:
+
+"""
+
+pag 36 - 7.8: -
+(***) La teoría de los 6 grados de separación dice que cualquiera en la Tierra puede estar conectado a cualquier otra persona del planeta a través de una cadena de conocidos que no tiene más de cinco intermediarios (conectando a ambas personas con solo seis enlaces). 
+Suponiendo que se tiene un grafo Gen el que cada vértice es una persona y cada arista conecta gente que se conoce (el grafo es no dirigido): 
+a. Implementar un algoritmo para comprobar si se cumple tal teoría para todo el conjunto de personas representadas en el grafo G. Indicar el orden del algoritmo. 
+b. Suponiendo que en el grafo G no habrán altas ni bajas de vértices, pero podrían haberla de aristas (la gente se va conociendo), explicar las ventajas y desventajas que tendría implementar al grafo G con una matriz de adyacencia.
+
+
+
+
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from collections import deque
+
+def cumpleSeisGrados(grafo):
+    # pruebo con cada vertice
+    for v in grafo.vertices():# O(V)
+        # el bfs me devuelve un diccionario
+        distancias = calculoDistanciasBFS(grafo, v)# O(V+E)
+        
+        if distancias != len(grafo.vertices):
+            return False # habría vertices desconectados.
+        
+        for dist in distancias.values():
+            if dist > 6:
+                return False
+            
+    # si nada falló, todo ok.
+    return True
+
+def calculoDistanciasBFS(grafo, origen):
+    visitados = set()
+    distancias = {}
+    cola = deque() # CreoCola
+    
+    visitados.add(origen)
+    distancias[origen] = 0
+    cola.append(origen) # Encolar(origen)
+    
+    while len(cola) > 0: # while !cola.EstaVacia()
+        vertice = cola.popleft() # desencolar
+        for w in grafo.adyacentes(vertice):
+            if w not in visitados:
+                
+                visitados.add(w)
+                distancias[w] = distancias[vertice] + 1
+                cola.append(w) # encolo los adyacentes
+    
+    return distancias
+
+
+"""
+La justificación del Orden de Complejidad:
+
+Un BFS cuesta O(V + E) porque encolo y desencolo cada vértice una vez (O(V)) y adentro hago un for por sus adyacentes, mirando cada arista (O(E)).
+
+En este ejercicio, estamos llamando a la función bfs_distancias ADENTRO de un for que itera todos los Vértices.
+Por lo tanto, multiplicás V x O(V+E).Complejidad Final: O(V² + V x E).
+
+
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO 9:
+
+
+"""
+pag 36 - 7.9: -
+(***) Matías está en Barcelona y quiere recorrer un museo. 
+Su idea es hacer un recorrido bastante lógico: empezar en una sala (al azar), luego ir a una adyacente a ésta, luego a una adyancente a la segunda (si no fue visitada aún), y así hasta recorrer todas las salas. 
+Cuando no tiene más salas adyacentes para visitar (porque ya fueron todas visitadas), simplemente vuelve por donde vino buscando otras salas adyacentes. 
+
+Teniendo un grafo no dirigido, que representa el mapa del museo (donde los vértices son salas, y las aristas (v, w) indican que las salas v y w se encuentran conectadas), 
+implementar un algoritmo que nos devuelva una lista con un recorrido posible de la idea de Matías para visitar las salas del museo. 
+Indicar el recorrido utilizado y el orden del algoritmo. Justificar.
+
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def recorrido_museo(grafo):
+    visitados = set()
+    recorrido = []
+    
+    # Saco un origen cualquiera
+    origen = list(grafo.vertices)[0]
+
+    dfs_museo(grafo, origen, visitados, recorrido)
+    return recorrido
+
+def dfs_museo(grafo, v, visitados, recorrido):
+    visitados.add(v)
+    recorrido.append(v) # Anotamos que Matías pasó por acá
+    
+    for ady in grafo.adyacentes(v):
+        if ady not in visitados:
+            dfs_museo(grafo, ady, visitados, recorrido)
+
+
+
+
+"""
+Explicación de la complejidad para este ejercicio:
+Matías utiliza un recorrido DFS. La complejidad es O(V + E).
+
+Justificación: El algoritmo marca cada sala (V) como visitada, asegurando que se procese exactamente una vez. Desde cada sala, se iteran sus puertas/pasillos (E) hacia salas adyacentes. En un DFS en un grafo implementado con listas/diccionarios de adyacencia, el costo total es proporcional a la suma de vértices y aristas O(V + E) ya que no hay re-procesamiento de salas visitadas.
+
+
+"""
