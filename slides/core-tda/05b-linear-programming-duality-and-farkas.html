@@ -50,7 +50,7 @@
             </div>
             <div class="meta-card">
               <h4>The Golden Equalities</h4>
-              <p>Strong Duality: <span class="math">\max \vec{c}^\top \vec{x} = \min \vec{b}^\top \vec{y}</span> · Complementary Slackness: <span class="math">y_i (b - Ax)_i = 0</span></p>
+              <p>Strong Duality: <span class="math">\max \vec{c}^\top \vec{x} = \min \vec{b}^\top \vec{y}</span> · Complementary Slackness: <span class="math">y<sub>i</sub> (b - Ax)<sub>i</sub> = 0</span></p>
             </div>
             <div class="meta-card">
               <h4>Key Theorems</h4>
@@ -83,17 +83,17 @@
                 <div class="box-title"><span>Primal Program (P)</span></div>
                 <p>Maximize profit subject to resource limits:</p>
                 <div class="math-block">
-                  <span class="math">\max_{\vec{x}} \; \vec{c}^\top \vec{x} \quad \text{s.t.} \quad A\vec{x} \le \vec{b}, \quad \vec{x} \ge \mathbf{0}</span>
+                  <span class="math">\max<sub>\vec{x</sub>} \; \vec{c}^\top \vec{x} \quad \text{s.t.} \quad A\vec{x} ≤ \vec{b}, \quad \vec{x} ≥ \mathbf{0}</span>
                 </div>
                 <ul class="clean-list">
-                  <li>Variables: <span class="math">\vec{x} \in \mathbb{R}^n</span> (production quantities)</li>
-                  <li>Constraints: <span class="math">m</span> resources (<span class="math">A \in \mathbb{R}^{m \times n}</span>, <span class="math">\vec{b} \in \mathbb{R}^m</span>)</li>
+                  <li>Variables: <span class="math">\vec{x} ∈ \mathbb{R}<sup>n</sup></span> (production quantities)</li>
+                  <li>Constraints: <span class="math">m</span> resources (<span class="math">A ∈ \mathbb{R}<sup>m × n</sup></span>, <span class="math">\vec{b} ∈ \mathbb{R}<sup>m</sup></span>)</li>
                 </ul>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Constraint Combination View</span></div>
-                <p>To upper-bound <span class="math">\vec{c}^\top \vec{x}</span>, take a linear combination of constraints with non-negative multipliers <span class="math">y_i \ge 0</span>. If <span class="math">\vec{y}^\top A \ge \vec{c}^\top</span>, then <span class="math">\vec{c}^\top \vec{x} \le \vec{y}^\top A \vec{x} \le \vec{y}^\top \vec{b}</span>!</p>
+                <p>To upper-bound <span class="math">\vec{c}^\top \vec{x}</span>, take a linear combination of constraints with non-negative multipliers <span class="math">y<sub>i</sub> ≥ 0</span>. If <span class="math">\vec{y}^\top A ≥ \vec{c}^\top</span>, then <span class="math">\vec{c}^\top \vec{x} ≤ \vec{y}^\top A \vec{x} ≤ \vec{y}^\top \vec{b}</span>!</p>
               </div>
             </div>
 
@@ -102,11 +102,11 @@
                 <div class="box-title"><span>Dual Program (D)</span></div>
                 <p>Minimize resource valuation subject to profit coverage:</p>
                 <div class="math-block">
-                  <span class="math">\min_{\vec{y}} \; \vec{b}^\top \vec{y} \quad \text{s.t.} \quad A^\top \vec{y} \ge \vec{c}, \quad \vec{y} \ge \mathbf{0}</span>
+                  <span class="math">\min<sub>\vec{y</sub>} \; \vec{b}^\top \vec{y} \quad \text{s.t.} \quad A^\top \vec{y} ≥ \vec{c}, \quad \vec{y} ≥ \mathbf{0}</span>
                 </div>
                 <ul class="clean-list">
-                  <li>Variables: <span class="math">\vec{y} \in \mathbb{R}^m</span> (shadow prices per resource)</li>
-                  <li>Constraints: <span class="math">n</span> production activities (<span class="math">A^\top \in \mathbb{R}^{n \times m}</span>)</li>
+                  <li>Variables: <span class="math">\vec{y} ∈ \mathbb{R}<sup>m</sup></span> (shadow prices per resource)</li>
+                  <li>Constraints: <span class="math">n</span> production activities (<span class="math">A^\top ∈ \mathbb{R}<sup>n × m</sup></span>)</li>
                 </ul>
               </div>
 
@@ -120,12 +120,12 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td><span class="math">m</span> Constraints (<span class="math">\le \vec{b}</span>)</td>
-                      <td class="cell-optimal"><span class="math">m</span> Variables (<span class="math">\vec{y} \ge \mathbf{0}</span>)</td>
+                      <td><span class="math">m</span> Constraints (<span class="math">≤ \vec{b}</span>)</td>
+                      <td class="cell-optimal"><span class="math">m</span> Variables (<span class="math">\vec{y} ≥ \mathbf{0}</span>)</td>
                     </tr>
                     <tr>
-                      <td><span class="math">n</span> Variables (<span class="math">\vec{x} \ge \mathbf{0}</span>)</td>
-                      <td class="cell-optimal"><span class="math">n</span> Constraints (<span class="math">\ge \vec{c}</span>)</td>
+                      <td><span class="math">n</span> Variables (<span class="math">\vec{x} ≥ \mathbf{0}</span>)</td>
+                      <td class="cell-optimal"><span class="math">n</span> Constraints (<span class="math">≥ \vec{c}</span>)</td>
                     </tr>
                     <tr>
                       <td>Objective Vector <span class="math">\vec{c}</span></td>
@@ -154,7 +154,7 @@
               <span class="slide-tag">Economic Intuition</span>
               <h2>Economic Interpretation: Shadow Prices &amp; Renting</h2>
             </div>
-            <span class="slide-KeyTakeaway">Dual variable <span class="math">y_i^*</span> is the marginal worth <span class="math">\partial z^* / \partial b_i</span> of an extra unit of resource <span class="math">i</span></span>
+            <span class="slide-KeyTakeaway">Dual variable <span class="math">y<sub>i</sub>^*</span> is the marginal worth <span class="math">\partial z^* / \partial b<sub>i</sub></span> of an extra unit of resource <span class="math">i</span></span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
@@ -164,7 +164,7 @@
                 <p><strong>Dual Player (Buyer):</strong> Offers to buy all the manufacturer's resources at unit prices <span class="math">\vec{y}</span>.</p>
                 <p>To convince the manufacturer not to produce, the buyer must offer at least as much as the goods would earn:</p>
                 <div class="math-block">
-                  <span class="math">A^\top \vec{y} \ge \vec{c} \quad (\text{Opportunity Cost Constraint})</span>
+                  <span class="math">A^\top \vec{y} ≥ \vec{c} \quad (\text{Opportunity Cost Constraint})</span>
                 </div>
                 <p>The buyer minimizes total acquisition expense <span class="math">\vec{b}^\top \vec{y}</span>.</p>
               </div>
@@ -173,16 +173,16 @@
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Mathematical Derivative: Shadow Price</span></div>
-                <p>If the optimal basis remains non-degenerate under a small perturbation <span class="math">\Delta b_i</span>:</p>
+                <p>If the optimal basis remains non-degenerate under a small perturbation <span class="math">Δ b<sub>i</sub></span>:</p>
                 <div class="math-block">
-                  <span class="math">y_i^* = \frac{\partial z^*}{\partial b_i}</span>
+                  <span class="math">y<sub>i</sub>^* = \frac{\partial z^*}{\partial b<sub>i</sub>}</span>
                 </div>
-                <p>If you increase capacity of resource <span class="math">i</span> by 1 unit, optimal profit increases by exactly <span class="math">y_i^*</span> dollars!</p>
+                <p>If you increase capacity of resource <span class="math">i</span> by 1 unit, optimal profit increases by exactly <span class="math">y<sub>i</sub>^*</span> dollars!</p>
               </div>
 
               <div class="counterexample-box">
                 <div class="box-title"><span>Zero Shadow Price for Surplus</span></div>
-                <p>If a resource is not fully utilized at optimality (<span class="math">(A\vec{x}^*)_i < b_i</span>), an extra unit of that resource has value <strong><span class="math">y_i^* = 0</span></strong>! Having more surplus does not increase profit.</p>
+                <p>If a resource is not fully utilized at optimality (<span class="math">(A\vec{x}^*)<sub>i</sub> < b<sub>i</sub></span>), an extra unit of that resource has value <strong><span class="math">y<sub>i</sub>^* = 0</span></strong>! Having more surplus does not increase profit.</p>
               </div>
             </div>
           </div>
@@ -206,19 +206,19 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Weak Duality Theorem</span></div>
-                <p>If <span class="math">\vec{x}</span> is feasible for Primal (<span class="math">A\vec{x} \le \vec{b}, \vec{x} \ge \mathbf{0}</span>) and <span class="math">\vec{y}</span> is feasible for Dual (<span class="math">A^\top \vec{y} \ge \vec{c}, \vec{y} \ge \mathbf{0}</span>), then:</p>
+                <p>If <span class="math">\vec{x}</span> is feasible for Primal (<span class="math">A\vec{x} ≤ \vec{b}, \vec{x} ≥ \mathbf{0}</span>) and <span class="math">\vec{y}</span> is feasible for Dual (<span class="math">A^\top \vec{y} ≥ \vec{c}, \vec{y} ≥ \mathbf{0}</span>), then:</p>
                 <div class="math-block">
-                  <span class="math">\vec{c}^\top \vec{x} \le \vec{b}^\top \vec{y}</span>
+                  <span class="math">\vec{c}^\top \vec{x} ≤ \vec{b}^\top \vec{y}</span>
                 </div>
               </div>
 
               <div class="proof-box">
                 <div class="box-title"><span>Proof in Three Inequalities</span></div>
                 <div class="math-block">
-                  <span class="math">\vec{c}^\top \vec{x} = \vec{x}^\top \vec{c} \le \vec{x}^\top (A^\top \vec{y}) = (A\vec{x})^\top \vec{y} \le \vec{b}^\top \vec{y} \quad \text{∎}</span>
+                  <span class="math">\vec{c}^\top \vec{x} = \vec{x}^\top \vec{c} ≤ \vec{x}^\top (A^\top \vec{y}) = (A\vec{x})^\top \vec{y} ≤ \vec{b}^\top \vec{y} \quad \text{∎}</span>
                 </div>
-                <p>First step uses <span class="math">A^\top \vec{y} \ge \vec{c}</span> and <span class="math">\vec{x} \ge \mathbf{0}</span>.</p>
-                <p>Second step uses <span class="math">A\vec{x} \le \vec{b}</span> and <span class="math">\vec{y} \ge \mathbf{0}</span>.</p>
+                <p>First step uses <span class="math">A^\top \vec{y} ≥ \vec{c}</span> and <span class="math">\vec{x} ≥ \mathbf{0}</span>.</p>
+                <p>Second step uses <span class="math">A\vec{x} ≤ \vec{b}</span> and <span class="math">\vec{y} ≥ \mathbf{0}</span>.</p>
               </div>
             </div>
 
@@ -235,7 +235,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Unboundedness Corollary</span></div>
-                <p>If the Primal is unbounded (<span class="math">OPT = +\infty</span>), the Dual must be <strong>infeasible</strong>! (If Dual had any feasible point <span class="math">\vec{y}</span>, <span class="math">\vec{b}^\top \vec{y}</span> would bound the primal, contradiction!)</p>
+                <p>If the Primal is unbounded (<span class="math">OPT = +∈fty</span>), the Dual must be <strong>infeasible</strong>! (If Dual had any feasible point <span class="math">\vec{y}</span>, <span class="math">\vec{b}^\top \vec{y}</span> would bound the primal, contradiction!)</p>
               </div>
             </div>
           </div>
@@ -259,16 +259,16 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Farkas' Lemma (Theorem of the Alternative)</span></div>
-                <p>Let <span class="math">A \in \mathbb{R}^{m \times n}</span> and <span class="math">\vec{b} \in \mathbb{R}^m</span>. <strong>Exactly one</strong> of the following two systems has a solution:</p>
+                <p>Let <span class="math">A ∈ \mathbb{R}<sup>m × n</sup></span> and <span class="math">\vec{b} ∈ \mathbb{R}<sup>m</sup></span>. <strong>Exactly one</strong> of the following two systems has a solution:</p>
                 <ol class="clean-list">
-                  <li><strong>System 1:</strong> <span class="math">\exists \vec{x} \in \mathbb{R}^n</span> such that <span class="math">A\vec{x} = \vec{b}</span> and <span class="math">\vec{x} \ge \mathbf{0}</span>.</li>
-                  <li><strong>System 2:</strong> <span class="math">\exists \vec{y} \in \mathbb{R}^m</span> such that <span class="math">A^\top \vec{y} \ge \mathbf{0}</span> and <span class="math">\vec{b}^\top \vec{y} < 0</span>.</li>
+                  <li><strong>System 1:</strong> <span class="math">∃ \vec{x} ∈ \mathbb{R}<sup>n</sup></span> such that <span class="math">A\vec{x} = \vec{b}</span> and <span class="math">\vec{x} ≥ \mathbf{0}</span>.</li>
+                  <li><strong>System 2:</strong> <span class="math">∃ \vec{y} ∈ \mathbb{R}<sup>m</sup></span> such that <span class="math">A^\top \vec{y} ≥ \mathbf{0}</span> and <span class="math">\vec{b}^\top \vec{y} < 0</span>.</li>
                 </ol>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Why Both Cannot Hold</span></div>
-                <p>If both held simultaneously: <span class="math">0 > \vec{b}^\top \vec{y} = (A\vec{x})^\top \vec{y} = \vec{x}^\top (A^\top \vec{y}) \ge 0</span>, contradiction!</p>
+                <p>If both held simultaneously: <span class="math">0 > \vec{b}^\top \vec{y} = (A\vec{x})^\top \vec{y} = \vec{x}^\top (A^\top \vec{y}) ≥ 0</span>, contradiction!</p>
               </div>
             </div>
 
@@ -277,9 +277,9 @@
                 <div class="box-title"><span>Geometric Meaning: Convex Cones</span></div>
                 <p>System 1 says <span class="math">\vec{b}</span> belongs to the <strong>convex cone</strong> generated by the columns of <span class="math">A</span>:</p>
                 <div class="math-block">
-                  <span class="math">K = \text{Cone}(A_1, \dots, A_n) = \left\{ \sum_{j=1}^n x_j A_j \;\Big|\; x_j \ge 0 \right\}</span>
+                  <span class="math">K = \text{Cone}(A<sub>1</sub>, \dots, A<sub>n</sub>) = ≤ft\{ ∑<sub>j=1</sub><sup>n</sup> x<sub>j</sub> A<sub>j</sub> \;\Big|\; x<sub>j</sub> ≥ 0 \right\}</span>
                 </div>
-                <p>If <span class="math">\vec{b} \notin K</span>, because <span class="math">K</span> is closed and convex, the <strong>Separating Hyperplane Theorem</strong> guarantees a hyperplane <span class="math">\{\vec{z} \mid \vec{y}^\top \vec{z} = 0\}</span> separating <span class="math">\vec{b}</span> from <span class="math">K</span>!</p>
+                <p>If <span class="math">\vec{b} ∉ K</span>, because <span class="math">K</span> is closed and convex, the <strong>Separating Hyperplane Theorem</strong> guarantees a hyperplane <span class="math">\{\vec{z} \mid \vec{y}^\top \vec{z} = 0\}</span> separating <span class="math">\vec{b}</span> from <span class="math">K</span>!</p>
               </div>
 
               <div class="invariant-box">
@@ -345,14 +345,14 @@
                 <text x="95" y="167" fill="#f43f5e" font-size="9" font-weight="bold" text-anchor="middle">bᵀy &lt; 0 (Strictly Outside)</text>
               </svg>
               <div class="diagram-caption">
-                Farkas geometric separation: Target vector <span class="math">\vec{b}</span> lies strictly outside the cone <span class="math">K = \text{Cone}(A)</span>. The gold separating hyperplane has all cone generators on its positive side (<span class="math">A^\top \vec{y} \ge \mathbf{0}</span>) while <span class="math">\vec{b}</span> lies on its strictly negative side (<span class="math">\vec{b}^\top \vec{y} < 0</span>).
+                Farkas geometric separation: Target vector <span class="math">\vec{b}</span> lies strictly outside the cone <span class="math">K = \text{Cone}(A)</span>. The gold separating hyperplane has all cone generators on its positive side (<span class="math">A^\top \vec{y} ≥ \mathbf{0}</span>) while <span class="math">\vec{b}</span> lies on its strictly negative side (<span class="math">\vec{b}^\top \vec{y} < 0</span>).
               </div>
             </div>
 
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Separation Theorem Invariant</span></div>
-                <p>For any closed convex set <span class="math">C</span> and point <span class="math">\vec{b} \notin C</span>, there exists a unique closest point <span class="math">\vec{z}^* = \arg\min_{\vec{z} \in C} \|\vec{z} - \vec{b}\|_2</span>.</p>
+                <p>For any closed convex set <span class="math">C</span> and point <span class="math">\vec{b} ∉ C</span>, there exists a unique closest point <span class="math">\vec{z}^* = \arg\min<sub>\vec{z</sub> ∈ C} \|\vec{z} - \vec{b}\|<sub>2</sub></span>.</p>
                 <p>The normal vector <span class="math">\vec{y} = \vec{z}^* - \vec{b}</span> strictly separates <span class="math">\vec{b}</span> from <span class="math">C</span>!</p>
               </div>
 
@@ -383,7 +383,7 @@
               <div class="box-title"><span>The Strong Duality Theorem</span></div>
               <p>If either the Primal or Dual problem has a finite optimal solution, then both problems have optimal solutions, and their optimal objective values are <strong>strictly equal</strong>:</p>
               <div class="math-block">
-                <span class="math">\max_{\vec{x} : A\vec{x} \le \vec{b}, \vec{x} \ge \mathbf{0}} \vec{c}^\top \vec{x} \;=\; \min_{\vec{y} : A^\top \vec{y} \ge \vec{c}, \vec{y} \ge \mathbf{0}} \vec{b}^\top \vec{y}</span>
+                <span class="math">\max<sub>\vec{x</sub> : A\vec{x} ≤ \vec{b}, \vec{x} ≥ \mathbf{0}} \vec{c}^\top \vec{x} \;=\; \min<sub>\vec{y</sub> : A^\top \vec{y} ≥ \vec{c}, \vec{y} ≥ \mathbf{0}} \vec{b}^\top \vec{y}</span>
               </div>
             </div>
 
@@ -393,7 +393,7 @@
                   <tr>
                     <th>Primal \ Dual Status</th>
                     <th>Dual Feasible &amp; Bounded</th>
-                    <th>Dual Unbounded (<span class="math">-\infty</span>)</th>
+                    <th>Dual Unbounded (<span class="math">-∈fty</span>)</th>
                     <th>Dual Infeasible</th>
                   </tr>
                 </thead>
@@ -405,7 +405,7 @@
                     <td>Impossible</td>
                   </tr>
                   <tr>
-                    <td><strong>Primal Unbounded (<span class="math">+\infty</span>)</strong></td>
+                    <td><strong>Primal Unbounded (<span class="math">+∈fty</span>)</strong></td>
                     <td>Impossible</td>
                     <td>Impossible</td>
                     <td class="cell-optimal"><strong>Possible</strong></td>
@@ -423,12 +423,12 @@
             <div class="grid-2">
               <div class="insight-box">
                 <div class="box-title"><span>The 4th Possibility: Both Infeasible</span></div>
-                <p>Can both Primal and Dual be infeasible? <strong>YES!</strong> Example: <span class="math">\max 2x_1 + x_2</span> s.t. <span class="math">x_1 - x_2 \le 1, -x_1 + x_2 \le -2, x_1, x_2 \ge 0</span> has both primal and dual infeasible.</p>
+                <p>Can both Primal and Dual be infeasible? <strong>YES!</strong> Example: <span class="math">\max 2x<sub>1</sub> + x<sub>2</sub></span> s.t. <span class="math">x<sub>1</sub> - x<sub>2</sub> ≤ 1, -x<sub>1</sub> + x<sub>2</sub> ≤ -2, x<sub>1</sub>, x<sub>2</sub> ≥ 0</span> has both primal and dual infeasible.</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>Simplex Row 0 as Dual Certificate</span></div>
-                <p>When Simplex terminates at an optimal tableau, the entries in <strong>Row 0 under the slack columns</strong> directly reveal the optimal dual vector <span class="math">\vec{y}^* = \vec{c}_B^\top A_B^{-1}</span>!</p>
+                <p>When Simplex terminates at an optimal tableau, the entries in <strong>Row 0 under the slack columns</strong> directly reveal the optimal dual vector <span class="math">\vec{y}^* = \vec{c}<sub>B</sub>^\top A<sub>B</sub><sup>-1</sup></span>!</p>
               </div>
             </div>
           </div>
@@ -454,17 +454,17 @@
                 <div class="box-title"><span>Complementary Slackness Theorem</span></div>
                 <p>Let <span class="math">\vec{x}</span> be primal feasible and <span class="math">\vec{y}</span> be dual feasible. Then <span class="math">\vec{x}</span> and <span class="math">\vec{y}</span> are <strong>both optimal</strong> if and only if:</p>
                 <ol class="clean-list">
-                  <li class="fragment"><strong>Primal Slackness:</strong> For every constraint <span class="math">i \in \{1, \dots, m\}</span>:
+                  <li class="fragment"><strong>Primal Slackness:</strong> For every constraint <span class="math">i ∈ \{1, \dots, m\}</span>:
                     <div class="math-block">
-                      <span class="math">y_i \cdot \Big( b_i - (A\vec{x})_i \Big) = 0</span>
+                      <span class="math">y<sub>i</sub> · \Big( b<sub>i</sub> - (A\vec{x})<sub>i</sub> \Big) = 0</span>
                     </div>
-                    <em>If constraint <span class="math">i</span> is loose (<span class="math">(Ax)_i < b_i</span>), then <span class="math">y_i = 0</span>!</em>
+                    <em>If constraint <span class="math">i</span> is loose (<span class="math">(Ax)<sub>i</sub> < b<sub>i</sub></span>), then <span class="math">y<sub>i</sub> = 0</span>!</em>
                   </li>
-                  <li class="fragment"><strong>Dual Slackness:</strong> For every variable <span class="math">j \in \{1, \dots, n\}</span>:
+                  <li class="fragment"><strong>Dual Slackness:</strong> For every variable <span class="math">j ∈ \{1, \dots, n\}</span>:
                     <div class="math-block">
-                      <span class="math">x_j \cdot \Big( (A^\top \vec{y})_j - c_j \Big) = 0</span>
+                      <span class="math">x<sub>j</sub> · \Big( (A^\top \vec{y})<sub>j</sub> - c<sub>j</sub> \Big) = 0</span>
                     </div>
-                    <em>If variable <span class="math">x_j > 0</span>, then dual constraint <span class="math">j</span> is tight (<span class="math">(A^\top y)_j = c_j</span>)!</em>
+                    <em>If variable <span class="math">x<sub>j</sub> > 0</span>, then dual constraint <span class="math">j</span> is tight (<span class="math">(A^\top y)<sub>j</sub> = c<sub>j</sub></span>)!</em>
                   </li>
                 </ol>
               </div>
@@ -475,15 +475,15 @@
                 <div class="box-title"><span>Proof via Duality Gap</span></div>
                 <p>The duality gap can be factored as a sum of non-negative products:</p>
                 <div class="math-block">
-                  <span class="math">\vec{b}^\top \vec{y} - \vec{c}^\top \vec{x} = \sum_{i=1}^m y_i (b_i - (Ax)_i) + \sum_{j=1}^n x_j ((A^\top y)_j - c_j)</span>
+                  <span class="math">\vec{b}^\top \vec{y} - \vec{c}^\top \vec{x} = ∑<sub>i=1</sub><sup>m</sup> y<sub>i</sub> (b<sub>i</sub> - (Ax)<sub>i</sub>) + ∑<sub>j=1</sub><sup>n</sup> x<sub>j</sub> ((A^\top y)<sub>j</sub> - c<sub>j</sub>)</span>
                 </div>
-                <p>Because <span class="math">\vec{x} \ge 0, \vec{y} \ge 0</span>, and all slacks are <span class="math">\ge 0</span>, every single term in both sums is non-negative!</p>
+                <p>Because <span class="math">\vec{x} ≥ 0, \vec{y} ≥ 0</span>, and all slacks are <span class="math">≥ 0</span>, every single term in both sums is non-negative!</p>
                 <p>The total sum is 0 if and only if <strong>every individual term is identically zero</strong>! <span class="qed">∎</span></p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Instant Solution Verification</span></div>
-                <p>To verify if <span class="math">\vec{x}^*</span> is optimal: inspect its tight constraints, write a linear system for <span class="math">\vec{y}^*</span>, and solve. If <span class="math">\vec{y}^* \ge 0</span>, optimality is certified in <span class="math">O(n)</span> without running Simplex!</p>
+                <p>To verify if <span class="math">\vec{x}^*</span> is optimal: inspect its tight constraints, write a linear system for <span class="math">\vec{y}^*</span>, and solve. If <span class="math">\vec{y}^* ≥ 0</span>, optimality is certified in <span class="math">O(n)</span> without running Simplex!</p>
               </div>
             </div>
           </div>
@@ -539,7 +539,7 @@
                 </text>
               </svg>
               <div class="diagram-caption">
-                The duality balance: If resource constraint <span class="math">i</span> has unused slack (<span class="math">s_i > 0</span>), its corresponding dual shadow price <span class="math">y_i</span> is clamped to zero. Conversely, if <span class="math">y_i > 0</span>, the constraint must be 100% tight!
+                The duality balance: If resource constraint <span class="math">i</span> has unused slack (<span class="math">s<sub>i</sub> > 0</span>), its corresponding dual shadow price <span class="math">y<sub>i</sub></span> is clamped to zero. Conversely, if <span class="math">y<sub>i</sub> > 0</span>, the constraint must be 100% tight!
               </div>
             </div>
 
@@ -548,8 +548,8 @@
                 <div class="box-title"><span>Duality Invariant</span></div>
                 <p>Every constraint in an optimization problem either:</p>
                 <ul class="clean-list">
-                  <li>Is <strong>strictly binding</strong> (<span class="math">s_i = 0</span>), or</li>
-                  <li>Has <strong>zero shadow price</strong> (<span class="math">y_i = 0</span>).</li>
+                  <li>Is <strong>strictly binding</strong> (<span class="math">s<sub>i</sub> = 0</span>), or</li>
+                  <li>Has <strong>zero shadow price</strong> (<span class="math">y<sub>i</sub> = 0</span>).</li>
                 </ul>
               </div>
 
@@ -582,7 +582,7 @@
                 <p>A matrix <span class="math">A</span> is <strong>Totally Unimodular (TU)</strong> if every square submatrix has determinant in <span class="math">\{-1, 0, +1\}</span>.</p>
                 <p><strong>Hoffman-Kruskal Theorem (1956):</strong> If <span class="math">A</span> is TU and <span class="math">\vec{b}</span> is an integer vector, then:</p>
                 <div class="math-block">
-                  <span class="math">\text{Every extreme point (vertex) of } P = \{\vec{x} \mid A\vec{x} \le \vec{b}, \vec{x} \ge \mathbf{0}\} \text{ is strictly INTEGER!}</span>
+                  <span class="math">\text{Every extreme point (vertex) of } P = \{\vec{x} \mid A\vec{x} ≤ \vec{b}, \vec{x} ≥ \mathbf{0}\} \text{ is strictly INTEGER!}</span>
                 </div>
               </div>
 
@@ -590,19 +590,19 @@
                 <div class="box-title"><span>Cramer's Rule Proof</span></div>
                 <p>By Cramer's rule, basic solution coordinates are:</p>
                 <div class="math-block">
-                  <span class="math">x_{Bi} = \frac{\det(A_B^{(i)})}{\det(A_B)}</span>
+                  <span class="math">x<sub>Bi</sub> = \frac{\det(A<sub>B</sub><sup>(i)</sup>)}{\det(A<sub>B</sub>)}</span>
                 </div>
-                <p>Since <span class="math">A</span> is TU, <span class="math">\det(A_B) = \pm 1</span>. Because <span class="math">\vec{b}</span> is integer, the numerator is an integer. Dividing by <span class="math">\pm 1</span> leaves an <strong>exact integer</strong>! <span class="qed">∎</span></p>
+                <p>Since <span class="math">A</span> is TU, <span class="math">\det(A<sub>B</sub>) = ± 1</span>. Because <span class="math">\vec{b}</span> is integer, the numerator is an integer. Dividing by <span class="math">± 1</span> leaves an <strong>exact integer</strong>! <span class="qed">∎</span></p>
               </div>
             </div>
 
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Sufficient Conditions for Total Unimodularity</span></div>
-                <p>A <span class="math">\{0, \pm 1\}</span> matrix <span class="math">A</span> is TU if:</p>
+                <p>A <span class="math">\{0, ± 1\}</span> matrix <span class="math">A</span> is TU if:</p>
                 <ol class="clean-list">
                   <li>Each column contains at most two non-zero entries.</li>
-                  <li>The rows can be partitioned into <span class="math">V_1, V_2</span> such that if a column has two entries of the same sign, they belong to different parts.</li>
+                  <li>The rows can be partitioned into <span class="math">V<sub>1</sub>, V<sub>2</sub></span> such that if a column has two entries of the same sign, they belong to different parts.</li>
                 </ol>
                 <p><strong>Canonical Example:</strong> The directed node-arc incidence matrix of <em>any</em> directed graph is TU! This proves that <strong>Maximum Flow and Minimum-Cost Flow always have integer optima</strong>!</p>
               </div>
@@ -635,19 +635,19 @@
                 <div class="box-title"><span>Definition: Integrality Gap</span></div>
                 <p>For an Integer Linear Program (ILP) and its continuous LP relaxation:</p>
                 <div class="math-block">
-                  <span class="math">\text{Integrality Gap} \triangleq \max_{I} \frac{OPT_{ILP}(I)}{OPT_{LP}(I)} \quad (\text{for minimization})</span>
+                  <span class="math">\text{Integrality Gap} \triangleq \max<sub>I</sub> \frac{OPT<sub>ILP</sub>(I)}{OPT<sub>LP</sub>(I)} \quad (\text{for minimization})</span>
                 </div>
                 <p>Measures how far the continuous lower bound can fall below the discrete reality.</p>
               </div>
 
               <div class="counterexample-box">
-                <div class="box-title"><span>Vertex Cover on Clique <span class="math">K_n</span></span></div>
-                <p>Consider the complete graph <span class="math">K_n</span>. Integer vertex cover must select at least <span class="math">n - 1</span> vertices: <span class="math">OPT_{ILP} = n - 1</span>.</p>
-                <p>In LP relaxation (<span class="math">x_u + x_v \ge 1</span>), assign <span class="math">x_u = 1/2</span> to all vertices:</p>
+                <div class="box-title"><span>Vertex Cover on Clique <span class="math">K<sub>n</sub></span></span></div>
+                <p>Consider the complete graph <span class="math">K<sub>n</sub></span>. Integer vertex cover must select at least <span class="math">n - 1</span> vertices: <span class="math">OPT<sub>ILP</sub> = n - 1</span>.</p>
+                <p>In LP relaxation (<span class="math">x<sub>u</sub> + x<sub>v</sub> ≥ 1</span>), assign <span class="math">x<sub>u</sub> = 1/2</span> to all vertices:</p>
                 <div class="math-block">
-                  <span class="math">OPT_{LP} = \sum_{u=1}^n \frac{1}{2} = \frac{n}{2}</span>
+                  <span class="math">OPT<sub>LP</sub> = ∑<sub>u=1</sub><sup>n</sup> \frac{1}{2} = \frac{n}{2}</span>
                 </div>
-                <p>The integrality gap is <span class="math">\frac{n - 1}{n/2} = 2 - \frac{2}{n} \longrightarrow \mathbf{2}</span> as <span class="math">n \to \infty</span>!</p>
+                <p>The integrality gap is <span class="math">\frac{n - 1}{n/2} = 2 - \frac{2}{n} \longrightarrow \mathbf{2}</span> as <span class="math">n \to ∈fty</span>!</p>
               </div>
             </div>
 
@@ -677,7 +677,7 @@
                     </tr>
                     <tr>
                       <td><strong>Vertex Cover</strong></td>
-                      <td>Contains odd cycles (<span class="math">K_3</span>)</td>
+                      <td>Contains odd cycles (<span class="math">K<sub>3</sub></span>)</td>
                       <td>Half-integral <span class="math">\{0, \frac{1}{2}, 1\}</span></td>
                       <td><strong>2.0</strong></td>
                     </tr>
@@ -685,7 +685,7 @@
                       <td><strong>Set Cover</strong></td>
                       <td>General 0/1 Matrix</td>
                       <td>Fractional fractions</td>
-                      <td><span class="math">\Theta(\ln n)</span></td>
+                      <td><span class="math">Θ(\ln n)</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -693,7 +693,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Bridge to Approximation (Lecture 08)</span></div>
-                <p>Because the gap for Vertex Cover is at most 2, rounding every <span class="math">x_v^* \ge 1/2</span> to 1 provably yields a <strong>2-approximation algorithm</strong>!</p>
+                <p>Because the gap for Vertex Cover is at most 2, rounding every <span class="math">x<sub>v</sub>^* ≥ 1/2</span> to 1 provably yields a <strong>2-approximation algorithm</strong>!</p>
               </div>
             </div>
           </div>
@@ -719,7 +719,7 @@
                 <div class="box-title"><span>The Primal-Dual Blueprint</span></div>
                 <ol class="clean-list">
                   <li class="fragment"><strong>Start Dual Feasible:</strong> Set <span class="math">\vec{y} = \mathbf{0}</span> (or an easy dual feasible point) and primal <span class="math">\vec{x} = \mathbf{0}</span>.</li>
-                  <li class="fragment"><strong>Identify Tight Dual Constraints:</strong> Let <span class="math">E = \{j \mid (A^\top \vec{y})_j = c_j\}</span>. By Complementary Slackness, only variables in <span class="math">E</span> are allowed to be non-zero!</li>
+                  <li class="fragment"><strong>Identify Tight Dual Constraints:</strong> Let <span class="math">E = \{j \mid (A^\top \vec{y})<sub>j</sub> = c<sub>j</sub>\}</span>. By Complementary Slackness, only variables in <span class="math">E</span> are allowed to be non-zero!</li>
                   <li class="fragment"><strong>Primal Step:</strong> Try to find a feasible primal solution using only active variables in <span class="math">E</span>.</li>
                   <li class="fragment"><strong>Dual Step:</strong> If no primal solution exists, compute a dual ascent direction that increases <span class="math">\vec{b}^\top \vec{y}</span> until a new dual constraint becomes tight!</li>
                   <li class="fragment"><strong>Terminate:</strong> When primal feasibility is achieved, solutions are optimal!</li>
@@ -732,14 +732,14 @@
                 <div class="box-title"><span>Famous Primal-Dual Instantiations</span></div>
                 <ul class="clean-list">
                   <li><strong>Dijkstra's SSSP:</strong> Dual variables are node potentials <span class="math">d(v)</span>. Relaxing an edge makes a dual constraint tight.</li>
-                  <li><strong>Hungarian Algorithm (1955):</strong> Solves weighted bipartite matching in <span class="math">O(n^3)</span> via primal-dual potential updates.</li>
+                  <li><strong>Hungarian Algorithm (1955):</strong> Solves weighted bipartite matching in <span class="math">O(n<sup>3</sup>)</span> via primal-dual potential updates.</li>
                   <li><strong>Goemans-Williamson (1995):</strong> 2-approximation for Generalized Steiner Tree using dual moat growing!</li>
                 </ul>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>No Matrix Inversion Required</span></div>
-                <p>Primal-Dual combinatorial algorithms never compute <span class="math">A^{-1}</span>! They operate purely via combinatorial graph searches (BFS / Dijkstra) on active subgraphs.</p>
+                <p>Primal-Dual combinatorial algorithms never compute <span class="math">A<sup>-1</sup></span>! They operate purely via combinatorial graph searches (BFS / Dijkstra) on active subgraphs.</p>
               </div>
             </div>
           </div>
@@ -811,20 +811,20 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> You solve a maximization LP with 3 constraints. In the optimal solution <span class="math">\vec{x}^*</span>, constraint 1 is tight (<span class="math">(Ax)_1 = b_1</span>), constraint 2 has slack (<span class="math">(Ax)_2 = 8 < b_2 = 15</span>), and constraint 3 is tight. What can you immediately conclude about the optimal dual vector <span class="math">\vec{y}^*</span>?
+                <strong>Question 1:</strong> You solve a maximization LP with 3 constraints. In the optimal solution <span class="math">\vec{x}^*</span>, constraint 1 is tight (<span class="math">(Ax)<sub>1</sub> = b<sub>1</sub></span>), constraint 2 has slack (<span class="math">(Ax)<sub>2</sub> = 8 < b<sub>2</sub> = 15</span>), and constraint 3 is tight. What can you immediately conclude about the optimal dual vector <span class="math">\vec{y}^*</span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Complementary Slackness, y_2 * (b_2 - (Ax)_2) = 0. Since the slack is 15 - 8 = 7 > 0, dual variable y_2* must be strictly 0!">
-                  <strong>A.</strong> <span class="math">y_2^* = 0</span>, because non-binding constraints have zero shadow price.
+                  <strong>A.</strong> <span class="math">y<sub>2</sub>^* = 0</span>, because non-binding constraints have zero shadow price.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Slack equals 7, which forces the multiplier y_2 to be 0, not 7.">
-                  <strong>B.</strong> <span class="math">y_2^* = 7</span>, equal to the slack value.
+                  <strong>B.</strong> <span class="math">y<sub>2</sub>^* = 7</span>, equal to the slack value.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Slack forces the dual variable to 0, not positive.">
-                  <strong>C.</strong> <span class="math">y_2^* > 0</span>, because leftover capacity increases profit.
+                  <strong>C.</strong> <span class="math">y<sub>2</sub>^* > 0</span>, because leftover capacity increases profit.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Dual variables for <= constraints in a maximization problem must be >= 0.">
-                  <strong>D.</strong> <span class="math">y_2^* = -7</span>.
+                  <strong>D.</strong> <span class="math">y<sub>2</sub>^* = -7</span>.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
@@ -832,14 +832,14 @@
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> Why does solving the continuous LP relaxation of Maximum Bipartite Matching always yield an integer matching, whereas solving the LP relaxation of Vertex Cover on a triangle <span class="math">K_3</span> yields <span class="math">(1/2, 1/2, 1/2)</span>?
+                <strong>Question 2:</strong> Why does solving the continuous LP relaxation of Maximum Bipartite Matching always yield an integer matching, whereas solving the LP relaxation of Vertex Cover on a triangle <span class="math">K<sub>3</sub></span> yields <span class="math">(1/2, 1/2, 1/2)</span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Both are continuous LPs; the difference is the determinant structure of matrix A.">
                   <strong>A.</strong> Because matching has fewer variables than vertex cover.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! The incidence matrix of a bipartite graph has no odd cycles and is Totally Unimodular (all subdeterminants in {-1, 0, 1}). An odd cycle like K_3 has a submatrix with determinant -2, producing fractional extreme points!">
-                  <strong>B.</strong> The bipartite incidence matrix is Totally Unimodular (<span class="math">\det \in \{-1, 0, 1\}</span>), whereas odd cycles like <span class="math">K_3</span> have subdeterminants <span class="math">\pm 2</span>.
+                  <strong>B.</strong> The bipartite incidence matrix is Totally Unimodular (<span class="math">\det ∈ \{-1, 0, 1\}</span>), whereas odd cycles like <span class="math">K<sub>3</sub></span> have subdeterminants <span class="math">± 2</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Strong duality holds for all feasible bounded LPs, including K_3.">
                   <strong>C.</strong> Because Strong Duality fails on graphs with odd cycles.

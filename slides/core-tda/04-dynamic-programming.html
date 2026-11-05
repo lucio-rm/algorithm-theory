@@ -366,7 +366,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 </div>
                 <p><strong>Unbounded Knapsack</strong> (unlimited copies; transitions within state <span class="math">w</span>):</p>
                 <div class="math-block">
-                  <span class="math">U[w] = \max_{wᵢ ≤ w} \big\{\, vᵢ + U[w - wᵢ] \,\big\}</span>
+                  <span class="math">U[w] = \max<sub>wᵢ ≤ w</sub> \big\{\, vᵢ + U[w - wᵢ] \,\big\}</span>
                 </div>
               </div>
               <div class="table-wrapper">
@@ -384,15 +384,15 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                   </thead>
                   <tbody>
                     <tr>
-                      <td>1: <code>(2, $3)</code></td>
+                      <td>1: <code>(2, &dollar;3)</code></td>
                       <td>0</td><td>0</td><td class="cell-highlight">3</td><td>3</td><td>3</td><td>3</td>
                     </tr>
                     <tr>
-                      <td>2: <code>(3, $4)</code></td>
+                      <td>2: <code>(3, &dollar;4)</code></td>
                       <td>0</td><td>0</td><td>3</td><td class="cell-highlight">4</td><td>4</td><td class="cell-optimal">7</td>
                     </tr>
                     <tr>
-                      <td>3: <code>(4, $6)</code></td>
+                      <td>3: <code>(4, &dollar;6)</code></td>
                       <td>0</td><td>0</td><td>3</td><td>4</td><td class="cell-highlight">6</td><td class="cell-optimal">7</td>
                     </tr>
                   </tbody>
@@ -407,7 +407,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
               <div class="math-block fragment">
                 <span class="math">T(n, b) = Θ(n · W) = Θ(n · 2<sup>b</sup>)</span>
               </div>
-              <p class="fragment"><span class="step-badge">4</span><strong>Conclusion:</strong> If <span class="math">W = 10^{12}</span> (<span class="math">b ≈ 40</span> bits), <span class="math">O(nW)</span> requires <span class="math">10^{12} n</span> operations. Thus 0/1 Knapsack is <strong>weakly NP-complete</strong>: polynomial in unary, exponential in binary. <span class="qed">∎</span></p>
+              <p class="fragment"><span class="step-badge">4</span><strong>Conclusion:</strong> If <span class="math">W = 10<sup>12</sup></span> (<span class="math">b ≈ 40</span> bits), <span class="math">O(nW)</span> requires <span class="math">10<sup>12</sup> n</span> operations. Thus 0/1 Knapsack is <strong>weakly NP-complete</strong>: polynomial in unary, exponential in binary. <span class="qed">∎</span></p>
             </div>
           </div>
           <aside class="notes">
@@ -513,9 +513,9 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <div class="box-title"><span>Bellman-Ford: Edge-Budget Parameterization</span></div>
                 <p>Since a general graph <span class="math">G=(V,E)</span> may contain cycles, we restore acyclicity by indexing states by hop budget <span class="math">i ∈ \{0, …, V-1\}</span>:</p>
                 <div class="math-block">
-                  <span class="math">d^{(i)}(v) = \min\Big\{\, d^{(i-1)}(v),\;\; \min_{(u,v) ∈ E} \{ d^{(i-1)}(u) + w(u,v) \} \,\Big\}</span>
+                  <span class="math">d<sup>(i)</sup>(v) = \min\Big\{\, d<sup>(i-1)</sup>(v),\;\; \min<sub>(u,v) ∈ E</sub> \{ d<sup>(i-1)</sup>(u) + w(u,v) \} \,\Big\}</span>
                 </div>
-                <p><strong>Negative Cycle Detection:</strong> A negative cycle is reachable from <span class="math">s</span> iff <span class="math">d^{(V)}(v) &lt; d^{(V-1)}(v)</span> for some <span class="math">v ∈ V</span>. Runtime: <span class="math">Θ(VE)</span>.</p>
+                <p><strong>Negative Cycle Detection:</strong> A negative cycle is reachable from <span class="math">s</span> iff <span class="math">d<sup>(V)</sup>(v) &lt; d<sup>(V-1)</sup>(v)</span> for some <span class="math">v ∈ V</span>. Runtime: <span class="math">Θ(VE)</span>.</p>
               </div>
               <div class="counterexample-box">
                 <div class="box-title"><span>Why Dijkstra's Greedy Rule Fails</span></div>
@@ -525,11 +525,11 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Floyd-Warshall: Intermediate Vertex Restriction</span></div>
-                <p>Let <span class="math">D^{(k)}[i][j]</span> be the shortest path from <span class="math">i</span> to <span class="math">j</span> using only internal vertices from <span class="math">\{1, 2, …, k\}</span>:</p>
+                <p>Let <span class="math">D<sup>(k)</sup>[i][j]</span> be the shortest path from <span class="math">i</span> to <span class="math">j</span> using only internal vertices from <span class="math">\{1, 2, …, k\}</span>:</p>
                 <div class="math-block">
-                  <span class="math">D^{(k)}[i][j] = \min\Big\{\, D^{(k-1)}[i][j],\;\; D^{(k-1)}[i][k] + D^{(k-1)}[k][j] \,\Big\}</span>
+                  <span class="math">D<sup>(k)</sup>[i][j] = \min\Big\{\, D<sup>(k-1)</sup>[i][j],\;\; D<sup>(k-1)</sup>[i][k] + D<sup>(k-1)</sup>[k][j] \,\Big\}</span>
                 </div>
-                <p><strong>All-Pairs Complexity:</strong> <span class="math">Θ(V³)</span> time and <span class="math">Θ(V²)</span> in-place space. Negative cycle exists iff <span class="math">D^{(V)}[i][i] &lt; 0</span> for some <span class="math">i</span>.</p>
+                <p><strong>All-Pairs Complexity:</strong> <span class="math">Θ(V³)</span> time and <span class="math">Θ(V²)</span> in-place space. Negative cycle exists iff <span class="math">D<sup>(V)</sup>[i][i] &lt; 0</span> for some <span class="math">i</span>.</p>
               </div>
               <div class="invariant-box">
                 <div class="box-title"><span>Crucial Loop Order Invariant</span></div>
@@ -557,8 +557,8 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <div class="box-title"><span>Tree DP: Max-Weight Independent Set (MWIS)</span></div>
                 <p>Root the tree at <span class="math">r</span>. For each node <span class="math">u</span>, compute two states over its subtree <span class="math">Tᵤ</span> in post-order:</p>
                 <div class="math-block">
-                  <span class="math">I[u] = w(u) + ∑_{v ∈ \text{children}(u)} E[v]</span><br/>
-                  <span class="math">E[u] = ∑_{v ∈ \text{children}(u)} \max\big\{ I[v],\; E[v] \big\}</span>
+                  <span class="math">I[u] = w(u) + ∑<sub>v ∈ \text{children</sub>(u)} E[v]</span><br/>
+                  <span class="math">E[u] = ∑<sub>v ∈ \text{children</sub>(u)} \max\big\{ I[v],\; E[v] \big\}</span>
                 </div>
                 <p>Where <span class="math">I[u]</span> includes <span class="math">u</span> (forcing all children excluded) and <span class="math">E[u]</span> excludes <span class="math">u</span>. Total time: <span class="math">Θ(n)</span>.</p>
               </div>
@@ -572,13 +572,13 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <div class="box-title"><span>Bitmask DP: Held-Karp TSP (1962)</span></div>
                 <p>Instead of tracking the full visitation order (<span class="math">n!</span> permutations), only the <strong>visited subset</strong> <span class="math">S ⊆ V</span> (encoded as an <span class="math">n</span>-bit integer mask) and the <strong>current endpoint</strong> <span class="math">v ∈ S</span> matter:</p>
                 <div class="math-block">
-                  <span class="math">C(S, v) = \min_{u ∈ S \setminus \{v\}} \Big\{\, C(S \setminus \{v\}, u) + d(u, v) \,\Big\}</span>
+                  <span class="math">C(S, v) = \min<sub>u ∈ S \setminus \{v\</sub>} \Big\{\, C(S \setminus \{v\}, u) + d(u, v) \,\Big\}</span>
                 </div>
                 <p><strong>Complexity:</strong> <span class="math">|V<sub>DP</sub>| = n · 2ⁿ</span> states, <span class="math">O(n)</span> transitions per state ⇒ <span class="math">Θ(n² 2ⁿ)</span> time vs. <span class="math">Θ(n!)</span> brute force.</p>
               </div>
               <div class="card">
                 <h3>Concrete Speedup at <span class="math">n = 20</span> Cities</h3>
-                <p>Brute force <span class="math">20! ≈ 2.43 × 10^{18}</span> operations (centuries) vs. Held-Karp <span class="math">20² · 2^{20} ≈ 4.19 × 10⁸</span> operations (&lt; 0.5 seconds).</p>
+                <p>Brute force <span class="math">20! ≈ 2.43 × 10<sup>18</sup></span> operations (centuries) vs. Held-Karp <span class="math">20² · 2<sup>20</sup> ≈ 4.19 × 10⁸</span> operations (&lt; 0.5 seconds).</p>
               </div>
             </div>
           </div>
@@ -692,8 +692,8 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <div class="box-title"><span>Two-Phase Stratified Bellman Recurrence</span></div>
                 <p>To find the minimum-cost apex-to-base path (allowing at most one simple intra-layer traversal of cost <span class="math">δ<sub>r</sub>(u, v)</span> per layer <span class="math">L<sub>r</sub></span>):</p>
                 <div class="math-block">
-                  <span class="math">DP_{in}[r][u] = \min_{p ∈ \text{Pred}_{r-1}(u)} \big\{\, DP_{out}[r-1][p] + w_{\text{down}}(p, u) \,\big\}</span><br/>
-                  <span class="math">DP_{out}[r][v] = \min_{u ∈ L_r} \big\{\, DP_{in}[r][u] + δ_r(u, v) + c_{\text{cycle}}(L_r \setminus P_{u → v}) \,\big\}</span>
+                  <span class="math">DP<sub>in</sub>[r][u] = \min<sub>p ∈ \text{Pred</sub><sub>r-1</sub>(u)} \big\{\, DP<sub>out</sub>[r-1][p] + w<sub>\text{down</sub>}(p, u) \,\big\}</span><br/>
+                  <span class="math">DP<sub>out</sub>[r][v] = \min<sub>u ∈ L_r</sub> \big\{\, DP<sub>in</sub>[r][u] + δ<sub>r</sub>(u, v) + c<sub>\text{cycle</sub>}(L<sub>r</sub> \setminus P<sub>u → v</sub>) \,\big\}</span>
                 </div>
               </div>
               <div class="proof-box">
@@ -745,7 +745,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>1. Rolling Array Trick (Value Only)</span></div>
-                <p>When <span class="math">DP[i][\cdot]</span> depends only on <span class="math">DP[i-1][\cdot]</span>, keep only 2 rows (or 1 array updated right-to-left for 0/1 Knapsack):</p>
+                <p>When <span class="math">DP[i][·]</span> depends only on <span class="math">DP[i-1][·]</span>, keep only 2 rows (or 1 array updated right-to-left for 0/1 Knapsack):</p>
                 <div class="math-block">
                   <span class="math">\text{Space: } Θ(nW) → Θ(W) \quad \text{or} \quad Θ(mn) → Θ(\min(m, n))</span>
                 </div>
@@ -755,7 +755,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <div class="box-title"><span>2. Hirschberg's Divide &amp; Conquer + DP (1975)</span></div>
                 <p>Run space-efficient forward DP from <span class="math">(0,0)</span> to middle row <span class="math">m/2</span>, and backward DP from <span class="math">(m,n)</span> to row <span class="math">m/2</span>. Find split column <span class="math">j*</span> minimizing:</p>
                 <div class="math-block">
-                  <span class="math">j^* = \arg\min_{0 ≤ j ≤ n} \big\{\, DP_{\text{fwd}}[m/2][j] + DP_{\text{bwd}}[m/2][j] \,\big\}</span>
+                  <span class="math">j^* = \arg\min<sub>0 ≤ j ≤ n</sub> \big\{\, DP<sub>\text{fwd</sub>}[m/2][j] + DP<sub>\text{bwd</sub>}[m/2][j] \,\big\}</span>
                 </div>
               </div>
             </div>
@@ -783,7 +783,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
               </div>
               <div class="proof-box">
                 <div class="box-title"><span>Geometric Series Runtime Proof</span></div>
-                <p>The two subproblems have areas <span class="math">\frac{m}{2} j^*</span> and <span class="math">\frac{m}{2}(n - j^*)</span>, summing to <span class="math">\frac{1}{2}mn</span>! Thus <span class="math">T(m, n) = \sum_{d=0}^{\log m} \frac{mn}{2^d} = 2mn = Θ(mn)</span> time and <span class="math">Θ(\min(m, n))</span> space. <span class="qed">∎</span></p>
+                <p>The two subproblems have areas <span class="math">\frac{m}{2} j^*</span> and <span class="math">\frac{m}{2}(n - j^*)</span>, summing to <span class="math">\frac{1}{2}mn</span>! Thus <span class="math">T(m, n) = ∑<sub>d=0</sub><sup>\log m</sup> \frac{mn}{2<sup>d</sup>} = 2mn = Θ(mn)</span> time and <span class="math">Θ(\min(m, n))</span> space. <span class="qed">∎</span></p>
               </div>
             </div>
           </div>
@@ -877,7 +877,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                     <td><span class="math">Θ(k³) = Θ(N)</span></td>
                     <td><span class="math">O(1)</span> local</td>
                     <td class="cell-optimal"><span class="math">Θ(k³) = Θ(N)</span></td>
-                    <td><span class="math">Θ(k²) = Θ(N^{2/3})</span></td>
+                    <td><span class="math">Θ(k²) = Θ(N<sup>2/3</sup>)</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -900,14 +900,14 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> Suppose an instance of 0/1 Knapsack has <span class="math">n = 100</span> items and capacity <span class="math">W = 2^{50}</span>. Why does the standard <span class="math">O(nW)</span> Dynamic Programming algorithm fail to prove that <span class="math">\text{P} = \text{NP}</span>?
+                <strong>Question 1:</strong> Suppose an instance of 0/1 Knapsack has <span class="math">n = 100</span> items and capacity <span class="math">W = 2<sup>50</sup></span>. Why does the standard <span class="math">O(nW)</span> Dynamic Programming algorithm fail to prove that <span class="math">\text{P} = \text{NP}</span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The DP recurrence for 0/1 Knapsack is 100% exact and always finds the global optimum.">
                   <strong>A.</strong> Because the <span class="math">O(nW)</span> recurrence is only a heuristic approximation for 0/1 Knapsack.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! The integer W is encoded in b = log2(W) = 50 bits, so W = 2^b. Thus O(nW) = O(n * 2^b) is exponential in the bit-length of the input (pseudo-polynomial time).">
-                  <strong>B.</strong> Because <span class="math">W</span> is encoded in <span class="math">b = \lceil \log₂ W \rceil = 50</span> bits, making <span class="math">O(nW) = O(n · 2^b)</span> exponential in the input bit-length.
+                  <strong>B.</strong> Because <span class="math">W</span> is encoded in <span class="math">b = \lceil \log₂ W \rceil = 50</span> bits, making <span class="math">O(nW) = O(n · 2<sup>b</sup>)</span> exponential in the input bit-length.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="0/1 Knapsack is NP-complete (specifically, weakly NP-complete).">
                   <strong>C.</strong> Because 0/1 Knapsack is actually in <span class="math">\text{P}</span> and is not NP-hard.
@@ -973,7 +973,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <ul>
                   <li><strong>Convex Hull Trick &amp; Divide-and-Conquer DP:</strong> When cost functions satisfy the Quadrangle Inequality (<span class="math">w(a,d) + w(b,c) ≥ w(a,c) + w(b,d)</span>), Monge/Knuth optimizations reduce <span class="math">O(n³) → O(n²)</span> or <span class="math">O(n² ) → O(n \log n)</span>.</li>
                   <li><strong>Treewidth &amp; Courcelle's Theorem:</strong> Graphs of bounded treewidth <span class="math">tw(G) ≤ k</span> admit linear-time <span class="math">f(k) · O(n)</span> DP over tree decompositions.</li>
-                  <li><strong>SETH Lower Bounds:</strong> Backurs &amp; Indyk (2015) proved Edit Distance cannot be solved in <span class="math">O(n^{2 - ε})</span> time unless the Strong Exponential Time Hypothesis fails.</li>
+                  <li><strong>SETH Lower Bounds:</strong> Backurs &amp; Indyk (2015) proved Edit Distance cannot be solved in <span class="math">O(n<sup>2 - ε</sup>)</span> time unless the Strong Exponential Time Hypothesis fails.</li>
                 </ul>
               </div>
               <div class="insight-box">

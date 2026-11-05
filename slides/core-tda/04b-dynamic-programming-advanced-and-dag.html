@@ -50,11 +50,11 @@
             </div>
             <div class="meta-card">
               <h4>Advanced Structures</h4>
-              <p>Trees, Bitmask Subsets <span class="math">2^n</span>, Rolling Buffers, Divide-and-Conquer DP (Hirschberg)</p>
+              <p>Trees, Bitmask Subsets <span class="math">2<sup>n</sup></span>, Rolling Buffers, Divide-and-Conquer DP (Hirschberg)</p>
             </div>
             <div class="meta-card">
               <h4>Signature Case Study</h4>
-              <p>The <span class="math">\Theta(k^3) = \Theta(N)</span> Stratified Triangular Pyramid Digraph Lattice</p>
+              <p>The <span class="math">Θ(k<sup>3</sup>) = Θ(N)</span> Stratified Triangular Pyramid Digraph Lattice</p>
             </div>
             <div class="meta-card">
               <h4>Navigation &amp; Controls</h4>
@@ -81,20 +81,20 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>The DAG Formulation</span></div>
-                <p>Let <span class="math">G_{DP} = (V, E)</span> be the state dependency graph:</p>
+                <p>Let <span class="math">G<sub>DP</sub> = (V, E)</span> be the state dependency graph:</p>
                 <ul class="clean-list">
-                  <li><strong>Vertices <span class="math">V</span>:</strong> Every distinct subproblem state is a vertex <span class="math">u \in V</span>.</li>
-                  <li><strong>Directed Arcs <span class="math">E</span>:</strong> Arc <span class="math">(u, v) \in E</span> exists with weight <span class="math">w(u, v)</span> if subproblem <span class="math">u</span> directly depends on subproblem <span class="math">v</span>.</li>
+                  <li><strong>Vertices <span class="math">V</span>:</strong> Every distinct subproblem state is a vertex <span class="math">u ∈ V</span>.</li>
+                  <li><strong>Directed Arcs <span class="math">E</span>:</strong> Arc <span class="math">(u, v) ∈ E</span> exists with weight <span class="math">w(u, v)</span> if subproblem <span class="math">u</span> directly depends on subproblem <span class="math">v</span>.</li>
                 </ul>
                 <div class="math-block">
-                  <span class="math">G_{DP} \text{ must be a Directed Acyclic Graph (DAG)!}</span>
+                  <span class="math">G<sub>DP</sub> \text{ must be a Directed Acyclic Graph (DAG)!}</span>
                 </div>
-                <p>If <span class="math">G_{DP}</span> had a directed cycle, a subproblem would depend on itself, causing an infinite loop (deadlock).</p>
+                <p>If <span class="math">G<sub>DP</sub></span> had a directed cycle, a subproblem would depend on itself, causing an infinite loop (deadlock).</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Topological Wavefront Invariant</span></div>
-                <p>Any topological sort <span class="math">v_1, v_2, \dots, v_{|V|}</span> of <span class="math">G_{DP}</span> provides a valid linear execution order for bottom-up tabulation!</p>
+                <p>Any topological sort <span class="math">v<sub>1</sub>, v<sub>2</sub>, \dots, v<sub>|V|</sub></span> of <span class="math">G<sub>DP</sub></span> provides a valid linear execution order for bottom-up tabulation!</p>
               </div>
             </div>
 
@@ -103,13 +103,13 @@
                 <div class="box-title"><span>Complexity Theorem: <span class="math">O(|V| + |E|)</span></span></div>
                 <p>Once a topological sort is established, computing optimal values takes:</p>
                 <div class="math-block">
-                  <span class="math">\text{Time} = \sum_{u \in V} \text{out-deg}(u) = O(|V| + |E|)</span>
+                  <span class="math">\text{Time} = ∑<sub>u ∈ V</sub> \text{out-deg}(u) = O(|V| + |E|)</span>
                 </div>
                 <ul class="clean-list">
-                  <li><strong>Fibonacci:</strong> <span class="math">|V| = n</span>, <span class="math">|E| = 2n \implies O(n)</span></li>
-                  <li><strong>0/1 Knapsack:</strong> <span class="math">|V| = nW</span>, <span class="math">|E| = 2nW \implies O(nW)</span></li>
-                  <li><strong>Edit Distance:</strong> <span class="math">|V| = mn</span>, <span class="math">|E| = 3mn \implies O(mn)</span></li>
-                  <li><strong>Matrix Chain:</strong> <span class="math">|V| = n^2</span>, <span class="math">|E| = \Theta(n^3) \implies O(n^3)</span></li>
+                  <li><strong>Fibonacci:</strong> <span class="math">|V| = n</span>, <span class="math">|E| = 2n ⇒ O(n)</span></li>
+                  <li><strong>0/1 Knapsack:</strong> <span class="math">|V| = nW</span>, <span class="math">|E| = 2nW ⇒ O(nW)</span></li>
+                  <li><strong>Edit Distance:</strong> <span class="math">|V| = mn</span>, <span class="math">|E| = 3mn ⇒ O(mn)</span></li>
+                  <li><strong>Matrix Chain:</strong> <span class="math">|V| = n<sup>2</sup></span>, <span class="math">|E| = Θ(n<sup>3</sup>) ⇒ O(n<sup>3</sup>)</span></li>
                 </ul>
               </div>
 
@@ -133,7 +133,7 @@
               <span class="slide-tag">Visualizing State Evaluation</span>
               <h2>Topological Wavefront: Progressive DAG Relaxation</h2>
             </div>
-            <span class="slide-KeyTakeaway">Layers <span class="math">L_0, L_1, L_2</span> evaluate sequentially; all incoming dependencies are precomputed</span>
+            <span class="slide-KeyTakeaway">Layers <span class="math">L<sub>0</sub>, L<sub>1</sub>, L<sub>2</sub></span> evaluate sequentially; all incoming dependencies are precomputed</span>
           </div>
           <div class="slide-body col-60-40">
             <div class="diagram-card">
@@ -200,19 +200,19 @@
                 <text x="222" y="305" fill="#06b6d4" font-size="8" font-weight="bold" text-anchor="middle">Active Wavefront</text>
               </svg>
               <div class="diagram-caption">
-                Topological DAG Wavefront: All states in layer <span class="math">L_k</span> can be computed as soon as <span class="math">L_{k-1}</span> is finalized. Nodes within the same layer are mutually independent and can even be evaluated in parallel!
+                Topological DAG Wavefront: All states in layer <span class="math">L<sub>k</sub></span> can be computed as soon as <span class="math">L<sub>k-1</sub></span> is finalized. Nodes within the same layer are mutually independent and can even be evaluated in parallel!
               </div>
             </div>
 
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Topological Invariant</span></div>
-                <p>For any edge <span class="math">(u, v) \in E_{DP}</span>, node <span class="math">u</span> appears before <span class="math">v</span> in the topological sequence. No cycle exists, so dependencies form a partial order.</p>
+                <p>For any edge <span class="math">(u, v) ∈ E<sub>DP</sub></span>, node <span class="math">u</span> appears before <span class="math">v</span> in the topological sequence. No cycle exists, so dependencies form a partial order.</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Parallel Dynamic Programming</span></div>
-                <p>Because all nodes in layer <span class="math">L_k</span> depend solely on <span class="math">L_0 \dots L_{k-1}</span>, GPUs can compute the entire layer <span class="math">L_k</span> in a single SIMD kernel launch!</p>
+                <p>Because all nodes in layer <span class="math">L<sub>k</sub></span> depend solely on <span class="math">L<sub>0</sub> \dots L<sub>k-1</sub></span>, GPUs can compute the entire layer <span class="math">L<sub>k</sub></span> in a single SIMD kernel launch!</p>
               </div>
             </div>
           </div>
@@ -230,23 +230,23 @@
               <span class="slide-tag">Shortest Paths on General Graphs</span>
               <h2>Bellman-Ford: DP with at Most <span class="math">k</span> Hops</h2>
             </div>
-            <span class="slide-KeyTakeaway">Subproblem state is parameterized by hop count: <span class="math">d^{(k)}(v)</span></span>
+            <span class="slide-KeyTakeaway">Subproblem state is parameterized by hop count: <span class="math">d<sup>(k)</sup>(v)</span></span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Bellman-Ford Formulation (1958)</span></div>
                 <p>Given directed graph <span class="math">G = (V, E)</span> with arbitrary real edge weights (possibly negative!). Find shortest paths from source <span class="math">s</span>.</p>
-                <p><strong>Subproblem:</strong> Let <span class="math">d^{(k)}(v)</span> be the minimum length of an <span class="math">s</span>-<span class="math">v</span> path containing at most <span class="math">k</span> edges.</p>
+                <p><strong>Subproblem:</strong> Let <span class="math">d<sup>(k)</sup>(v)</span> be the minimum length of an <span class="math">s</span>-<span class="math">v</span> path containing at most <span class="math">k</span> edges.</p>
                 <div class="math-block">
-                  <span class="math">d^{(k)}(v) = \min\Big( d^{(k-1)}(v), \; \min_{(u, v) \in E} \{ d^{(k-1)}(u) + w(u, v) \} \Big)</span>
+                  <span class="math">d<sup>(k)</sup>(v) = \min\Big( d<sup>(k-1)</sup>(v), \; \min<sub>(u, v) ∈ E</sub> \{ d<sup>(k-1)</sup>(u) + w(u, v) \} \Big)</span>
                 </div>
-                <p><strong>Base Case:</strong> <span class="math">d^{(0)}(s) = 0</span>, and <span class="math">d^{(0)}(v) = \infty</span> for <span class="math">v \ne s</span>.</p>
+                <p><strong>Base Case:</strong> <span class="math">d<sup>(0)</sup>(s) = 0</span>, and <span class="math">d<sup>(0)</sup>(v) = ∈fty</span> for <span class="math">v ≠ s</span>.</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>The Simple Path Bound</span></div>
-                <p>In a graph without negative cycles, every shortest path is <strong>simple</strong> and contains at most <span class="math">|V| - 1</span> edges. Thus <span class="math">d^{(|V|-1)}(v)</span> is the true distance!</p>
+                <p>In a graph without negative cycles, every shortest path is <strong>simple</strong> and contains at most <span class="math">|V| - 1</span> edges. Thus <span class="math">d<sup>(|V|-1)</sup>(v)</span> is the true distance!</p>
               </div>
             </div>
 
@@ -255,9 +255,9 @@
                 <div class="box-title"><span>Negative Cycle Detection Invariant</span></div>
                 <p>Run the recurrence for one extra iteration <span class="math">k = |V|</span>:</p>
                 <div class="math-block">
-                  <span class="math">\exists (u, v) \in E : d^{(|V|-1)}(u) + w(u, v) < d^{(|V|-1)}(v) \iff \text{Negative Cycle!}</span>
+                  <span class="math">∃ (u, v) ∈ E : d<sup>(|V|-1)</sup>(u) + w(u, v) < d<sup>(|V|-1)</sup>(v) ⇔ \text{Negative Cycle!}</span>
                 </div>
-                <p>If any distance strictly decreases on step <span class="math">|V|</span>, a negative cycle exists and shortest path distance is <span class="math">-\infty</span>.</p>
+                <p>If any distance strictly decreases on step <span class="math">|V|</span>, a negative cycle exists and shortest path distance is <span class="math">-∈fty</span>.</p>
               </div>
 
               <div class="table-wrapper">
@@ -273,7 +273,7 @@
                   <tbody>
                     <tr>
                       <td><strong>Dijkstra</strong></td>
-                      <td>Non-negative <span class="math">w \ge 0</span></td>
+                      <td>Non-negative <span class="math">w ≥ 0</span></td>
                       <td class="cell-optimal"><span class="math">O(m + n \log n)</span></td>
                       <td>Greedy Priority Queue</td>
                     </tr>
@@ -315,11 +315,11 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Floyd-Warshall Recurrence (1962)</span></div>
                 <p>Number vertices <span class="math">V = \{1, 2, \dots, n\}</span>.</p>
-                <p><strong>Subproblem:</strong> Let <span class="math">d^{(k)}(i, j)</span> be the length of the shortest path from <span class="math">i</span> to <span class="math">j</span> whose intermediate vertices all belong to <span class="math">\{1, 2, \dots, k\}</span>.</p>
+                <p><strong>Subproblem:</strong> Let <span class="math">d<sup>(k)</sup>(i, j)</span> be the length of the shortest path from <span class="math">i</span> to <span class="math">j</span> whose intermediate vertices all belong to <span class="math">\{1, 2, \dots, k\}</span>.</p>
                 <div class="math-block">
-                  <span class="math">d^{(k)}(i, j) = \min\Big( d^{(k-1)}(i, j), \; d^{(k-1)}(i, k) + d^{(k-1)}(k, j) \Big)</span>
+                  <span class="math">d<sup>(k)</sup>(i, j) = \min\Big( d<sup>(k-1)</sup>(i, j), \; d<sup>(k-1)</sup>(i, k) + d<sup>(k-1)</sup>(k, j) \Big)</span>
                 </div>
-                <p><strong>Base Case (<span class="math">k = 0</span>):</strong> Direct edges <span class="math">d^{(0)}(i, j) = w(i, j)</span>, with <span class="math">d^{(0)}(i, i) = 0</span>.</p>
+                <p><strong>Base Case (<span class="math">k = 0</span>):</strong> Direct edges <span class="math">d<sup>(0)</sup>(i, j) = w(i, j)</span>, with <span class="math">d<sup>(0)</sup>(i, i) = 0</span>.</p>
               </div>
 
               <div class="insight-box">
@@ -337,12 +337,12 @@
                 <div class="box-title"><span>Why the Loop Order is Immutable</span></div>
                 <p><strong>The outer loop MUST be <span class="math">k</span>!</strong></p>
                 <p>If you put <span class="math">i</span> or <span class="math">j</span> on the outer loop, you compute paths using only some pairs before allowing vertex <span class="math">k</span> to mediate, violating the subproblem definition.</p>
-                <p>Total time: <span class="math">\Theta(n^3)</span>. Space: <span class="math">\Theta(n^2)</span> in place!</p>
+                <p>Total time: <span class="math">Θ(n<sup>3</sup>)</span>. Space: <span class="math">Θ(n<sup>2</sup>)</span> in place!</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>Transitive Closure (Warshall 1962)</span></div>
-                <p>Replacing <span class="math">\min</span> with logical OR (<span class="math">\lor</span>) and <span class="math">+</span> with logical AND (<span class="math">\land</span>) computes the reachability matrix / transitive closure in <span class="math">O(n^3)</span> bit operations.</p>
+                <p>Replacing <span class="math">\min</span> with logical OR (<span class="math">∨</span>) and <span class="math">+</span> with logical AND (<span class="math">∧</span>) computes the reachability matrix / transitive closure in <span class="math">O(n<sup>3</sup>)</span> bit operations.</p>
               </div>
             </div>
           </div>
@@ -366,21 +366,21 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Rooted Tree Subproblem</span></div>
-                <p>Given tree <span class="math">T = (V, E)</span> with vertex weights <span class="math">w(u) \ge 0</span>. Root <span class="math">T</span> arbitrarily at node <span class="math">r</span>.</p>
-                <p>For each node <span class="math">u</span> with children <span class="math">v \in \text{children}(u)</span>, define two mutual states for subtree <span class="math">T_u</span>:</p>
+                <p>Given tree <span class="math">T = (V, E)</span> with vertex weights <span class="math">w(u) ≥ 0</span>. Root <span class="math">T</span> arbitrarily at node <span class="math">r</span>.</p>
+                <p>For each node <span class="math">u</span> with children <span class="math">v ∈ \text{children}(u)</span>, define two mutual states for subtree <span class="math">T<sub>u</sub></span>:</p>
                 <ul class="clean-list">
-                  <li><span class="math">OPT_{\text{in}}(u)</span>: Maximum weight in <span class="math">T_u</span> assuming <span class="math">u</span> IS included.</li>
-                  <li><span class="math">OPT_{\text{out}}(u)</span>: Maximum weight in <span class="math">T_u</span> assuming <span class="math">u</span> IS NOT included.</li>
+                  <li><span class="math">OPT<sub>\text{in</sub>}(u)</span>: Maximum weight in <span class="math">T<sub>u</sub></span> assuming <span class="math">u</span> IS included.</li>
+                  <li><span class="math">OPT<sub>\text{out</sub>}(u)</span>: Maximum weight in <span class="math">T<sub>u</sub></span> assuming <span class="math">u</span> IS NOT included.</li>
                 </ul>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>Tree Recurrence</span></div>
                 <div class="math-block">
-                  <span class="math">OPT_{\text{in}}(u) = w(u) + \sum_{v \in \text{children}(u)} OPT_{\text{out}}(v)</span>
+                  <span class="math">OPT<sub>\text{in</sub>}(u) = w(u) + ∑<sub>v ∈ \text{children</sub>(u)} OPT<sub>\text{out</sub>}(v)</span>
                 </div>
                 <div class="math-block">
-                  <span class="math">OPT_{\text{out}}(u) = \sum_{v \in \text{children}(u)} \max\Big( OPT_{\text{in}}(v), \; OPT_{\text{out}}(v) \Big)</span>
+                  <span class="math">OPT<sub>\text{out</sub>}(u) = ∑<sub>v ∈ \text{children</sub>(u)} \max\Big( OPT<sub>\text{in</sub>}(v), \; OPT<sub>\text{out</sub>}(v) \Big)</span>
                 </div>
               </div>
             </div>
@@ -388,13 +388,13 @@
             <div class="stack">
               <div class="proof-box">
                 <div class="box-title"><span>Why Subtrees are Completely Independent</span></div>
-                <p>In a tree, deleting root <span class="math">u</span> breaks <span class="math">T_u</span> into completely <strong>disjoint connected components</strong> for each child <span class="math">v</span>!</p>
+                <p>In a tree, deleting root <span class="math">u</span> breaks <span class="math">T<sub>u</sub></span> into completely <strong>disjoint connected components</strong> for each child <span class="math">v</span>!</p>
                 <p>There are no cross-edges between child subtrees. Therefore, we can sum their optimal values independently without coordinating choices across siblings!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Linear Time Guarantee</span></div>
-                <p>Using a post-order traversal (DFS), each node is visited once, and each edge is traversed once. Total runtime is strictly <span class="math">\Theta(n)</span>!</p>
+                <p>Using a post-order traversal (DFS), each node is visited once, and each edge is traversed once. Total runtime is strictly <span class="math">Θ(n)</span>!</p>
               </div>
             </div>
           </div>
@@ -493,7 +493,7 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Exponential Compression</span>
-              <h2>Bitmask DP: Held-Karp TSP (<span class="math">O(n^2 2^n)</span>)</h2>
+              <h2>Bitmask DP: Held-Karp TSP (<span class="math">O(n<sup>2</sup> 2<sup>n</sup>)</span>)</h2>
             </div>
             <span class="slide-KeyTakeaway">Compressing the subset of visited vertices into an integer bitmask</span>
           </div>
@@ -502,14 +502,14 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Traveling Salesperson Problem (TSP)</span></div>
                 <p>Find the shortest Hamiltonian cycle visiting all <span class="math">n</span> cities.</p>
-                <p>Brute force evaluates <span class="math">(n-1)! \approx \sqrt{2\pi n}(n/e)^n</span> permutations. For <span class="math">n = 20</span>, <span class="math">19! \approx 1.2 \times 10^{17}</span> operations (impossible!).</p>
+                <p>Brute force evaluates <span class="math">(n-1)! ≈ \sqrt{2π n}(n/e)<sup>n</sup></span> permutations. For <span class="math">n = 20</span>, <span class="math">19! ≈ 1.2 × 10<sup>17</sup></span> operations (impossible!).</p>
                 <p><strong>Michael Held &amp; Richard Karp (1962):</strong> The exact path taken through visited vertices does not matter—only <strong>which subset <span class="math">S</span> was visited</strong> and <strong>which vertex <span class="math">v</span> is current</strong>!</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>Bitmask State Representation</span></div>
-                <p>Let <span class="math">S \subseteq V</span> be encoded as an integer bitmask: <span class="math">i \in S \iff (S \ \& \ (1 \ll i)) \ne 0</span>.</p>
-                <p><span class="math">C(S, v)</span> is the min-cost path starting at vertex 1, visiting exactly vertices in <span class="math">S</span>, ending at <span class="math">v \in S</span>.</p>
+                <p>Let <span class="math">S ⊆ V</span> be encoded as an integer bitmask: <span class="math">i ∈ S ⇔ (S \ \& \ (1 \ll i)) ≠ 0</span>.</p>
+                <p><span class="math">C(S, v)</span> is the min-cost path starting at vertex 1, visiting exactly vertices in <span class="math">S</span>, ending at <span class="math">v ∈ S</span>.</p>
               </div>
             </div>
 
@@ -517,10 +517,10 @@
               <div class="proof-box">
                 <div class="box-title"><span>Held-Karp Recurrence</span></div>
                 <div class="math-block">
-                  <span class="math">C(S, v) = \min_{u \in S \setminus \{v\}} \Big( C(S \setminus \{v\}, \; u) + \text{dist}(u, v) \Big)</span>
+                  <span class="math">C(S, v) = \min<sub>u ∈ S \setminus \{v\</sub>} \Big( C(S \setminus \{v\}, \; u) + \text{dist}(u, v) \Big)</span>
                 </div>
                 <p><strong>Base Case:</strong> <span class="math">C(\{1\}, 1) = 0</span>.</p>
-                <p><strong>Final Tour Closure:</strong> <span class="math">\min_{v \ne 1} (C(V, v) + \text{dist}(v, 1))</span>.</p>
+                <p><strong>Final Tour Closure:</strong> <span class="math">\min<sub>v ≠ 1</sub> (C(V, v) + \text{dist}(v, 1))</span>.</p>
               </div>
 
               <div class="table-wrapper">
@@ -529,27 +529,27 @@
                     <tr>
                       <th><span class="math">n</span></th>
                       <th>Brute Force <span class="math">n!</span></th>
-                      <th>Held-Karp <span class="math">n^2 2^n</span></th>
+                      <th>Held-Karp <span class="math">n<sup>2</sup> 2<sup>n</sup></span></th>
                       <th>Speedup Factor</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td><strong>10</strong></td>
-                      <td><span class="math">3.6 \times 10^6</span></td>
-                      <td><span class="math">1.0 \times 10^5</span></td>
+                      <td><span class="math">3.6 × 10<sup>6</sup></span></td>
+                      <td><span class="math">1.0 × 10<sup>5</sup></span></td>
                       <td>36x</td>
                     </tr>
                     <tr>
                       <td><strong>15</strong></td>
-                      <td><span class="math">1.3 \times 10^{12}</span></td>
-                      <td><span class="math">7.3 \times 10^6</span></td>
+                      <td><span class="math">1.3 × 10<sup>12</sup></span></td>
+                      <td><span class="math">7.3 × 10<sup>6</sup></span></td>
                       <td>178,000x</td>
                     </tr>
                     <tr>
                       <td><strong>20</strong></td>
-                      <td><span class="math">2.4 \times 10^{18}</span></td>
-                      <td><span class="math">4.1 \times 10^8</span></td>
+                      <td><span class="math">2.4 × 10<sup>18</sup></span></td>
+                      <td><span class="math">4.1 × 10<sup>8</sup></span></td>
                       <td class="cell-optimal"><strong>5.8 Billion x</strong></td>
                     </tr>
                   </tbody>
@@ -571,15 +571,15 @@
               <span class="slide-tag">Signature Case Study</span>
               <h2>Stratified Triangular Pyramid Digraph (<span class="math">k</span>-Level Lattice)</h2>
             </div>
-            <span class="slide-KeyTakeaway">Geometric coordinate invariance collapses <span class="math">O(N!)</span> brute force to <span class="math">\Theta(k^3) = \Theta(N)</span></span>
+            <span class="slide-KeyTakeaway">Geometric coordinate invariance collapses <span class="math">O(N!)</span> brute force to <span class="math">Θ(k<sup>3</sup>) = Θ(N)</span></span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Lattice Geometry</span></div>
-                <p>A 3D simplicial lattice with <span class="math">k</span> horizontal layers. Layer <span class="math">l \in \{0, \dots, k-1\}</span> contains a triangular array of <span class="math">\frac{(l+1)(l+2)}{2}</span> vertices indexed by <span class="math">(l, r, c)</span> with <span class="math">0 \le r \le l</span> and <span class="math">0 \le c \le r</span>.</p>
+                <p>A 3D simplicial lattice with <span class="math">k</span> horizontal layers. Layer <span class="math">l ∈ \{0, \dots, k-1\}</span> contains a triangular array of <span class="math">\frac{(l+1)(l+2)}{2}</span> vertices indexed by <span class="math">(l, r, c)</span> with <span class="math">0 ≤ r ≤ l</span> and <span class="math">0 ≤ c ≤ r</span>.</p>
                 <div class="math-block">
-                  <span class="math">N = \sum_{l=0}^{k-1} \frac{(l+1)(l+2)}{2} = \frac{k(k+1)(k+2)}{6} = \Theta(k^3)</span>
+                  <span class="math">N = ∑<sub>l=0</sub><sup>k-1</sup> \frac{(l+1)(l+2)}{2} = \frac{k(k+1)(k+2)}{6} = Θ(k<sup>3</sup>)</span>
                 </div>
                 <p>Transitions flow strictly downward from <span class="math">l</span> to <span class="math">l+1</span> along three descent directions:</p>
                 <div class="math-block">
@@ -598,14 +598,14 @@
                 <div class="box-title"><span>The Triangular Pyramid DP Recurrence</span></div>
                 <p>Let <span class="math">dp[l, r, c]</span> be the optimal path weight from the apex <span class="math">(0,0,0)</span> down to node <span class="math">(l, r, c)</span>:</p>
                 <div class="math-block">
-                  <span class="math">dp[l, r, c] = w(l, r, c) + \max \begin{cases} dp[l-1, r, c] & \text{(if } r \le l-1 \text{ and } c \le r\text{)} \\ dp[l-1, r-1, c] & \text{(if } r \ge 1 \text{ and } c \le r-1\text{)} \\ dp[l-1, r-1, c-1] & \text{(if } r \ge 1 \text{ and } c \ge 1\text{)} \end{cases}</span>
+                  <span class="math">dp[l, r, c] = w(l, r, c) + \max \begin{cases} dp[l-1, r, c] & \text{(if } r ≤ l-1 \text{ and } c ≤ r\text{)} \\ dp[l-1, r-1, c] & \text{(if } r ≥ 1 \text{ and } c ≤ r-1\text{)} \\ dp[l-1, r-1, c-1] & \text{(if } r ≥ 1 \text{ and } c ≥ 1\text{)} \end{cases}</span>
                 </div>
               </div>
 
               <div class="proof-box">
                 <div class="box-title"><span>Complexity Breakthrough</span></div>
-                <p>Brute force path exploration faces <span class="math">3^{k-1} = 3^{\Theta(N^{1/3})}</span> paths. DP evaluates every vertex exactly once, performing 3 comparisons per node!</p>
-                <p><strong>Total Runtime:</strong> <span class="math">\Theta(N) = \Theta(k^3)</span> — strictly linear in the number of vertices!</p>
+                <p>Brute force path exploration faces <span class="math">3<sup>k-1</sup> = 3<sup>Θ(N^{1/3</sup>)}</span> paths. DP evaluates every vertex exactly once, performing 3 comparisons per node!</p>
+                <p><strong>Total Runtime:</strong> <span class="math">Θ(N) = Θ(k<sup>3</sup>)</span> — strictly linear in the number of vertices!</p>
               </div>
             </div>
           </div>
@@ -694,7 +694,7 @@
 
               <div class="invariant-box">
                 <div class="box-title"><span>Rolling Space Compression</span></div>
-                <p>To compute layer <span class="math">l</span>, only layer <span class="math">l-1</span> is required. Memory compresses from <span class="math">\Theta(k^3)</span> to <span class="math">\Theta(k^2)</span>!</p>
+                <p>To compute layer <span class="math">l</span>, only layer <span class="math">l-1</span> is required. Memory compresses from <span class="math">Θ(k<sup>3</sup>)</span> to <span class="math">Θ(k<sup>2</sup>)</span>!</p>
               </div>
             </div>
           </div>
@@ -719,9 +719,9 @@
               <div class="theorem-box">
                 <div class="box-title"><span>The 2-Row Alternating Buffer</span></div>
                 <p>In 0/1 Knapsack, LCS, and Edit Distance, <span class="math">dp[i][w]</span> depends strictly on row <span class="math">i-1</span>.</p>
-                <p>Replace the full <span class="math">n \times W</span> table with two rows of size <span class="math">W + 1</span>:</p>
+                <p>Replace the full <span class="math">n × W</span> table with two rows of size <span class="math">W + 1</span>:</p>
                 <div class="math-block">
-                  <span class="math">dp[i \pmod 2][w] = \max\Big( dp[(i-1) \pmod 2][w], \; dp[(i-1) \pmod 2][w - w_i] + v_i \Big)</span>
+                  <span class="math">dp[i ±od 2][w] = \max\Big( dp[(i-1) ±od 2][w], \; dp[(i-1) ±od 2][w - w<sub>i</sub>] + v<sub>i</sub> \Big)</span>
                 </div>
                 <p><strong>Space drops from <span class="math">O(nW)</span> to <span class="math">O(W)</span>!</strong></p>
               </div>
@@ -745,7 +745,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Forward vs. Reverse</span></div>
-                <p>Iterating <code>w</code> forward (<span class="math">w_i \to W</span>) computes <strong>Unbounded Knapsack</strong>! Iterating in reverse computes <strong>0/1 Knapsack</strong>.</p>
+                <p>Iterating <code>w</code> forward (<span class="math">w<sub>i</sub> \to W</span>) computes <strong>Unbounded Knapsack</strong>! Iterating in reverse computes <strong>0/1 Knapsack</strong>.</p>
               </div>
             </div>
           </div>
@@ -769,10 +769,10 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>The Space-Time Conundrum</span></div>
-                <p>In sequence alignment (human genome of length <span class="math">3 \times 10^9</span>), storing the full table requires <span class="math">O(mn) \approx 9 \times 10^{18}</span> bytes (9 Exabytes!).</p>
+                <p>In sequence alignment (human genome of length <span class="math">3 × 10<sup>9</sup></span>), storing the full table requires <span class="math">O(mn) ≈ 9 × 10<sup>18</sup></span> bytes (9 Exabytes!).</p>
                 <p>Dan Hirschberg combined <strong>Divide and Conquer</strong> with <strong>Dynamic Programming</strong> to find the full alignment in:</p>
                 <div class="math-block">
-                  <span class="math">\text{Space} = O(m + n), \quad \text{Time} = O(m \cdot n)</span>
+                  <span class="math">\text{Space} = O(m + n), \quad \text{Time} = O(m · n)</span>
                 </div>
               </div>
 
@@ -788,11 +788,11 @@
                 <ol class="clean-list">
                   <li class="fragment">Run forward 1D DP from <span class="math">(0,0)</span> to row <span class="math">mid</span>: computes <span class="math">F[j] = \text{cost}(X[1..mid], Y[1..j])</span>.</li>
                   <li class="fragment">Run backward 1D DP from <span class="math">(m,n)</span> to row <span class="math">mid</span>: computes <span class="math">B[j] = \text{cost}(X[mid+1..m], Y[j+1..n])</span>.</li>
-                  <li class="fragment">Find optimal crossing column: <span class="math">k^* = \arg\min_j (F[j] + B[j])</span>.</li>
-                  <li class="fragment">Recurse on top-left <span class="math">(X_{1..mid}, Y_{1..k^*})</span> and bottom-right <span class="math">(X_{mid+1..m}, Y_{k^*+1..n})</span>!</li>
+                  <li class="fragment">Find optimal crossing column: <span class="math">k^* = \arg\min<sub>j</sub> (F[j] + B[j])</span>.</li>
+                  <li class="fragment">Recurse on top-left <span class="math">(X<sub>1..mid</sub>, Y<sub>1..k^*</sub>)</span> and bottom-right <span class="math">(X<sub>mid+1..m</sub>, Y<sub>k^*+1..n</sub>)</span>!</li>
                 </ol>
                 <div class="math-block">
-                  <span class="math">T(m, n) = mn + T\left(\frac{m}{2}, k^*\right) + T\left(\frac{m}{2}, n - k^*\right) \le 2mn = O(mn) \quad \text{∎}</span>
+                  <span class="math">T(m, n) = mn + T≤ft(\frac{m}{2}, k^*\right) + T≤ft(\frac{m}{2}, n - k^*\right) ≤ 2mn = O(mn) \quad \text{∎}</span>
                 </div>
               </div>
             </div>
@@ -850,7 +850,7 @@
 </code></pre>
             <div class="insight-box">
               <div class="box-title"><span>Verification Note</span></div>
-              <p>The pyramid solver runs in <span class="math">\Theta(k^3)</span> time and <span class="math">\Theta(k^3)</span> space (compressible to <span class="math">\Theta(k^2)</span> using rolling layer arrays), achieving exact optimality over all <span class="math">3^{k-1}</span> descent paths.</p>
+              <p>The pyramid solver runs in <span class="math">Θ(k<sup>3</sup>)</span> time and <span class="math">Θ(k<sup>3</sup>)</span> space (compressible to <span class="math">Θ(k<sup>2</sup>)</span> using rolling layer arrays), achieving exact optimality over all <span class="math">3<sup>k-1</sup></span> descent paths.</p>
             </div>
           </div>
           <aside class="notes">
@@ -872,11 +872,11 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> Why can Floyd-Warshall's all-pairs shortest path algorithm be implemented with a single <span class="math">n \times n</span> 2D matrix in place, without overwriting values needed by other cells in stage <span class="math">k</span>?
+                <strong>Question 1:</strong> Why can Floyd-Warshall's all-pairs shortest path algorithm be implemented with a single <span class="math">n × n</span> 2D matrix in place, without overwriting values needed by other cells in stage <span class="math">k</span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In stage k, updating d[i][j] uses d[i][k] and d[k][j]. But for row k and column k, d[i][k] = min(d[i][k], d[i][k] + d[k][k]) = d[i][k] (since d[k][k] = 0). Thus row k and col k never change value during iteration k, making in-place overwriting completely safe!">
-                  <strong>A.</strong> Because values in row <span class="math">k</span> and column <span class="math">k</span> remain strictly unchanged during stage <span class="math">k</span> (<span class="math">d^{(k)}(i, k) = d^{(k-1)}(i, k)</span>).
+                  <strong>A.</strong> Because values in row <span class="math">k</span> and column <span class="math">k</span> remain strictly unchanged during stage <span class="math">k</span> (<span class="math">d<sup>(k)</sup>(i, k) = d<sup>(k-1)</sup>(i, k)</span>).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix symmetry only holds for undirected graphs with symmetric weights, but Floyd-Warshall works for directed graphs.">
                   <strong>B.</strong> Because the distance matrix is always symmetric (<span class="math">d[i][j] = d[j][i]</span>).
@@ -900,7 +900,7 @@
                   <strong>A.</strong> The Master Theorem case 2 yields <span class="math">O(mn \log m)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! At the root, work is mn. At level 1, work is (m/2)*k* + (m/2)*(n - k*) = mn/2. At level 2, work is mn/4. The total work forms a geometric series mn(1 + 1/2 + 1/4 + ...) <= 2mn = O(mn)!">
-                  <strong>B.</strong> The work at each recursion level halves (<span class="math">mn + \frac{mn}{2} + \frac{mn}{4} + \cdots</span>), summing to a convergent geometric series <span class="math">\le 2mn</span>.
+                  <strong>B.</strong> The work at each recursion level halves (<span class="math">mn + \frac{mn}{2} + \frac{mn}{4} + ·s</span>), summing to a convergent geometric series <span class="math">≤ 2mn</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Hirschberg is exact and finds the identical global alignment as standard Needleman-Wunsch.">
                   <strong>C.</strong> Because Hirschberg only approximates the alignment without checking all characters.

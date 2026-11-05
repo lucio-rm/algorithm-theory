@@ -95,7 +95,7 @@
               </div>
               <div class="invariant-box">
                 <div class="box-title"><span>Structural Invariant</span></div>
-                <p>At iteration <span class="math">k</span>, the maintained state <span class="math">S_k</span> satisfies <span class="math">\text{OPT}(S_k) = \text{OPT}</span>.</p>
+                <p>At iteration <span class="math">k</span>, the maintained state <span class="math">S<sub>k</sub></span> satisfies <span class="math">\text{OPT}(S<sub>k</sub>) = \text{OPT}</span>.</p>
               </div>
             </div>
           </div>
@@ -120,9 +120,9 @@
             </div>
             <div class="proof-box stack">
               <div class="box-title"><span>Proof by Induction &amp; Exchange</span></div>
-              <p class="fragment"><span class="step-badge">1</span><strong>Base Case (<span class="math">k = 0</span>):</strong> The empty prefix <span class="math">A_0 = \emptyset</span> is trivially extendable to an optimal solution <span class="math">O^*</span>.</p>
-              <p class="fragment"><span class="step-badge">2</span><strong>Inductive Step:</strong> Suppose <span class="math">A_{k-1} \subseteq O^*</span>. Let <span class="math">x_k</span> be the algorithm's choice and <span class="math">y_k \in O^* \setminus A_{k-1}</span> be the earliest-finishing element in <span class="math">O^*</span>.</p>
-              <p class="fragment"><span class="step-badge">3</span><strong>Exchange Property:</strong> By our selection rule, <span class="math">f(x_k) \le f(y_k)</span>. Replacing <span class="math">y_k</span> with <span class="math">x_k</span> yields <span class="math">O' = (O^* \setminus \{y_k\}) \cup \{x_k\}</span>, which remains feasible and has equal cardinality. <span class="qed">∎</span></p>
+              <p class="fragment"><span class="step-badge">1</span><strong>Base Case (<span class="math">k = 0</span>):</strong> The empty prefix <span class="math">A<sub>0</sub> = \emptyset</span> is trivially extendable to an optimal solution <span class="math">O^*</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Inductive Step:</strong> Suppose <span class="math">A<sub>k-1</sub> ⊆ O^*</span>. Let <span class="math">x<sub>k</sub></span> be the algorithm's choice and <span class="math">y<sub>k</sub> ∈ O^* \setminus A<sub>k-1</sub></span> be the earliest-finishing element in <span class="math">O^*</span>.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Exchange Property:</strong> By our selection rule, <span class="math">f(x<sub>k</sub>) ≤ f(y<sub>k</sub>)</span>. Replacing <span class="math">y<sub>k</sub></span> with <span class="math">x<sub>k</sub></span> yields <span class="math">O' = (O^* \setminus \{y<sub>k</sub>\}) ∪ \{x<sub>k</sub>\}</span>, which remains feasible and has equal cardinality. <span class="qed">∎</span></p>
             </div>
           </div>
           <aside class="notes">
@@ -155,8 +155,8 @@
                 <thead>
                   <tr>
                     <th>Step</th>
-                    <th>Candidate <span class="math">[s_i, f_i)</span></th>
-                    <th>Condition <span class="math">s_i \ge \text{last\_end}</span></th>
+                    <th>Candidate <span class="math">[s<sub>i</sub>, f<sub>i</sub>)</span></th>
+                    <th>Condition <span class="math">s<sub>i</sub> ≥ \text{last\<sub>end</sub>}</span></th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -200,7 +200,7 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                Suppose we modify unweighted Interval Scheduling so that each interval <span class="math">i</span> has a positive weight <span class="math">w_i &gt; 0</span>. Does sorting by earliest finish time still guarantee an optimal solution?
+                Suppose we modify unweighted Interval Scheduling so that each interval <span class="math">i</span> has a positive weight <span class="math">w<sub>i</sub> &gt; 0</span>. Does sorting by earliest finish time still guarantee an optimal solution?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="A single long interval of weight 1000 can be blocked by an early-finishing interval of weight 1.">
@@ -210,7 +210,7 @@
                   <strong>B.</strong> No, a light early-finishing interval can block a much heavier interval; we need Dynamic Programming.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Sorting by weight alone fails when a weight-10 interval overlaps two compatible weight-8 intervals.">
-                  <strong>C.</strong> No, but sorting greedily by maximum weight <span class="math">w_i</span> solves it optimally.
+                  <strong>C.</strong> No, but sorting greedily by maximum weight <span class="math">w<sub>i</sub></span> solves it optimally.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Weighted Interval Scheduling is solvable in O(n log n) time via Dynamic Programming, so it is in P.">
                   <strong>D.</strong> No, because Weighted Interval Scheduling is NP-hard.

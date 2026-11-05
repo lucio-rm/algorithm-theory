@@ -51,11 +51,15 @@ flowchart TD
         A11["02.11 Fine-Grained Complexity (3SUM, APSP, SETH)"]
     end
 
-    subgraph S3["Stage 03: Beyond Theory of Algorithms"]
-        B1["03.01 Algorithmic Game Theory & Mechanism Design"]
-        B2["03.02 Information Theory & Communication Complexity"]
-        B3["03.03 Computability, Infinite Words & Verification"]
-        B4["03.04 Connected Fields (Spectral Graph Theory, Lattices, DP, Conformal)"]
+    subgraph S3["Stage 03: The Multiverse of Algorithmic Theory (8 Disciplinary Branches)"]
+        B1["03.01 Economics & Game Theory (Amber)"]
+        B2["03.02 Biology & Evolutionary Search (Emerald)"]
+        B3["03.03 Physics & Quantum Computation (Violet)"]
+        B4["03.04 Cognitive Science & RL (Rose)"]
+        B5["03.05 Algebra, Number Theory & Lattice Crypto (Indigo)"]
+        B6["03.06 Information Theory & Coding (Teal)"]
+        B7["03.07 Distributed Systems & Consensus (Orange)"]
+        B8["03.08 Computational Geometry & TDA (Lime)"]
     end
 
     subgraph S4["Stage 04: Scientific Research Frontier"]
@@ -80,7 +84,7 @@ The repository is organized into five progressive pedagogical stages, accompanie
 
 ```text
 theory-of-algorithms/
-├── index.html                     # Offline interactive root dashboard (Timeline + Study Path)
+├── index.html                     # Offline interactive root dashboard (Multiverse Universe + Study Path + Timeline)
 ├── README.md                      # Primary repository documentation
 ├── state.md                       # Current execution state and milestones
 │
@@ -97,7 +101,7 @@ theory-of-algorithms/
 │   ├── elementary-algorithms/     # Divide-and-conquer sorting, linear selection, binary search
 │   └── diagnostic-exercises/      # Self-evaluation diagnostic assessments
 │
-├── 01-core-tda/                   # Stage 01: Core Theory of Algorithms (FIUBA Curriculum)
+├── 01-core-tda/                   # Stage 01: Core Theory of Algorithms (The Sacred Timeline)
 │   ├── divide-and-conquer/        # Karatsuba, Strassen, Closest Pair, Median of Medians
 │   ├── greedy/                    # Exchange arguments, matroid basis, interval scheduling, Huffman
 │   ├── backtracking/              # State trees, pruning bounds, Branch and Bound, TSP
@@ -121,7 +125,9 @@ theory-of-algorithms/
 │   ├── metric-embeddings-bourgain-and-frt/
 │   └── fine-grained-complexity/
 │
-├── 03-beyond-tda/                 # Stage 03: Intersections and Neighboring Theoretical Fields
+├── 03-beyond-tda/                 # Stage 03: The Algorithmic Multiverse (8 Disciplinary Branches)
+│   ├── multiverse-algorithmic-branches.md # Master Multiverse architecture & Sacred Timeline map
+│   ├── branches/                  # 8 Graduate-to-PhD Monographs (Econ, Bio, Quantum, CogSci, Algebra, Info, Distrib, Geom)
 │   ├── algorithmic-game-theory/   # Nash equilibria, CFR Kuhn Poker, Myerson auctions, PoA smoothness
 │   ├── evolutionary-algorithms/   # Genetic Algorithms, Schema Theorem, DE, CMA-ES, SA, ACO, PSO
 │   ├── information-theory/        # Shannon entropy, Pinsker inequality, communication complexity

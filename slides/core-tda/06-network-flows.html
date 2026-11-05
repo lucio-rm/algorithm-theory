@@ -50,11 +50,11 @@
             </div>
             <div class="meta-card">
               <h4>Fundamental Duality</h4>
-              <p>Max-Flow Min-Cut: <span class="math">\max_f |f| = \min_{(S,T)} c(S, T)</span></p>
+              <p>Max-Flow Min-Cut: <span class="math">\max<sub>f</sub> |f| = \min<sub>(S,T)</sub> c(S, T)</span></p>
             </div>
             <div class="meta-card">
               <h4>Key Algorithms</h4>
-              <p>Ford-Fulkerson, Edmonds-Karp <span class="math">O(VE^2)</span>, Dinic <span class="math">O(V^2E)</span></p>
+              <p>Ford-Fulkerson, Edmonds-Karp <span class="math">O(VE<sup>2</sup>)</span>, Dinic <span class="math">O(V<sup>2E</sup>)</span></p>
             </div>
             <div class="meta-card">
               <h4>Navigation &amp; Controls</h4>
@@ -81,14 +81,14 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Definition: Flow Network <span class="math">\mathcal{N} = (G, c, s, t)</span></span></div>
-                <p>A directed graph <span class="math">G = (V, E)</span> with non-negative capacity function <span class="math">c : E \to \mathbb{R}_{\ge 0}</span>, source <span class="math">s \in V</span>, and sink <span class="math">t \in V</span>.</p>
-                <p>An <span class="math">s</span>-<span class="math">t</span> <strong>flow</strong> is a function <span class="math">f : E \to \mathbb{R}_{\ge 0}</span> satisfying:</p>
+                <p>A directed graph <span class="math">G = (V, E)</span> with non-negative capacity function <span class="math">c : E \to \mathbb{R}<sub>≥ 0</sub></span>, source <span class="math">s ∈ V</span>, and sink <span class="math">t ∈ V</span>.</p>
+                <p>An <span class="math">s</span>-<span class="math">t</span> <strong>flow</strong> is a function <span class="math">f : E \to \mathbb{R}<sub>≥ 0</sub></span> satisfying:</p>
                 <ol class="clean-list">
-                  <li><strong>Capacity Constraint:</strong> For all <span class="math">e \in E</span>, <span class="math">0 \le f(e) \le c(e)</span>.</li>
-                  <li><strong>Flow Conservation:</strong> For all <span class="math">v \in V \setminus \{s, t\}</span>:</li>
+                  <li><strong>Capacity Constraint:</strong> For all <span class="math">e ∈ E</span>, <span class="math">0 ≤ f(e) ≤ c(e)</span>.</li>
+                  <li><strong>Flow Conservation:</strong> For all <span class="math">v ∈ V \setminus \{s, t\}</span>:</li>
                 </ol>
                 <div class="math-block">
-                  <span class="math">\sum_{u : (u,v) \in E} f(u, v) = \sum_{w : (v,w) \in E} f(v, w)</span>
+                  <span class="math">∑<sub>u : (u,v) ∈ E</sub> f(u, v) = ∑<sub>w : (v,w) ∈ E</sub> f(v, w)</span>
                 </div>
               </div>
 
@@ -96,7 +96,7 @@
                 <div class="box-title"><span>Net Flow Value <span class="math">|f|</span></span></div>
                 <p>The total net volume leaving source <span class="math">s</span> equals the net volume arriving at sink <span class="math">t</span>:</p>
                 <div class="math-block">
-                  <span class="math">|f| \triangleq \sum_{v : (s,v) \in E} f(s, v) - \sum_{u : (u,s) \in E} f(u, s)</span>
+                  <span class="math">|f| \triangleq ∑<sub>v : (s,v) ∈ E</sub> f(s, v) - ∑<sub>u : (u,s) ∈ E</sub> f(u, s)</span>
                 </div>
               </div>
             </div>
@@ -115,7 +115,7 @@
                     <tr>
                       <td><strong>Arc Capacity <span class="math">c(e)</span></strong></td>
                       <td>Pipe diameter / link bandwidth</td>
-                      <td>Upper bound on throughput: <span class="math">f(e) \le c(e)</span></td>
+                      <td>Upper bound on throughput: <span class="math">f(e) ≤ c(e)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Intermediate Node <span class="math">v</span></strong></td>
@@ -162,25 +162,25 @@
               </div>
 
               <div class="theorem-box">
-                <div class="box-title"><span>Definition: Residual Graph <span class="math">G_f</span></span></div>
-                <p>Given network <span class="math">G = (V, E)</span> and flow <span class="math">f</span>, the residual network <span class="math">G_f = (V, E_f)</span> has capacities:</p>
+                <div class="box-title"><span>Definition: Residual Graph <span class="math">G<sub>f</sub></span></span></div>
+                <p>Given network <span class="math">G = (V, E)</span> and flow <span class="math">f</span>, the residual network <span class="math">G<sub>f</sub> = (V, E<sub>f</sub>)</span> has capacities:</p>
                 <div class="math-block">
-                  <span class="math">c_f(u, v) = \begin{cases} c(u, v) - f(u, v) & \text{if } (u,v) \in E \quad \text{(Forward: can push more)} \\ f(v, u) & \text{if } (v,u) \in E \quad \text{(Backward: can cancel flow)} \end{cases}</span>
+                  <span class="math">c<sub>f</sub>(u, v) = \begin{cases} c(u, v) - f(u, v) & \text{if } (u,v) ∈ E \quad \text{(Forward: can push more)} \\ f(v, u) & \text{if } (v,u) ∈ E \quad \text{(Backward: can cancel flow)} \end{cases}</span>
                 </div>
-                <p>Arc <span class="math">(u, v)</span> exists in <span class="math">E_f</span> if and only if <span class="math">c_f(u, v) > 0</span>.</p>
+                <p>Arc <span class="math">(u, v)</span> exists in <span class="math">E<sub>f</sub></span> if and only if <span class="math">c<sub>f</sub>(u, v) > 0</span>.</p>
               </div>
             </div>
 
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>The Cancellation Principle</span></div>
-                <p>Pushing <span class="math">\Delta</span> units along backward arc <span class="math">(v, u) \in E_f</span> does <em>not</em> send flow backward in the physical world; it <strong>decreases</strong> the forward flow on <span class="math">(u, v)</span> from <span class="math">f(u, v)</span> to <span class="math">f(u, v) - \Delta</span>.</p>
+                <p>Pushing <span class="math">Δ</span> units along backward arc <span class="math">(v, u) ∈ E<sub>f</sub></span> does <em>not</em> send flow backward in the physical world; it <strong>decreases</strong> the forward flow on <span class="math">(u, v)</span> from <span class="math">f(u, v)</span> to <span class="math">f(u, v) - Δ</span>.</p>
                 <p>This frees up capacity at <span class="math">u</span> and redirects it to another downstream recipient, effectively rerouting prior flow without restarting from scratch!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Flow Augmentation Invariant</span></div>
-                <p>If <span class="math">f</span> is feasible in <span class="math">G</span> and <span class="math">f'</span> is feasible in <span class="math">G_f</span>, then <span class="math">f + f'</span> is a valid feasible flow in <span class="math">G</span> with value <span class="math">|f + f'| = |f| + |f'|</span>.</p>
+                <p>If <span class="math">f</span> is feasible in <span class="math">G</span> and <span class="math">f'</span> is feasible in <span class="math">G<sub>f</sub></span>, then <span class="math">f + f'</span> is a valid feasible flow in <span class="math">G</span> with value <span class="math">|f + f'| = |f| + |f'|</span>.</p>
               </div>
             </div>
           </div>
@@ -196,7 +196,7 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Visualizing Residual Operations</span>
-              <h2>Original Flow Network vs. Residual Graph <span class="math">G_f</span></h2>
+              <h2>Original Flow Network vs. Residual Graph <span class="math">G<sub>f</sub></span></h2>
             </div>
             <span class="slide-KeyTakeaway">Green forward arcs show available headroom; dashed red arcs show flow cancellation</span>
           </div>
@@ -293,7 +293,7 @@
                 <text x="510" y="200" fill="var(--accent-emerald)" font-size="10" font-weight="bold">2</text>
               </svg>
               <div class="diagram-caption">
-                Left: Network <span class="math">G</span> carrying flow <span class="math">|f| = 11</span>. Saturated arc <span class="math">(s, v)</span> has zero headroom. Right: Residual graph <span class="math">G_f</span>. Notice backward arc <span class="math">(v, s)</span> with capacity 4 allowing flow undo.
+                Left: Network <span class="math">G</span> carrying flow <span class="math">|f| = 11</span>. Saturated arc <span class="math">(s, v)</span> has zero headroom. Right: Residual graph <span class="math">G<sub>f</sub></span>. Notice backward arc <span class="math">(v, s)</span> with capacity 4 allowing flow undo.
               </div>
             </div>
 
@@ -301,15 +301,15 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Residual Graph Invariants</span></div>
                 <ol class="clean-list">
-                  <li class="fragment">Forward arc <span class="math">c_f(u,v) = c(u,v) - f(u,v)</span> measures remaining headroom.</li>
-                  <li class="fragment">Backward arc <span class="math">c_f(v,u) = f(u,v)</span> measures reversible flow.</li>
-                  <li class="fragment">An arc is present in <span class="math">G_f</span> iff <span class="math">c_f(e) > 0</span>. Saturated arcs drop out entirely!</li>
+                  <li class="fragment">Forward arc <span class="math">c<sub>f</sub>(u,v) = c(u,v) - f(u,v)</span> measures remaining headroom.</li>
+                  <li class="fragment">Backward arc <span class="math">c<sub>f</sub>(v,u) = f(u,v)</span> measures reversible flow.</li>
+                  <li class="fragment">An arc is present in <span class="math">G<sub>f</sub></span> iff <span class="math">c<sub>f</sub>(e) > 0</span>. Saturated arcs drop out entirely!</li>
                 </ol>
               </div>
 
               <div class="invariant-box">
-                <div class="box-title"><span>Size of <span class="math">G_f</span></span></div>
-                <p><span class="math">|V_f| = |V|</span> and <span class="math">|E_f| \le 2|E|</span>. The residual graph never grows beyond twice the original edge count.</p>
+                <div class="box-title"><span>Size of <span class="math">G<sub>f</sub></span></span></div>
+                <p><span class="math">|V<sub>f</sub>| = |V|</span> and <span class="math">|E<sub>f</sub>| ≤ 2|E|</span>. The residual graph never grows beyond twice the original edge count.</p>
               </div>
             </div>
           </div>
@@ -334,16 +334,16 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Ford-Fulkerson Algorithm Outline</span></div>
                 <ol class="clean-list">
-                  <li class="fragment">Initialize <span class="math">f(e) = 0</span> for all <span class="math">e \in E</span>.</li>
-                  <li class="fragment">While there exists an <span class="math">s</span>-<span class="math">t</span> path <span class="math">P</span> in the residual graph <span class="math">G_f</span>:</li>
+                  <li class="fragment">Initialize <span class="math">f(e) = 0</span> for all <span class="math">e ∈ E</span>.</li>
+                  <li class="fragment">While there exists an <span class="math">s</span>-<span class="math">t</span> path <span class="math">P</span> in the residual graph <span class="math">G<sub>f</sub></span>:</li>
                   <li class="fragment" style="margin-left: 1rem;">
-                    Find bottleneck capacity: <span class="math">\Delta = \min_{(u,v) \in P} c_f(u, v)</span>.
+                    Find bottleneck capacity: <span class="math">Δ = \min<sub>(u,v) ∈ P</sub> c<sub>f</sub>(u, v)</span>.
                   </li>
                   <li class="fragment" style="margin-left: 1rem;">
-                    For each arc <span class="math">(u, v) \in P</span>:
+                    For each arc <span class="math">(u, v) ∈ P</span>:
                     <ul>
-                      <li>If <span class="math">(u, v) \in E</span>: <span class="math">f(u, v) \leftarrow f(u, v) + \Delta</span></li>
-                      <li>If <span class="math">(v, u) \in E</span>: <span class="math">f(v, u) \leftarrow f(v, u) - \Delta</span></li>
+                      <li>If <span class="math">(u, v) ∈ E</span>: <span class="math">f(u, v) ≤ftarrow f(u, v) + Δ</span></li>
+                      <li>If <span class="math">(v, u) ∈ E</span>: <span class="math">f(v, u) ≤ftarrow f(v, u) - Δ</span></li>
                     </ul>
                   </li>
                   <li class="fragment">Return flow <span class="math">f</span>.</li>
@@ -352,7 +352,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Method vs. Concrete Algorithm</span></div>
-                <p>Ford-Fulkerson is a <em>meta-algorithm</em> because it leaves path selection unspecified. Using BFS yields Edmonds-Karp (<span class="math">O(VE^2)</span>); using DFS on level graphs yields Dinic (<span class="math">O(V^2E)</span>).</p>
+                <p>Ford-Fulkerson is a <em>meta-algorithm</em> because it leaves path selection unspecified. Using BFS yields Edmonds-Karp (<span class="math">O(VE<sup>2</sup>)</span>); using DFS on level graphs yields Dinic (<span class="math">O(V<sup>2E</sup>)</span>).</p>
               </div>
             </div>
 
@@ -361,14 +361,14 @@
                 <div class="box-title"><span>Integrality Theorem</span></div>
                 <p>If all capacities <span class="math">c(e)</span> are integers, then:</p>
                 <ul class="clean-list">
-                  <li class="fragment">Every augmentation bottleneck <span class="math">\Delta</span> is an integer <span class="math">\ge 1</span>.</li>
+                  <li class="fragment">Every augmentation bottleneck <span class="math">Δ</span> is an integer <span class="math">≥ 1</span>.</li>
                   <li class="fragment">The algorithm terminates in at most <span class="math">|f^*|</span> augmentations.</li>
-                  <li class="fragment">The maximum flow <span class="math">f^*</span> is strictly <strong>integer-valued</strong> on all arcs: <span class="math">f^*(e) \in \mathbb{Z}_{\ge 0}</span>.</li>
+                  <li class="fragment">The maximum flow <span class="math">f^*</span> is strictly <strong>integer-valued</strong> on all arcs: <span class="math">f^*(e) ∈ \mathbb{Z}<sub>≥ 0</sub></span>.</li>
                 </ul>
               </div>
 
               <div class="counterexample-box">
-                <div class="box-title"><span>Integer Worst-Case Complexity: <span class="math">O(E \cdot |f^*|)</span></span></div>
+                <div class="box-title"><span>Integer Worst-Case Complexity: <span class="math">O(E · |f^*|)</span></span></div>
                 <p>On a 4-node diamond graph with capacities 1000 on outer arcs and 1 on the middle bridge, naive DFS can alternate across the bridge 2000 times, augmenting by 1 each time!</p>
               </div>
             </div>
@@ -393,17 +393,17 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Definition: <span class="math">s</span>-<span class="math">t</span> Cut <span class="math">(S, T)</span></span></div>
-                <p>An <span class="math">s</span>-<span class="math">t</span> cut is a partition of vertices <span class="math">V = S \cup T</span> with <span class="math">S \cap T = \emptyset</span>, such that <span class="math">s \in S</span> and <span class="math">t \in T</span>.</p>
+                <p>An <span class="math">s</span>-<span class="math">t</span> cut is a partition of vertices <span class="math">V = S ∪ T</span> with <span class="math">S ∩ T = \emptyset</span>, such that <span class="math">s ∈ S</span> and <span class="math">t ∈ T</span>.</p>
                 <p><strong>Capacity of Cut <span class="math">c(S, T)</span>:</strong> Sum of capacities of forward arcs from <span class="math">S</span> to <span class="math">T</span>:</p>
                 <div class="math-block">
-                  <span class="math">c(S, T) \triangleq \sum_{u \in S, \, v \in T, \, (u,v) \in E} c(u, v)</span>
+                  <span class="math">c(S, T) \triangleq ∑<sub>u ∈ S, \, v ∈ T, \, (u,v) ∈ E</sub> c(u, v)</span>
                 </div>
                 <p><em>Asymmetry Rule:</em> Backward arcs from <span class="math">T</span> to <span class="math">S</span> do <strong>not</strong> contribute to cut capacity!</p>
               </div>
 
               <div class="counterexample-box">
                 <div class="box-title"><span>Common Exam Pitfall</span></div>
-                <p>Never sum undirected edge weights or backward arcs <span class="math">(v, u)</span> with <span class="math">v \in T, u \in S</span> into <span class="math">c(S, T)</span>. Arcs returning to <span class="math">S</span> carry recycling flow; they never limit total throughput from <span class="math">s</span> to <span class="math">t</span>.</p>
+                <p>Never sum undirected edge weights or backward arcs <span class="math">(v, u)</span> with <span class="math">v ∈ T, u ∈ S</span> into <span class="math">c(S, T)</span>. Arcs returning to <span class="math">S</span> carry recycling flow; they never limit total throughput from <span class="math">s</span> to <span class="math">t</span>.</p>
               </div>
             </div>
 
@@ -414,18 +414,18 @@
                 <div class="math-block">
                   <span class="math">f(S, T) - f(T, S) = |f|</span>
                 </div>
-                <p><strong>Proof Sketch:</strong> Sum flow conservation over all <span class="math">v \in S</span>:</p>
+                <p><strong>Proof Sketch:</strong> Sum flow conservation over all <span class="math">v ∈ S</span>:</p>
                 <div class="math-block">
-                  <span class="math">\sum_{v \in S} \left(\sum_{w \in V} f(v, w) - \sum_{u \in V} f(u, v)\right) = |f|</span>
+                  <span class="math">∑<sub>v ∈ S</sub> ≤ft(∑<sub>w ∈ V</sub> f(v, w) - ∑<sub>u ∈ V</sub> f(u, v)\right) = |f|</span>
                 </div>
-                <p>For any edge internal to <span class="math">S</span> (<span class="math">u, v \in S</span>), <span class="math">f(u, v)</span> appears once with <span class="math">+</span> and once with <span class="math">-</span>, canceling out completely! Only boundary arcs crossing to <span class="math">T</span> remain: <span class="math">f(S, T) - f(T, S) = |f|</span>. <span class="qed">∎</span></p>
+                <p>For any edge internal to <span class="math">S</span> (<span class="math">u, v ∈ S</span>), <span class="math">f(u, v)</span> appears once with <span class="math">+</span> and once with <span class="math">-</span>, canceling out completely! Only boundary arcs crossing to <span class="math">T</span> remain: <span class="math">f(S, T) - f(T, S) = |f|</span>. <span class="qed">∎</span></p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Weak Duality Corollary</span></div>
-                <p>Since <span class="math">f(S, T) \le c(S, T)</span> and <span class="math">f(T, S) \ge 0</span>, we immediately have:</p>
+                <p>Since <span class="math">f(S, T) ≤ c(S, T)</span> and <span class="math">f(T, S) ≥ 0</span>, we immediately have:</p>
                 <div class="math-block">
-                  <span class="math">|f| = f(S, T) - f(T, S) \le f(S, T) \le c(S, T)</span>
+                  <span class="math">|f| = f(S, T) - f(T, S) ≤ f(S, T) ≤ c(S, T)</span>
                 </div>
                 <p><strong>The value of any flow is at most the capacity of any cut!</strong></p>
               </div>
@@ -445,45 +445,45 @@
               <span class="slide-tag">Fundamental Theorem</span>
               <h2>Step-by-Step Proof: Max-Flow Min-Cut (1956)</h2>
             </div>
-            <span class="slide-KeyTakeaway">Termination in <span class="math">G_f</span> constructs an <span class="math">s</span>-<span class="math">t</span> cut whose capacity exactly equals <span class="math">|f|</span></span>
+            <span class="slide-KeyTakeaway">Termination in <span class="math">G<sub>f</sub></span> constructs an <span class="math">s</span>-<span class="math">t</span> cut whose capacity exactly equals <span class="math">|f|</span></span>
           </div>
           <div class="slide-body stack">
             <div class="theorem-box">
               <div class="box-title"><span>The Max-Flow Min-Cut Theorem (Ford-Fulkerson, Elias-Feinstein-Shannon 1956)</span></div>
               <p>In any network <span class="math">\mathcal{N} = (G, c, s, t)</span>, the following three statements are logically equivalent:</p>
               <div class="math-block">
-                <span class="math">\text{(1) } f \text{ is a maximum flow in } G \iff \text{(2) } G_f \text{ contains no augmenting path} \iff \text{(3) } |f| = c(S, T) \text{ for some cut } (S, T)</span>
+                <span class="math">\text{(1) } f \text{ is a maximum flow in } G ⇔ \text{(2) } G<sub>f</sub> \text{ contains no augmenting path} ⇔ \text{(3) } |f| = c(S, T) \text{ for some cut } (S, T)</span>
               </div>
             </div>
 
             <div class="proof-box">
-              <div class="box-title"><span>Constructive Proof of (2) <span class="math">\implies</span> (3) (Press Space to Reveal Steps)</span></div>
+              <div class="box-title"><span>Constructive Proof of (2) <span class="math">⇒</span> (3) (Press Space to Reveal Steps)</span></div>
               <ol class="clean-list">
                 <li class="fragment">
                   <span class="step-badge">Step 1</span>
-                  <strong>Define Cut via Reachability:</strong> Suppose <span class="math">G_f</span> has no path from <span class="math">s</span> to <span class="math">t</span>. Define set:
+                  <strong>Define Cut via Reachability:</strong> Suppose <span class="math">G<sub>f</sub></span> has no path from <span class="math">s</span> to <span class="math">t</span>. Define set:
                   <div class="math-block">
-                    <span class="math">S \triangleq \{v \in V \mid \text{there exists a directed path from } s \text{ to } v \text{ in } G_f\}, \quad T \triangleq V \setminus S</span>
+                    <span class="math">S \triangleq \{v ∈ V \mid \text{there exists a directed path from } s \text{ to } v \text{ in } G<sub>f</sub>\}, \quad T \triangleq V \setminus S</span>
                   </div>
-                  Clearly <span class="math">s \in S</span> (path of length 0) and <span class="math">t \in T</span> (since <span class="math">t</span> is unreachable in <span class="math">G_f</span>). Thus <span class="math">(S, T)</span> is a valid <span class="math">s</span>-<span class="math">t</span> cut.
+                  Clearly <span class="math">s ∈ S</span> (path of length 0) and <span class="math">t ∈ T</span> (since <span class="math">t</span> is unreachable in <span class="math">G<sub>f</sub></span>). Thus <span class="math">(S, T)</span> is a valid <span class="math">s</span>-<span class="math">t</span> cut.
                 </li>
                 <li class="fragment">
                   <span class="step-badge">Step 2</span>
-                  <strong>Examine Forward Arcs <span class="math">(u, v)</span> with <span class="math">u \in S, v \in T</span>:</strong>
-                  If <span class="math">f(u, v) < c(u, v)</span>, then residual capacity <span class="math">c_f(u, v) = c(u, v) - f(u, v) > 0</span>, meaning arc <span class="math">(u, v) \in E_f</span>. But since <span class="math">u \in S</span>, <span class="math">v</span> would also be reachable in <span class="math">G_f</span>, contradicting <span class="math">v \in T</span>!
+                  <strong>Examine Forward Arcs <span class="math">(u, v)</span> with <span class="math">u ∈ S, v ∈ T</span>:</strong>
+                  If <span class="math">f(u, v) < c(u, v)</span>, then residual capacity <span class="math">c<sub>f</sub>(u, v) = c(u, v) - f(u, v) > 0</span>, meaning arc <span class="math">(u, v) ∈ E<sub>f</sub></span>. But since <span class="math">u ∈ S</span>, <span class="math">v</span> would also be reachable in <span class="math">G<sub>f</sub></span>, contradicting <span class="math">v ∈ T</span>!
                   Therefore, <strong>every forward arc is saturated:</strong> <span class="math">f(u, v) = c(u, v)</span>.
                 </li>
                 <li class="fragment">
                   <span class="step-badge">Step 3</span>
-                  <strong>Examine Backward Arcs <span class="math">(v, u)</span> with <span class="math">v \in T, u \in S</span>:</strong>
-                  If <span class="math">f(v, u) > 0</span>, then backward residual arc <span class="math">(u, v) \in E_f</span> with capacity <span class="math">c_f(u, v) = f(v, u) > 0</span>. Again, this would make <span class="math">v</span> reachable in <span class="math">G_f</span>, contradicting <span class="math">v \in T</span>!
+                  <strong>Examine Backward Arcs <span class="math">(v, u)</span> with <span class="math">v ∈ T, u ∈ S</span>:</strong>
+                  If <span class="math">f(v, u) > 0</span>, then backward residual arc <span class="math">(u, v) ∈ E<sub>f</sub></span> with capacity <span class="math">c<sub>f</sub>(u, v) = f(v, u) > 0</span>. Again, this would make <span class="math">v</span> reachable in <span class="math">G<sub>f</sub></span>, contradicting <span class="math">v ∈ T</span>!
                   Therefore, <strong>every backward arc carries zero flow:</strong> <span class="math">f(v, u) = 0</span>.
                 </li>
                 <li class="fragment">
                   <span class="step-badge">Step 4</span>
                   <strong>Calculate Net Cut Flow:</strong>
                   <div class="math-block">
-                    <span class="math">|f| = f(S, T) - f(T, S) = \sum_{u \in S, v \in T} c(u, v) - \sum_{v \in T, u \in S} 0 = c(S, T)</span>
+                    <span class="math">|f| = f(S, T) - f(T, S) = ∑<sub>u ∈ S, v ∈ T</sub> c(u, v) - ∑<sub>v ∈ T, u ∈ S</sub> 0 = c(S, T)</span>
                   </div>
                   By Weak Duality, no flow can exceed <span class="math">c(S, T)</span>. Since <span class="math">|f| = c(S, T)</span>, <span class="math">f</span> is simultaneously <strong>Max Flow</strong> and <span class="math">(S, T)</span> is <strong>Min Cut</strong>! <span class="qed">∎</span>
                 </li>
@@ -510,10 +510,10 @@
             <div class="stack">
               <div class="counterexample-box">
                 <div class="box-title"><span>Zwick's 6-Node Counterexample (1995)</span></div>
-                <p>Let <span class="math">r = \frac{\sqrt{5}-1}{2} \approx 0.618</span> (the golden ratio conjugate, where <span class="math">r^2 = 1 - r</span>).</p>
+                <p>Let <span class="math">r = \frac{\sqrt{5}-1}{2} ≈ 0.618</span> (the golden ratio conjugate, where <span class="math">r<sup>2</sup> = 1 - r</span>).</p>
                 <p>In a 6-vertex network with edge capacities involving powers of <span class="math">r</span>, there exists an infinite sequence of augmenting paths such that:</p>
                 <div class="math-block">
-                  <span class="math">\lim_{k \to \infty} |f_k| = \frac{1}{4} \cdot \text{TrueMaxFlow}</span>
+                  <span class="math">\lim<sub>k \to ∈fty</sub> |f<sub>k</sub>| = \frac{1}{4} · \text{TrueMaxFlow}</span>
                 </div>
                 <p>The algorithm runs for infinite iterations, never terminates, and converges to a value strictly less than the maximum flow!</p>
               </div>
@@ -539,26 +539,26 @@
                     <tr>
                       <td><strong>Ford-Fulkerson</strong></td>
                       <td>Arbitrary (DFS)</td>
-                      <td><span class="math">|f^*|</span> (Integral) / <span class="math">\infty</span> (Irrational)</td>
-                      <td><span class="math">O(E \cdot |f^*|)</span></td>
+                      <td><span class="math">|f^*|</span> (Integral) / <span class="math">∈fty</span> (Irrational)</td>
+                      <td><span class="math">O(E · |f^*|)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Fattest Path</strong></td>
-                      <td>Maximum capacity <span class="math">\max \Delta</span></td>
+                      <td>Maximum capacity <span class="math">\max Δ</span></td>
                       <td><span class="math">O(E \log(U))</span></td>
-                      <td><span class="math">O(E^2 \log E \log U)</span></td>
+                      <td><span class="math">O(E<sup>2</sup> \log E \log U)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Edmonds-Karp</strong></td>
                       <td>Shortest path in hops (BFS)</td>
                       <td><span class="math">O(VE)</span></td>
-                      <td class="cell-optimal"><span class="math">O(VE^2)</span></td>
+                      <td class="cell-optimal"><span class="math">O(VE<sup>2</sup>)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Dinic</strong></td>
                       <td>Layered Level Graph + Blocking Flow</td>
                       <td><span class="math">O(V)</span> phases</td>
-                      <td class="cell-optimal"><span class="math">O(V^2E)</span></td>
+                      <td class="cell-optimal"><span class="math">O(V<sup>2E</sup>)</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -582,24 +582,24 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Polynomial Guarantee 1</span>
-              <h2>Edmonds-Karp: BFS Shortest Paths (<span class="math">O(VE^2)</span>)</h2>
+              <h2>Edmonds-Karp: BFS Shortest Paths (<span class="math">O(VE<sup>2</sup>)</span>)</h2>
             </div>
-            <span class="slide-KeyTakeaway">Shortest path distance to any vertex in <span class="math">G_f</span> never decreases monotonically</span>
+            <span class="slide-KeyTakeaway">Shortest path distance to any vertex in <span class="math">G<sub>f</sub></span> never decreases monotonically</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Monotonicity Lemma</span></div>
-                <p>Let <span class="math">\delta_f(s, v)</span> be the shortest path distance (in hop count) from <span class="math">s</span> to <span class="math">v</span> in <span class="math">G_f</span>. If we augment along a shortest path <span class="math">P</span>, then for all <span class="math">v \in V</span>:</p>
+                <p>Let <span class="math">δ<sub>f</sub>(s, v)</span> be the shortest path distance (in hop count) from <span class="math">s</span> to <span class="math">v</span> in <span class="math">G<sub>f</sub></span>. If we augment along a shortest path <span class="math">P</span>, then for all <span class="math">v ∈ V</span>:</p>
                 <div class="math-block">
-                  <span class="math">\delta_{f'}(s, v) \ge \delta_f(s, v)</span>
+                  <span class="math">δ<sub>f'</sub>(s, v) ≥ δ<sub>f</sub>(s, v)</span>
                 </div>
-                <p><strong>Proof Intuition:</strong> Augmenting flow can delete edges from <span class="math">G_f</span> (when saturated) or introduce backward edges. Any new backward edge <span class="math">(w, u)</span> has <span class="math">\delta_f(s, w) = \delta_f(s, u) + 1</span>, so routing through it can only yield paths of length <span class="math">\ge \delta_f(s, u) + 2</span>!</p>
+                <p><strong>Proof Intuition:</strong> Augmenting flow can delete edges from <span class="math">G<sub>f</sub></span> (when saturated) or introduce backward edges. Any new backward edge <span class="math">(w, u)</span> has <span class="math">δ<sub>f</sub>(s, w) = δ<sub>f</sub>(s, u) + 1</span>, so routing through it can only yield paths of length <span class="math">≥ δ<sub>f</sub>(s, u) + 2</span>!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Critical Edge Invariant</span></div>
-                <p>An edge <span class="math">(u, v)</span> on path <span class="math">P</span> is <strong>critical</strong> if <span class="math">c_f(u, v) = \Delta</span> (it becomes saturated and vanishes from <span class="math">G_f</span>).</p>
+                <p>An edge <span class="math">(u, v)</span> on path <span class="math">P</span> is <strong>critical</strong> if <span class="math">c<sub>f</sub>(u, v) = Δ</span> (it becomes saturated and vanishes from <span class="math">G<sub>f</sub></span>).</p>
               </div>
             </div>
 
@@ -608,14 +608,14 @@
                 <div class="box-title"><span>Bounding Total Augmentations to <span class="math">O(VE)</span></span></div>
                 <p>When <span class="math">(u, v)</span> is critical:</p>
                 <div class="math-block">
-                  <span class="math">\delta_f(s, v) = \delta_f(s, u) + 1</span>
+                  <span class="math">δ<sub>f</sub>(s, v) = δ<sub>f</sub>(s, u) + 1</span>
                 </div>
                 <p>Before <span class="math">(u, v)</span> can become critical again, flow must be pushed backwards on <span class="math">(v, u)</span>, at which time:</p>
                 <div class="math-block">
-                  <span class="math">\delta_{f''}(s, u) = \delta_{f''}(s, v) + 1 \ge \delta_f(s, v) + 1 = \delta_f(s, u) + 2</span>
+                  <span class="math">δ<sub>f''</sub>(s, u) = δ<sub>f''</sub>(s, v) + 1 ≥ δ<sub>f</sub>(s, v) + 1 = δ<sub>f</sub>(s, u) + 2</span>
                 </div>
-                <p>Thus, each time <span class="math">(u, v)</span> is critical, <span class="math">\delta(s, u)</span> increases by at least 2. Since <span class="math">\delta(s, u) < |V|</span>, each edge can be critical at most <span class="math">|V|/2</span> times!</p>
-                <p>Summing over all <span class="math">2|E|</span> residual edges: at most <span class="math">|E| \cdot |V|</span> total augmentations. Each BFS takes <span class="math">O(E)</span> time, yielding total time <span class="math">O(V E^2)</span>! <span class="qed">∎</span></p>
+                <p>Thus, each time <span class="math">(u, v)</span> is critical, <span class="math">δ(s, u)</span> increases by at least 2. Since <span class="math">δ(s, u) < |V|</span>, each edge can be critical at most <span class="math">|V|/2</span> times!</p>
+                <p>Summing over all <span class="math">2|E|</span> residual edges: at most <span class="math">|E| · |V|</span> total augmentations. Each BFS takes <span class="math">O(E)</span> time, yielding total time <span class="math">O(V E<sup>2</sup>)</span>! <span class="qed">∎</span></p>
               </div>
             </div>
           </div>
@@ -641,8 +641,8 @@
                 <div class="box-title"><span>The Dinic Architecture (1970)</span></div>
                 <p>Rather than finding one path per BFS, Dinic computes a <strong>blocking flow</strong> in a layered DAG called the <strong>Level Graph</strong>:</p>
                 <ol class="clean-list">
-                  <li class="fragment"><strong>1. BFS Level Graph:</strong> Compute <span class="math">\text{level}(v) = \text{dist}_{G_f}(s, v)</span>. If <span class="math">t</span> is unreachable, terminate!</li>
-                  <li class="fragment"><strong>2. Admissible Subgraph:</strong> Retain only arcs with <span class="math">\text{level}(v) = \text{level}(u) + 1</span> and <span class="math">c_f(u, v) > 0</span>.</li>
+                  <li class="fragment"><strong>1. BFS Level Graph:</strong> Compute <span class="math">\text{level}(v) = \text{dist}<sub>G_f</sub>(s, v)</span>. If <span class="math">t</span> is unreachable, terminate!</li>
+                  <li class="fragment"><strong>2. Admissible Subgraph:</strong> Retain only arcs with <span class="math">\text{level}(v) = \text{level}(u) + 1</span> and <span class="math">c<sub>f</sub>(u, v) > 0</span>.</li>
                   <li class="fragment"><strong>3. DFS Blocking Flow:</strong> Push flow until <em>every</em> path in the level graph is blocked (contains at least one saturated arc).</li>
                   <li class="fragment"><strong>4. Advance Phase:</strong> Recompute BFS.</li>
                 </ol>
@@ -650,7 +650,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Phase Distance Invariant</span></div>
-                <p>Between successive phases, the distance to the sink strictly increases: <span class="math">\text{dist}_{new}(s, t) \ge \text{dist}_{old}(s, t) + 1</span>. Thus there are at most <span class="math">|V| - 1</span> phases!</p>
+                <p>Between successive phases, the distance to the sink strictly increases: <span class="math">\text{dist}<sub>new</sub>(s, t) ≥ \text{dist}<sub>old</sub>(s, t) + 1</span>. Thus there are at most <span class="math">|V| - 1</span> phases!</p>
               </div>
             </div>
 
@@ -670,7 +670,7 @@
                       <td><strong>General Networks</strong></td>
                       <td><span class="math">O(V)</span></td>
                       <td><span class="math">O(VE)</span></td>
-                      <td class="cell-optimal"><span class="math">O(V^2E)</span></td>
+                      <td class="cell-optimal"><span class="math">O(V<sup>2E</sup>)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Unit Capacity Networks</strong></td>
@@ -776,7 +776,7 @@
                 <text x="295" y="45" fill="var(--accent-rose)" font-size="9" text-anchor="middle">Backward ✕</text>
               </svg>
               <div class="diagram-caption">
-                Dinic Level Graph. Solid green arcs satisfy <span class="math">\text{level}(v) = \text{level}(u) + 1</span>. Lateral arcs within layer <span class="math">L_1</span> and backward arcs are pruned, creating an acyclic structure where DFS finds blocking flows in amortized <span class="math">O(VE)</span>.
+                Dinic Level Graph. Solid green arcs satisfy <span class="math">\text{level}(v) = \text{level}(u) + 1</span>. Lateral arcs within layer <span class="math">L<sub>1</sub></span> and backward arcs are pruned, creating an acyclic structure where DFS finds blocking flows in amortized <span class="math">O(VE)</span>.
               </div>
             </div>
 
@@ -813,11 +813,11 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Standard Bipartite Matching Reduction</span></div>
-                <p>Given bipartite graph <span class="math">G = (L \cup R, E)</span>:</p>
+                <p>Given bipartite graph <span class="math">G = (L ∪ R, E)</span>:</p>
                 <ol class="clean-list">
                   <li>Direct all edges from <span class="math">L</span> to <span class="math">R</span> with capacity <span class="math">1</span>.</li>
-                  <li>Add source <span class="math">s</span> and arcs <span class="math">(s, u)</span> for all <span class="math">u \in L</span> with capacity <span class="math">1</span>.</li>
-                  <li>Add sink <span class="math">t</span> and arcs <span class="math">(v, t)</span> for all <span class="math">v \in R</span> with capacity <span class="math">1</span>.</li>
+                  <li>Add source <span class="math">s</span> and arcs <span class="math">(s, u)</span> for all <span class="math">u ∈ L</span> with capacity <span class="math">1</span>.</li>
+                  <li>Add sink <span class="math">t</span> and arcs <span class="math">(v, t)</span> for all <span class="math">v ∈ R</span> with capacity <span class="math">1</span>.</li>
                 </ol>
                 <div class="math-block">
                   <span class="math">\text{Max Flow } |f^*| = \text{Maximum Bipartite Matching } |M^*|</span>
@@ -826,7 +826,7 @@
 
               <div class="proof-box">
                 <div class="box-title"><span>Integrality &amp; Disjointness</span></div>
-                <p>By the Integrality Theorem, <span class="math">f^*(e) \in \{0, 1\}</span>. Unit capacities on <span class="math">(s, u)</span> guarantee each <span class="math">u \in L</span> matches at most once; unit capacities on <span class="math">(v, t)</span> guarantee each <span class="math">v \in R</span> matches at most once!</p>
+                <p>By the Integrality Theorem, <span class="math">f^*(e) ∈ \{0, 1\}</span>. Unit capacities on <span class="math">(s, u)</span> guarantee each <span class="math">u ∈ L</span> matches at most once; unit capacities on <span class="math">(v, t)</span> guarantee each <span class="math">v ∈ R</span> matches at most once!</p>
               </div>
             </div>
 
@@ -835,11 +835,11 @@
                 <div class="box-title"><span>König's Theorem via Min-Cut</span></div>
                 <p>Let <span class="math">(S, T)</span> be a minimum <span class="math">s</span>-<span class="math">t</span> cut. Define vertex cover:</p>
                 <div class="math-block">
-                  <span class="math">C^* \triangleq (L \cap T) \cup (R \cap S)</span>
+                  <span class="math">C^* \triangleq (L ∩ T) ∪ (R ∩ S)</span>
                 </div>
                 <ul class="clean-list">
-                  <li class="fragment"><strong>Coverage:</strong> If edge <span class="math">(u, v) \in E</span> is uncovered (<span class="math">u \in S, v \in T</span>), infinite or unit capacity <span class="math">c(u, v)</span> crosses the cut, which would make <span class="math">c(S, T)</span> invalid!</li>
-                  <li class="fragment"><strong>Capacity Equality:</strong> <span class="math">c(S, T) = |L \cap T| + |R \cap S| = |C^*|</span>.</li>
+                  <li class="fragment"><strong>Coverage:</strong> If edge <span class="math">(u, v) ∈ E</span> is uncovered (<span class="math">u ∈ S, v ∈ T</span>), infinite or unit capacity <span class="math">c(u, v)</span> crosses the cut, which would make <span class="math">c(S, T)</span> invalid!</li>
+                  <li class="fragment"><strong>Capacity Equality:</strong> <span class="math">c(S, T) = |L ∩ T| + |R ∩ S| = |C^*|</span>.</li>
                 </ul>
                 <div class="math-block">
                   <span class="math">\text{Max Matching } |M^*| = \text{Min Cut } c(S, T) = \text{Min Vertex Cover } |C^*|</span>
@@ -848,7 +848,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Hall's Marriage Condition</span></div>
-                <p>Hall's Marriage Theorem (<span class="math">|N(X)| \ge |X| \ \forall X \subseteq L</span>) is an immediate consequence: if condition holds, no cut can have capacity <span class="math">< |L|</span>, so max flow is <span class="math">|L|</span>!</p>
+                <p>Hall's Marriage Theorem (<span class="math">|N(X)| ≥ |X| \ ∀ X ⊆ L</span>) is an immediate consequence: if condition holds, no cut can have capacity <span class="math">< |L|</span>, so max flow is <span class="math">|L|</span>!</p>
               </div>
             </div>
           </div>
@@ -944,17 +944,17 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> In a flow network, edge <span class="math">(u, v)</span> has capacity <span class="math">c(u, v) = 15</span> and currently carries flow <span class="math">f(u, v) = 10</span>. Which edges and capacities exist between <span class="math">u</span> and <span class="math">v</span> in the residual network <span class="math">G_f</span>?
+                <strong>Question 1:</strong> In a flow network, edge <span class="math">(u, v)</span> has capacity <span class="math">c(u, v) = 15</span> and currently carries flow <span class="math">f(u, v) = 10</span>. Which edges and capacities exist between <span class="math">u</span> and <span class="math">v</span> in the residual network <span class="math">G<sub>f</sub></span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Residual graph must also contain backward arc (v, u) representing the 10 units of committed flow that can be canceled!">
                   <strong>A.</strong> Only forward edge <span class="math">(u, v)</span> with capacity <span class="math">5</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Forward edge (u, v) has headroom c(u, v) - f(u, v) = 5. Backward edge (v, u) has capacity f(u, v) = 10 (representing cancellation).">
-                  <strong>B.</strong> Forward edge <span class="math">(u, v)</span> with <span class="math">c_f(u, v) = 5</span>, AND backward edge <span class="math">(v, u)</span> with <span class="math">c_f(v, u) = 10</span>.
+                  <strong>B.</strong> Forward edge <span class="math">(u, v)</span> with <span class="math">c<sub>f</sub>(u, v) = 5</span>, AND backward edge <span class="math">(v, u)</span> with <span class="math">c<sub>f</sub>(v, u) = 10</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="c_f is calculated as headroom and flow, not raw capacity.">
-                  <strong>C.</strong> Forward edge <span class="math">(u, v)</span> with <span class="math">c_f = 15</span> and backward edge <span class="math">(v, u)</span> with <span class="math">c_f = 15</span>.
+                  <strong>C.</strong> Forward edge <span class="math">(u, v)</span> with <span class="math">c<sub>f</sub> = 15</span> and backward edge <span class="math">(v, u)</span> with <span class="math">c<sub>f</sub> = 15</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Edge (u, v) is not saturated (5 units remaining), so it cannot be removed.">
                   <strong>D.</strong> Edge <span class="math">(u, v)</span> is deleted and replaced solely by backward edge <span class="math">(v, u)</span> with capacity <span class="math">10</span>.
@@ -965,7 +965,7 @@
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> Suppose an algorithm terminates with flow <span class="math">|f| = 24</span>. When inspecting cut <span class="math">(S, T)</span> defined by reachability in <span class="math">G_f</span>, forward edges from <span class="math">S</span> to <span class="math">T</span> sum to capacity <span class="math">24</span>, and there is one backward edge from <span class="math">T</span> to <span class="math">S</span> with capacity <span class="math">7</span>. What is the capacity of the cut <span class="math">c(S, T)</span>?
+                <strong>Question 2:</strong> Suppose an algorithm terminates with flow <span class="math">|f| = 24</span>. When inspecting cut <span class="math">(S, T)</span> defined by reachability in <span class="math">G<sub>f</sub></span>, forward edges from <span class="math">S</span> to <span class="math">T</span> sum to capacity <span class="math">24</span>, and there is one backward edge from <span class="math">T</span> to <span class="math">S</span> with capacity <span class="math">7</span>. What is the capacity of the cut <span class="math">c(S, T)</span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By definition, cut capacity c(S, T) only sums forward arcs from S to T. Backward arcs (from T to S) do NOT count toward c(S, T). So c(S, T) = 24!">

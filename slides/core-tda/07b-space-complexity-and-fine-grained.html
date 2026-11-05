@@ -50,15 +50,15 @@
             </div>
             <div class="meta-card">
               <h4>Space Duality</h4>
-              <p>Savitch's Theorem: <span class="math">\mathbf{NPSPACE}(S) = \mathbf{DSPACE}(S^2) \implies \mathbf{PSPACE} = \mathbf{NPSPACE}</span>.</p>
+              <p>Savitch's Theorem: <span class="math"><b>NPSPACE</b>(S) = \mathbf{DSPACE}(S<sup>2</sup>) ⇒ <b>PSPACE</b> = <b>NPSPACE</b></span>.</p>
             </div>
             <div class="meta-card">
               <h4>Fine-Grained Bounds</h4>
-              <p>ETH rules out <span class="math">2^{o(n)}</span> 3-SAT, establishing conditional lower bounds inside P.</p>
+              <p>ETH rules out <span class="math">2<sup>o(n)</sup></span> 3-SAT, establishing conditional lower bounds inside P.</p>
             </div>
             <div class="meta-card">
               <h4>Industrial Power</h4>
-              <p>CDCL + 2-Watched Literals solves practical instances with <span class="math">10^6</span> variables.</p>
+              <p>CDCL + 2-Watched Literals solves practical instances with <span class="math">10<sup>6</sup></span> variables.</p>
             </div>
           </div>
           <aside class="notes">
@@ -150,7 +150,7 @@
                 <ul>
                   <li><strong>Variable Gadgets:</strong> Force a binary choice between mutually exclusive states (e.g., true/false literal selection, directed path directions).</li>
                   <li><strong>Clause Gadgets:</strong> Ensure that at least one incoming condition is satisfied (e.g., triangles, palette OR-gates).</li>
-                  <li><strong>Consistency Edges:</strong> Cross-gadget constraints forbidding conflicting truth assignments (<span class="math">x_i \land \neg x_i</span>).</li>
+                  <li><strong>Consistency Edges:</strong> Cross-gadget constraints forbidding conflicting truth assignments (<span class="math">x<sub>i</sub> ∧ ≠g x<sub>i</sub></span>).</li>
                   <li><strong>Detour Widgets:</strong> Allow Hamiltonian tours or flows to bypass satisfied clause nodes.</li>
                 </ul>
               </div>
@@ -176,10 +176,10 @@
             <div class="stack">
               <div class="card">
                 <h3>Binary vs. Unary Encoding</h3>
-                <p>A positive integer <span class="math">W</span> requires <span class="math">\lceil \log_2(W+1) \rceil</span> bits in standard <strong>binary encoding</strong>. In unary, it takes <span class="math">W</span> bits.</p>
+                <p>A positive integer <span class="math">W</span> requires <span class="math">\lceil \log<sub>2</sub>(W+1) \rceil</span> bits in standard <strong>binary encoding</strong>. In unary, it takes <span class="math">W</span> bits.</p>
                 <p>Subset Sum and 0/1 Knapsack can be solved in <span class="math">O(n W)</span> time using Dynamic Programming.</p>
-                <p><strong>Is $O(n W)$ polynomial time? NO!</strong></p>
-                <p>The input length is <span class="math">L \approx n + \log_2 W</span>. In terms of bit length <span class="math">L</span>, <span class="math">W = 2^{\log_2 W} = 2^{O(L)}</span>. Thus <span class="math">O(n W) = O(n \cdot 2^L)</span>, which is <em>exponential</em> in input size!</p>
+                <p><strong>Is <span class="math">O(n W)</span> polynomial time? NO!</strong></p>
+                <p>The input length is <span class="math">L ≈ n + \log<sub>2</sub> W</span>. In terms of bit length <span class="math">L</span>, <span class="math">W = 2<sup>\log<sub>2</sub> W</sup> = 2<sup>O(L)</sup></span>. Thus <span class="math">O(n W) = O(n · 2<sup>L</sup>)</span>, which is <em>exponential</em> in input size!</p>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Weakly NP-Complete</span></div>
@@ -195,7 +195,7 @@
                   <li><strong>3-Partition:</strong> Partition <span class="math">3m</span> integers into <span class="math">m</span> triplets of equal sum. Strongly NP-complete!</li>
                   <li><strong>Traveling Salesperson (TSP) &amp; Vertex Cover:</strong> Strongly NP-complete.</li>
                 </ul>
-                <p><em>Implication:</em> Strongly NP-complete problems CANNOT have a Fully Polynomial-Time Approximation Scheme (FPTAS) unless <span class="math">\mathbf{P} = \mathbf{NP}</span>.</p>
+                <p><em>Implication:</em> Strongly NP-complete problems CANNOT have a Fully Polynomial-Time Approximation Scheme (FPTAS) unless <span class="math"><b>P</b> = <b>NP</b></span>.</p>
               </div>
             </div>
           </div>
@@ -221,21 +221,21 @@
                 <h3>The Structural Jump: 2-SAT vs. 3-SAT</h3>
                 <p>Why is 2-SAT solvable in <span class="math">O(V + E)</span> deterministic time while 3-SAT is NP-complete?</p>
                 <ul>
-                  <li><strong>2-CNF Clause:</strong> <span class="math">(u \lor v) \equiv (\neg u \implies v) \land (\neg v \implies u)</span>.<br />
+                  <li><strong>2-CNF Clause:</strong> <span class="math">(u ∨ v) \equiv (≠g u ⇒ v) ∧ (≠g v ⇒ u)</span>.<br />
                     If literal <span class="math">u</span> is False, literal <span class="math">v</span> is <em>uniquely forced</em> to be True! There is zero choice.</li>
-                  <li><strong>3-CNF Clause:</strong> <span class="math">(u \lor v \lor w) \equiv (\neg u \land \neg v \implies w)</span>.<br />
-                    Knowing only <span class="math">\neg u</span> leaves <span class="math">(v \lor w)</span> undetermined: we must branch on whether <span class="math">v</span> or <span class="math">w</span> is True. This creates an exponential search tree!</li>
+                  <li><strong>3-CNF Clause:</strong> <span class="math">(u ∨ v ∨ w) \equiv (≠g u ∧ ≠g v ⇒ w)</span>.<br />
+                    Knowing only <span class="math">≠g u</span> leaves <span class="math">(v ∨ w)</span> undetermined: we must branch on whether <span class="math">v</span> or <span class="math">w</span> is True. This creates an exponential search tree!</li>
                 </ul>
               </div>
             </div>
             <div class="stack">
               <div class="theorem-box">
-                <div class="box-title"><span>The Implication Digraph $G_\Phi$</span></div>
-                <p>Given 2-CNF formula <span class="math">\Phi</span> with <span class="math">n</span> variables and <span class="math">m</span> clauses, construct directed graph <span class="math">G_\Phi = (V, E)</span>:</p>
+                <div class="box-title"><span>The Implication Digraph <span class="math">G_Φ</span></span></div>
+                <p>Given 2-CNF formula <span class="math">Φ</span> with <span class="math">n</span> variables and <span class="math">m</span> clauses, construct directed graph <span class="math">G_Φ = (V, E)</span>:</p>
                 <ul>
-                  <li><span class="math">V</span>: <span class="math">2n</span> vertices representing literals <span class="math">\{x_1, \neg x_1, \dots, x_n, \neg x_n\}</span>.</li>
-                  <li><span class="math">E</span>: For each clause <span class="math">(u \lor v)</span>, add two directed implication edges: <span class="math">(\neg u \to v)</span> and <span class="math">(\neg v \to u)</span>.</li>
-                  <li><strong>Skew-Symmetry:</strong> Edge <span class="math">(a \to b)</span> exists <span class="math">\iff</span> edge <span class="math">(\neg b \to \neg a)</span> exists (the contrapositive!).</li>
+                  <li><span class="math">V</span>: <span class="math">2n</span> vertices representing literals <span class="math">\{x<sub>1</sub>, ≠g x<sub>1</sub>, \dots, x<sub>n</sub>, ≠g x<sub>n</sub>\}</span>.</li>
+                  <li><span class="math">E</span>: For each clause <span class="math">(u ∨ v)</span>, add two directed implication edges: <span class="math">(≠g u \to v)</span> and <span class="math">(≠g v \to u)</span>.</li>
+                  <li><strong>Skew-Symmetry:</strong> Edge <span class="math">(a \to b)</span> exists <span class="math">⇔</span> edge <span class="math">(≠g b \to ≠g a)</span> exists (the contrapositive!).</li>
                 </ul>
               </div>
             </div>
@@ -331,15 +331,15 @@
             <div class="stack">
               <div class="card">
                 <h3>SCC Equivalence Classes</h3>
-                <p>In the implication digraph <span class="math">G_\Phi</span>, if two literals <span class="math">u</span> and <span class="math">v</span> belong to the same Strongly Connected Component (SCC):</p>
+                <p>In the implication digraph <span class="math">G_Φ</span>, if two literals <span class="math">u</span> and <span class="math">v</span> belong to the same Strongly Connected Component (SCC):</p>
                 <div class="math-display">
                   u \leadsto v \implies (u \implies v) \quad \text{and} \quad v \leadsto u \implies (v \implies u)
                 </div>
-                <p>Therefore, <span class="math">u \iff v</span>! All literals in an SCC must receive the <strong>exact same truth value</strong> in any valid assignment.</p>
+                <p>Therefore, <span class="math">u ⇔ v</span>! All literals in an SCC must receive the <strong>exact same truth value</strong> in any valid assignment.</p>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Skew-Symmetry of SCCs</span></div>
-                <p>Because <span class="math">a \to b \iff \neg b \to \neg a</span>, if component <span class="math">C</span> contains literals <span class="math">\{l_1, \dots, l_k\}</span>, there exists a unique complementary component <span class="math">\overline{C}</span> containing <span class="math">\{\neg l_1, \dots, \neg l_k\}</span>.</p>
+                <p>Because <span class="math">a \to b ⇔ ≠g b \to ≠g a</span>, if component <span class="math">C</span> contains literals <span class="math">\{l<sub>1</sub>, \dots, l<sub>k</sub>\}</span>, there exists a unique complementary component <span class="math">\overline{C}</span> containing <span class="math">\{≠g l<sub>1</sub>, \dots, ≠g l<sub>k</sub>\}</span>.</p>
               </div>
             </div>
           </div>
@@ -357,33 +357,33 @@
               <span class="slide-tag">Mathematical Rigor</span>
               <h2>2-SAT Satisfiability Theorem &amp; Assignment Algorithm</h2>
             </div>
-            <span class="slide-KeyTakeaway">$\Phi$ is satisfiable iff no variable shares an SCC with its own negation</span>
+            <span class="slide-KeyTakeaway"><span class="math">&Phi;</span> is satisfiable iff no variable shares an SCC with its own negation</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>The 2-SAT Characterization Theorem</span></div>
-                <p>A 2-CNF formula <span class="math">\Phi</span> is satisfiable if and only if for every variable <span class="math">x_i</span>, literal <span class="math">x_i</span> and literal <span class="math">\neg x_i</span> belong to <strong>different strongly connected components</strong> of <span class="math">G_\Phi</span>:</p>
+                <p>A 2-CNF formula <span class="math">Φ</span> is satisfiable if and only if for every variable <span class="math">x<sub>i</sub></span>, literal <span class="math">x<sub>i</sub></span> and literal <span class="math">≠g x<sub>i</sub></span> belong to <strong>different strongly connected components</strong> of <span class="math">G_Φ</span>:</p>
                 <div class="math-display">
                   \Phi \in \text{SAT} \iff \forall i \in \{1, \dots, n\}, \; \text{SCC}(x_i) \ne \text{SCC}(\neg x_i)
                 </div>
-                <p><em>Proof of Soundness ($\implies$):</em> If <span class="math">x_i \sim \neg x_i</span>, then <span class="math">x_i \implies \neg x_i</span> and <span class="math">\neg x_i \implies x_i</span>. Setting <span class="math">x_i = \text{True}</span> forces <span class="math">\neg x_i = \text{True}</span> (contradiction). Setting <span class="math">x_i = \text{False}</span> forces <span class="math">x_i = \text{True}</span> (contradiction). UNSAT!</p>
+                <p><em>Proof of Soundness (<span class="math">&implies;</span>):</em> If <span class="math">x<sub>i</sub> ∼ ≠g x<sub>i</sub></span>, then <span class="math">x<sub>i</sub> ⇒ ≠g x<sub>i</sub></span> and <span class="math">≠g x<sub>i</sub> ⇒ x<sub>i</sub></span>. Setting <span class="math">x<sub>i</sub> = True</span> forces <span class="math">≠g x<sub>i</sub> = True</span> (contradiction). Setting <span class="math">x<sub>i</sub> = False</span> forces <span class="math">x<sub>i</sub> = True</span> (contradiction). UNSAT!</p>
               </div>
             </div>
             <div class="stack">
               <div class="proof-box">
                 <div class="box-title"><span>Reverse Topological Assignment Algorithm</span></div>
                 <ol>
-                  <li>Condense <span class="math">G_\Phi</span> into DAG <span class="math">\mathcal{D}</span>. Topological sort <span class="math">\mathcal{D}</span>.</li>
+                  <li>Condense <span class="math">G_Φ</span> into DAG <span class="math">\mathcal{D}</span>. Topological sort <span class="math">\mathcal{D}</span>.</li>
                   <li>Process SCCs in <strong>reverse topological order</strong> (sinks first).</li>
                   <li>If SCC <span class="math">C</span> is unassigned:
                     <ul>
-                      <li>Assign <span class="math">l = \text{True}</span> for all <span class="math">l \in C</span>.</li>
-                      <li>Assign <span class="math">l = \text{False}</span> for all <span class="math">l \in \overline{C}</span>.</li>
+                      <li>Assign <span class="math">l = True</span> for all <span class="math">l ∈ C</span>.</li>
+                      <li>Assign <span class="math">l = False</span> for all <span class="math">l ∈ \overline{C}</span>.</li>
                     </ul>
                   </li>
                 </ol>
-                <p><strong>Correctness Invariant:</strong> Because <span class="math">C</span> is a sink in the remaining DAG, no edges leave <span class="math">C</span> to unassigned nodes. Thus, setting <span class="math">C = \text{True}</span> cannot force an invalid implication <span class="math">\text{True} \to \text{False}</span>!</p>
+                <p><strong>Correctness Invariant:</strong> Because <span class="math">C</span> is a sink in the remaining DAG, no edges leave <span class="math">C</span> to unassigned nodes. Thus, setting <span class="math">C = True</span> cannot force an invalid implication <span class="math">True \to False</span>!</p>
               </div>
             </div>
           </div>
@@ -401,7 +401,7 @@
               <span class="slide-tag">Algorithmic Implementation</span>
               <h2>Kosaraju 2-SAT Linear Solver in Python</h2>
             </div>
-            <span class="slide-KeyTakeaway">Standard-library $O(n + m)$ solver with two-pass DFS and valid truth assignment</span>
+            <span class="slide-KeyTakeaway">Standard-library <span class="math">O(n + m)</span> solver with two-pass DFS and valid truth assignment</span>
           </div>
           <div class="slide-body stack">
             <pre class="code-block"><code><span class="kw">class</span> <span class="fn">TwoSATSolver</span>:
@@ -470,11 +470,11 @@
                 <h3>Space-Bounded Computation</h3>
                 <p>In space complexity, the Turing machine has a read-only input tape (size <span class="math">n</span>) and a read-write work tape bounded by <span class="math">s(n)</span> cells.</p>
                 <ul>
-                  <li><span class="math">\mathbf{L} = \mathbf{DSPACE}(\log n)</span>: Read-only input, logarithmic work space (e.g., counters, integer addition).</li>
-                  <li><span class="math">\mathbf{NL} = \mathbf{NSPACE}(\log n)</span>: Non-deterministic log-space (canonical problem: directed <span class="math">s\text{-}t</span> connectivity <em>STCON</em>).</li>
-                  <li><span class="math">\mathbf{PSPACE} = \bigcup_{k \ge 1} \mathbf{DSPACE}(n^k)</span>: Polynomial work space.</li>
+                  <li><span class="math"><b>L</b> = \mathbf{DSPACE}(\log n)</span>: Read-only input, logarithmic work space (e.g., counters, integer addition).</li>
+                  <li><span class="math"><b>NL</b> = \mathbf{NSPACE}(\log n)</span>: Non-deterministic log-space (canonical problem: directed <span class="math">s\text{-}t</span> connectivity <em>STCON</em>).</li>
+                  <li><span class="math"><b>PSPACE</b> = \bigcup<sub>k ≥ 1</sub> \mathbf{DSPACE}(n<sup>k</sup>)</span>: Polynomial work space.</li>
                 </ul>
-                <p><strong>Configuration Graph:</strong> Total distinct configurations is bounded by <span class="math">|Q| \cdot n \cdot s(n) \cdot |\Sigma|^{s(n)} = 2^{O(s(n))}</span>.</p>
+                <p><strong>Configuration Graph:</strong> Total distinct configurations is bounded by <span class="math">|Q| · n · s(n) · |\Sigma|<sup>s(n)</sup> = 2<sup>O(s(n))</sup></span>.</p>
               </div>
             </div>
             <div class="stack">
@@ -483,12 +483,12 @@
                 <div class="math-display">
                   \mathbf{NSPACE}(s(n)) \subseteq \mathbf{DSPACE}(s(n)^2) \implies \mathbf{PSPACE} = \mathbf{NPSPACE}
                 </div>
-                <p><em>Proof Idea (Middle-Point Reachability):</em> To test if configuration <span class="math">u</span> can reach <span class="math">v</span> in <span class="math">\le 2^k</span> steps, test if there exists midpoint <span class="math">w</span> such that <span class="math">\text{REACH}(u, w, 2^{k-1}) \land \text{REACH}(w, v, 2^{k-1})</span>.</p>
-                <p>Recursion depth is <span class="math">k = O(s(n))</span>. Each stack frame stores one configuration of size <span class="math">O(s(n))</span>. Total deterministic space is <span class="math">O(s(n)^2)</span>!</p>
+                <p><em>Proof Idea (Middle-Point Reachability):</em> To test if configuration <span class="math">u</span> can reach <span class="math">v</span> in <span class="math">≤ 2<sup>k</sup></span> steps, test if there exists midpoint <span class="math">w</span> such that <span class="math">\text{REACH}(u, w, 2<sup>k-1</sup>) ∧ \text{REACH}(w, v, 2<sup>k-1</sup>)</span>.</p>
+                <p>Recursion depth is <span class="math">k = O(s(n))</span>. Each stack frame stores one configuration of size <span class="math">O(s(n))</span>. Total deterministic space is <span class="math">O(s(n)<sup>2</sup>)</span>!</p>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Contrast with Time Complexity</span></div>
-                <p>For time, whether <span class="math">\mathbf{P} = \mathbf{NP}</span> is open (widely conjectured <span class="math">\ne</span>). But for space, non-determinism can be eliminated deterministically with only a quadratic squaring!</p>
+                <p>For time, whether <span class="math"><b>P</b> = <b>NP</b></span> is open (widely conjectured <span class="math">≠</span>). But for space, non-determinism can be eliminated deterministically with only a quadratic squaring!</p>
               </div>
             </div>
           </div>
@@ -506,20 +506,20 @@
               <span class="slide-tag">PSPACE-Completeness</span>
               <h2>True Quantified Boolean Formulas (TQBF) &amp; 2-Player Games</h2>
             </div>
-            <span class="slide-KeyTakeaway">Alternating quantifiers $\forall / \exists$ capture the dynamics of two-player games</span>
+            <span class="slide-KeyTakeaway">Alternating quantifiers <span class="math">∀ / ∃</span> capture the dynamics of two-player games</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="card">
                 <h3>True Quantified Boolean Formulas (TQBF)</h3>
-                <p>A quantified Boolean formula alternates universal (<span class="math">\forall</span>) and existential (<span class="math">\exists</span>) quantifiers over a propositional formula <span class="math">\psi</span>:</p>
+                <p>A quantified Boolean formula alternates universal (<span class="math">∀</span>) and existential (<span class="math">∃</span>) quantifiers over a propositional formula <span class="math">\psi</span>:</p>
                 <div class="math-display">
                   \Phi = \forall x_1 \exists x_2 \forall x_3 \dots Q_n x_n \, \psi(x_1, x_2, \dots, x_n)
                 </div>
                 <ul>
                   <li><strong>Stockmeyer &amp; Meyer (1973):</strong> TQBF is <strong>PSPACE-complete</strong>.</li>
-                  <li>In NP, we ask: <em>"Does there exist a single choice?"</em> (<span class="math">\exists</span>).</li>
-                  <li>In PSPACE, we ask: <em>"For EVERY counter-move by the adversary, does there EXIST a winning response?"</em> (<span class="math">\forall \exists \forall \exists \dots</span>).</li>
+                  <li>In NP, we ask: <em>"Does there exist a single choice?"</em> (<span class="math">∃</span>).</li>
+                  <li>In PSPACE, we ask: <em>"For EVERY counter-move by the adversary, does there EXIST a winning response?"</em> (<span class="math">∀ ∃ ∀ ∃ \dots</span>).</li>
                 </ul>
               </div>
             </div>
@@ -528,12 +528,12 @@
                 <div class="box-title"><span>Game Complexity Correspondence</span></div>
                 <p>Two-player perfect-information games with polynomial turn limits map directly to TQBF:</p>
                 <ul>
-                  <li><strong>Player 1 ($\exists$):</strong> Wants the formula to evaluate to True.</li>
-                  <li><strong>Player 2 ($\forall$):</strong> Wants the formula to evaluate to False.</li>
-                  <li><span class="math">\Phi \in \text{TQBF} \iff \text{Player 1 has a guaranteed winning strategy}</span>.</li>
+                  <li><strong>Player 1 (<span class="math">&exist;</span>):</strong> Wants the formula to evaluate to True.</li>
+                  <li><strong>Player 2 (<span class="math">∀</span>):</strong> Wants the formula to evaluate to False.</li>
+                  <li><span class="math">Φ ∈ \text{TQBF} ⇔ \text{Player 1 has a guaranteed winning strategy}</span>.</li>
                 </ul>
                 <p><strong>PSPACE-Complete Games:</strong> Generalized Geography, Hex, Othello/Reversi, Gomoku.</p>
-                <p><strong>EXPTIME-Complete Games:</strong> Chess, Checkers, Go on <span class="math">n \times n</span> boards with repeated-state rules (exponential game-tree depth!).</p>
+                <p><strong>EXPTIME-Complete Games:</strong> Chess, Checkers, Go on <span class="math">n × n</span> boards with repeated-state rules (exponential game-tree depth!).</p>
               </div>
             </div>
           </div>
@@ -557,25 +557,25 @@
             <div class="stack">
               <div class="card">
                 <h3>The Exponential Time Hypothesis (ETH)</h3>
-                <p>Formulated by Impagliazzo and Paturi (2001): <strong>3-SAT cannot be solved in subexponential time</strong> <span class="math">2^{o(n)}</span>, where <span class="math">n</span> is the number of variables.</p>
+                <p>Formulated by Impagliazzo and Paturi (2001): <strong>3-SAT cannot be solved in subexponential time</strong> <span class="math">2<sup>o(n)</sup></span>, where <span class="math">n</span> is the number of variables.</p>
                 <div class="math-display">
                   \text{ETH: } \exists c > 0 \text{ such that 3-SAT requires } \Omega(2^{c n}) \text{ time.}
                 </div>
                 <p><strong>Hardness Implications under ETH:</strong></p>
                 <ul>
-                  <li>Independent Set, Vertex Cover, and Hamiltonian Cycle require <span class="math">2^{\Omega(n)}</span> time. Algorithms running in <span class="math">2^{O(\sqrt{n})}</span> are mathematically impossible under ETH!</li>
+                  <li>Independent Set, Vertex Cover, and Hamiltonian Cycle require <span class="math">2<sup>Ω(n)</sup></span> time. Algorithms running in <span class="math">2<sup>O(\sqrt{n</sup>)}</span> are mathematically impossible under ETH!</li>
                 </ul>
               </div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Strong ETH (SETH) &amp; Lower Bounds in P</span></div>
-                <p><strong>SETH:</strong> General CNF-SAT requires <span class="math">(2 - \varepsilon)^n</span> time for any <span class="math">\varepsilon > 0</span> as clause width increases.</p>
+                <p><strong>SETH:</strong> General CNF-SAT requires <span class="math">(2 - \varepsilon)<sup>n</sup></span> time for any <span class="math">\varepsilon > 0</span> as clause width increases.</p>
                 <p>SETH yields <strong>conditional quadratic lower bounds</strong> for polynomial-time problems!</p>
                 <ul>
-                  <li><strong>Edit Distance:</strong> Cannot be solved in <span class="math">O(n^{2-\varepsilon})</span> time unless SETH fails (Backurs &amp; Indyk, 2015). The classic <span class="math">O(n^2)</span> DP is essentially optimal!</li>
-                  <li><strong>Fréchet Distance:</strong> Requires <span class="math">\Omega(n^2)</span> under SETH.</li>
-                  <li><strong>Graph Diameter:</strong> Requires <span class="math">\Omega(m \cdot n)</span> under SETH.</li>
+                  <li><strong>Edit Distance:</strong> Cannot be solved in <span class="math">O(n<sup>2-\varepsilon</sup>)</span> time unless SETH fails (Backurs &amp; Indyk, 2015). The classic <span class="math">O(n<sup>2</sup>)</span> DP is essentially optimal!</li>
+                  <li><strong>Fréchet Distance:</strong> Requires <span class="math">Ω(n<sup>2</sup>)</span> under SETH.</li>
+                  <li><strong>Graph Diameter:</strong> Requires <span class="math">Ω(m · n)</span> under SETH.</li>
                 </ul>
               </div>
             </div>
@@ -594,7 +594,7 @@
               <span class="slide-tag">Practical Computing</span>
               <h2>Modern Industrial SAT: CDCL &amp; 2-Watched Literals</h2>
             </div>
-            <span class="slide-KeyTakeaway">Conflict-Driven Clause Learning solves real-world instances with $10^6$ variables</span>
+            <span class="slide-KeyTakeaway">Conflict-Driven Clause Learning solves real-world instances with <span class="math">10<sup>6</sup></span> variables</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
@@ -648,13 +648,13 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Ladner's Theorem (1975)</span></div>
-                <p>If <span class="math">\mathbf{P} \ne \mathbf{NP}</span>, then there exist problems in <span class="math">\mathbf{NP}</span> that are <strong>neither in P nor NP-complete</strong>:</p>
+                <p>If <span class="math"><b>P</b> ≠ <b>NP</b></span>, then there exist problems in <span class="math"><b>NP</b></span> that are <strong>neither in P nor NP-complete</strong>:</p>
                 <div class="math-display">
                   \mathbf{P} \ne \mathbf{NP} \implies \mathbf{NPI} = \mathbf{NP} \setminus (\mathbf{P} \cup \mathbf{NPC}) \ne \emptyset
                 </div>
-                <p><strong>Candidates for NP-Intermediate ($\mathbf{NPI}$):</strong></p>
+                <p><strong>Candidates for NP-Intermediate (<span class="math"><b>NPI</b></span>):</strong></p>
                 <ul>
-                  <li><strong>Graph Isomorphism:</strong> Solvable in quasi-polynomial time <span class="math">2^{O(\log^c n)}</span> (Babai, 2016). Not believed to be NP-complete.</li>
+                  <li><strong>Graph Isomorphism:</strong> Solvable in quasi-polynomial time <span class="math">2<sup>O(\log^c n)</sup></span> (Babai, 2016). Not believed to be NP-complete.</li>
                   <li><strong>Integer Factoring:</strong> Solvable in quantum polynomial time (Shor) and subexponential classical time (Number Field Sieve).</li>
                 </ul>
               </div>
@@ -685,7 +685,7 @@
               <span class="slide-tag">Master Synthesis</span>
               <h2>The Complexity Zoo: The Complete Hierarchy</h2>
             </div>
-            <span class="slide-KeyTakeaway">$\mathbf{L} \subseteq \mathbf{NL} \subseteq \mathbf{P} \subseteq \mathbf{NP} \subseteq \mathbf{PSPACE} = \mathbf{NPSPACE} \subseteq \mathbf{EXPTIME}$</span>
+            <span class="slide-KeyTakeaway"><span class="math"><b>L</b> &sube; <b>NL</b> &sube; <b>P</b> &sube; <b>NP</b> &sube; <b>PSPACE</b> = <b>NPSPACE</b> &sube; <b>EXPTIME</b></span></span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
@@ -696,9 +696,9 @@
                 </div>
                 <p><strong>Known Strict Separations:</strong></p>
                 <ul>
-                  <li><span class="math">\mathbf{P} \subsetneq \mathbf{EXPTIME}</span> (Time Hierarchy Theorem).</li>
-                  <li><span class="math">\mathbf{NL} \subsetneq \mathbf{PSPACE}</span> (Space Hierarchy Theorem).</li>
-                  <li>Therefore, at least one inclusion between <span class="math">\mathbf{P}</span> and <span class="math">\mathbf{PSPACE}</span> must be strict, but we cannot currently prove whether it is <span class="math">\mathbf{P} \subsetneq \mathbf{NP}</span> or <span class="math">\mathbf{NP} \subsetneq \mathbf{PSPACE}</span>!</li>
+                  <li><span class="math"><b>P</b> ⊂neq <b>EXPTIME</b></span> (Time Hierarchy Theorem).</li>
+                  <li><span class="math"><b>NL</b> ⊂neq <b>PSPACE</b></span> (Space Hierarchy Theorem).</li>
+                  <li>Therefore, at least one inclusion between <span class="math"><b>P</b></span> and <span class="math"><b>PSPACE</b></span> must be strict, but we cannot currently prove whether it is <span class="math"><b>P</b> ⊂neq <b>NP</b></span> or <span class="math"><b>NP</b> ⊂neq <b>PSPACE</b></span>!</li>
                 </ul>
               </div>
             </div>
@@ -708,7 +708,7 @@
                 <ol>
                   <li><strong>Can clauses be restricted to 2 literals?</strong><br />
                     <span class="math">\to</span> Solve in <span class="math">O(V + E)</span> time using Kosaraju SCC 2-SAT solver.</li>
-                  <li><strong>Are numerical values bounded by $\text{poly}(n)$?</strong><br />
+                  <li><strong>Are numerical values bounded by <span class="math">poly(n)</span>?</strong><br />
                     <span class="math">\to</span> Weakly NP-complete (Subset Sum, Knapsack): solve via DP.</li>
                   <li><strong>Exact solutions required for industrial NP-complete instances?</strong><br />
                     <span class="math">\to</span> Use modern CDCL SAT solvers (MiniSat, Z3) or FPT branching.</li>
@@ -758,14 +758,14 @@
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> A dynamic programming algorithm solves the Subset Sum problem in <span class="math">O(n \cdot W)</span> operations, where <span class="math">n</span> is the number of integers and <span class="math">W</span> is the target sum. Why does this NOT prove that <span class="math">\mathbf{P} = \mathbf{NP}</span>?
+                <strong>Question 2:</strong> A dynamic programming algorithm solves the Subset Sum problem in <span class="math">O(n · W)</span> operations, where <span class="math">n</span> is the number of integers and <span class="math">W</span> is the target sum. Why does this NOT prove that <span class="math"><b>P</b> = <b>NP</b></span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The DP algorithm is exact and correct.">
                   <strong>A.</strong> Because the dynamic programming algorithm is a heuristic that fails on negative numbers.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! W is encoded in binary using L = ceil(log2 W) bits. Thus W = 2^L, making O(n W) = O(n 2^L) exponential in input bit length. It is pseudo-polynomial, not polynomial.">
-                  <strong>B.</strong> Target <span class="math">W</span> is encoded in binary using <span class="math">\approx \log_2 W</span> bits; thus <span class="math">O(n W) = O(n \cdot 2^L)</span> is exponential in input bit length.
+                  <strong>B.</strong> Target <span class="math">W</span> is encoded in binary using <span class="math">≈ \log<sub>2</sub> W</span> bits; thus <span class="math">O(n W) = O(n · 2<sup>L</sup>)</span> is exponential in input bit length.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Subset Sum was proven NP-complete by Karp in 1972.">
                   <strong>C.</strong> Because Subset Sum is not an NP-complete problem.
@@ -783,13 +783,13 @@
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Savitch proved NSPACE(s(n)) is in DSPACE(s(n)^2). For polynomial space s(n) = n^k, (n^k)^2 = n^{2k}, which remains polynomial. Hence PSPACE = NPSPACE.">
-                  <strong>A.</strong> <span class="math">\mathbf{NSPACE}(s(n)) \subseteq \mathbf{DSPACE}(s(n)^2)</span>, which implies that <span class="math">\mathbf{PSPACE} = \mathbf{NPSPACE}</span>.
+                  <strong>A.</strong> <span class="math">\mathbf{NSPACE}(s(n)) ⊆ \mathbf{DSPACE}(s(n)<sup>2</sup>)</span>, which implies that <span class="math"><b>PSPACE</b> = <b>NPSPACE</b></span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Space can be reused, so non-deterministic space does not require exponential deterministic space.">
-                  <strong>B.</strong> Non-deterministic space requires exponential deterministic space: <span class="math">\mathbf{DSPACE}(2^{s(n)})</span>.
+                  <strong>B.</strong> Non-deterministic space requires exponential deterministic space: <span class="math">\mathbf{DSPACE}(2<sup>s(n)</sup>)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Savitch's Theorem proves simulation with quadratic squaring, not equality of every space class.">
-                  <strong>C.</strong> <span class="math">\mathbf{L} = \mathbf{NL}</span>.
+                  <strong>C.</strong> <span class="math"><b>L</b> = <b>NL</b></span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Savitch relates deterministic and non-deterministic space, not time.">
                   <strong>D.</strong> Time and space bounds are always identical.
@@ -804,13 +804,13 @@
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! ETH conjectures that 3-SAT cannot be solved in 2^{o(n)} time (subexponential in the number of variables n).">
-                  <strong>A.</strong> 3-SAT cannot be solved in <span class="math">2^{o(n)}</span> time; there exists <span class="math">c > 0</span> such that any algorithm requires <span class="math">\Omega(2^{c n})</span> time.
+                  <strong>A.</strong> 3-SAT cannot be solved in <span class="math">2<sup>o(n)</sup></span> time; there exists <span class="math">c > 0</span> such that any algorithm requires <span class="math">Ω(2<sup>c n</sup>)</span> time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. ETH asserts an exponential lower bound, not a polynomial upper bound.">
                   <strong>B.</strong> 3-SAT can be solved in polynomial time on sparse graphs.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 3-SAT is easily solved in O(2^n * m) by testing all 2^n assignments.">
-                  <strong>C.</strong> 3-SAT requires <span class="math">\Omega(n!)</span> factorial time.
+                  <strong>C.</strong> 3-SAT requires <span class="math">Ω(n!)</span> factorial time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. P != NP does not rule out subexponential time like 2^{O(sqrt(n))}. ETH specifically rules out 2^{o(n)}.">
                   <strong>D.</strong> 3-SAT is undecidable.

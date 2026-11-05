@@ -46,7 +46,7 @@
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>FPTAS Value Scaling</h4>
-              <p>Truncating lower-order value bits to turn pseudo-polynomial DP into fully polynomial <span class="math">(1 - \epsilon)</span> approximations.</p>
+              <p>Truncating lower-order value bits to turn pseudo-polynomial DP into fully polynomial <span class="math">(1 - ε)</span> approximations.</p>
             </div>
             <div class="meta-card">
               <h4>LP Relaxation &amp; Rounding</h4>
@@ -58,7 +58,7 @@
             </div>
             <div class="meta-card">
               <h4>Hardness &amp; PCP Theorem</h4>
-              <p><span class="math">\mathbf{NP} = \mathbf{PCP}(O(\log n), O(1))</span>, Dinur's gap amplification, and Håstad's optimal 7/8 threshold.</p>
+              <p><span class="math"><b>NP</b> = \mathbf{PCP}(O(\log n), O(1))</span>, Dinur's gap amplification, and Håstad's optimal 7/8 threshold.</p>
             </div>
           </div>
           <aside class="notes">
@@ -81,27 +81,27 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Definition: Polynomial-Time Approximation Scheme (PTAS)</span></div>
-                <p>A family of algorithms <span class="math">\{\mathcal{A}_\epsilon\}_{\epsilon > 0}</span> is a <strong>PTAS</strong> for problem <span class="math">\Pi</span> if for every fixed <span class="math">\epsilon > 0</span>, <span class="math">\mathcal{A}_\epsilon</span> outputs a <span class="math">(1 + \epsilon)</span>-approx (or <span class="math">1 - \epsilon</span> for max) in time polynomial in input size <span class="math">n</span>:</p>
+                <p>A family of algorithms <span class="math">\{\mathcal{A}_ε\}<sub>ε > 0</sub></span> is a <strong>PTAS</strong> for problem <span class="math">\Pi</span> if for every fixed <span class="math">ε > 0</span>, <span class="math">\mathcal{A}_ε</span> outputs a <span class="math">(1 + ε)</span>-approx (or <span class="math">1 - ε</span> for max) in time polynomial in input size <span class="math">n</span>:</p>
                 <div class="math-block">
-                  <span class="math">T(n, \epsilon) = O(n^{f(1/\epsilon)})</span>
+                  <span class="math">T(n, ε) = O(n<sup>f(1/ε)</sup>)</span>
                 </div>
-                <p style="margin-top:0.3rem; font-size:0.83rem;"><strong>The Practical Limitation:</strong> If <span class="math">f(1/\epsilon) = 1/\epsilon</span>, setting <span class="math">\epsilon = 0.01</span> yields runtime <span class="math">O(n^{100})</span>—theoretically polynomial, but utterly impractical!</p>
+                <p style="margin-top:0.3rem; font-size:0.83rem;"><strong>The Practical Limitation:</strong> If <span class="math">f(1/ε) = 1/ε</span>, setting <span class="math">ε = 0.01</span> yields runtime <span class="math">O(n<sup>100</sup>)</span>—theoretically polynomial, but utterly impractical!</p>
               </div>
 
               <div class="counter-box">
                 <div class="box-title"><span>Strong NP-Hardness Barrier</span></div>
-                <p>If a problem is <strong>strongly NP-hard</strong> (e.g., 3-Partition, Vertex Cover), it cannot admit an FPTAS unless <span class="math">\mathbf{P} = \mathbf{NP}</span>. Only <em>weakly</em> NP-hard problems with pseudo-polynomial algorithms can admit an FPTAS!</p>
+                <p>If a problem is <strong>strongly NP-hard</strong> (e.g., 3-Partition, Vertex Cover), it cannot admit an FPTAS unless <span class="math"><b>P</b> = <b>NP</b></span>. Only <em>weakly</em> NP-hard problems with pseudo-polynomial algorithms can admit an FPTAS!</p>
               </div>
             </div>
 
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Definition: Fully Polynomial-Time Scheme (FPTAS)</span></div>
-                <p>An algorithm <span class="math">\mathcal{A}</span> is an <strong>FPTAS</strong> if its runtime is polynomial in <strong>both</strong> input size <span class="math">n</span> and the inverse error parameter <span class="math">1/\epsilon</span>:</p>
+                <p>An algorithm <span class="math">\mathcal{A}</span> is an <strong>FPTAS</strong> if its runtime is polynomial in <strong>both</strong> input size <span class="math">n</span> and the inverse error parameter <span class="math">1/ε</span>:</p>
                 <div class="math-block">
-                  <span class="math">T(n, \epsilon) = O\left( \left(\frac{1}{\epsilon}\right)^a n^b \right)</span>
+                  <span class="math">T(n, ε) = O≤ft( ≤ft(\frac{1}{ε}\right)<sup>a</sup> n<sup>b</sup> \right)</span>
                 </div>
-                <p style="margin-top:0.3rem;">For Knapsack, runtime is <span class="math">O(n^3 / \epsilon)</span>. For <span class="math">\epsilon = 0.01</span>, runtime is only <span class="math">100 n^3</span>—blazing fast and immediately usable in production!</p>
+                <p style="margin-top:0.3rem;">For Knapsack, runtime is <span class="math">O(n<sup>3</sup> / ε)</span>. For <span class="math">ε = 0.01</span>, runtime is only <span class="math">100 n<sup>3</sup></span>—blazing fast and immediately usable in production!</p>
               </div>
 
               <div class="insight-box">
@@ -130,13 +130,13 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>The Value-Based Exact Dynamic Program</span></div>
-                <p>0/1 Knapsack with items <span class="math">i \in \{1 \dots n\}</span>, weights <span class="math">w_i</span>, values <span class="math">v_i</span>, capacity <span class="math">W</span>.</p>
+                <p>0/1 Knapsack with items <span class="math">i ∈ \{1 \dots n\}</span>, weights <span class="math">w<sub>i</sub></span>, values <span class="math">v<sub>i</sub></span>, capacity <span class="math">W</span>.</p>
                 <p>Define state <span class="math">DP[i][v]</span> = minimum weight required to achieve exact value <span class="math">v</span> using a subset of the first <span class="math">i</span> items:</p>
                 <div class="math-block">
-                  <span class="math">DP[i][v] = \min(DP[i-1][v], DP[i-1][v - v_i] + w_i)</span>
+                  <span class="math">DP[i][v] = \min(DP[i-1][v], DP[i-1][v - v<sub>i</sub>] + w<sub>i</sub>)</span>
                 </div>
-                <p style="font-size:0.83rem; margin-top:0.2rem;">Max value: <span class="math">V = \sum v_i \le n \cdot v_{\max}</span>. Table size: <span class="math">n \times n v_{\max}</span>. Runtime: <span class="math">O(n^2 v_{\max})</span>.</p>
-                <p style="font-size:0.82rem; color:var(--accent-rose); margin-top:0.2rem;">If <span class="math">v_i \approx 2^{64}</span>, this pseudo-polynomial runtime is completely intractable!</p>
+                <p style="font-size:0.83rem; margin-top:0.2rem;">Max value: <span class="math">V = ∑ v<sub>i</sub> ≤ n · v<sub>\max</sub></span>. Table size: <span class="math">n × n v<sub>\max</sub></span>. Runtime: <span class="math">O(n<sup>2</sup> v<sub>\max</sub>)</span>.</p>
+                <p style="font-size:0.82rem; color:var(--accent-rose); margin-top:0.2rem;">If <span class="math">v<sub>i</sub> ≈ 2<sup>64</sup></span>, this pseudo-polynomial runtime is completely intractable!</p>
               </div>
             </div>
 
@@ -144,21 +144,21 @@
               <div class="invariant-box">
                 <div class="box-title"><span>The Truncation &amp; Scaling Transformation</span></div>
                 <ol class="clean-list" style="margin-top:0.3rem;">
-                  <li>1. Let <span class="math">v_{\max} = \max_{1 \le i \le n} v_i</span>.
-                    <br /><span style="font-size:0.8rem; color:var(--text-muted);">Notice that <span class="math">v_{\max} \le OPT \le n \cdot v_{\max}</span>.</span>
+                  <li>1. Let <span class="math">v<sub>\max</sub> = \max<sub>1 ≤ i ≤ n</sub> v<sub>i</sub></span>.
+                    <br /><span style="font-size:0.8rem; color:var(--text-muted);">Notice that <span class="math">v<sub>\max</sub> ≤ OPT ≤ n · v<sub>\max</sub></span>.</span>
                   </li>
-                  <li>2. Given target error <span class="math">\epsilon \in (0, 1)</span>, define scaling factor:
+                  <li>2. Given target error <span class="math">ε ∈ (0, 1)</span>, define scaling factor:
                     <div class="math-block">
-                      <span class="math">K = \frac{\epsilon \cdot v_{\max}}{n}</span>
+                      <span class="math">K = \frac{ε · v<sub>\max</sub>}{n}</span>
                     </div>
                   </li>
                   <li>3. Define scaled, truncated integer values:
                     <div class="math-block">
-                      <span class="math">v'_i = \left\lfloor \frac{v_i}{K} \right\rfloor</span>
+                      <span class="math">v'<sub>i</sub> = ≤ft\lfloor \frac{v<sub>i</sub>}{K} \right\rfloor</span>
                     </div>
                   </li>
-                  <li>4. Run the exact value-based DP on scaled values <span class="math">v'_i</span> with original weights <span class="math">w_i</span>.</li>
-                  <li>5. Return the optimal subset <span class="math">S_{\text{scaled}}</span>.</li>
+                  <li>4. Run the exact value-based DP on scaled values <span class="math">v'<sub>i</sub></span> with original weights <span class="math">w<sub>i</sub></span>.</li>
+                  <li>5. Return the optimal subset <span class="math">S<sub>\text{scaled</sub>}</span>.</li>
                 </ol>
               </div>
             </div>
@@ -175,39 +175,39 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Formal Analysis</span>
-              <h2>Knapsack FPTAS: <span class="math">(1 - \epsilon)</span> Guarantee &amp; <span class="math">O(n^3/\epsilon)</span> Runtime</h2>
+              <h2>Knapsack FPTAS: <span class="math">(1 - ε)</span> Guarantee &amp; <span class="math">O(n<sup>3</sup>/ε)</span> Runtime</h2>
             </div>
             <span class="slide-KeyTakeaway">Truncation loses at most K per item, totaling ≤ nK = ε · v_max ≤ ε · OPT</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="proof-box">
-                <div class="box-title"><span>Proof of the <span class="math">(1 - \epsilon)</span> Guarantee</span></div>
+                <div class="box-title"><span>Proof of the <span class="math">(1 - ε)</span> Guarantee</span></div>
                 <ol class="clean-list" style="margin-top:0.2rem;">
                   <li>1. By definition of the floor function:
                     <div class="math-block">
-                      <span class="math">\frac{v_i}{K} - 1 < v'_i \le \frac{v_i}{K} \implies K v'_i \le v_i < K(v'_i + 1)</span>
+                      <span class="math">\frac{v<sub>i</sub>}{K} - 1 < v'<sub>i</sub> ≤ \frac{v<sub>i</sub>}{K} ⇒ K v'<sub>i</sub> ≤ v<sub>i</sub> < K(v'<sub>i</sub> + 1)</span>
                     </div>
-                    So <span class="math">v_i - K v'_i \le K</span> for every item <span class="math">i</span>.
+                    So <span class="math">v<sub>i</sub> - K v'<sub>i</sub> ≤ K</span> for every item <span class="math">i</span>.
                   </li>
-                  <li>2. For any item subset <span class="math">S</span> with <span class="math">|S| \le n</span>:
+                  <li>2. For any item subset <span class="math">S</span> with <span class="math">|S| ≤ n</span>:
                     <div class="math-block">
-                      <span class="math">\sum_{i \in S} v_i - K \sum_{i \in S} v'_i \le |S| \cdot K \le n K</span>
+                      <span class="math">∑<sub>i ∈ S</sub> v<sub>i</sub> - K ∑<sub>i ∈ S</sub> v'<sub>i</sub> ≤ |S| · K ≤ n K</span>
                     </div>
                   </li>
-                  <li>3. Let <span class="math">S^*</span> be the true optimal subset (<span class="math">OPT = \sum_{i \in S^*} v_i</span>). Since <span class="math">S_{\text{scaled}}</span> is optimal under scaled values:
+                  <li>3. Let <span class="math">S^*</span> be the true optimal subset (<span class="math">OPT = ∑<sub>i ∈ S^*</sub> v<sub>i</sub></span>). Since <span class="math">S<sub>\text{scaled</sub>}</span> is optimal under scaled values:
                     <div class="math-block">
-                      <span class="math">\sum_{i \in S_{\text{scaled}}} v'_i \ge \sum_{i \in S^*} v'_i</span>
+                      <span class="math">∑<sub>i ∈ S_{\text{scaled</sub>}} v'<sub>i</sub> ≥ ∑<sub>i ∈ S^*</sub> v'<sub>i</sub></span>
                     </div>
                   </li>
                   <li>4. Multiplying by <span class="math">K</span>:
                     <div class="math-block">
-                      <span class="math">\sum_{i \in S_{\text{scaled}}} v_i \ge K \sum_{i \in S^*} v'_i \ge OPT - n K</span>
+                      <span class="math">∑<sub>i ∈ S_{\text{scaled</sub>}} v<sub>i</sub> ≥ K ∑<sub>i ∈ S^*</sub> v'<sub>i</sub> ≥ OPT - n K</span>
                     </div>
                   </li>
-                  <li>5. Substituting <span class="math">K = \frac{\epsilon v_{\max}}{n}</span> and using <span class="math">v_{\max} \le OPT</span>:
+                  <li>5. Substituting <span class="math">K = \frac{ε v<sub>\max</sub>}{n}</span> and using <span class="math">v<sub>\max</sub> ≤ OPT</span>:
                     <div class="math-block">
-                      <span class="math">\text{Value} \ge OPT - \epsilon \cdot v_{\max} \ge (1 - \epsilon) OPT. \quad \blacksquare</span>
+                      <span class="math">\text{Value} ≥ OPT - ε · v<sub>\max</sub> ≥ (1 - ε) OPT. \quad \blacksquare</span>
                     </div>
                   </li>
                 </ol>
@@ -219,17 +219,17 @@
                 <div class="box-title"><span>Runtime Complexity Derivation</span></div>
                 <p>The maximum possible scaled value of any single item is:</p>
                 <div class="math-block">
-                  <span class="math">V'_{\max} = \left\lfloor \frac{v_{\max}}{K} \right\rfloor = \left\lfloor \frac{v_{\max}}{\frac{\epsilon v_{\max}}{n}} \right\rfloor = \left\lfloor \frac{n}{\epsilon} \right\rfloor</span>
+                  <span class="math">V'<sub>\max</sub> = ≤ft\lfloor \frac{v<sub>\max</sub>}{K} \right\rfloor = ≤ft\lfloor \frac{v<sub>\max</sub>}{\frac{ε v<sub>\max</sub>}{n}} \right\rfloor = ≤ft\lfloor \frac{n}{ε} \right\rfloor</span>
                 </div>
-                <p style="margin-top:0.3rem;">The maximum scaled value of any feasible subset of <span class="math">\le n</span> items is:</p>
+                <p style="margin-top:0.3rem;">The maximum scaled value of any feasible subset of <span class="math">≤ n</span> items is:</p>
                 <div class="math-block">
-                  <span class="math">V'_{\text{total}} \le n \cdot V'_{\max} \le \frac{n^2}{\epsilon}</span>
+                  <span class="math">V'<sub>\text{total</sub>} ≤ n · V'<sub>\max</sub> ≤ \frac{n<sup>2</sup>}{ε}</span>
                 </div>
-                <p style="margin-top:0.3rem;">The DP table has <span class="math">n</span> rows and <span class="math">n^2 / \epsilon</span> columns. Each cell is filled in <span class="math">O(1)</span> time. Therefore:</p>
+                <p style="margin-top:0.3rem;">The DP table has <span class="math">n</span> rows and <span class="math">n<sup>2</sup> / ε</span> columns. Each cell is filled in <span class="math">O(1)</span> time. Therefore:</p>
                 <div class="math-block">
-                  <span class="math">\text{Total Time} = O\left( n \cdot \frac{n^2}{\epsilon} \right) = \mathbf{O\left( \frac{n^3}{\epsilon} \right)}</span>
+                  <span class="math">\text{Total Time} = O≤ft( n · \frac{n<sup>2</sup>}{ε} \right) = \mathbf{O≤ft( \frac{n<sup>3</sup>}{ε} \right)}</span>
                 </div>
-                <p style="font-size:0.83rem; color:var(--accent-teal); margin-top:0.3rem;">Strictly polynomial in both <span class="math">n</span> and <span class="math">1/\epsilon</span>: this is a certified FPTAS!</p>
+                <p style="font-size:0.83rem; color:var(--accent-teal); margin-top:0.3rem;">Strictly polynomial in both <span class="math">n</span> and <span class="math">1/ε</span>: this is a certified FPTAS!</p>
               </div>
             </div>
           </div>
@@ -255,17 +255,17 @@
                 <div class="box-title"><span>Integer Program vs. Linear Relaxation</span></div>
                 <p>Formulate an NP-hard minimization problem as a 0/1 Integer Linear Program:</p>
                 <div class="math-block">
-                  <span class="math">\min c^T x \quad \text{s.t.} \quad Ax \ge b, \; x \in \{0, 1\}^n \quad \implies OPT_{IP}</span>
+                  <span class="math">\min c<sup>T</sup> x \quad \text{s.t.} \quad Ax ≥ b, \; x ∈ \{0, 1\}<sup>n</sup> \quad ⇒ OPT<sub>IP</sub></span>
                 </div>
-                <p style="margin-top:0.3rem;">Relax the binary constraint <span class="math">x \in \{0, 1\}</span> to continuous interval <span class="math">x \in [0, 1]</span>:</p>
+                <p style="margin-top:0.3rem;">Relax the binary constraint <span class="math">x ∈ \{0, 1\}</span> to continuous interval <span class="math">x ∈ [0, 1]</span>:</p>
                 <div class="math-block">
-                  <span class="math">\min c^T x \quad \text{s.t.} \quad Ax \ge b, \; x \ge 0 \quad \implies OPT_{LP}</span>
+                  <span class="math">\min c<sup>T</sup> x \quad \text{s.t.} \quad Ax ≥ b, \; x ≥ 0 \quad ⇒ OPT<sub>LP</sub></span>
                 </div>
                 <p style="margin-top:0.3rem;">Because every integer solution is feasible for the LP relaxation:</p>
                 <div class="math-block">
-                  <span class="math">OPT_{LP} \le OPT_{IP}</span>
+                  <span class="math">OPT<sub>LP</sub> ≤ OPT<sub>IP</sub></span>
                 </div>
-                <p style="font-size:0.83rem; margin-top:0.2rem;"><span class="math">OPT_{LP}</span> is solvable in polynomial time and serves as a universal lower bound!</p>
+                <p style="font-size:0.83rem; margin-top:0.2rem;"><span class="math">OPT<sub>LP</sub></span> is solvable in polynomial time and serves as a universal lower bound!</p>
               </div>
             </div>
 
@@ -273,20 +273,20 @@
               <div class="counter-box">
                 <div class="box-title"><span>Definition: The Integrality Gap</span></div>
                 <div class="math-block">
-                  <span class="math">\text{Integrality Gap} = \sup_{\text{instances } I} \frac{OPT_{IP}(I)}{OPT_{LP}(I)}</span>
+                  <span class="math">\text{Integrality Gap} = \sup<sub>\text{instances </sub> I} \frac{OPT<sub>IP</sub>(I)}{OPT<sub>LP</sub>(I)}</span>
                 </div>
-                <p style="margin-top:0.3rem; font-size:0.85rem;"><strong>The Upper Bound Barrier:</strong> Any approximation algorithm that proves its quality by comparing against <span class="math">OPT_{LP}</span> can <strong>never</strong> beat the integrality gap!</p>
+                <p style="margin-top:0.3rem; font-size:0.85rem;"><strong>The Upper Bound Barrier:</strong> Any approximation algorithm that proves its quality by comparing against <span class="math">OPT<sub>LP</sub></span> can <strong>never</strong> beat the integrality gap!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Integrality Gap of Vertex Cover LP</span></div>
-                <p>On complete graph <span class="math">K_n</span>:</p>
+                <p>On complete graph <span class="math">K<sub>n</sub></span>:</p>
                 <ul class="clean-list" style="font-size:0.83rem; margin-top:0.2rem;">
-                  <li>• Integer optimum: Any cover must take <span class="math">n - 1</span> vertices: <span class="math">OPT_{IP} = n - 1</span>.</li>
-                  <li>• Fractional optimum: Setting <span class="math">x_v = 1/2</span> for all <span class="math">v</span> satisfies <span class="math">x_u + x_v = 1/2 + 1/2 = 1</span> for every edge! Total cost: <span class="math">OPT_{LP} = n/2</span>.</li>
+                  <li>• Integer optimum: Any cover must take <span class="math">n - 1</span> vertices: <span class="math">OPT<sub>IP</sub> = n - 1</span>.</li>
+                  <li>• Fractional optimum: Setting <span class="math">x<sub>v</sub> = 1/2</span> for all <span class="math">v</span> satisfies <span class="math">x<sub>u</sub> + x<sub>v</sub> = 1/2 + 1/2 = 1</span> for every edge! Total cost: <span class="math">OPT<sub>LP</sub> = n/2</span>.</li>
                   <li>• Integrality Gap: <span class="math">\frac{n - 1}{n/2} = 2 - \frac{2}{n} \to 2</span>!</li>
                 </ul>
-                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">No rounding algorithm analyzing against <span class="math">OPT_{LP}</span> can beat factor 2 on this formulation.</p>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">No rounding algorithm analyzing against <span class="math">OPT<sub>LP</sub></span> can beat factor 2 on this formulation.</p>
               </div>
             </div>
           </div>
@@ -310,20 +310,20 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Weighted Vertex Cover LP Relaxation</span></div>
-                <p>Given weights <span class="math">w_v > 0</span>, solve the LP in polynomial time:</p>
+                <p>Given weights <span class="math">w<sub>v</sub> > 0</span>, solve the LP in polynomial time:</p>
                 <div class="math-block">
-                  <span class="math">\text{Minimize} \quad \sum_{v \in V} w_v x_v \quad \text{s.t.} \quad x_u + x_v \ge 1 \; \forall (u,v) \in E, \; x_v \ge 0</span>
+                  <span class="math">\text{Minimize} \quad ∑<sub>v ∈ V</sub> w<sub>v</sub> x<sub>v</sub> \quad \text{s.t.} \quad x<sub>u</sub> + x<sub>v</sub> ≥ 1 \; ∀ (u,v) ∈ E, \; x<sub>v</sub> ≥ 0</span>
                 </div>
                 <p style="margin-top:0.3rem;">Let <span class="math">x^*</span> be the optimal fractional extreme point solution.</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>The Threshold Rounding Rule</span></div>
-                <p>Construct integer vector <span class="math">\bar{x} \in \{0, 1\}^V</span>:</p>
+                <p>Construct integer vector <span class="math">\bar{x} ∈ \{0, 1\}<sup>V</sup></span>:</p>
                 <div class="math-block">
-                  <span class="math">\bar{x}_v = \begin{cases} 1 & \text{if } x_v^* \ge 1/2 \\ 0 & \text{if } x_v^* < 1/2 \end{cases}</span>
+                  <span class="math">\bar{x}<sub>v</sub> = \begin{cases} 1 & \text{if } x<sub>v</sub>^* ≥ 1/2 \\ 0 & \text{if } x<sub>v</sub>^* < 1/2 \end{cases}</span>
                 </div>
-                <p style="margin-top:0.2rem;">Output vertex set <span class="math">C = \{v \in V \mid \bar{x}_v = 1\}</span>.</p>
+                <p style="margin-top:0.2rem;">Output vertex set <span class="math">C = \{v ∈ V \mid \bar{x}<sub>v</sub> = 1\}</span>.</p>
               </div>
             </div>
 
@@ -331,17 +331,17 @@
               <div class="proof-box">
                 <div class="box-title"><span>Proof of Feasibility &amp; 2-Approximation</span></div>
                 <ol class="clean-list" style="margin-top:0.2rem;">
-                  <li><strong>1. Feasibility:</strong> For every edge <span class="math">(u, v) \in E</span>, the LP requires:
-                    <div class="math-block"><span class="math">x_u^* + x_v^* \ge 1</span></div>
-                    By the pigeonhole principle, it is impossible for both <span class="math">x_u^* < 1/2</span> and <span class="math">x_v^* < 1/2</span>. Therefore, at least one endpoint has <span class="math">x^* \ge 1/2</span>, meaning <span class="math">\max(\bar{x}_u, \bar{x}_v) = 1</span>. Every edge is covered!
+                  <li><strong>1. Feasibility:</strong> For every edge <span class="math">(u, v) ∈ E</span>, the LP requires:
+                    <div class="math-block"><span class="math">x<sub>u</sub>^* + x<sub>v</sub>^* ≥ 1</span></div>
+                    By the pigeonhole principle, it is impossible for both <span class="math">x<sub>u</sub>^* < 1/2</span> and <span class="math">x<sub>v</sub>^* < 1/2</span>. Therefore, at least one endpoint has <span class="math">x^* ≥ 1/2</span>, meaning <span class="math">\max(\bar{x}<sub>u</sub>, \bar{x}<sub>v</sub>) = 1</span>. Every edge is covered!
                   </li>
-                  <li><strong>2. Approximation Ratio:</strong> For every vertex <span class="math">v \in C</span>, <span class="math">\bar{x}_v = 1 \le 2 x_v^*</span>:
+                  <li><strong>2. Approximation Ratio:</strong> For every vertex <span class="math">v ∈ C</span>, <span class="math">\bar{x}<sub>v</sub> = 1 ≤ 2 x<sub>v</sub>^*</span>:
                     <div class="math-block">
-                      <span class="math">\sum_{v \in C} w_v = \sum_{v \in V} w_v \bar{x}_v \le \sum_{v \in V} w_v (2 x_v^*) = 2 \cdot OPT_{LP} \le 2 \cdot OPT_{IP}</span>
+                      <span class="math">∑<sub>v ∈ C</sub> w<sub>v</sub> = ∑<sub>v ∈ V</sub> w<sub>v</sub> \bar{x}<sub>v</sub> ≤ ∑<sub>v ∈ V</sub> w<sub>v</sub> (2 x<sub>v</sub>^*) = 2 · OPT<sub>LP</sub> ≤ 2 · OPT<sub>IP</sub></span>
                     </div>
                   </li>
                 </ol>
-                <p style="margin-top:0.2rem;"><strong>Theorem (Nemhauser-Trotter 1975):</strong> Every basic feasible solution of Vertex Cover LP satisfies <span class="math">x_v^* \in \{0, 1/2, 1\}</span>! Any vertex with <span class="math">x_v^* = 1</span> belongs to an optimal IP cover. <span style="float:right;">■</span></p>
+                <p style="margin-top:0.2rem;"><strong>Theorem (Nemhauser-Trotter 1975):</strong> Every basic feasible solution of Vertex Cover LP satisfies <span class="math">x<sub>v</sub>^* ∈ \{0, 1/2, 1\}</span>! Any vertex with <span class="math">x<sub>v</sub>^* = 1</span> belongs to an optimal IP cover. <span style="float:right;">■</span></p>
               </div>
             </div>
           </div>
@@ -365,14 +365,14 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>The Core Philosophy: Coin Flipping with LP Bias</span></div>
-                <p>If an LP assigns <span class="math">x_j^* = 0.85</span>, this fractional value suggests item <span class="math">j</span> has an 85% affinity for the optimal integer solution.</p>
+                <p>If an LP assigns <span class="math">x<sub>j</sub>^* = 0.85</span>, this fractional value suggests item <span class="math">j</span> has an 85% affinity for the optimal integer solution.</p>
                 <p>Flip an independent biased coin for each variable <span class="math">j</span>:</p>
                 <div class="math-block">
-                  <span class="math">X_j = \begin{cases} 1 & \text{with probability } x_j^* \\ 0 & \text{with probability } 1 - x_j^* \end{cases}</span>
+                  <span class="math">X<sub>j</sub> = \begin{cases} 1 & \text{with probability } x<sub>j</sub>^* \\ 0 & \text{with probability } 1 - x<sub>j</sub>^* \end{cases}</span>
                 </div>
                 <p style="margin-top:0.3rem;"><strong>Linearity of Expectation:</strong> Expected cost matches the fractional LP optimum identically:</p>
                 <div class="math-block">
-                  <span class="math">\mathbb{E}[\text{Cost}] = \sum c_j \mathbb{E}[X_j] = \sum c_j x_j^* = OPT_{LP} \le OPT_{IP}</span>
+                  <span class="math">\mathbb{E}[\text{Cost}] = ∑ c<sub>j</sub> \mathbb{E}[X<sub>j</sub>] = ∑ c<sub>j</sub> x<sub>j</sub>^* = OPT<sub>LP</sub> ≤ OPT<sub>IP</sub></span>
                 </div>
               </div>
             </div>
@@ -381,15 +381,15 @@
               <div class="invariant-box">
                 <div class="box-title"><span>The Feasibility Challenge: Chernoff Bound</span></div>
                 <p>While expected cost is optimal, individual constraints might be violated! To bound the probability of constraint failure, we use the <strong>Chernoff Concentration Bound</strong>.</p>
-                <p>Let <span class="math">X = \sum_{i=1}^k X_i</span> be the sum of independent random variables in <span class="math">[0, 1]</span> with mean <span class="math">\mu = \mathbb{E}[X]</span>. For any <span class="math">\delta > 0</span>:</p>
+                <p>Let <span class="math">X = ∑<sub>i=1</sub><sup>k</sup> X<sub>i</sub></span> be the sum of independent random variables in <span class="math">[0, 1]</span> with mean <span class="math">μ = \mathbb{E}[X]</span>. For any <span class="math">δ > 0</span>:</p>
                 <div class="math-block">
-                  <span class="math">\Pr[X \ge (1 + \delta)\mu] \le \exp\left( -\frac{\delta^2 \mu}{2 + \delta} \right)</span>
+                  <span class="math">\Pr[X ≥ (1 + δ)μ] ≤ \exp≤ft( -\frac{δ<sup>2</sup> μ}{2 + δ} \right)</span>
                 </div>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Multicommodity Routing Application</span></div>
-                <p>In network congestion minimization, randomized rounding achieves max congestion at most <span class="math">O\left(\frac{\log n}{\log \log n}\right) \cdot OPT</span> with probability <span class="math">\ge 1 - \frac{1}{n}</span>.</p>
+                <p>In network congestion minimization, randomized rounding achieves max congestion at most <span class="math">O≤ft(\frac{\log n}{\log \log n}\right) · OPT</span> with probability <span class="math">≥ 1 - \frac{1}{n}</span>.</p>
               </div>
             </div>
           </div>
@@ -476,7 +476,7 @@
             </div>
             <div class="insight-box" style="margin-top:0.4rem;">
               <div class="box-title"><span>The Power of Concentration</span></div>
-              <p>Even though millions of random choices are made, their sum concentrates tightly around the mean <span class="math">\mu</span>. Taking a union bound over all <span class="math">m</span> constraints proves that all constraints are satisfied simultaneously with overwhelming probability!</p>
+              <p>Even though millions of random choices are made, their sum concentrates tightly around the mean <span class="math">μ</span>. Taking a union bound over all <span class="math">m</span> constraints proves that all constraints are satisfied simultaneously with overwhelming probability!</p>
             </div>
           </div>
           <aside class="notes">
@@ -501,15 +501,15 @@
                 <div class="box-title"><span>Duality Foundations</span></div>
                 <p>Primal LP (Minimization):</p>
                 <div class="math-block">
-                  <span class="math">\min c^T x \quad \text{s.t.} \quad Ax \ge b, \; x \ge 0</span>
+                  <span class="math">\min c<sup>T</sup> x \quad \text{s.t.} \quad Ax ≥ b, \; x ≥ 0</span>
                 </div>
                 <p>Dual LP (Maximization):</p>
                 <div class="math-block">
-                  <span class="math">\max b^T y \quad \text{s.t.} \quad A^T y \le c, \; y \ge 0</span>
+                  <span class="math">\max b<sup>T</sup> y \quad \text{s.t.} \quad A<sup>T</sup> y ≤ c, \; y ≥ 0</span>
                 </div>
                 <p style="margin-top:0.3rem;"><strong>Weak Duality:</strong> For any primal-feasible <span class="math">x</span> and dual-feasible <span class="math">y</span>:</p>
                 <div class="math-block">
-                  <span class="math">b^T y \le c^T x \implies b^T y \le OPT_{LP} \le OPT_{IP}</span>
+                  <span class="math">b<sup>T</sup> y ≤ c<sup>T</sup> x ⇒ b<sup>T</sup> y ≤ OPT<sub>LP</sub> ≤ OPT<sub>IP</sub></span>
                 </div>
               </div>
             </div>
@@ -519,20 +519,20 @@
                 <div class="box-title"><span>The Primal-Dual Mechanics</span></div>
                 <ol class="clean-list" style="margin-top:0.3rem;">
                   <li>1. Start with <span class="math">x = \mathbf{0}</span> (infeasible integer primal) and <span class="math">y = \mathbf{0}</span> (feasible continuous dual).</li>
-                  <li>2. Continuously increase selected dual variables <span class="math">y_i</span> at a uniform rate.</li>
-                  <li>3. As dual variables grow, dual constraints <span class="math">\sum_i a_{ij} y_i \le c_j</span> become tight (hit capacity <span class="math">c_j</span>).</li>
-                  <li>4. When a constraint becomes tight for variable <span class="math">j</span>, set primal variable <span class="math">x_j \gets 1</span>.</li>
+                  <li>2. Continuously increase selected dual variables <span class="math">y<sub>i</sub></span> at a uniform rate.</li>
+                  <li>3. As dual variables grow, dual constraints <span class="math">∑<sub>i</sub> a<sub>ij</sub> y<sub>i</sub> ≤ c<sub>j</sub></span> become tight (hit capacity <span class="math">c<sub>j</sub></span>).</li>
+                  <li>4. When a constraint becomes tight for variable <span class="math">j</span>, set primal variable <span class="math">x<sub>j</sub> ≥ts 1</span>.</li>
                   <li>5. Stop when primal solution <span class="math">x</span> is fully feasible!</li>
                 </ol>
               </div>
 
               <div class="proof-box">
                 <div class="box-title"><span>Relaxed Complementary Slackness</span></div>
-                <p>If the algorithm guarantees that <span class="math">c^T x \le \alpha \cdot b^T y</span>, then:</p>
+                <p>If the algorithm guarantees that <span class="math">c<sup>T</sup> x ≤ α · b<sup>T</sup> y</span>, then:</p>
                 <div class="math-block">
-                  <span class="math">c^T x \le \alpha \cdot b^T y \le \alpha \cdot OPT_{LP} \le \alpha \cdot OPT_{IP}</span>
+                  <span class="math">c<sup>T</sup> x ≤ α · b<sup>T</sup> y ≤ α · OPT<sub>LP</sub> ≤ α · OPT<sub>IP</sub></span>
                 </div>
-                <p style="font-size:0.83rem; margin-top:0.2rem;">Yields a certified <span class="math">\alpha</span>-approximation in pure combinatorial graph time (often <span class="math">O(E \log V)</span>) without solving an LP!</p>
+                <p style="font-size:0.83rem; margin-top:0.2rem;">Yields a certified <span class="math">α</span>-approximation in pure combinatorial graph time (often <span class="math">O(E \log V)</span>) without solving an LP!</p>
               </div>
             </div>
           </div>
@@ -556,21 +556,21 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Primal and Dual LP Formulations</span></div>
-                <p><strong>Primal:</strong> <span class="math">\min \sum w_v x_v</span> s.t. <span class="math">x_u + x_v \ge 1 \; \forall e = (u,v) \in E</span>.</p>
-                <p><strong>Dual:</strong> Assign variable <span class="math">y_e \ge 0</span> to each edge <span class="math">e \in E</span>:</p>
+                <p><strong>Primal:</strong> <span class="math">\min ∑ w<sub>v</sub> x<sub>v</sub></span> s.t. <span class="math">x<sub>u</sub> + x<sub>v</sub> ≥ 1 \; ∀ e = (u,v) ∈ E</span>.</p>
+                <p><strong>Dual:</strong> Assign variable <span class="math">y<sub>e</sub> ≥ 0</span> to each edge <span class="math">e ∈ E</span>:</p>
                 <div class="math-block">
-                  <span class="math">\text{Maximize} \quad \sum_{e \in E} y_e \quad \text{s.t.} \quad \sum_{e \in \delta(v)} y_e \le w_v \quad \forall v \in V</span>
+                  <span class="math">\text{Maximize} \quad ∑<sub>e ∈ E</sub> y<sub>e</sub> \quad \text{s.t.} \quad ∑<sub>e ∈ δ(v)</sub> y<sub>e</sub> ≤ w<sub>v</sub> \quad ∀ v ∈ V</span>
                 </div>
-                <p style="font-size:0.82rem; margin-top:0.2rem;">Intuition: Each vertex <span class="math">v</span> has a budget <span class="math">w_v</span>. Edges incident to <span class="math">v</span> pull from its budget.</p>
+                <p style="font-size:0.82rem; margin-top:0.2rem;">Intuition: Each vertex <span class="math">v</span> has a budget <span class="math">w<sub>v</sub></span>. Edges incident to <span class="math">v</span> pull from its budget.</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>The Combinatorial Algorithm</span></div>
                 <ol class="clean-list" style="margin-top:0.2rem;">
                   <li>1. Initialize <span class="math">y = \mathbf{0}, C = \emptyset</span>.</li>
-                  <li>2. For each edge <span class="math">e = (u, v) \in E</span>:</li>
+                  <li>2. For each edge <span class="math">e = (u, v) ∈ E</span>:</li>
                   <li style="padding-left:1rem;">If neither <span class="math">u</span> nor <span class="math">v</span> is in <span class="math">C</span>:
-                    <br />Increase <span class="math">y_e</span> until some endpoint <span class="math">u</span> or <span class="math">v</span> becomes tight (<span class="math">\sum_{e' \in \delta(w)} y_{e'} = w_w</span>).
+                    <br />Increase <span class="math">y<sub>e</sub></span> until some endpoint <span class="math">u</span> or <span class="math">v</span> becomes tight (<span class="math">∑<sub>e' ∈ δ(w)</sub> y<sub>e'</sub> = w<sub>w</sub></span>).
                     <br />Add all newly tight endpoints to <span class="math">C</span>.
                   </li>
                   <li>3. Return <span class="math">C</span>.</li>
@@ -582,24 +582,24 @@
               <div class="proof-box">
                 <div class="box-title"><span>Proof of 2-Approximation</span></div>
                 <ol class="clean-list" style="margin-top:0.2rem;">
-                  <li>1. Every vertex <span class="math">v \in C</span> is tight by construction: <span class="math">w_v = \sum_{e \in \delta(v)} y_e</span>.</li>
+                  <li>1. Every vertex <span class="math">v ∈ C</span> is tight by construction: <span class="math">w<sub>v</sub> = ∑<sub>e ∈ δ(v)</sub> y<sub>e</sub></span>.</li>
                   <li>2. Summing over all vertices in <span class="math">C</span>:
                     <div class="math-block">
-                      <span class="math">\text{Cost}(C) = \sum_{v \in C} w_v = \sum_{v \in C} \sum_{e \in \delta(v)} y_e</span>
+                      <span class="math">\text{Cost}(C) = ∑<sub>v ∈ C</sub> w<sub>v</sub> = ∑<sub>v ∈ C</sub> ∑<sub>e ∈ δ(v)</sub> y<sub>e</sub></span>
                     </div>
                   </li>
-                  <li>3. In this double sum, each edge <span class="math">e = (u, v)</span> can be summed at most <strong>twice</strong> (once if <span class="math">u \in C</span>, and once if <span class="math">v \in C</span>):
+                  <li>3. In this double sum, each edge <span class="math">e = (u, v)</span> can be summed at most <strong>twice</strong> (once if <span class="math">u ∈ C</span>, and once if <span class="math">v ∈ C</span>):
                     <div class="math-block">
-                      <span class="math">\sum_{v \in C} \sum_{e \in \delta(v)} y_e \le 2 \sum_{e \in E} y_e</span>
+                      <span class="math">∑<sub>v ∈ C</sub> ∑<sub>e ∈ δ(v)</sub> y<sub>e</sub> ≤ 2 ∑<sub>e ∈ E</sub> y<sub>e</sub></span>
                     </div>
                   </li>
                   <li>4. Because <span class="math">y</span> is dual-feasible, Weak Duality guarantees:
                     <div class="math-block">
-                      <span class="math">\sum_{e \in E} y_e \le OPT_{LP} \le OPT_{IP}</span>
+                      <span class="math">∑<sub>e ∈ E</sub> y<sub>e</sub> ≤ OPT<sub>LP</sub> ≤ OPT<sub>IP</sub></span>
                     </div>
                   </li>
                 </ol>
-                <p style="margin-top:0.3rem;">Therefore: <span class="math">\text{Cost}(C) \le 2 \cdot OPT_{IP}</span>! Total time: <span class="math">O(V + E)</span>. <span style="float:right;">■</span></p>
+                <p style="margin-top:0.3rem;">Therefore: <span class="math">\text{Cost}(C) ≤ 2 · OPT<sub>IP</sub></span>! Total time: <span class="math">O(V + E)</span>. <span style="float:right;">■</span></p>
               </div>
             </div>
           </div>
@@ -624,17 +624,17 @@
               <div class="counter-box">
                 <div class="box-title"><span>Can We Approximate Everything?</span></div>
                 <p>Can we find a 1.01-approximation for Vertex Cover? A 1.1-approximation for Metric TSP?</p>
-                <p style="margin-top:0.3rem;">To prove we <strong>cannot</strong>, we must prove an inapproximability theorem: finding an <span class="math">\alpha</span>-approximation is itself NP-hard!</p>
+                <p style="margin-top:0.3rem;">To prove we <strong>cannot</strong>, we must prove an inapproximability theorem: finding an <span class="math">α</span>-approximation is itself NP-hard!</p>
               </div>
 
               <div class="theorem-box">
                 <div class="box-title"><span>The Gap Technique</span></div>
-                <p>Construct a reduction mapping 3-SAT formula <span class="math">\phi</span> to instance <span class="math">I</span> of problem <span class="math">\Pi</span>:</p>
+                <p>Construct a reduction mapping 3-SAT formula <span class="math">φ</span> to instance <span class="math">I</span> of problem <span class="math">\Pi</span>:</p>
                 <ul class="clean-list" style="margin-top:0.2rem;">
-                  <li>• If <span class="math">\phi</span> is Satisfiable: <span class="math">OPT(I) \le L</span>.</li>
-                  <li>• If <span class="math">\phi</span> is Unsatisfiable: <span class="math">OPT(I) > \alpha \cdot L</span>.</li>
+                  <li>• If <span class="math">φ</span> is Satisfiable: <span class="math">OPT(I) ≤ L</span>.</li>
+                  <li>• If <span class="math">φ</span> is Unsatisfiable: <span class="math">OPT(I) > α · L</span>.</li>
                 </ul>
-                <p style="margin-top:0.3rem; font-size:0.83rem;">Any algorithm with ratio <span class="math">< \alpha</span> would distinguish whether <span class="math">OPT \le L</span>, solving 3-SAT in polynomial time!</p>
+                <p style="margin-top:0.3rem; font-size:0.83rem;">Any algorithm with ratio <span class="math">< α</span> would distinguish whether <span class="math">OPT ≤ L</span>, solving 3-SAT in polynomial time!</p>
               </div>
             </div>
 
@@ -643,14 +643,14 @@
                 <div class="box-title"><span>The Landmark PCP Theorem (1998)</span></div>
                 <p><strong>Arora, Lund, Motwani, Sudan, Szegedy:</strong></p>
                 <div class="math-block">
-                  <span class="math">\mathbf{NP} = \mathbf{PCP}(O(\log n), O(1))</span>
+                  <span class="math"><b>NP</b> = \mathbf{PCP}(O(\log n), O(1))</span>
                 </div>
                 <p style="margin-top:0.3rem; font-size:0.85rem;">Every language in NP has a proof that can be verified by a randomized verifier that tosses only <span class="math">O(\log n)</span> coins and reads only <strong><span class="math">O(1)</span> constant bits</strong> of the proof!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>The Equivalent Optimization Form</span></div>
-                <p>There exists a constant <span class="math">\epsilon_0 > 0</span> such that distinguishing whether a 3-SAT formula has 100% satisfiable clauses or at most <span class="math">(1 - \epsilon_0)</span> satisfiable clauses is <strong>NP-hard</strong>!</p>
+                <p>There exists a constant <span class="math">ε<sub>0</sub> > 0</span> such that distinguishing whether a 3-SAT formula has 100% satisfiable clauses or at most <span class="math">(1 - ε<sub>0</sub>)</span> satisfiable clauses is <strong>NP-hard</strong>!</p>
                 <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">This single theorem unlocked the modern field of inapproximability.</p>
               </div>
             </div>
@@ -678,9 +678,9 @@
                 <p>The original 1998 PCP proof spanned hundreds of pages of algebraic geometry and low-degree polynomial testing.</p>
                 <p>In 2006, Irit Dinur published a brilliant, purely combinatorial proof using <strong>graph expanders</strong> and <strong>gap amplification</strong>:</p>
                 <ol class="clean-list" style="margin-top:0.2rem; font-size:0.85rem;">
-                  <li>1. Represent constraints as a graph with small unsatisfiability gap <span class="math">\epsilon</span>.</li>
-                  <li>2. Power the graph by taking random walks on expanders: the gap doubles (<span class="math">\epsilon \to 2\epsilon \to 4\epsilon \dots</span>).</li>
-                  <li>3. Repeat <span class="math">O(\log(1/\epsilon))</span> times until the gap reaches a constant <span class="math">\Omega(1)</span>.</li>
+                  <li>1. Represent constraints as a graph with small unsatisfiability gap <span class="math">ε</span>.</li>
+                  <li>2. Power the graph by taking random walks on expanders: the gap doubles (<span class="math">ε \to 2ε \to 4ε \dots</span>).</li>
+                  <li>3. Repeat <span class="math">O(\log(1/ε))</span> times until the gap reaches a constant <span class="math">Ω(1)</span>.</li>
                 </ol>
                 <p style="font-size:0.82rem; color:var(--accent-teal); margin-top:0.2rem;">Awarded the Gödel Prize and Michael Brin Prize.</p>
               </div>
@@ -690,18 +690,18 @@
               <div class="proof-box">
                 <div class="box-title"><span>Johan Håstad's Optimal Inapproximability (2001)</span></div>
                 <p><strong>MAX-3SAT:</strong> Maximize satisfied clauses in a 3-CNF formula.</p>
-                <p>A completely trivial random assignment (set each variable to True with probability 1/2) satisfies each clause with probability <span class="math">1 - (1/2)^3 = \mathbf{7/8}</span> in expectation!</p>
+                <p>A completely trivial random assignment (set each variable to True with probability 1/2) satisfies each clause with probability <span class="math">1 - (1/2)<sup>3</sup> = \mathbf{7/8}</span> in expectation!</p>
                 <div class="math-block">
-                  <span class="math">\text{Håstad's Theorem: Approximating MAX-3SAT within } \left(\frac{7}{8} + \epsilon\right) \text{ is NP-hard!}</span>
+                  <span class="math">\text{Håstad's Theorem: Approximating MAX-3SAT within } ≤ft(\frac{7}{8} + ε\right) \text{ is NP-hard!}</span>
                 </div>
-                <p style="font-size:0.85rem; margin-top:0.3rem;"><strong>Philosophical Shocker:</strong> For MAX-3SAT, <em>random coin-flipping is the best possible algorithm in the universe</em> unless <span class="math">\mathbf{P} = \mathbf{NP}</span>! Any algorithm that beats 7/8 by even <span class="math">0.0001</span> is NP-hard.</p>
+                <p style="font-size:0.85rem; margin-top:0.3rem;"><strong>Philosophical Shocker:</strong> For MAX-3SAT, <em>random coin-flipping is the best possible algorithm in the universe</em> unless <span class="math"><b>P</b> = <b>NP</b></span>! Any algorithm that beats 7/8 by even <span class="math">0.0001</span> is NP-hard.</p>
               </div>
 
               <div class="counter-box">
                 <div class="box-title"><span>Other Optimal PCP Thresholds</span></div>
                 <ul class="clean-list" style="font-size:0.83rem; margin-top:0.2rem;">
                   <li>• <strong>Set Cover:</strong> Inapproximable within <span class="math">(1 - o(1)) \ln n</span> (Feige 1998)—greedy is optimal!</li>
-                  <li>• <strong>Max Clique:</strong> Inapproximable within <span class="math">n^{1 - \epsilon}</span> for any <span class="math">\epsilon > 0</span>.</li>
+                  <li>• <strong>Max Clique:</strong> Inapproximable within <span class="math">n<sup>1 - ε</sup></span> for any <span class="math">ε > 0</span>.</li>
                 </ul>
               </div>
             </div>
@@ -728,14 +728,14 @@
                 <div class="box-title"><span>The Karlin-Klein-Oveis Gharan Breakthrough (2020)</span></div>
                 <p>Christofides' 3/2 ratio for Metric TSP had resisted all improvements since 1976. In 2020, Anna Karlin, Nathan Klein, and Shayan Oveis Gharan proved that a randomized algorithm sampling spanning trees from the Held-Karp LP relaxation achieves:</p>
                 <div class="math-block">
-                  <span class="math">\rho = \frac{3}{2} - 10^{-36}</span>
+                  <span class="math">ρ = \frac{3}{2} - 10<sup>-36</sup></span>
                 </div>
                 <p style="font-size:0.83rem; margin-top:0.2rem;">Though the numerical improvement is minuscule, it proved that 3/2 is not a fundamental mathematical barrier, winning the AMS Fulkerson Prize!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Khot's Unique Games Conjecture (2002)</span></div>
-                <p>If UGC holds: Vertex Cover cannot be approximated within <span class="math">2 - \epsilon</span>; Goemans-Williamson's 0.878 SDP rounding for Max-Cut is strictly optimal!</p>
+                <p>If UGC holds: Vertex Cover cannot be approximated within <span class="math">2 - ε</span>; Goemans-Williamson's 0.878 SDP rounding for Max-Cut is strictly optimal!</p>
               </div>
             </div>
 
@@ -759,7 +759,7 @@
     <span class="kw">return</span> cover, sum(weights[v] <span class="kw">for</span> v <span class="kw">in</span> cover)
 </code></pre>
               <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.3rem;">
-                Every basic feasible solution is half-integral (<span class="math">x_v^* \in \{0, 1/2, 1\}</span>), guaranteeing feasibility and a 2-approximation across all weighted graphs.
+                Every basic feasible solution is half-integral (<span class="math">x<sub>v</sub>^* ∈ \{0, 1/2, 1\}</span>), guaranteeing feasibility and a 2-approximation across all weighted graphs.
               </p>
             </div>
           </div>
@@ -782,14 +782,14 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> Why can no algorithm that proves its approximation ratio solely by comparing its integer cost against <span class="math">OPT_{LP}</span> for the standard Vertex Cover LP relaxation achieve an approximation ratio strictly better than 2?
+                <strong>Question 1:</strong> Why can no algorithm that proves its approximation ratio solely by comparing its integer cost against <span class="math">OPT<sub>LP</sub></span> for the standard Vertex Cover LP relaxation achieve an approximation ratio strictly better than 2?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Strong Duality guarantees that primal and dual LP optima are identical; that is not the cause of the ratio 2.">
                   <strong>A.</strong> Because Strong Duality fails for non-bipartite graphs.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! On a complete graph K_n, the integer optimum requires n - 1 vertices, whereas setting every x_v = 1/2 is feasible for the LP relaxation with cost n/2. The integrality gap is (n - 1) / (n/2) -> 2. The algorithm cannot beat the ratio between the true optimum and the surrogate lower bound!">
-                  <strong>B.</strong> Because on complete graphs <span class="math">K_n</span>, <span class="math">OPT_{IP} = n - 1</span> while <span class="math">OPT_{LP} = n/2</span>, creating an <strong>Integrality Gap</strong> of <span class="math">2 - \frac{2}{n} \to 2</span>.
+                  <strong>B.</strong> Because on complete graphs <span class="math">K<sub>n</sub></span>, <span class="math">OPT<sub>IP</sub> = n - 1</span> while <span class="math">OPT<sub>LP</sub> = n/2</span>, creating an <strong>Integrality Gap</strong> of <span class="math">2 - \frac{2}{n} \to 2</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Half-integrality guarantees that fractional values are in {0, 1/2, 1}, but that does not prevent a tighter formulation from existing.">
                   <strong>C.</strong> Because Nemhauser-Trotter half-integrality forces all algorithms to take at least 50% of the vertices.
@@ -803,7 +803,7 @@
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> Johan Håstad proved that for any <span class="math">\epsilon > 0</span>, approximating MAX-3SAT within a factor of <span class="math">\frac{7}{8} + \epsilon</span> is NP-hard. What is the fundamental significance of this result?
+                <strong>Question 2:</strong> Johan Håstad proved that for any <span class="math">ε > 0</span>, approximating MAX-3SAT within a factor of <span class="math">\frac{7}{8} + ε</span> is NP-hard. What is the fundamental significance of this result?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="PCP is used to prove the theorem, but the theorem does not state that PCP is false.">

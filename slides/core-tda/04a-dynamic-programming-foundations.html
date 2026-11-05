@@ -46,7 +46,7 @@
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>Core Question</h4>
-              <p>How do overlapping subproblems and optimal substructure collapse <span class="math">2^n</span> search trees into <span class="math">O(n \cdot W)</span> tables?</p>
+              <p>How do overlapping subproblems and optimal substructure collapse <span class="math">2<sup>n</sup></span> search trees into <span class="math">O(n · W)</span> tables?</p>
             </div>
             <div class="meta-card">
               <h4>The Two Invariants</h4>
@@ -138,7 +138,7 @@
                 <text x="410" y="280" fill="#b8c7e0" font-size="9" text-anchor="middle">[F(0)=0 | F(1)=1 | F(2)=1 | F(3)=2 | F(4)=3 | F(5)=5]</text>
               </svg>
               <div class="diagram-caption">
-                The call tree for naive Fibonacci: dashed red subtrees are redundant duplicates. Notice <span class="math">F(3)</span> is solved 2 times, <span class="math">F(2)</span> is solved 3 times. Total calls scale as <span class="math">\Phi^n \approx 1.618^n</span>.
+                The call tree for naive Fibonacci: dashed red subtrees are redundant duplicates. Notice <span class="math">F(3)</span> is solved 2 times, <span class="math">F(2)</span> is solved 3 times. Total calls scale as <span class="math">Φ<sup>n</sup> ≈ 1.618<sup>n</sup></span>.
               </div>
             </div>
 
@@ -147,7 +147,7 @@
                 <div class="box-title"><span>Recurrence vs. Reality</span></div>
                 <p>Naive tree evaluation satisfies:</p>
                 <div class="math-block">
-                  <span class="math">T(n) = T(n-1) + T(n-2) + O(1) \implies \Theta(\Phi^n)</span>
+                  <span class="math">T(n) = T(n-1) + T(n-2) + O(1) ⇒ Θ(Φ<sup>n</sup>)</span>
                 </div>
                 <p>Yet there are only <strong><span class="math">n + 1</span> distinct subproblems</strong>!</p>
               </div>
@@ -180,7 +180,7 @@
                 <div class="box-title"><span>Richard Bellman's Principle</span></div>
                 <p><em>"An optimal policy has the property that whatever the initial state and initial decision are, the remaining decisions must constitute an optimal policy with regard to the state resulting from the first decision."</em></p>
                 <div class="math-block">
-                  <span class="math">OPT(s) = \min_{a \in A(s)} \Big\{ c(s, a) + OPT(\text{next}(s, a)) \Big\}</span>
+                  <span class="math">OPT(s) = \min<sub>a ∈ A(s)</sub> \Big\{ c(s, a) + OPT(\text{next}(s, a)) \Big\}</span>
                 </div>
                 <p>If a global solution is optimal, each of its constituent sub-paths must also be locally optimal.</p>
               </div>
@@ -204,7 +204,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>State Space Dimension</span></div>
-                <p>The time complexity of DP is always: <span class="math">(\text{Number of Subproblems}) \times (\text{Choices per Subproblem})</span>.</p>
+                <p>The time complexity of DP is always: <span class="math">(\text{Number of Subproblems}) × (\text{Choices per Subproblem})</span>.</p>
               </div>
             </div>
           </div>
@@ -296,9 +296,9 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Problem Formulation</span></div>
-                <p>Given <span class="math">n</span> intervals with start <span class="math">s_i</span>, finish <span class="math">f_i</span>, and weight <span class="math">v_i > 0</span>. Find a mutually compatible subset of maximum total weight.</p>
-                <p>Sort intervals by finish time: <span class="math">f_1 \le f_2 \le \cdots \le f_n</span>.</p>
-                <p><strong>Definition:</strong> Let <span class="math">p(j)</span> be the largest index <span class="math">i < j</span> such that interval <span class="math">i</span> is compatible with <span class="math">j</span> (<span class="math">f_i \le s_j</span>). If no such interval exists, <span class="math">p(j) = 0</span>.</p>
+                <p>Given <span class="math">n</span> intervals with start <span class="math">s<sub>i</sub></span>, finish <span class="math">f<sub>i</sub></span>, and weight <span class="math">v<sub>i</sub> > 0</span>. Find a mutually compatible subset of maximum total weight.</p>
+                <p>Sort intervals by finish time: <span class="math">f<sub>1</sub> ≤ f<sub>2</sub> ≤ ·s ≤ f<sub>n</sub></span>.</p>
+                <p><strong>Definition:</strong> Let <span class="math">p(j)</span> be the largest index <span class="math">i < j</span> such that interval <span class="math">i</span> is compatible with <span class="math">j</span> (<span class="math">f<sub>i</sub> ≤ s<sub>j</sub></span>). If no such interval exists, <span class="math">p(j) = 0</span>.</p>
               </div>
 
               <div class="insight-box">
@@ -312,7 +312,7 @@
                 <div class="box-title"><span>Bellman Recurrence</span></div>
                 <p>For interval <span class="math">j</span>, an optimal solution either includes <span class="math">j</span> or excludes <span class="math">j</span>:</p>
                 <div class="math-block">
-                  <span class="math">OPT(j) = \max\Big( v_j + OPT(p(j)), \; OPT(j-1) \Big)</span>
+                  <span class="math">OPT(j) = \max\Big( v<sub>j</sub> + OPT(p(j)), \; OPT(j-1) \Big)</span>
                 </div>
                 <p><strong>Base Case:</strong> <span class="math">OPT(0) = 0</span>.</p>
               </div>
@@ -321,7 +321,7 @@
                 <div class="box-title"><span>Complexity Breakdown</span></div>
                 <ul class="clean-list">
                   <li><strong>Sorting:</strong> <span class="math">O(n \log n)</span></li>
-                  <li><strong>Predecessor Array <span class="math">p(j)</span>:</strong> <span class="math">n \times O(\log n) = O(n \log n)</span></li>
+                  <li><strong>Predecessor Array <span class="math">p(j)</span>:</strong> <span class="math">n × O(\log n) = O(n \log n)</span></li>
                   <li><strong>DP Tabulation:</strong> <span class="math">n</span> iterations of <span class="math">O(1)</span> work <span class="math">= O(n)</span></li>
                   <li><strong>Total Runtime:</strong> <span class="math">O(n \log n)</span> (dominated by sorting!)</li>
                 </ul>
@@ -401,12 +401,12 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>State Invariant</span></div>
-                <p><span class="math">dp[i][w]</span> is the maximum value attainable using a subset of the first <span class="math">i</span> items with total weight strictly <span class="math">\le w</span>.</p>
+                <p><span class="math">dp[i][w]</span> is the maximum value attainable using a subset of the first <span class="math">i</span> items with total weight strictly <span class="math">≤ w</span>.</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>The Backtracking Path</span></div>
-                <p>To find which items were chosen, start at <span class="math">dp[n][W]</span>. If <span class="math">dp[i][w] == dp[i-1][w]</span>, item <span class="math">i</span> was skipped. Otherwise, item <span class="math">i</span> was taken: record item <span class="math">i</span> and jump to <span class="math">dp[i-1][w - w_i]</span>.</p>
+                <p>To find which items were chosen, start at <span class="math">dp[n][W]</span>. If <span class="math">dp[i][w] == dp[i-1][w]</span>, item <span class="math">i</span> was skipped. Otherwise, item <span class="math">i</span> was taken: record item <span class="math">i</span> and jump to <span class="math">dp[i-1][w - w<sub>i</sub>]</span>.</p>
               </div>
             </div>
           </div>
@@ -432,18 +432,18 @@
                 <div class="box-title"><span>0/1 vs. Unbounded Variants</span></div>
                 <p><strong>0/1 Knapsack (each item at most once):</strong></p>
                 <div class="math-block">
-                  <span class="math">dp[i][w] = \max(dp[i-1][w], \; dp[i-1][w - w_i] + v_i)</span>
+                  <span class="math">dp[i][w] = \max(dp[i-1][w], \; dp[i-1][w - w<sub>i</sub>] + v<sub>i</sub>)</span>
                 </div>
                 <p><strong>Unbounded Knapsack (unlimited copies of each item):</strong></p>
                 <div class="math-block">
-                  <span class="math">dp[w] = \max_{i : w_i \le w} \Big( dp[w - w_i] + v_i \Big)</span>
+                  <span class="math">dp[w] = \max<sub>i : w_i ≤ w</sub> \Big( dp[w - w<sub>i</sub>] + v<sub>i</sub> \Big)</span>
                 </div>
-                <p>Notice the 0/1 transition looks at row <span class="math">i-1</span>, while Unbounded looks at the <em>same</em> item set with reduced capacity <span class="math">w - w_i</span>.</p>
+                <p>Notice the 0/1 transition looks at row <span class="math">i-1</span>, while Unbounded looks at the <em>same</em> item set with reduced capacity <span class="math">w - w<sub>i</sub></span>.</p>
               </div>
 
               <div class="counterexample-box">
                 <div class="box-title"><span>The Pseudo-Polynomial Reality</span></div>
-                <p>If capacity <span class="math">W = 2^{64}</span>, it takes only <strong>64 bits</strong> to write down the input. Yet <span class="math">O(nW) = O(n \cdot 2^{64})</span> requires trillions of operations! The algorithm is exponential in the input size <span class="math">L = O(n \log W)</span>.</p>
+                <p>If capacity <span class="math">W = 2<sup>64</sup></span>, it takes only <strong>64 bits</strong> to write down the input. Yet <span class="math">O(nW) = O(n · 2<sup>64</sup>)</span> requires trillions of operations! The algorithm is exponential in the input size <span class="math">L = O(n \log W)</span>.</p>
               </div>
             </div>
 
@@ -460,8 +460,8 @@
                   <tbody>
                     <tr>
                       <td><strong>Complexity Metric</strong></td>
-                      <td><span class="math">\text{poly}(\text{input bit-length } L)</span></td>
-                      <td><span class="math">\text{poly}(n, \text{numeric value } W)</span></td>
+                      <td><span class="math">poly(\text{input bit-length } L)</span></td>
+                      <td><span class="math">poly(n, \text{numeric value } W)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Unary Encoding</strong></td>
@@ -471,7 +471,7 @@
                     <tr>
                       <td><strong>Binary Encoding</strong></td>
                       <td class="cell-optimal">Polynomial</td>
-                      <td><strong>Exponential</strong> <span class="math">O(n \cdot 2^b)</span></td>
+                      <td><strong>Exponential</strong> <span class="math">O(n · 2<sup>b</sup>)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Strong NP-Hardness</strong></td>
@@ -508,28 +508,28 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Problem Definition</span></div>
-                <p>Given strings <span class="math">X = x_1 x_2 \dots x_m</span> and <span class="math">Y = y_1 y_2 \dots y_n</span>, find the length of their longest common subsequence (characters need not be contiguous).</p>
+                <p>Given strings <span class="math">X = x<sub>1</sub> x<sub>2</sub> \dots x<sub>m</sub></span> and <span class="math">Y = y<sub>1</sub> y<sub>2</sub> \dots y<sub>n</sub></span>, find the length of their longest common subsequence (characters need not be contiguous).</p>
                 <p><strong>Subproblem:</strong> Let <span class="math">L(i, j)</span> be the length of LCS of prefixes <span class="math">X[1..i]</span> and <span class="math">Y[1..j]</span>.</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>The LCS Recurrence</span></div>
                 <div class="math-block">
-                  <span class="math">L(i, j) = \begin{cases} 0 & \text{if } i=0 \text{ or } j=0 \\ L(i-1, j-1) + 1 & \text{if } x_i = y_j \\ \max(L(i-1, j), \; L(i, j-1)) & \text{if } x_i \ne y_j \end{cases}</span>
+                  <span class="math">L(i, j) = \begin{cases} 0 & \text{if } i=0 \text{ or } j=0 \\ L(i-1, j-1) + 1 & \text{if } x<sub>i</sub> = y<sub>j</sub> \\ \max(L(i-1, j), \; L(i, j-1)) & \text{if } x<sub>i</sub> ≠ y<sub>j</sub> \end{cases}</span>
                 </div>
               </div>
             </div>
 
             <div class="stack">
               <div class="proof-box">
-                <div class="box-title"><span>Proof of the Match Case (<span class="math">x_i = y_j</span>)</span></div>
-                <p>Suppose <span class="math">x_i = y_j = c</span>. There exists an optimal common subsequence that ends with this character <span class="math">c</span>. Stripping <span class="math">c</span> from both strings leaves an optimal common subsequence of <span class="math">X[1..i-1]</span> and <span class="math">Y[1..j-1]</span>.</p>
+                <div class="box-title"><span>Proof of the Match Case (<span class="math">x<sub>i</sub> = y<sub>j</sub></span>)</span></div>
+                <p>Suppose <span class="math">x<sub>i</sub> = y<sub>j</sub> = c</span>. There exists an optimal common subsequence that ends with this character <span class="math">c</span>. Stripping <span class="math">c</span> from both strings leaves an optimal common subsequence of <span class="math">X[1..i-1]</span> and <span class="math">Y[1..j-1]</span>.</p>
                 <p>Thus, no branching is needed when characters match: <strong>commit diagonally!</strong></p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Complexity</span></div>
-                <p><span class="math">m \times n</span> states, each computed in <span class="math">O(1)</span> time. Total runtime: <span class="math">O(m \cdot n)</span>. Space: <span class="math">O(m \cdot n)</span>, compressible to <span class="math">O(\min(m, n))</span>.</p>
+                <p><span class="math">m × n</span> states, each computed in <span class="math">O(1)</span> time. Total runtime: <span class="math">O(m · n)</span>. Space: <span class="math">O(m · n)</span>, compressible to <span class="math">O(\min(m, n))</span>.</p>
               </div>
             </div>
           </div>
@@ -633,13 +633,13 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Levenshtein Recurrence</span></div>
                 <div class="math-block">
-                  <span class="math">E(i, j) = \min \begin{cases} E(i-1, j) + 1 & \text{(delete)} \\ E(i, j-1) + 1 & \text{(insert)} \\ E(i-1, j-1) + \mathbb{I}(x_i \ne y_j) & \text{(replace/match)} \end{cases}</span>
+                  <span class="math">E(i, j) = \min \begin{cases} E(i-1, j) + 1 & \text{(delete)} \\ E(i, j-1) + 1 & \text{(insert)} \\ E(i-1, j-1) + \mathbb{I}(x<sub>i</sub> ≠ y<sub>j</sub>) & \text{(replace/match)} \end{cases}</span>
                 </div>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>SETH Hardness Barrier</span></div>
-                <p>Backurs and Indyk (STOC 2015) proved that computing Edit Distance in <span class="math">O(n^{2-\varepsilon})</span> would refute the Strong Exponential Time Hypothesis (SETH)! The quadratic table is essentially optimal.</p>
+                <p>Backurs and Indyk (STOC 2015) proved that computing Edit Distance in <span class="math">O(n<sup>2-\varepsilon</sup>)</span> would refute the Strong Exponential Time Hypothesis (SETH)! The quadratic table is essentially optimal.</p>
               </div>
             </div>
           </div>
@@ -663,27 +663,27 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>The Associativity Dilemma</span></div>
-                <p>Multiplying matrix <span class="math">A_{p \times q}</span> with <span class="math">B_{q \times r}</span> takes <span class="math">p \cdot q \cdot r</span> scalar multiplications.</p>
-                <p>Consider three matrices: <span class="math">A_1 (10 \times 100)</span>, <span class="math">A_2 (100 \times 5)</span>, <span class="math">A_3 (5 \times 50)</span>:</p>
+                <p>Multiplying matrix <span class="math">A<sub>p × q</sub></span> with <span class="math">B<sub>q × r</sub></span> takes <span class="math">p · q · r</span> scalar multiplications.</p>
+                <p>Consider three matrices: <span class="math">A<sub>1</sub> (10 × 100)</span>, <span class="math">A<sub>2</sub> (100 × 5)</span>, <span class="math">A<sub>3</sub> (5 × 50)</span>:</p>
                 <ul class="clean-list">
-                  <li><span class="math">((A_1 A_2) A_3)</span>: <span class="math">10 \cdot 100 \cdot 5 + 10 \cdot 5 \cdot 50 = 5,000 + 2,500 = \mathbf{7,500}</span> ops.</li>
-                  <li><span class="math">(A_1 (A_2 A_3))</span>: <span class="math">100 \cdot 5 \cdot 50 + 10 \cdot 100 \cdot 50 = 25,000 + 50,000 = \mathbf{75,000}</span> ops!</li>
+                  <li><span class="math">((A<sub>1</sub> A<sub>2</sub>) A<sub>3</sub>)</span>: <span class="math">10 · 100 · 5 + 10 · 5 · 50 = 5,000 + 2,500 = \mathbf{7,500}</span> ops.</li>
+                  <li><span class="math">(A<sub>1</sub> (A<sub>2</sub> A<sub>3</sub>))</span>: <span class="math">100 · 5 · 50 + 10 · 100 · 50 = 25,000 + 50,000 = \mathbf{75,000}</span> ops!</li>
                 </ul>
                 <p><strong>A 10x performance difference</strong> purely from parentheses order!</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>Interval Subproblem State</span></div>
-                <p><span class="math">m[i, j]</span> is the minimum scalar multiplications needed to compute the chain <span class="math">A_i \dots A_j</span>.</p>
+                <p><span class="math">m[i, j]</span> is the minimum scalar multiplications needed to compute the chain <span class="math">A<sub>i</sub> \dots A<sub>j</sub></span>.</p>
               </div>
             </div>
 
             <div class="stack">
               <div class="proof-box">
                 <div class="box-title"><span>Interval Recurrence</span></div>
-                <p>To multiply <span class="math">A_i \dots A_j</span>, the final multiplication must split the chain at some index <span class="math">k</span> where <span class="math">i \le k < j</span>:</p>
+                <p>To multiply <span class="math">A<sub>i</sub> \dots A<sub>j</sub></span>, the final multiplication must split the chain at some index <span class="math">k</span> where <span class="math">i ≤ k < j</span>:</p>
                 <div class="math-block">
-                  <span class="math">m[i, j] = \min_{i \le k < j} \Big( m[i, k] + m[k+1, j] + p_{i-1} \cdot p_k \cdot p_j \Big)</span>
+                  <span class="math">m[i, j] = \min<sub>i ≤ k < j</sub> \Big( m[i, k] + m[k+1, j] + p<sub>i-1</sub> · p<sub>k</sub> · p<sub>j</sub> \Big)</span>
                 </div>
                 <p><strong>Base Case:</strong> <span class="math">m[i, i] = 0</span> (chains of length 1 cost 0).</p>
               </div>
@@ -778,15 +778,15 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Total Operations</span></div>
-                <p>Number of cells is <span class="math">\binom{n}{2} \approx \frac{n^2}{2}</span>. Each cell of length <span class="math">L</span> considers <span class="math">L - 1</span> possible split points <span class="math">k</span>.</p>
+                <p>Number of cells is <span class="math">\binom{n}{2} ≈ \frac{n<sup>2</sup>}{2}</span>. Each cell of length <span class="math">L</span> considers <span class="math">L - 1</span> possible split points <span class="math">k</span>.</p>
                 <div class="math-block">
-                  <span class="math">\sum_{L=2}^n (n - L + 1)(L - 1) = \Theta(n^3)</span>
+                  <span class="math">∑<sub>L=2</sub><sup>n</sup> (n - L + 1)(L - 1) = Θ(n<sup>3</sup>)</span>
                 </div>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Knuth-Yao Optimization</span></div>
-                <p>Because the split points satisfy a quadrangle inequality (monotonicity), <span class="math">k^*(i, j-1) \le k^*(i, j) \le k^*(i+1, j)</span>, reducing time to <span class="math">\Theta(n^2)</span>!</p>
+                <p>Because the split points satisfy a quadrangle inequality (monotonicity), <span class="math">k^*(i, j-1) ≤ k^*(i, j) ≤ k^*(i+1, j)</span>, reducing time to <span class="math">Θ(n<sup>2</sup>)</span>!</p>
               </div>
             </div>
           </div>
@@ -823,7 +823,7 @@
                     <strong>Approach 2 (On-The-Fly Deduction):</strong>
                     Do not store pointers! Compare the optimal score against candidate values:
                     <div class="math-block">
-                      <span class="math">dp[i][w] \stackrel{?}{=} dp[i-1][w] \implies \text{skip item } i</span>
+                      <span class="math">dp[i][w] \stackrel{?}{=} dp[i-1][w] ⇒ \text{skip item } i</span>
                     </div>
                     Takes <span class="math">O(n)</span> steps with <strong>zero extra memory</strong>!
                   </li>
@@ -906,7 +906,7 @@
 </code></pre>
             <div class="insight-box">
               <div class="box-title"><span>Verification Note</span></div>
-              <p>Both functions execute in strictly polynomial / pseudo-polynomial time: <code>knapsack_01</code> in <span class="math">O(nW)</span> and <code>matrix_chain_order</code> in <span class="math">O(n^3)</span>, returning certified exact optimal solutions.</p>
+              <p>Both functions execute in strictly polynomial / pseudo-polynomial time: <code>knapsack_01</code> in <span class="math">O(nW)</span> and <code>matrix_chain_order</code> in <span class="math">O(n<sup>3</sup>)</span>, returning certified exact optimal solutions.</p>
             </div>
           </div>
           <aside class="notes">
@@ -928,14 +928,14 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> An engineer proposes solving 0/1 Knapsack with capacity <span class="math">W = 10^{15}</span> and <span class="math">n = 50</span> items using standard bottom-up dynamic programming. Why will this approach fail catastrophically?
+                <strong>Question 1:</strong> An engineer proposes solving 0/1 Knapsack with capacity <span class="math">W = 10<sup>15</sup></span> and <span class="math">n = 50</span> items using standard bottom-up dynamic programming. Why will this approach fail catastrophically?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="50 items is very small; recursion depth or loop iteration count for n=50 is negligible.">
                   <strong>A.</strong> Because <span class="math">n = 50</span> items causes the call stack to overflow.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! 0/1 Knapsack DP requires O(nW) operations and memory. When W = 10^15, the table has 50 * 10^15 cells, requiring petabytes of RAM and billions of seconds. Knapsack DP is pseudo-polynomial, not polynomial in the bit-length of W!">
-                  <strong>B.</strong> The table size is <span class="math">O(n \cdot W) = 50 \times 10^{15}</span> cells, requiring petabytes of RAM and millions of years.
+                  <strong>B.</strong> The table size is <span class="math">O(n · W) = 50 × 10<sup>15</sup></span> cells, requiring petabytes of RAM and millions of years.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Knapsack DP is exact and provably always achieves the global optimum.">
                   <strong>C.</strong> Dynamic programming only produces an approximate solution, not the exact optimum.
@@ -953,7 +953,7 @@
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Row-by-row loops are syntactically valid in Python, but they violate data dependencies.">
-                  <strong>A.</strong> Because nested loops in Python run in <span class="math">O(n^4)</span> time.
+                  <strong>A.</strong> Because nested loops in Python run in <span class="math">O(n<sup>4</sup>)</span> time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Computing m[i, j] requires m[k+1, j], which belongs to row k+1 > i. A row-by-row sweep would attempt to access uncomputed cells below row i. Iterating by chain length L = j - i + 1 guarantees all sub-chain dependencies are resolved first!">
                   <strong>B.</strong> Computing <span class="math">m[i, j]</span> depends on <span class="math">m[k+1, j]</span>, which lies in row <span class="math">k+1 > i</span>; row-by-row iteration attempts to read uncomputed cells from future rows.

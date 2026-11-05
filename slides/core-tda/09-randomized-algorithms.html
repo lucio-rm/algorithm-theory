@@ -54,7 +54,7 @@
             </div>
             <div class="meta-card">
               <h4>Key Algorithms</h4>
-              <p>Karger &amp; Karger-Stein Min-Cut, Freivalds <span class="math">O(n^2)</span> Verification, Max-Cut Derandomization</p>
+              <p>Karger &amp; Karger-Stein Min-Cut, Freivalds <span class="math">O(n<sup>2</sup>)</span> Verification, Max-Cut Derandomization</p>
             </div>
             <div class="meta-card">
               <h4>Navigation &amp; Controls</h4>
@@ -91,7 +91,7 @@
               <div class="insight-box">
                 <div class="box-title"><span>Three Core Advantages</span></div>
                 <ol class="clean-list">
-                  <li class="fragment"><strong>Speed:</strong> Bypasses deterministic lower bounds (e.g., Freivalds matrix check in <span class="math">O(n^2)</span> vs <span class="math">O(n^{2.37})</span>).</li>
+                  <li class="fragment"><strong>Speed:</strong> Bypasses deterministic lower bounds (e.g., Freivalds matrix check in <span class="math">O(n<sup>2</sup>)</span> vs <span class="math">O(n<sup>2.37</sup>)</span>).</li>
                   <li class="fragment"><strong>Simplicity:</strong> Often eliminates thousands of lines of balanced tree or topological code (e.g., Treaps vs Red-Black Trees).</li>
                   <li class="fragment"><strong>Symmetry Breaking:</strong> Essential in distributed consensus, leader election, and hashing.</li>
                 </ol>
@@ -101,12 +101,12 @@
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>The Probabilistic Engine</span></div>
-                <p>Let <span class="math">\Omega</span> be the sample space of random coin toss strings <span class="math">r \in \{0, 1\}^m</span>.</p>
+                <p>Let <span class="math">Ω</span> be the sample space of random coin toss strings <span class="math">r ∈ \{0, 1\}<sup>m</sup></span>.</p>
                 <p>For any fixed input <span class="math">x</span>, running time <span class="math">T(x, r)</span> and output <span class="math">A(x, r)</span> are random variables over <span class="math">r</span>.</p>
                 <div class="math-block">
-                  <span class="math">\mathbb{E}_r[T(x, r)] = \sum_{r \in \Omega} T(x, r) \cdot \Pr[r]</span>
+                  <span class="math">\mathbb{E}<sub>r</sub>[T(x, r)] = ∑<sub>r ∈ Ω</sub> T(x, r) · \Pr[r]</span>
                 </div>
-                <p>The guarantee holds for the worst possible input: <span class="math">\max_x \mathbb{E}_r[T(x, r)]</span>.</p>
+                <p>The guarantee holds for the worst possible input: <span class="math">\max<sub>x</sub> \mathbb{E}<sub>r</sub>[T(x, r)]</span>.</p>
               </div>
 
               <div class="counterexample-box">
@@ -174,13 +174,13 @@
             <div class="grid-2">
               <div class="theorem-box">
                 <div class="box-title"><span>Converting Las Vegas to Monte Carlo</span></div>
-                <p>Run the Las Vegas algorithm. If it doesn't terminate after <span class="math">k \cdot \mathbb{E}[T]</span> steps, abort and output failure! By Markov's Inequality, error probability is at most <span class="math">1/k</span>.</p>
+                <p>Run the Las Vegas algorithm. If it doesn't terminate after <span class="math">k · \mathbb{E}[T]</span> steps, abort and output failure! By Markov's Inequality, error probability is at most <span class="math">1/k</span>.</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>Amplification of Monte Carlo</span></div>
-                <p>If an algorithm has 1-sided error <span class="math">\varepsilon = 1/2</span>, running it independently <span class="math">k</span> times drops failure probability exponentially to <span class="math">\varepsilon^k = (1/2)^k</span>!</p>
-                <p>For <span class="math">k = 100</span>, error is <span class="math">2^{-100} \approx 10^{-30}</span> (smaller than the chance of a cosmic ray flipping a CPU bit!).</p>
+                <p>If an algorithm has 1-sided error <span class="math">\varepsilon = 1/2</span>, running it independently <span class="math">k</span> times drops failure probability exponentially to <span class="math">\varepsilon<sup>k</sup> = (1/2)<sup>k</sup></span>!</p>
+                <p>For <span class="math">k = 100</span>, error is <span class="math">2<sup>-100</sup> ≈ 10<sup>-30</sup></span> (smaller than the chance of a cosmic ray flipping a CPU bit!).</p>
               </div>
             </div>
           </div>
@@ -204,7 +204,7 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Global Minimum Cut Problem</span></div>
-                <p>Given an undirected multigraph <span class="math">G = (V, E)</span>, partition <span class="math">V</span> into <span class="math">(A, B)</span> with <span class="math">A, B \ne \emptyset</span> to minimize the number of crossing edges <span class="math">k = \mu(G)</span>.</p>
+                <p>Given an undirected multigraph <span class="math">G = (V, E)</span>, partition <span class="math">V</span> into <span class="math">(A, B)</span> with <span class="math">A, B ≠ \emptyset</span> to minimize the number of crossing edges <span class="math">k = μ(G)</span>.</p>
                 <p><em>Notice:</em> This is <strong>global</strong> min-cut (no fixed source <span class="math">s</span> or sink <span class="math">t</span>). Deterministic flow requires <span class="math">n - 1</span> max-flow calls!</p>
               </div>
 
@@ -228,9 +228,9 @@
 
               <div class="theorem-box">
                 <div class="box-title"><span>Lower Bound on Edge Count</span></div>
-                <p>Let <span class="math">k = |C|</span> be the size of the minimum cut. Every vertex <span class="math">v</span> must have degree <span class="math">\deg(v) \ge k</span> (otherwise isolating <span class="math">v</span> would give a smaller cut!).</p>
+                <p>Let <span class="math">k = |C|</span> be the size of the minimum cut. Every vertex <span class="math">v</span> must have degree <span class="math">\deg(v) ≥ k</span> (otherwise isolating <span class="math">v</span> would give a smaller cut!).</p>
                 <div class="math-block">
-                  <span class="math">2|E| = \sum_{v \in V} \deg(v) \ge n \cdot k \implies |E| \ge \frac{nk}{2}</span>
+                  <span class="math">2|E| = ∑<sub>v ∈ V</sub> \deg(v) ≥ n · k ⇒ |E| ≥ \frac{nk}{2}</span>
                 </div>
                 <p>A graph with min-cut <span class="math">k</span> must possess at least <span class="math">nk / 2</span> edges!</p>
               </div>
@@ -250,28 +250,28 @@
               <span class="slide-tag">Mathematical Rigor</span>
               <h2>Probability Analysis of Karger's Contraction</h2>
             </div>
-            <span class="slide-KeyTakeaway">Telescoping product bounds the survival probability to at least <span class="math">\binom{n}{2}^{-1}</span></span>
+            <span class="slide-KeyTakeaway">Telescoping product bounds the survival probability to at least <span class="math">\binom{n}{2}<sup>-1</sup></span></span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="proof-box">
                 <div class="box-title"><span>Step-by-Step Probability Derivation</span></div>
-                <p>Fix a specific minimum cut <span class="math">C</span> of size <span class="math">k</span>. Let <span class="math">\mathcal{E}_i</span> be the event that the edge contracted at step <span class="math">i</span> is <em>not</em> in <span class="math">C</span>.</p>
-                <p>At step 1 (with <span class="math">n</span> vertices, <span class="math">|E| \ge nk/2</span>):</p>
+                <p>Fix a specific minimum cut <span class="math">C</span> of size <span class="math">k</span>. Let <span class="math">\mathcal{E}<sub>i</sub></span> be the event that the edge contracted at step <span class="math">i</span> is <em>not</em> in <span class="math">C</span>.</p>
+                <p>At step 1 (with <span class="math">n</span> vertices, <span class="math">|E| ≥ nk/2</span>):</p>
                 <div class="math-block">
-                  <span class="math">\Pr[\neg \mathcal{E}_1] = \frac{k}{|E|} \le \frac{k}{nk / 2} = \frac{2}{n} \implies \Pr[\mathcal{E}_1] \ge 1 - \frac{2}{n} = \frac{n - 2}{n}</span>
+                  <span class="math">\Pr[≠g \mathcal{E}<sub>1</sub>] = \frac{k}{|E|} ≤ \frac{k}{nk / 2} = \frac{2}{n} ⇒ \Pr[\mathcal{E}<sub>1</sub>] ≥ 1 - \frac{2}{n} = \frac{n - 2}{n}</span>
                 </div>
                 <p>At step <span class="math">i</span> (with <span class="math">n - i + 1</span> vertices remaining):</p>
                 <div class="math-block">
-                  <span class="math">\Pr[\mathcal{E}_i \mid \mathcal{E}_1 \cap \cdots \cap \mathcal{E}_{i-1}] \ge 1 - \frac{2}{n - i + 1} = \frac{n - i - 1}{n - i + 1}</span>
+                  <span class="math">\Pr[\mathcal{E}<sub>i</sub> \mid \mathcal{E}<sub>1</sub> ∩ ·s ∩ \mathcal{E}<sub>i-1</sub>] ≥ 1 - \frac{2}{n - i + 1} = \frac{n - i - 1}{n - i + 1}</span>
                 </div>
                 <p>The cut <span class="math">C</span> survives all <span class="math">n - 2</span> contractions if none of its edges are picked:</p>
                 <div class="math-block">
-                  <span class="math">\Pr[\text{Success}] \ge \prod_{i=1}^{n-2} \frac{n - i - 1}{n - i + 1} = \frac{n-2}{n} \cdot \frac{n-3}{n-1} \cdot \frac{n-4}{n-2} \cdots \frac{2}{4} \cdot \frac{1}{3}</span>
+                  <span class="math">\Pr[\text{Success}] ≥ ∏<sub>i=1</sub><sup>n-2</sup> \frac{n - i - 1}{n - i + 1} = \frac{n-2}{n} · \frac{n-3}{n-1} · \frac{n-4}{n-2} ·s \frac{2}{4} · \frac{1}{3}</span>
                 </div>
                 <p>All intermediate terms cancel telescopingly!</p>
                 <div class="math-block">
-                  <span class="math">\Pr[\text{Success}] \ge \frac{2 \cdot 1}{n(n - 1)} = \frac{1}{\binom{n}{2}} = \Omega\left(\frac{1}{n^2}\right) \quad \text{∎}</span>
+                  <span class="math">\Pr[\text{Success}] ≥ \frac{2 · 1}{n(n - 1)} = \frac{1}{\binom{n}{2}} = Ω≤ft(\frac{1}{n<sup>2</sup>}\right) \quad \text{∎}</span>
                 </div>
               </div>
             </div>
@@ -281,15 +281,15 @@
                 <div class="box-title"><span>Amplification via Independent Repetition</span></div>
                 <p>While <span class="math">1/\binom{n}{2}</span> seems small, running Karger's algorithm independently <span class="math">N = \binom{n}{2} \ln(n)</span> times yields:</p>
                 <div class="math-block">
-                  <span class="math">\Pr[\text{All Fail}] \le \left(1 - \frac{1}{\binom{n}{2}}\right)^{\binom{n}{2} \ln n} \le e^{-\ln n} = \frac{1}{n}</span>
+                  <span class="math">\Pr[\text{All Fail}] ≤ ≤ft(1 - \frac{1}{\binom{n}{2}}\right)<sup>\binom{n</sup>{2} \ln n} ≤ e<sup>-\ln n</sup> = \frac{1}{n}</span>
                 </div>
                 <p><strong>Success probability is at least <span class="math">1 - 1/n</span>!</strong></p>
-                <p>Each contraction run takes <span class="math">O(n^2)</span> time. With <span class="math">O(n^2 \log n)</span> repetitions, total runtime is <span class="math">O(n^4 \log n)</span>.</p>
+                <p>Each contraction run takes <span class="math">O(n<sup>2</sup>)</span> time. With <span class="math">O(n<sup>2</sup> \log n)</span> repetitions, total runtime is <span class="math">O(n<sup>4</sup> \log n)</span>.</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Combinatorial Corollary</span></div>
-                <p>Because any specific min-cut survives with probability <span class="math">\ge 1/\binom{n}{2}</span>, a graph can have <strong>at most <span class="math">\binom{n}{2}</span> distinct minimum cuts</strong>!</p>
+                <p>Because any specific min-cut survives with probability <span class="math">≥ 1/\binom{n}{2}</span>, a graph can have <strong>at most <span class="math">\binom{n}{2}</span> distinct minimum cuts</strong>!</p>
               </div>
             </div>
           </div>
@@ -394,7 +394,7 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Union-Find Implementation</span></div>
-                <p>Contractions are implemented via Disjoint-Set Union (DSU) in <span class="math">O(E \alpha(V))</span> time, avoiding physical graph re-allocations.</p>
+                <p>Contractions are implemented via Disjoint-Set Union (DSU) in <span class="math">O(E α(V))</span> time, avoiding physical graph re-allocations.</p>
               </div>
 
               <div class="invariant-box">
@@ -415,7 +415,7 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Algorithmic Masterpiece</span>
-              <h2>Karger-Stein: Recursive Contraction (<span class="math">O(n^2 \log^3 n)</span>)</h2>
+              <h2>Karger-Stein: Recursive Contraction (<span class="math">O(n<sup>2</sup> \log<sup>3</sup> n)</span>)</h2>
             </div>
             <span class="slide-KeyTakeaway">Contraction is very safe when <span class="math">n</span> is large, but dangerous near the end</span>
           </div>
@@ -429,16 +429,16 @@
                   <li class="fragment">When <span class="math">n = 4</span>, probability is only <span class="math">50\%</span> (coin flip!).</li>
                   <li class="fragment">When <span class="math">n = 3</span>, probability is only <span class="math">33.3\%</span> (disaster!).</li>
                 </ul>
-                <p><strong>Idea:</strong> Contract down to <span class="math">\lceil n / \sqrt{2} \rceil</span> (where survival is <span class="math">\ge 1/2</span>), then <strong>branch into two independent trials</strong>!</p>
+                <p><strong>Idea:</strong> Contract down to <span class="math">\lceil n / \sqrt{2} \rceil</span> (where survival is <span class="math">≥ 1/2</span>), then <strong>branch into two independent trials</strong>!</p>
               </div>
 
               <div class="theorem-box">
                 <div class="box-title"><span>Karger-Stein Algorithm Outline (1996)</span></div>
                 <ol class="clean-list">
-                  <li>If <span class="math">n \le 6</span>, find min-cut by brute force.</li>
-                  <li>Contract <span class="math">G</span> to <span class="math">n_1 = \lceil 1 + n / \sqrt{2} \rceil</span> vertices twice independently, producing <span class="math">G_1</span> and <span class="math">G_2</span>.</li>
-                  <li>Recurse: <span class="math">C_1 = \text{FastCut}(G_1)</span>, <span class="math">C_2 = \text{FastCut}(G_2)</span>.</li>
-                  <li>Return <span class="math">\min(|C_1|, |C_2|)</span>.</li>
+                  <li>If <span class="math">n ≤ 6</span>, find min-cut by brute force.</li>
+                  <li>Contract <span class="math">G</span> to <span class="math">n<sub>1</sub> = \lceil 1 + n / \sqrt{2} \rceil</span> vertices twice independently, producing <span class="math">G<sub>1</sub></span> and <span class="math">G<sub>2</sub></span>.</li>
+                  <li>Recurse: <span class="math">C<sub>1</sub> = \text{FastCut}(G<sub>1</sub>)</span>, <span class="math">C<sub>2</sub> = \text{FastCut}(G<sub>2</sub>)</span>.</li>
+                  <li>Return <span class="math">\min(|C<sub>1</sub>|, |C<sub>2</sub>|)</span>.</li>
                 </ol>
               </div>
             </div>
@@ -446,18 +446,18 @@
             <div class="stack">
               <div class="proof-box">
                 <div class="box-title"><span>Time Complexity &amp; Success Probability</span></div>
-                <p><strong>Work Recurrence:</strong> Contracting to <span class="math">n/\sqrt{2}</span> takes <span class="math">O(n^2)</span> time:</p>
+                <p><strong>Work Recurrence:</strong> Contracting to <span class="math">n/\sqrt{2}</span> takes <span class="math">O(n<sup>2</sup>)</span> time:</p>
                 <div class="math-block">
-                  <span class="math">T(n) = 2 \cdot T\left(\frac{n}{\sqrt{2}}\right) + O(n^2) \implies T(n) = O(n^2 \log n)</span>
+                  <span class="math">T(n) = 2 · T≤ft(\frac{n}{\sqrt{2}}\right) + O(n<sup>2</sup>) ⇒ T(n) = O(n<sup>2</sup> \log n)</span>
                 </div>
                 <p><strong>Success Probability Recurrence:</strong></p>
                 <div class="math-block">
-                  <span class="math">P(n) = 1 - \left(1 - \frac{1}{2} P\left(\frac{n}{\sqrt{2}}\right)\right)^2 \implies P(n) = \Omega\left(\frac{1}{\log n}\right)</span>
+                  <span class="math">P(n) = 1 - ≤ft(1 - \frac{1}{2} P≤ft(\frac{n}{\sqrt{2}}\right)\right)<sup>2</sup> ⇒ P(n) = Ω≤ft(\frac{1}{\log n}\right)</span>
                 </div>
-                <p>Success probability is <span class="math">\Omega(1 / \log n)</span> instead of <span class="math">\Omega(1 / n^2)</span>!</p>
-                <p>Repeating <span class="math">O(\log^2 n)</span> times brings error to <span class="math">\le 1/n</span> in total time:</p>
+                <p>Success probability is <span class="math">Ω(1 / \log n)</span> instead of <span class="math">Ω(1 / n<sup>2</sup>)</span>!</p>
+                <p>Repeating <span class="math">O(\log<sup>2</sup> n)</span> times brings error to <span class="math">≤ 1/n</span> in total time:</p>
                 <div class="math-block">
-                  <span class="math">O(n^2 \log n) \times O(\log^2 n) = O(n^2 \log^3 n) \quad \text{∎}</span>
+                  <span class="math">O(n<sup>2</sup> \log n) × O(\log<sup>2</sup> n) = O(n<sup>2</sup> \log<sup>3</sup> n) \quad \text{∎}</span>
                 </div>
               </div>
             </div>
@@ -482,16 +482,16 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Linearity of Expectation</span></div>
-                <p>For <strong>any</strong> random variables <span class="math">X_1, X_2, \dots, X_m</span> (independent or dependent!):</p>
+                <p>For <strong>any</strong> random variables <span class="math">X<sub>1</sub>, X<sub>2</sub>, \dots, X<sub>m</sub></span> (independent or dependent!):</p>
                 <div class="math-block">
-                  <span class="math">\mathbb{E}\left[\sum_{i=1}^m X_i\right] = \sum_{i=1}^m \mathbb{E}[X_i]</span>
+                  <span class="math">\mathbb{E}≤ft[∑<sub>i=1</sub><sup>m</sup> X<sub>i</sub>\right] = ∑<sub>i=1</sub><sup>m</sup> \mathbb{E}[X<sub>i</sub>]</span>
                 </div>
                 <p>This is the most potent elementary theorem in probabilistic combinatorics.</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>The Probabilistic Method (Erdős, 1947)</span></div>
-                <p>If <span class="math">\mathbb{E}[X] = \mu</span>, then there must exist at least one outcome <span class="math">\omega</span> with <span class="math">X(\omega) \ge \mu</span>, and at least one with <span class="math">X(\omega) \le \mu</span>.</p>
+                <p>If <span class="math">\mathbb{E}[X] = μ</span>, then there must exist at least one outcome <span class="math">ω</span> with <span class="math">X(ω) ≥ μ</span>, and at least one with <span class="math">X(ω) ≤ μ</span>.</p>
                 <p>Proving that a random structure has high expected quality proves that an optimal structure <strong>exists</strong>!</p>
               </div>
             </div>
@@ -500,16 +500,16 @@
               <div class="proof-box">
                 <div class="box-title"><span>Application: Maximum Cut 0.5-Approximation</span></div>
                 <p>Given graph <span class="math">G = (V, E)</span>, find partition <span class="math">(A, B)</span> maximizing cut edges.</p>
-                <p><strong>Simple Randomized Rule:</strong> For each vertex <span class="math">v \in V</span>, flip a fair coin: put <span class="math">v \in A</span> with prob <span class="math">1/2</span>, else <span class="math">v \in B</span>.</p>
-                <p>For each edge <span class="math">e = (u, v) \in E</span>, define indicator <span class="math">X_e = 1</span> if <span class="math">e</span> crosses the cut, 0 otherwise:</p>
+                <p><strong>Simple Randomized Rule:</strong> For each vertex <span class="math">v ∈ V</span>, flip a fair coin: put <span class="math">v ∈ A</span> with prob <span class="math">1/2</span>, else <span class="math">v ∈ B</span>.</p>
+                <p>For each edge <span class="math">e = (u, v) ∈ E</span>, define indicator <span class="math">X<sub>e</sub> = 1</span> if <span class="math">e</span> crosses the cut, 0 otherwise:</p>
                 <div class="math-block">
-                  <span class="math">\Pr[X_e = 1] = \Pr[u \in A, v \in B] + \Pr[u \in B, v \in A] = \frac{1}{4} + \frac{1}{4} = \frac{1}{2}</span>
+                  <span class="math">\Pr[X<sub>e</sub> = 1] = \Pr[u ∈ A, v ∈ B] + \Pr[u ∈ B, v ∈ A] = \frac{1}{4} + \frac{1}{4} = \frac{1}{2}</span>
                 </div>
                 <p>By Linearity of Expectation:</p>
                 <div class="math-block">
-                  <span class="math">\mathbb{E}[|\text{Cut}|] = \sum_{e \in E} \mathbb{E}[X_e] = \sum_{e \in E} \frac{1}{2} = \frac{|E|}{2}</span>
+                  <span class="math">\mathbb{E}[|\text{Cut}|] = ∑<sub>e ∈ E</sub> \mathbb{E}[X<sub>e</sub>] = ∑<sub>e ∈ E</sub> \frac{1}{2} = \frac{|E|}{2}</span>
                 </div>
-                <p>Since <span class="math">OPT \le |E|</span>, this trivial coin-flipping achieves an expected <strong>0.5-approximation</strong> in <span class="math">O(V)</span> time! <span class="qed">∎</span></p>
+                <p>Since <span class="math">OPT ≤ |E|</span>, this trivial coin-flipping achieves an expected <strong>0.5-approximation</strong> in <span class="math">O(V)</span> time! <span class="qed">∎</span></p>
               </div>
             </div>
           </div>
@@ -543,21 +543,21 @@
                 <tbody>
                   <tr>
                     <td><strong>Markov's Inequality</strong></td>
-                    <td>Non-negative <span class="math">X \ge 0</span>, First Moment <span class="math">\mathbb{E}[X]</span></td>
+                    <td>Non-negative <span class="math">X ≥ 0</span>, First Moment <span class="math">\mathbb{E}[X]</span></td>
                     <td>Linear <span class="math">1/a</span></td>
-                    <td><span class="math">\Pr[X \ge a] \le \frac{\mathbb{E}[X]}{a}</span></td>
+                    <td><span class="math">\Pr[X ≥ a] ≤ \frac{\mathbb{E}[X]}{a}</span></td>
                   </tr>
                   <tr>
                     <td><strong>Chebyshev's Inequality</strong></td>
-                    <td>Second Moment: Mean <span class="math">\mu</span>, Variance <span class="math">\sigma^2</span></td>
-                    <td>Quadratic <span class="math">1/k^2</span></td>
-                    <td><span class="math">\Pr[|X - \mu| \ge k\sigma] \le \frac{1}{k^2}</span></td>
+                    <td>Second Moment: Mean <span class="math">μ</span>, Variance <span class="math">σ<sup>2</sup></span></td>
+                    <td>Quadratic <span class="math">1/k<sup>2</sup></span></td>
+                    <td><span class="math">\Pr[|X - μ| ≥ kσ] ≤ \frac{1}{k<sup>2</sup>}</span></td>
                   </tr>
                   <tr>
                     <td><strong>Chernoff-Hoeffding</strong></td>
-                    <td>Sum of independent bounded variables <span class="math">X = \sum X_i</span></td>
-                    <td class="cell-optimal"><strong>Exponential</strong> <span class="math">e^{-\Omega(\delta^2 \mu)}</span></td>
-                    <td><span class="math">\Pr[X \ge (1+\delta)\mu] \le \left(\frac{e^\delta}{(1+\delta)^{1+\delta}}\right)^\mu \le e^{-\frac{\delta^2 \mu}{3}}</span></td>
+                    <td>Sum of independent bounded variables <span class="math">X = ∑ X<sub>i</sub></span></td>
+                    <td class="cell-optimal"><strong>Exponential</strong> <span class="math">e<sup>-Ω(δ^2 μ)</sup></span></td>
+                    <td><span class="math">\Pr[X ≥ (1+δ)μ] ≤ ≤ft(\frac{e^δ}{(1+δ)<sup>1+δ</sup>}\right)^μ ≤ e<sup>-\frac{δ^2 μ</sup>{3}}</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -566,16 +566,16 @@
             <div class="grid-2">
               <div class="theorem-box">
                 <div class="box-title"><span>Chernoff Lower Tail Bound</span></div>
-                <p>For independent <span class="math">X_i \in [0, 1]</span> with <span class="math">\mu = \mathbb{E}[X]</span> and <span class="math">0 < \delta < 1</span>:</p>
+                <p>For independent <span class="math">X<sub>i</sub> ∈ [0, 1]</span> with <span class="math">μ = \mathbb{E}[X]</span> and <span class="math">0 < δ < 1</span>:</p>
                 <div class="math-block">
-                  <span class="math">\Pr[X \le (1 - \delta)\mu] \le e^{-\frac{\delta^2 \mu}{2}}</span>
+                  <span class="math">\Pr[X ≤ (1 - δ)μ] ≤ e<sup>-\frac{δ^2 μ</sup>{2}}</span>
                 </div>
-                <p>Fluctuations beyond <span class="math">O(\sqrt{\mu \log n})</span> have probability vanishing as <span class="math">1/n^c</span>!</p>
+                <p>Fluctuations beyond <span class="math">O(\sqrt{μ \log n})</span> have probability vanishing as <span class="math">1/n<sup>c</sup></span>!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>High Probability Guarantee</span></div>
-                <p>An algorithm succeeds <strong>with high probability (w.h.p.)</strong> if failure probability is <span class="math">\le 1/n^c</span> for any constant <span class="math">c \ge 1</span>. Applying union bounds over <span class="math">n</span> events keeps total failure below <span class="math">1/n^{c-1}</span>.</p>
+                <p>An algorithm succeeds <strong>with high probability (w.h.p.)</strong> if failure probability is <span class="math">≤ 1/n<sup>c</sup></span> for any constant <span class="math">c ≥ 1</span>. Applying union bounds over <span class="math">n</span> events keeps total failure below <span class="math">1/n<sup>c-1</sup></span>.</p>
               </div>
             </div>
           </div>
@@ -591,41 +591,41 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Canonical Case Study 2</span>
-              <h2>Freivalds' Algorithm: Matrix Verification (<span class="math">O(n^2)</span>)</h2>
+              <h2>Freivalds' Algorithm: Matrix Verification (<span class="math">O(n<sup>2</sup>)</span>)</h2>
             </div>
-            <span class="slide-KeyTakeaway">Verify <span class="math">AB = C</span> in <span class="math">O(n^2)</span> without computing matrix multiplication</span>
+            <span class="slide-KeyTakeaway">Verify <span class="math">AB = C</span> in <span class="math">O(n<sup>2</sup>)</span> without computing matrix multiplication</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>The Verification Problem</span></div>
-                <p>Given three <span class="math">n \times n</span> matrices <span class="math">A, B, C</span>, verify whether <span class="math">AB = C</span>.</p>
-                <p><strong>Deterministic Bottleneck:</strong> Computing <span class="math">AB</span> explicitly costs <span class="math">O(n^3)</span> (naive) or <span class="math">O(n^{2.371})</span> (Strassen / Alman-Williams).</p>
-                <p><strong>Rūsiņš Freivalds' Insight (1977):</strong> Pick random column vector <span class="math">\vec{r} \in \{0, 1\}^n</span>. Check if:</p>
+                <p>Given three <span class="math">n × n</span> matrices <span class="math">A, B, C</span>, verify whether <span class="math">AB = C</span>.</p>
+                <p><strong>Deterministic Bottleneck:</strong> Computing <span class="math">AB</span> explicitly costs <span class="math">O(n<sup>3</sup>)</span> (naive) or <span class="math">O(n<sup>2.371</sup>)</span> (Strassen / Alman-Williams).</p>
+                <p><strong>Rūsiņš Freivalds' Insight (1977):</strong> Pick random column vector <span class="math">\vec{r} ∈ \{0, 1\}<sup>n</sup></span>. Check if:</p>
                 <div class="math-block">
                   <span class="math">A(B\vec{r}) \stackrel{?}{=} C\vec{r}</span>
                 </div>
-                <p>Using associativity, <span class="math">B\vec{r}</span> takes <span class="math">O(n^2)</span>, then <span class="math">A(B\vec{r})</span> takes <span class="math">O(n^2)</span>. Total runtime is strictly <span class="math">O(n^2)</span>!</p>
+                <p>Using associativity, <span class="math">B\vec{r}</span> takes <span class="math">O(n<sup>2</sup>)</span>, then <span class="math">A(B\vec{r})</span> takes <span class="math">O(n<sup>2</sup>)</span>. Total runtime is strictly <span class="math">O(n<sup>2</sup>)</span>!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Error Profile</span></div>
-                <p>If <span class="math">AB = C</span>, <span class="math">A(B\vec{r}) = C\vec{r}</span> holds <strong>always</strong> (zero false negatives). If <span class="math">AB \ne C</span>, failure probability is <span class="math">\le 1/2</span>!</p>
+                <p>If <span class="math">AB = C</span>, <span class="math">A(B\vec{r}) = C\vec{r}</span> holds <strong>always</strong> (zero false negatives). If <span class="math">AB ≠ C</span>, failure probability is <span class="math">≤ 1/2</span>!</p>
               </div>
             </div>
 
             <div class="stack">
               <div class="proof-box">
-                <div class="box-title"><span>Proof of Bounded Error (<span class="math">\Pr[\text{Error}] \le 1/2</span>)</span></div>
-                <p>Let <span class="math">D = AB - C \ne 0</span>. There is at least one non-zero entry <span class="math">D_{i, j} \ne 0</span>.</p>
+                <div class="box-title"><span>Proof of Bounded Error (<span class="math">\Pr[\text{Error}] ≤ 1/2</span>)</span></div>
+                <p>Let <span class="math">D = AB - C ≠ 0</span>. There is at least one non-zero entry <span class="math">D<sub>i, j</sub> ≠ 0</span>.</p>
                 <p>For the algorithm to fail, vector <span class="math">D\vec{r} = \vec{0}</span>, so its <span class="math">i</span>-th row must equal 0:</p>
                 <div class="math-block">
-                  <span class="math">\sum_{k=1}^n D_{i, k} r_k = 0 \implies D_{i, j} r_j = -\sum_{k \ne j} D_{i, k} r_k</span>
+                  <span class="math">∑<sub>k=1</sub><sup>n</sup> D<sub>i, k</sub> r<sub>k</sub> = 0 ⇒ D<sub>i, j</sub> r<sub>j</sub> = -∑<sub>k ≠ j</sub> D<sub>i, k</sub> r<sub>k</sub></span>
                 </div>
-                <p>By the Principle of Deferred Decisions: fix all <span class="math">r_k</span> for <span class="math">k \ne j</span>. The right hand side evaluates to a fixed scalar <span class="math">S</span>.</p>
-                <p>Since <span class="math">D_{i, j} \ne 0</span>, there is <strong>at most one value</strong> of <span class="math">r_j \in \{0, 1\}</span> that can satisfy <span class="math">D_{i, j} r_j = S</span>!</p>
-                <p>Since <span class="math">r_j</span> was chosen uniformly from <span class="math">\{0, 1\}</span>, <span class="math">\Pr[D_{i, j} r_j = S] \le 1/2</span>.</p>
-                <p>Repeating <span class="math">k</span> times with independent vectors yields error <span class="math">\le 2^{-k}</span>! <span class="qed">∎</span></p>
+                <p>By the Principle of Deferred Decisions: fix all <span class="math">r<sub>k</sub></span> for <span class="math">k ≠ j</span>. The right hand side evaluates to a fixed scalar <span class="math">S</span>.</p>
+                <p>Since <span class="math">D<sub>i, j</sub> ≠ 0</span>, there is <strong>at most one value</strong> of <span class="math">r<sub>j</sub> ∈ \{0, 1\}</span> that can satisfy <span class="math">D<sub>i, j</sub> r<sub>j</sub> = S</span>!</p>
+                <p>Since <span class="math">r<sub>j</sub></span> was chosen uniformly from <span class="math">\{0, 1\}</span>, <span class="math">\Pr[D<sub>i, j</sub> r<sub>j</sub> = S] ≤ 1/2</span>.</p>
+                <p>Repeating <span class="math">k</span> times with independent vectors yields error <span class="math">≤ 2<sup>-k</sup></span>! <span class="qed">∎</span></p>
               </div>
             </div>
           </div>
@@ -716,12 +716,12 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Why Associativity Wins</span></div>
-                <p><span class="math">(AB)\vec{r} = A(B\vec{r})</span>. Standard multiplication is non-commutative but strictly associative. Parentheses placement saves <span class="math">O(n^{2.37})</span> compute!</p>
+                <p><span class="math">(AB)\vec{r} = A(B\vec{r})</span>. Standard multiplication is non-commutative but strictly associative. Parentheses placement saves <span class="math">O(n<sup>2.37</sup>)</span> compute!</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>Cosmic-Ray Safe Reliability</span></div>
-                <p>With <span class="math">k = 40</span> independent trials, error probability is <span class="math">2^{-40} \approx 9 \times 10^{-13}</span>, far below hardware DRAM bit-flip rates.</p>
+                <p>With <span class="math">k = 40</span> independent trials, error probability is <span class="math">2<sup>-40</sup> ≈ 9 × 10<sup>-13</sup></span>, far below hardware DRAM bit-flip rates.</p>
               </div>
             </div>
           </div>
@@ -745,21 +745,21 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Derandomization Principle</span></div>
-                <p>Let randomized algorithm make coin flips <span class="math">X_1, X_2, \dots, X_n \in \{0, 1\}</span> with objective <span class="math">W(X)</span> and expected value <span class="math">\mathbb{E}[W] \ge \alpha \cdot OPT</span>.</p>
+                <p>Let randomized algorithm make coin flips <span class="math">X<sub>1</sub>, X<sub>2</sub>, \dots, X<sub>n</sub> ∈ \{0, 1\}</span> with objective <span class="math">W(X)</span> and expected value <span class="math">\mathbb{E}[W] ≥ α · OPT</span>.</p>
                 <p>By the law of total expectation:</p>
                 <div class="math-block">
-                  <span class="math">\mathbb{E}[W \mid x_1, \dots, x_k] = \frac{1}{2} \mathbb{E}[W \mid x_1, \dots, x_k, 0] + \frac{1}{2} \mathbb{E}[W \mid x_1, \dots, x_k, 1]</span>
+                  <span class="math">\mathbb{E}[W \mid x<sub>1</sub>, \dots, x<sub>k</sub>] = \frac{1}{2} \mathbb{E}[W \mid x<sub>1</sub>, \dots, x<sub>k</sub>, 0] + \frac{1}{2} \mathbb{E}[W \mid x<sub>1</sub>, \dots, x<sub>k</sub>, 1]</span>
                 </div>
-                <p>At least one of the two choices must be <span class="math">\ge \mathbb{E}[W \mid x_1, \dots, x_k]</span>!</p>
-                <p><strong>Deterministic Rule:</strong> Pick <span class="math">x_{k+1} \in \{0, 1\}</span> that maximizes the conditional expectation!</p>
+                <p>At least one of the two choices must be <span class="math">≥ \mathbb{E}[W \mid x<sub>1</sub>, \dots, x<sub>k</sub>]</span>!</p>
+                <p><strong>Deterministic Rule:</strong> Pick <span class="math">x<sub>k+1</sub> ∈ \{0, 1\}</span> that maximizes the conditional expectation!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Non-Decreasing Invariant</span></div>
                 <div class="math-block">
-                  <span class="math">\mathbb{E}[W] \le \mathbb{E}[W \mid x_1] \le \mathbb{E}[W \mid x_1, x_2] \le \cdots \le W(x_1, \dots, x_n)</span>
+                  <span class="math">\mathbb{E}[W] ≤ \mathbb{E}[W \mid x<sub>1</sub>] ≤ \mathbb{E}[W \mid x<sub>1</sub>, x<sub>2</sub>] ≤ ·s ≤ W(x<sub>1</sub>, \dots, x<sub>n</sub>)</span>
                 </div>
-                <p>The resulting deterministic solution is guaranteed to achieve <span class="math">W(\vec{x}) \ge \mathbb{E}[W]</span>!</p>
+                <p>The resulting deterministic solution is guaranteed to achieve <span class="math">W(\vec{x}) ≥ \mathbb{E}[W]</span>!</p>
               </div>
             </div>
 
@@ -767,15 +767,15 @@
               <div class="proof-box">
                 <div class="box-title"><span>Derandomizing Max-Cut to Greedy in <span class="math">O(V + E)</span></span></div>
                 <p>Let's derandomize the 0.5-approximation for Max-Cut!</p>
-                <p>When deciding vertex <span class="math">v_{k+1}</span>:</p>
+                <p>When deciding vertex <span class="math">v<sub>k+1</sub></span>:</p>
                 <ul class="clean-list">
                   <li>Edges among already assigned vertices are fixed.</li>
-                  <li>Edges between <span class="math">v_{k+1}</span> and unassigned vertices contribute <span class="math">1/2</span> regardless of choice!</li>
-                  <li>Edges to assigned vertices in <span class="math">A</span> cross if <span class="math">v_{k+1} \in B</span>.</li>
-                  <li>Edges to assigned vertices in <span class="math">B</span> cross if <span class="math">v_{k+1} \in A</span>.</li>
+                  <li>Edges between <span class="math">v<sub>k+1</sub></span> and unassigned vertices contribute <span class="math">1/2</span> regardless of choice!</li>
+                  <li>Edges to assigned vertices in <span class="math">A</span> cross if <span class="math">v<sub>k+1</sub> ∈ B</span>.</li>
+                  <li>Edges to assigned vertices in <span class="math">B</span> cross if <span class="math">v<sub>k+1</sub> ∈ A</span>.</li>
                 </ul>
-                <p><strong>Greedy Selection:</strong> Place <span class="math">v_{k+1}</span> in whichever set has <em>fewer</em> neighbors! This maximizes cut edges to already placed vertices.</p>
-                <p>This yields the classical greedy Max-Cut algorithm, with a deterministic guarantee: <span class="math">|\text{Cut}| \ge |E| / 2</span>! <span class="qed">∎</span></p>
+                <p><strong>Greedy Selection:</strong> Place <span class="math">v<sub>k+1</sub></span> in whichever set has <em>fewer</em> neighbors! This maximizes cut edges to already placed vertices.</p>
+                <p>This yields the classical greedy Max-Cut algorithm, with a deterministic guarantee: <span class="math">|\text{Cut}| ≥ |E| / 2</span>! <span class="qed">∎</span></p>
               </div>
             </div>
           </div>
@@ -839,7 +839,7 @@
 </code></pre>
             <div class="insight-box">
               <div class="box-title"><span>Verification Note</span></div>
-              <p>For <code>trials = 20</code>, the probability of Freivalds incorrectly declaring <span class="math">AB = C</span> when <span class="math">AB \ne C</span> is <span class="math">\le 2^{-20} \approx 9.5 \times 10^{-7}</span>, computed in milliseconds.</p>
+              <p>For <code>trials = 20</code>, the probability of Freivalds incorrectly declaring <span class="math">AB = C</span> when <span class="math">AB ≠ C</span> is <span class="math">≤ 2<sup>-20</sup> ≈ 9.5 × 10<sup>-7</sup></span>, computed in milliseconds.</p>
             </div>
           </div>
           <aside class="notes">
@@ -861,7 +861,7 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> A Monte Carlo decision algorithm has 1-sided error: when the answer is NO, it always outputs NO; when the answer is YES, it outputs YES with probability <span class="math">0.4</span>. How many independent runs are required to ensure the probability of an incorrect answer is <span class="math">\le 0.01</span> (1%)?
+                <strong>Question 1:</strong> A Monte Carlo decision algorithm has 1-sided error: when the answer is NO, it always outputs NO; when the answer is YES, it outputs YES with probability <span class="math">0.4</span>. How many independent runs are required to ensure the probability of an incorrect answer is <span class="math">≤ 0.01</span> (1%)?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="With 3 runs, error probability is 0.6^3 = 0.216 (21.6%), which is much higher than 1%.">
@@ -871,7 +871,7 @@
                   <strong>B.</strong> <span class="math">5</span> runs.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Error per run is 1 - 0.4 = 0.6. For k runs, failure probability is 0.6^k. 0.6^9 ≈ 0.01007, and 0.6^10 ≈ 0.00604 <= 0.01. So 10 runs guarantee error <= 1%!">
-                  <strong>C.</strong> <span class="math">10</span> runs (<span class="math">0.6^{10} \approx 0.006 \le 0.01</span>).
+                  <strong>C.</strong> <span class="math">10</span> runs (<span class="math">0.6<sup>10</sup> ≈ 0.006 ≤ 0.01</span>).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="100 runs is vastly more than needed; 10 runs suffice.">
                   <strong>D.</strong> <span class="math">100</span> runs.
@@ -882,14 +882,14 @@
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> In Freivalds' algorithm to test <span class="math">AB = C</span>, why can we NEVER get a false negative (i.e., outputting <span class="math">AB \ne C</span> when in reality <span class="math">AB = C</span>)?
+                <strong>Question 2:</strong> In Freivalds' algorithm to test <span class="math">AB = C</span>, why can we NEVER get a false negative (i.e., outputting <span class="math">AB ≠ C</span> when in reality <span class="math">AB = C</span>)?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! If AB = C, then (AB - C) is the exact zero matrix 0. Multiplying the zero matrix by any vector r always produces the zero vector 0! Thus A(Br) == Cr always holds.">
                   <strong>A.</strong> Because if <span class="math">AB = C</span>, then <span class="math">(AB - C)\vec{r} = \mathbf{0}\vec{r} = \vec{0}</span> holds identically for <em>every</em> vector <span class="math">\vec{r}</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The algorithm does not test all vectors; it tests only a few random vectors r.">
-                  <strong>B.</strong> Because the algorithm tests all <span class="math">2^n</span> possible binary vectors.
+                  <strong>B.</strong> Because the algorithm tests all <span class="math">2<sup>n</sup></span> possible binary vectors.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Linear independence of rows is not required for correctness.">
                   <strong>C.</strong> Because matrices <span class="math">A</span> and <span class="math">B</span> are guaranteed to be invertible.

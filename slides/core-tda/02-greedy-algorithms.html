@@ -200,8 +200,8 @@
                 <div class="box-title"><span>Earliest Finish Time (EFT) Algorithm</span></div>
                 <ol>
                   <li>Sort intervals so <span class="math">f(I<sub>1</sub>) ≤ f(I<sub>2</sub>) ≤ … ≤ f(I<sub>n</sub>)</span> in <span class="math">O(n log n)</span> time.</li>
-                  <li>Initialize <span class="math">A = ∅</span> and <span class="math">last_f = −∞</span>.</li>
-                  <li>Scan <span class="math">i = 1 … n</span>: if <span class="math">s(I<sub>i</sub>) ≥ last_f</span>, append <span class="math">I<sub>i</sub></span> to <span class="math">A</span> and set <span class="math">last_f = f(I<sub>i</sub>)</span> (<span class="math">O(n)</span> scan).</li>
+                  <li>Initialize <span class="math">A = ∅</span> and <span class="math">last<sub>f</sub> = −∞</span>.</li>
+                  <li>Scan <span class="math">i = 1 … n</span>: if <span class="math">s(I<sub>i</sub>) ≥ last<sub>f</sub></span>, append <span class="math">I<sub>i</sub></span> to <span class="math">A</span> and set <span class="math">last<sub>f</sub> = f(I<sub>i</sub>)</span> (<span class="math">O(n)</span> scan).</li>
                 </ol>
               </div>
               <div class="table-wrapper">
@@ -210,7 +210,7 @@
                     <tr>
                       <th>Sorted <span class="math">I<sub>k</sub></span></th>
                       <th><span class="math">[s<sub>k</sub>, f<sub>k</sub>)</span></th>
-                      <th>Test <span class="math">s<sub>k</sub> ≥ last_f</span></th>
+                      <th>Test <span class="math">s<sub>k</sub> ≥ last<sub>f</sub></span></th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -698,16 +698,16 @@
               <div class="box-title"><span>Failure 2: 0/1 Knapsack vs. Fractional Knapsack</span></div>
               <p><strong>Instance:</strong> Capacity <span class="math">W = 50</span> and three items sorted by density <span class="math">v<sub>i</sub> / w<sub>i</sub></span>:</p>
               <ul>
-                <li><strong>Item 1:</strong> <span class="math">w<sub>1</sub> = 10, v<sub>1</sub> = $60</span> &nbsp; (<span class="math">v<sub>1</sub>/w<sub>1</sub> = 6.0</span>)</li>
-                <li><strong>Item 2:</strong> <span class="math">w<sub>2</sub> = 20, v<sub>2</sub> = $100</span> &nbsp; (<span class="math">v<sub>2</sub>/w<sub>2</sub> = 5.0</span>)</li>
-                <li><strong>Item 3:</strong> <span class="math">w<sub>3</sub> = 30, v<sub>3</sub> = $120</span> &nbsp; (<span class="math">v<sub>3</sub>/w<sub>3</sub> = 4.0</span>)</li>
+                <li><strong>Item 1:</strong> <span class="math">w<sub>1</sub> = 10, v<sub>1</sub> = &dollar;60</span> &nbsp; (<span class="math">v<sub>1</sub>/w<sub>1</sub> = 6.0</span>)</li>
+                <li><strong>Item 2:</strong> <span class="math">w<sub>2</sub> = 20, v<sub>2</sub> = &dollar;100</span> &nbsp; (<span class="math">v<sub>2</sub>/w<sub>2</sub> = 5.0</span>)</li>
+                <li><strong>Item 3:</strong> <span class="math">w<sub>3</sub> = 30, v<sub>3</sub> = &dollar;120</span> &nbsp; (<span class="math">v<sub>3</sub>/w<sub>3</sub> = 4.0</span>)</li>
               </ul>
-              <p><strong>Fractional Knapsack (Greedy Exact!):</strong> Takes <span class="math">100%</span> of Item 1, <span class="math">100%</span> of Item 2, and <span class="math"><span class="frac"><span class="num">20</span><span class="den">30</span></span></span> of Item 3 <span class="math">⟹ $60 + $100 + $80 = $240</span>.</p>
-              <p><strong>0/1 Knapsack (Greedy Fails!):</strong> Picking Item 1 + Item 2 (<span class="math">w = 30, v = $160</span>) leaves <strong>20 units of stranded slack</strong> that cannot fit Item 3, losing to <span class="math">OPT = {Item 2, Item 3} = $220</span>!</p>
+              <p><strong>Fractional Knapsack (Greedy Exact!):</strong> Takes <span class="math">100%</span> of Item 1, <span class="math">100%</span> of Item 2, and <span class="math"><span class="frac"><span class="num">20</span><span class="den">30</span></span></span> of Item 3 <span class="math">⟹ &dollar;60 + &dollar;100 + &dollar;80 = &dollar;240</span>.</p>
+              <p><strong>0/1 Knapsack (Greedy Fails!):</strong> Picking Item 1 + Item 2 (<span class="math">w = 30, v = &dollar;160</span>) leaves <strong>20 units of stranded slack</strong> that cannot fit Item 3, losing to <span class="math">OPT = {Item 2, Item 3} = &dollar;220</span>!</p>
             </div>
           </div>
           <aside class="notes">
-            Point out that Fractional Knapsack works greedily because continuous divisibility lets us exchange any <span class="math">Δw</span> of a lower-density item for <span class="math">Δw</span> of Item 1. In 0/1 Knapsack, that fractional upper bound <span class="math">$240</span> is not lost: in Lecture 03 we will use it as our LP Upper Bound for Branch-and-Bound!
+            Point out that Fractional Knapsack works greedily because continuous divisibility lets us exchange any <span class="math">Δw</span> of a lower-density item for <span class="math">Δw</span> of Item 1. In 0/1 Knapsack, that fractional upper bound <span class="math">&dollar;240</span> is not lost: in Lecture 03 we will use it as our LP Upper Bound for Branch-and-Bound!
           </aside>
         </section>
 

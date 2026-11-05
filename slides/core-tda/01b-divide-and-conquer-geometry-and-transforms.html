@@ -46,11 +46,11 @@
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>Geometric Sparsity</h4>
-              <p>Proving via the Pigeonhole Principle that at most 7 neighbors can lie within the <span class="math">2\delta \times \delta</span> boundary strip in 2D Closest Pair.</p>
+              <p>Proving via the Pigeonhole Principle that at most 7 neighbors can lie within the <span class="math">2δ × δ</span> boundary strip in 2D Closest Pair.</p>
             </div>
             <div class="meta-card">
               <h4>Algebraic Cancellation</h4>
-              <p>Karatsuba integer multiplication <span class="math">O(n^{1.585})</span> and Strassen matrix product <span class="math">O(n^{2.807})</span> via subproblem elimination.</p>
+              <p>Karatsuba integer multiplication <span class="math">O(n<sup>1.585</sup>)</span> and Strassen matrix product <span class="math">O(n<sup>2.807</sup>)</span> via subproblem elimination.</p>
             </div>
             <div class="meta-card">
               <h4>The FFT Revolution</h4>
@@ -82,13 +82,13 @@
               <div class="card">
                 <h4>Problem Statement</h4>
                 <p style="font-size:0.85rem;">
-                  Given <span class="math">n</span> points <span class="math">P = \{p_1, \dots, p_n\}</span> in the Euclidean plane <span class="math">\mathbb{R}^2</span>, find a pair <span class="math">p_i, p_j</span> minimizing the Euclidean distance:
+                  Given <span class="math">n</span> points <span class="math">P = \{p<sub>1</sub>, \dots, p<sub>n</sub>\}</span> in the Euclidean plane <span class="math">\mathbb{R}<sup>2</sup></span>, find a pair <span class="math">p<sub>i</sub>, p<sub>j</sub></span> minimizing the Euclidean distance:
                 </p>
                 <div class="math-display">
                   d(p_i, p_j) = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2}
                 </div>
                 <div class="counterexample-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
-                  <strong>Brute Force:</strong> Comparing all <span class="math">\binom{n}{2}</span> pairs requires <span class="math">\Theta(n^2)</span> time. In 1D, sorting points in <span class="math">O(n \log n)</span> reduces checks to adjacent elements. Can we achieve <span class="math">O(n \log n)</span> in 2D?
+                  <strong>Brute Force:</strong> Comparing all <span class="math">\binom{n}{2}</span> pairs requires <span class="math">Θ(n<sup>2</sup>)</span> time. In 1D, sorting points in <span class="math">O(n \log n)</span> reduces checks to adjacent elements. Can we achieve <span class="math">O(n \log n)</span> in 2D?
                 </div>
               </div>
             </div>
@@ -97,10 +97,10 @@
                 <h4>Divide &amp; Conquer Strategy</h4>
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
                   <li class="fragment"><strong>1. Split vertically:</strong> Find the median x-coordinate <span class="math">x^*</span>. Partition <span class="math">P</span> into left half <span class="math">Q</span> and right half <span class="math">R</span> of size <span class="math">n/2</span>.</li>
-                  <li class="fragment" style="margin-top:0.3rem;"><strong>2. Recursive conquer:</strong> Recursively find closest pair in <span class="math">Q</span> (distance <span class="math">\delta_Q</span>) and in <span class="math">R</span> (distance <span class="math">\delta_R</span>).</li>
-                  <li class="fragment" style="margin-top:0.3rem;"><strong>3. Current best:</strong> Let <span class="math">\delta = \min(\delta_Q, \delta_R)</span>.</li>
-                  <li class="fragment" style="margin-top:0.3rem;"><strong>4. The Boundary Dilemma:</strong> A pair <span class="math">(q \in Q, r \in R)</span> could potentially have distance <span class="math">d(q, r) < \delta</span>!
-                    <br />Naive cross-pair comparison: <span class="math">(n/2) \times (n/2) = \Theta(n^2) \implies T(n) = 2T(n/2) + \Theta(n^2) = \Theta(n^2)</span>!
+                  <li class="fragment" style="margin-top:0.3rem;"><strong>2. Recursive conquer:</strong> Recursively find closest pair in <span class="math">Q</span> (distance <span class="math">δ<sub>Q</sub></span>) and in <span class="math">R</span> (distance <span class="math">δ<sub>R</sub></span>).</li>
+                  <li class="fragment" style="margin-top:0.3rem;"><strong>3. Current best:</strong> Let <span class="math">δ = \min(δ<sub>Q</sub>, δ<sub>R</sub>)</span>.</li>
+                  <li class="fragment" style="margin-top:0.3rem;"><strong>4. The Boundary Dilemma:</strong> A pair <span class="math">(q ∈ Q, r ∈ R)</span> could potentially have distance <span class="math">d(q, r) < δ</span>!
+                    <br />Naive cross-pair comparison: <span class="math">(n/2) × (n/2) = Θ(n<sup>2</sup>) ⇒ T(n) = 2T(n/2) + Θ(n<sup>2</sup>) = Θ(n<sup>2</sup>)</span>!
                   </li>
                 </ol>
               </div>
@@ -118,7 +118,7 @@
           <div class="slide-header">
             <div>
               <span class="slide-tag">Geometric Invariant</span>
-              <h2>The <span class="math">2\delta</span> Boundary Strip &amp; Constant Neighbor Filtering</h2>
+              <h2>The <span class="math">2δ</span> Boundary Strip &amp; Constant Neighbor Filtering</h2>
             </div>
             <span class="slide-KeyTakeaway">Only points within δ of the dividing line can beat δ; sorted by y, each point checks ≤ 7 neighbors</span>
           </div>
@@ -127,13 +127,13 @@
               <div class="card">
                 <h4>Filtering to the Vertical Strip</h4>
                 <p style="font-size:0.85rem;">
-                  If a pair <span class="math">p \in Q</span> and <span class="math">q \in R</span> has <span class="math">d(p, q) < \delta</span>, then:
+                  If a pair <span class="math">p ∈ Q</span> and <span class="math">q ∈ R</span> has <span class="math">d(p, q) < δ</span>, then:
                 </p>
                 <div class="math-display">
                   |x_p - x^*| < \delta \quad \text{and} \quad |x_q - x^*| < \delta
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.3rem;">
-                  Thus, both points must lie within a vertical strip <span class="math">S</span> of width <span class="math">2\delta</span> centered at <span class="math">x = x^*</span>:
+                  Thus, both points must lie within a vertical strip <span class="math">S</span> of width <span class="math">2δ</span> centered at <span class="math">x = x^*</span>:
                 </p>
                 <div class="math-display">
                   S = \{ p \in P : |x_p - x^*| \le \delta \}
@@ -148,10 +148,10 @@
                 </p>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Window Invariant:</strong>
-                  For any point <span class="math">p \in S</span>, any other point <span class="math">q \in S</span> with <span class="math">d(p, q) < \delta</span> must satisfy:
+                  For any point <span class="math">p ∈ S</span>, any other point <span class="math">q ∈ S</span> with <span class="math">d(p, q) < δ</span> must satisfy:
                   <div class="math-display" style="margin:0.2rem 0;">0 \le y_q - y_p < \delta</div>
-                  Consider a rectangle in the strip of width <span class="math">2\delta</span> and height <span class="math">\delta</span> sitting immediately above <span class="math">p</span>.
-                  <br /><strong>How many points can possibly fit inside this <span class="math">2\delta \times \delta</span> rectangle?</strong>
+                  Consider a rectangle in the strip of width <span class="math">2δ</span> and height <span class="math">δ</span> sitting immediately above <span class="math">p</span>.
+                  <br /><strong>How many points can possibly fit inside this <span class="math">2δ × δ</span> rectangle?</strong>
                 </div>
               </div>
             </div>
@@ -168,7 +168,7 @@
           <div class="slide-header">
             <div>
               <span class="slide-tag">Visual Proof</span>
-              <h2>Pigeonhole Packing: At Most 8 Points in the <span class="math">2\delta \times \delta</span> Box</h2>
+              <h2>Pigeonhole Packing: At Most 8 Points in the <span class="math">2δ × δ</span> Box</h2>
             </div>
             <span class="slide-KeyTakeaway">Subdividing the rectangle into 8 squares of side δ/2 proves each square holds at most 1 point</span>
           </div>
@@ -222,15 +222,15 @@
               <div class="theorem-box">
                 <h4>The Sparsity Proof</h4>
                 <p style="font-size:0.85rem;">
-                  Divide the <span class="math">2\delta \times \delta</span> bounding box into 8 smaller squares of dimensions <span class="math">\frac{\delta}{2} \times \frac{\delta}{2}</span>:
+                  Divide the <span class="math">2δ × δ</span> bounding box into 8 smaller squares of dimensions <span class="math">\frac{δ}{2} × \frac{δ}{2}</span>:
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• The maximum distance between any two points in one <span class="math">\frac{\delta}{2} \times \frac{\delta}{2}</span> box is the diagonal:
+                  <li>• The maximum distance between any two points in one <span class="math">\frac{δ}{2} × \frac{δ}{2}</span> box is the diagonal:
                     <div class="math-display" style="margin:0.2rem 0;">\text{diag} = \sqrt{(\delta/2)^2 + (\delta/2)^2} = \frac{\delta}{\sqrt{2}} \approx 0.707 \delta < \delta</div>
                   </li>
-                  <li>• But all points on the same side of <span class="math">L</span> are separated by at least <span class="math">\delta</span>!</li>
+                  <li>• But all points on the same side of <span class="math">L</span> are separated by at least <span class="math">δ</span>!</li>
                   <li>• Therefore, <strong>each square can hold at most 1 point</strong>.</li>
-                  <li>• Total points in the box <span class="math">\le 8</span>. Excluding <span class="math">p_i</span> itself: <strong>at most 7 candidate neighbors</strong>!</li>
+                  <li>• Total points in the box <span class="math">≤ 8</span>. Excluding <span class="math">p<sub>i</sub></span> itself: <strong>at most 7 candidate neighbors</strong>!</li>
                 </ul>
               </div>
             </div>
@@ -265,10 +265,10 @@
                   <strong>Presorting Fix:</strong>
                   Before recursion begins, create two pre-sorted lists:
                   <ul class="clean-list" style="margin-top:0.3rem;">
-                    <li>• <span class="math">P_x</span>: points sorted by x-coordinate.</li>
-                    <li>• <span class="math">P_y</span>: points sorted by y-coordinate.</li>
+                    <li>• <span class="math">P<sub>x</sub></span>: points sorted by x-coordinate.</li>
+                    <li>• <span class="math">P<sub>y</sub></span>: points sorted by y-coordinate.</li>
                   </ul>
-                  At each recursive step, partition <span class="math">P_y</span> into <span class="math">Q_y</span> and <span class="math">R_y</span> in <span class="math">O(n)</span> time using <span class="math">x^*</span>.
+                  At each recursive step, partition <span class="math">P<sub>y</sub></span> into <span class="math">Q<sub>y</sub></span> and <span class="math">R<sub>y</sub></span> in <span class="math">O(n)</span> time using <span class="math">x^*</span>.
                 </div>
               </div>
             </div>
@@ -276,16 +276,16 @@
               <div class="card highlight-card">
                 <h4>Linear Strip Scan &amp; Recurrence</h4>
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
-                  <li>1. Filter <span class="math">P_y</span> to build strip <span class="math">S</span>: <span class="math">O(n)</span> time (already in y-order!).</li>
-                  <li>2. For each <span class="math">p_i \in S</span>, compute distance to next <span class="math">\le 7</span> points: <span class="math">7 |S| = O(n)</span>.</li>
-                  <li>3. Update <span class="math">\delta = \min(\delta, \text{best cross distance})</span>.</li>
+                  <li>1. Filter <span class="math">P<sub>y</sub></span> to build strip <span class="math">S</span>: <span class="math">O(n)</span> time (already in y-order!).</li>
+                  <li>2. For each <span class="math">p<sub>i</sub> ∈ S</span>, compute distance to next <span class="math">≤ 7</span> points: <span class="math">7 |S| = O(n)</span>.</li>
+                  <li>3. Update <span class="math">δ = \min(δ, \text{best cross distance})</span>.</li>
                 </ol>
                 <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
                   <strong>Overall Recurrence:</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
                     T(n) = 2 T(n/2) + O(n) = \Theta(n \log n)
                   </div>
-                  Matches the <span class="math">\Omega(n \log n)</span> algebraic decision tree lower bound for Closest Pair!
+                  Matches the <span class="math">Ω(n \log n)</span> algebraic decision tree lower bound for Closest Pair!
                 </div>
               </div>
             </div>
@@ -323,7 +323,7 @@
                   x \cdot y = x_1 y_1 B^{2m} + (x_1 y_0 + x_0 y_1) B^m + x_0 y_0
                 </div>
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
-                  Notice this involves <strong>4 sub-multiplications</strong>: <span class="math">x_1 y_1, x_1 y_0, x_0 y_1, x_0 y_0</span>.
+                  Notice this involves <strong>4 sub-multiplications</strong>: <span class="math">x<sub>1</sub> y<sub>1</sub>, x<sub>1</sub> y<sub>0</sub>, x<sub>0</sub> y<sub>1</sub>, x<sub>0</sub> y<sub>0</sub></span>.
                 </p>
               </div>
             </div>
@@ -334,16 +334,16 @@
                   T(n) = 4 T(n/2) + O(n)
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.2rem;">
-                  By Master Theorem: <span class="math">\log_2 4 = 2 \implies T(n) = \Theta(n^2)</span>! Exactly the same as grade-school long multiplication. No gain.
+                  By Master Theorem: <span class="math">\log<sub>2</sub> 4 = 2 ⇒ T(n) = Θ(n<sup>2</sup>)</span>! Exactly the same as grade-school long multiplication. No gain.
                 </p>
               </div>
               <div class="card highlight-card fragment" style="margin-top:0.6rem;">
                 <h4>Anatoly Karatsuba's Insight (1960)</h4>
                 <p style="font-size:0.85rem;">
-                  Can we compute the middle coefficient <span class="math">(x_1 y_0 + x_0 y_1)</span> without doing two separate multiplications?
+                  Can we compute the middle coefficient <span class="math">(x<sub>1</sub> y<sub>0</sub> + x<sub>0</sub> y<sub>1</sub>)</span> without doing two separate multiplications?
                 </p>
                 <p style="font-size:0.85rem; color:#10b981; font-weight:600; margin-top:0.3rem;">
-                  Yes: Use the identity <span class="math">(x_1 + x_0)(y_1 + y_0) - x_1 y_1 - x_0 y_0</span>!
+                  Yes: Use the identity <span class="math">(x<sub>1</sub> + x<sub>0</sub>)(y<sub>1</sub> + y<sub>0</sub>) - x<sub>1</sub> y<sub>1</sub> - x<sub>0</sub> y<sub>0</sub></span>!
                 </p>
               </div>
             </div>
@@ -360,7 +360,7 @@
           <div class="slide-header">
             <div>
               <span class="slide-tag">Mathematical Proof</span>
-              <h2>Karatsuba's Identity &amp; The <span class="math">O(n^{1.585})</span> Bound</h2>
+              <h2>Karatsuba's Identity &amp; The <span class="math">O(n<sup>1.585</sup>)</span> Bound</h2>
             </div>
             <span class="slide-KeyTakeaway">Replacing 4 multiplications with 3 yields T(n) = 3T(n/2) + O(n) = O(n^1.585)</span>
           </div>
@@ -370,9 +370,9 @@
                 <h4>The Three Multiplications</h4>
                 <p style="font-size:0.85rem;">Compute only three recursive products of size <span class="math">n/2</span>:</p>
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.3rem;">
-                  <li><strong>1. High product:</strong> <span class="math">z_2 = x_1 \cdot y_1</span></li>
-                  <li><strong>2. Low product:</strong> <span class="math">z_0 = x_0 \cdot y_0</span></li>
-                  <li><strong>3. Cross product:</strong> <span class="math">z_1 = (x_1 + x_0) \cdot (y_1 + y_0)</span></li>
+                  <li><strong>1. High product:</strong> <span class="math">z<sub>2</sub> = x<sub>1</sub> · y<sub>1</sub></span></li>
+                  <li><strong>2. Low product:</strong> <span class="math">z<sub>0</sub> = x<sub>0</sub> · y<sub>0</sub></span></li>
+                  <li><strong>3. Cross product:</strong> <span class="math">z<sub>1</sub> = (x<sub>1</sub> + x<sub>0</sub>) · (y<sub>1</sub> + y<sub>0</sub>)</span></li>
                 </ol>
                 <p style="font-size:0.85rem; margin-top:0.4rem;">
                   Recover the middle term using purely linear addition and subtraction:
@@ -416,7 +416,7 @@
           <div class="slide-header">
             <div>
               <span class="slide-tag">Sub-Cubic Matrix Algebra</span>
-              <h2>Strassen's Matrix Multiplication: Breaking <span class="math">O(n^3)</span></h2>
+              <h2>Strassen's Matrix Multiplication: Breaking <span class="math">O(n<sup>3</sup>)</span></h2>
             </div>
             <span class="slide-KeyTakeaway">Standard block matrix multiplication requires 8 sub-products; Strassen uses only 7</span>
           </div>
@@ -425,14 +425,14 @@
               <div class="card">
                 <h4>Matrix Multiplication Problem</h4>
                 <p style="font-size:0.85rem;">
-                  Multiply two <span class="math">n \times n</span> matrices <span class="math">A</span> and <span class="math">B</span> to produce <span class="math">C = A \times B</span>.
+                  Multiply two <span class="math">n × n</span> matrices <span class="math">A</span> and <span class="math">B</span> to produce <span class="math">C = A × B</span>.
                 </p>
                 <p style="font-size:0.82rem; margin-top:0.3rem;">
-                  Standard algorithm: <span class="math">c_{ij} = \sum_{k=1}^n a_{ik} b_{kj} \implies \Theta(n^3)</span> operations.
+                  Standard algorithm: <span class="math">c<sub>ij</sub> = ∑<sub>k=1</sub><sup>n</sup> a<sub>ik</sub> b<sub>kj</sub> ⇒ Θ(n<sup>3</sup>)</span> operations.
                 </p>
                 <div class="counterexample-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Block Matrix Partitioning:</strong>
-                  Divide each <span class="math">n \times n</span> matrix into four <span class="math">\frac{n}{2} \times \frac{n}{2}</span> submatrices:
+                  Divide each <span class="math">n × n</span> matrix into four <span class="math">\frac{n}{2} × \frac{n}{2}</span> submatrices:
                   <div class="math-display" style="margin:0.2rem 0;">
                     \begin{pmatrix} C_{11} & C_{12} \\ C_{21} & C_{22} \end{pmatrix} = \begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix} \begin{pmatrix} B_{11} & B_{12} \\ B_{21} & B_{22} \end{pmatrix}
                   </div>
@@ -447,7 +447,7 @@
               <div class="card highlight-card">
                 <h4>Volker Strassen's Discovery (1969)</h4>
                 <p style="font-size:0.85rem;">
-                  Strassen showed that <span class="math">C</span> can be computed using only <strong>7 matrix multiplications</strong> of size <span class="math">n/2 \times n/2</span>, combined with 18 matrix additions:
+                  Strassen showed that <span class="math">C</span> can be computed using only <strong>7 matrix multiplications</strong> of size <span class="math">n/2 × n/2</span>, combined with 18 matrix additions:
                 </p>
                 <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
                   <strong>Strassen Recurrence:</strong>
@@ -455,7 +455,7 @@
                     T(n) = 7 T(n/2) + \Theta(n^2)
                   </div>
                   <p style="font-size:0.82rem; margin-top:0.2rem;">
-                    Since <span class="math">c_{\text{crit}} = \log_2 7 \approx 2.807 > 2</span>, Case 1 applies:
+                    Since <span class="math">c<sub>\text{crit</sub>} = \log<sub>2</sub> 7 ≈ 2.807 > 2</span>, Case 1 applies:
                   </p>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981; font-weight:bold;">
                     T(n) = \Theta(n^{\log_2 7}) \approx \Theta(n^{2.807})
@@ -485,13 +485,13 @@
               <div class="card">
                 <h4>The 7 Auxiliary Multiplications</h4>
                 <ul class="clean-list" style="font-size:0.8rem;">
-                  <li>• <span class="math">M_1 = (A_{11} + A_{22})(B_{11} + B_{22})</span></li>
-                  <li>• <span class="math">M_2 = (A_{21} + A_{22}) B_{11}</span></li>
-                  <li>• <span class="math">M_3 = A_{11}(B_{12} - B_{22})</span></li>
-                  <li>• <span class="math">M_4 = A_{22}(B_{21} - B_{11})</span></li>
-                  <li>• <span class="math">M_5 = (A_{11} + A_{12}) B_{22}</span></li>
-                  <li>• <span class="math">M_6 = (A_{21} - A_{11})(B_{11} + B_{12})</span></li>
-                  <li>• <span class="math">M_7 = (A_{12} - A_{22})(B_{21} + B_{22})</span></li>
+                  <li>• <span class="math">M<sub>1</sub> = (A<sub>11</sub> + A<sub>22</sub>)(B<sub>11</sub> + B<sub>22</sub>)</span></li>
+                  <li>• <span class="math">M<sub>2</sub> = (A<sub>21</sub> + A<sub>22</sub>) B<sub>11</sub></span></li>
+                  <li>• <span class="math">M<sub>3</sub> = A<sub>11</sub>(B<sub>12</sub> - B<sub>22</sub>)</span></li>
+                  <li>• <span class="math">M<sub>4</sub> = A<sub>22</sub>(B<sub>21</sub> - B<sub>11</sub>)</span></li>
+                  <li>• <span class="math">M<sub>5</sub> = (A<sub>11</sub> + A<sub>12</sub>) B<sub>22</sub></span></li>
+                  <li>• <span class="math">M<sub>6</sub> = (A<sub>21</sub> - A<sub>11</sub>)(B<sub>11</sub> + B<sub>12</sub>)</span></li>
+                  <li>• <span class="math">M<sub>7</sub> = (A<sub>12</sub> - A<sub>22</sub>)(B<sub>21</sub> + B<sub>22</sub>)</span></li>
                 </ul>
               </div>
             </div>
@@ -499,15 +499,15 @@
               <div class="card highlight-card">
                 <h4>Recombining into Submatrices</h4>
                 <ul class="clean-list" style="font-size:0.8rem;">
-                  <li>• <span class="math">C_{11} = M_1 + M_4 - M_5 + M_7</span></li>
-                  <li>• <span class="math">C_{12} = M_3 + M_5</span></li>
-                  <li>• <span class="math">C_{21} = M_2 + M_4</span></li>
-                  <li>• <span class="math">C_{22} = M_1 - M_2 + M_3 + M_6</span></li>
+                  <li>• <span class="math">C<sub>11</sub> = M<sub>1</sub> + M<sub>4</sub> - M<sub>5</sub> + M<sub>7</sub></span></li>
+                  <li>• <span class="math">C<sub>12</sub> = M<sub>3</sub> + M<sub>5</sub></span></li>
+                  <li>• <span class="math">C<sub>21</sub> = M<sub>2</sub> + M<sub>4</sub></span></li>
+                  <li>• <span class="math">C<sub>22</sub> = M<sub>1</sub> - M<sub>2</sub> + M<sub>3</sub> + M<sub>6</sub></span></li>
                 </ul>
                 <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.82rem;">
-                  <strong>Verification Example (<span class="math">C_{12}</span>):</strong>
-                  <span class="math">M_3 + M_5 = A_{11} B_{12} - A_{11} B_{22} + A_{11} B_{22} + A_{12} B_{22} = A_{11} B_{12} + A_{12} B_{22}</span>.
-                  <br />The term <span class="math">A_{11} B_{22}</span> cancels out cleanly!
+                  <strong>Verification Example (<span class="math">C<sub>12</sub></span>):</strong>
+                  <span class="math">M<sub>3</sub> + M<sub>5</sub> = A<sub>11</sub> B<sub>12</sub> - A<sub>11</sub> B<sub>22</sub> + A<sub>11</sub> B<sub>22</sub> + A<sub>12</sub> B<sub>22</sub> = A<sub>11</sub> B<sub>12</sub> + A<sub>12</sub> B<sub>22</sub></span>.
+                  <br />The term <span class="math">A<sub>11</sub> B<sub>22</sub></span> cancels out cleanly!
                 </div>
               </div>
             </div>
@@ -533,13 +533,13 @@
               <div class="card">
                 <h4>Polynomial Representation</h4>
                 <p style="font-size:0.85rem;">
-                  A degree-bound <span class="math">n</span> polynomial <span class="math">A(x) = \sum_{j=0}^{n-1} a_j x^j</span>:
+                  A degree-bound <span class="math">n</span> polynomial <span class="math">A(x) = ∑<sub>j=0</sub><sup>n-1</sup> a<sub>j</sub> x<sup>j</sup></span>:
                 </p>
                 <div class="math-display" style="margin:0.2rem 0;">
                   \vec{a} = (a_0, a_1, \dots, a_{n-1}) \quad \text{[Coefficient Form]}
                 </div>
                 <p style="font-size:0.85rem; margin-top:0.4rem;">
-                  <strong>Convolution:</strong> Multiplying <span class="math">C(x) = A(x) \cdot B(x)</span> directly yields <span class="math">c_k = \sum_{j=0}^k a_j b_{k-j}</span>, requiring <span class="math">\Theta(n^2)</span> operations.
+                  <strong>Convolution:</strong> Multiplying <span class="math">C(x) = A(x) · B(x)</span> directly yields <span class="math">c<sub>k</sub> = ∑<sub>j=0</sub><sup>k</sup> a<sub>j</sub> b<sub>k-j</sub></span>, requiring <span class="math">Θ(n<sup>2</sup>)</span> operations.
                 </p>
               </div>
             </div>
@@ -547,7 +547,7 @@
               <div class="card highlight-card">
                 <h4>Point-Value Representation</h4>
                 <p style="font-size:0.85rem;">
-                  By polynomial interpolation, any polynomial of degree <span class="math">< n</span> is <strong>uniquely determined</strong> by its values at any <span class="math">n</span> distinct points <span class="math">\{(x_0, y_0), \dots, (x_{n-1}, y_{n-1})\}</span>!
+                  By polynomial interpolation, any polynomial of degree <span class="math">< n</span> is <strong>uniquely determined</strong> by its values at any <span class="math">n</span> distinct points <span class="math">\{(x<sub>0</sub>, y<sub>0</sub>), \dots, (x<sub>n-1</sub>, y<sub>n-1</sub>)\}</span>!
                 </p>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Point-Wise Multiplication is <span class="math">O(n)</span>!</strong>
@@ -555,8 +555,8 @@
                     C(x_k) = A(x_k) \cdot B(x_k) \quad \forall k \in \{0, \dots, 2n-1\}
                   </div>
                   <strong>The Master Plan:</strong>
-                  1. Evaluate at <span class="math">2n</span> points <span class="math">\implies</span>
-                  2. Multiply point-wise in <span class="math">O(n)</span> <span class="math">\implies</span>
+                  1. Evaluate at <span class="math">2n</span> points <span class="math">⇒</span>
+                  2. Multiply point-wise in <span class="math">O(n)</span> <span class="math">⇒</span>
                   3. Interpolate back to coefficients!
                 </div>
               </div>
@@ -583,20 +583,20 @@
               <div class="theorem-box">
                 <h4>Complex Roots of Unity</h4>
                 <p style="font-size:0.85rem;">
-                  The <span class="math">n</span>-th complex roots of unity are the solutions to <span class="math">z^n = 1</span>:
+                  The <span class="math">n</span>-th complex roots of unity are the solutions to <span class="math">z<sup>n</sup> = 1</span>:
                 </p>
                 <div class="math-display">
                   \omega_n = e^{2\pi i / n} = \cos(2\pi/n) + i \sin(2\pi/n)
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.3rem;">
-                  The <span class="math">n</span> distinct powers are <span class="math">\omega_n^0, \omega_n^1, \dots, \omega_n^{n-1}</span>, distributed uniformly on the unit circle.
+                  The <span class="math">n</span> distinct powers are <span class="math">ω<sub>n</sub><sup>0</sup>, ω<sub>n</sub><sup>1</sup>, \dots, ω<sub>n</sub><sup>n-1</sup></span>, distributed uniformly on the unit circle.
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.5rem;">
                 <h4>Cancellation &amp; Symmetry Properties</h4>
                 <ul class="clean-list" style="font-size:0.82rem;">
-                  <li>• <strong>Cancellation:</strong> <span class="math">\omega_{dn}^{dk} = \omega_n^k</span></li>
-                  <li>• <strong>Symmetry:</strong> <span class="math">\omega_n^{k + n/2} = -\omega_n^k</span></li>
+                  <li>• <strong>Cancellation:</strong> <span class="math">ω<sub>dn</sub><sup>dk</sup> = ω<sub>n</sub><sup>k</sup></span></li>
+                  <li>• <strong>Symmetry:</strong> <span class="math">ω<sub>n</sub><sup>k + n/2</sup> = -ω<sub>n</sub><sup>k</sup></span></li>
                 </ul>
               </div>
             </div>
@@ -709,7 +709,7 @@
               <div class="card">
                 <h4>Butterfly Algebraic Formula</h4>
                 <p style="font-size:0.82rem;">
-                  Splitting <span class="math">A(x) = A_{\text{even}}(x^2) + x A_{\text{odd}}(x^2)</span>:
+                  Splitting <span class="math">A(x) = A<sub>\text{even</sub>}(x<sup>2</sup>) + x A<sub>\text{odd</sub>}(x<sup>2</sup>)</span>:
                 </p>
                 <div class="math-display" style="font-size:0.85rem; margin:0.3rem 0; color:#10b981;">
                   y_k = y_{\text{even}}[k] + \omega_n^k y_{\text{odd}}[k]
@@ -718,10 +718,10 @@
                   y_{k+n/2} = y_{\text{even}}[k] - \omega_n^k y_{\text{odd}}[k]
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.3rem;">
-                  One single complex multiplication <span class="math">\omega_n^k y_{\text{odd}}[k]</span> produces <strong>two output values</strong>!
+                  One single complex multiplication <span class="math">ω<sub>n</sub><sup>k</sup> y<sub>\text{odd</sub>}[k]</span> produces <strong>two output values</strong>!
                 </p>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
-                  <span class="math">T(n) = 2T(n/2) + O(n) = \Theta(n \log n)</span>
+                  <span class="math">T(n) = 2T(n/2) + O(n) = Θ(n \log n)</span>
                 </div>
               </div>
             </div>
@@ -797,14 +797,14 @@ def ifft(y):
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> In the 2D Closest Pair algorithm, why can at most 8 points lie inside the <span class="math">2\delta \times \delta</span> bounding box in the boundary strip?
+                <strong>Question 1:</strong> In the 2D Closest Pair algorithm, why can at most 8 points lie inside the <span class="math">2δ × δ</span> bounding box in the boundary strip?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Points do not have to be integers; this holds for arbitrary real coordinates.">
                   <strong>A.</strong> Because points have integer coordinates, preventing closer packing.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Subdividing the 2delta x delta rectangle into 8 squares of dimensions (delta/2) x (delta/2) gives each square a diagonal of delta/sqrt(2) < delta. Since any two points on the same side of the dividing line are at least delta apart, each square can contain at most 1 point!">
-                  <strong>B.</strong> The rectangle partitions into 8 squares of side <span class="math">\delta/2</span>, each with diagonal <span class="math">\delta/\sqrt{2} < \delta</span>, allowing at most 1 point per square.
+                  <strong>B.</strong> The rectangle partitions into 8 squares of side <span class="math">δ/2</span>, each with diagonal <span class="math">δ/\sqrt{2} < δ</span>, allowing at most 1 point per square.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The strip contains many points; the bound applies specifically to the 2delta x delta window.">
                   <strong>C.</strong> Because the entire vertical strip contains at most 8 points in total.
@@ -818,17 +818,17 @@ def ifft(y):
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> In Strassen's matrix multiplication algorithm, why does reducing the number of sub-multiplications from 8 to 7 decrease the complexity from <span class="math">\Theta(n^3)</span> to <span class="math">\Theta(n^{2.807})</span>?
+                <strong>Question 2:</strong> In Strassen's matrix multiplication algorithm, why does reducing the number of sub-multiplications from 8 to 7 decrease the complexity from <span class="math">Θ(n<sup>3</sup>)</span> to <span class="math">Θ(n<sup>2.807</sup>)</span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix additions remain Theta(n^2); they do not drop to O(n).">
-                  <strong>A.</strong> Because matrix additions also decrease from <span class="math">\Theta(n^2)</span> to <span class="math">O(n)</span>.
+                  <strong>A.</strong> Because matrix additions also decrease from <span class="math">Θ(n<sup>2</sup>)</span> to <span class="math">O(n)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In T(n) = a T(n/b) + f(n), here b=2 and f(n) = Theta(n^2). For standard multiplication a=8, giving c_crit = log_2 8 = 3. Strassen reduces a to 7, giving c_crit = log_2 7 approx 2.807. Since 2.807 > 2, Master Theorem Case 1 yields Theta(n^(log_2 7)) approx Theta(n^2.807)!">
-                  <strong>B.</strong> The branching factor <span class="math">a</span> decreases from 8 to 7, dropping the critical exponent <span class="math">c_{\text{crit}} = \log_2 a</span> from <span class="math">\log_2 8 = 3</span> to <span class="math">\log_2 7 \approx 2.807</span>.
+                  <strong>B.</strong> The branching factor <span class="math">a</span> decreases from 8 to 7, dropping the critical exponent <span class="math">c<sub>\text{crit</sub>} = \log<sub>2</sub> a</span> from <span class="math">\log<sub>2</sub> 8 = 3</span> to <span class="math">\log<sub>2</sub> 7 ≈ 2.807</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="log_2 7 is 2.807, not 1.585 (1.585 is log_2 3 for Karatsuba).">
-                  <strong>C.</strong> Because <span class="math">\log_2 7 \approx 1.585</span>.
+                  <strong>C.</strong> Because <span class="math">\log<sub>2</sub> 7 ≈ 1.585</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Strassen still operates recursively down to base cases.">
                   <strong>D.</strong> Because Strassen avoids recursion on the base cases.

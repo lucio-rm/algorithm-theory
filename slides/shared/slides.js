@@ -20,6 +20,7 @@
       this.initTheme();
       this.ensureAuxiliaryDOM();
       this.bindElements();
+      this.renderMathTypography();
       this.highlightCodeBlocks();
       this.initQuizzes();
       this.bindEvents();
@@ -113,6 +114,100 @@
 
       this.buildOverviewCards();
       this.updateThemeButton(document.documentElement.getAttribute('data-theme') || 'dark');
+    }
+
+    renderMathTypography() {
+      const symbolMap = [
+        [/\\le\b|\\leq\b/g, '≤'],
+        [/\\ge\b|\\geq\b/g, '≥'],
+        [/\\ne\b|\\neq\b/g, '≠'],
+        [/\\in\b/g, '∈'],
+        [/\\notin\b/g, '∉'],
+        [/\\subset\b/g, '⊂'],
+        [/\\subseteq\b/g, '⊆'],
+        [/\\cup\b/g, '∪'],
+        [/\\cap\b/g, '∩'],
+        [/\\emptyset\b/g, '∅'],
+        [/\\forall\b/g, '∀'],
+        [/\\exists\b/g, '∃'],
+        [/\\to\b|\\rightarrow\b/g, '→'],
+        [/\\leftarrow\b|\\gets\b/g, '←'],
+        [/\\implies\b|\\Rightarrow\b/g, '⇒'],
+        [/\\iff\b|\\Leftrightarrow\b/g, '⇔'],
+        [/\\cdot\b/g, '·'],
+        [/\\times\b/g, '×'],
+        [/\\pm\b/g, '±'],
+        [/\\infty\b/g, '∞'],
+        [/\\sum\b/g, '∑'],
+        [/\\prod\b/g, '∏'],
+        [/\\Theta\b/g, 'Θ'],
+        [/\\Omega\b/g, 'Ω'],
+        [/\\Sigma\b/g, 'Σ'],
+        [/\\Phi\b/g, 'Φ'],
+        [/\\Delta\b/g, 'Δ'],
+        [/\\Lambda\b/g, 'Λ'],
+        [/\\alpha\b/g, 'α'],
+        [/\\beta\b/g, 'β'],
+        [/\\gamma\b/g, 'γ'],
+        [/\\delta\b/g, 'δ'],
+        [/\\epsilon\b/g, 'ε'],
+        [/\\lambda\b/g, 'λ'],
+        [/\\mu\b/g, 'μ'],
+        [/\\pi\b/g, 'π'],
+        [/\\sigma\b/g, 'σ'],
+        [/\\phi\b/g, 'φ'],
+        [/\\omega\b/g, 'ω'],
+        [/\\le_p\b|\\le_P\b|\\le_\{p\}/g, '≤_p'],
+        [/\\equiv_P\b|\\equiv_p\b/g, '≡_P'],
+        [/\\mathcal\{O\}\(([^)]+)\)/g, 'O($1)'],
+        [/\\mathbb\{R\}/g, 'ℝ'],
+        [/\\mathbb\{N\}/g, 'ℕ'],
+        [/\\mathbb\{Z\}/g, 'ℤ'],
+        [/\\mathbb\{Q\}/g, 'ℚ'],
+        [/\\mathbb\{C\}/g, 'ℂ']
+      ];
+
+      const walkTextNodes = (element) => {
+        if (!element || element.nodeType === Node.COMMENT_NODE) return;
+        if (element.tagName === 'SCRIPT' || element.tagName === 'STYLE' || element.tagName === 'CODE' || element.tagName === 'PRE') return;
+
+        if (element.nodeType === Node.TEXT_NODE) {
+          let text = element.nodeValue;
+          if (!text || (!text.includes('$') && !text.includes('\\'))) return;
+
+          if (text.includes('$')) {
+            const span = document.createElement('span');
+            let html = text.replace(/\$([^$]+)\$/g, (_match, inner) => {
+              let clean = inner;
+              for (const [pattern, replacement] of symbolMap) {
+                clean = clean.replace(pattern, replacement);
+              }
+              clean = clean.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+              clean = clean.replace(/\^([0-9a-zA-Z])/g, '<sup>$1</sup>');
+              clean = clean.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+              clean = clean.replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>');
+              return `<span class="math">${clean}</span>`;
+            });
+            span.innerHTML = html;
+            if (element.parentNode) {
+              element.parentNode.replaceChild(span, element);
+            }
+          } else {
+            for (const [pattern, replacement] of symbolMap) {
+              text = text.replace(pattern, replacement);
+            }
+            element.nodeValue = text;
+          }
+          return;
+        }
+
+        const children = Array.from(element.childNodes);
+        for (const child of children) {
+          walkTextNodes(child);
+        }
+      };
+
+      walkTextNodes(this.container || document.body);
     }
 
     buildOverviewCards() {

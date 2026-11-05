@@ -50,7 +50,7 @@
             </div>
             <div class="meta-card">
               <h4>Foundational Case Studies</h4>
-              <p>Randomized Quickselect (<span class="math">O(n)</span> expected), Karger's Min-Cut (<span class="math">O(n^2 \log n)</span> via contractions), and Tail Concentration.</p>
+              <p>Randomized Quickselect (<span class="math">O(n)</span> expected), Karger's Min-Cut (<span class="math">O(n<sup>2</sup> \log n)</span> via contractions), and Tail Concentration.</p>
             </div>
             <div class="meta-card">
               <h4>Prerequisites &amp; Tools</h4>
@@ -78,8 +78,8 @@
               <div class="card-title"><span>Deterministic vs. Adversary</span></div>
               <p>In deterministic algorithm design, an <strong>all-knowing adversary</strong> inspects your source code before generating the input instance:</p>
               <ul>
-                <li>If Quicksort always chooses the first element as pivot, the adversary feeds a sorted array, forcing <span class="math">\Omega(n^2)</span> time.</li>
-                <li>If a hash table uses a fixed hash function, the adversary crafts <span class="math">n</span> keys hashing to the same bucket, forcing <span class="math">\Omega(n)</span> lookup time.</li>
+                <li>If Quicksort always chooses the first element as pivot, the adversary feeds a sorted array, forcing <span class="math">Ω(n<sup>2</sup>)</span> time.</li>
+                <li>If a hash table uses a fixed hash function, the adversary crafts <span class="math">n</span> keys hashing to the same bucket, forcing <span class="math">Ω(n)</span> lookup time.</li>
                 <li>No deterministic rule can evade a dedicated adversary on every instance!</li>
               </ul>
             </div>
@@ -115,7 +115,7 @@
               <p><strong>Correctness is 100% deterministic; running time is a random variable.</strong></p>
               <ul>
                 <li><strong>Guarantee</strong>: The output is guaranteed to be correct on every execution: <span class="math">\Pr[\text{Output} = \text{OPT}] = 1</span>.</li>
-                <li><strong>Resource</strong>: Running time <span class="math">T(n)</span> is a random variable with bounded expectation <span class="math">\mathbb{E}[T(n)] \le f(n)</span>.</li>
+                <li><strong>Resource</strong>: Running time <span class="math">T(n)</span> is a random variable with bounded expectation <span class="math">\mathbb{E}[T(n)] ≤ f(n)</span>.</li>
                 <li><strong>Examples</strong>:
                   <ul>
                     <li>Randomized Quicksort (<span class="math">O(n \log n)</span> expected time, always sorts).</li>
@@ -129,17 +129,17 @@
               <div class="card-title"><span style="color:#f59e0b;">Monte Carlo Algorithms</span></div>
               <p><strong>Running time is strictly deterministic; correctness has bounded error probability.</strong></p>
               <ul>
-                <li><strong>Guarantee</strong>: Terminate in strictly bounded time <span class="math">O(g(n))</span>, but may output an incorrect answer with probability <span class="math">\le \epsilon &lt; 1</span>.</li>
+                <li><strong>Guarantee</strong>: Terminate in strictly bounded time <span class="math">O(g(n))</span>, but may output an incorrect answer with probability <span class="math">≤ ε &lt; 1</span>.</li>
                 <li><strong>Error Profiles</strong>:
                   <ul>
-                    <li><strong>One-Sided Error</strong>: If answer is YES, always correct; if NO, false negative with prob <span class="math">\le 1/2</span> (or vice versa).</li>
-                    <li><strong>Two-Sided Error</strong>: Output may be wrong in either direction with prob <span class="math">\le 1/3</span>.</li>
+                    <li><strong>One-Sided Error</strong>: If answer is YES, always correct; if NO, false negative with prob <span class="math">≤ 1/2</span> (or vice versa).</li>
+                    <li><strong>Two-Sided Error</strong>: Output may be wrong in either direction with prob <span class="math">≤ 1/3</span>.</li>
                   </ul>
                 </li>
                 <li><strong>Examples</strong>:
                   <ul>
-                    <li>Karger's Min-Cut (<span class="math">O(n^2)</span> contraction, error prob <span class="math">\le 1 - 2/n^2</span>).</li>
-                    <li>Freivalds' Matrix Verifier (<span class="math">O(n^2)</span> time, error <span class="math">\le 1/2^k</span>).</li>
+                    <li>Karger's Min-Cut (<span class="math">O(n<sup>2</sup>)</span> contraction, error prob <span class="math">≤ 1 - 2/n<sup>2</sup></span>).</li>
+                    <li>Freivalds' Matrix Verifier (<span class="math">O(n<sup>2</sup>)</span> time, error <span class="math">≤ 1/2<sup>k</sup></span>).</li>
                   </ul>
                 </li>
               </ul>
@@ -164,26 +164,26 @@
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>Theorem Statement &amp; Formula</span></div>
-              <p><strong>Theorem (Andrey Markov, 1856–1922)</strong>: Let <span class="math">X \ge 0</span> be a non-negative random variable with expectation <span class="math">\mathbb{E}[X] &lt; \infty</span>. Then for any scalar <span class="math">a &gt; 0</span>:</p>
+              <p><strong>Theorem (Andrey Markov, 1856–1922)</strong>: Let <span class="math">X ≥ 0</span> be a non-negative random variable with expectation <span class="math">\mathbb{E}[X] &lt; ∈fty</span>. Then for any scalar <span class="math">a &gt; 0</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.15rem; font-weight:bold; margin:15px 0;">
-                <span class="math">\Pr[X \ge a] \le \frac{\mathbb{E}[X]}{a}</span>
+                <span class="math">\Pr[X ≥ a] ≤ \frac{\mathbb{E}[X]}{a}</span>
               </div>
-              <p>Equivalently, setting <span class="math">a = k \cdot \mathbb{E}[X]</span> for <span class="math">k &gt; 1</span>:</p>
+              <p>Equivalently, setting <span class="math">a = k · \mathbb{E}[X]</span> for <span class="math">k &gt; 1</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
-                <span class="math">\Pr[X \ge k \cdot \mathbb{E}[X]] \le \frac{1}{k}</span>
+                <span class="math">\Pr[X ≥ k · \mathbb{E}[X]] ≤ \frac{1}{k}</span>
               </div>
-              <p><em>Example</em>: If an algorithm runs in expected time 10 ms, the probability it takes <span class="math">\ge 100\text{ ms}</span> is at most <span class="math">10/100 = 10\%</span>.</p>
+              <p><em>Example</em>: If an algorithm runs in expected time 10 ms, the probability it takes <span class="math">≥ 100\text{ ms}</span> is at most <span class="math">10/100 = 10\%</span>.</p>
             </div>
             <div class="card">
               <div class="card-title"><span>Formal Proof via Indicator Variables</span></div>
-              <p>Define the indicator variable <span class="math">\mathbf{1}_{X \ge a}</span>, which equals 1 if <span class="math">X \ge a</span> and 0 otherwise.</p>
-              <p>Notice that for all values of <span class="math">X \ge 0</span>, the inequality holds:</p>
+              <p>Define the indicator variable <span class="math">\mathbf{1}<sub>X ≥ a</sub></span>, which equals 1 if <span class="math">X ≥ a</span> and 0 otherwise.</p>
+              <p>Notice that for all values of <span class="math">X ≥ 0</span>, the inequality holds:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
-                <span class="math">X \ge a \cdot \mathbf{1}_{X \ge a}</span>
+                <span class="math">X ≥ a · \mathbf{1}<sub>X ≥ a</sub></span>
               </div>
               <ul>
-                <li>If <span class="math">X &lt; a</span>: <span class="math">\mathbf{1}_{X \ge a} = 0 \implies X \ge 0</span> (true since <span class="math">X</span> is non-negative).</li>
-                <li>If <span class="math">X \ge a</span>: <span class="math">\mathbf{1}_{X \ge a} = 1 \implies X \ge a</span> (true by definition).</li>
+                <li>If <span class="math">X &lt; a</span>: <span class="math">\mathbf{1}<sub>X ≥ a</sub> = 0 ⇒ X ≥ 0</span> (true since <span class="math">X</span> is non-negative).</li>
+                <li>If <span class="math">X ≥ a</span>: <span class="math">\mathbf{1}<sub>X ≥ a</sub> = 1 ⇒ X ≥ a</span> (true by definition).</li>
               </ul>
               <p>Taking expectations on both sides using linearity of expectation:</p>
               <p class="math" style="text-align:center; font-weight:bold;">
@@ -211,15 +211,15 @@
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>Theorem Statement &amp; Derivation</span></div>
-              <p><strong>Theorem (Pafnuty Chebyshev, 1867)</strong>: Let <span class="math">X</span> be any random variable with finite mean <span class="math">\mu = \mathbb{E}[X]</span> and variance <span class="math">\sigma^2 = \text{Var}(X)</span>. For any <span class="math">t &gt; 0</span>:</p>
+              <p><strong>Theorem (Pafnuty Chebyshev, 1867)</strong>: Let <span class="math">X</span> be any random variable with finite mean <span class="math">μ = \mathbb{E}[X]</span> and variance <span class="math">σ<sup>2</sup> = \text{Var}(X)</span>. For any <span class="math">t &gt; 0</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.15rem; font-weight:bold; margin:15px 0;">
-                <span class="math">\Pr[|X - \mu| \ge t] \le \frac{\text{Var}(X)}{t^2} = \frac{\sigma^2}{t^2}</span>
+                <span class="math">\Pr[|X - μ| ≥ t] ≤ \frac{\text{Var}(X)}{t<sup>2</sup>} = \frac{σ<sup>2</sup>}{t<sup>2</sup>}</span>
               </div>
-              <p>Setting <span class="math">t = k \sigma</span>:</p>
+              <p>Setting <span class="math">t = k σ</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
-                <span class="math">\Pr[|X - \mu| \ge k \sigma] \le \frac{1}{k^2}</span>
+                <span class="math">\Pr[|X - μ| ≥ k σ] ≤ \frac{1}{k<sup>2</sup>}</span>
               </div>
-              <p><strong>Proof</strong>: Apply Markov's inequality to the non-negative random variable <span class="math">Y = (X - \mu)^2</span> with threshold <span class="math">a = t^2</span>:</p>
+              <p><strong>Proof</strong>: Apply Markov's inequality to the non-negative random variable <span class="math">Y = (X - μ)<sup>2</sup></span> with threshold <span class="math">a = t<sup>2</sup></span>:</p>
               <p class="math" style="text-align:center;">
                 \Pr[|X - \mu| \ge t] = \Pr[(X - \mu)^2 \ge t^2] \le \frac{\mathbb{E}[(X - \mu)^2]}{t^2} = \frac{\sigma^2}{t^2} \quad \blacksquare
               </p>
@@ -230,11 +230,11 @@
               <ul>
                 <li><strong>Quadratic Decay</strong>: At <span class="math">k=10</span> standard deviations, Markov bounds the deviation by <span class="math">10\%</span>, whereas Chebyshev bounds it by <span class="math">1/100 = 1\%</span>!</li>
                 <li><strong>Sums of Pairwise Independent Variables</strong>:
-                  If <span class="math">X = \sum_{i=1}^n X_i</span> where <span class="math">X_i</span> are pairwise independent with variance <span class="math">\sigma_0^2</span>:
+                  If <span class="math">X = ∑<sub>i=1</sub><sup>n</sup> X<sub>i</sub></span> where <span class="math">X<sub>i</sub></span> are pairwise independent with variance <span class="math">σ<sub>0</sub><sup>2</sup></span>:
                   <div class="callout-box" style="text-align:center; font-size:1.0rem; margin:10px 0;">
-                    <span class="math">\text{Var}(X) = \sum_{i=1}^n \text{Var}(X_i) = n \sigma_0^2</span>
+                    <span class="math">\text{Var}(X) = ∑<sub>i=1</sub><sup>n</sup> \text{Var}(X<sub>i</sub>) = n σ<sub>0</sub><sup>2</sup></span>
                   </div>
-                  The standard deviation grows only as <span class="math">\sqrt{n}</span>, while the mean grows as <span class="math">n \mu_0</span>!
+                  The standard deviation grows only as <span class="math">\sqrt{n}</span>, while the mean grows as <span class="math">n μ<sub>0</sub></span>!
                 </li>
                 <li>This proves the <strong>Weak Law of Large Numbers</strong>.</li>
               </ul>
@@ -259,28 +259,28 @@
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>The Moment Generating Engine</span></div>
-              <p>Let <span class="math">X = \sum_{i=1}^n X_i</span> be the sum of <strong>mutually independent</strong> indicator random variables with mean <span class="math">\mu = \mathbb{E}[X]</span>.</p>
+              <p>Let <span class="math">X = ∑<sub>i=1</sub><sup>n</sup> X<sub>i</sub></span> be the sum of <strong>mutually independent</strong> indicator random variables with mean <span class="math">μ = \mathbb{E}[X]</span>.</p>
               <p>We optimize Markov's inequality over the <em>moment generating function</em> for any parameter <span class="math">t &gt; 0</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.0rem; margin:10px 0;">
-                <span class="math">\Pr[X \ge (1 + \delta)\mu] = \Pr[e^{t X} \ge e^{t(1+\delta)\mu}] \le \frac{\mathbb{E}[e^{t X}]}{e^{t(1+\delta)\mu}}</span>
+                <span class="math">\Pr[X ≥ (1 + δ)μ] = \Pr[e<sup>t X</sup> ≥ e<sup>t(1+δ)μ</sup>] ≤ \frac{\mathbb{E}[e<sup>t X</sup>]}{e<sup>t(1+δ)μ</sup>}</span>
               </div>
-              <p>Because <span class="math">X_i</span> are independent, the expectation of products factors:</p>
+              <p>Because <span class="math">X<sub>i</sub></span> are independent, the expectation of products factors:</p>
               <p class="math" style="text-align:center;">
                 \mathbb{E}[e^{t X}] = \prod_{i=1}^n \mathbb{E}[e^{t X_i}] \le \prod_{i=1}^n e^{p_i(e^t - 1)} = e^{\mu(e^t - 1)}
               </p>
-              <p>Minimizing with respect to <span class="math">t = \ln(1 + \delta)</span> yields the exponential bound.</p>
+              <p>Minimizing with respect to <span class="math">t = \ln(1 + δ)</span> yields the exponential bound.</p>
             </div>
             <div class="card" style="border-left:4px solid var(--emerald-400, #10b981);">
               <div class="card-title"><span style="color:#10b981;">Canonical Multiplicative Form</span></div>
-              <p><strong>Upper Tail Bound</strong> (for any <span class="math">\delta &gt; 0</span>):</p>
+              <p><strong>Upper Tail Bound</strong> (for any <span class="math">δ &gt; 0</span>):</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; font-weight:bold; margin:8px 0;">
-                <span class="math">\Pr[X \ge (1 + \delta)\mu] \le e^{-\frac{\mu \delta^2}{3}} \quad (\text{for } 0 &lt; \delta \le 1)</span>
+                <span class="math">\Pr[X ≥ (1 + δ)μ] ≤ e<sup>-\frac{μ δ^2</sup>{3}} \quad (\text{for } 0 &lt; δ ≤ 1)</span>
               </div>
-              <p><strong>Lower Tail Bound</strong> (for any <span class="math">0 &lt; \delta &lt; 1</span>):</p>
+              <p><strong>Lower Tail Bound</strong> (for any <span class="math">0 &lt; δ &lt; 1</span>):</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; font-weight:bold; margin:8px 0;">
-                <span class="math">\Pr[X \le (1 - \delta)\mu] \le e^{-\frac{\mu \delta^2}{2}}</span>
+                <span class="math">\Pr[X ≤ (1 - δ)μ] ≤ e<sup>-\frac{μ δ^2</sup>{2}}</span>
               </div>
-              <p><em>Significance</em>: The probability of deviating by more than <span class="math">\delta \mu</span> drops <strong>exponentially</strong> with the expected value <span class="math">\mu</span>!</p>
+              <p><em>Significance</em>: The probability of deviating by more than <span class="math">δ μ</span> drops <strong>exponentially</strong> with the expected value <span class="math">μ</span>!</p>
             </div>
           </div>
           <aside class="notes">
@@ -341,8 +341,8 @@
               <div class="insight-box">
                 <div class="box-title"><span>Key Takeaways from the Geometry</span></div>
                 <p>1. <strong>Markov (Amber)</strong>: Decay is slow (<span class="math">O(1/k)</span>). At <span class="math">k=5</span>, error bound is still a loose <span class="math">20\%</span>.</p>
-                <p>2. <strong>Chebyshev (Cyan)</strong>: Quadratic drop (<span class="math">O(1/k^2)</span>). At <span class="math">k=5</span>, error bound is down to <span class="math">4\%</span>.</p>
-                <p>3. <strong>Chernoff (Emerald)</strong>: Exponential plummet! By <span class="math">k=2</span>, the tail has vanished to near zero (<span class="math">&lt; 10^{-4}</span>).</p>
+                <p>2. <strong>Chebyshev (Cyan)</strong>: Quadratic drop (<span class="math">O(1/k<sup>2</sup>)</span>). At <span class="math">k=5</span>, error bound is down to <span class="math">4\%</span>.</p>
+                <p>3. <strong>Chernoff (Emerald)</strong>: Exponential plummet! By <span class="math">k=2</span>, the tail has vanished to near zero (<span class="math">&lt; 10<sup>-4</sup></span>).</p>
               </div>
             </div>
           </div>
@@ -367,13 +367,13 @@
               <div class="card-title"><span>Algorithm &amp; Recurrence</span></div>
               <p><strong>Goal</strong>: Find the <span class="math">k</span>-th smallest element in an unordered list of <span class="math">n</span> items.</p>
               <ol>
-                <li>Pick a pivot <span class="math">p \in A</span> <strong>uniformly at random</strong>.</li>
-                <li>Partition <span class="math">A</span> into <span class="math">A_{&lt; p}, A_{= p}, A_{&gt; p}</span> in <span class="math">O(n)</span> time.</li>
+                <li>Pick a pivot <span class="math">p ∈ A</span> <strong>uniformly at random</strong>.</li>
+                <li>Partition <span class="math">A</span> into <span class="math">A<sub>&lt; p</sub>, A<sub>= p</sub>, A<sub>&gt; p</sub></span> in <span class="math">O(n)</span> time.</li>
                 <li>Recurse on <strong>only one</strong> sub-array:
                   <ul>
-                    <li>If <span class="math">k \le |A_{&lt; p}|</span>: recurse on <span class="math">A_{&lt; p}</span>.</li>
-                    <li>If <span class="math">k \le |A_{&lt; p}| + |A_{= p}|</span>: return <span class="math">p</span>!</li>
-                    <li>Else: recurse on <span class="math">A_{&gt; p}</span> with index <span class="math">k - |A_{&lt; p}| - |A_{= p}|</span>.</li>
+                    <li>If <span class="math">k ≤ |A<sub>&lt; p</sub>|</span>: recurse on <span class="math">A<sub>&lt; p</sub></span>.</li>
+                    <li>If <span class="math">k ≤ |A<sub>&lt; p</sub>| + |A<sub>= p</sub>|</span>: return <span class="math">p</span>!</li>
+                    <li>Else: recurse on <span class="math">A<sub>&gt; p</sub></span> with index <span class="math">k - |A<sub>&lt; p</sub>| - |A<sub>= p</sub>|</span>.</li>
                   </ul>
                 </li>
               </ol>
@@ -384,10 +384,10 @@
               <ul>
                 <li>Probability of choosing a central pivot: <span class="math">\Pr[\text{Good Pivot}] = \frac{1}{2}</span>.</li>
                 <li>Whenever a good pivot is chosen, the recursive subproblem size drops to at most <span class="math">\frac{3}{4} n</span>!</li>
-                <li>Expected number of trials to get a good pivot: geometric distribution with <span class="math">p = 1/2 \implies 2</span> rounds.</li>
+                <li>Expected number of trials to get a good pivot: geometric distribution with <span class="math">p = 1/2 ⇒ 2</span> rounds.</li>
               </ul>
               <div class="callout-box" style="margin:10px 0;">
-                <span class="math">\mathbb{E}[T(n)] \le \sum_{j=0}^\infty 2 c \left(\frac{3}{4}\right)^j n = 2 c n \sum_{j=0}^\infty \left(\frac{3}{4}\right)^j = 2 c n \cdot 4 = 8 c n = O(n)</span>
+                <span class="math">\mathbb{E}[T(n)] ≤ ∑<sub>j=0</sub>^∈fty 2 c ≤ft(\frac{3}{4}\right)<sup>j</sup> n = 2 c n ∑<sub>j=0</sub>^∈fty ≤ft(\frac{3}{4}\right)<sup>j</sup> = 2 c n · 4 = 8 c n = O(n)</span>
               </div>
               <p><em>Conclusion</em>: Quickselect runs in <span class="math">O(n)</span> expected time with tiny constants, completely avoiding the overhead of deterministic BFPRT.</p>
             </div>
@@ -411,9 +411,9 @@
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>Problem &amp; Classical Approaches</span></div>
-              <p><strong>Global Minimum Cut</strong>: Partition vertices of an undirected multigraph <span class="math">G = (V, E)</span> into <span class="math">(S, V \setminus S)</span> with <span class="math">S \ne \emptyset, V</span> to minimize the number of crossing edges <span class="math">|E(S, V \setminus S)|</span>.</p>
+              <p><strong>Global Minimum Cut</strong>: Partition vertices of an undirected multigraph <span class="math">G = (V, E)</span> into <span class="math">(S, V \setminus S)</span> with <span class="math">S ≠ \emptyset, V</span> to minimize the number of crossing edges <span class="math">|E(S, V \setminus S)|</span>.</p>
               <ul>
-                <li><strong>Classical Approach</strong>: Pick a fixed source <span class="math">s</span>, compute Max-Flow to all other <span class="math">n-1</span> vertices <span class="math">t</span> via Ford-Fulkerson / Dinic, and return the minimum. Takes <span class="math">O(n \cdot \text{Flow}(n, m)) \approx O(n^2 m)</span>.</li>
+                <li><strong>Classical Approach</strong>: Pick a fixed source <span class="math">s</span>, compute Max-Flow to all other <span class="math">n-1</span> vertices <span class="math">t</span> via Ford-Fulkerson / Dinic, and return the minimum. Takes <span class="math">O(n · \text{Flow}(n, m)) ≈ O(n<sup>2</sup> m)</span>.</li>
                 <li><strong>David Karger's Insight (1993)</strong>: Why calculate flows at all? Contract random edges until only 2 super-vertices remain!</li>
               </ul>
             </div>
@@ -452,29 +452,29 @@ Return edges remaining between the 2 final vertices</code></pre>
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>Step 1: Handshake Lemma &amp; Edge Lower Bound</span></div>
-              <p>Let <span class="math">C</span> be a specific minimum cut of size <span class="math">k</span>. Every vertex degree must satisfy <span class="math">d(v) \ge k</span> (otherwise a single vertex cut would have size <span class="math">&lt; k</span>).</p>
+              <p>Let <span class="math">C</span> be a specific minimum cut of size <span class="math">k</span>. Every vertex degree must satisfy <span class="math">d(v) ≥ k</span> (otherwise a single vertex cut would have size <span class="math">&lt; k</span>).</p>
               <p>Summing degrees over all <span class="math">n</span> vertices:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
-                <span class="math">2 |E| = \sum_{v \in V} d(v) \ge n \cdot k \implies |E| \ge \frac{n k}{2}</span>
+                <span class="math">2 |E| = ∑<sub>v ∈ V</sub> d(v) ≥ n · k ⇒ |E| ≥ \frac{n k}{2}</span>
               </div>
               <p>The probability that a uniformly random edge chosen from <span class="math">E</span> belongs to cut <span class="math">C</span> is:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
-                <span class="math">\Pr[e \in C] = \frac{k}{|E|} \le \frac{k}{n k / 2} = \frac{2}{n}</span>
+                <span class="math">\Pr[e ∈ C] = \frac{k}{|E|} ≤ \frac{k}{n k / 2} = \frac{2}{n}</span>
               </div>
-              <p>Thus, <span class="math">C</span> survives step 1 with probability <span class="math">\ge 1 - \frac{2}{n} = \frac{n - 2}{n}</span>.</p>
+              <p>Thus, <span class="math">C</span> survives step 1 with probability <span class="math">≥ 1 - \frac{2}{n} = \frac{n - 2}{n}</span>.</p>
             </div>
             <div class="card highlight-card">
               <div class="card-title"><span>Step 2: Telescoping Survival Product</span></div>
               <p>When <span class="math">m</span> vertices remain (<span class="math">m = n, n-1, \dots, 3</span>), the minimum cut in the contracted multigraph is still at least <span class="math">k</span>.</p>
               <p>The probability that <span class="math">C</span> survives all <span class="math">n - 2</span> contractions is:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; font-weight:bold; margin:10px 0;">
-                <span class="math">\Pr[C \text{ survives}] \ge \prod_{i=0}^{n-3} \left( 1 - \frac{2}{n - i} \right) = \prod_{i=0}^{n-3} \frac{n - i - 2}{n - i}</span>
+                <span class="math">\Pr[C \text{ survives}] ≥ ∏<sub>i=0</sub><sup>n-3</sup> ≤ft( 1 - \frac{2}{n - i} \right) = ∏<sub>i=0</sub><sup>n-3</sup> \frac{n - i - 2}{n - i}</span>
               </div>
               <p>Expanding the telescoping fractions:</p>
               <p class="math" style="text-align:center;">
                 \frac{n-2}{n} \cdot \frac{n-3}{n-1} \cdot \frac{n-4}{n-2} \cdot \frac{n-5}{n-3} \cdots \frac{2}{4} \cdot \frac{1}{3} = \frac{2 \cdot 1}{n(n-1)} = \frac{1}{\binom{n}{2}}
               </p>
-              <p><strong>Theorem</strong>: The probability of finding a minimum cut in a single contraction run is at least <span class="math">\frac{2}{n^2}</span>!</p>
+              <p><strong>Theorem</strong>: The probability of finding a minimum cut in a single contraction run is at least <span class="math">\frac{2}{n<sup>2</sup>}</span>!</p>
             </div>
           </div>
           <aside class="notes">
@@ -580,24 +580,24 @@ Return edges remaining between the 2 final vertices</code></pre>
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>The Amplification Formula</span></div>
-              <p>A single run succeeds with probability <span class="math">p \ge \frac{2}{n(n-1)} &gt; \frac{2}{n^2}</span>. The failure probability is <span class="math">\le 1 - \frac{2}{n^2}</span>.</p>
+              <p>A single run succeeds with probability <span class="math">p ≥ \frac{2}{n(n-1)} &gt; \frac{2}{n<sup>2</sup>}</span>. The failure probability is <span class="math">≤ 1 - \frac{2}{n<sup>2</sup>}</span>.</p>
               <p>Run the entire contraction algorithm <span class="math">T</span> times independently and return the minimum cut found across all runs:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
-                <span class="math">\Pr[\text{All } T \text{ runs fail}] \le \left( 1 - \frac{2}{n^2} \right)^T \le e^{-\frac{2 T}{n^2}}</span>
+                <span class="math">\Pr[\text{All } T \text{ runs fail}] ≤ ≤ft( 1 - \frac{2}{n<sup>2</sup>} \right)<sup>T</sup> ≤ e<sup>-\frac{2 T</sup>{n<sup>2</sup>}}</span>
               </div>
-              <p>Using the fundamental inequality <span class="math">1 - x \le e^{-x}</span> for all <span class="math">x</span>.</p>
+              <p>Using the fundamental inequality <span class="math">1 - x ≤ e<sup>-x</sup></span> for all <span class="math">x</span>.</p>
             </div>
             <div class="card highlight-card">
               <div class="card-title"><span>Setting the Number of Iterations T</span></div>
-              <p>To achieve failure probability at most <span class="math">\delta</span>:</p>
+              <p>To achieve failure probability at most <span class="math">δ</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
-                <span class="math">e^{-\frac{2 T}{n^2}} \le \delta \iff T \ge \frac{n^2}{2} \ln\left(\frac{1}{\delta}\right)</span>
+                <span class="math">e<sup>-\frac{2 T</sup>{n<sup>2</sup>}} ≤ δ ⇔ T ≥ \frac{n<sup>2</sup>}{2} \ln≤ft(\frac{1}{δ}\right)</span>
               </div>
               <ul>
-                <li>If <span class="math">T = \frac{n^2}{2}</span>: Failure probability <span class="math">\le e^{-1} \approx 36.8\%</span> (success <span class="math">\ge 63.2\% = 1 - 1/e</span>).</li>
-                <li>If <span class="math">T = \frac{n^2}{2} \ln(n^2) = n^2 \ln n</span>: Failure probability <span class="math">\le \frac{1}{n^2}</span>!</li>
+                <li>If <span class="math">T = \frac{n<sup>2</sup>}{2}</span>: Failure probability <span class="math">≤ e<sup>-1</sup> ≈ 36.8\%</span> (success <span class="math">≥ 63.2\% = 1 - 1/e</span>).</li>
+                <li>If <span class="math">T = \frac{n<sup>2</sup>}{2} \ln(n<sup>2</sup>) = n<sup>2</sup> \ln n</span>: Failure probability <span class="math">≤ \frac{1}{n<sup>2</sup>}</span>!</li>
               </ul>
-              <p><strong>Complexity</strong>: Each contraction run takes <span class="math">O(n^2)</span> time. With <span class="math">T = O(n^2 \log n)</span> repetitions, total runtime is <span class="math">O(n^4 \log n)</span>.</p>
+              <p><strong>Complexity</strong>: Each contraction run takes <span class="math">O(n<sup>2</sup>)</span> time. With <span class="math">T = O(n<sup>2</sup> \log n)</span> repetitions, total runtime is <span class="math">O(n<sup>4</sup> \log n)</span>.</p>
             </div>
           </div>
           <aside class="notes">
@@ -678,7 +678,7 @@ Return edges remaining between the 2 final vertices</code></pre>
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> An algorithm computes the exact median of an array of <span class="math">n</span> elements. Its running time is guaranteed to be at most <span class="math">O(n)</span> in expectation, but on bad coin tosses it could take <span class="math">O(n^2)</span> time. However, it <em>never</em> produces an incorrect median. How is this algorithm classified?
+                <strong>Question 1:</strong> An algorithm computes the exact median of an array of <span class="math">n</span> elements. Its running time is guaranteed to be at most <span class="math">O(n)</span> in expectation, but on bad coin tosses it could take <span class="math">O(n<sup>2</sup>)</span> time. However, it <em>never</em> produces an incorrect median. How is this algorithm classified?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By definition, a Las Vegas algorithm is ALWAYS 100% correct, while its running time is a random variable whose expectation is bounded.">
@@ -706,7 +706,7 @@ Return edges remaining between the 2 final vertices</code></pre>
                   <strong>A.</strong> Because the cut has at most 2 edges.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Every vertex degree d(v) >= k (otherwise a single vertex cut would be smaller than k). By the handshake lemma, 2|E| >= n*k, meaning |E| >= n*k/2. Thus Pr[e in C] = k / |E| <= k / (n*k/2) = 2/n.">
-                  <strong>B.</strong> Because every vertex has degree <span class="math">\ge k</span>, so total edges <span class="math">|E| \ge n k / 2</span>, making <span class="math">\Pr[e \in C] = k / |E| \le 2/n</span>.
+                  <strong>B.</strong> Because every vertex has degree <span class="math">≥ k</span>, so total edges <span class="math">|E| ≥ n k / 2</span>, making <span class="math">\Pr[e ∈ C] = k / |E| ≤ 2/n</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The graph is a general multigraph, not a tree.">
                   <strong>C.</strong> Because the graph must be a tree with n-1 edges.

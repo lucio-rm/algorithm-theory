@@ -46,11 +46,11 @@
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>Phase Paradigm</h4>
-              <p>Construct layered level DAG <span class="math">L_G</span> via BFS and push an entire blocking flow via amortized DFS in <span class="math">O(VE)</span> time per phase.</p>
+              <p>Construct layered level DAG <span class="math">L<sub>G</sub></span> via BFS and push an entire blocking flow via amortized DFS in <span class="math">O(VE)</span> time per phase.</p>
             </div>
             <div class="meta-card">
               <h4>Unit Network Bounds</h4>
-              <p>Distance leaps bound phases to <span class="math">O(\sqrt{V})</span>, yielding <span class="math">O(E\sqrt{V})</span> bipartite matching and <span class="math">O(E\min(V^{2/3}, \sqrt{E}))</span> unit flows.</p>
+              <p>Distance leaps bound phases to <span class="math">O(\sqrt{V})</span>, yielding <span class="math">O(E\sqrt{V})</span> bipartite matching and <span class="math">O(E\min(V<sup>2/3</sup>, \sqrt{E}))</span> unit flows.</p>
             </div>
             <div class="meta-card">
               <h4>Reductions &amp; Duality</h4>
@@ -82,10 +82,10 @@
               <div class="callout warning">
                 <h4>Edmonds-Karp Limitations</h4>
                 <p>
-                  Edmonds-Karp runs a <strong>full BFS</strong> <span class="math">O(E)</span> to find a single shortest path <span class="math">P</span>, pushes the bottleneck capacity <span class="math">\Delta = \min_{e \in P} c_f(e)</span>, updates residual capacities, and immediately <strong>throws away the BFS tree</strong>.
+                  Edmonds-Karp runs a <strong>full BFS</strong> <span class="math">O(E)</span> to find a single shortest path <span class="math">P</span>, pushes the bottleneck capacity <span class="math">Δ = \min<sub>e ∈ P</sub> c<sub>f</sub>(e)</span>, updates residual capacities, and immediately <strong>throws away the BFS tree</strong>.
                 </p>
                 <p style="margin-top:0.4rem;">
-                  Total running time: <span class="math">O(VE)</span> augmentations <span class="math">\times O(E)</span> BFS = <span class="math">O(VE^2)</span>.
+                  Total running time: <span class="math">O(VE)</span> augmentations <span class="math">× O(E)</span> BFS = <span class="math">O(VE<sup>2</sup>)</span>.
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.6rem;">
@@ -102,15 +102,15 @@
                   Instead of pushing flow along a single path per BFS, aggregate all shortest paths of length <span class="math">d</span> into a <strong>Level Graph (Admissible DAG)</strong>:
                 </p>
                 <ul class="clean-list" style="margin-top:0.5rem;">
-                  <li class="fragment"><strong>1. BFS Phase:</strong> Partition vertices into distance strata <span class="math">\text{level}(v) = \text{dist}_{G_f}(s, v)</span>.</li>
+                  <li class="fragment"><strong>1. BFS Phase:</strong> Partition vertices into distance strata <span class="math">\text{level}(v) = \text{dist}<sub>G_f</sub>(s, v)</span>.</li>
                   <li class="fragment"><strong>2. DFS Blocking Flow:</strong> Push multiple augmenting paths through the level graph simultaneously until no more <span class="math">s \to t</span> paths of length <span class="math">d</span> exist.</li>
-                  <li class="fragment"><strong>3. Distance Guarantee:</strong> The shortest path distance <span class="math">\text{dist}_{G_f}(s, t)</span> strictly increases after each phase: at most <span class="math">V - 1</span> phases!</li>
+                  <li class="fragment"><strong>3. Distance Guarantee:</strong> The shortest path distance <span class="math">\text{dist}<sub>G_f</sub>(s, t)</span> strictly increases after each phase: at most <span class="math">V - 1</span> phases!</li>
                 </ul>
               </div>
               <div class="card fragment" style="margin-top:0.6rem; border-left: 3px solid #10b981;">
                 <h4>Complexity Leap</h4>
                 <p>
-                  From <span class="math">O(VE^2)</span> (Edmonds-Karp) down to <span class="math">O(V^2 E)</span> on general networks, and <span class="math">O(E \sqrt{V})</span> on unit bipartite networks!
+                  From <span class="math">O(VE<sup>2</sup>)</span> (Edmonds-Karp) down to <span class="math">O(V<sup>2</sup> E)</span> on general networks, and <span class="math">O(E \sqrt{V})</span> on unit bipartite networks!
                 </p>
               </div>
             </div>
@@ -136,19 +136,19 @@
               <div class="card">
                 <h4>1. BFS Distance Labeling</h4>
                 <p>
-                  Given residual network <span class="math">G_f = (V, E_f)</span>, run BFS from <span class="math">s</span> to compute:
+                  Given residual network <span class="math">G<sub>f</sub> = (V, E<sub>f</sub>)</span>, run BFS from <span class="math">s</span> to compute:
                 </p>
                 <div class="math-display">
                   \text{level}(v) = \text{dist}_{G_f}(s, v) \quad \forall v \in V
                 </div>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem;">
-                  If <span class="math">\text{level}(t) = \infty</span>, no augmenting path exists; algorithm terminates with maximum flow.
+                  If <span class="math">\text{level}(t) = ∈fty</span>, no augmenting path exists; algorithm terminates with maximum flow.
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.6rem;">
                 <h4>2. Admissible Edges</h4>
                 <p>
-                  An edge <span class="math">(u, v) \in E_f</span> is called <strong>admissible</strong> (or layer-advancing) if and only if:
+                  An edge <span class="math">(u, v) ∈ E<sub>f</sub></span> is called <strong>admissible</strong> (or layer-advancing) if and only if:
                 </p>
                 <div class="math-display">
                   c_f(u, v) > 0 \quad \text{and} \quad \text{level}(v) = \text{level}(u) + 1
@@ -157,20 +157,20 @@
             </div>
             <div>
               <div class="card highlight-card">
-                <h4>3. The Level Graph <span class="math">L_G</span></h4>
+                <h4>3. The Level Graph <span class="math">L<sub>G</sub></span></h4>
                 <p>
-                  The Level Graph <span class="math">L_G = (V, E_L)</span> contains only vertices reachable from <span class="math">s</span> that can reach <span class="math">t</span>, and only admissible edges <span class="math">E_L</span>.
+                  The Level Graph <span class="math">L<sub>G</sub> = (V, E<sub>L</sub>)</span> contains only vertices reachable from <span class="math">s</span> that can reach <span class="math">t</span>, and only admissible edges <span class="math">E<sub>L</sub></span>.
                 </p>
                 <div class="theorem-box fragment" style="margin-top:0.5rem;">
                   <strong>Structural Invariant:</strong>
-                  <span class="math">L_G</span> is strictly a <strong>Directed Acyclic Graph (DAG)</strong>. Every edge advances exactly 1 layer forward. No cycles, backward edges, or lateral edges can exist in <span class="math">L_G</span>.
+                  <span class="math">L<sub>G</sub></span> is strictly a <strong>Directed Acyclic Graph (DAG)</strong>. Every edge advances exactly 1 layer forward. No cycles, backward edges, or lateral edges can exist in <span class="math">L<sub>G</sub></span>.
                 </div>
               </div>
               <div class="counterexample-box fragment" style="margin-top:0.6rem;">
                 <h4>Pruned Edges in Phase <span class="math">k</span></h4>
                 <ul class="clean-list" style="font-size:0.85rem;">
                   <li>• <strong>Lateral Edges:</strong> <span class="math">\text{level}(v) = \text{level}(u)</span> (cannot lie on shortest path).</li>
-                  <li>• <strong>Backward Edges:</strong> <span class="math">\text{level}(v) \le \text{level}(u)</span> (ignored in this phase).</li>
+                  <li>• <strong>Backward Edges:</strong> <span class="math">\text{level}(v) ≤ \text{level}(u)</span> (ignored in this phase).</li>
                   <li>• <strong>Long Skips:</strong> <span class="math">\text{level}(v) > \text{level}(u) + 1</span> (impossible in BFS distance metric).</li>
                 </ul>
               </div>
@@ -298,7 +298,7 @@
                   <text x="325" y="14" fill="#e2e8f0" font-size="12">Pruned Lateral Arcs (<span class="math">Δ\text{level} = 0</span>)</text>
 
                   <line x1="560" y1="10" x2="595" y2="10" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,4" />
-                  <text x="605" y="14" fill="#e2e8f0" font-size="12">Pruned Backward Arcs (<span class="math">Δ\text{level} \le -1</span>)</text>
+                  <text x="605" y="14" fill="#e2e8f0" font-size="12">Pruned Backward Arcs (<span class="math">Δ\text{level} ≤ -1</span>)</text>
                 </g>
               </svg>
             </div>
@@ -324,14 +324,14 @@
               <div class="card">
                 <h4>What is a Blocking Flow?</h4>
                 <p>
-                  A flow <span class="math">f'</span> in <span class="math">L_G</span> is <strong>blocking</strong> if <em>every</em> directed <span class="math">s \to t</span> path in <span class="math">L_G</span> contains at least one saturated edge:
+                  A flow <span class="math">f'</span> in <span class="math">L<sub>G</sub></span> is <strong>blocking</strong> if <em>every</em> directed <span class="math">s \to t</span> path in <span class="math">L<sub>G</sub></span> contains at least one saturated edge:
                 </p>
                 <div class="math-display">
                   \forall \text{ path } P \text{ in } L_G, \quad \exists e \in P : f'(e) = c_L(e)
                 </div>
                 <div class="callout warning fragment" style="margin-top:0.4rem;">
                   <strong>Crucial Conceptual Distinction:</strong>
-                  A blocking flow is <em>not</em> necessarily a maximum flow in <span class="math">G</span>! It is merely maximal within the shortest-path DAG <span class="math">L_G</span>.
+                  A blocking flow is <em>not</em> necessarily a maximum flow in <span class="math">G</span>! It is merely maximal within the shortest-path DAG <span class="math">L<sub>G</sub></span>.
                 </div>
               </div>
               <div class="card fragment" style="margin-top:0.6rem;">
@@ -353,8 +353,8 @@
                   <li class="fragment"><strong>Amortized Cost per Phase:</strong>
                     <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem;">
                       <li>• Edge advances: at most <span class="math">E</span> advances across all vertices.</li>
-                      <li>• Augmentations: each path saturates at least one edge (<span class="math">\le E</span> paths), path length <span class="math">\le V</span>.</li>
-                      <li>• Total time per phase: <span class="math">O(E + E \cdot V) = O(VE)</span>!</li>
+                      <li>• Augmentations: each path saturates at least one edge (<span class="math">≤ E</span> paths), path length <span class="math">≤ V</span>.</li>
+                      <li>• Total time per phase: <span class="math">O(E + E · V) = O(VE)</span>!</li>
                     </ul>
                   </li>
                 </ul>
@@ -388,7 +388,7 @@
                   \text{dist}_{G_{f^{(k+1)}}}(s, t) \ge \text{dist}_{G_{f^{(k)}}}(s, t) + 1
                 </div>
                 <div class="proof-box fragment" style="margin-top:0.4rem;">
-                  <strong>Proof intuition:</strong> A new path in <span class="math">G_{f^{(k+1)}}</span> must use at least one newly created backward residual arc <span class="math">(v, u)</span> where <span class="math">\text{level}(v) = \text{level}(u) + 1</span>. Hence the path must step backwards before progressing, forcing its length to exceed the previous phase distance.
+                  <strong>Proof intuition:</strong> A new path in <span class="math">G<sub>f<sup>(k+1)</sub></sup></span> must use at least one newly created backward residual arc <span class="math">(v, u)</span> where <span class="math">\text{level}(v) = \text{level}(u) + 1</span>. Hence the path must step backwards before progressing, forcing its length to exceed the previous phase distance.
                 </div>
                 <p class="fragment" style="margin-top:0.4rem; font-weight:600; color:#10b981;">
                   Consequence: At most <span class="math">V - 1</span> phases total!
@@ -410,13 +410,13 @@
                     <td><strong>General Capacities</strong></td>
                     <td><span class="math">V - 1</span></td>
                     <td><span class="math">O(VE)</span></td>
-                    <td><span class="math">O(V^2 E)</span></td>
+                    <td><span class="math">O(V<sup>2</sup> E)</span></td>
                   </tr>
                   <tr class="fragment">
-                    <td><strong>Unit Capacities (<span class="math">c_e = 1</span>)</strong></td>
-                    <td><span class="math">O(\min(V^{2/3}, \sqrt{E}))</span></td>
+                    <td><strong>Unit Capacities (<span class="math">c<sub>e</sub> = 1</span>)</strong></td>
+                    <td><span class="math">O(\min(V<sup>2/3</sup>, \sqrt{E}))</span></td>
                     <td><span class="math">O(E)</span></td>
-                    <td><span class="math">O(E \min(V^{2/3}, \sqrt{E}))</span></td>
+                    <td><span class="math">O(E \min(V<sup>2/3</sup>, \sqrt{E}))</span></td>
                   </tr>
                   <tr class="fragment highlight-row">
                     <td><strong>Unit Matching (in/out-deg ≤ 1)</strong></td>
@@ -456,15 +456,15 @@
               <div class="card">
                 <h4>The Problem: Maximum Bipartite Matching</h4>
                 <p>
-                  Given bipartite graph <span class="math">G = (L \cup R, E)</span> where all edges connect a node in <span class="math">L</span> to a node in <span class="math">R</span>, find a subset <span class="math">M \subseteq E</span> of maximum cardinality such that no two edges share an endpoint.
+                  Given bipartite graph <span class="math">G = (L ∪ R, E)</span> where all edges connect a node in <span class="math">L</span> to a node in <span class="math">R</span>, find a subset <span class="math">M ⊆ E</span> of maximum cardinality such that no two edges share an endpoint.
                 </p>
               </div>
               <div class="card highlight-card fragment" style="margin-top:0.6rem;">
                 <h4>Standard Flow Reduction Construction</h4>
                 <ol class="clean-list" style="margin-top:0.4rem;">
-                  <li><strong>1. Super-source <span class="math">s</span>:</strong> Add directed edges <span class="math">(s, u)</span> for all <span class="math">u \in L</span> with capacity <span class="math">c(s, u) = 1</span>.</li>
-                  <li><strong>2. Bipartite edges:</strong> Orient all edges in <span class="math">E</span> from <span class="math">L</span> to <span class="math">R</span>: <span class="math">(u, v)</span> with capacity <span class="math">c(u, v) = 1</span> (or <span class="math">\infty</span>).</li>
-                  <li><strong>3. Super-sink <span class="math">t</span>:</strong> Add directed edges <span class="math">(v, t)</span> for all <span class="math">v \in R</span> with capacity <span class="math">c(v, t) = 1</span>.</li>
+                  <li><strong>1. Super-source <span class="math">s</span>:</strong> Add directed edges <span class="math">(s, u)</span> for all <span class="math">u ∈ L</span> with capacity <span class="math">c(s, u) = 1</span>.</li>
+                  <li><strong>2. Bipartite edges:</strong> Orient all edges in <span class="math">E</span> from <span class="math">L</span> to <span class="math">R</span>: <span class="math">(u, v)</span> with capacity <span class="math">c(u, v) = 1</span> (or <span class="math">∈fty</span>).</li>
+                  <li><strong>3. Super-sink <span class="math">t</span>:</strong> Add directed edges <span class="math">(v, t)</span> for all <span class="math">v ∈ R</span> with capacity <span class="math">c(v, t) = 1</span>.</li>
                 </ol>
               </div>
             </div>
@@ -472,12 +472,12 @@
               <div class="theorem-box fragment">
                 <h4>Integrality Theorem &amp; Correctness</h4>
                 <p>
-                  Since all capacities are integers (<span class="math">1</span>), there exists an integral maximum flow <span class="math">f^*</span> where <span class="math">f^*(e) \in \{0, 1\}</span> for every edge <span class="math">e</span>.
+                  Since all capacities are integers (<span class="math">1</span>), there exists an integral maximum flow <span class="math">f^*</span> where <span class="math">f^*(e) ∈ \{0, 1\}</span> for every edge <span class="math">e</span>.
                 </p>
                 <div class="proof-box" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Matching Guarantee:</strong>
-                  For each <span class="math">u \in L</span>, <span class="math">\sum_{v \in R} f(u, v) = f(s, u) \le 1</span>.
-                  For each <span class="math">v \in R</span>, <span class="math">\sum_{u \in L} f(u, v) = f(v, t) \le 1</span>.
+                  For each <span class="math">u ∈ L</span>, <span class="math">∑<sub>v ∈ R</sub> f(u, v) = f(s, u) ≤ 1</span>.
+                  For each <span class="math">v ∈ R</span>, <span class="math">∑<sub>u ∈ L</sub> f(u, v) = f(v, t) ≤ 1</span>.
                   Thus, edges with <span class="math">f(u, v) = 1</span> form a valid matching <span class="math">M</span> with <span class="math">|M| = |f^*|</span>!
                 </div>
               </div>
@@ -607,7 +607,7 @@
                 <!-- Annotation Box for König -->
                 <rect x="200" y="300" width="500" height="28" rx="6" fill="#0f172a" stroke="#6366f1" stroke-width="1" />
                 <text x="450" y="318" fill="#e2e8f0" font-size="12" text-anchor="middle">
-                  <strong>König's Theorem:</strong> Min Vertex Cover <span class="math">C^* = (L \cap T) \cup (R \cap S) = \{v_1, v_2\} \implies |C^*| = 2 = |M^*|</span>
+                  <strong>König's Theorem:</strong> Min Vertex Cover <span class="math">C^* = (L ∩ T) ∪ (R ∩ S) = \{v<sub>1</sub>, v<sub>2</sub>\} ⇒ |C^*| = 2 = |M^*|</span>
                 </text>
               </svg>
             </div>
@@ -633,19 +633,19 @@
               <div class="card">
                 <h4>Hall's Condition (1935)</h4>
                 <p>
-                  Let <span class="math">G = (L \cup R, E)</span> be a bipartite graph. A matching that covers every vertex of <span class="math">L</span> exists <strong>if and only if</strong> for every subset <span class="math">X \subseteq L</span>:
+                  Let <span class="math">G = (L ∪ R, E)</span> be a bipartite graph. A matching that covers every vertex of <span class="math">L</span> exists <strong>if and only if</strong> for every subset <span class="math">X ⊆ L</span>:
                 </p>
                 <div class="math-display">
                   |N(X)| \ge |X|
                 </div>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">
-                  where <span class="math">N(X) = \{ v \in R : \exists u \in X, (u, v) \in E \}</span> is the neighborhood of <span class="math">X</span>.
+                  where <span class="math">N(X) = \{ v ∈ R : ∃ u ∈ X, (u, v) ∈ E \}</span> is the neighborhood of <span class="math">X</span>.
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.6rem;">
-                <h4>Necessity (<span class="math">\implies</span>)</h4>
+                <h4>Necessity (<span class="math">⇒</span>)</h4>
                 <p style="font-size:0.88rem;">
-                  Trivial: If a full matching <span class="math">M</span> exists, every <span class="math">u \in X</span> must be matched to a distinct vertex in <span class="math">N(X)</span>. Thus <span class="math">|N(X)| \ge |M(X)| = |X|</span>.
+                  Trivial: If a full matching <span class="math">M</span> exists, every <span class="math">u ∈ X</span> must be matched to a distinct vertex in <span class="math">N(X)</span>. Thus <span class="math">|N(X)| ≥ |M(X)| = |X|</span>.
                 </p>
               </div>
             </div>
@@ -658,9 +658,9 @@
                 <div class="proof-box" style="margin-top:0.4rem; font-size:0.85rem;">
                   <ol class="clean-list">
                     <li>1. By Max-Flow Min-Cut, there exists a cut <span class="math">(S, T)</span> with <span class="math">c(S, T) < |L|</span>.</li>
-                    <li>2. Define <span class="math">X = L \cap S</span> (the left vertices on the source side).</li>
-                    <li>3. Since bipartite edges have capacity <span class="math">\infty</span>, no edge can go from <span class="math">X</span> to <span class="math">R \cap T</span>. Therefore, <span class="math">N(X) \subseteq R \cap S</span>.</li>
-                    <li>4. The cut <span class="math">(S, T)</span> cuts edges from <span class="math">s</span> to <span class="math">L \cap T</span>, and from <span class="math">R \cap S</span> to <span class="math">t</span>:
+                    <li>2. Define <span class="math">X = L ∩ S</span> (the left vertices on the source side).</li>
+                    <li>3. Since bipartite edges have capacity <span class="math">∈fty</span>, no edge can go from <span class="math">X</span> to <span class="math">R ∩ T</span>. Therefore, <span class="math">N(X) ⊆ R ∩ S</span>.</li>
+                    <li>4. The cut <span class="math">(S, T)</span> cuts edges from <span class="math">s</span> to <span class="math">L ∩ T</span>, and from <span class="math">R ∩ S</span> to <span class="math">t</span>:
                       <div class="math-display" style="margin:0.2rem 0;">
                         c(S, T) = |L \setminus X| + |R \cap S| \ge (|L| - |X|) + |N(X)|
                       </div>
@@ -673,7 +673,7 @@
                   </ol>
                 </div>
                 <p style="margin-top:0.4rem; font-size:0.88rem; font-weight:600; color:#10b981;">
-                  Contrapositive: If <span class="math">\forall X, |N(X)| \ge |X|</span>, max flow must equal <span class="math">|L|</span>!
+                  Contrapositive: If <span class="math">∀ X, |N(X)| ≥ |X|</span>, max flow must equal <span class="math">|L|</span>!
                 </p>
               </div>
             </div>
@@ -722,12 +722,12 @@
               <div class="card highlight-card">
                 <h4>The Vertex-Splitting Gadget</h4>
                 <p>
-                  For every internal vertex <span class="math">v \in V \setminus \{s, t\}</span>, split <span class="math">v</span> into two nodes <span class="math">v_{in}</span> and <span class="math">v_{out}</span>:
+                  For every internal vertex <span class="math">v ∈ V \setminus \{s, t\}</span>, split <span class="math">v</span> into two nodes <span class="math">v<sub>in</sub></span> and <span class="math">v<sub>out</sub></span>:
                 </p>
                 <ul class="clean-list fragment" style="margin-top:0.4rem;">
-                  <li><strong>1. Internal Bridge Edge:</strong> Add directed edge <span class="math">(v_{in}, v_{out})</span> with capacity <span class="math">c(v_{in}, v_{out}) = 1</span>.</li>
-                  <li><strong>2. Incoming Edges:</strong> For all <span class="math">(u, v) \in E</span>, replace with <span class="math">(u_{out}, v_{in})</span> with capacity <span class="math">\infty</span> (or <span class="math">1</span>).</li>
-                  <li><strong>3. Outgoing Edges:</strong> For all <span class="math">(v, w) \in E</span>, replace with <span class="math">(v_{out}, w_{in})</span> with capacity <span class="math">\infty</span> (or <span class="math">1</span>).</li>
+                  <li><strong>1. Internal Bridge Edge:</strong> Add directed edge <span class="math">(v<sub>in</sub>, v<sub>out</sub>)</span> with capacity <span class="math">c(v<sub>in</sub>, v<sub>out</sub>) = 1</span>.</li>
+                  <li><strong>2. Incoming Edges:</strong> For all <span class="math">(u, v) ∈ E</span>, replace with <span class="math">(u<sub>out</sub>, v<sub>in</sub>)</span> with capacity <span class="math">∈fty</span> (or <span class="math">1</span>).</li>
+                  <li><strong>3. Outgoing Edges:</strong> For all <span class="math">(v, w) ∈ E</span>, replace with <span class="math">(v<sub>out</sub>, w<sub>in</sub>)</span> with capacity <span class="math">∈fty</span> (or <span class="math">1</span>).</li>
                 </ul>
               </div>
               <div class="theorem-box fragment" style="margin-top:0.6rem;">
@@ -824,8 +824,8 @@
                   A set of projects <span class="math">P</span>. Prerequisite graph: directed edge <span class="math">u \to v</span> means <em>project <span class="math">u</span> requires project <span class="math">v</span></em>.
                 </p>
                 <ul class="clean-list" style="margin-top:0.4rem; font-size:0.85rem;">
-                  <li>• Each project has revenue or cost <span class="math">w(u) \in \mathbb{R}</span>.</li>
-                  <li>• A set <span class="math">A \subseteq P</span> is <strong>closed</strong> if <span class="math">u \in A \land (u \to v) \implies v \in A</span>.</li>
+                  <li>• Each project has revenue or cost <span class="math">w(u) ∈ \mathbb{R}</span>.</li>
+                  <li>• A set <span class="math">A ⊆ P</span> is <strong>closed</strong> if <span class="math">u ∈ A ∧ (u \to v) ⇒ v ∈ A</span>.</li>
                   <li>• <strong>Goal:</strong> Select a closed subset <span class="math">A</span> maximizing total profit:
                     <div class="math-display" style="margin:0.2rem 0;">\max_{A \text{ closed}} \sum_{u \in A} w(u)</div>
                   </li>
@@ -842,9 +842,9 @@
               <div class="card highlight-card">
                 <h4>Min-Cut Reduction Construction</h4>
                 <ol class="clean-list" style="margin-top:0.4rem; font-size:0.85rem;">
-                  <li class="fragment"><strong>1. Positive weights (<span class="math">w_u > 0</span>):</strong> Add edge <span class="math">(s, u)</span> with capacity <span class="math">w_u</span>.</li>
-                  <li class="fragment"><strong>2. Negative costs (<span class="math">w_v < 0</span>):</strong> Add edge <span class="math">(v, t)</span> with capacity <span class="math">-w_v</span>.</li>
-                  <li class="fragment"><strong>3. Dependencies (<span class="math">u \to v</span>):</strong> Add directed edge <span class="math">(u, v)</span> with capacity <span class="math">\infty</span>.</li>
+                  <li class="fragment"><strong>1. Positive weights (<span class="math">w<sub>u</sub> > 0</span>):</strong> Add edge <span class="math">(s, u)</span> with capacity <span class="math">w<sub>u</sub></span>.</li>
+                  <li class="fragment"><strong>2. Negative costs (<span class="math">w<sub>v</sub> < 0</span>):</strong> Add edge <span class="math">(v, t)</span> with capacity <span class="math">-w<sub>v</sub></span>.</li>
+                  <li class="fragment"><strong>3. Dependencies (<span class="math">u \to v</span>):</strong> Add directed edge <span class="math">(u, v)</span> with capacity <span class="math">∈fty</span>.</li>
                 </ol>
                 <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
                   <strong>Duality Equivalence:</strong>
@@ -959,13 +959,13 @@ class Dinic:
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="O(V^2 E) is the bound for general capacity networks, not unit networks.">
-                  <strong>A.</strong> <span class="math">O(V)</span> phases, running in <span class="math">O(V^2 E)</span> time.
+                  <strong>A.</strong> <span class="math">O(V)</span> phases, running in <span class="math">O(V<sup>2</sup> E)</span> time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In unit bipartite networks, distances strictly increase by at least 1 each phase. After sqrt(V) phases, any remaining paths are vertex-disjoint, bounding remaining paths to at most sqrt(V). Total phases: O(sqrt(V)), yielding O(E sqrt(V)) total time (Hopcroft-Karp bound).">
                   <strong>B.</strong> <span class="math">O(\sqrt{V})</span> phases, running in <span class="math">O(E \sqrt{V})</span> time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="O(E) phases would correspond to Ford-Fulkerson unit increments, not Dinic's layered blocking flow.">
-                  <strong>C.</strong> <span class="math">O(E)</span> phases, running in <span class="math">O(E^2)</span> time.
+                  <strong>C.</strong> <span class="math">O(E)</span> phases, running in <span class="math">O(E<sup>2</sup>)</span> time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="O(log V) phases is achievable only with specialized scaling algorithms, not standard Dinic.">
                   <strong>D.</strong> <span class="math">O(\log V)</span> phases, running in <span class="math">O(E \log V)</span> time.
@@ -976,14 +976,14 @@ class Dinic:
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> In the reduction of Project Selection to Min-Cut, why do prerequisite dependency edges <span class="math">u \to v</span> receive a capacity of <span class="math">\infty</span>?
+                <strong>Question 2:</strong> In the reduction of Project Selection to Min-Cut, why do prerequisite dependency edges <span class="math">u \to v</span> receive a capacity of <span class="math">∈fty</span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Infinite edges cannot be saturated; their presence with finite cut capacity forces them not to cross the cut.">
                   <strong>A.</strong> To ensure that prerequisite projects always transmit positive flow to the sink.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! If project u is selected (u in S) but prerequisite v is NOT selected (v in T), edge (u, v) would cross the cut, causing cut capacity to be infinity. Since the minimum cut has finite capacity (e.g. cut S={s} is finite), any min-cut S MUST be a valid closed set!">
-                  <strong>B.</strong> To penalize cuts with infinite capacity if a project is selected (<span class="math">u \in S</span>) without its prerequisite (<span class="math">v \in T</span>), guaranteeing <span class="math">S \setminus \{s\}</span> is a closed set.
+                  <strong>B.</strong> To penalize cuts with infinite capacity if a project is selected (<span class="math">u ∈ S</span>) without its prerequisite (<span class="math">v ∈ T</span>), guaranteeing <span class="math">S \setminus \{s\}</span> is a closed set.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The reduction is to minimum cut, not maximum cut.">
                   <strong>C.</strong> To allow Edmonds-Karp to maximize the cut capacity.

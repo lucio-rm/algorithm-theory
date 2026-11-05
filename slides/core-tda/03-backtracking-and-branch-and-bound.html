@@ -89,7 +89,7 @@
                 <div class="box-title"><span>Dynamic Prog (Lecture 04)</span></div>
                 <p><strong>Commitment:</strong> Reusable subproblem cache.</p>
                 <p><strong>Requirement:</strong> Polynomial distinct subproblems.</p>
-                <p><strong>Failure Mode:</strong> State space explosion (e.g., subset states <span class="math">2^n</span> in TSP / Independent Set) renders tables intractable.</p>
+                <p><strong>Failure Mode:</strong> State space explosion (e.g., subset states <span class="math">2<sup>n</sup></span> in TSP / Independent Set) renders tables intractable.</p>
               </div>
               <div class="counterexample-box">
                 <div class="box-title"><span>Exact Search (Lecture 03)</span></div>
@@ -116,21 +116,21 @@
                     <td>Implicit Tree (DFS)</td>
                     <td>Feasibility Check (kill illegal prefixes)</td>
                     <td>Constraint Satisfaction (CSP, SAT, Queens)</td>
-                    <td><span class="math">O(b^d)</span> pruned</td>
+                    <td><span class="math">O(b<sup>d</sup>)</span> pruned</td>
                   </tr>
                   <tr>
                     <td><strong>Branch-and-Bound</strong></td>
                     <td>Implicit Tree (DFS / Best-First)</td>
                     <td>Dual Bound vs. Incumbent (<span class="math">UB ≤ z^*</span>)</td>
                     <td>Combinatorial Optimization (Knapsack, TSP, ILP)</td>
-                    <td><span class="math">O(b^d)</span> pruned</td>
+                    <td><span class="math">O(b<sup>d</sup>)</span> pruned</td>
                   </tr>
                   <tr>
                     <td><strong>Dynamic Programming</strong></td>
                     <td>Explicit DAG</td>
                     <td>Memoization / Table reuse</td>
                     <td>Overlapping subproblems</td>
-                    <td><span class="math">O(|V_{DAG}| + |E_{DAG}|)</span></td>
+                    <td><span class="math">O(|V<sub>DAG</sub>| + |E<sub>DAG</sub>|)</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -150,26 +150,26 @@
               <span class="slide-tag">Mathematical Foundations</span>
               <h2>The State-Space Tree Formalism</h2>
             </div>
-            <span class="slide-KeyTakeaway">A partial vector <span class="math">(x_1, \dots, x_k)</span> represents a subspace of solutions</span>
+            <span class="slide-KeyTakeaway">A partial vector <span class="math">(x<sub>1</sub>, \dots, x<sub>k</sub>)</span> represents a subspace of solutions</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Formal Definition: Solution Vector</span></div>
-                <p>Let a solution be an <span class="math">n</span>-tuple <span class="math">\vec{x} = (x_1, x_2, \dots, x_n)</span> where each <span class="math">x_i \in D_i</span>.</p>
+                <p>Let a solution be an <span class="math">n</span>-tuple <span class="math">\vec{x} = (x<sub>1</sub>, x<sub>2</sub>, \dots, x<sub>n</sub>)</span> where each <span class="math">x<sub>i</sub> ∈ D<sub>i</sub></span>.</p>
                 <p>The total unconstrained search space is the Cartesian product:</p>
                 <div class="math-block">
-                  <span class="math">\Omega = D_1 \times D_2 \times \cdots \times D_n, \quad |\Omega| = \prod_{i=1}^n |D_i|</span>
+                  <span class="math">Ω = D<sub>1</sub> × D<sub>2</sub> × ·s × D<sub>n</sub>, \quad |Ω| = ∏<sub>i=1</sub><sup>n</sup> |D<sub>i</sub>|</span>
                 </div>
-                <p>A node at depth <span class="math">k</span> in the state-space tree represents the <strong>partial assignment</strong> <span class="math">\vec{x}_k = (x_1, \dots, x_k)</span>, corresponding to the subset of candidate completions:</p>
+                <p>A node at depth <span class="math">k</span> in the state-space tree represents the <strong>partial assignment</strong> <span class="math">\vec{x}<sub>k</sub> = (x<sub>1</sub>, \dots, x<sub>k</sub>)</span>, corresponding to the subset of candidate completions:</p>
                 <div class="math-block">
-                  <span class="math">\Omega(\vec{x}_k) = \{\vec{y} \in \Omega \mid y_1 = x_1, \dots, y_k = x_k\}</span>
+                  <span class="math">Ω(\vec{x}<sub>k</sub>) = \{\vec{y} ∈ Ω \mid y<sub>1</sub> = x<sub>1</sub>, \dots, y<sub>k</sub> = x<sub>k</sub>\}</span>
                 </div>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>The Pruning Principle</span></div>
-                <p>If we prove that <em>no</em> completion in <span class="math">\Omega(\vec{x}_k)</span> can be feasible or optimal, we discard the entire subtree rooted at <span class="math">\vec{x}_k</span> in <span class="math">O(1)</span> steps, saving <span class="math">\prod_{j=k+1}^n |D_j|</span> evaluations!</p>
+                <p>If we prove that <em>no</em> completion in <span class="math">Ω(\vec{x}<sub>k</sub>)</span> can be feasible or optimal, we discard the entire subtree rooted at <span class="math">\vec{x}<sub>k</sub></span> in <span class="math">O(1)</span> steps, saving <span class="math">∏<sub>j=k+1</sub><sup>n</sup> |D<sub>j</sub>|</span> evaluations!</p>
               </div>
             </div>
 
@@ -177,17 +177,17 @@
               <div class="invariant-box">
                 <div class="box-title"><span>State Invariants &amp; Transitions</span></div>
                 <ul class="clean-list">
-                  <li class="fragment"><strong>Root:</strong> Empty assignment <span class="math">\vec{x}_0 = ()</span> representing all <span class="math">\Omega</span>.</li>
-                  <li class="fragment"><strong>Branching:</strong> For node <span class="math">\vec{x}_k</span>, generate children <span class="math">(\vec{x}_k, v)</span> for all <span class="math">v \in D_{k+1}</span>.</li>
-                  <li class="fragment"><strong>Feasibility Predicate <span class="math">P(\vec{x}_k)</span>:</strong> Returns <em>false</em> if <span class="math">\vec{x}_k</span> violates any problem constraint that cannot be repaired by future choices.</li>
-                  <li class="fragment"><strong>Dead-End (Fathom):</strong> If <span class="math">P(\vec{x}_k) = \text{false}</span>, backtrack immediately without generating children.</li>
-                  <li class="fragment"><strong>Leaf Check:</strong> When <span class="math">k = n</span> and <span class="math">P(\vec{x}_n) = \text{true}</span>, output <span class="math">\vec{x}_n</span> as a valid solution.</li>
+                  <li class="fragment"><strong>Root:</strong> Empty assignment <span class="math">\vec{x}<sub>0</sub> = ()</span> representing all <span class="math">Ω</span>.</li>
+                  <li class="fragment"><strong>Branching:</strong> For node <span class="math">\vec{x}<sub>k</sub></span>, generate children <span class="math">(\vec{x}<sub>k</sub>, v)</span> for all <span class="math">v ∈ D<sub>k+1</sub></span>.</li>
+                  <li class="fragment"><strong>Feasibility Predicate <span class="math">P(\vec{x}<sub>k</sub>)</span>:</strong> Returns <em>false</em> if <span class="math">\vec{x}<sub>k</sub></span> violates any problem constraint that cannot be repaired by future choices.</li>
+                  <li class="fragment"><strong>Dead-End (Fathom):</strong> If <span class="math">P(\vec{x}<sub>k</sub>) = \text{false}</span>, backtrack immediately without generating children.</li>
+                  <li class="fragment"><strong>Leaf Check:</strong> When <span class="math">k = n</span> and <span class="math">P(\vec{x}<sub>n</sub>) = \text{true}</span>, output <span class="math">\vec{x}<sub>n</sub></span> as a valid solution.</li>
                 </ul>
               </div>
 
               <div class="counterexample-box">
                 <div class="box-title"><span>The Power of Early Rejection</span></div>
-                <p>If <span class="math">|D_i| = 10</span> and <span class="math">n = 20</span>, total space is <span class="math">10^{20}</span>. Pruning at depth <span class="math">k = 3</span> eliminates <span class="math">10^{17}</span> leaves in a single test!</p>
+                <p>If <span class="math">|D<sub>i</sub>| = 10</span> and <span class="math">n = 20</span>, total space is <span class="math">10<sup>20</sup></span>. Pruning at depth <span class="math">k = 3</span> eliminates <span class="math">10<sup>17</sup></span> leaves in a single test!</p>
               </div>
             </div>
           </div>
@@ -205,24 +205,24 @@
               <span class="slide-tag">Canonical Case Study 1</span>
               <h2>Feasibility Pruning: The <span class="math">N</span>-Queens Problem</h2>
             </div>
-            <span class="slide-KeyTakeaway">One queen per row converts <span class="math">n^n</span> combinations into <span class="math">n!</span>, pruned to near-constant amortized time</span>
+            <span class="slide-KeyTakeaway">One queen per row converts <span class="math">n<sup>n</sup></span> combinations into <span class="math">n!</span>, pruned to near-constant amortized time</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Formulation &amp; Algebraic Invariants</span></div>
-                <p>Place <span class="math">n</span> non-attacking queens on an <span class="math">n \times n</span> chessboard. Represent state as a permutation vector <span class="math">\vec{q} = (q_0, q_1, \dots, q_{n-1})</span> where queen in row <span class="math">i</span> is placed in column <span class="math">q_i</span>.</p>
-                <p><strong>Conflict Predicate:</strong> Two queens at <span class="math">(i, q_i)</span> and <span class="math">(j, q_j)</span> conflict if and only if:</p>
+                <p>Place <span class="math">n</span> non-attacking queens on an <span class="math">n × n</span> chessboard. Represent state as a permutation vector <span class="math">\vec{q} = (q<sub>0</sub>, q<sub>1</sub>, \dots, q<sub>n-1</sub>)</span> where queen in row <span class="math">i</span> is placed in column <span class="math">q<sub>i</sub></span>.</p>
+                <p><strong>Conflict Predicate:</strong> Two queens at <span class="math">(i, q<sub>i</sub>)</span> and <span class="math">(j, q<sub>j</sub>)</span> conflict if and only if:</p>
                 <div class="math-block">
-                  <span class="math">q_i = q_j \quad \text{or} \quad |q_i - q_j| = |i - j|</span>
+                  <span class="math">q<sub>i</sub> = q<sub>j</sub> \quad \text{or} \quad |q<sub>i</sub> - q<sub>j</sub>| = |i - j|</span>
                 </div>
                 <p>Row conflicts are avoided by design (one queen per row). Column and diagonal conflicts are checked in <span class="math">O(1)</span> using bitmasks!</p>
               </div>
 
               <div class="invariant-box">
                 <div class="box-title"><span>Bitmask Diagonal Tracking (<span class="math">O(1)</span> Check)</span></div>
-                <p>Major diagonals: <span class="math">r + c</span> is constant (<span class="math">0 \le r+c \le 2n-2</span>).</p>
-                <p>Minor diagonals: <span class="math">r - c + n - 1</span> is constant (<span class="math">0 \le r-c+n-1 \le 2n-2</span>).</p>
+                <p>Major diagonals: <span class="math">r + c</span> is constant (<span class="math">0 ≤ r+c ≤ 2n-2</span>).</p>
+                <p>Minor diagonals: <span class="math">r - c + n - 1</span> is constant (<span class="math">0 ≤ r-c+n-1 ≤ 2n-2</span>).</p>
                 <p>Maintain three bitmasks: <code>cols</code>, <code>diag1</code>, <code>diag2</code>. A placement is valid if bit is 0; toggle with XOR.</p>
               </div>
             </div>
@@ -233,7 +233,7 @@
                   <thead>
                     <tr>
                       <th><span class="math">N</span></th>
-                      <th>Search Space <span class="math">N^N</span></th>
+                      <th>Search Space <span class="math">N<sup>N</sup></span></th>
                       <th>Permutations <span class="math">N!</span></th>
                       <th>Nodes Visited by Backtracking</th>
                       <th>Valid Solutions</th>
@@ -256,15 +256,15 @@
                     </tr>
                     <tr>
                       <td><strong>12</strong></td>
-                      <td><span class="math">8.9 \times 10^{12}</span></td>
-                      <td><span class="math">4.79 \times 10^8</span></td>
+                      <td><span class="math">8.9 × 10<sup>12</sup></span></td>
+                      <td><span class="math">4.79 × 10<sup>8</sup></span></td>
                       <td class="cell-optimal">856,189</td>
                       <td>14,200</td>
                     </tr>
                     <tr>
                       <td><strong>16</strong></td>
-                      <td><span class="math">1.8 \times 10^{19}</span></td>
-                      <td><span class="math">2.09 \times 10^{13}</span></td>
+                      <td><span class="math">1.8 × 10<sup>19</sup></span></td>
+                      <td><span class="math">2.09 × 10<sup>13</sup></span></td>
                       <td class="cell-optimal">223,745,716</td>
                       <td>14,772,512</td>
                     </tr>
@@ -274,7 +274,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Empirical Pruning Ratio</span></div>
-                <p>For <span class="math">N = 8</span>, brute force requires <span class="math">1.68 \times 10^7</span> evaluations. Backtracking prunes <strong>99.988%</strong> of the tree, visiting only 2,057 nodes!</p>
+                <p>For <span class="math">N = 8</span>, brute force requires <span class="math">1.68 × 10<sup>7</sup></span> evaluations. Backtracking prunes <strong>99.988%</strong> of the tree, visiting only 2,057 nodes!</p>
               </div>
             </div>
           </div>
@@ -398,7 +398,7 @@
                 <div class="box-title"><span>The State Restoration Pattern</span></div>
                 <p>To avoid copying massive state objects at every branch, algorithms maintain a <strong>single mutable state</strong>.</p>
                 <div class="math-block">
-                  <span class="math">\text{apply}(v) \implies \text{recurse}() \implies \text{undo}(v)</span>
+                  <span class="math">\text{apply}(v) ⇒ \text{recurse}() ⇒ \text{undo}(v)</span>
                 </div>
                 <p>This guarantees that when control returns to the caller, the state is bit-for-bit identical to what it was before the call.</p>
               </div>
@@ -424,7 +424,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Complexity Recurrence</span></div>
-                <p>If branching factor is <span class="math">b</span> and pruning depth is <span class="math">k \ll n</span>, the number of nodes drops from <span class="math">b^n</span> to <span class="math">b^k</span>. Even reducing average branching from 3 to 1.8 drops <span class="math">3^{40} \approx 1.2 \times 10^{19}</span> to <span class="math">1.8^{40} \approx 2.4 \times 10^7</span>!</p>
+                <p>If branching factor is <span class="math">b</span> and pruning depth is <span class="math">k \ll n</span>, the number of nodes drops from <span class="math">b<sup>n</sup></span> to <span class="math">b<sup>k</sup></span>. Even reducing average branching from 3 to 1.8 drops <span class="math">3<sup>40</sup> ≈ 1.2 × 10<sup>19</sup></span> to <span class="math">1.8<sup>40</sup> ≈ 2.4 × 10<sup>7</sup></span>!</p>
               </div>
             </div>
           </div>
@@ -442,26 +442,26 @@
               <span class="slide-tag">Canonical Case Study 2</span>
               <h2>Maximum Independent Set: Branch-and-Reduce</h2>
             </div>
-            <span class="slide-KeyTakeaway">Choosing vertex <span class="math">v \in I</span> immediately eliminates all its neighbors <span class="math">N(v)</span></span>
+            <span class="slide-KeyTakeaway">Choosing vertex <span class="math">v ∈ I</span> immediately eliminates all its neighbors <span class="math">N(v)</span></span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Branching Rule for Independent Set</span></div>
-                <p>Given graph <span class="math">G = (V, E)</span>, find largest <span class="math">I \subseteq V</span> with no adjacent vertices.</p>
-                <p>Select vertex <span class="math">v \in V</span> with maximum degree <span class="math">d = \deg(v)</span>. In any independent set <span class="math">I^*</span>, either:</p>
+                <p>Given graph <span class="math">G = (V, E)</span>, find largest <span class="math">I ⊆ V</span> with no adjacent vertices.</p>
+                <p>Select vertex <span class="math">v ∈ V</span> with maximum degree <span class="math">d = \deg(v)</span>. In any independent set <span class="math">I^*</span>, either:</p>
                 <ol class="clean-list">
-                  <li><strong>Case 1 (<span class="math">v \notin I^*</span>):</strong> Subproblem is <span class="math">G \setminus \{v\}</span>. Graph size reduces by 1.</li>
-                  <li><strong>Case 2 (<span class="math">v \in I^*</span>):</strong> None of <span class="math">N(v)</span> can be in <span class="math">I^*</span>! Subproblem is <span class="math">G \setminus (\{v\} \cup N(v))</span>. Graph size reduces by <span class="math">1 + \deg(v)</span>.</li>
+                  <li><strong>Case 1 (<span class="math">v ∉ I^*</span>):</strong> Subproblem is <span class="math">G \setminus \{v\}</span>. Graph size reduces by 1.</li>
+                  <li><strong>Case 2 (<span class="math">v ∈ I^*</span>):</strong> None of <span class="math">N(v)</span> can be in <span class="math">I^*</span>! Subproblem is <span class="math">G \setminus (\{v\} ∪ N(v))</span>. Graph size reduces by <span class="math">1 + \deg(v)</span>.</li>
                 </ol>
                 <div class="math-block">
-                  <span class="math">\alpha(G) = \max\Big(\alpha(G \setminus \{v\}), \; 1 + \alpha(G \setminus (\{v\} \cup N(v)))\Big)</span>
+                  <span class="math">α(G) = \max\Big(α(G \setminus \{v\}), \; 1 + α(G \setminus (\{v\} ∪ N(v)))\Big)</span>
                 </div>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Degree-Based Acceleration</span></div>
-                <p>If <span class="math">\deg(v) \ge 3</span>, recurrence is <span class="math">T(n) \le T(n-1) + T(n-4)</span>, yielding <span class="math">O(1.3803^n)</span>, drastically beating naive <span class="math">2^n</span>!</p>
+                <p>If <span class="math">\deg(v) ≥ 3</span>, recurrence is <span class="math">T(n) ≤ T(n-1) + T(n-4)</span>, yielding <span class="math">O(1.3803<sup>n</sup>)</span>, drastically beating naive <span class="math">2<sup>n</sup></span>!</p>
               </div>
             </div>
 
@@ -469,9 +469,9 @@
               <div class="invariant-box">
                 <div class="box-title"><span>Reduction Rules (Preprocessing &amp; In-Search)</span></div>
                 <ul class="clean-list">
-                  <li class="fragment"><strong>Degree 0:</strong> Vertex has no edges. Always include in <span class="math">I</span>! <span class="math">\alpha(G) = 1 + \alpha(G \setminus \{v\})</span>.</li>
+                  <li class="fragment"><strong>Degree 0:</strong> Vertex has no edges. Always include in <span class="math">I</span>! <span class="math">α(G) = 1 + α(G \setminus \{v\})</span>.</li>
                   <li class="fragment"><strong>Degree 1:</strong> Vertex <span class="math">u</span> with unique neighbor <span class="math">w</span>. Always optimal to take <span class="math">u</span> over <span class="math">w</span> (covers fewer conflicts).</li>
-                  <li class="fragment"><strong>Domination:</strong> If <span class="math">N[u] \subseteq N[w]</span>, any independent set containing <span class="math">w</span> can safely swap <span class="math">w</span> for <span class="math">u</span>. Prune <span class="math">w</span>!</li>
+                  <li class="fragment"><strong>Domination:</strong> If <span class="math">N[u] ⊆ N[w]</span>, any independent set containing <span class="math">w</span> can safely swap <span class="math">w</span> for <span class="math">u</span>. Prune <span class="math">w</span>!</li>
                 </ul>
               </div>
 
@@ -504,18 +504,18 @@
                 <ol class="clean-list">
                   <li class="fragment">
                     <strong>1. Branch:</strong> Partition solution space into disjoint subsets:
-                    <span class="math">S = S_1 \cup S_2 \cup \cdots \cup S_k</span>.
+                    <span class="math">S = S<sub>1</sub> ∪ S<sub>2</sub> ∪ ·s ∪ S<sub>k</sub></span>.
                   </li>
                   <li class="fragment">
-                    <strong>2. Bound:</strong> Compute an efficient upper bound <span class="math">UB(S_i)</span> (for maximization) such that:
+                    <strong>2. Bound:</strong> Compute an efficient upper bound <span class="math">UB(S<sub>i</sub>)</span> (for maximization) such that:
                     <div class="math-block">
-                      <span class="math">\forall \vec{x} \in S_i, \quad f(\vec{x}) \le UB(S_i)</span>
+                      <span class="math">∀ \vec{x} ∈ S<sub>i</sub>, \quad f(\vec{x}) ≤ UB(S<sub>i</sub>)</span>
                     </div>
                   </li>
                   <li class="fragment">
-                    <strong>3. Fathom (Prune):</strong> Maintain global <strong>incumbent value</strong> <span class="math">z^*</span> (value of best feasible solution discovered so far). Discard <span class="math">S_i</span> if:
+                    <strong>3. Fathom (Prune):</strong> Maintain global <strong>incumbent value</strong> <span class="math">z^*</span> (value of best feasible solution discovered so far). Discard <span class="math">S<sub>i</sub></span> if:
                     <div class="math-block">
-                      <span class="math">UB(S_i) \le z^*</span>
+                      <span class="math">UB(S<sub>i</sub>) ≤ z^*</span>
                     </div>
                   </li>
                 </ol>
@@ -523,7 +523,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Admissibility Requirement</span></div>
-                <p>The bound <span class="math">UB(S_i)</span> must be <strong>admissible</strong> (never underestimate the true maximum in <span class="math">S_i</span>). If <span class="math">UB(S_i) < \max_{\vec{x} \in S_i} f(\vec{x})</span>, we might prune the true optimum!</p>
+                <p>The bound <span class="math">UB(S<sub>i</sub>)</span> must be <strong>admissible</strong> (never underestimate the true maximum in <span class="math">S<sub>i</sub></span>). If <span class="math">UB(S<sub>i</sub>) < \max<sub>\vec{x</sub> ∈ S<sub>i</sub>} f(\vec{x})</span>, we might prune the true optimum!</p>
               </div>
             </div>
 
@@ -532,9 +532,9 @@
                 <div class="box-title"><span>Fathoming Conditions (When a Node Dies)</span></div>
                 <p>A subproblem node <span class="math">u</span> is fathomed (terminated) under exactly three conditions:</p>
                 <ul class="clean-list">
-                  <li class="fragment"><strong>Condition 1 (Infeasibility):</strong> <span class="math">S_u</span> contains no feasible solutions (e.g., knapsack weight capacity exceeded).</li>
-                  <li class="fragment"><strong>Condition 2 (Optimality / Bound):</strong> <span class="math">UB(S_u) \le z^*</span>. The theoretical ceiling of this branch cannot exceed our existing incumbent.</li>
-                  <li class="fragment"><strong>Condition 3 (Integrality / Natural Feasibility):</strong> The relaxation solution for <span class="math">S_u</span> is integer-feasible! If <span class="math">f(\vec{x}_{\text{relax}}) > z^*</span>, update incumbent <span class="math">z^* \leftarrow f(\vec{x}_{\text{relax}})</span> and terminate <span class="math">u</span>.</li>
+                  <li class="fragment"><strong>Condition 1 (Infeasibility):</strong> <span class="math">S<sub>u</sub></span> contains no feasible solutions (e.g., knapsack weight capacity exceeded).</li>
+                  <li class="fragment"><strong>Condition 2 (Optimality / Bound):</strong> <span class="math">UB(S<sub>u</sub>) ≤ z^*</span>. The theoretical ceiling of this branch cannot exceed our existing incumbent.</li>
+                  <li class="fragment"><strong>Condition 3 (Integrality / Natural Feasibility):</strong> The relaxation solution for <span class="math">S<sub>u</sub></span> is integer-feasible! If <span class="math">f(\vec{x}<sub>\text{relax</sub>}) > z^*</span>, update incumbent <span class="math">z^* ≤ftarrow f(\vec{x}<sub>\text{relax</sub>})</span> and terminate <span class="math">u</span>.</li>
                 </ul>
               </div>
 
@@ -573,12 +573,12 @@
                 <tbody>
                   <tr>
                     <td><strong>Decision Metric</strong></td>
-                    <td>Boolean constraint satisfaction <span class="math">P(\vec{x}_k) \in \{0, 1\}</span></td>
-                    <td>Dual bound comparison <span class="math">UB(u) \le z^*</span></td>
+                    <td>Boolean constraint satisfaction <span class="math">P(\vec{x}<sub>k</sub>) ∈ \{0, 1\}</span></td>
+                    <td>Dual bound comparison <span class="math">UB(u) ≤ z^*</span></td>
                   </tr>
                   <tr>
                     <td><strong>Information Scope</strong></td>
-                    <td>Local: only depends on partial vector <span class="math">\vec{x}_k</span></td>
+                    <td>Local: only depends on partial vector <span class="math">\vec{x}<sub>k</sub></span></td>
                     <td>Global: depends on best incumbent <span class="math">z^*</span> found across <em>all</em> explored subtrees</td>
                   </tr>
                   <tr>
@@ -608,7 +608,7 @@
 
               <div class="counterexample-box">
                 <div class="box-title"><span>Pitfall: Non-Monotone Bounds</span></div>
-                <p>Bounding functions should be monotonic down a branch: <span class="math">UB(\text{child}) \le UB(\text{parent})</span>. If bounds increase down a tree, relaxation errors compound.</p>
+                <p>Bounding functions should be monotonic down a branch: <span class="math">UB(\text{child}) ≤ UB(\text{parent})</span>. If bounds increase down a tree, relaxation errors compound.</p>
               </div>
             </div>
           </div>
@@ -632,19 +632,19 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Problem &amp; Continuous Relaxation</span></div>
-                <p>Maximize <span class="math">\sum_{i=1}^n v_i x_i</span> subject to <span class="math">\sum_{i=1}^n w_i x_i \le W</span>, with <span class="math">x_i \in \{0, 1\}</span>.</p>
-                <p>Sort items by value density: <span class="math">\frac{v_1}{w_1} \ge \frac{v_2}{w_2} \ge \cdots \ge \frac{v_n}{w_n}</span>.</p>
-                <p>Relax integrality to <span class="math">0 \le x_i \le 1</span> (Linear Program). The LP optimum is achieved by the greedy rule: take items whole until item <span class="math">k</span> breaks capacity, then take fraction:</p>
+                <p>Maximize <span class="math">∑<sub>i=1</sub><sup>n</sup> v<sub>i</sub> x<sub>i</sub></span> subject to <span class="math">∑<sub>i=1</sub><sup>n</sup> w<sub>i</sub> x<sub>i</sub> ≤ W</span>, with <span class="math">x<sub>i</sub> ∈ \{0, 1\}</span>.</p>
+                <p>Sort items by value density: <span class="math">\frac{v<sub>1</sub>}{w<sub>1</sub>} ≥ \frac{v<sub>2</sub>}{w<sub>2</sub>} ≥ ·s ≥ \frac{v<sub>n</sub>}{w<sub>n</sub>}</span>.</p>
+                <p>Relax integrality to <span class="math">0 ≤ x<sub>i</sub> ≤ 1</span> (Linear Program). The LP optimum is achieved by the greedy rule: take items whole until item <span class="math">k</span> breaks capacity, then take fraction:</p>
                 <div class="math-block">
-                  <span class="math">UB = \sum_{i=1}^{k-1} v_i + \left(W - \sum_{i=1}^{k-1} w_i\right) \cdot \frac{v_k}{w_k}</span>
+                  <span class="math">UB = ∑<sub>i=1</sub><sup>k-1</sup> v<sub>i</sub> + ≤ft(W - ∑<sub>i=1</sub><sup>k-1</sup> w<sub>i</sub>\right) · \frac{v<sub>k</sub>}{w<sub>k</sub>}</span>
                 </div>
               </div>
 
               <div class="proof-box">
-                <div class="box-title"><span>Admissibility Proof (<span class="math">UB \ge OPT</span>)</span></div>
-                <p>Since the integer feasible set <span class="math">\{0, 1\}^n \subset [0, 1]^n</span>, any feasible integer solution is also feasible for the LP relaxation. Thus:</p>
+                <div class="box-title"><span>Admissibility Proof (<span class="math">UB ≥ OPT</span>)</span></div>
+                <p>Since the integer feasible set <span class="math">\{0, 1\}<sup>n</sup> ⊂ [0, 1]<sup>n</sup></span>, any feasible integer solution is also feasible for the LP relaxation. Thus:</p>
                 <div class="math-block">
-                  <span class="math">\max_{\vec{x} \in \{0,1\}^n} \vec{v}^\top \vec{x} \le \max_{\vec{x} \in [0,1]^n} \vec{v}^\top \vec{x} = UB \quad \text{(Admissible)}</span>
+                  <span class="math">\max<sub>\vec{x</sub> ∈ \{0,1\}<sup>n</sup>} \vec{v}^\top \vec{x} ≤ \max<sub>\vec{x</sub> ∈ [0,1]<sup>n</sup>} \vec{v}^\top \vec{x} = UB \quad \text{(Admissible)}</span>
                 </div>
               </div>
             </div>
@@ -652,21 +652,21 @@
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Worked Numerical Example</span></div>
-                <p>Capacity <span class="math">W = 10</span>. Items sorted by <span class="math">v_i / w_i</span>:</p>
+                <p>Capacity <span class="math">W = 10</span>. Items sorted by <span class="math">v<sub>i</sub> / w<sub>i</sub></span>:</p>
                 <ul class="clean-list">
-                  <li>Item 1: <span class="math">v_1 = 40, w_1 = 4 \implies \text{ratio } 10</span></li>
-                  <li>Item 2: <span class="math">v_2 = 42, w_2 = 6 \implies \text{ratio } 7</span></li>
-                  <li>Item 3: <span class="math">v_3 = 25, w_3 = 5 \implies \text{ratio } 5</span></li>
-                  <li>Item 4: <span class="math">v_4 = 12, w_4 = 4 \implies \text{ratio } 3</span></li>
+                  <li>Item 1: <span class="math">v<sub>1</sub> = 40, w<sub>1</sub> = 4 ⇒ \text{ratio } 10</span></li>
+                  <li>Item 2: <span class="math">v<sub>2</sub> = 42, w<sub>2</sub> = 6 ⇒ \text{ratio } 7</span></li>
+                  <li>Item 3: <span class="math">v<sub>3</sub> = 25, w<sub>3</sub> = 5 ⇒ \text{ratio } 5</span></li>
+                  <li>Item 4: <span class="math">v<sub>4</sub> = 12, w<sub>4</sub> = 4 ⇒ \text{ratio } 3</span></li>
                 </ul>
                 <p><strong>Root Bound:</strong> Take item 1 (<span class="math">w=4</span>, rem <span class="math">W=6</span>). Take item 2 (<span class="math">w=6</span>, rem <span class="math">W=0</span>). All integer!</p>
                 <p><span class="math">UB(\text{root}) = 40 + 42 = 82</span>. This is integer feasible, so <span class="math">z^* = 82</span> immediately!</p>
-                <p>Every other branch with <span class="math">x_1 = 0</span> has <span class="math">UB \le 42 + \frac{4}{5}(25) = 62 \le z^*</span>. <strong>Pruned at depth 1!</strong></p>
+                <p>Every other branch with <span class="math">x<sub>1</sub> = 0</span> has <span class="math">UB ≤ 42 + \frac{4}{5}(25) = 62 ≤ z^*</span>. <strong>Pruned at depth 1!</strong></p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Why DP (Lecture 04) vs B&amp;B</span></div>
-                <p>If <span class="math">W = 10^{10}</span>, DP table size <span class="math">O(nW)</span> exceeds memory. B&amp;B does not depend on <span class="math">W</span> being small; it depends on bound quality!</p>
+                <p>If <span class="math">W = 10<sup>10</sup></span>, DP table size <span class="math">O(nW)</span> exceeds memory. B&amp;B does not depend on <span class="math">W</span> being small; it depends on bound quality!</p>
               </div>
             </div>
           </div>
@@ -734,14 +734,14 @@
                 <text x="250" y="249" fill="var(--accent-rose)" font-size="9" font-weight="bold" text-anchor="middle">PRUNED: UB ≤ 82</text>
               </svg>
               <div class="diagram-caption">
-                Branch-and-Bound tree. Left branch finds incumbent <span class="math">z^* = 82</span>. Sibling branches calculate <span class="math">UB \le 65</span> and <span class="math">UB \le 62</span>; both fall below <span class="math">82</span> and are immediately fathomed.
+                Branch-and-Bound tree. Left branch finds incumbent <span class="math">z^* = 82</span>. Sibling branches calculate <span class="math">UB ≤ 65</span> and <span class="math">UB ≤ 62</span>; both fall below <span class="math">82</span> and are immediately fathomed.
               </div>
             </div>
 
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Why B&amp;B Outperforms Brute Force</span></div>
-                <p>For <span class="math">n = 4</span> items, total leaves are <span class="math">2^4 = 16</span>. Here, only <strong>3 nodes</strong> were expanded before mathematical guarantees proved optimality!</p>
+                <p>For <span class="math">n = 4</span> items, total leaves are <span class="math">2<sup>4</sup> = 16</span>. Here, only <strong>3 nodes</strong> were expanded before mathematical guarantees proved optimality!</p>
               </div>
 
               <div class="invariant-box">
@@ -771,7 +771,7 @@
               <div class="theorem-box">
                 <div class="box-title"><span>1. Depth-First Search (DFS)</span></div>
                 <p><strong>Queue Structure:</strong> LIFO Stack (recursion).</p>
-                <p><strong>Memory:</strong> <span class="math">O(d)</span> where <span class="math">d \le n</span> is tree depth. Ultra-compact.</p>
+                <p><strong>Memory:</strong> <span class="math">O(d)</span> where <span class="math">d ≤ n</span> is tree depth. Ultra-compact.</p>
                 <p><strong>Advantage:</strong> Finds complete feasible solutions quickly, establishing an early incumbent <span class="math">z^*</span> to enable pruning.</p>
                 <p><strong>Disadvantage:</strong> Can dive deep into unpromising subtrees if bound is loose.</p>
               </div>
@@ -780,7 +780,7 @@
                 <div class="box-title"><span>2. Best-First Search (A* / PQ)</span></div>
                 <p><strong>Queue Structure:</strong> Max-Heap ordered by upper bound <span class="math">UB(u)</span>.</p>
                 <p><strong>Optimality Property:</strong> Visited nodes are minimal! No node with <span class="math">UB < z^*</span> is ever expanded.</p>
-                <p><strong>Disadvantage:</strong> Memory is <span class="math">O(b^d)</span>. The priority queue can run out of RAM on large instances!</p>
+                <p><strong>Disadvantage:</strong> Memory is <span class="math">O(b<sup>d</sup>)</span>. The priority queue can run out of RAM on large instances!</p>
               </div>
             </div>
 
@@ -799,7 +799,7 @@
                     <tr>
                       <td><strong>Memory Overhead</strong></td>
                       <td class="cell-optimal"><span class="math">O(n)</span></td>
-                      <td><span class="math">O(b^n)</span> (High risk)</td>
+                      <td><span class="math">O(b<sup>n</sup>)</span> (High risk)</td>
                       <td class="cell-optimal"><span class="math">O(n)</span></td>
                     </tr>
                     <tr>
@@ -921,7 +921,7 @@
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because LP relaxation is an admissible upper bound, no integer solution in u's subtree can exceed 148.5. Since 148.5 &le; 150, the node is fathomed (pruned) immediately!">
-                  <strong>A.</strong> Fathom (prune) node <span class="math">u</span> immediately; no candidate in its subtree can exceed <span class="math">148.5 \le 150</span>.
+                  <strong>A.</strong> Fathom (prune) node <span class="math">u</span> immediately; no candidate in its subtree can exceed <span class="math">148.5 ≤ 150</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Rounding is an approximation heuristic, but in exact Branch-and-Bound, 148.5 is strictly below our incumbent, so exploring its children is wasted work.">
                   <strong>B.</strong> Round <span class="math">148.5</span> down to <span class="math">148</span> and branch on the most fractional variable.
@@ -945,7 +945,7 @@
                   <strong>A.</strong> Because <span class="math">N</span>-Queens uses bitmasks, which are hardware-accelerated.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! DFS only stores the current path from the root to the active node (depth &le; N). Best-First maintains a priority queue of all open frontier leaves across all branches, which can grow exponentially to O(b^d).">
-                  <strong>B.</strong> Backtracking uses DFS, storing only the active path of length <span class="math">\le N</span>; Best-First maintains all unexpanded frontier nodes across the entire tree in a priority queue.
+                  <strong>B.</strong> Backtracking uses DFS, storing only the active path of length <span class="math">≤ N</span>; Best-First maintains all unexpanded frontier nodes across the entire tree in a priority queue.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Backtracking explores an exponential tree of permutations, not polynomial.">
                   <strong>C.</strong> Because Backtracking visits a polynomial number of states, while Branch-and-Bound is exponential.

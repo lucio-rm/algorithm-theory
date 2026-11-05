@@ -54,7 +54,7 @@
             </div>
             <div class="meta-card">
               <h4>Key Theorems</h4>
-              <p>Almost-Linear Flow <span class="math">m^{1+o(1)}</span>, SSSP in <span class="math">\tilde{O}(mn^{8/9})</span>, <span class="math">\text{TIME}[t] \subseteq \text{SPACE}[\sqrt{t \log t}]</span></p>
+              <p>Almost-Linear Flow <span class="math">m<sup>1+o(1)</sup></span>, SSSP in <span class="math">\tilde{O}(mn<sup>8/9</sup>)</span>, <span class="math">\text{TIME}[t] ⊆ \text{SPACE}[\sqrt{t \log t}]</span></p>
             </div>
             <div class="meta-card">
               <h4>Navigation &amp; Controls</h4>
@@ -91,20 +91,20 @@
                 <tbody>
                   <tr>
                     <td><strong>Max Flow / Min-Cost Flow</strong></td>
-                    <td><span class="math">O(m \sqrt{n})</span> / <span class="math">O(m^{1.5})</span> (Goldberg-Rao 1998)</td>
-                    <td class="cell-optimal"><span class="math">m^{1 + o(1)} \log^2 U</span> (Almost-Linear!)</td>
+                    <td><span class="math">O(m \sqrt{n})</span> / <span class="math">O(m<sup>1.5</sup>)</span> (Goldberg-Rao 1998)</td>
+                    <td class="cell-optimal"><span class="math">m<sup>1 + o(1)</sup> \log<sup>2</sup> U</span> (Almost-Linear!)</td>
                     <td>Chen et al. (FOCS 2022 Best Paper)</td>
                   </tr>
                   <tr>
                     <td><strong>Directed SSSP (Negative Weights)</strong></td>
                     <td><span class="math">O(mn)</span> (Bellman-Ford-Moore 1958)</td>
-                    <td class="cell-optimal"><span class="math">O(m \log^8 n \log W)</span> / <span class="math">\tilde{O}(mn^{8/9})</span></td>
+                    <td class="cell-optimal"><span class="math">O(m \log<sup>8</sup> n \log W)</span> / <span class="math">\tilde{O}(mn<sup>8/9</sup>)</span></td>
                     <td>Bernstein et al. (2022) / Fineman (STOC 2024)</td>
                   </tr>
                   <tr>
                     <td><strong>Directed SSSP (Non-Negative)</strong></td>
                     <td><span class="math">O(m + n \log n)</span> (Dijkstra 1959 / F-T 1987)</td>
-                    <td class="cell-optimal"><span class="math">O(m \log^{2/3} n)</span> (Breaks Sorting Barrier!)</td>
+                    <td class="cell-optimal"><span class="math">O(m \log<sup>2/3</sup> n)</span> (Breaks Sorting Barrier!)</td>
                     <td>Duan, Gu, Ren (STOC 2025)</td>
                   </tr>
                   <tr>
@@ -115,8 +115,8 @@
                   </tr>
                   <tr>
                     <td><strong>Open-Addressing Hashing</strong></td>
-                    <td><span class="math">\Omega(1 / \delta)</span> (Yao 1985 Uniform Probing Conjecture)</td>
-                    <td class="cell-optimal"><span class="math">O(1)</span> lookup, <span class="math">O(\log \frac{1}{\delta})</span> insert</td>
+                    <td><span class="math">Ω(1 / δ)</span> (Yao 1985 Uniform Probing Conjecture)</td>
+                    <td class="cell-optimal"><span class="math">O(1)</span> lookup, <span class="math">O(\log \frac{1}{δ})</span> insert</td>
                     <td>Bender et al. (FOCS 2024)</td>
                   </tr>
                 </tbody>
@@ -147,7 +147,7 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Breakthrough 1 · Network Flows</span>
-              <h2>Chen et al. (FOCS 2022): Maximum Flow in <span class="math">m^{1+o(1)}</span> Time</h2>
+              <h2>Chen et al. (FOCS 2022): Maximum Flow in <span class="math">m<sup>1+o(1)</sup></span> Time</h2>
             </div>
             <span class="slide-KeyTakeaway">The 66-year-old quest for linear-time network flow reaches its mathematical destination</span>
           </div>
@@ -155,23 +155,23 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Main Theorem (Chen, Kyng, Liu, Peng, Gutenberg, Sachdeva)</span></div>
-                <p>Given directed graph <span class="math">G = (V, E)</span> with capacities <span class="math">U \le \text{poly}(n)</span> and edge costs <span class="math">C</span>, exact Maximum Flow and Minimum-Cost Flow can be solved in:</p>
+                <p>Given directed graph <span class="math">G = (V, E)</span> with capacities <span class="math">U ≤ poly(n)</span> and edge costs <span class="math">C</span>, exact Maximum Flow and Minimum-Cost Flow can be solved in:</p>
                 <div class="math-block">
-                  <span class="math">O(m^{1 + o(1)} \log^2 U) \quad \text{time, where } m^{o(1)} = 2^{O(\sqrt{\log m \log \log m})}.</span>
+                  <span class="math">O(m<sup>1 + o(1)</sup> \log<sup>2</sup> U) \quad \text{time, where } m<sup>o(1)</sup> = 2<sup>O(\sqrt{\log m \log \log m</sup>)}.</span>
                 </div>
-                <p>This strictly beats the <span class="math">\Omega(m \sqrt{n})</span> barrier that stood since Goldberg and Rao (1998)!</p>
+                <p>This strictly beats the <span class="math">Ω(m \sqrt{n})</span> barrier that stood since Goldberg and Rao (1998)!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Why Classical IPMs Stalled at <span class="math">\tilde{O}(m \sqrt{n})</span></span></div>
-                <p>Classical Interior Point Methods use an <span class="math">\ell_2</span>-norm barrier (log-barrier). Each Newton step requires solving an <strong>electrical flow</strong> (Laplacian linear system <span class="math">L x = b</span>). Across <span class="math">\sqrt{m}</span> iterations, maintaining exact inverse Laplacians costs at least <span class="math">\Omega(m^{1/2})</span> per step!</p>
+                <p>Classical Interior Point Methods use an <span class="math">\ell<sub>2</sub></span>-norm barrier (log-barrier). Each Newton step requires solving an <strong>electrical flow</strong> (Laplacian linear system <span class="math">L x = b</span>). Across <span class="math">\sqrt{m}</span> iterations, maintaining exact inverse Laplacians costs at least <span class="math">Ω(m<sup>1/2</sup>)</span> per step!</p>
               </div>
             </div>
 
             <div class="stack">
               <div class="invariant-box">
-                <div class="box-title"><span>The Paradigm Shift: From <span class="math">\ell_2</span> to <span class="math">\ell_1</span> Barriers</span></div>
-                <p>Chen et al. replaced the standard <span class="math">\ell_2</span> barrier with a non-smooth <span class="math">\ell_1</span>-like barrier. Under an <span class="math">\ell_1</span> barrier:</p>
+                <div class="box-title"><span>The Paradigm Shift: From <span class="math">\ell<sub>2</sub></span> to <span class="math">\ell<sub>1</sub></span> Barriers</span></div>
+                <p>Chen et al. replaced the standard <span class="math">\ell<sub>2</sub></span> barrier with a non-smooth <span class="math">\ell<sub>1</sub></span>-like barrier. Under an <span class="math">\ell<sub>1</sub></span> barrier:</p>
                 <ul class="clean-list">
                   <li class="fragment">Each step reduces not to a dense electrical flow, but to finding a <strong>minimum-ratio cycle</strong> in the residual graph!</li>
                   <li class="fragment">A min-ratio cycle minimizes <span class="math">\frac{\text{cost}(C)}{\text{congestion}(C)}</span>.</li>
@@ -180,8 +180,8 @@
               </div>
 
               <div class="counterexample-box">
-                <div class="box-title"><span>The Subpolynomial Factor <span class="math">m^{o(1)}</span></span></div>
-                <p><span class="math">m^{o(1)} = \exp(O(\sqrt{\log m \log \log m}))</span> grows slower than <span class="math">m^\varepsilon</span> for <em>any</em> constant <span class="math">\varepsilon > 0</span>. For <span class="math">m = 10^9</span>, it contributes less than a small constant factor.</p>
+                <div class="box-title"><span>The Subpolynomial Factor <span class="math">m<sup>o(1)</sup></span></span></div>
+                <p><span class="math">m<sup>o(1)</sup> = \exp(O(\sqrt{\log m \log \log m}))</span> grows slower than <span class="math">m^\varepsilon</span> for <em>any</em> constant <span class="math">\varepsilon > 0</span>. For <span class="math">m = 10<sup>9</sup></span>, it contributes less than a small constant factor.</p>
               </div>
             </div>
           </div>
@@ -205,7 +205,7 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>1. Expander Decomposition</span></div>
-                <p>Partition any graph into components <span class="math">G_1, G_2, \dots, G_k</span> such that each <span class="math">G_i</span> has high conductance <span class="math">\phi(G_i) \ge \Phi</span>, while cutting at most <span class="math">O(\Phi \log n \cdot m)</span> edges.</p>
+                <p>Partition any graph into components <span class="math">G<sub>1</sub>, G<sub>2</sub>, \dots, G<sub>k</sub></span> such that each <span class="math">G<sub>i</sub></span> has high conductance <span class="math">φ(G<sub>i</sub>) ≥ Φ</span>, while cutting at most <span class="math">O(Φ \log n · m)</span> edges.</p>
                 <p>In high-conductance graphs, random walks mix rapidly, and short routing paths always exist.</p>
               </div>
 
@@ -213,7 +213,7 @@
                 <div class="box-title"><span>2. Dynamic Min-Ratio Cycle Data Structure</span></div>
                 <p>To avoid re-solving from scratch at every IPM step, maintain a multi-level hierarchy of routing trees:</p>
                 <div class="math-block">
-                  <span class="math">T_0 \subset T_1 \subset \cdots \subset T_L</span>
+                  <span class="math">T<sub>0</sub> ⊂ T<sub>1</sub> ⊂ ·s ⊂ T<sub>L</sub></span>
                 </div>
                 <p>When edge capacities change due to flow augmentation, only a subpolynomial fraction of tree branches are rebuilt!</p>
               </div>
@@ -239,13 +239,13 @@
                     </tr>
                     <tr>
                       <td><strong>Laplacian Era (2004–2020)</strong></td>
-                      <td><span class="math">\ell_2</span> Log-barrier</td>
+                      <td><span class="math">\ell<sub>2</sub></span> Log-barrier</td>
                       <td>Dense Electrical Flow <span class="math">L^\dagger b</span></td>
                       <td>Laplacian Solvers / Lewis Weights</td>
                     </tr>
                     <tr>
                       <td><strong>Modern Frontier (2022+)</strong></td>
-                      <td class="cell-optimal"><span class="math">\ell_1</span> Congestion Barrier</td>
+                      <td class="cell-optimal"><span class="math">\ell<sub>1</sub></span> Congestion Barrier</td>
                       <td class="cell-optimal">Min-Ratio Cycles</td>
                       <td class="cell-optimal">Dynamic Expander Hierarchies</td>
                     </tr>
@@ -271,9 +271,9 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Visualizing the Frontier</span>
-              <h2>The Flow Paradigm Shift: Electrical <span class="math">\ell_2</span> vs. Min-Ratio <span class="math">\ell_1</span></h2>
+              <h2>The Flow Paradigm Shift: Electrical <span class="math">\ell<sub>2</sub></span> vs. Min-Ratio <span class="math">\ell<sub>1</sub></span></h2>
             </div>
-            <span class="slide-KeyTakeaway"><span class="math">\ell_2</span> spreads current over all edges; <span class="math">\ell_1</span> concentrates flow along sparse cycles</span>
+            <span class="slide-KeyTakeaway"><span class="math">\ell<sub>2</sub></span> spreads current over all edges; <span class="math">\ell<sub>1</sub></span> concentrates flow along sparse cycles</span>
           </div>
           <div class="slide-body col-60-40">
             <div class="diagram-card">
@@ -324,14 +324,14 @@
                 <text x="462" y="263" fill="var(--text-muted)" font-size="8" text-anchor="middle">Maintained dynamically in m^{1+o(1)} total time</text>
               </svg>
               <div class="diagram-caption">
-                Left: In <span class="math">\ell_2</span> electrical flows, potential differences leak current into every edge, forcing expensive global linear solves. Right: In <span class="math">\ell_1</span> flows, augmentations occur along localized sparse cycles inside expander components.
+                Left: In <span class="math">\ell<sub>2</sub></span> electrical flows, potential differences leak current into every edge, forcing expensive global linear solves. Right: In <span class="math">\ell<sub>1</sub></span> flows, augmentations occur along localized sparse cycles inside expander components.
               </div>
             </div>
 
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Why Sparsity Enables Speed</span></div>
-                <p>Because <span class="math">\ell_1</span> updates only modify edges on a single cycle <span class="math">C</span>, most of the graph's residual capacities remain identical from one step to the next, permitting tree caching!</p>
+                <p>Because <span class="math">\ell<sub>1</sub></span> updates only modify edges on a single cycle <span class="math">C</span>, most of the graph's residual capacities remain identical from one step to the next, permitting tree caching!</p>
               </div>
 
               <div class="invariant-box">
@@ -360,9 +360,9 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>1. Weakly Polynomial: Bernstein et al. (FOCS 2022)</span></div>
-                <p>Solves directed Single-Source Shortest Paths (SSSP) with integer weights <span class="math">w(e) \ge -W</span> in:</p>
+                <p>Solves directed Single-Source Shortest Paths (SSSP) with integer weights <span class="math">w(e) ≥ -W</span> in:</p>
                 <div class="math-block">
-                  <span class="math">O(m \log^8 n \log W) \quad \text{time!}</span>
+                  <span class="math">O(m \log<sup>8</sup> n \log W) \quad \text{time!}</span>
                 </div>
                 <p>Completely smashes the 64-year-old Bellman-Ford <span class="math">O(mn)</span> bound for integer weights via scale-by-scale potential elimination.</p>
               </div>
@@ -371,7 +371,7 @@
                 <div class="box-title"><span>2. Strongly Polynomial: Jeremy Fineman (STOC 2024)</span></div>
                 <p>Solves SSSP with <strong>arbitrary real weights</strong> in the addition-comparison model in:</p>
                 <div class="math-block">
-                  <span class="math">\tilde{O}(mn^{8/9}) \quad \text{time!}</span>
+                  <span class="math">\tilde{O}(mn<sup>8/9</sup>) \quad \text{time!}</span>
                 </div>
                 <p>First algorithm in history to beat <span class="math">O(mn)</span> without bit-scaling, independent of the numerical magnitude of edge weights!</p>
               </div>
@@ -380,16 +380,16 @@
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Price Functions &amp; Potential Reweighting</span></div>
-                <p>Recall Johnson's reweighting: given node potentials <span class="math">\phi : V \to \mathbb{R}</span>, reduced weights are:</p>
+                <p>Recall Johnson's reweighting: given node potentials <span class="math">φ : V \to \mathbb{R}</span>, reduced weights are:</p>
                 <div class="math-block">
-                  <span class="math">w_\phi(u, v) \triangleq w(u, v) + \phi(u) - \phi(v)</span>
+                  <span class="math">w_φ(u, v) \triangleq w(u, v) + φ(u) - φ(v)</span>
                 </div>
-                <p>If we find <span class="math">\phi</span> such that <span class="math">w_\phi(u, v) \ge 0</span> for all edges, we can simply run Dijkstra's algorithm in <span class="math">O(m + n \log n)</span>!</p>
+                <p>If we find <span class="math">φ</span> such that <span class="math">w_φ(u, v) ≥ 0</span> for all edges, we can simply run Dijkstra's algorithm in <span class="math">O(m + n \log n)</span>!</p>
               </div>
 
               <div class="proof-box">
                 <div class="box-title"><span>Fineman's Fractional Hop Reduction</span></div>
-                <p>Instead of eliminating all negative edges simultaneously, Fineman decomposes shortest paths into segments of hop length <span class="math">h</span>. By sampling <span class="math">\tilde{O}(n/h)</span> hub vertices, he contracts paths and computes partial potentials, achieving balance at <span class="math">h = n^{1/9}</span>.</p>
+                <p>Instead of eliminating all negative edges simultaneously, Fineman decomposes shortest paths into segments of hop length <span class="math">h</span>. By sampling <span class="math">\tilde{O}(n/h)</span> hub vertices, he contracts paths and computes partial potentials, achieving balance at <span class="math">h = n<sup>1/9</sup></span>.</p>
               </div>
             </div>
           </div>
@@ -407,7 +407,7 @@
               <span class="slide-tag">Breakthrough 3 · Priority Queues</span>
               <h2>Breaking Dijkstra's Sorting Barrier: Duan et al. (STOC 2025)</h2>
             </div>
-            <span class="slide-KeyTakeaway">Directed SSSP in <span class="math">O(m \log^{2/3} n)</span> time breaks the <span class="math">\Omega(m + n \log n)</span> sorting barrier</span>
+            <span class="slide-KeyTakeaway">Directed SSSP in <span class="math">O(m \log<sup>2/3</sup> n)</span> time breaks the <span class="math">Ω(m + n \log n)</span> sorting barrier</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
@@ -415,14 +415,14 @@
                 <div class="box-title"><span>Main Theorem (Ran Duan, Xiao Mao, Longhui Yin STOC 2025)</span></div>
                 <p>Single-Source Shortest Paths on directed graphs with non-negative real edge weights can be solved deterministically in:</p>
                 <div class="math-block">
-                  <span class="math">O\left(m \log^{2/3} n\right) \quad \text{time!}</span>
+                  <span class="math">O≤ft(m \log<sup>2/3</sup> n\right) \quad \text{time!}</span>
                 </div>
-                <p>When <span class="math">m = O(n)</span>, this achieves <span class="math">O(n \log^{2/3} n)</span>, strictly beating the 1987 Fredman-Tarjan Fibonacci heap bound of <span class="math">O(m + n \log n)</span>!</p>
+                <p>When <span class="math">m = O(n)</span>, this achieves <span class="math">O(n \log<sup>2/3</sup> n)</span>, strictly beating the 1987 Fredman-Tarjan Fibonacci heap bound of <span class="math">O(m + n \log n)</span>!</p>
               </div>
 
               <div class="counterexample-box">
                 <div class="box-title"><span>The Information-Theoretic Paradox</span></div>
-                <p>Sorting <span class="math">n</span> numbers requires <span class="math">\Omega(n \log n)</span> comparisons. Dijkstra outputs vertices in strictly sorted order of distance, which is why it hits the sorting barrier.</p>
+                <p>Sorting <span class="math">n</span> numbers requires <span class="math">Ω(n \log n)</span> comparisons. Dijkstra outputs vertices in strictly sorted order of distance, which is why it hits the sorting barrier.</p>
                 <p><strong>The Insight:</strong> SSSP does <strong>not</strong> require outputting vertices in sorted order! It only requires computing the correct distance values <span class="math">d(v)</span> and tree edges!</p>
               </div>
             </div>
@@ -471,18 +471,18 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Algebraic Reversible Updates</span></div>
-                <p>Over a ring <span class="math">R</span>, update register <span class="math">\tau</span> using invertible addition: <span class="math">\tau \leftarrow \tau + f(x)</span>. Later, subtract <span class="math">f(x)</span> to restore <span class="math">\tau</span>!</p>
+                <p>Over a ring <span class="math">R</span>, update register <span class="math">τ</span> using invertible addition: <span class="math">τ ≤ftarrow τ + f(x)</span>. Later, subtract <span class="math">f(x)</span> to restore <span class="math">τ</span>!</p>
               </div>
             </div>
 
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Cook &amp; Mertz (STOC 2024 Best Paper)</span></div>
-                <p>Conquered the flagship <strong>Tree Evaluation Problem (TreeEval)</strong>, which had been conjectured since 2010 to require <span class="math">\Omega(\log^2 n)</span> space to prove <span class="math">\text{L} \ne \text{P}</span>.</p>
+                <p>Conquered the flagship <strong>Tree Evaluation Problem (TreeEval)</strong>, which had been conjectured since 2010 to require <span class="math">Ω(\log<sup>2</sup> n)</span> space to prove <span class="math">\text{L} ≠ \text{P}</span>.</p>
                 <div class="math-block">
-                  <span class="math">\text{TreeEval}(h, k) \in \text{Catalytic Logspace (C-LOGSPACE)}</span>
+                  <span class="math">\text{TreeEval}(h, k) ∈ \text{Catalytic Logspace (C-LOGSPACE)}</span>
                 </div>
-                <p>Unconditionally, TreeEval can be solved in <span class="math">O(\log^2 n / \log \log n)</span> clean space, disproving a decade of space-lower-bound conjectures!</p>
+                <p>Unconditionally, TreeEval can be solved in <span class="math">O(\log<sup>2</sup> n / \log \log n)</span> clean space, disproving a decade of space-lower-bound conjectures!</p>
               </div>
 
               <div class="counterexample-box">
@@ -505,7 +505,7 @@
               <span class="slide-tag">Breakthrough 5 · Time vs Space</span>
               <h2>Ryan Williams (STOC 2025): Time in Square-Root Space</h2>
             </div>
-            <span class="slide-KeyTakeaway"><span class="math">\text{TIME}[t] \subseteq \text{SPACE}[O(\sqrt{t \log t})]</span> shatters the 1977 Hopcroft-Paul-Valiant barrier</span>
+            <span class="slide-KeyTakeaway"><span class="math">\text{TIME}[t] ⊆ \text{SPACE}[O(\sqrt{t \log t})]</span> shatters the 1977 Hopcroft-Paul-Valiant barrier</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
@@ -513,17 +513,17 @@
                 <div class="box-title"><span>Main Theorem (Ryan Williams STOC 2025)</span></div>
                 <p>Every deterministic Turing machine running in time <span class="math">t(n)</span> can be simulated in space:</p>
                 <div class="math-block">
-                  <span class="math">O\left(\sqrt{t(n) \log t(n)}\right)</span>
+                  <span class="math">O≤ft(\sqrt{t(n) \log t(n)}\right)</span>
                 </div>
                 <p>This breaks the landmark 1977 theorem of Hopcroft, Paul, and Valiant, which stood at <span class="math">\text{SPACE}[O(t / \log t)]</span> for <strong>48 years</strong>!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Magnitude of the Jump</span></div>
-                <p>For time <span class="math">t = 10^{12}</span> operations:</p>
+                <p>For time <span class="math">t = 10<sup>12</sup></span> operations:</p>
                 <ul class="clean-list">
-                  <li>Hopcroft-Paul-Valiant (1977): <span class="math">\approx 2.5 \times 10^{10}</span> space cells.</li>
-                  <li>Williams (2025): <span class="math">\approx 6.3 \times 10^6</span> space cells (<strong>4,000x smaller!</strong>).</li>
+                  <li>Hopcroft-Paul-Valiant (1977): <span class="math">≈ 2.5 × 10<sup>10</sup></span> space cells.</li>
+                  <li>Williams (2025): <span class="math">≈ 6.3 × 10<sup>6</sup></span> space cells (<strong>4,000x smaller!</strong>).</li>
                 </ul>
               </div>
             </div>
@@ -638,7 +638,7 @@
                 <div class="box-title"><span>Andrew Yao's 1985 Uniform Probing Conjecture</span></div>
                 <p>In open-addressing hash tables where elements are <strong>never moved or reordered</strong> after insertion (no Robin Hood, no cuckoo moves):</p>
                 <div class="math-block">
-                  <span class="math">\text{Conjecture: At load factor } 1 - \delta, \text{ insertion requires } \Omega(1 / \delta) \text{ probes.}</span>
+                  <span class="math">\text{Conjecture: At load factor } 1 - δ, \text{ insertion requires } Ω(1 / δ) \text{ probes.}</span>
                 </div>
                 <p>For 39 years, this was taught as an insurmountable law of open addressing.</p>
               </div>
@@ -652,15 +652,15 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Main Theorem: Elastic Hashing Guarantees</span></div>
-                <p>At load factor <span class="math">\alpha = 1 - \delta</span>, Elastic Hashing operates <strong>without moving any existing element</strong> and achieves:</p>
+                <p>At load factor <span class="math">α = 1 - δ</span>, Elastic Hashing operates <strong>without moving any existing element</strong> and achieves:</p>
                 <ul class="clean-list">
                   <li class="fragment"><strong>Lookup Time:</strong> <span class="math">O(1)</span> expected probes!</li>
-                  <li class="fragment"><strong>Insertion Time:</strong> <span class="math">O(\log(1/\delta))</span> amortized probes!</li>
+                  <li class="fragment"><strong>Insertion Time:</strong> <span class="math">O(\log(1/δ))</span> amortized probes!</li>
                 </ul>
                 <div class="math-block">
-                  <span class="math">O\left(\log \frac{1}{\delta}\right) \ll \Omega\left(\frac{1}{\delta}\right) \quad \text{as } \delta \to 0</span>
+                  <span class="math">O≤ft(\log \frac{1}{δ}\right) \ll Ω≤ft(\frac{1}{δ}\right) \quad \text{as } δ \to 0</span>
                 </div>
-                <p>When the table is 99.9% full (<span class="math">\delta = 0.001</span>), insertion takes <span class="math">\approx 10</span> probes instead of <span class="math">1000</span>!</p>
+                <p>When the table is 99.9% full (<span class="math">δ = 0.001</span>), insertion takes <span class="math">≈ 10</span> probes instead of <span class="math">1000</span>!</p>
               </div>
 
               <div class="insight-box">
@@ -699,33 +699,33 @@
                 <tbody>
                   <tr>
                     <td><strong>Network Flows (Lecture 06)</strong></td>
-                    <td>Edmonds-Karp <span class="math">O(VE^2)</span>, Dinic <span class="math">O(V^2E)</span></td>
-                    <td><span class="math">\ell_1</span> IPM + Expander Decompositions</td>
-                    <td class="cell-optimal">Max Flow in <span class="math">m^{1+o(1)}</span> (Chen et al. 2022)</td>
+                    <td>Edmonds-Karp <span class="math">O(VE<sup>2</sup>)</span>, Dinic <span class="math">O(V<sup>2E</sup>)</span></td>
+                    <td><span class="math">\ell<sub>1</sub></span> IPM + Expander Decompositions</td>
+                    <td class="cell-optimal">Max Flow in <span class="math">m<sup>1+o(1)</sup></span> (Chen et al. 2022)</td>
                   </tr>
                   <tr>
                     <td><strong>Greedy / Dijkstra (Lecture 02)</strong></td>
-                    <td>Sorting barrier <span class="math">\Omega(m + n \log n)</span></td>
+                    <td>Sorting barrier <span class="math">Ω(m + n \log n)</span></td>
                     <td>Multi-scale bucketing + fuzzy extraction</td>
-                    <td class="cell-optimal">SSSP in <span class="math">O(m \log^{2/3} n)</span> (Duan et al. 2025)</td>
+                    <td class="cell-optimal">SSSP in <span class="math">O(m \log<sup>2/3</sup> n)</span> (Duan et al. 2025)</td>
                   </tr>
                   <tr>
                     <td><strong>Complexity (Lecture 07)</strong></td>
                     <td>Hopcroft-Paul-Valiant <span class="math">O(t / \log t)</span> space</td>
                     <td>Catalytic registers + pebble interpolation</td>
-                    <td class="cell-optimal"><span class="math">\text{TIME}[t] \subseteq \text{SPACE}[\sqrt{t \log t}]</span> (Williams 2025)</td>
+                    <td class="cell-optimal"><span class="math">\text{TIME}[t] ⊆ \text{SPACE}[\sqrt{t \log t}]</span> (Williams 2025)</td>
                   </tr>
                   <tr>
                     <td><strong>Randomization (Lecture 09)</strong></td>
-                    <td>Karger Min-Cut <span class="math">O(n^2 \log^3 n)</span> (randomized)</td>
+                    <td>Karger Min-Cut <span class="math">O(n<sup>2</sup> \log<sup>3</sup> n)</span> (randomized)</td>
                     <td>Deterministic expanders + cut-packing</td>
-                    <td class="cell-optimal">Deterministic Min-Cut in <span class="math">m^{1+o(1)}</span> (Henzinger 2024)</td>
+                    <td class="cell-optimal">Deterministic Min-Cut in <span class="math">m<sup>1+o(1)</sup></span> (Henzinger 2024)</td>
                   </tr>
                   <tr>
                     <td><strong>Hashing / Data Structs</strong></td>
-                    <td>Uniform probing <span class="math">\Omega(1/\delta)</span> bound</td>
+                    <td>Uniform probing <span class="math">Ω(1/δ)</span> bound</td>
                     <td>Hierarchical elasticity zones</td>
-                    <td class="cell-optimal">Elastic Hashing in <span class="math">O(\log \delta^{-1})</span> (Bender 2024)</td>
+                    <td class="cell-optimal">Elastic Hashing in <span class="math">O(\log δ<sup>-1</sup>)</span> (Bender 2024)</td>
                   </tr>
                 </tbody>
               </table>
@@ -810,14 +810,14 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> Why did classical Interior Point Methods for Maximum Flow stall at the <span class="math">O(m \sqrt{n})</span> barrier for over 20 years, and what conceptual breakthrough allowed Chen et al. (FOCS 2022) to achieve <span class="math">m^{1+o(1)}</span>?
+                <strong>Question 1:</strong> Why did classical Interior Point Methods for Maximum Flow stall at the <span class="math">O(m \sqrt{n})</span> barrier for over 20 years, and what conceptual breakthrough allowed Chen et al. (FOCS 2022) to achieve <span class="math">m<sup>1+o(1)</sup></span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Computers are faster, but asymptotic complexity bounds are machine-independent.">
                   <strong>A.</strong> Classical computers lacked sufficient RAM; GPU parallelization reduced the asymptotic bound.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Classical l_2 barriers require solving dense electrical flows that update all m edges at every iteration. Chen et al. switched to an l_1-like congestion barrier whose steps correspond to sparse min-ratio cycles maintained dynamically via expander decompositions.">
-                  <strong>B.</strong> Classical <span class="math">\ell_2</span> barriers require solving dense electrical flows that update all <span class="math">m</span> edges simultaneously; Chen et al. switched to an <span class="math">\ell_1</span> barrier whose steps reduce to sparse min-ratio cycles maintained via dynamic expander trees.
+                  <strong>B.</strong> Classical <span class="math">\ell<sub>2</sub></span> barriers require solving dense electrical flows that update all <span class="math">m</span> edges simultaneously; Chen et al. switched to an <span class="math">\ell<sub>1</sub></span> barrier whose steps reduce to sparse min-ratio cycles maintained via dynamic expander trees.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Ford-Fulkerson is a combinatorial augmenting path method, not an interior point method.">
                   <strong>C.</strong> Classical methods used Ford-Fulkerson on dense graphs; Chen et al. proved that all graphs can be replaced by trees.

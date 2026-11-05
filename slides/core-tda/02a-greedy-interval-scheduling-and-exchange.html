@@ -46,7 +46,7 @@
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>Greedy Stays Ahead</h4>
-              <p>Proving optimality by establishing an inductive step-by-step lead: finish time <span class="math">f(i_r) \le f(j_r)</span>.</p>
+              <p>Proving optimality by establishing an inductive step-by-step lead: finish time <span class="math">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</span>.</p>
             </div>
             <div class="meta-card">
               <h4>Exchange Arguments</h4>
@@ -54,7 +54,7 @@
             </div>
             <div class="meta-card">
               <h4>Interval Partitioning</h4>
-              <p>Achieving the theoretical minimum resource depth <span class="math">d = \max_t \text{depth}(t)</span> via greedy room coloring.</p>
+              <p>Achieving the theoretical minimum resource depth <span class="math">d = \max<sub>t</sub> \text{depth}(t)</span> via greedy room coloring.</p>
             </div>
             <div class="meta-card">
               <h4>Belady Offline Caching</h4>
@@ -92,9 +92,9 @@
               <div class="counterexample-box">
                 <h4>Where Naive Greedy Fails Disastrously</h4>
                 <ul class="clean-list" style="font-size:0.85rem; margin-top:0.3rem;">
-                  <li>• <strong>0/1 Knapsack:</strong> Picking highest value-to-weight ratio <span class="math">v_i / w_i</span> fails: item with ratio 10 (size 1) leaves remaining capacity empty when a pair of slightly lower ratio items fill it completely.</li>
+                  <li>• <strong>0/1 Knapsack:</strong> Picking highest value-to-weight ratio <span class="math">v<sub>i</sub> / w<sub>i</sub></span> fails: item with ratio 10 (size 1) leaves remaining capacity empty when a pair of slightly lower ratio items fill it completely.</li>
                   <li>• <strong>Longest Path:</strong> Taking the locally heaviest outgoing edge can trap the path in a dead end or miss a massive path later.</li>
-                  <li>• <strong>Graph Coloring:</strong> First-fit greedy coloring can require <span class="math">\Theta(n)</span> colors on a 2-colorable bipartite graph (Crown graphs)!</li>
+                  <li>• <strong>Graph Coloring:</strong> First-fit greedy coloring can require <span class="math">Θ(n)</span> colors on a 2-colorable bipartite graph (Crown graphs)!</li>
                 </ul>
                 <p style="font-size:0.82rem; margin-top:0.4rem; color:#f43f5e; font-weight:bold;">
                   Moral: A greedy algorithm is WRONG until accompanied by a formal inductive proof!
@@ -123,7 +123,7 @@
               <div class="card">
                 <h4>The Problem: Maximum Disjoint Intervals</h4>
                 <p style="font-size:0.85rem;">
-                  Given <span class="math">n</span> requests with start time <span class="math">s_i</span> and finish time <span class="math">f_i</span> (<span class="math">s_i < f_i</span>), find a subset of mutually compatible (non-overlapping) requests of <strong>maximum cardinality</strong>.
+                  Given <span class="math">n</span> requests with start time <span class="math">s<sub>i</sub></span> and finish time <span class="math">f<sub>i</sub></span> (<span class="math">s<sub>i</sub> < f<sub>i</sub></span>), find a subset of mutually compatible (non-overlapping) requests of <strong>maximum cardinality</strong>.
                 </p>
               </div>
               <div class="card highlight-card fragment" style="margin-top:0.6rem;">
@@ -147,7 +147,7 @@
                     <br />Request <span class="math">[0, 100)</span> blocks two disjoint requests <span class="math">[1, 2)</span> and <span class="math">[3, 4)</span>.
                     <br /><span style="color:#f43f5e;">Greedy picks 1, OPT picks 2.</span>
                   </li>
-                  <li style="margin-top:0.4rem;"><strong>2. Shortest Duration (<span class="math">\min (f_i - s_i)</span>):</strong>
+                  <li style="margin-top:0.4rem;"><strong>2. Shortest Duration (<span class="math">\min (f<sub>i</sub> - s<sub>i</sub>)</span>):</strong>
                     <br />Request <span class="math">[10, 20)</span> conflicts with <span class="math">[0, 11)</span> and <span class="math">[19, 30)</span>.
                     <br /><span style="color:#f43f5e;">Greedy picks 1, OPT picks 2.</span>
                   </li>
@@ -244,11 +244,11 @@
               <div class="card">
                 <h4>Setup &amp; Definitions</h4>
                 <p style="font-size:0.85rem;">
-                  Let <span class="math">A = \{i_1, i_2, \dots, i_k\}</span> be the set of requests selected by EFT greedy, sorted by finish time:
+                  Let <span class="math">A = \{i<sub>1</sub>, i<sub>2</sub>, \dots, i<sub>k</sub>\}</span> be the set of requests selected by EFT greedy, sorted by finish time:
                 </p>
                 <div class="math-display" style="margin:0.2rem 0;">f(i_1) \le f(i_2) \le \dots \le f(i_k)</div>
                 <p style="font-size:0.85rem; margin-top:0.3rem;">
-                  Let <span class="math">\mathcal{O} = \{j_1, j_2, \dots, j_m\}</span> be an optimal solution, also sorted by finish time:
+                  Let <span class="math">\mathcal{O} = \{j<sub>1</sub>, j<sub>2</sub>, \dots, j<sub>m</sub>\}</span> be an optimal solution, also sorted by finish time:
                 </p>
                 <div class="math-display" style="margin:0.2rem 0;">f(j_1) \le f(j_2) \le \dots \le f(j_m)</div>
                 <p style="font-size:0.85rem; color:#06b6d4; font-weight:600; margin-top:0.3rem;">
@@ -260,13 +260,13 @@
               <div class="theorem-box">
                 <h4>The "Stays Ahead" Lemma</h4>
                 <p style="font-size:0.85rem;">
-                  <strong>Lemma:</strong> For all <span class="math">r \le k</span>, <span class="math">f(i_r) \le f(j_r)</span>.
+                  <strong>Lemma:</strong> For all <span class="math">r ≤ k</span>, <span class="math">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</span>.
                 </p>
                 <div class="proof-box" style="margin-top:0.3rem; font-size:0.82rem;">
-                  <strong>Base case (<span class="math">r=1</span>):</strong> Greedy selects <span class="math">i_1</span> with minimum finish time over all requests, so <span class="math">f(i_1) \le f(j_1)</span>. Holds!
-                  <br /><strong>Inductive step:</strong> Assume <span class="math">f(i_{r-1}) \le f(j_{r-1})</span>.
-                  <br />Since <span class="math">\mathcal{O}</span> is compatible, <span class="math">s(j_r) \ge f(j_{r-1}) \ge f(i_{r-1})</span>.
-                  <br />Therefore, <span class="math">j_r</span> is <strong>available to greedy</strong> when picking the <span class="math">r</span>-th request!
+                  <strong>Base case (<span class="math">r=1</span>):</strong> Greedy selects <span class="math">i<sub>1</sub></span> with minimum finish time over all requests, so <span class="math">f(i<sub>1</sub>) ≤ f(j<sub>1</sub>)</span>. Holds!
+                  <br /><strong>Inductive step:</strong> Assume <span class="math">f(i<sub>r-1</sub>) ≤ f(j<sub>r-1</sub>)</span>.
+                  <br />Since <span class="math">\mathcal{O}</span> is compatible, <span class="math">s(j<sub>r</sub>) ≥ f(j<sub>r-1</sub>) ≥ f(i<sub>r-1</sub>)</span>.
+                  <br />Therefore, <span class="math">j<sub>r</sub></span> is <strong>available to greedy</strong> when picking the <span class="math">r</span>-th request!
                   <br />Since greedy chooses the available request with earliest finish time:
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">f(i_r) \le f(j_r)</div>
                 </div>
@@ -274,8 +274,8 @@
               <div class="card fragment" style="margin-top:0.5rem; border-left:3px solid #10b981;">
                 <h4>Concluding Optimality (<span class="math">k = m</span>)</h4>
                 <p style="font-size:0.82rem;">
-                  If <span class="math">m > k</span>, by the lemma <span class="math">f(i_k) \le f(j_k) < s(j_{k+1})</span>.
-                  <br />Then <span class="math">j_{k+1}</span> was compatible with <span class="math">i_k</span>! Greedy would not have stopped. Contradiction! <span class="math">\implies k = m</span>.
+                  If <span class="math">m > k</span>, by the lemma <span class="math">f(i<sub>k</sub>) ≤ f(j<sub>k</sub>) < s(j<sub>k+1</sub>)</span>.
+                  <br />Then <span class="math">j<sub>k+1</sub></span> was compatible with <span class="math">i<sub>k</sub></span>! Greedy would not have stopped. Contradiction! <span class="math">⇒ k = m</span>.
                 </p>
               </div>
             </div>
@@ -301,13 +301,13 @@
               <div class="card">
                 <h4>The Interval Partitioning Problem</h4>
                 <p style="font-size:0.85rem;">
-                  Given <span class="math">n</span> lectures with start time <span class="math">s_i</span> and finish time <span class="math">f_i</span>, schedule <strong>all</strong> lectures using the <strong>minimum number of classrooms</strong> such that no two overlapping lectures share a room.
+                  Given <span class="math">n</span> lectures with start time <span class="math">s<sub>i</sub></span> and finish time <span class="math">f<sub>i</sub></span>, schedule <strong>all</strong> lectures using the <strong>minimum number of classrooms</strong> such that no two overlapping lectures share a room.
                 </p>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Structural Lower Bound: Depth <span class="math">d</span></strong>
                   The <strong>depth</strong> of a set of intervals is the maximum number of intervals that overlap at any single point in time:
                   <div class="math-display" style="margin:0.2rem 0;">d = \max_{t} |\{ i : s_i \le t < f_i \}|</div>
-                  <strong>Trivial Bound:</strong> Any valid schedule requires at least <span class="math">d</span> classrooms (<span class="math">\text{OPT} \ge d</span>).
+                  <strong>Trivial Bound:</strong> Any valid schedule requires at least <span class="math">d</span> classrooms (<span class="math">\text{OPT} ≥ d</span>).
                 </div>
               </div>
             </div>
@@ -315,10 +315,10 @@
               <div class="card highlight-card">
                 <h4>Greedy Earliest Start Time Coloring</h4>
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.3rem;">
-                  <li>1. Sort intervals by <strong>start time</strong>: <span class="math">s_1 \le s_2 \le \dots \le s_n</span>.</li>
-                  <li>2. For each interval <span class="math">I_j</span>:
+                  <li>1. Sort intervals by <strong>start time</strong>: <span class="math">s<sub>1</sub> ≤ s<sub>2</sub> ≤ \dots ≤ s<sub>n</sub></span>.</li>
+                  <li>2. For each interval <span class="math">I<sub>j</sub></span>:
                     <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem;">
-                      <li>• If a classroom has freed up before <span class="math">s_j</span>, assign <span class="math">I_j</span> to that room.</li>
+                      <li>• If a classroom has freed up before <span class="math">s<sub>j</sub></span>, assign <span class="math">I<sub>j</sub></span> to that room.</li>
                       <li>• Otherwise, allocate a new classroom.</li>
                     </ul>
                   </li>
@@ -326,7 +326,7 @@
                 <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
                   <strong>Theorem:</strong> Greedy never allocates more than <span class="math">d</span> classrooms!
                   <div class="proof-box" style="margin-top:0.2rem; font-size:0.8rem;">
-                    When interval <span class="math">I_j</span> requires classroom <span class="math">d+1</span>, it means <span class="math">d</span> intervals are currently active at time <span class="math">s_j</span>. Including <span class="math">I_j</span>, that makes <span class="math">d+1</span> mutually overlapping intervals at <span class="math">s_j</span>, contradicting that maximum depth is <span class="math">d</span>!
+                    When interval <span class="math">I<sub>j</sub></span> requires classroom <span class="math">d+1</span>, it means <span class="math">d</span> intervals are currently active at time <span class="math">s<sub>j</sub></span>. Including <span class="math">I<sub>j</sub></span>, that makes <span class="math">d+1</span> mutually overlapping intervals at <span class="math">s<sub>j</sub></span>, contradicting that maximum depth is <span class="math">d</span>!
                   </div>
                 </div>
               </div>
@@ -356,8 +356,8 @@
                   A single resource processes <span class="math">n</span> jobs starting at time <span class="math">s = 0</span>.
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• Each job <span class="math">j</span> has duration <span class="math">t_j > 0</span> and deadline <span class="math">d_j</span>.</li>
-                  <li>• If job <span class="math">j</span> finishes at time <span class="math">C_j</span>, its <strong>lateness</strong> is:
+                  <li>• Each job <span class="math">j</span> has duration <span class="math">t<sub>j</sub> > 0</span> and deadline <span class="math">d<sub>j</sub></span>.</li>
+                  <li>• If job <span class="math">j</span> finishes at time <span class="math">C<sub>j</sub></span>, its <strong>lateness</strong> is:
                     <div class="math-display" style="margin:0.2rem 0;">L_j = \max(0, C_j - d_j)</div>
                   </li>
                   <li>• <strong>Objective:</strong> Minimize the maximum lateness over all jobs:
@@ -377,8 +377,8 @@
                 </div>
                 <div class="counterexample-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
                   <strong>Other Greedy Rules Fail:</strong>
-                  <br />• Shortest processing time (<span class="math">t_j</span>): ignores urgent deadlines.
-                  <br />• Smallest slack (<span class="math">d_j - t_j</span>): job with slack 1 taking 100 units delays job with slack 2 taking 1 unit.
+                  <br />• Shortest processing time (<span class="math">t<sub>j</sub></span>): ignores urgent deadlines.
+                  <br />• Smallest slack (<span class="math">d<sub>j</sub> - t<sub>j</sub></span>): job with slack 1 taking 100 units delays job with slack 2 taking 1 unit.
                 </div>
               </div>
             </div>
@@ -478,7 +478,7 @@
               <div class="card">
                 <h4>The Inversion Concept</h4>
                 <p style="font-size:0.85rem;">
-                  In a schedule <span class="math">S</span>, an <strong>inversion</strong> is a pair of jobs <span class="math">i, j</span> where <span class="math">i</span> is scheduled before <span class="math">j</span>, but <span class="math">d_i > d_j</span>.
+                  In a schedule <span class="math">S</span>, an <strong>inversion</strong> is a pair of jobs <span class="math">i, j</span> where <span class="math">i</span> is scheduled before <span class="math">j</span>, but <span class="math">d<sub>i</sub> > d<sub>j</sub></span>.
                 </p>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Lemma 1:</strong> The EDF schedule has 0 inversions.
@@ -492,7 +492,7 @@
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.3rem;">
                   <li>1. Let <span class="math">\mathcal{O}</span> be an optimal schedule with the minimum number of inversions.</li>
                   <li style="margin-top:0.3rem;">2. If <span class="math">\mathcal{O}</span> has 0 inversions, <span class="math">\mathcal{O}</span> is an EDF schedule, and greedy is optimal!</li>
-                  <li style="margin-top:0.3rem;">3. If <span class="math">\mathcal{O}</span> has <span class="math">\ge 1</span> inversions, pick an adjacent inverted pair <span class="math">i, j</span> (<span class="math">d_i > d_j</span>).</li>
+                  <li style="margin-top:0.3rem;">3. If <span class="math">\mathcal{O}</span> has <span class="math">≥ 1</span> inversions, pick an adjacent inverted pair <span class="math">i, j</span> (<span class="math">d<sub>i</sub> > d<sub>j</sub></span>).</li>
                   <li style="margin-top:0.3rem;">4. Swap <span class="math">i</span> and <span class="math">j</span> to produce schedule <span class="math">\mathcal{O}'</span>:
                     <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem; font-size:0.82rem;">
                       <li>• Jobs other than <span class="math">i, j</span> are untouched (same finish times).</li>
@@ -526,7 +526,7 @@
               <div class="card">
                 <h4>The Caching Problem</h4>
                 <p style="font-size:0.85rem;">
-                  A fast cache holds <span class="math">k</span> memory pages. A sequence of <span class="math">m</span> page requests arrives: <span class="math">d_1, d_2, \dots, d_m</span>.
+                  A fast cache holds <span class="math">k</span> memory pages. A sequence of <span class="math">m</span> page requests arrives: <span class="math">d<sub>1</sub>, d<sub>2</sub>, \dots, d<sub>m</sub></span>.
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• <strong>Cache Hit:</strong> Requested item is in cache (cost 0).</li>
@@ -588,7 +588,7 @@
                 </ul>
                 <div class="card fragment" style="margin-top:0.4rem; border-left:3px solid #10b981; font-size:0.82rem;">
                   <strong>Reduction Lemma:</strong>
-                  Any non-reduced schedule <span class="math">S</span> can be converted into a reduced schedule <span class="math">\bar{S}</span> with <span class="math">\text{misses}(\bar{S}) \le \text{misses}(S)</span>.
+                  Any non-reduced schedule <span class="math">S</span> can be converted into a reduced schedule <span class="math">\bar{S}</span> with <span class="math">\text{misses}(\bar{S}) ≤ \text{misses}(S)</span>.
                   <br /><strong>Conclusion:</strong> We only need to compare Belady's FF with reduced optimal schedules!
                 </div>
               </div>
@@ -615,8 +615,8 @@
               <div class="theorem-box">
                 <h4>Inductive Hypothesis</h4>
                 <p style="font-size:0.85rem;">
-                  Let <span class="math">S_{\text{FF}}</span> be the Farthest-in-Future schedule.
-                  <br /><strong>Claim:</strong> For any step <span class="math">t \in \{1, \dots, m\}</span>, there exists a reduced optimal schedule <span class="math">S</span> that makes the <strong>exact same decisions as <span class="math">S_{\text{FF}}</span> for all steps <span class="math">1, \dots, t</span></strong>.
+                  Let <span class="math">S<sub>\text{FF</sub>}</span> be the Farthest-in-Future schedule.
+                  <br /><strong>Claim:</strong> For any step <span class="math">t ∈ \{1, \dots, m\}</span>, there exists a reduced optimal schedule <span class="math">S</span> that makes the <strong>exact same decisions as <span class="math">S<sub>\text{FF</sub>}</span> for all steps <span class="math">1, \dots, t</span></strong>.
                 </p>
               </div>
             </div>
@@ -624,13 +624,13 @@
               <div class="card highlight-card">
                 <h4>The Exchange Step at Miss <span class="math">t+1</span></h4>
                 <p style="font-size:0.82rem;">
-                  Suppose <span class="math">S</span> and <span class="math">S_{\text{FF}}</span> agree up to step <span class="math">t</span>. At step <span class="math">t+1</span>, a miss occurs:
+                  Suppose <span class="math">S</span> and <span class="math">S<sub>\text{FF</sub>}</span> agree up to step <span class="math">t</span>. At step <span class="math">t+1</span>, a miss occurs:
                 </p>
                 <ul class="clean-list" style="font-size:0.8rem; margin-top:0.2rem;">
-                  <li>• <span class="math">S_{\text{FF}}</span> evicts page <span class="math">e</span> (farthest in future).</li>
-                  <li>• <span class="math">S</span> evicts page <span class="math">f \ne e</span>.</li>
+                  <li>• <span class="math">S<sub>\text{FF</sub>}</span> evicts page <span class="math">e</span> (farthest in future).</li>
+                  <li>• <span class="math">S</span> evicts page <span class="math">f ≠ e</span>.</li>
                   <li>• From step <span class="math">t+2</span> onward, modify <span class="math">S</span> to keep <span class="math">f</span> in cache and treat <span class="math">e</span> as evicted.</li>
-                  <li>• Because <span class="math">e</span> is not requested until after <span class="math">f</span> is requested, the modified schedule will never incur a miss on <span class="math">e</span> before it has already reconciled its cache contents with <span class="math">S_{\text{FF}}</span>!</li>
+                  <li>• Because <span class="math">e</span> is not requested until after <span class="math">f</span> is requested, the modified schedule will never incur a miss on <span class="math">e</span> before it has already reconciled its cache contents with <span class="math">S<sub>\text{FF</sub>}</span>!</li>
                   <li>• Thus, the modified schedule incurs <strong>at most as many misses as <span class="math">S</span></strong>!</li>
                 </ul>
               </div>
@@ -714,13 +714,13 @@ def minimize_max_lateness(jobs: List[Tuple[int, int]]) -> int:
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Counterexample: A very long interval starting early [0, 100) blocks multiple short intervals [1, 2) and [3, 4).">
-                  <strong>A.</strong> Earliest Start Time (<span class="math">\min s_i</span>).
+                  <strong>A.</strong> Earliest Start Time (<span class="math">\min s<sub>i</sub></span>).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Counterexample: An interval of length 2 [10, 20) can overlap two disjoint intervals [0, 11) and [19, 30).">
-                  <strong>B.</strong> Shortest Duration (<span class="math">\min (f_i - s_i)</span>).
+                  <strong>B.</strong> Shortest Duration (<span class="math">\min (f<sub>i</sub> - s<sub>i</sub>)</span>).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Earliest Finish Time frees up the shared resource as early as possible. The 'Greedy Stays Ahead' inductive proof confirms f(i_r) <= f(j_r) for all r, guaranteeing optimality!">
-                  <strong>C.</strong> Earliest Finish Time (<span class="math">\min f_i</span>).
+                  <strong>C.</strong> Earliest Finish Time (<span class="math">\min f<sub>i</sub></span>).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Counterexample: Symmetric graph constructions can cause fewest conflicts to choose an interval that blocks 4 disjoint requests.">
                   <strong>D.</strong> Fewest Conflicts with remaining intervals.
@@ -731,14 +731,14 @@ def minimize_max_lateness(jobs: List[Tuple[int, int]]) -> int:
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> In the exchange argument proof for Minimizing Maximum Lateness, why does swapping an adjacent inversion <span class="math">(i, j)</span> where <span class="math">d_i > d_j</span> not increase the maximum lateness?
+                <strong>Question 2:</strong> In the exchange argument proof for Minimizing Maximum Lateness, why does swapping an adjacent inversion <span class="math">(i, j)</span> where <span class="math">d<sub>i</sub> > d<sub>j</sub></span> not increase the maximum lateness?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Processing times do not have to be equal; the proof holds for arbitrary processing times.">
                   <strong>A.</strong> Because processing times are assumed to be identical.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Job j finishes earlier (f'_j < f_j), so L'_j <= L_j. Job i finishes at the old finish time of j (f'_i = f_j), but because d_i > d_j, L'_i = max(0, f_j - d_i) <= max(0, f_j - d_j) = L_j. Hence max(L'_i, L'_j) <= max(L_i, L_j)!">
-                  <strong>B.</strong> Job <span class="math">j</span> finishes earlier, and job <span class="math">i</span> finishes at <span class="math">f_j</span> with deadline <span class="math">d_i > d_j</span>, bounding <span class="math">L'_i \le L_j</span>.
+                  <strong>B.</strong> Job <span class="math">j</span> finishes earlier, and job <span class="math">i</span> finishes at <span class="math">f<sub>j</sub></span> with deadline <span class="math">d<sub>i</sub> > d<sub>j</sub></span>, bounding <span class="math">L'<sub>i</sub> ≤ L<sub>j</sub></span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Lateness can be strictly positive; the objective is to minimize the maximum lateness, not make it zero.">
                   <strong>C.</strong> Because swapping jobs forces lateness to become 0.

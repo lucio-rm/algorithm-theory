@@ -46,11 +46,11 @@
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>State-Space Trees</h4>
-              <p>Representing combinatorial spaces as Cartesian product trees <span class="math">S_1 \times \dots \times S_n</span> evaluated implicitly via DFS.</p>
+              <p>Representing combinatorial spaces as Cartesian product trees <span class="math">S<sub>1</sub> × \dots × S<sub>n</sub></span> evaluated implicitly via DFS.</p>
             </div>
             <div class="meta-card">
               <h4>Feasibility Pruning</h4>
-              <p>Cutting entire subtrees the moment a partial solution violates problem constraints: <span class="math">P(x_1, \dots, x_k) = \text{False}</span>.</p>
+              <p>Cutting entire subtrees the moment a partial solution violates problem constraints: <span class="math">P(x<sub>1</sub>, \dots, x<sub>k</sub>) = False</span>.</p>
             </div>
             <div class="meta-card">
               <h4>Bitmask Diagnostics</h4>
@@ -58,7 +58,7 @@
             </div>
             <div class="meta-card">
               <h4>Branch-and-Reduce</h4>
-              <p>Exact algorithms for NP-hard problems: Maximum Independent Set in <span class="math">O(1.1996^n)</span> and DPLL 3-SAT.</p>
+              <p>Exact algorithms for NP-hard problems: Maximum Independent Set in <span class="math">O(1.1996<sup>n</sup>)</span> and DPLL 3-SAT.</p>
             </div>
           </div>
           <aside class="notes">
@@ -88,9 +88,9 @@
                   \vec{x} = (x_1, x_2, \dots, x_n) \in S_1 \times S_2 \times \dots \times S_n
                 </div>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• <span class="math">S_i</span> is the finite set of valid choices for the <span class="math">i</span>-th coordinate.</li>
-                  <li>• Size of brute-force space: <span class="math">|S_1| \times |S_2| \times \dots \times |S_n| = \Theta(b^n)</span>.</li>
-                  <li>• For <span class="math">n = 50</span> with <span class="math">|S_i| = 2</span>, <span class="math">2^{50} \approx 1.12 \times 10^{15}</span> states: brute force never finishes.</li>
+                  <li>• <span class="math">S<sub>i</sub></span> is the finite set of valid choices for the <span class="math">i</span>-th coordinate.</li>
+                  <li>• Size of brute-force space: <span class="math">|S<sub>1</sub>| × |S<sub>2</sub>| × \dots × |S<sub>n</sub>| = Θ(b<sup>n</sup>)</span>.</li>
+                  <li>• For <span class="math">n = 50</span> with <span class="math">|S<sub>i</sub>| = 2</span>, <span class="math">2<sup>50</sup> ≈ 1.12 × 10<sup>15</sup></span> states: brute force never finishes.</li>
                 </ul>
               </div>
             </div>
@@ -102,12 +102,12 @@
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• <strong>Root:</strong> Empty assignment <span class="math">()</span> at depth 0.</li>
-                  <li>• <strong>Depth <span class="math">k</span>:</strong> Partial solution <span class="math">(x_1, x_2, \dots, x_k)</span>.</li>
-                  <li>• <strong>Leaves:</strong> Complete assignments <span class="math">(x_1, \dots, x_n)</span>.</li>
+                  <li>• <strong>Depth <span class="math">k</span>:</strong> Partial solution <span class="math">(x<sub>1</sub>, x<sub>2</sub>, \dots, x<sub>k</sub>)</span>.</li>
+                  <li>• <strong>Leaves:</strong> Complete assignments <span class="math">(x<sub>1</sub>, \dots, x<sub>n</sub>)</span>.</li>
                 </ul>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Backtracking Principle:</strong>
-                  Evaluate partial solution <span class="math">(x_1, \dots, x_k)</span>. If it cannot be extended to any valid full solution, <strong>prune the entire subtree</strong> and backtrack to <span class="math">x_{k-1}</span> immediately!
+                  Evaluate partial solution <span class="math">(x<sub>1</sub>, \dots, x<sub>k</sub>)</span>. If it cannot be extended to any valid full solution, <strong>prune the entire subtree</strong> and backtrack to <span class="math">x<sub>k-1</sub></span> immediately!
                 </div>
               </div>
             </div>
@@ -124,7 +124,7 @@
           <div class="slide-header">
             <div>
               <span class="slide-tag">Pruning Mechanics</span>
-              <h2>Feasibility Pruning &amp; The Bounding Predicate <span class="math">P(x_1, \dots, x_k)</span></h2>
+              <h2>Feasibility Pruning &amp; The Bounding Predicate <span class="math">P(x<sub>1</sub>, \dots, x<sub>k</sub>)</span></h2>
             </div>
             <span class="slide-KeyTakeaway">Pruning a node at depth k eliminates |S_{k+1}| × ... × |S_n| leaves in a single constant-time check</span>
           </div>
@@ -140,7 +140,7 @@
                 </div>
                 <div class="theorem-box" style="margin-top:0.3rem; font-size:0.82rem;">
                   <strong>Soundness Condition:</strong>
-                  If <span class="math">P(x_1, \dots, x_k) = \text{False}</span>, then <em>no completion</em> <span class="math">(x_1, \dots, x_k, x_{k+1}, \dots, x_n)</span> can be a valid solution.
+                  If <span class="math">P(x<sub>1</sub>, \dots, x<sub>k</sub>) = False</span>, then <em>no completion</em> <span class="math">(x<sub>1</sub>, \dots, x<sub>k</sub>, x<sub>k+1</sub>, \dots, x<sub>n</sub>)</span> can be a valid solution.
                 </div>
               </div>
             </div>
@@ -151,9 +151,9 @@
                   Suppose each node has branching factor <span class="math">b = 4</span> and depth <span class="math">n = 16</span>.
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• Total leaves in full tree: <span class="math">4^{16} \approx 4.29 \times 10^9</span>.</li>
-                  <li class="fragment">• Pruning a node at <strong>depth 2</strong> eliminates <span class="math">4^{14} \approx 2.68 \times 10^8</span> states at once!</li>
-                  <li class="fragment">• Pruning at <strong>depth 4</strong> eliminates <span class="math">4^{12} \approx 1.67 \times 10^7</span> states!</li>
+                  <li>• Total leaves in full tree: <span class="math">4<sup>16</sup> ≈ 4.29 × 10<sup>9</sup></span>.</li>
+                  <li class="fragment">• Pruning a node at <strong>depth 2</strong> eliminates <span class="math">4<sup>14</sup> ≈ 2.68 × 10<sup>8</sup></span> states at once!</li>
+                  <li class="fragment">• Pruning at <strong>depth 4</strong> eliminates <span class="math">4<sup>12</sup> ≈ 1.67 × 10<sup>7</sup></span> states!</li>
                 </ul>
                 <div class="card fragment" style="margin-top:0.4rem; border-left:3px solid #10b981; font-size:0.82rem;">
                   <strong>Takeaway:</strong> The earlier in the tree a conflict is detected, the larger the exponential subtree pruned away. High-performance backtracking is all about <strong>failing early</strong>!
@@ -182,13 +182,13 @@
               <div class="card">
                 <h4>Problem Statement</h4>
                 <p style="font-size:0.85rem;">
-                  Place <span class="math">N</span> non-attacking queens on an <span class="math">N \times N</span> chessboard such that no two queens share the same row, column, or diagonal.
+                  Place <span class="math">N</span> non-attacking queens on an <span class="math">N × N</span> chessboard such that no two queens share the same row, column, or diagonal.
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• Naive brute force: choose <span class="math">N</span> squares out of <span class="math">N^2</span>:
+                  <li>• Naive brute force: choose <span class="math">N</span> squares out of <span class="math">N<sup>2</sup></span>:
                     <div class="math-display" style="margin:0.2rem 0;">\binom{N^2}{N} \quad (\text{For } N=8: \approx 4.4 \times 10^9 \text{ states})</div>
                   </li>
-                  <li>• Permutation formulation: exactly one queen per row. Vector <span class="math">\vec{q} = (q_0, q_1, \dots, q_{N-1})</span> where <span class="math">q_r</span> is the column in row <span class="math">r</span>. Search space drops to <span class="math">N! = 40,320</span> states!</li>
+                  <li>• Permutation formulation: exactly one queen per row. Vector <span class="math">\vec{q} = (q<sub>0</sub>, q<sub>1</sub>, \dots, q<sub>N-1</sub>)</span> where <span class="math">q<sub>r</sub></span> is the column in row <span class="math">r</span>. Search space drops to <span class="math">N! = 40,320</span> states!</li>
                 </ul>
               </div>
             </div>
@@ -196,12 +196,12 @@
               <div class="theorem-box">
                 <h4>Diagonal Collision Invariants</h4>
                 <p style="font-size:0.85rem;">
-                  Two queens at <span class="math">(r_1, c_1)</span> and <span class="math">(r_2, c_2)</span> conflict if and only if:
+                  Two queens at <span class="math">(r<sub>1</sub>, c<sub>1</sub>)</span> and <span class="math">(r<sub>2</sub>, c<sub>2</sub>)</span> conflict if and only if:
                 </p>
                 <ol class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>1. <strong>Column conflict:</strong> <span class="math">c_1 = c_2</span></li>
-                  <li>2. <strong>Main diagonal (\):</strong> Slope is <span class="math">+1 \implies r_1 - c_1 = r_2 - c_2</span>. Constant difference!</li>
-                  <li>3. <strong>Anti-diagonal (/):</strong> Slope is <span class="math">-1 \implies r_1 + c_1 = r_2 + c_2</span>. Constant sum!</li>
+                  <li>1. <strong>Column conflict:</strong> <span class="math">c<sub>1</sub> = c<sub>2</sub></span></li>
+                  <li>2. <strong>Main diagonal (\):</strong> Slope is <span class="math">+1 ⇒ r<sub>1</sub> - c<sub>1</sub> = r<sub>2</sub> - c<sub>2</sub></span>. Constant difference!</li>
+                  <li>3. <strong>Anti-diagonal (/):</strong> Slope is <span class="math">-1 ⇒ r<sub>1</sub> + c<sub>1</sub> = r<sub>2</sub> + c<sub>2</sub></span>. Constant sum!</li>
                 </ol>
                 <div class="math-display fragment" style="margin:0.3rem 0; color:#f43f5e; font-weight:bold;">
                   |r_1 - r_2| = |c_1 - c_2| \iff \text{Diagonal Attack!}
@@ -427,13 +427,13 @@ def backtrack(row):
               <div class="card">
                 <h4><span class="math">k</span>-Coloring Problem</h4>
                 <p style="font-size:0.85rem;">
-                  Assign one of <span class="math">k</span> colors to each vertex <span class="math">v \in V</span> such that no two adjacent vertices share the same color:
+                  Assign one of <span class="math">k</span> colors to each vertex <span class="math">v ∈ V</span> such that no two adjacent vertices share the same color:
                 </p>
                 <div class="math-display">
                   (u, v) \in E \implies c(u) \ne c(v)
                 </div>
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
-                  NP-complete for <span class="math">k \ge 3</span>.
+                  NP-complete for <span class="math">k ≥ 3</span>.
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.5rem;">
@@ -479,13 +479,13 @@ def backtrack(row):
               <div class="card">
                 <h4>Maximum Independent Set (MIS)</h4>
                 <p style="font-size:0.85rem;">
-                  Find maximum cardinality subset <span class="math">S \subseteq V</span> such that no two vertices in <span class="math">S</span> share an edge.
+                  Find maximum cardinality subset <span class="math">S ⊆ V</span> such that no two vertices in <span class="math">S</span> share an edge.
                 </p>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Simple Branching:</strong> Pick vertex <span class="math">v</span>:
                   <ul class="clean-list" style="margin-top:0.2rem;">
-                    <li>• Case 1 (<span class="math">v \in S</span>): All neighbors <span class="math">N(v)</span> cannot be in <span class="math">S</span>. Recurse on <span class="math">G \setminus (\{v\} \cup N(v))</span>.</li>
-                    <li>• Case 2 (<span class="math">v \notin S</span>): Recurse on <span class="math">G \setminus \{v\}</span>.</li>
+                    <li>• Case 1 (<span class="math">v ∈ S</span>): All neighbors <span class="math">N(v)</span> cannot be in <span class="math">S</span>. Recurse on <span class="math">G \setminus (\{v\} ∪ N(v))</span>.</li>
+                    <li>• Case 2 (<span class="math">v ∉ S</span>): Recurse on <span class="math">G \setminus \{v\}</span>.</li>
                   </ul>
                 </div>
               </div>
@@ -494,17 +494,17 @@ def backtrack(row):
               <div class="card highlight-card">
                 <h4>Polynomial Reduction Rules (Reduce Phase)</h4>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• <strong>Degree 0:</strong> Vertex <span class="math">v</span> has no neighbors. Always include <span class="math">v</span>! <span class="math">\implies S = S \cup \{v\}</span>.</li>
+                  <li>• <strong>Degree 0:</strong> Vertex <span class="math">v</span> has no neighbors. Always include <span class="math">v</span>! <span class="math">⇒ S = S ∪ \{v\}</span>.</li>
                   <li>• <strong>Degree 1:</strong> Vertex <span class="math">v</span> has single neighbor <span class="math">u</span>. Always include <span class="math">v</span> over <span class="math">u</span>! (Discard <span class="math">u</span>).</li>
-                  <li>• <strong>Domination:</strong> If <span class="math">N(u) \subseteq N(v)</span>, discarding <span class="math">v</span> is always safe.</li>
+                  <li>• <strong>Domination:</strong> If <span class="math">N(u) ⊆ N(v)</span>, discarding <span class="math">v</span> is always safe.</li>
                 </ul>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
                   <strong>Branch on Maximum Degree Vertex:</strong>
-                  If all vertices have degree <span class="math">\ge 3</span>, pick <span class="math">v</span> with maximum degree <span class="math">d \ge 3</span>:
+                  If all vertices have degree <span class="math">≥ 3</span>, pick <span class="math">v</span> with maximum degree <span class="math">d ≥ 3</span>:
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
                     T(n) \le T(n - 1) + T(n - 1 - d) \implies O(1.38^n)
                   </div>
-                  Modern branch-and-reduce with folding achieves <span class="math">O(1.1996^n)</span>!
+                  Modern branch-and-reduce with folding achieves <span class="math">O(1.1996<sup>n</sup>)</span>!
                 </div>
               </div>
             </div>
@@ -530,7 +530,7 @@ def backtrack(row):
               <div class="card">
                 <h4>The 3-SAT Problem</h4>
                 <p style="font-size:0.85rem;">
-                  Given boolean formula in CNF: <span class="math">\Phi = \bigwedge_{j=1}^m (l_{j,1} \lor l_{j,2} \lor l_{j,3})</span>. Find truth assignment <span class="math">\tau : X \to \{0, 1\}</span> satisfying all clauses.
+                  Given boolean formula in CNF: <span class="math">Φ = \bigwedge<sub>j=1</sub><sup>m</sup> (l<sub>j,1</sub> ∨ l<sub>j,2</sub> ∨ l<sub>j,3</sub>)</span>. Find truth assignment <span class="math">τ : X \to \{0, 1\}</span> satisfying all clauses.
                 </p>
                 <div class="theorem-box" style="margin-top:0.4rem; font-size:0.82rem;">
                   <strong>DPLL Core Engine:</strong>
@@ -547,7 +547,7 @@ def backtrack(row):
                     <br />Cascading unit propagations simplify huge chains of variables without branching!
                   </li>
                   <li style="margin-top:0.4rem;"><strong>2. Pure Literal Elimination:</strong>
-                    <br />If a variable <span class="math">x</span> appears with only one polarity across all unresolved clauses (only <span class="math">x</span>, never <span class="math">\neg x</span>), set <span class="math">x</span> to make that literal True.
+                    <br />If a variable <span class="math">x</span> appears with only one polarity across all unresolved clauses (only <span class="math">x</span>, never <span class="math">≠g x</span>), set <span class="math">x</span> to make that literal True.
                   </li>
                 </ol>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
@@ -577,11 +577,11 @@ def backtrack(row):
               <div class="card">
                 <h4>The Knight's Tour Problem</h4>
                 <p style="font-size:0.85rem;">
-                  Find a sequence of 64 moves for a knight on an <span class="math">8 \times 8</span> chessboard such that every square is visited exactly once (Hamiltonian path).
+                  Find a sequence of 64 moves for a knight on an <span class="math">8 × 8</span> chessboard such that every square is visited exactly once (Hamiltonian path).
                 </p>
                 <div class="counterexample-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
                   <strong>Why Naive Backtracking Fails:</strong>
-                  <br />Search space size: roughly <span class="math">8^{64} \approx 6 \times 10^{57}</span> states.
+                  <br />Search space size: roughly <span class="math">8<sup>64</sup> ≈ 6 × 10<sup>57</sup></span> states.
                   <br />Naive DFS explores arbitrary deep paths that leave isolated corner squares unvisitable, spending billions of years backtracking!
                 </div>
               </div>
@@ -627,7 +627,7 @@ def backtrack(row):
                   Many combinatorial problems possess geometric or algebraic automorphism groups:
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• <strong>Chessboard Symmetry (<span class="math">D_4</span>):</strong> 4 rotations (0°, 90°, 180°, 270°) and 4 reflections (horizontal, vertical, 2 diagonals) = <strong>8-fold symmetry</strong>!</li>
+                  <li>• <strong>Chessboard Symmetry (<span class="math">D<sub>4</sub></span>):</strong> 4 rotations (0°, 90°, 180°, 270°) and 4 reflections (horizontal, vertical, 2 diagonals) = <strong>8-fold symmetry</strong>!</li>
                   <li>• Without symmetry breaking, backtracking discovers the same fundamental solution 8 separate times, exploring 8 identical subtrees!</li>
                 </ul>
               </div>
@@ -717,20 +717,20 @@ def backtrack(row):
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> In the <span class="math">N</span>-Queens problem with queens at <span class="math">(r_1, c_1)</span> and <span class="math">(r_2, c_2)</span>, which algebraic condition indicates that they attack each other along a diagonal?
+                <strong>Question 1:</strong> In the <span class="math">N</span>-Queens problem with queens at <span class="math">(r<sub>1</sub>, c<sub>1</sub>)</span> and <span class="math">(r<sub>2</sub>, c<sub>2</sub>)</span>, which algebraic condition indicates that they attack each other along a diagonal?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="r_1 + c_1 = r_2 - c_2 does not correspond to a linear diagonal slope.">
-                  <strong>A.</strong> <span class="math">r_1 + c_1 = r_2 - c_2</span>
+                  <strong>A.</strong> <span class="math">r<sub>1</sub> + c<sub>1</sub> = r<sub>2</sub> - c<sub>2</sub></span>
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Two queens attack along a diagonal if the absolute row difference equals the absolute column difference: |r_1 - r_2| = |c_1 - c_2|. This corresponds to r_1 - c_1 = r_2 - c_2 (main diagonal) or r_1 + c_1 = r_2 + c_2 (anti-diagonal)!">
-                  <strong>B.</strong> <span class="math">|r_1 - r_2| = |c_1 - c_2|</span> (or equivalently, <span class="math">r_1 - c_1 = r_2 - c_2</span> or <span class="math">r_1 + c_1 = r_2 + c_2</span>).
+                  <strong>B.</strong> <span class="math">|r<sub>1</sub> - r<sub>2</sub>| = |c<sub>1</sub> - c<sub>2</sub>|</span> (or equivalently, <span class="math">r<sub>1</sub> - c<sub>1</sub> = r<sub>2</sub> - c<sub>2</sub></span> or <span class="math">r<sub>1</sub> + c<sub>1</sub> = r<sub>2</sub> + c<sub>2</sub></span>).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="r_1 * c_2 = r_2 * c_1 is a cross-product for collinearity with the origin, not diagonal alignment.">
-                  <strong>C.</strong> <span class="math">r_1 \cdot c_2 = r_2 \cdot c_1</span>
+                  <strong>C.</strong> <span class="math">r<sub>1</sub> · c<sub>2</sub> = r<sub>2</sub> · c<sub>1</sub></span>
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="c_1 = c_2 is a vertical column conflict, not a diagonal attack.">
-                  <strong>D.</strong> <span class="math">c_1 = c_2</span>
+                  <strong>D.</strong> <span class="math">c<sub>1</sub> = c<sub>2</sub></span>
                 </button>
               </div>
               <div class="quiz-feedback"></div>
