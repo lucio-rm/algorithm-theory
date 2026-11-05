@@ -260,7 +260,7 @@ Partition the cut arcs into those from $s$ to $T \cap P^+$ and those from $S \ca
   1. Clearly, if $w_z + g_z < w_i$ for some team $i$, team $z$ is trivially eliminated. Assume $w_z + g_z \ge w_i$ for all $i$.
   2. Construct a flow network $\mathcal{N}_z$:
      - Source $s$, game nodes $\{i, j\}$ for all $i, j \neq z$, team nodes $i$ for all $i \neq z$, sink $t$.
-     - Capacities: $c(s, $\{i, j\}) = g_{ij}$, $c(\{i, j\}, i) = \infty$, $c(\{i, j\}, j) = \infty$, $c(i, t) = w_z + g_z - w_i$.
+     - Capacities: $c(s, \{i, j\}) = g_{ij}$, $c(\{i, j\}, i) = \infty$, $c(\{i, j\}, j) = \infty$, $c(i, t) = w_z + g_z - w_i$.
   3. Prove that team $z$ is NOT mathematically eliminated if and only if the maximum flow in $\mathcal{N}_z$ saturates all edges exiting $s$: $|f^*| = \sum_{i < j, i,j \neq z} g_{ij}$.
   4. If $|f^*| < \sum g_{ij}$, let $(S, T)$ be a minimum cut. Let $R = S \cap \text{Teams}$.
      Prove that $R$ is a **Certificate of Elimination**: show that the average number of wins that teams in $R$ must achieve exceeds $w_z + g_z$.

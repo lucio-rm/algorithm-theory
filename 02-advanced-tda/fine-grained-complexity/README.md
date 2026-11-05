@@ -114,7 +114,7 @@ Given two sets $A, B \subset \{0, 1\}^d$ of size $|A| = |B| = N$, decide whether
 **Theorem 4.3 (Backurs & Indyk, *STOC* 2015).** *Unless SETH is false, computing the Edit Distance between two strings of length $N$ requires $\Omega(N^{2 - o(1)})$ time.*
 
 *Construction Sketch*:
-- Given two sets of $N$ vectors $A, B \subset \{0, 1\}^d$, map each vector $a \in A$ and $b \in B$ to string gadgets $G_A(a)$ and $G_B(b)$ over a constant alphabet $\Sigma = \{0, 1, \#, \$\}$.
+- Given two sets of $N$ vectors $A, B \subset \{0, 1\}^d$, map each vector $a \in A$ and $b \in B$ to string gadgets $G_A(a)$ and $G_B(b)$ over a constant alphabet $\Sigma = \{0, 1, \#, \diamondsuit\}$.
 - The gadgets are engineered such that:
   $$\text{ED}(G_A(a), G_B(b)) = \begin{cases} L & \text{if } \langle a, b \rangle = 0 \text{ (orthogonal)} \\ L + 1 & \text{if } \langle a, b \rangle > 0 \text{ (non-orthogonal)} \end{cases}$$
 - Concatenating all $N$ vector gadgets with balancing separator sequences forces the global alignment to align gadgets one-to-one, deciding OV in $O(N^2)$ time. An $O(N^{2 - \epsilon})$ edit distance algorithm would solve OV in $O(N^{2 - \epsilon})$ time, refuting SETH.
