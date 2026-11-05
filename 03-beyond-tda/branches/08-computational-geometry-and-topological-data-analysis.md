@@ -509,3 +509,130 @@ $$P = \text{diag}(u) K \text{diag}(v) = 0.3655 \begin{pmatrix} 1 & 0.3679 \\ 0.3
   - Col 2: $0.1345 + 0.3655 = 0.5000 = b_2$.
 The transport plan has converged in a single iteration to the exact optimal regularized solution. $\blacksquare$
 </details>
+
+---
+
+### Exercise 4 (Level 2: Computational Topology — Vietoris–Rips vs. Čech Interleaving)
+**Problem**: For a finite point set $P \subset \mathbb{R}^d$ and spatial scale $\epsilon > 0$, define the Čech complex $\check{C}(P, \epsilon)$ and the Vietoris–Rips complex $\text{VR}(P, 2\epsilon)$.
+1. State the **Nerve Theorem** and explain why the Čech complex is homotopy equivalent to the union of balls $\bigcup_{p \in P} B(p, \epsilon)$.
+2. Prove the topological interleaving inclusion:
+   $$\check{C}(P, \epsilon) \subseteq \text{VR}(P, 2\epsilon) \subseteq \check{C}(P, 2\epsilon)$$
+   and explain why computational pipelines prefer Vietoris–Rips over Čech complexes despite the topological distortion.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: The Nerve Theorem and Čech Complex.**
+The Čech complex $\check{C}(P, \epsilon)$ is the nerve of the family of closed balls $\mathcal{U} = \{B(p, \epsilon)\}_{p \in P}$:
+$$\sigma = [p_0, \dots, p_k] \in \check{C}(P, \epsilon) \iff \bigcap_{i=0}^k B(p_i, \epsilon) \ne \emptyset$$
+Since Euclidean balls in $\mathbb{R}^d$ are convex, any non-empty intersection of closed balls is also convex, and hence contractible (all higher homotopy groups vanish).
+By the **Leray Nerve Theorem** (1945), if a collection of closed sets has contractible non-empty finite intersections, then the nerve of the collection is homotopy equivalent to its union:
+$$\check{C}(P, \epsilon) \simeq \bigcup_{p \in P} B(p, \epsilon)$$
+Thus, the Čech complex preserves the exact topological invariants (homology groups $H_k$, Betti numbers $\beta_k$) of the continuous union of balls.
+
+**Step 2: Proving the Interleaving Inclusions.**
+- **First Inclusion ($\check{C}(P, \epsilon) \subseteq \text{VR}(P, 2\epsilon)$):**
+  Suppose $\sigma = [p_0, \dots, p_k] \in \check{C}(P, \epsilon)$.
+  Then there exists a common intersection point $x \in \bigcap_{i=0}^k B(p_i, \epsilon)$.
+  For any pair of vertices $p_i, p_j \in \sigma$:
+  $$\|p_i - p_j\|_2 \le \|p_i - x\|_2 + \|x - p_j\|_2 \le \epsilon + \epsilon = 2\epsilon$$
+  By definition, the Vietoris–Rips complex $\text{VR}(P, 2\epsilon)$ contains simplex $\sigma$ if and only if all pairwise distances satisfy $\|p_i - p_j\|_2 \le 2\epsilon$.
+  Since every pair in $\sigma$ satisfies this condition, $\sigma \in \text{VR}(P, 2\epsilon)$.
+- **Second Inclusion ($\text{VR}(P, 2\epsilon) \subseteq \check{C}(P, 2\epsilon)$):**
+  Suppose $\sigma = [p_0, \dots, p_k] \in \text{VR}(P, 2\epsilon)$.
+  Then for any $p_i, p_j \in \sigma$, $\|p_i - p_j\|_2 \le 2\epsilon$.
+  In particular, taking $p_0$ as the center, for every other vertex $p_i$, $\|p_i - p_0\|_2 \le 2\epsilon \implies p_0 \in B(p_i, 2\epsilon)$.
+  Therefore, $p_0 \in \bigcap_{i=0}^k B(p_i, 2\epsilon)$, which proves the intersection of balls of radius $2\epsilon$ is non-empty.
+  Thus, $\sigma \in \check{C}(P, 2\epsilon)$.
+
+Combining both inclusions yields the interleaving:
+$$\check{C}(P, \epsilon) \subseteq \text{VR}(P, 2\epsilon) \subseteq \check{C}(P, 2\epsilon) \qquad \blacksquare$$
+
+**Step 3: Computational Trade-off.**
+Computing the Čech complex requires checking whether $k+1$ balls in $\mathbb{R}^d$ share a common point of intersection, which requires solving non-linear mini-ball optimization problems for every subset of size up to $k+1$.
+In contrast, the Vietoris–Rips complex is a **clique complex**: its structure is completely determined by its 1-skeleton (the graph of pairwise distances $\le 2\epsilon$). Once the graph edges are identified, higher-dimensional simplices are added purely by finding cliques, which is substantially faster in practice and avoids geometric intersection tests. $\blacksquare$
+</details>
+
+---
+
+### Exercise 5 (Level 4: Discrete Geometry — Parabolic Lifting and Voronoi Polyhedra)
+**Problem**: Consider $n$ points $P = \{p_1, \dots, p_n\} \subset \mathbb{R}^d$. Define the **Parabolic Lifting Map** $\Pi: \mathbb{R}^d \to \mathbb{R}^{d+1}$ by:
+$$\Pi(x) = (x_1, x_2, \dots, x_d, \|x\|^2)$$
+1. Prove that the Voronoi cell of point $p_i$ corresponds to the upper envelope of tangent hyperplanes to the paraboloid $x_{d+1} = \|x\|^2$ at the lifted points $\Pi(p_i)$.
+2. Use McMullen's Upper Bound Theorem on convex polyhedra in $\mathbb{R}^{d+1}$ to derive the maximum combinatorial complexity of the Voronoi diagram and Delaunay triangulation in dimension $d$.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: Parabolic Lifting Equivalence.**
+Consider the paraboloid $\mathcal{P} \subset \mathbb{R}^{d+1}$ given by the equation $x_{d+1} = \sum_{j=1}^d x_j^2 = \|x\|^2$.
+The gradient of $F(x, x_{d+1}) = \|x\|^2 - x_{d+1}$ at lifted point $\Pi(p_i) = (p_i, \|p_i\|^2)$ is:
+$$\nabla F = (2p_i, -1)$$
+The tangent hyperplane $H_i$ to the paraboloid at $\Pi(p_i)$ has equation:
+$$2 \langle p_i, x \rangle - x_{d+1} = \|p_i\|^2 \implies x_{d+1} = 2 \langle p_i, x \rangle - \|p_i\|^2$$
+Now evaluate the vertical distance from any point $(x, \|x\|^2)$ on the paraboloid down to the tangent hyperplane $H_i$:
+$$\Delta(x, H_i) = \|x\|^2 - (2 \langle p_i, x \rangle - \|p_i\|^2) = \|x\|^2 - 2 \langle p_i, x \rangle + \|p_i\|^2 = \|x - p_i\|^2$$
+Notice this astonishing identity:
+*The vertical distance from the paraboloid at $x$ down to the tangent hyperplane $H_i$ is exactly equal to the squared Euclidean distance $\|x - p_i\|^2$ in the base space $\mathbb{R}^d$!*
+
+Therefore, a point $x \in \mathbb{R}^d$ is closer to $p_i$ than to any other site $p_j$ if and only if:
+$$\|x - p_i\|^2 \le \|x - p_j\|^2 \iff \Delta(x, H_i) \le \Delta(x, H_j) \iff H_i(x) \ge H_j(x)$$
+Thus, the tangent hyperplane $H_i$ is the highest (upper envelope) among all $\{H_1, \dots, H_n\}$ at point $x$.
+The Voronoi cells in $\mathbb{R}^d$ are precisely the vertical projections of the facets of the upper convex polyhedron formed by the intersection of halfspaces above the tangent hyperplanes.
+Dually, the Delaunay triangulation in $\mathbb{R}^d$ is the vertical projection of the lower convex hull of the lifted points $\{\Pi(p_1), \dots, \Pi(p_n)\} \subset \mathbb{R}^{d+1}$. $\blacksquare$
+
+**Step 2: Combinatorial Complexity via McMullen's Upper Bound Theorem.**
+The Delaunay triangulation is the projection of the lower convex hull of $n$ points in dimension $D = d + 1$.
+By **McMullen's Upper Bound Theorem** (1970), the maximum number of faces of all dimensions of a convex polytope with $n$ vertices in dimension $D$ is achieved by the cyclic polytope $C(n, D)$, and the number of facets is:
+$$f_{D-1} \le \binom{n - \lfloor (D+1)/2 \rfloor}{\lfloor D/2 \rfloor} + \binom{n - \lfloor D/2 \rfloor - 1}{\lfloor (D-1)/2 \rfloor} = \Theta\left(n^{\lfloor D/2 \rfloor}\right)$$
+Substituting $D = d + 1$:
+$$f_d = \Theta\left(n^{\lfloor (d+1)/2 \rfloor}\right) = \Theta\left(n^{\lceil d/2 \rceil}\right)$$
+- In dimension $d = 2$: complexity is $\Theta(n^{\lceil 2/2 \rceil}) = \Theta(n)$.
+- In dimension $d = 3$: complexity is $\Theta(n^{\lceil 3/2 \rceil}) = \Theta(n^2)$.
+- In dimension $d = 4$: complexity is $\Theta(n^{\lceil 4/2 \rceil}) = \Theta(n^2)$.
+- In general dimension $d$: complexity is $\Theta(n^{\lceil d/2 \rceil})$.
+This proves that 2D Voronoi diagrams have linear complexity $O(n)$, while in dimensions $d \ge 3$ the complexity can grow as $\Omega(n^2)$ or higher. $\blacksquare$
+</details>
+
+---
+
+### Exercise 6 (Level 5: Research Frontier — Bottleneck Stability of Persistence Diagrams)
+**Problem**: State the **Bottleneck Stability Theorem** of Cohen-Steiner, Edelsbrunner, and Harer (2007) for persistent homology. Let $f, g: X \to \mathbb{R}$ be two tame Lipschitz functions on a triangulable space $X$. Prove that the bottleneck distance between their persistence diagrams satisfies:
+$$d_B(\text{Dgm}_k(f), \text{Dgm}_k(g)) \le \|f - g\|_\infty$$
+Explain why this theorem guarantees that persistent topological features are robust against empirical measurement noise.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: Bottleneck Distance Definition.**
+Let $\text{Dgm}(f)$ and $\text{Dgm}(g)$ be the multiset of persistence points $(b_i, d_i)$ in the half-plane $\Omega = \{(b, d) \in \mathbb{R}^2 : b < d\}$, augmented with all points on the diagonal $\Delta = \{(x, x) : x \in \mathbb{R}\}$ counted with infinite multiplicity (allowing points with short lifespans to be matched to the diagonal).
+The **Bottleneck Distance** is:
+$$d_B(\text{Dgm}(f), \text{Dgm}(g)) = \inf_{\gamma} \sup_{p \in \text{Dgm}(f)} \|p - \gamma(p)\|_\infty$$
+where $\gamma: \text{Dgm}(f) \to \text{Dgm}(g)$ ranges over all bijections between the augmented multisets, and $\|(b_1, d_1) - (b_2, d_2)\|_\infty = \max(|b_1 - b_2|, |d_1 - d_2|)$.
+
+**Step 2: Proof via Algebraic Interleaving.**
+Let $\delta = \|f - g\|_\infty = \sup_{x \in X} |f(x) - g(x)|$.
+Then for any spatial threshold $\alpha \in \mathbb{R}$:
+$$f(x) \le \alpha \implies g(x) \le \alpha + \delta$$
+$$g(x) \le \alpha \implies f(x) \le \alpha + \delta$$
+Let $F_\alpha = f^{-1}(-\infty, \alpha]$ and $G_\alpha = g^{-1}(-\infty, \alpha]$ be the sublevel sets.
+These inequalities induce continuous inclusion maps:
+$$F_\alpha \hookrightarrow G_{\alpha + \delta} \hookrightarrow F_{\alpha + 2\delta}$$
+Applying the homology functor $H_k(-; \mathbb{F})$ translates these topological inclusions into a sequence of vector spaces and linear maps:
+$$U_\alpha \xrightarrow{\phi_\alpha} V_{\alpha + \delta} \xrightarrow{\psi_{\alpha + \delta}} U_{\alpha + 2\delta}$$
+where $U_\alpha = H_k(F_\alpha)$ and $V_\alpha = H_k(G_\alpha)$ are persistence modules over $\mathbb{R}$.
+Notice that the composition $\psi_{\alpha + \delta} \circ \phi_\alpha: U_\alpha \to U_{\alpha + 2\delta}$ is the internal transition map of the persistence module $U$ shifting the index by $2\delta$.
+This property defines an **algebraic $\delta$-interleaving** between persistence modules $U$ and $V$.
+
+By the **Algebraic Interleaving Theorem** (Chazal, Cohen-Steiner, Glisse, Guibas, Oudot 2009):
+*Two tame persistence modules $U$ and $V$ are $\delta$-interleaved if and only if the bottleneck distance between their barcode interval decompositions satisfies:*
+$$d_B(\text{Dgm}(U), \text{Dgm}(V)) \le \delta$$
+Since the sublevel persistence modules are $\delta$-interleaved with $\delta = \|f - g\|_\infty$, we directly conclude:
+$$d_B(\text{Dgm}_k(f), \text{Dgm}_k(g)) \le \|f - g\|_\infty \qquad \blacksquare$$
+
+**Step 3: Engineering Consequence for Data Analysis.**
+Suppose a dataset is sampled from an underlying manifold $M$ corrupted by measurement noise: $\tilde{P} = P + \eta$, where $\|\eta\|_\infty \le \epsilon$.
+The Bottleneck Stability Theorem guarantees that every topological feature with lifespan $d - b > 2\epsilon$ in the persistence diagram **must survive**: its birth and death coordinates shift by at most $\epsilon$, and it can never be destroyed or matched to the diagonal!
+Conversely, all spurious topological artifacts created by the noise have lifespans $d - b \le 2\epsilon$ and lie within distance $\epsilon$ of the diagonal.
+This provides a mathematically rigorous threshold to distinguish true geometric signal from noise: features far from the diagonal are provably real properties of the underlying manifold. $\blacksquare$
+</details>

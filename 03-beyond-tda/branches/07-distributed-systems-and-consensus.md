@@ -570,3 +570,125 @@ Under any execution schedule (e.g., synchronous or sequential):
 Exactly **one** machine (Machine 0) is enabled!
 The system has entered the legitimate set. Machine 0 will increment to 1, which propagates to 1, then 2, then 3 sequentially, maintaining closure. Convergence required at most 3 steps. $\blacksquare$
 </details>
+
+---
+
+### Exercise 4 (Level 2: Distributed Impossibility — The FLP Commutativity Diamond Lemma)
+**Problem**: In the Fischer–Lynch–Paterson (FLP) impossibility proof, consider an asynchronous distributed system configuration $C$. Let $e_1 = (p_1, m_1)$ and $e_2 = (p_2, m_2)$ be two events occurring at distinct processes $p_1 \ne p_2$, both applicable to $C$.
+1. Prove the **Commutativity Diamond Lemma**: the event schedules $e_1 e_2$ and $e_2 e_1$ are both applicable to $C$ and lead to the exact same resulting configuration: $e_2(e_1(C)) = e_1(e_2(C))$.
+2. Explain why this diamond property is the mathematical mechanism that allows an adversary to indefinitely postpone consensus termination without violating liveness.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: Proof of Commutativity.**
+A configuration $C$ is defined by the internal states of all processes $(s_p)_{p \in \Pi}$ and the set of in-transit messages $M$ in the message buffer.
+Let $e_1 = (p_1, m_1)$ and $e_2 = (p_2, m_2)$ with $p_1 \ne p_2$.
+- When $e_1$ is applied to $C$:
+  - The state of $p_1$ updates: $s_{p_1}' = \delta_1(s_{p_1}, m_1)$.
+  - Message $m_1$ is removed from the network buffer $M$.
+  - A set of newly generated messages $M_1$ is added to $M$.
+  - The states of all other processes $p \ne p_1$ remain completely unchanged. In particular, the state of $p_2$ is identical to its state in $C$.
+- When $e_2$ is subsequently applied to $e_1(C)$:
+  - Process $p_2$ transitions based on its unchanged state $s_{p_2}$ and message $m_2$: $s_{p_2}' = \delta_2(s_{p_2}, m_2)$.
+  - Message $m_2$ is removed from the buffer, and new messages $M_2$ are added.
+- The state of all processes in $e_2(e_1(C))$ is:
+  $$s(e_2(e_1(C))) = (s_{p_1}', s_{p_2}', s_{p_3}, \dots, s_{p_n})$$
+  and the message buffer is:
+  $$M(e_2(e_1(C))) = (M \setminus \{m_1, m_2\}) \cup M_1 \cup M_2$$
+- Because set operations $\setminus$ and $\cup$ and independent state transitions commute, applying $e_1$ to $e_2(C)$ produces the exact same process states and buffer contents:
+  $$e_1(e_2(C)) = e_2(e_1(C)) \qquad \blacksquare$$
+
+**Step 2: Role in the Bivalent Adversarial Schedule.**
+In FLP, a configuration $C$ is *bivalent* if both 0 and 1 are reachable outcomes from it.
+The adversary's goal is to keep the system trapped in bivalent configurations forever.
+Suppose the adversary delays event $e$ and explores an alternating sequence of events $e'$ at other processes. By the Commutativity Lemma, if the adversary schedules $e'$ before $e$ or $e$ before $e'$, the resulting configurations must converge at the bottom of the diamond.
+If one branch led to a 0-valent configuration and the other to a 1-valent configuration, the common configuration $e_2(e_1(C))$ would have to be both 0-valent and 1-valent simultaneously, which is an immediate contradiction.
+Thus, the adversary can always find a critical step where applying $e$ maintains bivalence, sustaining an infinite non-terminating execution. $\blacksquare$
+</details>
+
+---
+
+### Exercise 5 (Level 4: Consensus Protocols — Paxos Quorum Log Completeness Invariant)
+**Problem**: In the Paxos consensus protocol, explain why a proposer in Phase 2 (Accept) is strictly forbidden from proposing its own client value if any acceptor in Phase 1b (Promise) responded with a previously accepted value. State the Paxos Invariant and prove that once a value $v$ is chosen at proposal number $n$, any proposal with number $n' > n$ must also propose $v$.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: The Phase 2 Value Selection Rule.**
+In Paxos:
+- In Phase 1a, proposer sends `Prepare(n)`.
+- In Phase 1b, acceptors in a majority quorum $Q_1$ promise not to accept proposals $< n$, and return the highest-numbered proposal they have already accepted, $(n_v, v)$, if any.
+- In Phase 2a, the proposer selects value $v^*$:
+  - If no acceptor in $Q_1$ has accepted any proposal, the proposer may propose its own arbitrary client value $v^* = v_{\text{client}}$.
+  - If *at least one* acceptor in $Q_1$ reported having accepted a value, the proposer **must** set $v^*$ to be the value associated with the **highest proposal number** among all Phase 1b responses.
+
+**Step 2: Proof of the Paxos Safety Invariant.**
+**Theorem**: *If a value $v$ is chosen at proposal number $n$, then every proposal chosen or proposed with number $n' > n$ has value $v$.*
+
+*Proof by Induction on $n'$:*
+- **Base Case ($n' = n + 1$):**
+  Since $v$ was chosen at proposal number $n$, by definition, a majority quorum $Q_{\text{accept}}$ accepted $(n, v)$.
+  Now consider proposal $n+1$. To propose in Phase 2, the proposer must collect promises from a majority quorum $Q_{\text{promise}}$.
+  By the Pigeonhole Principle, since $Q_{\text{accept}}$ and $Q_{\text{promise}}$ are both majorities of the total nodes $N$:
+  $$|Q_{\text{accept}} \cap Q_{\text{promise}}| \ge \left(\left\lfloor \frac{N}{2} \right\rfloor + 1\right) + \left(\left\lfloor \frac{N}{2} \right\rfloor + 1\right) - N \ge 1$$
+  There exists at least one node $u \in Q_{\text{accept}} \cap Q_{\text{promise}}$.
+  Node $u$ accepted $(n, v)$, so in its Phase 1b promise for $n+1$, it reports that it accepted $(n, v)$.
+  Since no proposals exist between $n$ and $n+1$, $n$ is strictly the highest proposal number reported in $Q_{\text{promise}}$.
+  By the Phase 2 selection rule, the proposer is forced to select $v^* = v$.
+- **Inductive Step:**
+  Assume the invariant holds for all $m$ such that $n \le m < n'$.
+  For proposal $n'$, the proposer queries quorum $Q_{\text{promise}}'$.
+  Because $Q_{\text{promise}}'$ intersects the acceptance quorum $Q_{\text{accept}}$ of proposal $n$, at least one node reports an accepted proposal with number $\ge n$.
+  Let $(m_{\max}, v_{\max})$ be the response with the highest proposal number in $Q_{\text{promise}}'$.
+  Then $n \le m_{\max} < n'$.
+  By the inductive hypothesis, since $m_{\max} \ge n$ and was proposed, its value must be $v_{\max} = v$.
+  Therefore, the proposer of $n'$ sets its value to $v^* = v$.
+By mathematical induction, no conflicting value can ever be proposed or chosen for any $n' > n$. $\blacksquare$
+</details>
+
+---
+
+### Exercise 6 (Level 5: Research Frontier — Nakamoto Selfish Mining Markov Chain)
+**Problem**: In Nakamoto consensus (Bitcoin), the Eyal & Sirer (2014) selfish mining attack shows that an adversarial mining cartel with hash power fraction $\alpha \in (0, 0.5)$ can earn revenue strictly exceeding its fair share $\alpha$.
+Draw the state transition diagram for the relative lead of the selfish pool's private chain over the public chain, derive the relative revenue formula, and compute the critical hash power threshold $\alpha^*$ above which selfish mining becomes strictly profitable.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: Markov Chain State Definition.**
+Let the state $k \ge 0$ represent the lead of the selfish mining pool: the number of blocks by which the private chain exceeds the public honest chain.
+Let $\alpha \in (0, 0.5)$ be the mining power of the selfish pool, and let $\beta = 1 - \alpha$ be the mining power of the honest network.
+Let $\gamma \in [0, 1]$ be the proportion of honest miners that mine on the selfish pool's block when there is a tie of length 1 (due to network propagation speed).
+
+The state transitions are:
+- **From State 0:**
+  - With probability $\alpha$: pool finds a block, keeps it private $\to$ State 1.
+  - With probability $\beta$: honest miners find a block $\to$ State 0 (honest pool revenue +1).
+- **From State 1:**
+  - With probability $\alpha$: pool finds a second private block $\to$ State 2.
+  - With probability $\beta$: honest miners find a block. The pool immediately publishes its private block, creating a fork of length 1 $\to$ **State $0'$ (race condition)**.
+- **From State $0'$ (Fork race of length 1):**
+  - With probability $\alpha$: pool finds a block on its branch $\to$ State 0 (pool wins both blocks, revenue +2).
+  - With probability $\beta \gamma$: honest miners mine on pool's block $\to$ State 0 (pool revenue +1, honest revenue +1).
+  - With probability $\beta (1 - \gamma)$: honest miners mine on honest block $\to$ State 0 (honest revenue +2).
+- **From State $k \ge 2$:**
+  - With probability $\alpha$: pool finds block $\to$ State $k+1$.
+  - With probability $\beta$: honest miners find block. If $k=2$, pool publishes entire private chain of length 2 to win $\to$ State 0 (pool revenue +2). If $k > 2$, pool publishes one block to maintain lead $k-1 \to$ State $k-1$ (pool revenue +1).
+
+**Step 2: Stationary Distribution and Revenue Formula.**
+Solving the stationary equations $\pi_k$ for this Markov chain yields the fraction of total revenue won by the selfish pool (Eyal & Sirer 2014):
+$$R_{\text{pool}}(\alpha, \gamma) = \frac{\alpha (1 - \alpha)^2 (4\alpha + \gamma(1 - 2\alpha)) - \alpha^3}{1 - \alpha (1 + (2 - \alpha)\alpha - \alpha \gamma (1 - 2\alpha))}$$
+
+**Step 3: Finding the Critical Threshold $\alpha^*$.**
+Selfish mining is profitable whenever $R_{\text{pool}}(\alpha, \gamma) > \alpha$.
+Setting $R_{\text{pool}}(\alpha, \gamma) = \alpha$ and solving for $\alpha$:
+$$\alpha^* = \frac{1 - \gamma}{3 - 2\gamma}$$
+- **If $\gamma = 0$ (all honest miners hear honest block first):**
+  $$\alpha^* = \frac{1 - 0}{3 - 0} = \frac{1}{3} \approx 33.33\%$$
+- **If $\gamma = 1/2$ (random tie-breaking across the network):**
+  $$\alpha^* = \frac{1 - 0.5}{3 - 2(0.5)} = \frac{0.5}{2} = 25.0\%$$
+- **If $\gamma = 1$ (pool has perfect broadcast dominance):**
+  $$\alpha^* = 0\%$$
+This proves that the honest majority rule in Nakamoto consensus is not incentive-compatible against strategic mining for $\alpha \ge 25\%$, refuting the naive assumption that 51% is required to subvert the protocol. $\blacksquare$
+</details>

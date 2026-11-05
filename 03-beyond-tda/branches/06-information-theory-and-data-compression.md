@@ -517,3 +517,110 @@ By the pigeonhole principle, the average number of Hamiltonian paths in a tourna
 $$\mathbb{E}[N_H] = \frac{n! \cdot 2^{\binom{n}{2} - (n - 1)}}{2^{\binom{n}{2}}} = \frac{n!}{2^{n-1}}$$
 Hence, at least one tournament must have $\le \frac{n!}{2^{n-1}}$ Hamiltonian paths. $\blacksquare$
 </details>
+
+---
+
+### Exercise 4 (Level 2: Coding Theory — Density Evolution for LDPC Codes on the BEC)
+**Problem**: Consider a regular $(j, k)$ LDPC code where each variable node has degree $j$ and each check node has degree $k$, operating over a Binary Erasure Channel with erasure probability $\epsilon \in (0, 1)$.
+1. Derive the density evolution recurrence for the probability $x_t$ that a message from a variable node to a check node is an erasure at iteration $t$.
+2. For a $(3, 6)$ LDPC code, compute the maximum channel erasure threshold $\epsilon^*$ above which belief propagation decoding fails to converge.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: Recurrence Derivation.**
+In belief propagation message passing on bipartite Tanner graphs:
+- **Check node update**: A check node sends an erasure to an outgoing edge if *at least one* of its other $k-1$ incoming variable-to-check edges is an erasure.
+  The probability that an incoming variable message is known (not erased) is $1 - x_t$.
+  All other $k-1$ incoming edges must be non-erasures for the check node to produce a known value.
+  Thus, the probability that the check-to-variable message is an erasure is:
+  $$y_t = 1 - (1 - x_t)^{k-1}$$
+- **Variable node update**: A variable node sends an erasure to an outgoing edge if the initial channel observation is an erasure (probability $\epsilon$) *and* all other $j-1$ incoming check-to-variable edges are erasures (probability $y_t^{j-1}$).
+  Therefore:
+  $$x_{t+1} = \epsilon \cdot y_t^{j-1} = \epsilon \left(1 - (1 - x_t)^{k-1}\right)^{j-1}$$
+
+**Step 2: Density Evolution Threshold for $(3, 6)$ LDPC Code.**
+Here $j = 3$ and $k = 6$. The recurrence becomes:
+$$x_{t+1} = f(x_t; \epsilon) = \epsilon \left(1 - (1 - x_t)^5\right)^2$$
+For the error probability to converge to 0 as $t \to \infty$, we require $x_{t+1} < x_t$ for all $x \in (0, \epsilon]$.
+The threshold $\epsilon^*$ occurs at the point of tangency where $f(x; \epsilon^*) = x$ and $f'(x; \epsilon^*) = 1$:
+$$\frac{x}{\left(1 - (1 - x)^5\right)^2} = \epsilon$$
+Computing the minimum of $g(x) = \frac{x}{(1 - (1 - x)^5)^2}$ over $x \in (0, 1)$ yields:
+$$g'(x) = 0 \implies 1 - (1-x)^5 - 10 x (1-x)^4 = 0$$
+Let $u = 1 - x$. Then $1 - u^5 - 10(1-u)u^4 = 1 + 9u^5 - 10u^4 = 0$.
+Factoring out $(u-1)$: $(u-1)(9u^4 - u^3 - u^2 - u - 1) = 0$.
+The root in $(0, 1)$ is $u \approx 0.7915$, giving $x \approx 0.2085$.
+Evaluating $g(0.2085)$ gives:
+$$\epsilon^* \approx 0.4294$$
+Thus, for all $\epsilon < \epsilon^* \approx 0.4294$, belief propagation decodes with error probability asymptotically approaching 0. Notice that the Shannon capacity for a rate $R = 1 - j/k = 1 - 3/6 = 0.5$ BEC is $1 - R = 0.50$. The simple regular $(3, 6)$ LDPC code operates within 0.07 of the ultimate Shannon limit! $\blacksquare$
+</details>
+
+---
+
+### Exercise 5 (Level 4: Algebraic Coding Theory — Guruswami–Sudan Multiplicity Constraints)
+**Problem**: In the Guruswami–Sudan list decoding algorithm for an $[n, k]$ Reed–Solomon code over $\mathbb{F}_q$, given received points $(x_i, y_i)_{i=1}^n$, explain why enforcing a multiplicity constraint $s \ge 1$ at each point allows decoding beyond the unique decoding radius $(1 - R)/2$. Write the linear system constraint count for $s=2$ and derive the resulting decoded list size bound.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: Role of Multiplicity $s$.**
+The Guruswami–Sudan algorithm finds a non-zero bivariate polynomial $Q(X, Y) = \sum_{a, b} q_{a,b} X^a Y^b$ that vanishes at each received point $(x_i, y_i)$ with multiplicity at least $s$.
+Vanishing with multiplicity $s$ means that all partial derivatives up to order $s-1$ vanish:
+$$\frac{\partial^{j+l} Q}{\partial X^j \partial Y^l}(x_i, y_i) = 0, \qquad \forall j + l < s$$
+At each of the $n$ points, this imposes exactly $\binom{s+1}{2} = \frac{s(s+1)}{2}$ homogeneous linear constraints on the unknown coefficients $q_{a,b}$.
+Total number of linear constraints across all $n$ points is:
+$$N_{\text{constraints}} = n \cdot \frac{s(s+1)}{2}$$
+
+**Step 2: Monomial Count and Degree Assignment.**
+We assign $(1, k-1)$-weighted degree to monomials: $\deg_{1, k-1}(X^a Y^b) = a + b(k-1) < D$.
+The number of available monomials with weighted degree $< D$ is $N_{\text{monomials}} > \frac{D^2}{2(k-1)}$.
+To guarantee the existence of a non-trivial non-zero solution via linear algebra, we require:
+$$N_{\text{monomials}} > N_{\text{constraints}} \iff \frac{D^2}{2(k-1)} > n \frac{s(s+1)}{2} \implies D \approx \sqrt{n(k-1)s(s+1)}$$
+
+**Step 3: Root Factorization and Johnson Bound.**
+If a codeword polynomial $P(X)$ agrees with the received word on $t$ points, then the univariate polynomial $R(X) = Q(X, P(X))$ vanishes at those $t$ points with multiplicity at least $s$.
+The total number of roots counted with multiplicity is $s \cdot t$.
+However, the degree of $R(X)$ is strictly less than $D$.
+By the Fundamental Theorem of Algebra, if $s \cdot t \ge D$, then $R(X)$ must be identically zero:
+$$s \cdot t \ge D \implies t > \frac{D}{s} \approx \sqrt{n k \frac{s+1}{s}}$$
+As $s \to \infty$, $\frac{s+1}{s} \to 1$, so the required agreement is $t > \sqrt{n k} = n \sqrt{R}$.
+The number of tolerable errors is therefore:
+$$e = n - t < n(1 - \sqrt{R})$$
+This proves that Guruswami–Sudan decodes up to the **Johnson radius** $1 - \sqrt{R}$, which strictly exceeds the unique decoding radius $(1 - R)/2$ for all code rates $R \in (0, 1)$. The maximum list size is bounded by the $Y$-degree of $Q$, which is at most $\lfloor D / (k-1) \rfloor = O(\sqrt{n / k})$. $\blacksquare$
+</details>
+
+---
+
+### Exercise 6 (Level 5: Research Frontier — Fano's Inequality Minimax Lower Bounds)
+**Problem**: State generalized Fano's inequality for testing across $M$ hypotheses. Use Fano's inequality to prove an unconditional minimax query lower bound of $\Omega(n)$ for identifying the secret parity vector in the noisy Learning Parity with Noise (LPN) problem.
+
+<details>
+<summary>Solution</summary>
+
+**Step 1: Generalized Fano's Inequality.**
+Let $\Theta \in \{1, 2, \dots, M\}$ be a random parameter chosen uniformly at random from a finite set of $M$ hypotheses, so $H(\Theta) = \log_2 M$.
+Let $Y$ be the observed data vector resulting from a channel or algorithm, and let $\hat{\Theta}(Y)$ be any estimator.
+Let $P_e = \mathbb{P}(\hat{\Theta}(Y) \ne \Theta)$ be the probability of error.
+By Fano's Inequality:
+$$H(\Theta | Y) \le h_2(P_e) + P_e \log_2(M - 1) \le 1 + P_e \log_2 M$$
+Applying the definition of mutual information $I(\Theta; Y) = H(\Theta) - H(\Theta | Y)$:
+$$P_e \ge 1 - \frac{I(\Theta; Y) + 1}{\log_2 M}$$
+For any estimator to achieve error probability $P_e \le 1/2$, the algorithm must collect enough samples such that:
+$$I(\Theta; Y) \ge \frac{1}{2} \log_2 M - 1$$
+
+**Step 2: Application to Learning Parity with Noise (LPN).**
+In $\text{LPN}_{n, \eta}$, the parameter is a secret bitstring $s \in \{0, 1\}^n$, so $M = 2^n$ and $\log_2 M = n$.
+Each sample query reveals $a_i \sim \text{Bernoulli}(1/2)^n$ and $y_i = \langle a_i, s \rangle \oplus e_i$, where $e_i \sim \text{Bernoulli}(\eta)$ with noise rate $\eta \in (0, 1/2)$.
+Let $Y = (y_1, \dots, y_m)$ be a sequence of $m$ independent queries.
+By sub-additivity of mutual information:
+$$I(s; Y) \le \sum_{i=1}^m I(s; y_i | a_i)$$
+For each single query $i$:
+$$I(s; y_i | a_i) = H(y_i | a_i) - H(y_i | a_i, s) = 1 - H(\text{Bernoulli}(\eta)) = 1 - h_2(\eta)$$
+where $h_2(\eta) = -\eta \log_2 \eta - (1-\eta) \log_2(1-\eta)$ is the binary entropy function.
+Since $\eta > 0$, $h_2(\eta) > 0$, and the capacity per sample is $C_\eta = 1 - h_2(\eta) < 1$.
+Therefore:
+$$I(s; Y) \le m \cdot (1 - h_2(\eta))$$
+Applying Fano's lower bound requirement for $P_e \le 1/2$:
+$$m \cdot (1 - h_2(\eta)) \ge \frac{1}{2} n - 1 \implies m \ge \frac{n - 2}{2(1 - h_2(\eta))} = \Omega(n)$$
+This proves that regardless of the computational complexity of the decoding algorithm, at least $\Omega(n)$ physical sample queries are unconditionally required by information theory to learn the secret parity vector. $\blacksquare$
+</details>
