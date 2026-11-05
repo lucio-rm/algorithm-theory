@@ -58,6 +58,26 @@ def demo_sandbox() -> None:
     max_flow_val = dinic.max_flow(source=0, sink=5)
     print(f"    Computed Max Flow: {max_flow_val} (Expected: 23)")
 
+    # 4. Knuth's O(n^2) Optimal Binary Search Tree (DP Speedup)
+    print("\n[4] Knuth O(n^2) Monge DP Speedup (Optimal Binary Search Tree):")
+    freqs = [0.15, 0.10, 0.05, 0.10, 0.20]
+    expected_cost = top.optimal_bst_knuth(freqs)
+    print(f"    Key Frequencies: {freqs}")
+    print(f"    Expected Search Cost: {expected_cost:.4f}")
+
+    # 5. Evolutionary Optimization via Differential Evolution
+    print("\n[5] Continuous Metaheuristic Optimization (Differential Evolution):")
+    # Sphere benchmark function: minimize f(x) = sum(x_i^2)
+    de = top.DifferentialEvolution(
+        objective_func=lambda x: sum(xi**2 for xi in x),
+        bounds=[(-5.0, 5.0)] * 4,
+        pop_size=20,
+        seed=42,
+    )
+    best_vector, best_fitness = de.solve(max_generations=50)
+    print(f"    Target: Sphere Global Minimum (0.0000)")
+    print(f"    Found Global Minimum: {best_fitness:.6f} at x={['{:.4f}'.format(v) for v in best_vector]}")
+
     print("\n" + "=" * 70)
     print("Sandbox ready! Write your custom experiments below or in this file.")
     print("=" * 70)

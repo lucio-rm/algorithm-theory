@@ -73,6 +73,18 @@ from python.algorithms import (
     randomized_quicksort,
     freivalds_verify,
     miller_rabin_test,
+    optimal_bst_knuth,
+    ConvexHullTrickDeque,
+    LiChaoTree,
+    solve_partition_divide_and_conquer,
+    aliens_trick_max_weight_k_intervals,
+    count_domino_tilings_broken_profile,
+    GeneticAlgorithmMaxSAT,
+    PermutationGATSP,
+    SimulatedAnnealingTSP,
+    DifferentialEvolution,
+    ParticleSwarmOptimization,
+    AntColonyOptimizationTSP,
 )
 from python.tools.inspect_curriculum import (
     print_summary as summary,
@@ -161,4 +173,18 @@ __all__ = [
     "randomized_quicksort",
     "freivalds_verify",
     "miller_rabin_test",
+    # DP Speedups & Advanced Frontiers
+    "optimal_bst_knuth",
+    "ConvexHullTrickDeque",
+    "LiChaoTree",
+    "solve_partition_divide_and_conquer",
+    "aliens_trick_max_weight_k_intervals",
+    "count_domino_tilings_broken_profile",
+    # Evolutionary & Metaheuristics
+    "GeneticAlgorithmMaxSAT",
+    "PermutationGATSP",
+    "SimulatedAnnealingTSP",
+    "DifferentialEvolution",
+    "ParticleSwarmOptimization",
+    "AntColonyOptimizationTSP",
 ]

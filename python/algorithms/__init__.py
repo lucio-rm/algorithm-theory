@@ -134,6 +134,22 @@ from python.algorithms.randomized_algorithms import (
     freivalds_verify,
     miller_rabin_test,
 )
+from python.algorithms.dp_speedups import (
+    optimal_bst_knuth,
+    ConvexHullTrickDeque,
+    LiChaoTree,
+    solve_partition_divide_and_conquer,
+    aliens_trick_max_weight_k_intervals,
+    count_domino_tilings_broken_profile,
+)
+from python.algorithms.evolutionary_algorithms import (
+    GeneticAlgorithmMaxSAT,
+    PermutationGATSP,
+    SimulatedAnnealingTSP,
+    DifferentialEvolution,
+    ParticleSwarmOptimization,
+    AntColonyOptimizationTSP,
+)
 
 __all__ = [
     # Data Structures
@@ -209,4 +225,18 @@ __all__ = [
     "randomized_quicksort",
     "freivalds_verify",
     "miller_rabin_test",
+    # DP Speedups & Advanced Frontiers
+    "optimal_bst_knuth",
+    "ConvexHullTrickDeque",
+    "LiChaoTree",
+    "solve_partition_divide_and_conquer",
+    "aliens_trick_max_weight_k_intervals",
+    "count_domino_tilings_broken_profile",
+    # Evolutionary & Nature-Inspired Metaheuristics
+    "GeneticAlgorithmMaxSAT",
+    "PermutationGATSP",
+    "SimulatedAnnealingTSP",
+    "DifferentialEvolution",
+    "ParticleSwarmOptimization",
+    "AntColonyOptimizationTSP",
 ]
