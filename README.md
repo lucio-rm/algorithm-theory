@@ -140,10 +140,10 @@ theory-of-algorithms/
 │   ├── open-problems/             # P vs NP, 2-to-2 Games, 3SUM, matrix multiplication $\omega$ bounds
 │   └── phd-pathways/              # Detailed graduate study sequences across 7 specializations
 │
-├── slides/                        # Offline presentation system (24 complete HTML decks)
+├── slides/                        # Offline presentation system (31 complete HTML decks)
 │   ├── shared/                    # Shared stylesheets, quiz engine, and keyboard controller
 │   ├── prerequisites/             # Slide deck for Stage 00
-│   ├── core-tda/                  # 9 consolidated decks + 10 modular split decks (01a/b, 02a/b, 04a/b, 05a/b, 06a/b)
+│   ├── core-tda/                  # 9 consolidated decks + 18 modular split decks (01a/b through 09a/b)
 │   ├── advanced-tda/              # Survey presentation for Stage 02
 │   ├── beyond-tda/                # Survey presentation for Stage 03
 │   └── research-frontier/         # Breakthroughs (2022–2026) deck for Stage 04
@@ -155,7 +155,7 @@ theory-of-algorithms/
 │   └── tools/                     # Repository inspection and verification utilities
 │
 ├── data/                          # Structured JSON data stores
-│   ├── references.json            # 115 authoritative bibliography records with active DOIs
+│   ├── references.json            # 141 authoritative bibliography records with active DOIs
 │   ├── timeline.json              # 36 historical algorithmic milestones (1936–2026)
 │   └── study-path.json            # 37 curriculum roadmap nodes across Stages 00–04
 │
@@ -354,7 +354,7 @@ done
 
 ## 9. Master Bibliography and Citation
 
-The repository contains an authoritative master bibliography cataloguing 97 landmark works across the history of computer science in [`docs/bibliography.md`](docs/bibliography.md) and machine-readable [`data/references.json`](data/references.json).
+The repository contains an authoritative master bibliography cataloguing 141 landmark works across the history of computer science in [`docs/bibliography.md`](docs/bibliography.md) and machine-readable [`data/references.json`](data/references.json).
 
 If you use this repository for your studies, teaching, or research, please cite it as follows:
 
