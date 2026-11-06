@@ -70,14 +70,14 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Edmonds' Matroid Intersection Theorem (1970)</span></div>
-                <p>For any two matroids <span class="math">M<sub>1</sub> = (E, \mathcal{I}<sub>1</sub>)</span> and <span class="math">M<sub>2</sub> = (E, \mathcal{I}<sub>2</sub>)</span> with rank functions <span class="math">r<sub>1</sub>, r<sub>2</sub></span>, the maximum size of a common independent set satisfies strong min-max duality:</p>
+                <p>For any two matroids <span class="math">M<sub>1</sub> = (E, I<sub>1</sub>)</span> and <span class="math">M<sub>2</sub> = (E, I<sub>2</sub>)</span> with rank functions <span class="math">r<sub>1</sub>, r<sub>2</sub></span>, the maximum size of a common independent set satisfies strong min-max duality:</p>
                 <div class="math-block">
                   max<sub>I ∈ 𝓘₁ ∩ 𝓘₂</sub> |I| = min<sub>U ⊆ E</sub> (r₁(U) + r₂(E \ U))
                 </div>
               </div>
               <div class="invariant-box">
                 <div class="box-title"><span>Augmenting Paths in the Exchange Bipartite Graph <span class="math">D<sub>M_1, M_2</sub>(I)</span></span></div>
-                <p>Maintain <span class="math">I ∈ \mathcal{I}<sub>1</sub> ∩ \mathcal{I}<sub>2</sub></span>. Build directed bipartite graph between <span class="math">I</span> and <span class="math">E \setminus I</span> representing valid single-element swaps in <span class="math">M<sub>1</sub></span> and <span class="math">M<sub>2</sub></span>. Shortest <span class="math">X<sub>1</sub> \to X<sub>2</sub></span> augmenting path increases <span class="math">|I|</span> by 1 in polynomial independence-oracle calls!</p>
+                <p>Maintain <span class="math">I ∈ I<sub>1</sub> ∩ I<sub>2</sub></span>. Build directed bipartite graph between <span class="math">I</span> and <span class="math">E  ∖  I</span> representing valid single-element swaps in <span class="math">M<sub>1</sub></span> and <span class="math">M<sub>2</sub></span>. Shortest <span class="math">X<sub>1</sub> → X<sub>2</sub></span> augmenting path increases <span class="math">|I|</span> by 1 in polynomial independence-oracle calls!</p>
               </div>
             </div>
             <div class="stack">
@@ -113,22 +113,22 @@
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Definition: Monotone Submodular Set Function</span></div>
-                <p><span class="math">f : 2<sup>E</sup> \to \mathbb{R}<sub>≥ 0</sub></span> is submodular if for all <span class="math">A ⊆ B ⊆ E</span> and <span class="math">e ∉ B</span>, the marginal gain diminishes: <span class="math">f(e \mid A) = f(A ∪ \{e\}) - f(A) ≥ f(e \mid B)</span>.</p>
+                <p><span class="math">f : 2<sup>E</sup> → ℝ<sub>≥ 0</sub></span> is submodular if for all <span class="math">A ⊆ B ⊆ E</span> and <span class="math">e ∉ B</span>, the marginal gain diminishes: <span class="math">f(e | A) = f(A ∪ {e}) - f(A) ≥ f(e | B)</span>.</p>
               </div>
               <div class="proof-box stack">
                 <div class="box-title"><span>Nemhauser-Wolsey (1978) <span class="math">1 - 1/e ≈ 0.632</span> Proof</span></div>
-                <p class="fragment"><span class="step-badge">1</span><strong>Marginal Deficit Bound:</strong> At step <span class="math">i</span>, by monotonicity and submodularity over <span class="math">O^* = \{o<sub>1</sub>, \dots, o<sub>k</sub>\}</span>, <span class="math">\text{OPT} - f(S<sub>i-1</sub>) ≤ ∑<sub>o ∈ O^*</sub> f(o \mid S<sub>i-1</sub>) ≤ k · \max<sub>e</sub> f(e \mid S<sub>i-1</sub>)</span>.</p>
-                <p class="fragment"><span class="step-badge">2</span><strong>Greedy Gain Recurrence:</strong> Since greedy picks <span class="math">e<sub>i</sub></span> maximizing marginal gain, <span class="math">f(S<sub>i</sub>) - f(S<sub>i-1</sub>) ≥ \frac{1}{k}(\text{OPT} - f(S<sub>i-1</sub>))</span>.</p>
-                <p class="fragment"><span class="step-badge">3</span><strong>Geometric Contraction:</strong> Rearranging gives <span class="math">\text{OPT} - f(S<sub>k</sub>) ≤ ≤ft(1 - \frac{1}{k}\right)<sup>k</sup> \text{OPT} ≤ \frac{1}{e}\text{OPT} ⇒ f(S<sub>k</sub>) ≥ ≤ft(1 - \frac{1}{e}\right)\text{OPT}</span>. <span class="qed">∎</span></p>
+                <p class="fragment"><span class="step-badge">1</span><strong>Marginal Deficit Bound:</strong> At step <span class="math">i</span>, by monotonicity and submodularity over <span class="math">O^* = {o<sub>1</sub>, …, o<sub>k</sub>}</span>, <span class="math">OPT - f(S<sub>i-1</sub>) ≤ ∑<sub>o ∈ O^*</sub> f(o | S<sub>i-1</sub>) ≤ k · max<sub>e</sub> f(e | S<sub>i-1</sub>)</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Greedy Gain Recurrence:</strong> Since greedy picks <span class="math">e<sub>i</sub></span> maximizing marginal gain, <span class="math">f(S<sub>i</sub>) - f(S<sub>i-1</sub>) ≥ (1 / k)(OPT - f(S<sub>i-1</sub>))</span>.</p>
+                <p class="fragment"><span class="step-badge">3</span><strong>Geometric Contraction:</strong> Rearranging gives <span class="math">OPT - f(S<sub>k</sub>) ≤ (1 - (1 / k))<sup>k</sup> OPT ≤ (1 / e)OPT ⇒ f(S<sub>k</sub>) ≥ (1 - (1 / e))OPT</span>. <span class="qed">∎</span></p>
               </div>
             </div>
             <div class="card stack">
               <h3>Continuous Greedy (Vondrák 2008)</h3>
-              <p>For general matroid constraints <span class="math">S ∈ \mathcal{I}</span>, combinatorial greedy only achieves <span class="math">1/2</span>. To recover <span class="math">1 - 1/e</span>:</p>
+              <p>For general matroid constraints <span class="math">S ∈ I</span>, combinatorial greedy only achieves <span class="math">1/2</span>. To recover <span class="math">1 - 1/e</span>:</p>
               <ol>
-                <li>Lift <span class="math">f</span> to its smooth <strong>Multilinear Extension</strong> <span class="math">F(x) = \mathbb{E}<sub>R ∼ x</sub>[f(R)]</span> on the matroid polytope <span class="math">x ∈ P(\mathcal{M})</span>.</li>
-                <li>Integrate <span class="math">\frac{dx}{dt} = v^*(x(t))</span> where <span class="math">v^* = \arg\max<sub>v ∈ P(\mathcal{M</sub>)} \langle v, \nabla F(x) \rangle</span> along <span class="math">t ∈ [0, 1]</span>.</li>
-                <li>Round <span class="math">x(1) ∈ P(\mathcal{M})</span> losslessly to an integral basis via <strong>Pipage / Swap Rounding</strong>.</li>
+                <li>Lift <span class="math">f</span> to its smooth <strong>Multilinear Extension</strong> <span class="math">F(x) = 𝔼<sub>R ∼ x</sub>[f(R)]</span> on the matroid polytope <span class="math">x ∈ P(M)</span>.</li>
+                <li>Integrate <span class="math">(dx / dt) = v^*(x(t))</span> where <span class="math">v^* = arg max<sub>v ∈ P(M)} ⟨ v, ∇ F(x) ⟩</span> along <span class="math">t ∈ [0, 1]</span>.</li>
+                <li>Round <span class="math">x(1) ∈ P(M)</span> losslessly to an integral basis via <strong>Pipage / Swap Rounding</strong>.</li>
               </ol>
             </div>
           </div>
@@ -154,13 +154,13 @@
                 <p><em>Example:</em> <span class="math">k</span>-Vertex Cover has a bounded-search-tree <span class="math">O(2<sup>k</sup> n)</span> algorithm, a Buss kernel of <span class="math">O(k<sup>2</sup>)</span> vertices, and an LP half-integrality (Nemhauser-Trotter) kernel of <span class="math">2k</span> vertices.</p>
               </div>
               <div class="card">
-                <h3>Nice Tree Decomposition DP (<span class="math">\text{tw}(G) = w</span>)</h3>
+                <h3>Nice Tree Decomposition DP (<span class="math">tw(G) = w</span>)</h3>
                 <p>Every bag <span class="math">X<sub>t</sub> ⊆ V</span> has size <span class="math">|X<sub>t</sub>| ≤ w + 1</span> and acts as a balanced separator. Bottom-up DP processes four canonical node types in <span class="math">O(2<sup>w</sup> · n)</span> time for Independent Set:</p>
                 <ul>
-                  <li><strong>Leaf (<span class="math">X<sub>t</sub> = \emptyset</span>):</strong> <span class="math">\text{DP}[t, \emptyset] = 0</span>.</li>
+                  <li><strong>Leaf (<span class="math">X<sub>t</sub> = ∅</span>):</strong> <span class="math">DP[t, ∅] = 0</span>.</li>
                   <li><strong>Introduce <span class="math">v ∉ X<sub>c</sub></span>:</strong> Check compatibility of <span class="math">v</span> with <span class="math">S ⊆ X<sub>c</sub></span>.</li>
-                  <li><strong>Forget <span class="math">v ∈ X<sub>c</sub></span>:</strong> <span class="math">\text{DP}[t, S] = \max(\text{DP}[c, S],\, \text{DP}[c, S ∪ \{v\}])</span>.</li>
-                  <li><strong>Join (<span class="math">X<sub>t</sub> = X<sub>c_1</sub> = X<sub>c_2</sub></span>):</strong> <span class="math">\text{DP}[t, S] = \text{DP}[c<sub>1</sub>, S] + \text{DP}[c<sub>2</sub>, S] - w(S)</span>.</li>
+                  <li><strong>Forget <span class="math">v ∈ X<sub>c</sub></span>:</strong> <span class="math">DP[t, S] = max(DP[c, S],  DP[c, S ∪ {v}])</span>.</li>
+                  <li><strong>Join (<span class="math">X<sub>t</sub> = X<sub>c_1</sub> = X<sub>c_2</sub></span>):</strong> <span class="math">DP[t, S] = DP[c<sub>1</sub>, S] + DP[c<sub>2</sub>, S] - w(S)</span>.</li>
                 </ul>
               </div>
             </div>
@@ -183,7 +183,7 @@
                     <tr>
                       <td><span class="math">k</span>-Path / Longest Path</td>
                       <td class="cell-optimal">FPT (Color Coding)</td>
-                      <td><span class="math">O((2e)<sup>k</sup> · m \log n)</span></td>
+                      <td><span class="math">O((2e)<sup>k</sup> · m log n)</span></td>
                     </tr>
                     <tr>
                       <td><span class="math">k</span>-Clique</td>
@@ -200,7 +200,7 @@
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Courcelle's Meta-Theorem (1990)</span></div>
-                <p>Any graph property expressible in Monadic Second-Order Logic (<span class="math">\text{MSO}<sub>2</sub></span>) is solvable in linear <span class="math">f(\text{tw}(G)) · O(n)</span> time on bounded-treewidth graphs.</p>
+                <p>Any graph property expressible in Monadic Second-Order Logic (<span class="math">MSO<sub>2</sub></span>) is solvable in linear <span class="math">f(tw(G)) · O(n)</span> time on bounded-treewidth graphs.</p>
               </div>
             </div>
           </div>
@@ -244,13 +244,13 @@
                 <text x="292" y="140" fill="var(--svg-text)" font-size="13" font-weight="bold">θ_ij</text>
                 <text x="455" y="135" text-anchor="middle" fill="var(--svg-text)" font-size="12">Pr[cut(i, j)] = θ_ij / π</text>
               </svg>
-              <div class="diagram-caption">Figure 3.1: Unit vectors <span class="math">v<sub>i</sub>, v<sub>j</sub> ∈ S<sup>n-1</sup></span> at angle <span class="math">θ<sub>ij</sub> = \arccos(\langle v<sub>i</sub>, v<sub>j</sub> \rangle)</span> are separated by a uniformly random hyperplane with probability exactly <span class="math">θ<sub>ij</sub>/π</span>.</div>
+              <div class="diagram-caption">Figure 3.1: Unit vectors <span class="math">v<sub>i</sub>, v<sub>j</sub> ∈ S<sup>n-1</sup></span> at angle <span class="math">θ<sub>ij</sub> = arccos(⟨ v<sub>i</sub>, v<sub>j</sub> ⟩)</span> are separated by a uniformly random hyperplane with probability exactly <span class="math">θ<sub>ij</sub>/π</span>.</div>
             </div>
             <div class="proof-box stack">
               <div class="box-title"><span>Goemans-Williamson (1995) Proof Steps</span></div>
-              <p class="fragment"><span class="step-badge">1</span><strong>SDP Relaxation:</strong> Relax <span class="math">x<sub>i</sub> ∈ \{-1, +1\}</span> to <span class="math">v<sub>i</sub> ∈ S<sup>n-1</sup></span> maximizing <span class="math">∑<sub>ij</sub> w<sub>ij</sub> \frac{1 - \langle v<sub>i</sub>, v<sub>j</sub> \rangle}{2} = ∑<sub>ij</sub> w<sub>ij</sub> \frac{1 - \cos θ<sub>ij</sub>}{2}</span>.</p>
-              <p class="fragment"><span class="step-badge">2</span><strong>Hyperplane Cut Probability:</strong> Draw <span class="math">r ∼ \mathcal{N}(0, I<sub>n</sub>)</span> and set <span class="math">x<sub>i</sub> = \text{sgn}(\langle v<sub>i</sub>, r \rangle)</span>. By rotational invariance in the 2D span of <span class="math">\{v<sub>i</sub>, v<sub>j</sub>\}</span>, <span class="math">\Pr[x<sub>i</sub> ≠ x<sub>j</sub>] = \frac{θ<sub>ij</sub>}{π}</span>.</p>
-              <p class="fragment"><span class="step-badge">3</span><strong>Trigonometric Calculus Bound:</strong> Term-by-term ratio is <span class="math">α<sub>\text{GW</sub>} = \min<sub>0 &lt; θ ≤ π</sub> \frac{2θ / π}{1 - \cos θ} ≈ 0.878567</span>, which is optimal under the Unique Games Conjecture (Khot et al. 2007)! <span class="qed">∎</span></p>
+              <p class="fragment"><span class="step-badge">1</span><strong>SDP Relaxation:</strong> Relax <span class="math">x<sub>i</sub> ∈ {-1, +1}</span> to <span class="math">v<sub>i</sub> ∈ S<sup>n-1</sup></span> maximizing <span class="math">∑<sub>ij</sub> w<sub>ij</sub> (1 - ⟨ v<sub>i</sub>, v<sub>j</sub> ⟩ / 2) = ∑<sub>ij</sub> w<sub>ij</sub> (1 - cos θ<sub>ij</sub> / 2)</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Hyperplane Cut Probability:</strong> Draw <span class="math">r ∼ N(0, I<sub>n</sub>)</span> and set <span class="math">x<sub>i</sub> = sgn(⟨ v<sub>i</sub>, r ⟩)</span>. By rotational invariance in the 2D span of <span class="math">{v<sub>i</sub>, v<sub>j</sub>}</span>, <span class="math">Pr[x<sub>i</sub> ≠ x<sub>j</sub>] = (θ<sub>ij</sub> / π)</span>.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Trigonometric Calculus Bound:</strong> Term-by-term ratio is <span class="math">α<sub>GW</sub> = min<sub>0 &lt; θ ≤ π</sub> (2θ / π / 1 - cos θ) ≈ 0.878567</span>, which is optimal under the Unique Games Conjecture (Khot et al. 2007)! <span class="qed">∎</span></p>
             </div>
           </div>
           <aside class="notes">
@@ -271,7 +271,7 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Sleator-Tarjan Access Lemma (1985)</span></div>
-                <p>Assign each node <span class="math">x</span> subtree size <span class="math">s(x) = ∑<sub>y ∈ T_x</sub> w(y)</span> and rank <span class="math">r(x) = \lfloor \log<sub>2</sub> s(x) \rfloor</span>. Using potential <span class="math">Φ(T) = ∑<sub>x ∈ T</sub> r(x)</span>, the amortized cost to splay <span class="math">x</span> to root <span class="math">t</span> satisfies:</p>
+                <p>Assign each node <span class="math">x</span> subtree size <span class="math">s(x) = ∑<sub>y ∈ T_x</sub> w(y)</span> and rank <span class="math">r(x) = ⌊ log<sub>2</sub> s(x) ⌋</span>. Using potential <span class="math">Φ(T) = ∑<sub>x ∈ T</sub> r(x)</span>, the amortized cost to splay <span class="math">x</span> to root <span class="math">t</span> satisfies:</p>
                 <div class="math-block">
                   ĉ<sub>splay</sub>(x) ≤ 3 (r(t) − r(x)) + 1 = O(log n)
                 </div>
@@ -285,14 +285,14 @@
               <div class="card">
                 <h3>Distribution-Sensitive Optimality Properties</h3>
                 <ul>
-                  <li><strong>Static Optimality:</strong> Matches the entropy <span class="math">O≤ft(∑ p<sub>i</sub> \log(1/p<sub>i</sub>)\right)</span> of any optimal static BST.</li>
-                  <li><strong>Working-Set Property:</strong> Accessing an item accessed <span class="math">d</span> distinct queries ago costs <span class="math">O(\log d)</span> amortized time.</li>
-                  <li><strong>Dynamic Optimality Conjecture:</strong> Are Splay Trees <span class="math">O(1)</span>-competitive against <em>any</em> offline rotation-based BST? (Best known: Tango Trees achieve <span class="math">O(\log \log n)</span>-competitiveness, Demaine et al. 2007).</li>
+                  <li><strong>Static Optimality:</strong> Matches the entropy <span class="math">O(∑ p<sub>i</sub> log(1/p<sub>i</sub>))</span> of any optimal static BST.</li>
+                  <li><strong>Working-Set Property:</strong> Accessing an item accessed <span class="math">d</span> distinct queries ago costs <span class="math">O(log d)</span> amortized time.</li>
+                  <li><strong>Dynamic Optimality Conjecture:</strong> Are Splay Trees <span class="math">O(1)</span>-competitive against <em>any</em> offline rotation-based BST? (Best known: Tango Trees achieve <span class="math">O(log log n)</span>-competitiveness, Demaine et al. 2007).</li>
                 </ul>
               </div>
               <div class="invariant-box">
-                <div class="box-title"><span>Link-Cut Trees (Dynamic Trees in <span class="math">O(\log n)</span>)</span></div>
-                <p>Decompose a forest into <strong>preferred paths</strong> (last-accessed child edges), maintaining each path in an auxiliary Splay Tree keyed by depth. Enables dynamic path aggregates and <span class="math">O(V E \log V)</span> Max-Flow!</p>
+                <div class="box-title"><span>Link-Cut Trees (Dynamic Trees in <span class="math">O(log n)</span>)</span></div>
+                <p>Decompose a forest into <strong>preferred paths</strong> (last-accessed child edges), maintaining each path in an auxiliary Splay Tree keyed by depth. Enables dynamic path aggregates and <span class="math">O(V E log V)</span> Max-Flow!</p>
               </div>
             </div>
           </div>
@@ -319,8 +319,8 @@
               <div class="card">
                 <h3>Chronogram &amp; Information-Transfer Technique</h3>
                 <ol>
-                  <li><strong>Fredman-Saks Chronogram (1989):</strong> Partition update epochs geometrically. Prove Partial Sums (<span class="math">\text{Add}(i, Δ), \text{Sum}(k)</span>) and Dynamic Connectivity require <span class="math">\max(t<sub>u</sub>, t<sub>q</sub>) = Ω(\log n / \log \log n)</span>.</li>
-                  <li><strong>Pătrașcu-Demaine (STOC 2004):</strong> Introduce the <strong>Information-Transfer Tree</strong> over time intervals <span class="math">[t<sub>0</sub>, t<sub>1</sub>] × [t<sub>1</sub>, t<sub>2</sub>]</span>. The cells written during <span class="math">[t<sub>0</sub>, t<sub>1</sub>]</span> and read during <span class="math">[t<sub>1</sub>, t<sub>2</sub>]</span> must encode the conditional entropy of updates, proving <span class="math">Ω(\log n)</span> tight lower bounds for Partial Sums and Dynamic Graphs!</li>
+                  <li><strong>Fredman-Saks Chronogram (1989):</strong> Partition update epochs geometrically. Prove Partial Sums (<span class="math">Add(i, Δ), Sum(k)</span>) and Dynamic Connectivity require <span class="math">max(t<sub>u</sub>, t<sub>q</sub>) = Ω(log n / log log n)</span>.</li>
+                  <li><strong>Pătrașcu-Demaine (STOC 2004):</strong> Introduce the <strong>Information-Transfer Tree</strong> over time intervals <span class="math">[t<sub>0</sub>, t<sub>1</sub>] × [t<sub>1</sub>, t<sub>2</sub>]</span>. The cells written during <span class="math">[t<sub>0</sub>, t<sub>1</sub>]</span> and read during <span class="math">[t<sub>1</sub>, t<sub>2</sub>]</span> must encode the conditional entropy of updates, proving <span class="math">Ω(log n)</span> tight lower bounds for Partial Sums and Dynamic Graphs!</li>
                 </ol>
               </div>
             </div>
@@ -341,13 +341,13 @@
                   </tr>
                   <tr>
                     <td>Dynamic Partial Sums</td>
-                    <td><span class="math">O(\log n)</span> (Fenwick)</td>
-                    <td class="cell-optimal"><span class="math">Ω(\log n)</span> (Pătrașcu)</td>
+                    <td><span class="math">O(log n)</span> (Fenwick)</td>
+                    <td class="cell-optimal"><span class="math">Ω(log n)</span> (Pătrașcu)</td>
                   </tr>
                   <tr>
                     <td>Dynamic Tree Connectivity</td>
-                    <td><span class="math">O(\log n)</span> (Link-Cut)</td>
-                    <td class="cell-optimal"><span class="math">Ω(\log n)</span> (Pătrașcu)</td>
+                    <td><span class="math">O(log n)</span> (Link-Cut)</td>
+                    <td class="cell-optimal"><span class="math">Ω(log n)</span> (Pătrașcu)</td>
                   </tr>
                   <tr>
                     <td>Static Predecessor (<span class="math">u</span>-bit)</td>
@@ -387,29 +387,29 @@
                     <tr>
                       <td>Deterministic Heavy Hitters (<span class="math">&gt; m/k</span>)</td>
                       <td>Misra-Gries Counter Cancellation</td>
-                      <td><span class="math">O(k \log n)</span> bits</td>
+                      <td><span class="math">O(k log n)</span> bits</td>
                     </tr>
                     <tr>
-                      <td>Point Frequency <span class="math">\hat{f}<sub>i</sub> ≤ f<sub>i</sub> + \varepsilon \|f\|<sub>1</sub></span></td>
+                      <td>Point Frequency <span class="math">f<sub>i</sub> ≤ f<sub>i</sub> + ε \|f\|<sub>1</sub></span></td>
                       <td>Count-Min Sketch (Cormode-Muthukrishnan)</td>
-                      <td><span class="math">O(\frac{1}{\varepsilon} \log \frac{1}{δ} \log n)</span></td>
+                      <td><span class="math">O((1 / ε) log (1 / δ) log n)</span></td>
                     </tr>
                     <tr>
-                      <td>Distinct Elements <span class="math">F<sub>0</sub> = |\{i : f<sub>i</sub> &gt; 0\}|</span></td>
+                      <td>Distinct Elements <span class="math">F<sub>0</sub> = |{i : f<sub>i</sub> &gt; 0}|</span></td>
                       <td>Flajolet-Martin / HyperLogLog</td>
-                      <td><span class="math">O(\varepsilon<sup>-2</sup> + \log n)</span></td>
+                      <td><span class="math">O(ε<sup>-2</sup> + log n)</span></td>
                     </tr>
                     <tr>
                       <td>Second Moment <span class="math">F<sub>2</sub> = ∑ f<sub>i</sub><sup>2</sup></span></td>
                       <td>Alon-Matias-Szegedy (AMS) Tug-of-War</td>
-                      <td><span class="math">O(\varepsilon<sup>-2</sup> \log \frac{1}{δ} \log n)</span></td>
+                      <td><span class="math">O(ε<sup>-2</sup> log (1 / δ) log n)</span></td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <div class="theorem-box">
                 <div class="box-title"><span>AMS <span class="math">F<sub>2</sub></span> Sketch Unbiasedness &amp; 4-Wise Independence</span></div>
-                <p>Draw 4-wise independent signs <span class="math">σ : [n] \to \{-1, +1\}</span> and maintain <span class="math">Z = ∑<sub>i</sub> σ(i) f<sub>i</sub></span>. Then <span class="math">\mathbb{E}[Z<sup>2</sup>] = ∑<sub>i</sub> f<sub>i</sub><sup>2</sup> + ∑<sub>i ≠ j</sub> \mathbb{E}[σ(i)σ(j)] f<sub>i</sub> f<sub>j</sub> = F<sub>2</sub></span>, and <span class="math">\text{Var}(Z<sup>2</sup>) ≤ 2 F<sub>2</sub><sup>2</sup></span>!</p>
+                <p>Draw 4-wise independent signs <span class="math">σ : [n] → {-1, +1}</span> and maintain <span class="math">Z = ∑<sub>i</sub> σ(i) f<sub>i</sub></span>. Then <span class="math">𝔼[Z<sup>2</sup>] = ∑<sub>i</sub> f<sub>i</sub><sup>2</sup> + ∑<sub>i ≠ j</sub> 𝔼[σ(i)σ(j)] f<sub>i</sub> f<sub>j</sub> = F<sub>2</sub></span>, and <span class="math">Var(Z<sup>2</sup>) ≤ 2 F<sub>2</sub><sup>2</sup></span>!</p>
               </div>
             </div>
             <pre class="code-block"><code class="language-python">import random
@@ -455,23 +455,23 @@ class CountMinSketch:
               <div class="card">
                 <h3>The Metric Embedding Trilogy</h3>
                 <ul>
-                  <li><strong>Johnson-Lindenstrauss Lemma (1984):</strong> Any <span class="math">n</span> points in <span class="math">\ell<sub>2</sub><sup>D</sup></span> project via a random Gaussian matrix into <span class="math">k = O(\varepsilon<sup>-2</sup> \log n)</span> dimensions with <span class="math">(1 ± \varepsilon)</span> distortion (dimension-free!).</li>
-                  <li><strong>Bourgain's Theorem (1985):</strong> Any <span class="math">n</span>-point metric space <span class="math">(X, d)</span> embeds into <span class="math">\ell<sub>1</sub><sup>O(\log^2 n)</sup></span> with distortion <span class="math">O(\log n)</span> (tight for constant-degree expanders, Linial-London-Rabinovich 1995).</li>
-                  <li><strong>FRT Tree Embeddings (Fakcharoenphol-Rao-Talwar 2004):</strong> Any <span class="math">n</span>-point metric embeds into a distribution over dominating <strong>hierarchically well-separated trees (HSTs)</strong> with expected stretch <span class="math">O(\log n)</span>, immediately yielding <span class="math">O(\log n)</span>-approximations for Buy-at-Bulk Network Design and <span class="math">k</span>-Median!</li>
+                  <li><strong>Johnson-Lindenstrauss Lemma (1984):</strong> Any <span class="math">n</span> points in <span class="math">ℓ<sub>2</sub><sup>D</sup></span> project via a random Gaussian matrix into <span class="math">k = O(ε<sup>-2</sup> log n)</span> dimensions with <span class="math">(1 ± ε)</span> distortion (dimension-free!).</li>
+                  <li><strong>Bourgain's Theorem (1985):</strong> Any <span class="math">n</span>-point metric space <span class="math">(X, d)</span> embeds into <span class="math">ℓ<sub>1</sub><sup>O(log^2 n)</sup></span> with distortion <span class="math">O(log n)</span> (tight for constant-degree expanders, Linial-London-Rabinovich 1995).</li>
+                  <li><strong>FRT Tree Embeddings (Fakcharoenphol-Rao-Talwar 2004):</strong> Any <span class="math">n</span>-point metric embeds into a distribution over dominating <strong>hierarchically well-separated trees (HSTs)</strong> with expected stretch <span class="math">O(log n)</span>, immediately yielding <span class="math">O(log n)</span>-approximations for Buy-at-Bulk Network Design and <span class="math">k</span>-Median!</li>
                 </ul>
               </div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Multiplicative Weights Update (MWU) Meta-Algorithm</span></div>
-                <p>Maintain weights <span class="math">w<sub>i</sub><sup>(t+1)</sup> = w<sub>i</sub><sup>(t)</sup>(1 - \eta · m<sub>i</sub><sup>(t)</sup>)</span> over <span class="math">N</span> experts/constraints with loss vectors <span class="math">m<sup>(t)</sup> ∈ [-1, 1]<sup>N</sup></span>. After <span class="math">T</span> rounds with <span class="math">\eta = \sqrt{\ln N / T}</span>, average regret against the best fixed expert <span class="math">i^*</span> is:</p>
+                <p>Maintain weights <span class="math">w<sub>i</sub><sup>(t+1)</sup> = w<sub>i</sub><sup>(t)</sup>(1 - η · m<sub>i</sub><sup>(t)</sup>)</span> over <span class="math">N</span> experts/constraints with loss vectors <span class="math">m<sup>(t)</sup> ∈ [-1, 1]<sup>N</sup></span>. After <span class="math">T</span> rounds with <span class="math">η = √(ln N / T)</span>, average regret against the best fixed expert <span class="math">i^*</span> is:</p>
                 <div class="math-block">
                   <span class="frac"><span class="num">1</span><span class="den">T</span></span> ∑<sub>t=1</sub><sup>T</sup> ⟨p<sup>(t)</sup>, m<sup>(t)</sup>⟩ ≤ <span class="frac"><span class="num">1</span><span class="den">T</span></span> ∑<sub>t=1</sub><sup>T</sup> m<sub>i*</sub><sup>(t)</sup> + 2<span class="math">√((ln N) / T)</span>
                 </div>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Why MWU Solves Packing/Covering LPs &amp; Zero-Sum Games</span></div>
-                <p>By treating LP constraints as "experts" and running a simple 1-constraint oracle in each round, Plotkin-Shmoys-Tardos (1995) and Arora-Hazan-Kale (2012) solve Packing/Covering LPs and Semidefinite Programs to <span class="math">(1+\varepsilon)</span> accuracy in <span class="math">O(\varepsilon<sup>-2</sup> \log m)</span> oracle calls.</p>
+                <p>By treating LP constraints as "experts" and running a simple 1-constraint oracle in each round, Plotkin-Shmoys-Tardos (1995) and Arora-Hazan-Kale (2012) solve Packing/Covering LPs and Semidefinite Programs to <span class="math">(1+ε)</span> accuracy in <span class="math">O(ε<sup>-2</sup> log m)</span> oracle calls.</p>
               </div>
             </div>
           </div>
@@ -527,16 +527,16 @@ class CountMinSketch:
                 <text x="497" y="216" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="11.5">Negative Triangle, Radius</text>
                 <text x="497" y="234" text-anchor="middle" fill="var(--accent-teal)" font-size="11">Subcubic Equivalent</text>
               </svg>
-              <div class="diagram-caption">Figure 3.2: The Three Pillars of Fine-Grained Complexity via sub-quadratic <span class="math">(≤<sub>\text{FGR</sub>})</span> and sub-cubic reductions.</div>
+              <div class="diagram-caption">Figure 3.2: The Three Pillars of Fine-Grained Complexity via sub-quadratic <span class="math">(≤<sub>FGR</sub>)</span> and sub-cubic reductions.</div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Williams' OV Lemma (2005) &amp; Backurs-Indyk (2015)</span></div>
-                <p>Under the <strong>Strong Exponential Time Hypothesis (SETH)</strong>, finding two orthogonal vectors <span class="math">\langle u, v \rangle = 0</span> among <span class="math">n</span> vectors in <span class="math">\{0,1\}<sup>d</sup></span> (<span class="math">d = ω(\log n)</span>) cannot be solved in <span class="math">O(n<sup>2-\varepsilon</sup>)</span> time. Embedding OV into string alignment proves <strong>Edit Distance</strong> and <strong>LCS</strong> require <span class="math">n<sup>2-o(1)</sup></span> time!</p>
+                <p>Under the <strong>Strong Exponential Time Hypothesis (SETH)</strong>, finding two orthogonal vectors <span class="math">⟨ u, v ⟩ = 0</span> among <span class="math">n</span> vectors in <span class="math">{0,1}<sup>d</sup></span> (<span class="math">d = ω(log n)</span>) cannot be solved in <span class="math">O(n<sup>2-ε</sup>)</span> time. Embedding OV into string alignment proves <strong>Edit Distance</strong> and <strong>LCS</strong> require <span class="math">n<sup>2-o(1)</sup></span> time!</p>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Subcubic Equivalence of APSP &amp; Min-Plus Product</span></div>
-                <p>Vassilevska Williams &amp; Williams (FOCS 2010) proved that computing <span class="math">(A \star B)<sub>ij</sub> = \min<sub>k</sub> (A<sub>ik</sub> + B<sub>kj</sub>)</span>, finding a Minimum Weight Triangle, and computing Graph Radius are all subcubically equivalent to <span class="math">O(n<sup>3-\varepsilon</sup>)</span> All-Pairs Shortest Paths.</p>
+                <p>Vassilevska Williams &amp; Williams (FOCS 2010) proved that computing <span class="math">(A ⋆ B)<sub>ij</sub> = min<sub>k</sub> (A<sub>ik</sub> + B<sub>kj</sub>)</span>, finding a Minimum Weight Triangle, and computing Graph Radius are all subcubically equivalent to <span class="math">O(n<sup>3-ε</sup>)</span> All-Pairs Shortest Paths.</p>
               </div>
             </div>
           </div>
@@ -557,18 +557,18 @@ class CountMinSketch:
           <div class="slide-body grid-2">
             <div class="card stack">
               <h3>Pseudo-Distributions &amp; Degree-<span class="math">d</span> SoS</h3>
-              <p>Instead of searching for a single solution <span class="math">x ∈ \{0,1\}<sup>n</sup></span>, optimize a linear <strong>pseudo-expectation operator</strong> <span class="math">\tilde{\mathbb{E}} : \mathbb{R}[x]<sub>≤ d</sub> \to \mathbb{R}</span> satisfying:</p>
+              <p>Instead of searching for a single solution <span class="math">x ∈ {0,1}<sup>n</sup></span>, optimize a linear <strong>pseudo-expectation operator</strong> <span class="math">𝔼 : ℝ[x]<sub>≤ d</sub> → ℝ</span> satisfying:</p>
               <ul>
-                <li><strong>Normalization:</strong> <span class="math">\tilde{\mathbb{E}}[1] = 1</span>.</li>
-                <li><strong>Booleanity:</strong> <span class="math">\tilde{\mathbb{E}}[x<sub>i</sub><sup>2</sup> · p(x)] = \tilde{\mathbb{E}}[x<sub>i</sub> · p(x)]</span> for <span class="math">\deg(p) ≤ d-2</span>.</li>
-                <li><strong>Positivity on Squares:</strong> <span class="math">\tilde{\mathbb{E}}[q(x)<sup>2</sup>] ≥ 0</span> for every polynomial <span class="math">\deg(q) ≤ d/2</span>.</li>
+                <li><strong>Normalization:</strong> <span class="math">𝔼[1] = 1</span>.</li>
+                <li><strong>Booleanity:</strong> <span class="math">𝔼[x<sub>i</sub><sup>2</sup> · p(x)] = 𝔼[x<sub>i</sub> · p(x)]</span> for <span class="math">deg(p) ≤ d-2</span>.</li>
+                <li><strong>Positivity on Squares:</strong> <span class="math">𝔼[q(x)<sup>2</sup>] ≥ 0</span> for every polynomial <span class="math">deg(q) ≤ d/2</span>.</li>
               </ul>
-              <p>Solvable in <span class="math">n<sup>O(d)</sup></span> time via an SDP of size <span class="math">\binom{n}{≤ d/2} × \binom{n}{≤ d/2}</span>. At <span class="math">d = 2</span>, SoS recovers Goemans-Williamson SDP; at <span class="math">d = n</span>, it is exact for any 0/1 integer program!</p>
+              <p>Solvable in <span class="math">n<sup>O(d)</sup></span> time via an SDP of size <span class="math">C(n, ≤ d/2) × C(n, ≤ d/2)</span>. At <span class="math">d = 2</span>, SoS recovers Goemans-Williamson SDP; at <span class="math">d = n</span>, it is exact for any 0/1 integer program!</p>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Power of Constant-Degree SoS</span></div>
-                <p>Degree-<span class="math">O(1)</span> Sum-of-Squares automatically captures Goemans-Williamson MAX-CUT, Arora-Rao-Vazirani <span class="math">O(\sqrt{\log n})</span> Sparsest Cut (triangle inequality + <span class="math">\ell<sub>2</sub><sup>2</sup></span> metric), and breaks the planted clique barrier in high-dimensional statistics.</p>
+                <p>Degree-<span class="math">O(1)</span> Sum-of-Squares automatically captures Goemans-Williamson MAX-CUT, Arora-Rao-Vazirani <span class="math">O(√(log n))</span> Sparsest Cut (triangle inequality + <span class="math">ℓ<sub>2</sub><sup>2</sup></span> metric), and breaks the planted clique barrier in high-dimensional statistics.</p>
               </div>
               <div class="counterexample-box">
                 <div class="box-title"><span>Grigoriev / Schoenebeck Lower Bound</span></div>
@@ -605,37 +605,37 @@ class CountMinSketch:
                   <tr>
                     <td><strong>Matroid Intersection</strong></td>
                     <td>Exchange Directed Graph <span class="math">D<sub>M_1, M_2</sub>(I)</span></td>
-                    <td>Exact poly-time min-max <span class="math">\min<sub>U</sub> (r<sub>1</sub>(U)+r<sub>2</sub>(E\setminus U))</span></td>
+                    <td>Exact poly-time min-max <span class="math">min<sub>U</sub> (r<sub>1</sub>(U)+r<sub>2</sub>(E ∖  U))</span></td>
                     <td>Bipartite Matching, Arborescences</td>
                   </tr>
                   <tr>
                     <td><strong>Submodular Optimization</strong></td>
-                    <td>Multilinear Extension <span class="math">F(x) = \mathbb{E}[f(R)]</span></td>
+                    <td>Multilinear Extension <span class="math">F(x) = 𝔼[f(R)]</span></td>
                     <td>Tight <span class="math">(1 - 1/e) ≈ 0.632</span> approximation</td>
                     <td>Sensor Placement, Welfare Maximization</td>
                   </tr>
                   <tr>
                     <td><strong>Parameterized / Treewidth</strong></td>
                     <td>Kernel <span class="math">|I'| ≤ h(k)</span> &amp; Nice Tree Bags <span class="math">X<sub>t</sub></span></td>
-                    <td><span class="math">O(2<sup>\text{tw</sup>} · n)</span> exact DP</td>
+                    <td><span class="math">O(2<sup>tw</sup> · n)</span> exact DP</td>
                     <td>Sparse Graph NP-Hard Optimization</td>
                   </tr>
                   <tr>
                     <td><strong>SDP &amp; Sphere Rounding</strong></td>
-                    <td>PSD Gram Matrix <span class="math">X<sub>ij</sub> = \langle v<sub>i</sub>, v<sub>j</sub> \rangle</span></td>
-                    <td><span class="math">α<sub>\text{GW</sub>} ≈ 0.87856</span> (UGC-optimal)</td>
+                    <td>PSD Gram Matrix <span class="math">X<sub>ij</sub> = ⟨ v<sub>i</sub>, v<sub>j</sub> ⟩</span></td>
+                    <td><span class="math">α<sub>GW</sub> ≈ 0.87856</span> (UGC-optimal)</td>
                     <td>MAX-CUT, MAX-2SAT, Sparsest Cut</td>
                   </tr>
                   <tr>
                     <td><strong>Streaming Sketches</strong></td>
                     <td><span class="math">k</span>-Wise Independent Linear Projections</td>
-                    <td><span class="math">O(\varepsilon<sup>-2</sup> \log n)</span> bits single-pass</td>
+                    <td><span class="math">O(ε<sup>-2</sup> log n)</span> bits single-pass</td>
                     <td>Count-Min, AMS <span class="math">F<sub>2</sub></span>, HyperLogLog</td>
                   </tr>
                   <tr>
                     <td><strong>Metric Embeddings</strong></td>
                     <td>Distribution over Dominating HST Trees</td>
-                    <td><span class="math">O(\log n)</span> expected stretch (FRT)</td>
+                    <td><span class="math">O(log n)</span> expected stretch (FRT)</td>
                     <td>Buy-at-Bulk, <span class="math">k</span>-Server, Online Routing</td>
                   </tr>
                   <tr>
@@ -665,7 +665,7 @@ class CountMinSketch:
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                1. In the Goemans-Williamson SDP algorithm for MAX-CUT, suppose two unit vectors <span class="math">v<sub>i</sub>, v<sub>j</sub> ∈ S<sup>n-1</sup></span> in the optimal SDP solution are <strong>antipodal</strong> (<span class="math">\langle v<sub>i</sub>, v<sub>j</sub> \rangle = -1</span>, angle <span class="math">θ<sub>ij</sub> = π</span>). What is the probability that a uniformly random hyperplane through the origin separates <span class="math">v<sub>i</sub></span> and <span class="math">v<sub>j</sub></span>?
+                1. In the Goemans-Williamson SDP algorithm for MAX-CUT, suppose two unit vectors <span class="math">v<sub>i</sub>, v<sub>j</sub> ∈ S<sup>n-1</sup></span> in the optimal SDP solution are <strong>antipodal</strong> (<span class="math">⟨ v<sub>i</sub>, v<sub>j</sub> ⟩ = -1</span>, angle <span class="math">θ<sub>ij</sub> = π</span>). What is the probability that a uniformly random hyperplane through the origin separates <span class="math">v<sub>i</sub></span> and <span class="math">v<sub>j</sub></span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="0.87856 is the worst-case ratio min_{θ} (2θ/π)/(1 - cos θ) achieved at θ ≈ 2.33 radians (133.6°), not at θ = π.">

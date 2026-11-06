@@ -393,18 +393,63 @@ Introduced to computer science by Babaioff, Feldman, Nisan, and Winter (2006/202
 
 ---
 
-## 5. Proven Theorems vs. Open Problems
+### 4.4 Talent Landscape & Rarity Metric
+- **Rarity Metric:** **Top ~350 researchers and algorithmic game theorists globally.**
+- **Interdisciplinary Requirements:** Demands dual mastery of non-cooperative microeconomics (Arrow-Debreu general equilibrium, mechanism design, Vickrey-Clarke-Groves auctions) and computational complexity theory (fixed-point classes $\mathbf{PPAD}$ and $\mathbf{FIXP}$, linear programming duality, convex optimization).
+
+---
+
+## 5. Doctoral Seminars & Proof Barriers
+
+### 5.1 The 5-Year PhD Trajectory in Algorithmic Game Theory
+
+```mermaid
+flowchart TD
+    Y1["Year 1: Non-Cooperative Games & Pivoting
+Lemke-Howson Algorithm, Bimatrix Polyhedra, Brouwer Fixed Points, Nash Existence"] --> Y2["Year 2: Equilibrium Complexity & Fixed Point Classes
+PPAD-Completeness, End-of-the-Line, Sperner Lemma Reductions, FIXP"]
+    Y2 --> Y3["Year 3: Mechanism Design & Optimal Auctions
+Myerson Virtual Valuations, VCG Clarke Pivots, Multi-Item Lottery Menus"]
+    Y3 --> Y4["Year 4: Price of Anarchy & Inefficiency Quantification
+Roughgarden Smoothness, Rosenthal Potentials, Coarse Correlated Equilibria"]
+    Y4 --> Y5["Year 5: Frontiers: Contracts, Persuasion & Dynamic Matching
+Principal-Agent Moral Hazard, Bayesian Persuasion, Information Design"]
+```
+
+---
+
+### 5.2 Proven Theorems vs. Five Frontier Unsolved Problems
 
 ### Proven Theorems
-1. **Daskalakis-Goldberg-Papadimitriou / Chen-Deng Theorem (2006, 2009):** Computing a Nash equilibrium in a 2-player bimatrix game is $\mathbf{PPAD}$-complete, even when utilities are normalized to $\{0, 1\}$.
-2. **Smoothness Extension Theorem (Roughgarden 2015):** If a cost-minimization game is $(\lambda, \mu)$-smooth, then the bound $\text{PoA} \le \frac{\lambda}{1 - \mu}$ holds across Pure Nash, Mixed Nash, Correlated Equilibria, and Coarse Correlated Equilibria.
+1. **Daskalakis-Goldberg-Papadimitriou / Chen-Deng Theorem (2006/2009):** Computing a Nash equilibrium in a 2-player general-sum bimatrix game is $\mathbf{PPAD}$-complete.
+2. **Smoothness Extension Theorem (Roughgarden 2015):** If a cost-minimization game is $(\lambda, \mu)$-smooth, then the bound $	ext{PoA} \le rac{\lambda}{1 - \mu}$ holds across Pure Nash, Mixed Nash, Correlated Equilibria, and Coarse Correlated Equilibria.
 3. **Bulow-Klemperer Theorem (1996):** For i.i.d. regular bidders, a simple $(n+1)$-bidder second-price auction without a reserve price yields at least as much expected revenue as an $n$-bidder optimal Myerson auction with an optimal reserve price.
-4. **Green-Laffont Impossibility Theorem (1977):** There exists no mechanism that is simultaneously socially efficient, dominant strategy incentive compatible ($\text{DSIC}$), and strictly budget-balanced ($\sum_{i=1}^n p_i(b) = 0$).
+4. **Green-Laffont Impossibility Theorem (1977):** There exists no mechanism that is simultaneously socially efficient, dominant strategy incentive compatible ($	ext{DSIC}$), and strictly budget-balanced ($\sum_{i=1}^n p_i(b) = 0$).
 
-### Open Problems
-1. **Smoothed Analysis of 2-Player Nash:** Can the Lemke-Howson algorithm or another pivoting algorithm find an exact or $\epsilon$-Nash equilibrium in smoothed polynomial time under Gaussian perturbation of payoff matrices? (Formulated by Spielman and Teng; open for 20 years).
-2. **Polynomial-Time Constant Approximation Barrier:** What is the infimum constant $\epsilon^*$ for which an $\epsilon$-Nash equilibrium can be computed in polynomial time? The current best polynomial-time bound is $\epsilon = 0.3393$ (Deligkas, Fasoulakis & Markakis, 2022), while the best known $\mathbf{PPAD}$-hardness bound is $\epsilon \le \frac{1}{\text{poly}(n)}$ or quasi-polynomial lower bound $\epsilon = 2^{-\Omega(\log^c n)}$. Does a PTAS exist?
-3. **Multi-Dimensional Myerson Auction:** Finding a closed-form, deterministic, revenue-optimal mechanism for a single buyer with independent valuations across $m \ge 2$ items remains open; Daskalakis, Deckelbaum, and Tzamos (2017) proved that optimal multi-item mechanisms frequently require non-monotonic randomized lottery menus with uncountably infinite menus.
+---
+
+### Five Frontier Unsolved Problems
+
+| Rank | Problem Name | First Formulated | Primary Obstruction | Millennium Impact |
+| :--- | :--- | :--- | :--- | :--- |
+| **F-01** | **Smoothed Analysis of 2-Player Nash** | Spielman & Teng (2006) | Non-convex geometry of complementary pivot paths in perturbed bimatrix games | Settle whether Nash equilibria can be found efficiently in realistic economic environments |
+| **F-02** | **Polynomial-Time Constant Approximation Barrier for Nash** | Daskalakis et al. (2006) | Inability of quasi-polynomial LMM algorithms to scale without exponentiating support size | Characterizes the fundamental boundary between tractable economics and $\mathbf{PPAD}$-hardness |
+| **F-03** | **Optimal Multi-Dimensional Myerson Auction** | Myerson (1981) / Daskalakis (2017) | Uncountably infinite lottery menus; non-monotonic optimal mechanism allocations | Unlocks closed-form multi-item revenue management across modern digital advertising exchanges |
+| **F-04** | **Computational Complexity of Arrow-Debreu Equilibria with Production** | Arrow & Debreu (1954) | Algebraic degree barriers and $\mathbf{FIXP}$ vs $\mathbf{PPAD}$ equivalence | Resolves whether competitive market capitalism can be algorithmically computed in polynomial time |
+| **F-05** | **Optimal Bayesian Persuasion with Multiple Receivers** | Kamenica & Gentzkow (2011) | Exponential polytope constraints in multi-agent belief state transitions | Establishes the computational limits of algorithmic information disclosure and strategic regulation |
+
+#### Problem 1: Smoothed Analysis of 2-Player Nash
+- **Statement:** Can the Lemke-Howson algorithm or any alternative pivoting scheme compute an exact or $\epsilon$-Nash equilibrium in expected polynomial time under arbitrary Gaussian perturbation of player payoff matrices $A, B \in [-1, 1]^{n 	imes n}$?
+- **Current Status:** Chen, Deng, and Teng (2009) established that finding $\epsilon$-Nash equilibria for $\epsilon = O(1/n)$ remains $\mathbf{PPAD}$-hard even under smoothed analysis. Whether this holds for constant $\epsilon > 0$ remains open.
+
+#### Problem 2: Polynomial-Time Constant Approximation Barrier
+- **Statement:** What is the infimum constant $\epsilon^* > 0$ such that computing an $\epsilon$-Nash equilibrium can be achieved in deterministic polynomial time?
+- **Current Status:** The best known polynomial-time upper bound is $\epsilon = 0.3393$ (Deligkas, Fasoulakis & Markakis, 2022). The best known conditional lower bound rules out a fully polynomial-time approximation scheme (FPTAS) assuming $\mathbf{PPAD} 
+e \mathbf{P}$.
+
+#### Problem 3: Optimal Multi-Dimensional Myerson Auction
+- **Statement:** Find an explicit, computationally tractable, closed-form characterization of the revenue-optimal auction for a single additive buyer with values drawn independently from $m \ge 2$ distributions.
+- **Current Status:** Daskalakis, Deckelbaum, and Tzamos (2017) proved that optimal multi-item mechanisms require randomized lotteries with infinite menu sizes, establishing that optimal pricing in multi-dimensional markets is qualitatively discontinuous from single-item Myerson auctions.
 
 ---
 

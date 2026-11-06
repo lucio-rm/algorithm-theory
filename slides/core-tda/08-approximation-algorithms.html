@@ -127,9 +127,9 @@
                     </tr>
                     <tr>
                       <td><strong>Log-APX</strong></td>
-                      <td><span class="math">O(\log n)</span></td>
+                      <td><span class="math">O(log n)</span></td>
                       <td><span class="math">poly(n)</span></td>
-                      <td>Set Cover (<span class="math">\ln n + 1</span>)</td>
+                      <td>Set Cover (<span class="math">ln n + 1</span>)</td>
                     </tr>
                     <tr>
                       <td class="cell-pruned"><strong>Poly-APX</strong></td>
@@ -235,7 +235,7 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Counterexample Analysis</span>
-              <h2>Why Greedy Highest-Degree Fails on Vertex Cover: <span class="math">Ω(\log k)</span> Ratio</h2>
+              <h2>Why Greedy Highest-Degree Fails on Vertex Cover: <span class="math">Ω(log k)</span> Ratio</h2>
             </div>
             <span class="slide-KeyTakeaway">Picking the highest-degree node can be fooled into O(k log k) vs. OPT = k</span>
           </div>
@@ -301,12 +301,12 @@
                 <ul>
                   <li>For each <span class="math">i ∈ {1, …, k}</span>, bucket <span class="math">R<sub>i</sub></span> has <span class="math">⌊k/i⌋</span> vertices, each connected to a disjoint group of <span class="math">i</span> vertices in <span class="math">L</span>.</li>
                   <li>Initially, max degree in <span class="math">L</span> is at most <span class="math">k</span>, while <span class="math">R<sub>k</sub></span> has degree <span class="math">k</span>. Greedy picks <span class="math">R<sub>k</sub></span>, reducing all degrees in <span class="math">L</span> to <span class="math">≤ k − 1</span>!</li>
-                  <li>By induction, Greedy sweeps <span class="math">R<sub>k</sub>, R<sub>k−1</sub>, …, R<sub>1</sub></span> for a total of <span class="math">∑<sub>i=1</sub><sup>k</sup> ⌊k/i⌋ = Θ(k \log k)</span> vertices, whereas <span class="math">OPT = |L| = k</span>.</li>
+                  <li>By induction, Greedy sweeps <span class="math">R<sub>k</sub>, R<sub>k−1</sub>, …, R<sub>1</sub></span> for a total of <span class="math">∑<sub>i=1</sub><sup>k</sup> ⌊k/i⌋ = Θ(k log k)</span> vertices, whereas <span class="math">OPT = |L| = k</span>.</li>
                 </ul>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Moral of the Counterexample</span></div>
-                <p>The "smarter" Greedy Highest-Degree heuristic has approximation ratio <span class="math">Θ(\log n)</span>, whereas the "blind" Maximal Matching algorithm achieves a constant factor <span class="math">2</span>!</p>
+                <p>The "smarter" Greedy Highest-Degree heuristic has approximation ratio <span class="math">Θ(log n)</span>, whereas the "blind" Maximal Matching algorithm achieves a constant factor <span class="math">2</span>!</p>
               </div>
             </div>
           </div>
@@ -322,7 +322,7 @@
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Price-Charging Method</span>
-              <h2>Greedy Set Cover: <span class="math">H<sub>n</sub> ≤ \ln n + 1</span> Approximation</h2>
+              <h2>Greedy Set Cover: <span class="math">H<sub>n</sub> ≤ ln n + 1</span> Approximation</h2>
             </div>
             <span class="slide-KeyTakeaway">Distribute each chosen set's cost equally among newly covered elements</span>
           </div>
@@ -332,9 +332,9 @@
                 <div class="box-title"><span>Greedy Set Cover Algorithm &amp; Guarantee</span></div>
                 <p>Given universe <span class="math">U</span> (<span class="math">|U| = n</span>) and subsets <span class="math">𝒮 = {S<sub>1</sub>, …, S<sub>m</sub>}</span> with costs <span class="math">c(S<sub>i</sub>) &gt; 0</span>, repeatedly pick the set minimizing <strong>cost per newly covered element</strong>:</p>
                 <div class="math-block">
-                  <span class="math">S<sup>*</sup> = \arg\min<sub>S ∈ 𝒮</sub> <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> &nbsp;&nbsp;(where R = uncovered elements)</span>
+                  <span class="math">S<sup>*</sup> = arg min<sub>S ∈ 𝒮</sub> <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> &nbsp;&nbsp;(where R = uncovered elements)</span>
                 </div>
-                <p style="margin-top:0.35rem;">Then <span class="math">c(ALG) ≤ H<sub>d</sub> · OPT ≤ (\ln n + 1) · OPT</span>, where <span class="math">d = \max<sub>S</sub> |S|</span>.</p>
+                <p style="margin-top:0.35rem;">Then <span class="math">c(ALG) ≤ H<sub>d</sub> · OPT ≤ (ln n + 1) · OPT</span>, where <span class="math">d = max<sub>S</sub> |S|</span>.</p>
               </div>
               <div class="invariant-box">
                 <div class="box-title"><span>Dual Price Charging Definition</span></div>
@@ -567,7 +567,7 @@
               <div class="proof-box stack">
                 <div class="box-title"><span>Why c(M<sup>*</sup>) ≤ ½ OPT (Press Space)</span></div>
                 <p class="fragment"><span class="step-badge">1</span><strong>Shortcut <span class="math">OPT</span> to <span class="math">O</span>:</strong> Shortcut the optimal tour <span class="math">ℋ<sup>*</sup></span> so it visits only the even number of vertices in <span class="math">O</span>. By Triangle Inequality, <span class="math">c(ℋ<sup>*</sup><sub>O</sub>) ≤ OPT</span>.</p>
-                <p class="fragment"><span class="step-badge">2</span><strong>Two Matchings:</strong> Alternate edges around <span class="math">ℋ<sup>*</sup><sub>O</sub></span> into two perfect matchings <span class="math">M<sub>1</sub></span> and <span class="math">M<sub>2</sub></span> on <span class="math">O</span>. Since <span class="math">c(M<sup>*</sup>) ≤ \min(c(M<sub>1</sub>), c(M<sub>2</sub>)) ≤ <span class="frac"><span class="num">1</span><span class="den">2</span></span>(c(M<sub>1</sub>) + c(M<sub>2</sub>)) ≤ <span class="frac"><span class="num">1</span><span class="den">2</span></span> OPT</span>, total tour cost is <span class="math">c(T<sup>*</sup>) + c(M<sup>*</sup>) ≤ 1.5 · OPT</span>! <span class="qed">∎</span></p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Two Matchings:</strong> Alternate edges around <span class="math">ℋ<sup>*</sup><sub>O</sub></span> into two perfect matchings <span class="math">M<sub>1</sub></span> and <span class="math">M<sub>2</sub></span> on <span class="math">O</span>. Since <span class="math">c(M<sup>*</sup>) ≤ min(c(M<sub>1</sub>), c(M<sub>2</sub>)) ≤ <span class="frac"><span class="num">1</span><span class="den">2</span></span>(c(M<sub>1</sub>) + c(M<sub>2</sub>)) ≤ <span class="frac"><span class="num">1</span><span class="den">2</span></span> OPT</span>, total tour cost is <span class="math">c(T<sup>*</sup>) + c(M<sup>*</sup>) ≤ 1.5 · OPT</span>! <span class="qed">∎</span></p>
               </div>
             </div>
           </div>
@@ -622,7 +622,7 @@
                 <div class="box-title"><span>Two Universal Lower Bounds on OPT</span></div>
                 <ol>
                   <li><strong>Average Load Bound:</strong> <span class="math">OPT ≥ <span class="frac"><span class="num">1</span><span class="den">m</span></span> ∑<sub>k=1</sub><sup>n</sup> t<sub>k</sub></span></li>
-                  <li><strong>Max Job Bound:</strong> <span class="math">OPT ≥ \max<sub>1 ≤ k ≤ n</sub> t<sub>k</sub></span></li>
+                  <li><strong>Max Job Bound:</strong> <span class="math">OPT ≥ max<sub>1 ≤ k ≤ n</sub> t<sub>k</sub></span></li>
                 </ol>
               </div>
               <div class="proof-box stack">
@@ -654,7 +654,7 @@
                 <h3>1. Dual Dynamic Programming by Value</h3>
                 <p>Recall from Lecture 04: instead of indexing DP by weight <span class="math">O(nW)</span>, let <span class="math">DP[i][v]</span> be the <strong>minimum weight</strong> needed to achieve exact value <span class="math">v</span> using a subset of <span class="math">{1, …, i}</span>:</p>
                 <div class="math-block">
-                  <span class="math">DP[i][v] = \min( DP[i−1][v], &nbsp;w<sub>i</sub> + DP[i−1][v − v<sub>i</sub>] )</span>
+                  <span class="math">DP[i][v] = min( DP[i−1][v], &nbsp;w<sub>i</sub> + DP[i−1][v − v<sub>i</sub>] )</span>
                 </div>
                 <p>If max item value is <span class="math">v<sub>max</sub></span>, max total value is <span class="math">≤ n · v<sub>max</sub></span>, so exact DP takes <span class="math">O(n<sup>2</sup> · v<sub>max</sub>)</span> time.</p>
               </div>
@@ -791,7 +791,7 @@ def knapsack_fptas(
               <div class="theorem-box">
                 <div class="box-title"><span>ILP vs. LP Relaxation for Weighted VC</span></div>
                 <div class="math-block">
-                  <span class="math">\min ∑<sub>v ∈ V</sub> w<sub>v</sub> x<sub>v</sub> &nbsp;&nbsp;s.t.&nbsp;&nbsp; x<sub>u</sub> + x<sub>v</sub> ≥ 1 &nbsp;∀(u, v) ∈ E, &nbsp;&nbsp;x<sub>v</sub> ∈ [0, 1]</span>
+                  <span class="math">min ∑<sub>v ∈ V</sub> w<sub>v</sub> x<sub>v</sub> &nbsp;&nbsp;s.t.&nbsp;&nbsp; x<sub>u</sub> + x<sub>v</sub> ≥ 1 &nbsp;∀(u, v) ∈ E, &nbsp;&nbsp;x<sub>v</sub> ∈ [0, 1]</span>
                 </div>
                 <p>Replacing <span class="math">x<sub>v</sub> ∈ {0, 1}</span> with <span class="math">x<sub>v</sub> ∈ [0, 1]</span> expands the feasible region, so the optimal fractional solution <span class="math">x<sup>*</sup></span> satisfies <span class="math">OPT<sub>LP</sub> = ∑ w<sub>v</sub> x<sub>v</sub><sup>*</sup> ≤ OPT<sub>ILP</sub></span>.</p>
               </div>
@@ -838,7 +838,7 @@ def knapsack_fptas(
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>The PCP Theorem (Arora et al., 1998)</span></div>
-                <p><span class="math">NP = PCP(O(\log n), O(1))</span>: every NP proof can be rewritten so a verifier checks only <span class="math">O(1)</span> random bits, creating constant-factor gaps for MAX-3-SAT.</p>
+                <p><span class="math">NP = PCP(O(log n), O(1))</span>: every NP proof can be rewritten so a verifier checks only <span class="math">O(1)</span> random bits, creating constant-factor gaps for MAX-3-SAT.</p>
               </div>
             </div>
             <div class="table-wrapper">
@@ -884,13 +884,13 @@ def knapsack_fptas(
                   </tr>
                   <tr>
                     <td><strong>Set Cover</strong></td>
-                    <td class="cell-optimal"><span class="math">\ln n + 1</span></td>
-                    <td class="cell-highlight"><span class="math">(1 − o(1)) \ln n</span> (Dinur–Steurer — Tight!)</td>
+                    <td class="cell-optimal"><span class="math">ln n + 1</span></td>
+                    <td class="cell-highlight"><span class="math">(1 − o(1)) ln n</span> (Dinur–Steurer — Tight!)</td>
                     <td>Greedy Dual Price Charging</td>
                   </tr>
                   <tr>
                     <td><strong>Max Clique / IS</strong></td>
-                    <td class="cell-pruned"><span class="math">O(n / \log<sup>2</sup> n)</span></td>
+                    <td class="cell-pruned"><span class="math">O(n / log<sup>2</sup> n)</span></td>
                     <td class="cell-pruned"><span class="math">n<sup>1 − ε</sup></span> (Håstad / Zuckerman)</td>
                     <td>PCP Graph Products</td>
                   </tr>
@@ -917,7 +917,7 @@ def knapsack_fptas(
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> Suppose we generalize Vertex Cover to <strong><span class="math">k</span>-Uniform Hypergraph Vertex Cover</strong> (equivalent to Set Cover where every element appears in at most <span class="math">k</span> sets), with LP constraint <span class="math">x<sub>v<sub>1</sub></sub> + x<sub>v<sub>2</sub></sub> + … + x<sub>v<sub>k</sub></sub> ≥ 1</span> for each hyperedge. What threshold <span class="math">τ</span> guarantees a feasible cover when rounding <span class="math">S = \{v : x<sub>v</sub><sup>*</sup> ≥ τ\}</span>, and what is the resulting approximation ratio?
+                <strong>Question 1:</strong> Suppose we generalize Vertex Cover to <strong><span class="math">k</span>-Uniform Hypergraph Vertex Cover</strong> (equivalent to Set Cover where every element appears in at most <span class="math">k</span> sets), with LP constraint <span class="math">x<sub>v<sub>1</sub></sub> + x<sub>v<sub>2</sub></sub> + … + x<sub>v<sub>k</sub></sub> ≥ 1</span> for each hyperedge. What threshold <span class="math">τ</span> guarantees a feasible cover when rounding <span class="math">S = {v : x<sub>v</sub><sup>*</sup> ≥ τ}</span>, and what is the resulting approximation ratio?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="If k = 3 and x_1 = x_2 = x_3 = 1/3, then x_1 + x_2 + x_3 = 1, but NO variable is >= 1/2, so threshold 1/2 leaves the hyperedge uncovered!">

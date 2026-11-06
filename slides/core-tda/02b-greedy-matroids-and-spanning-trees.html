@@ -82,10 +82,10 @@
               <div class="card">
                 <h4>Variable-Length Encodings</h4>
                 <p style="font-size:0.85rem;">
-                  Let alphabet <span class="math">\Sigma</span> have frequencies <span class="math">f<sub>c</sub></span> for each character <span class="math">c ∈ \Sigma</span>.
+                  Let alphabet <span class="math">Σ</span> have frequencies <span class="math">f<sub>c</sub></span> for each character <span class="math">c ∈ Σ</span>.
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• Fixed-length codes use <span class="math">\lceil \log<sub>2</sub> |\Sigma| \rceil</span> bits per character.</li>
+                  <li>• Fixed-length codes use <span class="math">⌈ log<sub>2</sub> |Σ| ⌉</span> bits per character.</li>
                   <li>• Variable-length idea: assign <strong>shorter codewords to frequent characters</strong> and longer codewords to rare characters!</li>
                   <li>• <strong>Prefix-Free Condition:</strong> No codeword is a prefix of any other codeword. Allows instantaneous, unambiguous decoding without delimiters!</li>
                 </ul>
@@ -99,13 +99,13 @@
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• Left branch = <code>0</code>, Right branch = <code>1</code>.</li>
-                  <li>• Characters <span class="math">c ∈ \Sigma</span> reside <strong>only at the leaves</strong> of <span class="math">T</span>.</li>
-                  <li>• Codeword length <span class="math">|C(c)| = \text{depth}<sub>T</sub>(c)</span>.</li>
+                  <li>• Characters <span class="math">c ∈ Σ</span> reside <strong>only at the leaves</strong> of <span class="math">T</span>.</li>
+                  <li>• Codeword length <span class="math">|C(c)| = depth<sub>T</sub>(c)</span>.</li>
                 </ul>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Cost Function (Average Bits per Character):</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    B(T) = \sum_{c \in \Sigma} f_c \cdot \text{depth}_T(c)
+                    B(T) = ∑_{c ∈ Σ} f_c · depth_T(c)
                   </div>
                   <strong>Structural Invariant:</strong> In an optimal tree, every internal node must have <strong>exactly 2 children</strong> (a full binary tree).
                 </div>
@@ -133,10 +133,10 @@
               <div class="card">
                 <h4>Algorithm Formulation</h4>
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
-                  <li><strong>1. Initialize Priority Queue:</strong> Insert all <span class="math">n = |\Sigma|</span> characters as single-node leaf trees into min-heap <span class="math">Q</span> keyed by frequency <span class="math">f<sub>c</sub></span>.</li>
+                  <li><strong>1. Initialize Priority Queue:</strong> Insert all <span class="math">n = |Σ|</span> characters as single-node leaf trees into min-heap <span class="math">Q</span> keyed by frequency <span class="math">f<sub>c</sub></span>.</li>
                   <li style="margin-top:0.3rem;"><strong>2. Merge Loop:</strong> While <span class="math">|Q| > 1</span>:
                     <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem; font-size:0.82rem;">
-                      <li>• Extract two smallest trees: <span class="math">x = Q.\text{extract\<sub>min</sub>}()</span>, <span class="math">y = Q.\text{extract\<sub>min</sub>}()</span>.</li>
+                      <li>• Extract two smallest trees: <span class="math">x = Q.extract\<sub>min</sub>()</span>, <span class="math">y = Q.extract\<sub>min</sub>()</span>.</li>
                       <li>• Create new internal node <span class="math">z</span> with left child <span class="math">x</span> and right child <span class="math">y</span>.</li>
                       <li>• Set <span class="math">f<sub>z</sub> = f<sub>x</sub> + f<sub>y</sub></span>.</li>
                       <li>• Insert <span class="math">z</span> back into <span class="math">Q</span>.</li>
@@ -155,12 +155,12 @@
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• Heapify <span class="math">n</span> elements: <span class="math">O(n)</span>.</li>
                   <li>• Exactly <span class="math">n - 1</span> merges.</li>
-                  <li>• Each merge does 2 <span class="math">\text{extract\<sub>min</sub>}</span> and 1 <span class="math">\text{insert}</span>: <span class="math">O(\log n)</span>.</li>
+                  <li>• Each merge does 2 <span class="math">extract\<sub>min</sub></span> and 1 <span class="math">insert</span>: <span class="math">O(log n)</span>.</li>
                 </ul>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Total Time Complexity:</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    T(n) = O(n \log n)
+                    T(n) = O(n log n)
                   </div>
                   <p style="font-size:0.8rem; margin-top:0.2rem;">
                     (If input is already sorted by frequency, using two FIFO queues achieves <span class="math">O(n)</span> linear time!).
@@ -285,7 +285,7 @@
               <div class="theorem-box">
                 <h4>The Sibling Lemma</h4>
                 <p style="font-size:0.85rem;">
-                  Let <span class="math">x, y ∈ \Sigma</span> be the two characters with lowest frequencies: <span class="math">f<sub>x</sub>, f<sub>y</sub> ≤ f<sub>c</sub></span> for all <span class="math">c ≠ x, y</span>.
+                  Let <span class="math">x, y ∈ Σ</span> be the two characters with lowest frequencies: <span class="math">f<sub>x</sub>, f<sub>y</sub> ≤ f<sub>c</sub></span> for all <span class="math">c ≠ x, y</span>.
                 </p>
                 <div class="card" style="margin-top:0.4rem; font-size:0.85rem; border-left:3px solid #10b981;">
                   <strong>Lemma:</strong> There exists an optimal full binary prefix tree <span class="math">T^*</span> in which <span class="math">x</span> and <span class="math">y</span> are <strong>sibling leaves at maximum depth</strong>!
@@ -300,12 +300,12 @@
                   <li style="margin-top:0.3rem;">2. Since <span class="math">x, y</span> have minimal frequencies, <span class="math">f<sub>x</sub> ≤ f<sub>a</sub></span> and <span class="math">f<sub>y</sub> ≤ f<sub>b</sub></span>.</li>
                   <li style="margin-top:0.3rem;">3. Swap <span class="math">x</span> with <span class="math">a</span> to produce tree <span class="math">T'</span>. The cost change is:
                     <div class="math-display" style="margin:0.2rem 0;">
-                      B(T') - B(T) = (f_a - f_x)(\text{depth}(x) - \text{depth}(a)) \le 0
+                      B(T') - B(T) = (f_a - f_x)(depth(x) - depth(a)) ≤ 0
                     </div>
-                    (Since <span class="math">f<sub>a</sub> ≥ f<sub>x</sub></span> and <span class="math">\text{depth}(a) ≥ \text{depth}(x)</span>!).
+                    (Since <span class="math">f<sub>a</sub> ≥ f<sub>x</sub></span> and <span class="math">depth(a) ≥ depth(x)</span>!).
                   </li>
                   <li style="margin-top:0.3rem;">4. Symmetrically swap <span class="math">y</span> with <span class="math">b</span> to produce <span class="math">T''</span>. Cost cannot increase.</li>
-                  <li style="margin-top:0.3rem;">5. Thus <span class="math">T''</span> is optimal with <span class="math">x, y</span> as siblings! By induction on <span class="math">|\Sigma|</span>, Huffman is optimal!</li>
+                  <li style="margin-top:0.3rem;">5. Thus <span class="math">T''</span> is optimal with <span class="math">x, y</span> as siblings! By induction on <span class="math">|Σ|</span>, Huffman is optimal!</li>
                 </ol>
               </div>
             </div>
@@ -331,10 +331,10 @@
               <div class="card">
                 <h4>Problem Definition</h4>
                 <p style="font-size:0.85rem;">
-                  Given connected, undirected graph <span class="math">G = (V, E)</span> with edge weight function <span class="math">w : E \to \mathbb{R}</span>:
+                  Given connected, undirected graph <span class="math">G = (V, E)</span> with edge weight function <span class="math">w : E → ℝ</span>:
                 </p>
                 <div class="math-display">
-                  \text{Find } T \subseteq E \text{ spanning } V \text{ minimizing } w(T) = \sum_{e \in T} w(e)
+                  Find  T ⊆ E  spanning  V  minimizing  w(T) = ∑_{e ∈ T} w(e)
                 </div>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.4rem;">
                   <li>• A spanning tree has exactly <span class="math">|V| - 1</span> edges.</li>
@@ -353,7 +353,7 @@
                   Every greedy MST algorithm (Kruskal, Prim, Borůvka) makes decisions governed by two fundamental structural dualities:
                 </p>
                 <div class="math-display fragment" style="margin:0.3rem 0; color:#10b981; font-weight:bold;">
-                  \text{Cut Property (Inclusion)} \iff \text{Cycle Property (Exclusion)}
+                  Cut Property (Inclusion) ⇔ Cycle Property (Exclusion)
                 </div>
               </div>
             </div>
@@ -379,10 +379,10 @@
               <div class="theorem-box">
                 <h4>The Cut Property (Safe Edge Inclusion)</h4>
                 <p style="font-size:0.85rem;">
-                  Let <span class="math">(S, V \setminus S)</span> be any partition (cut) of vertices <span class="math">V</span> into two non-empty sets.
+                  Let <span class="math">(S, V  ∖  S)</span> be any partition (cut) of vertices <span class="math">V</span> into two non-empty sets.
                 </p>
                 <div class="card" style="margin-top:0.3rem; border-left:3px solid #10b981; font-size:0.82rem;">
-                  <strong>Theorem:</strong> If edge <span class="math">e^* = (u, v)</span> is the <strong>strictly minimum-weight edge crossing the cut</strong> <span class="math">(S, V \setminus S)</span>, then <span class="math">e^*</span> belongs to <strong>every</strong> Minimum Spanning Tree of <span class="math">G</span>.
+                  <strong>Theorem:</strong> If edge <span class="math">e^* = (u, v)</span> is the <strong>strictly minimum-weight edge crossing the cut</strong> <span class="math">(S, V  ∖  S)</span>, then <span class="math">e^*</span> belongs to <strong>every</strong> Minimum Spanning Tree of <span class="math">G</span>.
                 </div>
               </div>
             </div>
@@ -489,13 +489,13 @@
               <div class="card">
                 <h4>Kruskal's Algorithm (Global Forest)</h4>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>1. Sort all edges by weight: <span class="math">w(e<sub>1</sub>) ≤ w(e<sub>2</sub>) ≤ \dots ≤ w(e<sub>m</sub>)</span>.</li>
+                  <li>1. Sort all edges by weight: <span class="math">w(e<sub>1</sub>) ≤ w(e<sub>2</sub>) ≤ … ≤ w(e<sub>m</sub>)</span>.</li>
                   <li>2. Initialize each vertex as an isolated component.</li>
                   <li>3. For each edge <span class="math">(u, v)</span>:
                     <br />If <span class="math">u</span> and <span class="math">v</span> belong to different components, add <span class="math">(u, v)</span> to MST and merge components.
                   </li>
                   <li>• <strong>Data Structure:</strong> Disjoint Set Union (DSU) with union-by-rank and path compression.</li>
-                  <li>• <strong>Complexity:</strong> <span class="math">O(m \log n)</span> (sorting dominates).</li>
+                  <li>• <strong>Complexity:</strong> <span class="math">O(m log n)</span> (sorting dominates).</li>
                 </ul>
               </div>
             </div>
@@ -503,14 +503,14 @@
               <div class="card highlight-card">
                 <h4>Prim's Algorithm (Local Tree Growth)</h4>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>1. Start with an arbitrary root vertex <span class="math">s</span>; set <span class="math">S = \{s\}</span>.</li>
+                  <li>1. Start with an arbitrary root vertex <span class="math">s</span>; set <span class="math">S = {s}</span>.</li>
                   <li>2. Maintain a min-priority queue of cut-crossing edges:
-                    <div class="math-display" style="margin:0.2rem 0;">\text{key}[v] = \min_{(u, v) \in E, u \in S} w(u, v)</div>
+                    <div class="math-display" style="margin:0.2rem 0;">key[v] = min_{(u, v) ∈ E, u ∈ S} w(u, v)</div>
                   </li>
-                  <li>3. Repeatedly extract <span class="math">v = \arg\min \text{key}[v]</span>, add to <span class="math">S</span>, and relax neighbors.</li>
+                  <li>3. Repeatedly extract <span class="math">v = arg min key[v]</span>, add to <span class="math">S</span>, and relax neighbors.</li>
                   <li>• <strong>Complexity:</strong>
-                    <br />• Binary Heap: <span class="math">O(m \log n)</span>.
-                    <br />• Fibonacci Heap: <span class="math">O(m + n \log n)</span> (optimal for dense graphs).
+                    <br />• Binary Heap: <span class="math">O(m log n)</span>.
+                    <br />• Fibonacci Heap: <span class="math">O(m + n log n)</span> (optimal for dense graphs).
                   </li>
                 </ul>
               </div>
@@ -537,11 +537,11 @@
               <div class="card">
                 <h4>What is an Independence System?</h4>
                 <p style="font-size:0.85rem;">
-                  A pair <span class="math">M = (E, \mathcal{I})</span> where <span class="math">E</span> is a finite ground set and <span class="math">\mathcal{I} ⊆ 2<sup>E</sup></span> is a family of "independent" subsets:
+                  A pair <span class="math">M = (E, I)</span> where <span class="math">E</span> is a finite ground set and <span class="math">I ⊆ 2<sup>E</sup></span> is a family of "independent" subsets:
                 </p>
                 <ol class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li><strong>(I1) Non-trivial:</strong> <span class="math">\emptyset ∈ \mathcal{I}</span>.</li>
-                  <li><strong>(I2) Hereditary:</strong> If <span class="math">A ∈ \mathcal{I}</span> and <span class="math">B ⊆ A</span>, then <span class="math">B ∈ \mathcal{I}</span>. (Subsets of independent sets are independent).</li>
+                  <li><strong>(I1) Non-trivial:</strong> <span class="math">∅ ∈ I</span>.</li>
+                  <li><strong>(I2) Hereditary:</strong> If <span class="math">A ∈ I</span> and <span class="math">B ⊆ A</span>, then <span class="math">B ∈ I</span>. (Subsets of independent sets are independent).</li>
                 </ol>
               </div>
             </div>
@@ -549,12 +549,12 @@
               <div class="theorem-box">
                 <h4>The Exchange Axiom (Definition of a Matroid)</h4>
                 <p style="font-size:0.85rem;">
-                  An independence system <span class="math">(E, \mathcal{I})</span> is a <strong>Matroid</strong> if and only if it satisfies the <strong>Independent Set Exchange Axiom</strong>:
+                  An independence system <span class="math">(E, I)</span> is a <strong>Matroid</strong> if and only if it satisfies the <strong>Independent Set Exchange Axiom</strong>:
                 </p>
                 <div class="card" style="margin-top:0.3rem; border-left:3px solid #10b981; font-size:0.85rem;">
                   <strong>(I3) Exchange Axiom:</strong>
-                  If <span class="math">A, B ∈ \mathcal{I}</span> and <span class="math">|A| < |B|</span>, then there exists some element <span class="math">x ∈ B \setminus A</span> such that:
-                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">A \cup \{x\} \in \mathcal{I}</div>
+                  If <span class="math">A, B ∈ I</span> and <span class="math">|A| < |B|</span>, then there exists some element <span class="math">x ∈ B  ∖  A</span> such that:
+                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">A ∪ {x} ∈ I</div>
                 </div>
                 <p style="font-size:0.8rem; margin-top:0.3rem; color:var(--text-muted);">
                   Consequence: All maximal independent sets (called <strong>bases</strong>) have the <strong>exact same cardinality</strong>, called the <strong>rank</strong> of the matroid!
@@ -584,7 +584,7 @@
                 <h4>1. Uniform Matroid <span class="math">U<sub>k, n</sub></span></h4>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• Ground set <span class="math">E</span>: any <span class="math">n</span> elements.</li>
-                  <li>• Independent sets: <span class="math">\mathcal{I} = \{ S ⊆ E : |S| ≤ k \}</span>.</li>
+                  <li>• Independent sets: <span class="math">I = { S ⊆ E : |S| ≤ k }</span>.</li>
                   <li>• Greedy choice: simply pick the <span class="math">k</span> heaviest elements. Always optimal!</li>
                 </ul>
               </div>
@@ -592,7 +592,7 @@
                 <h4>2. Graphic Matroid <span class="math">M(G)</span></h4>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• Ground set <span class="math">E</span>: the edges of graph <span class="math">G</span>.</li>
-                  <li>• Independent sets: <span class="math">\mathcal{I} = \{ F ⊆ E : F \text{ is a forest (acyclic)} \}</span>.</li>
+                  <li>• Independent sets: <span class="math">I = { F ⊆ E : F  is a forest (acyclic) }</span>.</li>
                   <li>• Bases: Spanning trees of <span class="math">G</span> (size <span class="math">|V| - 1</span>).</li>
                   <li>• Greedy algorithm on <span class="math">M(G)</span> is <strong>literally Kruskal's algorithm</strong>!</li>
                 </ul>
@@ -602,7 +602,7 @@
               <div class="card highlight-card">
                 <h4>3. Linear (Vector) Matroid</h4>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• Ground set <span class="math">E</span>: column vectors of a matrix <span class="math">A</span> over a field <span class="math">\mathbb{F}</span>.</li>
+                  <li>• Ground set <span class="math">E</span>: column vectors of a matrix <span class="math">A</span> over a field <span class="math">F</span>.</li>
                   <li>• Independent sets: linearly independent subsets of columns.</li>
                   <li>• Bases: basis of the column space. Rank = matrix rank!</li>
                 </ul>
@@ -610,10 +610,10 @@
               <div class="counterexample-box fragment" style="margin-top:0.6rem;">
                 <h4>What is NOT a Matroid? (General Independent Set)</h4>
                 <p style="font-size:0.82rem;">
-                  In a graph, let <span class="math">\mathcal{I}</span> be independent sets of vertices (no two adjacent).
-                  <br />Path <span class="math">1 - 2 - 3 - 4</span>: <span class="math">A = \{2, 3\}</span> (size 2), <span class="math">B = \{1, 4\}</span> (size 2).
-                  <br />Maximal set <span class="math">\{1, 4\}</span> has size 2, but <span class="math">\{1, 3\}</span> is also independent.
-                  <br />A path of length 2 has maximal independent set <span class="math">\{2\}</span> (size 1) and <span class="math">\{1, 3\}</span> (size 2).
+                  In a graph, let <span class="math">I</span> be independent sets of vertices (no two adjacent).
+                  <br />Path <span class="math">1 - 2 - 3 - 4</span>: <span class="math">A = {2, 3}</span> (size 2), <span class="math">B = {1, 4}</span> (size 2).
+                  <br />Maximal set <span class="math">{1, 4}</span> has size 2, but <span class="math">{1, 3}</span> is also independent.
+                  <br />A path of length 2 has maximal independent set <span class="math">{2}</span> (size 1) and <span class="math">{1, 3}</span> (size 2).
                   <br /><strong>Fails exchange axiom!</strong> Greedy vertex independent set fails (NP-hard).
                 </p>
               </div>
@@ -640,15 +640,15 @@
               <div class="theorem-box">
                 <h4>The Rado-Edmonds Theorem</h4>
                 <p style="font-size:0.85rem;">
-                  Let <span class="math">M = (E, \mathcal{I})</span> be a hereditary system. The generic greedy algorithm:
+                  Let <span class="math">M = (E, I)</span> be a hereditary system. The generic greedy algorithm:
                 </p>
                 <div class="card" style="margin-top:0.3rem; font-size:0.82rem;">
-                  1. Sort elements <span class="math">w(e<sub>1</sub>) ≥ w(e<sub>2</sub>) ≥ \dots ≥ w(e<sub>n</sub>)</span>.
-                  <br />2. Initialize <span class="math">A = \emptyset</span>.
-                  <br />3. For <span class="math">i = 1 \dots n</span>: if <span class="math">A ∪ \{e<sub>i</sub>\} ∈ \mathcal{I}</span>, add <span class="math">e<sub>i</sub></span>.
+                  1. Sort elements <span class="math">w(e<sub>1</sub>) ≥ w(e<sub>2</sub>) ≥ … ≥ w(e<sub>n</sub>)</span>.
+                  <br />2. Initialize <span class="math">A = ∅</span>.
+                  <br />3. For <span class="math">i = 1 … n</span>: if <span class="math">A ∪ {e<sub>i</sub>} ∈ I</span>, add <span class="math">e<sub>i</sub></span>.
                 </div>
                 <div class="card fragment" style="margin-top:0.4rem; border-left:3px solid #10b981; font-size:0.85rem;">
-                  <strong>Theorem:</strong> The greedy algorithm finds a maximum-weight independent set for <strong>every</strong> non-negative weight function <span class="math">w : E \to \mathbb{R}<sub>≥ 0</sub></span> <strong>if and only if</strong> <span class="math">M</span> is a matroid!
+                  <strong>Theorem:</strong> The greedy algorithm finds a maximum-weight independent set for <strong>every</strong> non-negative weight function <span class="math">w : E → ℝ<sub>≥ 0</sub></span> <strong>if and only if</strong> <span class="math">M</span> is a matroid!
                 </div>
               </div>
             </div>
@@ -657,7 +657,7 @@
                 <h4>Why the "If and Only If" Matters</h4>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li class="fragment"><strong>(<span class="math">⇒</span> Matroid implies greedy works):</strong> If <span class="math">M</span> satisfies the exchange axiom, an exchange argument identical to Kruskal's proves greedy produces a maximum-weight basis.</li>
-                  <li class="fragment" style="margin-top:0.4rem;"><strong>(<span class="math">\impliedby</span> Greedy works implies Matroid):</strong> If <span class="math">M</span> is NOT a matroid (violates exchange), one can construct a adversarial weight function <span class="math">w</span> that tricks greedy into selecting a suboptimal basis!</li>
+                  <li class="fragment" style="margin-top:0.4rem;"><strong>(<span class="math">⇐</span> Greedy works implies Matroid):</strong> If <span class="math">M</span> is NOT a matroid (violates exchange), one can construct a adversarial weight function <span class="math">w</span> that tricks greedy into selecting a suboptimal basis!</li>
                 </ul>
                 <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
                   <strong>Philosophical Conclusion:</strong>
@@ -748,7 +748,7 @@ def kruskal_mst(n: int, edges: list) -> tuple:
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> In an undirected graph <span class="math">G</span> with distinct edge weights, consider an edge <span class="math">e^*</span> that is the strictly lightest edge crossing a cut <span class="math">(S, V \setminus S)</span>, and also lies on a cycle <span class="math">C</span>. Which statement is correct?
+                <strong>Question 1:</strong> In an undirected graph <span class="math">G</span> with distinct edge weights, consider an edge <span class="math">e^*</span> that is the strictly lightest edge crossing a cut <span class="math">(S, V  ∖  S)</span>, and also lies on a cycle <span class="math">C</span>. Which statement is correct?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The Cycle Property excludes the HEAVIEST edge on a cycle, not the lightest!">

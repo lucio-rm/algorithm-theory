@@ -110,11 +110,11 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Fundamental Theorem of Linear Programming</span></div>
-                <p>For any Linear Program over polyhedron <span class="math">P = \{x ∈ ℝⁿ : Ax ≤ b, x ≥ 0\}</span>, exactly one of three cases holds:</p>
+                <p>For any Linear Program over polyhedron <span class="math">P = {x ∈ ℝⁿ : Ax ≤ b, x ≥ 0}</span>, exactly one of three cases holds:</p>
                 <ol>
                   <li><strong>Infeasible:</strong> <span class="math">P = ∅</span> (contradictory half-spaces).</li>
                   <li><strong>Unbounded:</strong> <span class="math">P</span> contains a ray <span class="math">x₀ + λ d</span> (<span class="math">λ → ∞</span>) with <span class="math">cᵀd &gt; 0</span>.</li>
-                  <li><strong>Finite Optimum:</strong> If <span class="math">P</span> has at least one vertex, the maximum <span class="math">z^* = \max<sub>x∈P</sub> cᵀx</span> is attained at an <strong>extreme point (vertex)</strong> of <span class="math">P</span>.</li>
+                  <li><strong>Finite Optimum:</strong> If <span class="math">P</span> has at least one vertex, the maximum <span class="math">z^* = max<sub>x∈P</sub> cᵀx</span> is attained at an <strong>extreme point (vertex)</strong> of <span class="math">P</span>.</li>
                 </ol>
               </div>
               <div class="invariant-box">
@@ -143,7 +143,7 @@
                 <div class="box-title"><span>1. Standard Inequality Form (Geometric)</span></div>
                 <p>Maximize a linear objective subject to <span class="math">m</span> upper-bound half-spaces and non-negativity:</p>
                 <div class="math-block">
-                  <span class="math">\max\; cᵀx \quad \text{s.t.} \quad Ax ≤ b,\;\; x ≥ 0</span>
+                  <span class="math">max  cᵀx s.t. Ax ≤ b,   x ≥ 0</span>
                 </div>
                 <ul>
                   <li>Minimize <span class="math">cᵀx</span> <span class="math">↔</span> Maximize <span class="math">(-c)ᵀx</span>.</li>
@@ -159,7 +159,7 @@
                 <p>Introduce <span class="math">m</span> non-negative <strong>slack variables</strong> <span class="math">x<sub>n+i</sub> = bᵢ - ∑<sub>j=1</sub><sup>n</sup> a<sub>ij</sub> xⱼ ≥ 0</span> measuring distance to each constraint boundary:</p>
                 <div class="math-block">
                   <span class="math">z = v + ∑<sub>j ∈ N</sub> c̄ⱼ xⱼ</span><br/>
-                  <span class="math">xᵢ = b̄ᵢ - ∑<sub>j ∈ N</sub> ā<sub>ij</sub> xⱼ \quad (∀ i ∈ B)</span>
+                  <span class="math">xᵢ = b̄ᵢ - ∑<sub>j ∈ N</sub> ā<sub>ij</sub> xⱼ (∀ i ∈ B)</span>
                 </div>
                 <ul>
                   <li><strong>Basic Variables <span class="math">B</span> (<span class="math">|B|=m</span>):</strong> Left-hand variables set to <span class="math">xᵢ = b̄ᵢ ≥ 0</span>.</li>
@@ -227,7 +227,7 @@
                   <li><strong>Entering Variable <span class="math">xₑ ∈ N</span>:</strong> Pick <span class="math">e ∈ N</span> with positive reduced cost <span class="math">c̄ₑ &gt; 0</span>. (If none exists, terminate: optimal!)</li>
                   <li><strong>Minimum Ratio Test (Leaving <span class="math">xₗ ∈ B</span>):</strong> Increase <span class="math">xₑ</span> until the first basic variable hits <span class="math">0</span>:
                     <div class="math-block">
-                      <span class="math">l = \arg\min<sub>i ∈ B : ā_{ie</sub> &gt; 0} <span class="frac"><span class="num">b̄ᵢ</span><span class="den">ā_{ie}</span></span></span>
+                      <span class="math">l = arg min<sub>i ∈ B : ā_{ie</sub> &gt; 0} <span class="frac"><span class="num">b̄ᵢ</span><span class="den">ā_{ie}</span></span></span>
                     </div>
                   </li>
                   <li><strong>Gaussian Pivot:</strong> Solve <span class="math">xₗ</span>'s equation for <span class="math">xₑ</span> and substitute into all other rows (<span class="math">Δz = c̄ₑ · (b̄ₗ / ā<sub>le</sub>) ≥ 0</span>).</li>
@@ -259,8 +259,8 @@
                 <div class="box-title"><span>The Klee-Minty <span class="math">n</span>-Dimensional Polytope</span></div>
                 <p>For <span class="math">0 &lt; ε &lt; 1/2</span>, consider the slightly squashed <span class="math">n</span>-cube with <span class="math">n</span> variables and <span class="math">n</span> constraints:</p>
                 <div class="math-block">
-                  <span class="math">\max ∑<sub>j=1</sub><sup>n</sup> 10<sup>n-j</sup> xⱼ</span><br/>
-                  <span class="math">\text{s.t. } 2 ∑<sub>j=1</sub><sup>i-1</sup> 10<sup>i-j</sup> xⱼ + xᵢ ≤ 100<sup>i-1</sup> \quad (i = 1, …, n)</span><br/>
+                  <span class="math">max ∑<sub>j=1</sub><sup>n</sup> 10<sup>n-j</sup> xⱼ</span><br/>
+                  <span class="math">s.t.  2 ∑<sub>j=1</sub><sup>i-1</sup> 10<sup>i-j</sup> xⱼ + xᵢ ≤ 100<sup>i-1</sup> (i = 1, …, n)</span><br/>
                   <span class="math">xⱼ ≥ 0</span>
                 </div>
                 <p>Under Dantzig's largest-coefficient rule (and most deterministic pivot rules), Simplex visits <strong>every single one of the <span class="math">2ⁿ</span> corners</strong> before reaching the optimum <span class="math">x^* = (0, 0, …, 100<sup>n-1</sup>)</span> in <span class="math">2ⁿ - 1</span> pivots!</p>
@@ -310,10 +310,10 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Primal LP vs. Dual LP Construction</span></div>
-                <p>To upper-bound <span class="math">\max cᵀx</span> subject to <span class="math">Ax ≤ b, x ≥ 0</span>, take a non-negative linear combination of rows <span class="math">y₁, …, yₘ ≥ 0</span> such that <span class="math">Aᵀy ≥ c</span>:</p>
+                <p>To upper-bound <span class="math">max cᵀx</span> subject to <span class="math">Ax ≤ b, x ≥ 0</span>, take a non-negative linear combination of rows <span class="math">y₁, …, yₘ ≥ 0</span> such that <span class="math">Aᵀy ≥ c</span>:</p>
                 <div class="math-block">
-                  <span class="math">\textbf{Primal (P): } \max\; cᵀx \;\text{ s.t. }\; Ax ≤ b,\; x ≥ 0</span><br/>
-                  <span class="math">\textbf{Dual (D): } \min\; bᵀy \;\text{ s.t. }\; Aᵀy ≥ c,\; y ≥ 0</span>
+                  <span class="math">Primal (P):  max  cᵀx   s.t.   Ax ≤ b,  x ≥ 0</span><br/>
+                  <span class="math">Dual (D):  min  bᵀy   s.t.   Aᵀy ≥ c,  y ≥ 0</span>
                 </div>
               </div>
               <div class="invariant-box">
@@ -330,8 +330,8 @@
                 <table class="academic-table">
                   <thead>
                     <tr>
-                      <th>Primal Feature (<span class="math">\max cᵀx</span>)</th>
-                      <th>Dual Feature (<span class="math">\min bᵀy</span>)</th>
+                      <th>Primal Feature (<span class="math">max cᵀx</span>)</th>
+                      <th>Dual Feature (<span class="math">min bᵀy</span>)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -346,7 +346,7 @@
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Involutive Symmetry</span></div>
-                <p>The Dual of the Dual LP is identically the original Primal LP: <span class="math">\text{Dual}(\text{Dual}(P)) = P</span>.</p>
+                <p>The Dual of the Dual LP is identically the original Primal LP: <span class="math">Dual(Dual(P)) = P</span>.</p>
               </div>
             </div>
           </div>
@@ -362,7 +362,7 @@
               <span class="slide-tag">Fundamental Duality &amp; Certificates</span>
               <h2>Strong Duality Theorem &amp; Farkas' Lemma (1902)</h2>
             </div>
-            <span class="slide-KeyTakeaway">Zero duality gap at optimality: <span class="math">\max cᵀx = \min bᵀy</span></span>
+            <span class="slide-KeyTakeaway">Zero duality gap at optimality: <span class="math">max cᵀx = min bᵀy</span></span>
           </div>
           <div class="slide-body col-60-40">
             <div class="diagram-card">
@@ -389,14 +389,14 @@
                 <circle cx="165" cy="75" r="7" fill="var(--accent-rose)" />
                 <text x="115" y="65" fill="var(--accent-rose)" font-size="13" font-weight="bold">Target b ∉ C</text>
               </svg>
-              <div class="diagram-caption">Figure 5.3: Farkas' Lemma: Either <span class="math">b</span> lies inside the cone <span class="math">\{Ax : x ≥ 0\}</span>, or a hyperplane with normal <span class="math">y</span> strictly separates <span class="math">b</span> from the cone.</div>
+              <div class="diagram-caption">Figure 5.3: Farkas' Lemma: Either <span class="math">b</span> lies inside the cone <span class="math">{Ax : x ≥ 0}</span>, or a hyperplane with normal <span class="math">y</span> strictly separates <span class="math">b</span> from the cone.</div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Strong Duality Theorem (von Neumann, Dantzig, Gale-Kuhn-Tucker)</span></div>
                 <p>If Primal LP <span class="math">(P)</span> has a finite optimal solution <span class="math">x^*</span>, then Dual LP <span class="math">(D)</span> also has a finite optimal solution <span class="math">y^*</span>, and their objective values are <strong>identically equal</strong>:</p>
                 <div class="math-block">
-                  <span class="math">cᵀx^* = \max<sub>x ∈ P</sub> cᵀx = \min<sub>y ∈ D</sub> bᵀy = bᵀy^*</span>
+                  <span class="math">cᵀx^* = max<sub>x ∈ P</sub> cᵀx = min<sub>y ∈ D</sub> bᵀy = bᵀy^*</span>
                 </div>
               </div>
               <div class="invariant-box">
@@ -432,7 +432,7 @@
               <div class="box-title"><span>Step-by-Step Algebraic Proof</span></div>
               <p class="fragment"><span class="step-badge">1</span><strong>Dual Feasibility Lower Bound:</strong> Since <span class="math">y</span> is dual feasible (<span class="math">cⱼ ≤ ∑<sub>i=1</sub><sup>m</sup> a<sub>ij</sub> yᵢ</span>) and <span class="math">xⱼ ≥ 0</span>, multiplying by <span class="math">xⱼ</span> and summing over <span class="math">j</span> preserves the inequality:</p>
               <div class="math-block fragment">
-                <span class="math">cᵀx = ∑<sub>j=1</sub><sup>n</sup> cⱼ xⱼ ≤ ∑<sub>j=1</sub><sup>n</sup> ≤ft( ∑<sub>i=1</sub><sup>m</sup> a<sub>ij</sub> yᵢ \right) xⱼ = xᵀ Aᵀ y = yᵀ A x</span>
+                <span class="math">cᵀx = ∑<sub>j=1</sub><sup>n</sup> cⱼ xⱼ ≤ ∑<sub>j=1</sub><sup>n</sup> ( ∑<sub>i=1</sub><sup>m</sup> a<sub>ij</sub> yᵢ ) xⱼ = xᵀ Aᵀ y = yᵀ A x</span>
               </div>
               <p class="fragment"><span class="step-badge">2</span><strong>Primal Feasibility Upper Bound:</strong> Since <span class="math">x</span> is primal feasible (<span class="math">∑<sub>j=1</sub><sup>n</sup> a<sub>ij</sub> xⱼ ≤ bᵢ</span>) and <span class="math">yᵢ ≥ 0</span>, multiplying by <span class="math">yᵢ</span> and summing over <span class="math">i</span> yields Weak Duality:</p>
               <div class="math-block fragment">
@@ -440,7 +440,7 @@
               </div>
               <p class="fragment"><span class="step-badge">3</span><strong>Zero Duality Gap Decomposition:</strong> Subtracting the left-hand side from the right-hand side expresses the duality gap as a sum of non-negative products:</p>
               <div class="math-block fragment">
-                <span class="math">bᵀy - cᵀx = ∑<sub>j=1</sub><sup>n</sup> \underbrace{xⱼ \big((Aᵀy)ⱼ - cⱼ\big)}<sub>≥\, 0</sub> + ∑<sub>i=1</sub><sup>m</sup> \underbrace{yᵢ \big(bᵢ - (Ax)ᵢ\big)}<sub>≥\, 0</sub> = 0 \quad ⇔ \quad \text{Every term is } 0!</span> <span class="qed">∎</span>
+                <span class="math">bᵀy - cᵀx = ∑<sub>j=1</sub><sup>n</sup> xⱼ ((Aᵀy)ⱼ - cⱼ) + ∑<sub>i=1</sub><sup>m</sup> yᵢ (bᵢ - (Ax)ᵢ) = 0 ⇔ Every term is  0!</span> <span class="qed">∎</span>
               </div>
             </div>
           </div>
@@ -462,10 +462,10 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Complementary Slackness Conditions</span></div>
-                <p>Feasible <span class="math">x^*</span> and <span class="math">y^*</span> are optimal iff for all <span class="math">j ∈ \{1..n\}</span> and <span class="math">i ∈ \{1..m\}</span>:</p>
+                <p>Feasible <span class="math">x^*</span> and <span class="math">y^*</span> are optimal iff for all <span class="math">j ∈ {1..n}</span> and <span class="math">i ∈ {1..m}</span>:</p>
                 <div class="math-block">
-                  <span class="math">xⱼ^* &gt; 0 ⇒ ∑<sub>i=1</sub><sup>m</sup> a<sub>ij</sub> yᵢ^* = cⱼ \quad (\text{Dual constraint } j \text{ tight})</span><br/>
-                  <span class="math">yᵢ^* &gt; 0 ⇒ ∑<sub>j=1</sub><sup>n</sup> a<sub>ij</sub> xⱼ^* = bᵢ \quad (\text{Primal constraint } i \text{ tight})</span>
+                  <span class="math">xⱼ^* &gt; 0 ⇒ ∑<sub>i=1</sub><sup>m</sup> a<sub>ij</sub> yᵢ^* = cⱼ (Dual constraint  j  tight)</span><br/>
+                  <span class="math">yᵢ^* &gt; 0 ⇒ ∑<sub>j=1</sub><sup>n</sup> a<sub>ij</sub> xⱼ^* = bᵢ (Primal constraint  i  tight)</span>
                 </div>
               </div>
               <div class="insight-box">
@@ -503,23 +503,23 @@
             <div class="stack">
               <div class="counterexample-box">
                 <div class="box-title"><span>LP ∈ P vs. ILP is NP-Hard</span></div>
-                <p>Adding integrality constraints <span class="math">x ∈ ℤⁿ</span> or <span class="math">x ∈ \{0, 1\}ⁿ</span> turns Linear Programming into <strong>Integer Linear Programming (ILP)</strong>, which is NP-complete (Karp 1972). Dropping <span class="math">x ∈ \{0,1\}ⁿ</span> to <span class="math">0 ≤ x ≤ 1</span> yields the <strong>LP Relaxation</strong>:</p>
+                <p>Adding integrality constraints <span class="math">x ∈ ℤⁿ</span> or <span class="math">x ∈ {0, 1}ⁿ</span> turns Linear Programming into <strong>Integer Linear Programming (ILP)</strong>, which is NP-complete (Karp 1972). Dropping <span class="math">x ∈ {0,1}ⁿ</span> to <span class="math">0 ≤ x ≤ 1</span> yields the <strong>LP Relaxation</strong>:</p>
                 <div class="math-block">
-                  <span class="math">\text{Minimization: } OPT<sub>LP</sub> ≤ OPT<sub>ILP</sub></span><br/>
-                  <span class="math">\text{Maximization: } OPT<sub>LP</sub> ≥ OPT<sub>ILP</sub></span>
+                  <span class="math">Minimization:  OPT<sub>LP</sub> ≤ OPT<sub>ILP</sub></span><br/>
+                  <span class="math">Maximization:  OPT<sub>LP</sub> ≥ OPT<sub>ILP</sub></span>
                 </div>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Cramer's Rule Intuition</span></div>
-                <p>Every vertex of <span class="math">P</span> solves <span class="math">A<sub>B</sub> x<sub>B</sub> = b</span>, so <span class="math">x<sub>B</sub> = A<sub>B</sub><sup>-1</sup> b = \frac{\text{adj}(A<sub>B</sub>) b}{\det(A<sub>B</sub>)}</span>. If <span class="math">\det(A<sub>B</sub>) ∈ \{-1, +1\}</span> for every basis <span class="math">B</span> and <span class="math">b ∈ ℤᵐ</span>, then <span class="math">x<sub>B</sub> ∈ ℤᵐ</span> automatically!</p>
+                <p>Every vertex of <span class="math">P</span> solves <span class="math">A<sub>B</sub> x<sub>B</sub> = b</span>, so <span class="math">x<sub>B</sub> = A<sub>B</sub><sup>-1</sup> b = (adj(A<sub>B</sub>) b / det(A<sub>B</sub>))</span>. If <span class="math">det(A<sub>B</sub>) ∈ {-1, +1}</span> for every basis <span class="math">B</span> and <span class="math">b ∈ ℤᵐ</span>, then <span class="math">x<sub>B</sub> ∈ ℤᵐ</span> automatically!</p>
               </div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Hoffman-Kruskal Theorem (1956) — Total Unimodularity</span></div>
-                <p>A matrix <span class="math">A ∈ \{-1, 0, +1\}<sup>m×n</sup></span> is <strong>Totally Unimodular (TU)</strong> if every square submatrix of <span class="math">A</span> has determinant in <span class="math">\{-1, 0, +1\}</span>.</p>
+                <p>A matrix <span class="math">A ∈ {-1, 0, +1}<sup>m×n</sup></span> is <strong>Totally Unimodular (TU)</strong> if every square submatrix of <span class="math">A</span> has determinant in <span class="math">{-1, 0, +1}</span>.</p>
                 <div class="math-block">
-                  <span class="math">A \text{ is TU } ⇔ ∀ \text{ integer } b ∈ ℤᵐ,\; P = \{x ≥ 0 : Ax ≤ b\} \text{ has all-integer vertices!}</span>
+                  <span class="math">A  is TU  ⇔ ∀  integer  b ∈ ℤᵐ,  P = {x ≥ 0 : Ax ≤ b}  has all-integer vertices!</span>
                 </div>
               </div>
               <div class="invariant-box">
@@ -576,20 +576,20 @@
                 <text x="485" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₃=½</text>
                 <text x="420" y="238" text-anchor="middle" fill="var(--text-muted)" font-size="12">On Kₙ: xᵤ = ½ gives ∑ xᵤ = n/2</text>
               </svg>
-              <div class="diagram-caption">Figure 5.4: On a triangle <span class="math">K₃</span>, incidence matrix has <span class="math">|\det(A)| = 2 ≠ 1</span>, admitting the half-integral extreme point <span class="math">(\frac{1}{2}, \frac{1}{2}, \frac{1}{2})</span>.</div>
+              <div class="diagram-caption">Figure 5.4: On a triangle <span class="math">K₃</span>, incidence matrix has <span class="math">|det(A)| = 2 ≠ 1</span>, admitting the half-integral extreme point <span class="math">((1 / 2), (1 / 2), (1 / 2))</span>.</div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Vertex Cover LP Relaxation &amp; Integrality Gap</span></div>
                 <p>Minimize <span class="math">∑<sub>v∈V</sub> x<sub>v</sub></span> subject to <span class="math">x<sub>u</sub> + x<sub>v</sub> ≥ 1</span> (<span class="math">∀ (u,v) ∈ E</span>) and <span class="math">x<sub>v</sub> ≥ 0</span>. On the complete graph <span class="math">Kₙ</span>:</p>
                 <div class="math-block">
-                  <span class="math">OPT<sub>ILP</sub>(Kₙ) = n - 1 \quad \text{vs.} \quad OPT<sub>LP</sub>(Kₙ) = <span class="frac"><span class="num">n</span><span class="den">2</span></span></span><br/>
-                  <span class="math">\text{Integrality Gap} = \sup<sub>I</sub> <span class="frac"><span class="num">OPT<sub>ILP</sub>(I)</span><span class="den">OPT_{LP}(I)</span></span> = <span class="frac"><span class="num">n - 1</span><span class="den">n / 2</span></span> = 2\left(1 - <span class="frac"><span class="num">1</span><span class="den">n</span></span>\right) → 2</span>
+                  <span class="math">OPT<sub>ILP</sub>(Kₙ) = n - 1 vs. OPT<sub>LP</sub>(Kₙ) = <span class="frac"><span class="num">n</span><span class="den">2</span></span></span><br/>
+                  <span class="math">Integrality Gap = sup<sub>I</sub> <span class="frac"><span class="num">OPT<sub>ILP</sub>(I)</span><span class="den">OPT_{LP}(I)</span></span> = <span class="frac"><span class="num">n - 1</span><span class="den">n / 2</span></span> = 2(1 - <span class="frac"><span class="num">1</span><span class="den">n</span></span>) → 2</span>
                 </div>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Threshold LP Rounding (<span class="math">2</span>-Approximation)</span></div>
-                <p>Select <span class="math">S = \{v ∈ V : x<sub>v</sub>^* ≥ 1/2\}</span>. Since <span class="math">x<sub>u</sub>^* + x<sub>v</sub>^* ≥ 1</span> for every edge, at least one endpoint has <span class="math">x^* ≥ 1/2</span> (valid cover), and <span class="math">|S| ≤ 2 ∑ x<sub>v</sub>^* = 2 · OPT<sub>LP</sub> ≤ 2 · OPT<sub>ILP</sub></span>!</p>
+                <p>Select <span class="math">S = {v ∈ V : x<sub>v</sub>^* ≥ 1/2}</span>. Since <span class="math">x<sub>u</sub>^* + x<sub>v</sub>^* ≥ 1</span> for every edge, at least one endpoint has <span class="math">x^* ≥ 1/2</span> (valid cover), and <span class="math">|S| ≤ 2 ∑ x<sub>v</sub>^* = 2 · OPT<sub>LP</sub> ≤ 2 · OPT<sub>ILP</sub></span>!</p>
               </div>
             </div>
           </div>
@@ -605,7 +605,7 @@
               <span class="slide-tag">Algorithmic Breakthroughs</span>
               <h2>Polynomial-Time LP Algorithms: Ellipsoid &amp; Interior-Point</h2>
             </div>
-            <span class="slide-KeyTakeaway">Bypassing combinatorial vertex walks to solve LP in <span class="math">\text{P}</span></span>
+            <span class="slide-KeyTakeaway">Bypassing combinatorial vertex walks to solve LP in <span class="math">P</span></span>
           </div>
           <div class="slide-body stack">
             <div class="table-wrapper">
@@ -628,12 +628,12 @@
                   <tr>
                     <td><strong>Ellipsoid Method</strong><br/>(Khachiyan, 1979)</td>
                     <td>Shrinks bounding <strong>ellipsoids</strong> via separating hyperplane cuts</td>
-                    <td class="cell-highlight"><span class="math">O(n⁴ L)</span> (First in <span class="math">\text{P}</span>!)</td>
+                    <td class="cell-highlight"><span class="math">O(n⁴ L)</span> (First in <span class="math">P</span>!)</td>
                     <td>Solves LPs with <strong>exponentially many constraints</strong> via Separation Oracles</td>
                   </tr>
                   <tr>
                     <td><strong>Interior-Point (Central Path)</strong><br/>(Karmarkar, 1984)</td>
-                    <td>Follows smooth <strong>analytic central path</strong> <span class="math">-μ ∑ \ln xⱼ</span> through strict interior</td>
+                    <td>Follows smooth <strong>analytic central path</strong> <span class="math">-μ ∑ ln xⱼ</span> through strict interior</td>
                     <td class="cell-optimal"><span class="math">O(n<sup>3.5</sup> L)</span> → <span class="math">O^*(n^ω L)</span></td>
                     <td>Co-champions with Simplex in commercial solvers; current <span class="math">O^*(n<sup>2.37</sup> L)</span> (Cohen et al.)</td>
                   </tr>
@@ -647,7 +647,7 @@
               </div>
               <div class="invariant-box">
                 <div class="box-title"><span>Log-Barrier Central Path Idea</span></div>
-                <p>Interior-Point replaces hard boundaries <span class="math">xⱼ ≥ 0</span> with a smooth barrier <span class="math">\max cᵀx + μ ∑<sub>j=1</sub><sup>n</sup> \ln(xⱼ)</span> and drives <span class="math">μ → 0^+</span> via Newton steps in <span class="math">O(\sqrt{n} L)</span> iterations.</p>
+                <p>Interior-Point replaces hard boundaries <span class="math">xⱼ ≥ 0</span> with a smooth barrier <span class="math">max cᵀx + μ ∑<sub>j=1</sub><sup>n</sup> ln(xⱼ)</span> and drives <span class="math">μ → 0^+</span> via Newton steps in <span class="math">O(√(n) L)</span> iterations.</p>
               </div>
             </div>
           </div>
@@ -690,7 +690,7 @@
             <div class="stack">
               <div class="card">
                 <h3>Worked Dual Certificate Trace</h3>
-                <p>Consider <span class="math">\max 4x₁ + 5x₂</span> subject to:</p>
+                <p>Consider <span class="math">max 4x₁ + 5x₂</span> subject to:</p>
                 <ul>
                   <li><span class="math">x₁ + 2x₂ ≤ 10</span> (Resource 1, shadow price <span class="math">y₁</span>)</li>
                   <li><span class="math">3x₁ + x₂ ≤ 15</span> (Resource 2, shadow price <span class="math">y₂</span>)</li>
@@ -749,7 +749,7 @@
                   <strong>A.</strong> Because Bipartite Matching has fewer variables than constraints.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! By the Hoffman-Kruskal Theorem, the incidence matrix of a bipartite graph is Totally Unimodular (all subdeterminants in {-1, 0, +1}), whereas K_3 is an odd cycle with determinant ±2.">
-                  <strong>B.</strong> Because a bipartite graph's incidence matrix is Totally Unimodular (<span class="math">\det ∈ \{-1, 0, +1\}</span>), whereas odd cycles like <span class="math">K₃</span> have subdeterminant <span class="math">±2</span>.
+                  <strong>B.</strong> Because a bipartite graph's incidence matrix is Totally Unimodular (<span class="math">det ∈ {-1, 0, +1}</span>), whereas odd cycles like <span class="math">K₃</span> have subdeterminant <span class="math">±2</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Simplex and Interior-Point both converge to the unique optimal vertex (1/2, 1/2, 1/2) on K_3.">
                   <strong>C.</strong> Because Simplex only finds integer solutions for maximization problems, not minimization problems.

@@ -50,7 +50,7 @@
             </div>
             <div class="meta-card">
               <h4>Space Duality</h4>
-              <p>Savitch's Theorem: <span class="math"><b>NPSPACE</b>(S) = \mathbf{DSPACE}(S<sup>2</sup>) ⇒ <b>PSPACE</b> = <b>NPSPACE</b></span>.</p>
+              <p>Savitch's Theorem: <span class="math"><b>NPSPACE</b>(S) = DSPACE(S<sup>2</sup>) ⇒ <b>PSPACE</b> = <b>NPSPACE</b></span>.</p>
             </div>
             <div class="meta-card">
               <h4>Fine-Grained Bounds</h4>
@@ -176,10 +176,10 @@
             <div class="stack">
               <div class="card">
                 <h3>Binary vs. Unary Encoding</h3>
-                <p>A positive integer <span class="math">W</span> requires <span class="math">\lceil \log<sub>2</sub>(W+1) \rceil</span> bits in standard <strong>binary encoding</strong>. In unary, it takes <span class="math">W</span> bits.</p>
+                <p>A positive integer <span class="math">W</span> requires <span class="math">⌈ log<sub>2</sub>(W+1) ⌉</span> bits in standard <strong>binary encoding</strong>. In unary, it takes <span class="math">W</span> bits.</p>
                 <p>Subset Sum and 0/1 Knapsack can be solved in <span class="math">O(n W)</span> time using Dynamic Programming.</p>
                 <p><strong>Is <span class="math">O(n W)</span> polynomial time? NO!</strong></p>
-                <p>The input length is <span class="math">L ≈ n + \log<sub>2</sub> W</span>. In terms of bit length <span class="math">L</span>, <span class="math">W = 2<sup>\log<sub>2</sub> W</sup> = 2<sup>O(L)</sup></span>. Thus <span class="math">O(n W) = O(n · 2<sup>L</sup>)</span>, which is <em>exponential</em> in input size!</p>
+                <p>The input length is <span class="math">L ≈ n + log<sub>2</sub> W</span>. In terms of bit length <span class="math">L</span>, <span class="math">W = 2<sup>log<sub>2</sub> W</sup> = 2<sup>O(L)</sup></span>. Thus <span class="math">O(n W) = O(n · 2<sup>L</sup>)</span>, which is <em>exponential</em> in input size!</p>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Weakly NP-Complete</span></div>
@@ -221,9 +221,9 @@
                 <h3>The Structural Jump: 2-SAT vs. 3-SAT</h3>
                 <p>Why is 2-SAT solvable in <span class="math">O(V + E)</span> deterministic time while 3-SAT is NP-complete?</p>
                 <ul>
-                  <li><strong>2-CNF Clause:</strong> <span class="math">(u ∨ v) \equiv (≠g u ⇒ v) ∧ (≠g v ⇒ u)</span>.<br />
+                  <li><strong>2-CNF Clause:</strong> <span class="math">(u ∨ v) ≡ (≠g u ⇒ v) ∧ (≠g v ⇒ u)</span>.<br />
                     If literal <span class="math">u</span> is False, literal <span class="math">v</span> is <em>uniquely forced</em> to be True! There is zero choice.</li>
-                  <li><strong>3-CNF Clause:</strong> <span class="math">(u ∨ v ∨ w) \equiv (≠g u ∧ ≠g v ⇒ w)</span>.<br />
+                  <li><strong>3-CNF Clause:</strong> <span class="math">(u ∨ v ∨ w) ≡ (≠g u ∧ ≠g v ⇒ w)</span>.<br />
                     Knowing only <span class="math">≠g u</span> leaves <span class="math">(v ∨ w)</span> undetermined: we must branch on whether <span class="math">v</span> or <span class="math">w</span> is True. This creates an exponential search tree!</li>
                 </ul>
               </div>
@@ -233,9 +233,9 @@
                 <div class="box-title"><span>The Implication Digraph <span class="math">G_Φ</span></span></div>
                 <p>Given 2-CNF formula <span class="math">Φ</span> with <span class="math">n</span> variables and <span class="math">m</span> clauses, construct directed graph <span class="math">G_Φ = (V, E)</span>:</p>
                 <ul>
-                  <li><span class="math">V</span>: <span class="math">2n</span> vertices representing literals <span class="math">\{x<sub>1</sub>, ≠g x<sub>1</sub>, \dots, x<sub>n</sub>, ≠g x<sub>n</sub>\}</span>.</li>
-                  <li><span class="math">E</span>: For each clause <span class="math">(u ∨ v)</span>, add two directed implication edges: <span class="math">(≠g u \to v)</span> and <span class="math">(≠g v \to u)</span>.</li>
-                  <li><strong>Skew-Symmetry:</strong> Edge <span class="math">(a \to b)</span> exists <span class="math">⇔</span> edge <span class="math">(≠g b \to ≠g a)</span> exists (the contrapositive!).</li>
+                  <li><span class="math">V</span>: <span class="math">2n</span> vertices representing literals <span class="math">{x<sub>1</sub>, ≠g x<sub>1</sub>, …, x<sub>n</sub>, ≠g x<sub>n</sub>}</span>.</li>
+                  <li><span class="math">E</span>: For each clause <span class="math">(u ∨ v)</span>, add two directed implication edges: <span class="math">(≠g u → v)</span> and <span class="math">(≠g v → u)</span>.</li>
+                  <li><strong>Skew-Symmetry:</strong> Edge <span class="math">(a → b)</span> exists <span class="math">⇔</span> edge <span class="math">(≠g b → ≠g a)</span> exists (the contrapositive!).</li>
                 </ul>
               </div>
             </div>
@@ -333,13 +333,13 @@
                 <h3>SCC Equivalence Classes</h3>
                 <p>In the implication digraph <span class="math">G_Φ</span>, if two literals <span class="math">u</span> and <span class="math">v</span> belong to the same Strongly Connected Component (SCC):</p>
                 <div class="math-display">
-                  u \leadsto v \implies (u \implies v) \quad \text{and} \quad v \leadsto u \implies (v \implies u)
+                  u ⇝ v ⇒ (u ⇒ v) and v ⇝ u ⇒ (v ⇒ u)
                 </div>
                 <p>Therefore, <span class="math">u ⇔ v</span>! All literals in an SCC must receive the <strong>exact same truth value</strong> in any valid assignment.</p>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Skew-Symmetry of SCCs</span></div>
-                <p>Because <span class="math">a \to b ⇔ ≠g b \to ≠g a</span>, if component <span class="math">C</span> contains literals <span class="math">\{l<sub>1</sub>, \dots, l<sub>k</sub>\}</span>, there exists a unique complementary component <span class="math">\overline{C}</span> containing <span class="math">\{≠g l<sub>1</sub>, \dots, ≠g l<sub>k</sub>\}</span>.</p>
+                <p>Because <span class="math">a → b ⇔ ≠g b → ≠g a</span>, if component <span class="math">C</span> contains literals <span class="math">{l<sub>1</sub>, …, l<sub>k</sub>}</span>, there exists a unique complementary component <span class="math">C</span> containing <span class="math">{≠g l<sub>1</sub>, …, ≠g l<sub>k</sub>}</span>.</p>
               </div>
             </div>
           </div>
@@ -365,7 +365,7 @@
                 <div class="box-title"><span>The 2-SAT Characterization Theorem</span></div>
                 <p>A 2-CNF formula <span class="math">Φ</span> is satisfiable if and only if for every variable <span class="math">x<sub>i</sub></span>, literal <span class="math">x<sub>i</sub></span> and literal <span class="math">≠g x<sub>i</sub></span> belong to <strong>different strongly connected components</strong> of <span class="math">G_Φ</span>:</p>
                 <div class="math-display">
-                  \Phi \in \text{SAT} \iff \forall i \in \{1, \dots, n\}, \; \text{SCC}(x_i) \ne \text{SCC}(\neg x_i)
+                  Φ ∈ SAT ⇔ ∀ i ∈ {1, …, n},   SCC(x_i) ≠ SCC(¬ x_i)
                 </div>
                 <p><em>Proof of Soundness (<span class="math">&implies;</span>):</em> If <span class="math">x<sub>i</sub> ∼ ≠g x<sub>i</sub></span>, then <span class="math">x<sub>i</sub> ⇒ ≠g x<sub>i</sub></span> and <span class="math">≠g x<sub>i</sub> ⇒ x<sub>i</sub></span>. Setting <span class="math">x<sub>i</sub> = True</span> forces <span class="math">≠g x<sub>i</sub> = True</span> (contradiction). Setting <span class="math">x<sub>i</sub> = False</span> forces <span class="math">x<sub>i</sub> = True</span> (contradiction). UNSAT!</p>
               </div>
@@ -374,16 +374,16 @@
               <div class="proof-box">
                 <div class="box-title"><span>Reverse Topological Assignment Algorithm</span></div>
                 <ol>
-                  <li>Condense <span class="math">G_Φ</span> into DAG <span class="math">\mathcal{D}</span>. Topological sort <span class="math">\mathcal{D}</span>.</li>
+                  <li>Condense <span class="math">G_Φ</span> into DAG <span class="math">D</span>. Topological sort <span class="math">D</span>.</li>
                   <li>Process SCCs in <strong>reverse topological order</strong> (sinks first).</li>
                   <li>If SCC <span class="math">C</span> is unassigned:
                     <ul>
                       <li>Assign <span class="math">l = True</span> for all <span class="math">l ∈ C</span>.</li>
-                      <li>Assign <span class="math">l = False</span> for all <span class="math">l ∈ \overline{C}</span>.</li>
+                      <li>Assign <span class="math">l = False</span> for all <span class="math">l ∈ C</span>.</li>
                     </ul>
                   </li>
                 </ol>
-                <p><strong>Correctness Invariant:</strong> Because <span class="math">C</span> is a sink in the remaining DAG, no edges leave <span class="math">C</span> to unassigned nodes. Thus, setting <span class="math">C = True</span> cannot force an invalid implication <span class="math">True \to False</span>!</p>
+                <p><strong>Correctness Invariant:</strong> Because <span class="math">C</span> is a sink in the remaining DAG, no edges leave <span class="math">C</span> to unassigned nodes. Thus, setting <span class="math">C = True</span> cannot force an invalid implication <span class="math">True → False</span>!</p>
               </div>
             </div>
           </div>
@@ -470,20 +470,20 @@
                 <h3>Space-Bounded Computation</h3>
                 <p>In space complexity, the Turing machine has a read-only input tape (size <span class="math">n</span>) and a read-write work tape bounded by <span class="math">s(n)</span> cells.</p>
                 <ul>
-                  <li><span class="math"><b>L</b> = \mathbf{DSPACE}(\log n)</span>: Read-only input, logarithmic work space (e.g., counters, integer addition).</li>
-                  <li><span class="math"><b>NL</b> = \mathbf{NSPACE}(\log n)</span>: Non-deterministic log-space (canonical problem: directed <span class="math">s\text{-}t</span> connectivity <em>STCON</em>).</li>
-                  <li><span class="math"><b>PSPACE</b> = \bigcup<sub>k ≥ 1</sub> \mathbf{DSPACE}(n<sup>k</sup>)</span>: Polynomial work space.</li>
+                  <li><span class="math"><b>L</b> = DSPACE(log n)</span>: Read-only input, logarithmic work space (e.g., counters, integer addition).</li>
+                  <li><span class="math"><b>NL</b> = NSPACE(log n)</span>: Non-deterministic log-space (canonical problem: directed <span class="math">s-t</span> connectivity <em>STCON</em>).</li>
+                  <li><span class="math"><b>PSPACE</b> = ⋃<sub>k ≥ 1</sub> DSPACE(n<sup>k</sup>)</span>: Polynomial work space.</li>
                 </ul>
-                <p><strong>Configuration Graph:</strong> Total distinct configurations is bounded by <span class="math">|Q| · n · s(n) · |\Sigma|<sup>s(n)</sup> = 2<sup>O(s(n))</sup></span>.</p>
+                <p><strong>Configuration Graph:</strong> Total distinct configurations is bounded by <span class="math">|Q| · n · s(n) · |Σ|<sup>s(n)</sup> = 2<sup>O(s(n))</sup></span>.</p>
               </div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Savitch's Theorem (1970)</span></div>
                 <div class="math-display">
-                  \mathbf{NSPACE}(s(n)) \subseteq \mathbf{DSPACE}(s(n)^2) \implies \mathbf{PSPACE} = \mathbf{NPSPACE}
+                  NSPACE(s(n)) ⊆ DSPACE(s(n)^2) ⇒ PSPACE = NPSPACE
                 </div>
-                <p><em>Proof Idea (Middle-Point Reachability):</em> To test if configuration <span class="math">u</span> can reach <span class="math">v</span> in <span class="math">≤ 2<sup>k</sup></span> steps, test if there exists midpoint <span class="math">w</span> such that <span class="math">\text{REACH}(u, w, 2<sup>k-1</sup>) ∧ \text{REACH}(w, v, 2<sup>k-1</sup>)</span>.</p>
+                <p><em>Proof Idea (Middle-Point Reachability):</em> To test if configuration <span class="math">u</span> can reach <span class="math">v</span> in <span class="math">≤ 2<sup>k</sup></span> steps, test if there exists midpoint <span class="math">w</span> such that <span class="math">REACH(u, w, 2<sup>k-1</sup>) ∧ REACH(w, v, 2<sup>k-1</sup>)</span>.</p>
                 <p>Recursion depth is <span class="math">k = O(s(n))</span>. Each stack frame stores one configuration of size <span class="math">O(s(n))</span>. Total deterministic space is <span class="math">O(s(n)<sup>2</sup>)</span>!</p>
               </div>
               <div class="insight-box">
@@ -512,14 +512,14 @@
             <div class="stack">
               <div class="card">
                 <h3>True Quantified Boolean Formulas (TQBF)</h3>
-                <p>A quantified Boolean formula alternates universal (<span class="math">∀</span>) and existential (<span class="math">∃</span>) quantifiers over a propositional formula <span class="math">\psi</span>:</p>
+                <p>A quantified Boolean formula alternates universal (<span class="math">∀</span>) and existential (<span class="math">∃</span>) quantifiers over a propositional formula <span class="math">ψ</span>:</p>
                 <div class="math-display">
-                  \Phi = \forall x_1 \exists x_2 \forall x_3 \dots Q_n x_n \, \psi(x_1, x_2, \dots, x_n)
+                  Φ = ∀ x_1 ∃ x_2 ∀ x_3 … Q_n x_n   ψ(x_1, x_2, …, x_n)
                 </div>
                 <ul>
                   <li><strong>Stockmeyer &amp; Meyer (1973):</strong> TQBF is <strong>PSPACE-complete</strong>.</li>
                   <li>In NP, we ask: <em>"Does there exist a single choice?"</em> (<span class="math">∃</span>).</li>
-                  <li>In PSPACE, we ask: <em>"For EVERY counter-move by the adversary, does there EXIST a winning response?"</em> (<span class="math">∀ ∃ ∀ ∃ \dots</span>).</li>
+                  <li>In PSPACE, we ask: <em>"For EVERY counter-move by the adversary, does there EXIST a winning response?"</em> (<span class="math">∀ ∃ ∀ ∃ …</span>).</li>
                 </ul>
               </div>
             </div>
@@ -530,7 +530,7 @@
                 <ul>
                   <li><strong>Player 1 (<span class="math">&exist;</span>):</strong> Wants the formula to evaluate to True.</li>
                   <li><strong>Player 2 (<span class="math">∀</span>):</strong> Wants the formula to evaluate to False.</li>
-                  <li><span class="math">Φ ∈ \text{TQBF} ⇔ \text{Player 1 has a guaranteed winning strategy}</span>.</li>
+                  <li><span class="math">Φ ∈ TQBF ⇔ Player 1 has a guaranteed winning strategy</span>.</li>
                 </ul>
                 <p><strong>PSPACE-Complete Games:</strong> Generalized Geography, Hex, Othello/Reversi, Gomoku.</p>
                 <p><strong>EXPTIME-Complete Games:</strong> Chess, Checkers, Go on <span class="math">n × n</span> boards with repeated-state rules (exponential game-tree depth!).</p>
@@ -559,21 +559,21 @@
                 <h3>The Exponential Time Hypothesis (ETH)</h3>
                 <p>Formulated by Impagliazzo and Paturi (2001): <strong>3-SAT cannot be solved in subexponential time</strong> <span class="math">2<sup>o(n)</sup></span>, where <span class="math">n</span> is the number of variables.</p>
                 <div class="math-display">
-                  \text{ETH: } \exists c > 0 \text{ such that 3-SAT requires } \Omega(2^{c n}) \text{ time.}
+                  ETH:  ∃ c > 0  such that 3-SAT requires  Ω(2^{c n})  time.
                 </div>
                 <p><strong>Hardness Implications under ETH:</strong></p>
                 <ul>
-                  <li>Independent Set, Vertex Cover, and Hamiltonian Cycle require <span class="math">2<sup>Ω(n)</sup></span> time. Algorithms running in <span class="math">2<sup>O(\sqrt{n</sup>)}</span> are mathematically impossible under ETH!</li>
+                  <li>Independent Set, Vertex Cover, and Hamiltonian Cycle require <span class="math">2<sup>Ω(n)</sup></span> time. Algorithms running in <span class="math">2<sup>O(√(n</sup>))</span> are mathematically impossible under ETH!</li>
                 </ul>
               </div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Strong ETH (SETH) &amp; Lower Bounds in P</span></div>
-                <p><strong>SETH:</strong> General CNF-SAT requires <span class="math">(2 - \varepsilon)<sup>n</sup></span> time for any <span class="math">\varepsilon > 0</span> as clause width increases.</p>
+                <p><strong>SETH:</strong> General CNF-SAT requires <span class="math">(2 - ε)<sup>n</sup></span> time for any <span class="math">ε > 0</span> as clause width increases.</p>
                 <p>SETH yields <strong>conditional quadratic lower bounds</strong> for polynomial-time problems!</p>
                 <ul>
-                  <li><strong>Edit Distance:</strong> Cannot be solved in <span class="math">O(n<sup>2-\varepsilon</sup>)</span> time unless SETH fails (Backurs &amp; Indyk, 2015). The classic <span class="math">O(n<sup>2</sup>)</span> DP is essentially optimal!</li>
+                  <li><strong>Edit Distance:</strong> Cannot be solved in <span class="math">O(n<sup>2-ε</sup>)</span> time unless SETH fails (Backurs &amp; Indyk, 2015). The classic <span class="math">O(n<sup>2</sup>)</span> DP is essentially optimal!</li>
                   <li><strong>Fréchet Distance:</strong> Requires <span class="math">Ω(n<sup>2</sup>)</span> under SETH.</li>
                   <li><strong>Graph Diameter:</strong> Requires <span class="math">Ω(m · n)</span> under SETH.</li>
                 </ul>
@@ -650,11 +650,11 @@
                 <div class="box-title"><span>Ladner's Theorem (1975)</span></div>
                 <p>If <span class="math"><b>P</b> ≠ <b>NP</b></span>, then there exist problems in <span class="math"><b>NP</b></span> that are <strong>neither in P nor NP-complete</strong>:</p>
                 <div class="math-display">
-                  \mathbf{P} \ne \mathbf{NP} \implies \mathbf{NPI} = \mathbf{NP} \setminus (\mathbf{P} \cup \mathbf{NPC}) \ne \emptyset
+                  P ≠ NP ⇒ NPI = NP  ∖  (P ∪ NPC) ≠ ∅
                 </div>
                 <p><strong>Candidates for NP-Intermediate (<span class="math"><b>NPI</b></span>):</strong></p>
                 <ul>
-                  <li><strong>Graph Isomorphism:</strong> Solvable in quasi-polynomial time <span class="math">2<sup>O(\log^c n)</sup></span> (Babai, 2016). Not believed to be NP-complete.</li>
+                  <li><strong>Graph Isomorphism:</strong> Solvable in quasi-polynomial time <span class="math">2<sup>O(log^c n)</sup></span> (Babai, 2016). Not believed to be NP-complete.</li>
                   <li><strong>Integer Factoring:</strong> Solvable in quantum polynomial time (Shor) and subexponential classical time (Number Field Sieve).</li>
                 </ul>
               </div>
@@ -664,10 +664,10 @@
                 <div class="box-title"><span>The Relativization Barrier (Baker, Gill, Solovay 1975)</span></div>
                 <p>There exist oracle languages <span class="math">A</span> and <span class="math">B</span> such that:</p>
                 <div class="math-display">
-                  \mathbf{P}^A = \mathbf{NP}^A \quad \text{and} \quad \mathbf{P}^B \ne \mathbf{NP}^B
+                  P^A = NP^A and P^B ≠ NP^B
                 </div>
                 <p><strong>The Deep Consequence:</strong> Any proof technique that "relativizes" (remains valid when both machines have access to an arbitrary oracle) CANNOT resolve P vs NP!</p>
-                <p>Diagonalization and step-by-step Turing machine simulations relativize. Therefore, resolving <span class="math">P \text{ vs } NP</span> requires completely non-relativizing mathematical techniques.</p>
+                <p>Diagonalization and step-by-step Turing machine simulations relativize. Therefore, resolving <span class="math">P  vs  NP</span> requires completely non-relativizing mathematical techniques.</p>
               </div>
             </div>
           </div>
@@ -692,7 +692,7 @@
               <div class="card">
                 <h3>The Grand Inclusion Chain</h3>
                 <div class="math-display">
-                  \mathbf{L} \subseteq \mathbf{NL} \subseteq \mathbf{P} \subseteq \mathbf{NP} \subseteq \mathbf{PSPACE} = \mathbf{NPSPACE} \subseteq \mathbf{EXPTIME}
+                  L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE = NPSPACE ⊆ EXPTIME
                 </div>
                 <p><strong>Known Strict Separations:</strong></p>
                 <ul>
@@ -707,13 +707,13 @@
                 <div class="box-title"><span>Algorithmic Decision Protocol for Hard Problems</span></div>
                 <ol>
                   <li><strong>Can clauses be restricted to 2 literals?</strong><br />
-                    <span class="math">\to</span> Solve in <span class="math">O(V + E)</span> time using Kosaraju SCC 2-SAT solver.</li>
+                    <span class="math">→</span> Solve in <span class="math">O(V + E)</span> time using Kosaraju SCC 2-SAT solver.</li>
                   <li><strong>Are numerical values bounded by <span class="math">poly(n)</span>?</strong><br />
-                    <span class="math">\to</span> Weakly NP-complete (Subset Sum, Knapsack): solve via DP.</li>
+                    <span class="math">→</span> Weakly NP-complete (Subset Sum, Knapsack): solve via DP.</li>
                   <li><strong>Exact solutions required for industrial NP-complete instances?</strong><br />
-                    <span class="math">\to</span> Use modern CDCL SAT solvers (MiniSat, Z3) or FPT branching.</li>
+                    <span class="math">→</span> Use modern CDCL SAT solvers (MiniSat, Z3) or FPT branching.</li>
                   <li><strong>Massive instances where exact search stalls?</strong><br />
-                    <span class="math">\to</span> Turn to Approximation Algorithms (Lecture 08) or Randomized Algorithms (Lecture 09)!</li>
+                    <span class="math">→</span> Turn to Approximation Algorithms (Lecture 08) or Randomized Algorithms (Lecture 09)!</li>
                 </ol>
               </div>
             </div>
@@ -765,7 +765,7 @@
                   <strong>A.</strong> Because the dynamic programming algorithm is a heuristic that fails on negative numbers.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! W is encoded in binary using L = ceil(log2 W) bits. Thus W = 2^L, making O(n W) = O(n 2^L) exponential in input bit length. It is pseudo-polynomial, not polynomial.">
-                  <strong>B.</strong> Target <span class="math">W</span> is encoded in binary using <span class="math">≈ \log<sub>2</sub> W</span> bits; thus <span class="math">O(n W) = O(n · 2<sup>L</sup>)</span> is exponential in input bit length.
+                  <strong>B.</strong> Target <span class="math">W</span> is encoded in binary using <span class="math">≈ log<sub>2</sub> W</span> bits; thus <span class="math">O(n W) = O(n · 2<sup>L</sup>)</span> is exponential in input bit length.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Subset Sum was proven NP-complete by Karp in 1972.">
                   <strong>C.</strong> Because Subset Sum is not an NP-complete problem.
@@ -783,10 +783,10 @@
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Savitch proved NSPACE(s(n)) is in DSPACE(s(n)^2). For polynomial space s(n) = n^k, (n^k)^2 = n^{2k}, which remains polynomial. Hence PSPACE = NPSPACE.">
-                  <strong>A.</strong> <span class="math">\mathbf{NSPACE}(s(n)) ⊆ \mathbf{DSPACE}(s(n)<sup>2</sup>)</span>, which implies that <span class="math"><b>PSPACE</b> = <b>NPSPACE</b></span>.
+                  <strong>A.</strong> <span class="math">NSPACE(s(n)) ⊆ DSPACE(s(n)<sup>2</sup>)</span>, which implies that <span class="math"><b>PSPACE</b> = <b>NPSPACE</b></span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Space can be reused, so non-deterministic space does not require exponential deterministic space.">
-                  <strong>B.</strong> Non-deterministic space requires exponential deterministic space: <span class="math">\mathbf{DSPACE}(2<sup>s(n)</sup>)</span>.
+                  <strong>B.</strong> Non-deterministic space requires exponential deterministic space: <span class="math">DSPACE(2<sup>s(n)</sup>)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Savitch's Theorem proves simulation with quadratic squaring, not equality of every space class.">
                   <strong>C.</strong> <span class="math"><b>L</b> = <b>NL</b></span>.

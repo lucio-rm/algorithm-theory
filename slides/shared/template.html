@@ -95,7 +95,7 @@
               </div>
               <div class="invariant-box">
                 <div class="box-title"><span>Structural Invariant</span></div>
-                <p>At iteration <span class="math">k</span>, the maintained state <span class="math">S<sub>k</sub></span> satisfies <span class="math">\text{OPT}(S<sub>k</sub>) = \text{OPT}</span>.</p>
+                <p>At iteration <span class="math">k</span>, the maintained state <span class="math">S<sub>k</sub></span> satisfies <span class="math">OPT(S<sub>k</sub>) = OPT</span>.</p>
               </div>
             </div>
           </div>
@@ -116,13 +116,13 @@
           <div class="slide-body stack">
             <div class="theorem-box">
               <div class="box-title"><span>Theorem 1 (Sample Optimality Guarantee)</span></div>
-              <p>For every instance <span class="math">I</span> of size <span class="math">n</span>, the algorithm outputs a feasible solution <span class="math">A</span> such that <span class="math">c(A) = \text{OPT}(I)</span> in <span class="math">O(n \log n)</span> time.</p>
+              <p>For every instance <span class="math">I</span> of size <span class="math">n</span>, the algorithm outputs a feasible solution <span class="math">A</span> such that <span class="math">c(A) = OPT(I)</span> in <span class="math">O(n log n)</span> time.</p>
             </div>
             <div class="proof-box stack">
               <div class="box-title"><span>Proof by Induction &amp; Exchange</span></div>
-              <p class="fragment"><span class="step-badge">1</span><strong>Base Case (<span class="math">k = 0</span>):</strong> The empty prefix <span class="math">A<sub>0</sub> = \emptyset</span> is trivially extendable to an optimal solution <span class="math">O^*</span>.</p>
-              <p class="fragment"><span class="step-badge">2</span><strong>Inductive Step:</strong> Suppose <span class="math">A<sub>k-1</sub> ⊆ O^*</span>. Let <span class="math">x<sub>k</sub></span> be the algorithm's choice and <span class="math">y<sub>k</sub> ∈ O^* \setminus A<sub>k-1</sub></span> be the earliest-finishing element in <span class="math">O^*</span>.</p>
-              <p class="fragment"><span class="step-badge">3</span><strong>Exchange Property:</strong> By our selection rule, <span class="math">f(x<sub>k</sub>) ≤ f(y<sub>k</sub>)</span>. Replacing <span class="math">y<sub>k</sub></span> with <span class="math">x<sub>k</sub></span> yields <span class="math">O' = (O^* \setminus \{y<sub>k</sub>\}) ∪ \{x<sub>k</sub>\}</span>, which remains feasible and has equal cardinality. <span class="qed">∎</span></p>
+              <p class="fragment"><span class="step-badge">1</span><strong>Base Case (<span class="math">k = 0</span>):</strong> The empty prefix <span class="math">A<sub>0</sub> = ∅</span> is trivially extendable to an optimal solution <span class="math">O^*</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Inductive Step:</strong> Suppose <span class="math">A<sub>k-1</sub> ⊆ O^*</span>. Let <span class="math">x<sub>k</sub></span> be the algorithm's choice and <span class="math">y<sub>k</sub> ∈ O^*  ∖  A<sub>k-1</sub></span> be the earliest-finishing element in <span class="math">O^*</span>.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Exchange Property:</strong> By our selection rule, <span class="math">f(x<sub>k</sub>) ≤ f(y<sub>k</sub>)</span>. Replacing <span class="math">y<sub>k</sub></span> with <span class="math">x<sub>k</sub></span> yields <span class="math">O' = (O^*  ∖  {y<sub>k</sub>}) ∪ {x<sub>k</sub>}</span>, which remains feasible and has equal cardinality. <span class="qed">∎</span></p>
             </div>
           </div>
           <aside class="notes">
@@ -156,7 +156,7 @@
                   <tr>
                     <th>Step</th>
                     <th>Candidate <span class="math">[s<sub>i</sub>, f<sub>i</sub>)</span></th>
-                    <th>Condition <span class="math">s<sub>i</sub> ≥ \text{last\<sub>end</sub>}</span></th>
+                    <th>Condition <span class="math">s<sub>i</sub> ≥ last\<sub>end</sub></span></th>
                     <th>Status</th>
                   </tr>
                 </thead>

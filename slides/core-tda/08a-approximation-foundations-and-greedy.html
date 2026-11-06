@@ -50,7 +50,7 @@
             </div>
             <div class="meta-card">
               <h4>Structural Surrogates</h4>
-              <p>Maximal Matching <span class="math">|M| ≤ |VC^*|</span>; MST cost <span class="math">≤ OPT<sub>TSP</sub></span>; Average Machine Load <span class="math">\frac{1}{m}∑ p<sub>j</sub> ≤ OPT</span>.</p>
+              <p>Maximal Matching <span class="math">|M| ≤ |VC^*|</span>; MST cost <span class="math">≤ OPT<sub>TSP</sub></span>; Average Machine Load <span class="math">(1 / m)∑ p<sub>j</sub> ≤ OPT</span>.</p>
             </div>
             <div class="meta-card">
               <h4>Landmark Ratios</h4>
@@ -99,12 +99,12 @@
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Formal Definition: <span class="math">ρ(n)</span>-Approximation Algorithm</span></div>
-                <p>Let <span class="math">\Pi</span> be an optimization problem. A polynomial-time algorithm <span class="math">\mathcal{A}</span> is a <strong><span class="math">ρ(n)</span>-approximation</strong> (with <span class="math">ρ(n) ≥ 1</span>) if for every instance <span class="math">I</span> of size <span class="math">n</span>, its output satisfies:</p>
+                <p>Let <span class="math">Π</span> be an optimization problem. A polynomial-time algorithm <span class="math">A</span> is a <strong><span class="math">ρ(n)</span>-approximation</strong> (with <span class="math">ρ(n) ≥ 1</span>) if for every instance <span class="math">I</span> of size <span class="math">n</span>, its output satisfies:</p>
                 <div class="math-block">
-                  <span class="math">\text{Minimization: } \quad \frac{ALG(I)}{OPT(I)} ≤ ρ(n)</span>
+                  <span class="math">Minimization: (ALG(I) / OPT(I)) ≤ ρ(n)</span>
                 </div>
                 <div class="math-block">
-                  <span class="math">\text{Maximization: } \quad \frac{OPT(I)}{ALG(I)} ≤ ρ(n) ⇔ ALG(I) ≥ \frac{1}{ρ(n)} OPT(I)</span>
+                  <span class="math">Maximization: (OPT(I) / ALG(I)) ≤ ρ(n) ⇔ ALG(I) ≥ (1 / ρ(n)) OPT(I)</span>
                 </div>
               </div>
 
@@ -159,7 +159,7 @@
                     </tr>
                     <tr>
                       <td><strong>Log-APX</strong></td>
-                      <td><span class="math">Θ(\log n)</span></td>
+                      <td><span class="math">Θ(log n)</span></td>
                       <td>Set Cover, Dominating Set</td>
                     </tr>
                     <tr>
@@ -184,7 +184,7 @@
                 </div>
                 <p style="margin-top:0.3rem;">Dividing by <span class="math">OPT(I) ≥ LB(I)</span> proves the ratio:</p>
                 <div class="math-block">
-                  <span class="math">\frac{ALG(I)}{OPT(I)} ≤ \frac{ρ · LB(I)}{LB(I)} = ρ</span>
+                  <span class="math">(ALG(I) / OPT(I)) ≤ (ρ · LB(I) / LB(I)) = ρ</span>
                 </div>
               </div>
 
@@ -214,7 +214,7 @@
             <div class="stack">
               <div class="counter-box">
                 <div class="box-title"><span>The Failure of the Degree Heuristic</span></div>
-                <p>A natural greedy rule picks the vertex of maximum current degree. However, on bipartite crown graphs or star clusters, degree greedy achieves a ratio of <span class="math">Θ(\log n)</span>!</p>
+                <p>A natural greedy rule picks the vertex of maximum current degree. However, on bipartite crown graphs or star clusters, degree greedy achieves a ratio of <span class="math">Θ(log n)</span>!</p>
                 <p style="margin-top:0.3rem; font-size:0.85rem;">Greedy is tricked by ties into picking many high-degree vertices that overlap, while a smaller set of low-degree vertices covers all edges.</p>
               </div>
 
@@ -222,10 +222,10 @@
                 <div class="box-title"><span>Algorithm: 2-Approx Vertex Cover via Maximal Matching</span></div>
                 <p>Given graph <span class="math">G = (V, E)</span>:</p>
                 <ol class="clean-list" style="margin-top:0.3rem;">
-                  <li>1. Initialize cover <span class="math">C = \emptyset</span> and active edge set <span class="math">E' = E</span>.</li>
-                  <li>2. While <span class="math">E' ≠ \emptyset</span>:</li>
+                  <li>1. Initialize cover <span class="math">C = ∅</span> and active edge set <span class="math">E' = E</span>.</li>
+                  <li>2. While <span class="math">E' ≠ ∅</span>:</li>
                   <li style="padding-left:1rem;">a. Select an arbitrary edge <span class="math">e = (u, v) ∈ E'</span>.</li>
-                  <li style="padding-left:1rem;">b. Add <strong>both endpoints</strong> to cover: <span class="math">C ≥ts C ∪ \{u, v\}</span>.</li>
+                  <li style="padding-left:1rem;">b. Add <strong>both endpoints</strong> to cover: <span class="math">C ≥ts C ∪ {u, v}</span>.</li>
                   <li style="padding-left:1rem;">c. Remove from <span class="math">E'</span> all edges incident to <span class="math">u</span> or <span class="math">v</span>.</li>
                   <li>3. Return <span class="math">C</span>.</li>
                 </ol>
@@ -238,7 +238,7 @@
                 <p>Let <span class="math">M</span> denote the set of edges selected in step 2a.</p>
                 <p>Because step 2c purges all edges sharing a vertex with <span class="math">u</span> or <span class="math">v</span>, no two edges in <span class="math">M</span> can ever share an endpoint. Therefore:</p>
                 <div class="math-block">
-                  <span class="math">M \text{ is a valid MATCHING in } G</span>
+                  <span class="math">M  is a valid MATCHING in  G</span>
                 </div>
                 <p style="margin-top:0.3rem;">Furthermore, when the algorithm terminates, every edge in <span class="math">E</span> is incident to at least one edge in <span class="math">M</span>. Thus, <span class="math">M</span> is a <strong>maximal matching</strong>.</p>
               </div>
@@ -271,7 +271,7 @@
                 <div class="box-title"><span>Theorem: Approximation Ratio is Exactly 2</span></div>
                 <p><strong>Proof:</strong></p>
                 <ol class="clean-list" style="margin-top:0.3rem;">
-                  <li><strong>1. Feasibility:</strong> The while-loop only terminates when <span class="math">E' = \emptyset</span>. Every edge in <span class="math">E</span> is incident to some vertex added to <span class="math">C</span>. Hence <span class="math">C</span> is a valid vertex cover.</li>
+                  <li><strong>1. Feasibility:</strong> The while-loop only terminates when <span class="math">E' = ∅</span>. Every edge in <span class="math">E</span> is incident to some vertex added to <span class="math">C</span>. Hence <span class="math">C</span> is a valid vertex cover.</li>
                   <li><strong>2. Lower Bound:</strong> Let <span class="math">VC^*</span> be an optimal vertex cover. Since <span class="math">M</span> is a matching, its edges are pairwise disjoint. To cover the edges of <span class="math">M</span>, <span class="math">VC^*</span> must contain at least one vertex from <em>each</em> edge in <span class="math">M</span>. Because no two edges in <span class="math">M</span> share a vertex, these covering vertices are distinct:
                     <div class="math-block">
                       <span class="math">|VC^*| ≥ |M|</span>
@@ -290,12 +290,12 @@
             <div class="stack">
               <div class="counter-box">
                 <div class="box-title"><span>Tightness: Complete Bipartite Graph <span class="math">K<sub>n, n</sub></span></span></div>
-                <p>Consider <span class="math">K<sub>n, n</sub></span> with partitions <span class="math">L = \{u<sub>1</sub> \dots u<sub>n</sub>\}</span> and <span class="math">R = \{v<sub>1</sub> \dots v<sub>n</sub>\}</span>:</p>
+                <p>Consider <span class="math">K<sub>n, n</sub></span> with partitions <span class="math">L = {u<sub>1</sub> … u<sub>n</sub>}</span> and <span class="math">R = {v<sub>1</sub> … v<sub>n</sub>}</span>:</p>
                 <ul class="clean-list" style="margin-top:0.2rem;">
                   <li>• A maximal matching can pick all <span class="math">n</span> disjoint edges <span class="math">(u<sub>i</sub>, v<sub>i</sub>)</span>.</li>
                   <li>• Algorithm takes both endpoints: <span class="math">|C| = 2n</span> (all vertices).</li>
                   <li>• An optimal vertex cover simply takes all of <span class="math">L</span>: <span class="math">|VC^*| = n</span>.</li>
-                  <li>• Ratio: <span class="math">\frac{2n}{n} = 2</span>. The bound of 2 is asymptotically tight!</li>
+                  <li>• Ratio: <span class="math">(2n / n) = 2</span>. The bound of 2 is asymptotically tight!</li>
                 </ul>
               </div>
 
@@ -349,10 +349,10 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Problem Definition: Set Cover</span></div>
-                <p>Given universe <span class="math">U = \{e<sub>1</sub>, \dots, e<sub>n</sub>\}</span> and a collection of subsets <span class="math">\mathcal{S} = \{S<sub>1</sub>, \dots, S<sub>m</sub>\}</span> with non-negative costs <span class="math">c(S<sub>j</sub>) ≥ 0</span>.</p>
-                <p>Find a sub-collection <span class="math">\mathcal{C} ⊆ \mathcal{S}</span> whose union covers <span class="math">U</span>, minimizing total cost:</p>
+                <p>Given universe <span class="math">U = {e<sub>1</sub>, …, e<sub>n</sub>}</span> and a collection of subsets <span class="math">S = {S<sub>1</sub>, …, S<sub>m</sub>}</span> with non-negative costs <span class="math">c(S<sub>j</sub>) ≥ 0</span>.</p>
+                <p>Find a sub-collection <span class="math">C ⊆ S</span> whose union covers <span class="math">U</span>, minimizing total cost:</p>
                 <div class="math-block">
-                  <span class="math">\text{Minimize} \quad ∑<sub>S ∈ \mathcal{C</sub>} c(S) \quad \text{s.t.} \quad \bigcup<sub>S ∈ \mathcal{C</sub>} S = U</span>
+                  <span class="math">Minimize ∑<sub>S ∈ C c(S) s.t. ⋃<sub>S ∈ C S = U</span>
                 </div>
               </div>
 
@@ -368,15 +368,15 @@
                 <p>Let <span class="math">R</span> be the set of currently uncovered elements (initially <span class="math">R = U</span>).</p>
                 <p>At each step, select the set <span class="math">S<sub>j</sub></span> minimizing average cost per <em>newly covered</em> element:</p>
                 <div class="math-block">
-                  <span class="math">α<sub>j</sub> = \frac{c(S<sub>j</sub>)}{|S<sub>j</sub> ∩ R|}</span>
+                  <span class="math">α<sub>j</sub> = (c(S<sub>j</sub>) / |S<sub>j</sub> ∩ R|)</span>
                 </div>
                 <p style="margin-top:0.3rem;">Charge each newly covered element <span class="math">e ∈ S<sub>j</sub> ∩ R</span> price:</p>
                 <div class="math-block">
-                  <span class="math">\text{price}(e) = α<sub>j</sub></span>
+                  <span class="math">price(e) = α<sub>j</sub></span>
                 </div>
                 <p style="margin-top:0.2rem;">By construction, the total cost equals the sum of element prices:</p>
                 <div class="math-block">
-                  <span class="math">∑<sub>S ∈ \mathcal{C</sub>} c(S) = ∑<sub>e ∈ U</sub> \text{price}(e)</span>
+                  <span class="math">∑<sub>S ∈ C c(S) = ∑<sub>e ∈ U</sub> price(e)</span>
                 </div>
               </div>
             </div>
@@ -401,21 +401,21 @@
             <div class="stack">
               <div class="proof-box">
                 <div class="box-title"><span>Theorem: Greedy Set Cover is an <span class="math">H<sub>n</sub></span>-Approximation</span></div>
-                <p>where <span class="math">H<sub>n</sub> = 1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n} ≤ \ln n + 1</span>.</p>
+                <p>where <span class="math">H<sub>n</sub> = 1 + (1 / 2) + (1 / 3) + … + (1 / n) ≤ ln n + 1</span>.</p>
                 <p><strong>Proof via Element Pricing:</strong></p>
                 <ol class="clean-list" style="margin-top:0.3rem;">
-                  <li>1. Label elements <span class="math">e<sub>1</sub>, e<sub>2</sub>, \dots, e<sub>n</sub></span> in the order they are covered by greedy.</li>
+                  <li>1. Label elements <span class="math">e<sub>1</sub>, e<sub>2</sub>, …, e<sub>n</sub></span> in the order they are covered by greedy.</li>
                   <li>2. When element <span class="math">e<sub>i</sub></span> is about to be covered, at least <span class="math">n - i + 1</span> elements remain in <span class="math">R</span>.</li>
                   <li>3. The optimal collection <span class="math">OPT</span> covers all elements in <span class="math">R</span> for total cost <span class="math">≤ OPT</span>.</li>
-                  <li>4. By the pigeonhole / averaging principle, there exists a set in <span class="math">OPT</span> covering remaining elements at average cost at most <span class="math">\frac{OPT}{|R|} ≤ \frac{OPT}{n - i + 1}</span>.</li>
+                  <li>4. By the pigeonhole / averaging principle, there exists a set in <span class="math">OPT</span> covering remaining elements at average cost at most <span class="math">(OPT / |R|) ≤ (OPT / n - i + 1)</span>.</li>
                   <li>5. Because greedy minimizes cost per element:
                     <div class="math-block">
-                      <span class="math">\text{price}(e<sub>i</sub>) ≤ \frac{OPT}{n - i + 1}</span>
+                      <span class="math">price(e<sub>i</sub>) ≤ (OPT / n - i + 1)</span>
                     </div>
                   </li>
                   <li>6. Summing over all <span class="math">n</span> elements:
                     <div class="math-block">
-                      <span class="math">ALG = ∑<sub>i=1</sub><sup>n</sup> \text{price}(e<sub>i</sub>) ≤ OPT ∑<sub>i=1</sub><sup>n</sup> \frac{1}{n - i + 1} = H<sub>n</sub> · OPT. \quad \blacksquare</span>
+                      <span class="math">ALG = ∑<sub>i=1</sub><sup>n</sup> price(e<sub>i</sub>) ≤ OPT ∑<sub>i=1</sub><sup>n</sup> (1 / n - i + 1) = H<sub>n</sub> · OPT. ∎</span>
                     </div>
                   </li>
                 </ol>
@@ -426,7 +426,7 @@
               <!-- Inline SVG: Tight Counterexample for Greedy Set Cover -->
               <div style="background:var(--svg-bg); border:1px solid var(--border-subtle); border-radius:8px; padding:12px;">
                 <div style="font-size:0.85rem; font-weight:bold; color:var(--accent-amber); margin-bottom:6px;">
-                  Tight Counterexample: <span class="math">ALG ≈ \ln n · OPT</span>
+                  Tight Counterexample: <span class="math">ALG ≈ ln n · OPT</span>
                 </div>
                 <svg width="340" height="150" viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg">
                   <!-- Optimal Sets O1, O2 -->
@@ -461,7 +461,7 @@
                   <text x="300" y="120" fill="#fbbf24" font-size="10" text-anchor="middle">S_k</text>
                 </svg>
                 <p style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
-                  Greedy picks sets <span class="math">S<sub>1</sub>, S<sub>2</sub>, \dots, S<sub>k</sub></span> each paying cost 1 for marginal gain, incurring total cost <span class="math">k ≈ \log<sub>2</sub> n</span>, while <span class="math">OPT</span> picks 2 green sets of cost <span class="math">≈ 2</span>.
+                  Greedy picks sets <span class="math">S<sub>1</sub>, S<sub>2</sub>, …, S<sub>k</sub></span> each paying cost 1 for marginal gain, incurring total cost <span class="math">k ≈ log<sub>2</sub> n</span>, while <span class="math">OPT</span> picks 2 green sets of cost <span class="math">≈ 2</span>.
                 </p>
               </div>
             </div>
@@ -495,7 +495,7 @@
                 <div class="box-title"><span>The Triangle Inequality to the Rescue</span></div>
                 <p>In all physical road and network routing systems, detours never decrease distance:</p>
                 <div class="math-block">
-                  <span class="math">c(u, w) ≤ c(u, v) + c(v, w) \quad ∀ u, v, w ∈ V</span>
+                  <span class="math">c(u, w) ≤ c(u, v) + c(v, w) ∀ u, v, w ∈ V</span>
                 </div>
               </div>
             </div>
@@ -503,7 +503,7 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>The Shortcutting Principle</span></div>
-                <p>In any metric space, if a walk visits a sequence of vertices <span class="math">v<sub>1</sub> \to v<sub>2</sub> \to v<sub>3</sub> \dots \to v<sub>k</sub></span>, skipping repeated intermediate vertices directly to the next unvisited vertex never increases total cost:</p>
+                <p>In any metric space, if a walk visits a sequence of vertices <span class="math">v<sub>1</sub> → v<sub>2</sub> → v<sub>3</sub> … → v<sub>k</sub></span>, skipping repeated intermediate vertices directly to the next unvisited vertex never increases total cost:</p>
                 <div class="math-block">
                   <span class="math">c(v<sub>1</sub>, v<sub>k</sub>) ≤ ∑<sub>i=1</sub><sup>k-1</sup> c(v<sub>i</sub>, v<sub>i+1</sub>)</span>
                 </div>
@@ -514,7 +514,7 @@
                 <div class="box-title"><span>The MST Lower Bound on TSP</span></div>
                 <p>Deleting any single edge from the optimal TSP cycle <span class="math">C^*</span> yields a spanning path, which is a spanning tree. Therefore:</p>
                 <div class="math-block">
-                  <span class="math">c(MST) ≤ c(\text{Spanning Path}) ≤ c(C^*) = OPT<sub>TSP</sub></span>
+                  <span class="math">c(MST) ≤ c(Spanning Path) ≤ c(C^*) = OPT<sub>TSP</sub></span>
                 </div>
                 <p style="margin-top:0.2rem;">The Minimum Spanning Tree is our primary polynomial surrogate!</p>
               </div>
@@ -541,11 +541,11 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Algorithm: Double-Tree 2-Approximation</span></div>
                 <ol class="clean-list" style="margin-top:0.3rem;">
-                  <li>1. Compute a Minimum Spanning Tree <span class="math">T</span> of <span class="math">G</span> in <span class="math">O(E \log V)</span> time.</li>
+                  <li>1. Compute a Minimum Spanning Tree <span class="math">T</span> of <span class="math">G</span> in <span class="math">O(E log V)</span> time.</li>
                   <li>2. Replace each edge of <span class="math">T</span> with <strong>two parallel copies</strong>, forming multigraph <span class="math">2T</span>.</li>
                   <li>3. In <span class="math">2T</span>, the degree of every vertex is even:
                     <div class="math-block">
-                      <span class="math">\deg<sub>2T</sub>(v) = 2 · \deg<sub>T</sub>(v) \equiv 0 ±od 2</span>
+                      <span class="math">deg<sub>2T</sub>(v) = 2 · deg<sub>T</sub>(v) ≡ 0 ±od 2</span>
                     </div>
                     By Euler's Theorem, <span class="math">2T</span> contains an Eulerian tour <span class="math">W</span>.
                   </li>
@@ -620,7 +620,7 @@
 
             <div class="stack">
               <div class="proof-box">
-                <div class="box-title"><span>The Pivotal Matching Lemma: <span class="math">c(M) ≤ \frac{1}{2} OPT</span></span></div>
+                <div class="box-title"><span>The Pivotal Matching Lemma: <span class="math">c(M) ≤ (1 / 2) OPT</span></span></div>
                 <p><strong>Proof:</strong></p>
                 <ol class="clean-list" style="margin-top:0.2rem;">
                   <li>1. Let <span class="math">C^*</span> be the optimal TSP tour. Shortcutting <span class="math">C^*</span> past all vertices not in <span class="math">O</span> produces a cycle <span class="math">C<sub>O</sub>^*</span> on <span class="math">O</span> with cost <span class="math">c(C<sub>O</sub>^*) ≤ c(C^*) = OPT</span>.</li>
@@ -629,18 +629,18 @@
                       <span class="math">c(M<sub>1</sub>) + c(M<sub>2</sub>) = c(C<sub>O</sub>^*) ≤ OPT</span>
                     </div>
                   </li>
-                  <li>3. By the pigeonhole principle, the cheaper matching costs at most <span class="math">\frac{1}{2} OPT</span>:
+                  <li>3. By the pigeonhole principle, the cheaper matching costs at most <span class="math">(1 / 2) OPT</span>:
                     <div class="math-block">
-                      <span class="math">\min(c(M<sub>1</sub>), c(M<sub>2</sub>)) ≤ \frac{1}{2} OPT</span>
+                      <span class="math">min(c(M<sub>1</sub>), c(M<sub>2</sub>)) ≤ (1 / 2) OPT</span>
                     </div>
                   </li>
                   <li>4. Since <span class="math">M</span> is the <em>minimum weight</em> matching on <span class="math">O</span>:
                     <div class="math-block">
-                      <span class="math">c(M) ≤ \min(c(M<sub>1</sub>), c(M<sub>2</sub>)) ≤ \frac{1}{2} OPT</span>
+                      <span class="math">c(M) ≤ min(c(M<sub>1</sub>), c(M<sub>2</sub>)) ≤ (1 / 2) OPT</span>
                     </div>
                   </li>
                 </ol>
-                <p style="margin-top:0.2rem;"><strong>Total Cost:</strong> <span class="math">c(C) ≤ c(T) + c(M) ≤ OPT + \frac{1}{2} OPT = \frac{3}{2} OPT</span>! <span style="float:right;">■</span></p>
+                <p style="margin-top:0.2rem;"><strong>Total Cost:</strong> <span class="math">c(C) ≤ c(T) + c(M) ≤ OPT + (1 / 2) OPT = (3 / 2) OPT</span>! <span style="float:right;">■</span></p>
               </div>
             </div>
           </div>
@@ -763,11 +763,11 @@
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
-                <div class="box-title"><span>Problem Definition: <span class="math">P \parallel C<sub>\max</sub></span></span></div>
-                <p>Given <span class="math">n</span> jobs with processing times <span class="math">p<sub>1</sub>, \dots, p<sub>n</sub> > 0</span> and <span class="math">m</span> identical machines.</p>
+                <div class="box-title"><span>Problem Definition: <span class="math">P ∥ C<sub>max</sub></span></span></div>
+                <p>Given <span class="math">n</span> jobs with processing times <span class="math">p<sub>1</sub>, …, p<sub>n</sub> > 0</span> and <span class="math">m</span> identical machines.</p>
                 <p>Assign each job to a machine to minimize the <strong>makespan</strong> (maximum completion time):</p>
                 <div class="math-block">
-                  <span class="math">\text{Minimize} \quad C<sub>\max</sub> = \max<sub>1 ≤ i ≤ m</sub> L<sub>i</sub>, \quad L<sub>i</sub> = ∑<sub>j ∈ M_i</sub> p<sub>j</sub></span>
+                  <span class="math">Minimize C<sub>max</sub> = max<sub>1 ≤ i ≤ m</sub> L<sub>i</sub>, L<sub>i</sub> = ∑<sub>j ∈ M_i</sub> p<sub>j</sub></span>
                 </div>
               </div>
 
@@ -775,10 +775,10 @@
                 <div class="box-title"><span>Two Tractable Lower Bounds on <span class="math">OPT</span></span></div>
                 <ol class="clean-list" style="margin-top:0.2rem;">
                   <li><strong>1. Average Load Bound:</strong> The optimum cannot be less than the total workload evenly distributed:
-                    <div class="math-block"><span class="math">OPT ≥ \frac{1}{m} ∑<sub>j=1</sub><sup>n</sup> p<sub>j</sub></span></div>
+                    <div class="math-block"><span class="math">OPT ≥ (1 / m) ∑<sub>j=1</sub><sup>n</sup> p<sub>j</sub></span></div>
                   </li>
                   <li><strong>2. Longest Job Bound:</strong> The machine assigned the longest single job must run for at least its duration:
-                    <div class="math-block"><span class="math">OPT ≥ \max<sub>1 ≤ j ≤ n</sub> p<sub>j</sub></span></div>
+                    <div class="math-block"><span class="math">OPT ≥ max<sub>1 ≤ j ≤ n</sub> p<sub>j</sub></span></div>
                   </li>
                 </ol>
               </div>
@@ -788,7 +788,7 @@
               <div class="proof-box">
                 <div class="box-title"><span>Graham's <span class="math">(2 - 1/m)</span>-Approximation Proof</span></div>
                 <p><strong>Greedy Rule:</strong> Place the next job on the machine with minimal current load.</p>
-                <p>Let machine <span class="math">M<sub>i</sub></span> achieve maximum makespan <span class="math">C<sub>\max</sub></span>, and let job <span class="math">k</span> be the <em>last</em> job assigned to <span class="math">M<sub>i</sub></span>.</p>
+                <p>Let machine <span class="math">M<sub>i</sub></span> achieve maximum makespan <span class="math">C<sub>max</sub></span>, and let job <span class="math">k</span> be the <em>last</em> job assigned to <span class="math">M<sub>i</sub></span>.</p>
                 <ol class="clean-list" style="margin-top:0.2rem;">
                   <li>1. When job <span class="math">k</span> was assigned, <span class="math">M<sub>i</sub></span> had the smallest load among all <span class="math">m</span> machines: <span class="math">L<sub>i</sub> - p<sub>k</sub> ≤ L<sub>r</sub></span> for all <span class="math">r</span>.</li>
                   <li>2. Summing over all <span class="math">m</span> machines:
@@ -798,12 +798,12 @@
                   </li>
                   <li>3. Dividing by <span class="math">m</span> and adding <span class="math">p<sub>k</sub></span>:
                     <div class="math-block">
-                      <span class="math">C<sub>\max</sub> ≤ \frac{1}{m} ∑<sub>j ≠ k</sub> p<sub>j</sub> + p<sub>k</sub> = \frac{1}{m}∑<sub>j=1</sub><sup>n</sup> p<sub>j</sub> + ≤ft(1 - \frac{1}{m}\right)p<sub>k</sub></span>
+                      <span class="math">C<sub>max</sub> ≤ (1 / m) ∑<sub>j ≠ k</sub> p<sub>j</sub> + p<sub>k</sub> = (1 / m)∑<sub>j=1</sub><sup>n</sup> p<sub>j</sub> + (1 - (1 / m))p<sub>k</sub></span>
                     </div>
                   </li>
                   <li>4. Applying both lower bounds:
                     <div class="math-block">
-                      <span class="math">C<sub>\max</sub> ≤ OPT + ≤ft(1 - \frac{1}{m}\right) OPT = ≤ft(2 - \frac{1}{m}\right) OPT. \quad \blacksquare</span>
+                      <span class="math">C<sub>max</sub> ≤ OPT + (1 - (1 / m)) OPT = (2 - (1 / m)) OPT. ∎</span>
                     </div>
                   </li>
                 </ol>
@@ -830,16 +830,16 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Graham's LPT Algorithm (1969): <span class="math">4/3</span>-Approximation</span></div>
-                <p>Sort jobs in descending order of size: <span class="math">p<sub>1</sub> ≥ p<sub>2</sub> ≥ \dots ≥ p<sub>n</sub></span>, then run greedy List Scheduling.</p>
+                <p>Sort jobs in descending order of size: <span class="math">p<sub>1</sub> ≥ p<sub>2</sub> ≥ … ≥ p<sub>n</sub></span>, then run greedy List Scheduling.</p>
                 <div class="math-block">
-                  <span class="math">\frac{C<sub>\max</sub><sup>\text{LPT</sup>}}{OPT} ≤ \frac{4}{3} - \frac{1}{3m}</span>
+                  <span class="math">(C<sub>max</sub><sup>LPT</sup> / OPT) ≤ (4 / 3) - (1 / 3m)</span>
                 </div>
                 <p style="font-size:0.83rem; margin-top:0.3rem;"><strong>Proof Idea:</strong> If LPT violates <span class="math">4/3 OPT</span>, the final job <span class="math">p<sub>k</sub></span> must be small (<span class="math">p<sub>k</sub> ≤ OPT/3</span>). This forces the bottleneck machine to hold at least 3 jobs. But if every machine has <span class="math">≥ 3</span> jobs, <span class="math">n ≥ 3m</span>, which by pigeonhole contradicts <span class="math">OPT</span>'s packing!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Practical Significance</span></div>
-                <p>Sorting converts arbitrary schedule chaos into an immediate, industry-standard 1.33 approximation with trivial <span class="math">O(n \log n)</span> sorting overhead.</p>
+                <p>Sorting converts arbitrary schedule chaos into an immediate, industry-standard 1.33 approximation with trivial <span class="math">O(n log n)</span> sorting overhead.</p>
               </div>
             </div>
 
@@ -909,7 +909,7 @@
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> In the Christofides-Serdyukov 3/2-approximation algorithm for Metric TSP, why is the cost of the minimum weight perfect matching <span class="math">M</span> on the odd-degree vertices <span class="math">O</span> guaranteed to be at most <span class="math">\frac{1}{2} OPT<sub>TSP</sub></span>?
+                <strong>Question 2:</strong> In the Christofides-Serdyukov 3/2-approximation algorithm for Metric TSP, why is the cost of the minimum weight perfect matching <span class="math">M</span> on the odd-degree vertices <span class="math">O</span> guaranteed to be at most <span class="math">(1 / 2) OPT<sub>TSP</sub></span>?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The matching is computed on the metric distance matrix, not solely along the edges of the spanning tree T.">
@@ -919,7 +919,7 @@
                   <strong>B.</strong> Because by the Handshaking Lemma, the number of odd-degree vertices is bounded by <span class="math">|V|/2</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Shortcutting the optimal tour OPT to visit only odd vertices yields a cycle on O of cost ≤ OPT. This even cycle decomposes into two alternating disjoint perfect matchings whose sum of costs is ≤ OPT. The cheaper one must cost ≤ 0.5 OPT!">
-                  <strong>C.</strong> Shortcutting <span class="math">OPT</span> to visit only <span class="math">O</span> produces an even cycle of cost <span class="math">≤ OPT</span>, which decomposes into two disjoint matchings; the cheaper matching costs <span class="math">≤ \frac{1}{2} OPT</span>.
+                  <strong>C.</strong> Shortcutting <span class="math">OPT</span> to visit only <span class="math">O</span> produces an even cycle of cost <span class="math">≤ OPT</span>, which decomposes into two disjoint matchings; the cheaper matching costs <span class="math">≤ (1 / 2) OPT</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Triangle inequality makes shortcutting valid, but the 1/2 factor comes from the 2-matching decomposition of the shortcutted cycle.">
                   <strong>D.</strong> Because the triangle inequality reduces edge costs by exactly 50% on every second jump.

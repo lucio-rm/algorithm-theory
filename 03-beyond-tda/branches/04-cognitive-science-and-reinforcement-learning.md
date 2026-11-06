@@ -339,18 +339,54 @@ This represents one of the crowning triumphs of computational neuroscience: an a
 
 ---
 
-## 5. Proven Theorems vs. Open Problems
+### 4.4 Talent Landscape & Rarity Metric
+- **Rarity Metric:** **Top ~450 theoretical RL researchers and computational cognitive scientists globally.**
+- **Interdisciplinary Requirements:** Demands joint mastery of stochastic approximation theory (Robbins-Monro dynamical systems, ODE method), high-dimensional non-convex optimization (landscape geometry, tangent kernel regimes), and biophysical neural circuits (neuromodulatory dopamine credit assignment).
+
+---
+
+## 5. Doctoral Seminars & Proof Barriers
+
+### 5.1 The 5-Year PhD Trajectory in RL & Theoretical Cognitive Science
+
+```mermaid
+flowchart TD
+    Y1["Year 1: Classical Markov Decision Processes & Contractions
+Bellman Optimality Operator, Value Iteration, Linear Programming Formulations, Banach Fixed Points"] --> Y2["Year 2: Stochastic Bandits & Optimal Regret
+Lai-Robbins Lower Bounds, UCB1, Thompson Sampling, Adversarial EXP3, Information-Theoretic Minimax"]
+    Y2 --> Y3["Year 3: Reinforcement Learning Theory & Convergence
+Stochastic Approximation, Robbins-Monro ODE Method, TD(lambda), Q-Learning Almost Sure Convergence"]
+    Y3 --> Y4["Year 4: Deep RL & Non-Convex Policy Optimization
+Policy Gradient Theorem, TRPO, PPO Natural Actor-Critic, Neural Tangent Kernel (NTK) Overparameterization"]
+    Y4 --> Y5["Year 5: Frontiers: Biological Credit Assignment & Modern Energy Models
+Feedback Alignment, Equilibrium Propagation, Modern Continuous Hopfield Networks, Transformers"]
+```
+
+---
+
+### 5.2 Proven Theorems vs. Five Frontier Unsolved Problems
 
 ### Proven Theorems
-1. **Lai-Robbins Theorem (1985):** Any consistent stochastic bandit algorithm incurs at least $\liminf_{T \to \infty} \frac{R_T}{\ln T} \ge \sum_{i: \Delta_i > 0} \frac{\Delta_i}{D_{\text{KL}}(\mu_i \| \mu^*)}$ regret.
+1. **Lai-Robbins Theorem (1985):** Any consistent stochastic bandit algorithm incurs at least $\liminf_{T 	o \infty} rac{R_T}{\ln T} \ge \sum_{i: \Delta_i > 0} rac{\Delta_i}{D_{	ext{KL}}(\mu_i \| \mu^*)}$ regret.
 2. **Auer-Cesa-Bianchi-Freund-Schapire Minimax Bound (2002):** Adversarial multi-armed bandits have a minimax regret of $\Theta(\sqrt{K T})$.
 3. **Bellman Contraction Theorem (1957):** The Bellman optimality operator $T^*$ is a strict $\gamma$-contraction in $\|\cdot\|_\infty$, guaranteeing unique convergence of value iteration.
 4. **Modern Hopfield-Transformer Equivalence Theorem (Ramsauer et al., 2020):** The CCCP update of continuous Modern Hopfield Networks is identical to dot-product self-attention.
 
-### Open Problems
-1. **Global Convergence of Non-Linear Deep Reinforcement Learning:** While tabular and linear function approximation settings are fully understood, proving global convergence or sample efficiency bounds for actor-critic and Q-learning with deep non-linear neural networks without diverging or collapsing into local policy traps remains an open challenge.
-2. **The Biological Weight Transport Problem:** How does the brain solve the credit assignment problem across multi-layer cortical hierarchies without symmetric weight transport ($W_{\text{backward}} = W_{\text{forward}}^T$)? While Feedback Alignment (Lillicrap et al. 2016) and Equilibrium Propagation (Scellier & Bengio 2017) approximate backprop, rigorous mathematical proofs of their scaling capacity on large-scale datasets remain unresolved.
-3. **Sample Complexity of Partially Observable Markov Decision Processes ($\text{POMDPs}$):** Deciding whether an agent can achieve $\epsilon$-optimal policy in a general POMDP is $\mathbf{PSPACE}$-complete; finding the minimal structural assumptions under which sample complexity is polynomial in latent state dimension remains active.
+---
+
+### Five Frontier Unsolved Problems
+
+| Rank | Problem Name | First Formulated | Primary Obstruction | Millennium Impact |
+| :--- | :--- | :--- | :--- | :--- |
+| **F-01** | **Global Convergence & Finite Sample Complexity of Deep Non-Linear Q-Learning** | Watkins (1989) / Mnih et al. (2015) | Non-convex deadly triad (function approximation, bootstrapping, off-policy) | Guarantees provable sample safety and convergence for deep reinforcement learning agents |
+| **F-02** | **The Biological Weight Transport Problem in Deep Cortical Networks** | Crick (1989) / Lillicrap (2016) | Cortical synapses cannot access reciprocal downstream synaptic weights directly | Unlocks energy-efficient neuromorphic learning architectures operating at milliwatt budgets |
+| **F-03** | **Tractable Approximations for General POMDPs** | Papadimitriou & Tsitsiklis (1987) | $\mathbf{PSPACE}$-completeness of finite-horizon partially observable planning | Resolves autonomous embodied robotics operating under severe sensory occlusions |
+| **F-04** | **Tight Regret Bounds for Non-Stationary Adversarial Multi-Agent RL** | Littman (1994) / Foster (2021) | Non-Markovian non-stationarity induced by simultaneously adapting peer policies | Establishes convergence guarantees for decentralized economic agents and trading systems |
+| **F-05** | **Optimal Offline RL Sample Complexity under Minimal Concentrability** | Levine et al. (2020) | Exponential distribution shift between offline datasets and optimal target policies | Enables safe algorithmic policy deployment in healthcare, clinical trials, and aerospace |
+
+#### Problem 1: Global Convergence of Deep Non-Linear Q-Learning
+- **Statement:** Prove finite-sample convergence guarantees for deep Q-networks (DQN) with non-linear neural network value function approximations under empirical gradient descent updates.
+- **Current Status:** Convergence is fully proven for tabular MDPs (Tsitsiklis 1994) and linear function approximations under target network regularization. For general multi-layer non-linear networks, the "deadly triad" can induce unbounded divergence (Baird 1995).
 
 ---
 

@@ -50,11 +50,11 @@
             </div>
             <div class="meta-card">
               <h4>Three Fathoming Rules</h4>
-              <p>Pruning subproblems by Infeasibility, Optimality, or Dominance against the incumbent: <span class="math">\bar{z}(u) ≤ z^*</span>.</p>
+              <p>Pruning subproblems by Infeasibility, Optimality, or Dominance against the incumbent: <span class="math">z(u) ≤ z^*</span>.</p>
             </div>
             <div class="meta-card">
               <h4>Dantzig LP Bound</h4>
-              <p>Solving the continuous fractional knapsack relaxation in <span class="math">O(n \log n)</span> to fathom discrete subtrees.</p>
+              <p>Solving the continuous fractional knapsack relaxation in <span class="math">O(n log n)</span> to fathom discrete subtrees.</p>
             </div>
             <div class="meta-card">
               <h4>Search Strategy Tradeoffs</h4>
@@ -98,7 +98,7 @@
                     <tr>
                       <td><strong>Pruning Criterion</strong></td>
                       <td>Constraint violation (<span class="math">P = False</span>)</td>
-                      <td>Dual bound (<span class="math">\bar{z}(u) ≤ z^*</span>)</td>
+                      <td>Dual bound (<span class="math">z(u) ≤ z^*</span>)</td>
                     </tr>
                     <tr>
                       <td><strong>Search Policy</strong></td>
@@ -119,7 +119,7 @@
                 <h4>The Triad of Operations</h4>
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
                   <li><strong>1. Branch (Separation):</strong> Divide an unsolved subproblem into two or more mutually exclusive subproblems (e.g., <span class="math">x<sub>i</sub> = 1</span> vs. <span class="math">x<sub>i</sub> = 0</span>).</li>
-                  <li style="margin-top:0.3rem;"><strong>2. Bound:</strong> Compute a rigorous dual bound <span class="math">\bar{z}(u)</span> on the optimal value attainable in subproblem <span class="math">u</span> by solving a continuous relaxation.</li>
+                  <li style="margin-top:0.3rem;"><strong>2. Bound:</strong> Compute a rigorous dual bound <span class="math">z(u)</span> on the optimal value attainable in subproblem <span class="math">u</span> by solving a continuous relaxation.</li>
                   <li style="margin-top:0.3rem;"><strong>3. Fathom (Prune):</strong> Discard subproblem <span class="math">u</span> if its bound cannot beat the current best known solution (the <strong>incumbent <span class="math">z^*</span></strong>).</li>
                 </ol>
               </div>
@@ -149,14 +149,14 @@
                   Given discrete optimization problem:
                 </p>
                 <div class="math-display">
-                  (P): \quad \max_{\vec{x} \in X} f(\vec{x})
+                  (P): max_{x ∈ X} f(x)
                 </div>
                 <p style="font-size:0.85rem; margin-top:0.3rem;">
-                  A problem <span class="math">(R): \max<sub>\vec{x</sub> ∈ X<sub>R</sub>} f<sub>R</sub>(\vec{x})</span> is a <strong>valid relaxation</strong> of <span class="math">(P)</span> if:
+                  A problem <span class="math">(R): max<sub>x</sub> ∈ X<sub>R</sub> f<sub>R</sub>(x)</span> is a <strong>valid relaxation</strong> of <span class="math">(P)</span> if:
                 </p>
                 <ol class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>1. Feasible region is enlarged: <span class="math">X ⊆ X<sub>R</sub></span>.</li>
-                  <li>2. Objective is optimistic: <span class="math">f<sub>R</sub>(\vec{x}) ≥ f(\vec{x})</span> for all <span class="math">\vec{x} ∈ X</span>.</li>
+                  <li>2. Objective is optimistic: <span class="math">f<sub>R</sub>(x) ≥ f(x)</span> for all <span class="math">x ∈ X</span>.</li>
                 </ol>
               </div>
             </div>
@@ -167,7 +167,7 @@
                   Let <span class="math">z^*(P)</span> be the optimal value of <span class="math">(P)</span>, and <span class="math">z^*(R)</span> be the optimal value of <span class="math">(R)</span>:
                 </p>
                 <div class="math-display" style="margin:0.3rem 0; color:#10b981; font-weight:bold;">
-                  z^*(R) \ge z^*(P) \quad \text{(For Maximization)}
+                  z^*(R) ≥ z^*(P) (For Maximization)
                 </div>
                 <div class="card" style="margin-top:0.4rem; font-size:0.82rem; border-left:3px solid #06b6d4;">
                   <strong>Why this enables pruning:</strong>
@@ -201,10 +201,10 @@
                   The <strong>incumbent</strong> is the highest objective value among all fully feasible integer solutions found so far:
                 </p>
                 <div class="math-display">
-                  z^* = \max \{ f(\vec{x}) : \vec{x} \in X \text{ evaluated so far} \}
+                  z^* = max { f(x) : x ∈ X  evaluated so far }
                 </div>
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
-                  Initialized to <span class="math">-∈fty</span> (or a fast greedy heuristic solution). Monotonically increases over time.
+                  Initialized to <span class="math">-∞</span> (or a fast greedy heuristic solution). Monotonically increases over time.
                 </p>
               </div>
             </div>
@@ -220,12 +220,12 @@
                   </li>
                   <li style="margin-top:0.3rem;"><strong>Case 2: Fathomed by Optimality:</strong>
                     <br />The optimal solution to <span class="math">R<sub>u</sub></span> happens to be completely <strong>integer feasible</strong>!
-                    <br />If <span class="math">z^*(R<sub>u</sub>) > z^*</span>, update the incumbent: <span class="math">z^* ≤ftarrow z^*(R<sub>u</sub>)</span>.
+                    <br />If <span class="math">z^*(R<sub>u</sub>) > z^*</span>, update the incumbent: <span class="math">z^* ← z^*(R<sub>u</sub>)</span>.
                   </li>
                   <li style="margin-top:0.3rem;"><strong>Case 3: Fathomed by Bound:</strong>
                     <br />The dual upper bound is no better than the incumbent:
                     <div class="math-display" style="margin:0.2rem 0; color:#f43f5e;">
-                      \bar{z}(u) = \lfloor z^*(R_u) \rfloor \le z^*
+                      z(u) = ⌊ z^*(R_u) ⌋ ≤ z^*
                     </div>
                   </li>
                 </ol>
@@ -256,11 +256,11 @@
                   Given capacity <span class="math">W</span> and <span class="math">n</span> items with values <span class="math">v<sub>i</sub></span> and weights <span class="math">w<sub>i</sub></span>:
                 </p>
                 <div class="math-display">
-                  \max \sum_{i=1}^n v_i x_i \quad \text{s.t.} \quad \sum_{i=1}^n w_i x_i \le W, \quad x_i \in \{0, 1\}
+                  max ∑_{i=1}^n v_i x_i s.t. ∑_{i=1}^n w_i x_i ≤ W, x_i ∈ {0, 1}
                 </div>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Continuous LP Relaxation:</strong>
-                  Relax integrality constraint: <span class="math">x<sub>i</sub> ∈ [0, 1]</span> instead of <span class="math">\{0, 1\}</span>.
+                  Relax integrality constraint: <span class="math">x<sub>i</sub> ∈ [0, 1]</span> instead of <span class="math">{0, 1}</span>.
                 </div>
               </div>
             </div>
@@ -268,15 +268,15 @@
               <div class="card highlight-card">
                 <h4>George Dantzig's Greedy Rule (1957)</h4>
                 <ol class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>1. Sort items by efficiency: <span class="math">\frac{v<sub>1</sub>}{w<sub>1</sub>} ≥ \frac{v<sub>2</sub>}{w<sub>2</sub>} ≥ \dots ≥ \frac{v<sub>n</sub>}{w<sub>n</sub>}</span>.</li>
+                  <li>1. Sort items by efficiency: <span class="math">(v<sub>1</sub> / w<sub>1</sub>) ≥ (v<sub>2</sub> / w<sub>2</sub>) ≥ … ≥ (v<sub>n</sub> / w<sub>n</sub>)</span>.</li>
                   <li>2. Greedily pack whole items until item <span class="math">s</span> does not fit.</li>
                   <li>3. Item <span class="math">s</span> is the <strong>critical item</strong> (split item).</li>
-                  <li>4. Take a fraction <span class="math">\frac{W - \text{weight packed}}{w<sub>s</sub>}</span> of item <span class="math">s</span>.</li>
+                  <li>4. Take a fraction <span class="math">(W - weight packed / w<sub>s</sub>)</span> of item <span class="math">s</span>.</li>
                 </ol>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
                   <strong>Dantzig Dual Upper Bound:</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    \text{UB} = \sum_{j=1}^{s-1} v_j + \left( W - \sum_{j=1}^{s-1} w_j \right) \cdot \frac{v_s}{w_s}
+                    UB = ∑_{j=1}^{s-1} v_j + ( W - ∑_{j=1}^{s-1} w_j ) · (v_s / w_s)
                   </div>
                   Provides an extremely tight upper bound for any fixed partial assignment!
                 </div>
@@ -303,21 +303,21 @@
             <div class="svg-container" style="background:var(--svg-bg, #0b1120); border-radius:8px; border:1px solid var(--svg-border, #1e293b); padding:10px;">
               <svg viewBox="0 0 680 290" width="100%" height="260" style="display:block; margin:0 auto;" aria-label="Knapsack Branch and Bound Tree">
                 <!-- Root -->
-                <circle cx="340" cy="30" r="17" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+                <rect x="306" y="12" width="68" height="36" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
                 <text x="340" y="27" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">Root</text>
                 <text x="340" y="39" fill="#f59e0b" font-size="9" text-anchor="middle">UB = 82</text>
 
                 <!-- Left Branch: x1 = 1 -->
                 <line x1="325" y1="42" x2="200" y2="95" stroke="#10b981" stroke-width="2.5" />
                 <text x="245" y="65" fill="#10b981" font-size="10" font-weight="bold">x₁ = 1</text>
-                <circle cx="200" cy="105" r="17" fill="#1e293b" stroke="#10b981" stroke-width="2.5" />
+                <rect x="165" y="87" width="70" height="36" rx="18" fill="#1e293b" stroke="#10b981" stroke-width="2.5" />
                 <text x="200" y="102" fill="#f8fafc" font-size="9" font-weight="bold" text-anchor="middle">val=40</text>
                 <text x="200" y="114" fill="#f59e0b" font-size="9" text-anchor="middle">UB = 82</text>
 
                 <!-- Right Branch: x1 = 0 -->
                 <line x1="355" y1="42" x2="480" y2="95" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4,4" />
                 <text x="440" y="65" fill="#f43f5e" font-size="10">x₁ = 0</text>
-                <circle cx="480" cy="105" r="17" fill="#2d121b" stroke="#f43f5e" stroke-width="2" />
+                <rect x="445" y="87" width="70" height="36" rx="18" fill="#2d121b" stroke="#f43f5e" stroke-width="2" />
                 <text x="480" y="102" fill="#fca5a5" font-size="9" font-weight="bold" text-anchor="middle">val=0</text>
                 <text x="480" y="114" fill="#fca5a5" font-size="9" text-anchor="middle">UB = 62</text>
 
@@ -328,7 +328,7 @@
                 <!-- Level 2 from x1 = 1: x2 = 1 -->
                 <line x1="188" y1="120" x2="120" y2="180" stroke="#10b981" stroke-width="2.5" />
                 <text x="135" y="145" fill="#10b981" font-size="10">x₂ = 1</text>
-                <circle cx="120" cy="195" r="17" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
+                <rect x="85" y="177" width="70" height="36" rx="18" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
                 <text x="120" y="192" fill="#a7f3d0" font-size="9" font-weight="bold" text-anchor="middle">val=82</text>
                 <text x="120" y="204" fill="#a7f3d0" font-size="8" text-anchor="middle">rem W=0</text>
 
@@ -339,7 +339,7 @@
                 <!-- Level 2 from x1 = 1: x2 = 0 -->
                 <line x1="212" y1="120" x2="280" y2="180" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3,3" />
                 <text x="265" y="145" fill="#f43f5e" font-size="10">x₂ = 0</text>
-                <circle cx="280" cy="195" r="17" fill="#2d121b" stroke="#f43f5e" stroke-width="2" />
+                <rect x="245" y="177" width="70" height="36" rx="18" fill="#2d121b" stroke="#f43f5e" stroke-width="2" />
                 <text x="280" y="192" fill="#fca5a5" font-size="9" text-anchor="middle">val=40</text>
                 <text x="280" y="204" fill="#fca5a5" font-size="9" text-anchor="middle">UB = 70</text>
 
@@ -373,7 +373,7 @@
                   Find a Hamiltonian cycle of minimum total weight in graph <span class="math">G = (V, E)</span>.
                 </p>
                 <p style="font-size:0.82rem; margin-top:0.3rem;">
-                  Search space of permutations: <span class="math">\frac{(n-1)!}{2}</span>. For <span class="math">n = 25</span>, <span class="math">≈ 3.1 × 10<sup>23</sup></span> tours!
+                  Search space of permutations: <span class="math">((n-1)! / 2)</span>. For <span class="math">n = 25</span>, <span class="math">≈ 3.1 × 10<sup>23</sup></span> tours!
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.5rem;">
@@ -382,8 +382,8 @@
                   Pick an arbitrary vertex (say, vertex 1):
                 </p>
                 <ul class="clean-list" style="font-size:0.8rem; margin-top:0.2rem;">
-                  <li>1. Compute Minimum Spanning Tree on remaining vertices <span class="math">V \setminus \{1\}</span>.</li>
-                  <li>2. Attach the <strong>two cheapest edges</strong> connecting vertex 1 to <span class="math">V \setminus \{1\}</span>.</li>
+                  <li>1. Compute Minimum Spanning Tree on remaining vertices <span class="math">V  ∖  {1}</span>.</li>
+                  <li>2. Attach the <strong>two cheapest edges</strong> connecting vertex 1 to <span class="math">V  ∖  {1}</span>.</li>
                 </ul>
               </div>
             </div>
@@ -397,9 +397,9 @@
                   <strong>Lower Bound Property:</strong>
                   Because a TSP tour is a constrained 1-tree:
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    \text{weight}(\text{Minimum 1-Tree}) \le \text{weight}(\text{Optimal TSP Tour})
+                    weight(Minimum 1-Tree) ≤ weight(Optimal TSP Tour)
                   </div>
-                  Computing a minimum 1-tree takes only <span class="math">O(m \log n)</span> via Kruskal/Prim!
+                  Computing a minimum 1-tree takes only <span class="math">O(m log n)</span> via Kruskal/Prim!
                 </div>
               </div>
             </div>
@@ -436,7 +436,7 @@
               <div class="card highlight-card">
                 <h4>2. Best-First Search (A* / Priority Queue)</h4>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• <strong>Frontier:</strong> Min/Max-heap keyed by dual bound <span class="math">\bar{z}(u)</span>.</li>
+                  <li>• <strong>Frontier:</strong> Min/Max-heap keyed by dual bound <span class="math">z(u)</span>.</li>
                   <li>• Always expands the node with the <strong>globally most promising bound</strong>.</li>
                   <li>• <strong>Optimality:</strong> Provably expands the <strong>minimum number of nodes</strong> required to prove optimality!</li>
                   <li>• <strong>Fatal Weakness:</strong> Memory consumption is proportional to the entire active frontier: <span class="math">O(b<sup>d</sup>)</span>! Crashes on large instances when RAM is exhausted.</li>
@@ -468,7 +468,7 @@
                   In Best-First search on difficult MIP instances:
                 </p>
                 <div class="math-display" style="color:#f43f5e; margin:0.3rem 0;">
-                  |\text{Active Queue}| > 10^7 \text{ nodes} \implies > 32 \text{ GB RAM}
+                  |Active Queue| > 10^7  nodes ⇒ > 32  GB RAM
                 </div>
                 <p style="font-size:0.82rem;">
                   Once the active priority queue exceeds physical memory, OS disk thrashing brings solver throughput to a grinding halt.
@@ -484,7 +484,7 @@
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>1. <strong>Best-Bound Node Selection:</strong> Use a priority queue to pick the global node to work on.</li>
                   <li>2. <strong>Depth-First Plunging (Diving):</strong> Once a node is chosen, plunge down a branch using DFS for 5–10 levels to quickly discover a new integer incumbent!</li>
-                  <li>3. <strong>Node Purging:</strong> Once an improved incumbent <span class="math">z^*</span> is found, immediately scan the priority queue and delete all nodes with <span class="math">\bar{z}(u) ≤ z^*</span>.</li>
+                  <li>3. <strong>Node Purging:</strong> Once an improved incumbent <span class="math">z^*</span> is found, immediately scan the priority queue and delete all nodes with <span class="math">z(u) ≤ z^*</span>.</li>
                 </ul>
               </div>
             </div>
@@ -521,10 +521,10 @@
               <div class="card highlight-card">
                 <h4>Ralph Gomory's Cutting Planes (1958)</h4>
                 <p style="font-size:0.85rem;">
-                  A <strong>cutting plane (cut)</strong> is a linear inequality <span class="math">\vec{α}<sup>T</sup> \vec{x} ≤ β</span> that:
+                  A <strong>cutting plane (cut)</strong> is a linear inequality <span class="math">α<sup>T</sup> x ≤ β</span> that:
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• Cuts off the current fractional LP solution <span class="math">\vec{x}^*<sub>\text{LP</sub>}</span>: <span class="math">\vec{α}<sup>T</sup> \vec{x}^*<sub>\text{LP</sub>} > β</span>.</li>
+                  <li>• Cuts off the current fractional LP solution <span class="math">x^*<sub>LP</sub></span>: <span class="math">α<sup>T</sup> x^*<sub>LP</sub> > β</span>.</li>
                   <li>• Does NOT remove <em>any</em> feasible integer solution!</li>
                 </ul>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
@@ -558,7 +558,7 @@
             <div class="card">
               <p style="font-size:0.85rem;">
                 Instance: Capacity <span class="math">W = 10</span>. Items sorted by efficiency <span class="math">v<sub>i</sub> / w<sub>i</sub></span>:
-                <br />Item 1: <span class="math">(v=40, w=4, \text{ratio}=10)</span>; Item 2: <span class="math">(v=42, w=6, \text{ratio}=7)</span>; Item 3: <span class="math">(v=25, w=5, \text{ratio}=5)</span>; Item 4: <span class="math">(v=12, w=3, \text{ratio}=4)</span>.
+                <br />Item 1: <span class="math">(v=40, w=4, ratio=10)</span>; Item 2: <span class="math">(v=42, w=6, ratio=7)</span>; Item 3: <span class="math">(v=25, w=5, ratio=5)</span>; Item 4: <span class="math">(v=12, w=3, ratio=4)</span>.
               </p>
               <table class="data-table" style="font-size:0.8rem; margin-top:0.4rem;">
                 <thead>
@@ -658,7 +658,7 @@
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• Capacities are <strong>massive integers</strong> (e.g., <span class="math">W = 10<sup>15</sup></span>): DP table allocation crashes with out-of-memory error.</li>
                   <li>• Weights or values are <strong>real numbers (floats)</strong>: DP state indexing is completely impossible!</li>
-                  <li>• Multiple knapsack constraints (multidimensional knapsack): DP table grows exponentially <span class="math">O(n W<sub>1</sub> W<sub>2</sub> \dots W<sub>k</sub>)</span>. B&B solves multidimensional LP relaxations with equal ease!</li>
+                  <li>• Multiple knapsack constraints (multidimensional knapsack): DP table grows exponentially <span class="math">O(n W<sub>1</sub> W<sub>2</sub> … W<sub>k</sub>)</span>. B&B solves multidimensional LP relaxations with equal ease!</li>
                 </ul>
               </div>
             </div>
@@ -768,10 +768,10 @@ def knapsack_branch_and_bound(values, weights, W):
                   <strong>A.</strong> Branch on subproblem <span class="math">u</span> by creating children <span class="math">x<sub>i</sub> = 0</span> and <span class="math">x<sub>i</sub> = 1</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because the continuous LP relaxation is an upper bound on all integer solutions in u, no integer completion can achieve more than floor(96.4) = 96. Since our incumbent is already z* = 100, node u is fathomed by bound and safely discarded!">
-                  <strong>B.</strong> Fathom node <span class="math">u</span> by bound and prune its entire subtree immediately, because <span class="math">\lfloor 96.4 \rfloor = 96 ≤ 100</span>.
+                  <strong>B.</strong> Fathom node <span class="math">u</span> by bound and prune its entire subtree immediately, because <span class="math">⌊ 96.4 ⌋ = 96 ≤ 100</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The incumbent is only updated when a FEASIBLE INTEGER solution beats z*. 96.4 is a fractional relaxation bound, and it is worse than 100.">
-                  <strong>C.</strong> Update incumbent <span class="math">z^* ≤ftarrow 96.4</span>.
+                  <strong>C.</strong> Update incumbent <span class="math">z^* ← 96.4</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Relaxations provide rigorous dual bounds; no integer solution in u can beat 96.">
                   <strong>D.</strong> Switch from Depth-First Search to Breadth-First Search.

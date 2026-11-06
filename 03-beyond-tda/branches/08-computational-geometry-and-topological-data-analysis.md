@@ -332,31 +332,69 @@ Input: Histograms a in R^n, b in R^m, Kernel K = exp(-C / gamma)
 
 ---
 
-## 7. Real-World Systems, Grounding, and Pedagogical Context
+## 7. Industry & High-Tech Grounding and Talent Landscape
 
 ### 7.1 Industrial Deployment & Real-World Implementations
+1. **Structural Biology & Protein Design**:
+   - AlphaFold 2/3 (DeepMind) and ESMFold (Meta) utilize spatial Delaunay triangulations, invariant coordinate frames, and persistent homology to predict complex 3D protein folds and catalytic binding pockets.
+2. **Autonomous Vehicles & Robotics**:
+   - Waymo, Cruise, and Tesla: Real-time LiDAR point cloud perception using dynamic $k$-d trees, octrees, and Voronoi safety corridors for obstacle avoidance.
+3. **Genomics & Single-Cell Transcriptomics**:
+   - Topological Data Analysis (Mapper algorithm) identifies continuous cellular differentiation trajectories and cancer evolutionary lineages from high-dimensional single-cell RNA-seq datasets (e.g., Scanpy, Giotto).
+4. **Machine Learning & Optimal Transport**:
+   - Generative modeling via Wasserstein GANs (WGAN-GP) and Flow Matching computes optimal transport geodesics to model continuous probability distributions.
 
-1. **Single-Cell Genomics & Developmental Biology**:
-   - **Waddington-OT**: Uses optimal transport to reconstruct the developmental trajectories of billions of differentiating stem cells from time-stamped scRNA-seq distributions.
-   - **Ripser & Giotto-tda**: Compute persistent homology signatures of cancer biopsy cell spatial graphs, outperforming classical convolutional features in predicting metastatic recurrence.
-2. **Autonomous Driving & Robotics Point Clouds**:
-   - **Fast Voronoi / Delaunay**: Tesla Autopilot and Waymo perception stacks construct real-time 3D Delaunay tessellations over LiDAR point clouds to extract free-space navigational corridors and detect road boundaries.
-3. **Generative Modeling (WGAN / WGAN-GP)**:
-   - Arjovsky et al. (2017) replaced cross-entropy loss in GANs with the Kantorovich–Rubinstein 1-Wasserstein dual distance, stabilizing training dynamics and preventing mode collapse.
-4. **Vector Search & High-Dimensional Databases**:
-   - Milvus, FAISS (Meta), and Pinecone utilize Fast Johnson–Lindenstrauss random projections and Voronoi cell inverted file indexing (IVF-PQ) to execute sub-millisecond nearest neighbor queries across billions of embedding vectors.
-
-### 7.2 Proven Theorems vs. Major Open Questions
-
-| Question / Conjecture | Status | Implications & Frontiers |
-| :--- | :--- | :--- |
-| **Lower Bound for Persistent Homology Computation** | **Open** | Classical persistence is $O(m^3)$; 2-complex persistence is $O(m^\omega)$ via fast matrix multiplication. Whether persistent homology for general complexes can be computed in strictly $o(m^\omega)$ time without full matrix reduction is open. |
-| **Multi-Parameter Persistence Representation Wildness** | **Active Frontier** | Single-parameter persistence yields complete interval barcodes by Gabriel's Theorem. Over $\mathbb{N}^2$ (bivariate filtrations by density and scale), quiver representation type is **wild** (Carlsson & Zomorodian 2009); no complete discrete barcode exists. Developing stable computable invariants (Hilbert functions, rank invariants) is a premier frontier. |
-| **Exact Near-Linear Time Earth Mover's Distance** | **Partially Resolved** | While Sinkhorn achieves near-linear time for regularized OT, computing *exact* unregularized EMD in $O(n^{1 + o(1)})$ time in general metric spaces remains an open quest. |
+### 7.2 Talent Landscape & Rarity Metric
+- **Rarity Metric:** **Top ~320 researchers and computational geometers globally.**
+- **Interdisciplinary Requirements:** Demands deep command over algebraic topology (simplicial homology, persistence modules, quiver representations), differential geometry (Riemannian metrics, Wasserstein manifold curvature), and numerical linear algebra (matrix reduction algorithms, fast Fourier transforms on simplexes).
 
 ---
 
-## 8. Foundational Literature and Landmark Citations
+## 8. Doctoral Seminars & Proof Barriers
+
+### 8.1 The 5-Year PhD Trajectory in Computational Geometry & TDA
+
+```mermaid
+flowchart TD
+    Y1["Year 1: Combinatorial Geometry & Arrangements
+Convex Hulls, Voronoi/Delaunay Duality, Hyperplane Arrangements, Davenport-Schinzel"] --> Y2["Year 2: Algebraic Topology & Persistent Homology
+Simplicial Complexes, Boundary Operators, Smith Normal Form, Persistence Diagrams"]
+    Y3["Year 3: Metric Stability & Geometric Inference
+Bottleneck & Wasserstein Distabilities, Chazal-Oudot Interleaving, Mapper Graph"] --> Y4["Year 4: Computational Optimal Transport
+Monge-Kantorovich Duality, Sinkhorn-Knopp Regularization, Earth Mover's Distance"]
+    Y4 --> Y5["Year 5: Multi-Parameter Persistence & Quiver Representations
+Multi-Filtrations, Gabriel's Theorem, Commutative Graded Rings, Sheaf Theory"]
+```
+
+---
+
+### 8.2 Fundamental Mathematical Barriers in Geometry & Topology
+
+#### 1. The Multi-Parameter Persistence Algebraic Barrier
+For 1-parameter filtrations, the structure theorem of persistent homology (Zomorodian-Carlsson 2005) guarantees that every persistence module decomposes into a direct sum of interval representations $igoplus_i I[b_i, d_i)$, enabling persistence diagrams. However, for multi-parameter filtrations ($d \ge 2$, such as point density and spatial scale simultaneously), **Gabriel's Theorem** from quiver theory shows that the underlying quiver $A_n 	imes A_m$ is of **wild representation type**. There is no discrete set of indecomposable interval representations! Multi-parameter persistence modules cannot be completely classified by barcodes, forcing researchers to pursue coarse approximations such as the Hilbert function, rank invariant, or sheaf-theoretic interleavings.
+
+#### 2. The Johnson-Lindenstrauss Optimality Barrier
+The Johnson-Lindenstrauss (JL) Lemma guarantees that $n$ points in Euclidean space can be embedded into $\mathbb{R}^k$ with $k = O(\epsilon^{-2} \log n)$ while preserving all pairwise distances within $1 \pm \epsilon$. In 2017, Kasper Green Larsen and Jelani Nelson proved the tight lower bound: any embedding preserving pairwise distances within $1 \pm \epsilon$ requires $k = \Omega(\epsilon^{-2} \log n)$ dimensions. This confirms that the JL lemma is mathematically optimal and cannot be improved by any non-linear embedding.
+
+---
+
+## 9. Five Frontier Unsolved Problems
+
+| Rank | Problem Name | First Formulated | Primary Obstruction | Millennium Impact |
+| :--- | :--- | :--- | :--- | :--- |
+| **F-01** | **Tractable Complete Invariants for 2-Parameter Persistent Homology** | Carlsson & Zomorodian (2009) | Wild representation type of $d$-parameter quivers (Gabriel's Theorem) | Enables simultaneous filtering by spatial scale and noise density in data analysis |
+| **F-02** | **Optimal True Euclidean Minimum Spanning Tree in Linear Time in $\mathbb{R}^3$** | Shamos & Hoey (1975) | Spherical Voronoi complexity and Yao graph overhead $\Omega(n \log n)$ | Determines whether Euclidean geometry confers a speedup over general graph MST |
+| **F-03** | **Sub-Quadratic Exact Wasserstein Distance in $\mathbb{R}^d$ ($d \ge 2$)** | Monge (1781) / Kantorovich (1942) | Hungarian / min-cost flow algebraic complexity barrier | Revolutionizes geometric deep learning and generative transport modeling |
+| **F-04** | **Topological Complexity of Configuration Spaces of Metric Graphs** | Ghrist (2001) | Exponential growth of cell complexes for multi-agent motion planning | Provides provable bounds for autonomous drone and robot swarm coordination |
+| **F-05** | **Tight Bounds on Range Searching and Stabbing Numbers in $\mathbb{R}^d$** | Chazelle (1990) / Matoušek (1992) | Discrepancy theory barriers and hyperbolic partition bounds | Settles the fundamental limit of spatial indexing structures in database systems |
+
+### Problem 1: Tractable Invariants for Multi-Parameter Persistence
+- **Statement:** Construct a computable, stable, polynomial-time complete invariant for 2-parameter persistence modules that distinguishes non-isomorphic modules without wild representation explosion.
+- **Current Status:** Invariants such as the Rank Invariant and Generalized Barcodes provide partial approximations (Lesnick 2015, Oudot 2017). Computing the exact interleaving distance between 2-parameter modules is $\mathbf{NP}$-hard (Bjerkevik et al. 2020).
+
+---
+
+## 10. Foundational Literature and Landmark Citations
 
 ### Essential Reference Books
 - **Herbert Edelsbrunner and John L. Harer**, *Computational Topology: An Introduction*, American Mathematical Society, 2010.
@@ -377,7 +415,7 @@ Input: Histograms a in R^n, b in R^m, Kernel K = exp(-C / gamma)
 
 ---
 
-## 9. Exercises with Fully Worked Solutions
+## 11. Graded Problem Set (Levels 0–5) with Complete Step-by-Step Proofs
 
 ### Exercise 1: Boundary Matrix Reduction Execution
 **Problem**: Consider a simplicial complex filtration with 6 simplices ordered by addition time:

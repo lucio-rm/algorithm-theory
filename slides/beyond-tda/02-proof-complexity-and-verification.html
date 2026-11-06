@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proof Complexity, Interactive Proofs &amp; Formal Verification — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 03 · Beyond TDA</span>
+        <span class="deck-title-bar">Proof Complexity, Interactive Proofs &amp; Formal Verification</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 10</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE SLIDE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage 03 · Multiverse Disciplines 09 &amp; 12 · Master Lecture</span>
+          <h1>Proof Complexity, Interactive Proofs &amp; Formal Verification</h1>
+          <p class="lecture-subtitle">
+            From the Cook-Reckhow program (NP = coNP) and Håken's exponential resolution lower bounds, through interactive dialogue (IP = PSPACE) and holographic checkability (PCP), to certified software kernels via SMT and Separation Logic.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Proof Complexity (LOG)</h4>
+              <p>Cook-Reckhow Framework, Resolution, Cutting Planes, Sum-of-Squares, PCP Theorem &amp; MIP* = RE</p>
+            </div>
+            <div class="meta-card">
+              <h4>Automated Reasoning (VERIF)</h4>
+              <p>DPLL(T) SMT Engines, Nelson-Oppen Combination, Abstract Interpretation, Separation Logic &amp; Lean 4</p>
+            </div>
+            <div class="meta-card">
+              <h4>Modern Industrial Impact</h4>
+              <p>Zero-Knowledge Rollups (STARKs, SNARKs), Verified Flight Avionics (Astrée), and Certified Kernels (seL4)</p>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Welcome to the foundational meta-theory of algorithms. Here we transition from asking "How fast can we find a solution?" to "What computational resources are required to verify a mathematical truth beyond all doubt?"
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: THE COOK-RECKHOW PROGRAM -->
+        <section class="slide">
+          <h2>1. The Cook-Reckhow Program: NP vs. coNP</h2>
+          <div class="slide-content">
+            <p>
+              In 1979, Stephen Cook and Robert Reckhow revolutionized mathematical logic by framing the NP vs. coNP question as a concrete race between propositional proof systems:
+            </p>
+            <div class="math-card">
+              <strong>Theorem (Cook &amp; Reckhow 1979):</strong>
+              <div style="margin-top:0.4rem;font-size:1.05rem;">
+                <strong>NP = coNP</strong> if and only if there exists a <em>polynomially bounded propositional proof system</em> (a proof system where every Boolean tautology τ has a proof of length polynomial in |τ|).
+              </div>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>What is a Propositional Proof System (PPS)?</h4>
+                <p>A deterministic polynomial-time Turing machine V(x, w) such that formula x is a tautology (or unsatisfiable CNF) if and only if there exists a certificate string w with V(x, w) = 1.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>The Lower Bound Hierarchy</h4>
+                <p>To separate NP from coNP, proof complexity establishes super-polynomial lower bounds against increasingly expressive proof calculi: Truth Tables → Resolution → Cutting Planes → Nullstellensatz → Sum-of-Squares → Frege Systems.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Notice how proof complexity provides a ladder of lower bounds. While circuit complexity struggles against the Natural Proofs barrier, proof complexity has proven unconditional exponential lower bounds against Resolution, Cutting Planes, and bounded-depth Frege!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: RESOLUTION & THE PIGEONHOLE LOWER BOUND -->
+        <section class="slide">
+          <h2>2. Resolution &amp; Håken's Exponential Pigeonhole Barrier</h2>
+          <div class="slide-content">
+            <p>
+              The <strong>Resolution</strong> calculus is the operational engine of every modern CDCL SAT solver. It uses a single inference rule:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.15rem;font-weight:bold;">(A ∨ x) &nbsp;&amp;&nbsp; (B ∨ ¬x) &nbsp;⊢&nbsp; (A ∨ B)</span>
+              <p style="margin-top:0.3rem;font-size:0.85rem;color:var(--text-muted);">
+                Variable x is resolved away; the resolvent (A ∨ B) is a sound logical consequence.
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Armin Håken's 1985 Landmark Theorem</h4>
+                <p>The Pigeonhole Principle with n+1 pigeons and n holes (PHP<sub>n</sub><sup>n+1</sup>) requires refutation size <strong>2<sup>Ω(n)</sup></strong> in general resolution.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Ben-Sasson &amp; Wigderson Size-Width Duality (2001)</h4>
+                <p>The minimum refutation size S(F) and refutation clause width w(F ⊢ ⊥) satisfy:
+                  <br /><strong>S(F) ≥ exp( (w(F ⊢ ⊥) − w(F))² / (O(n)) )</strong>.
+                  <br />Proving a clause must contain Ω(n) literals immediately implies an exponential size lower bound!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Håken's proof was the first super-polynomial lower bound for general resolution. Ben-Sasson and Wigderson simplified all known resolution lower bounds into a single, beautiful geometric principle: refutation size requires wide clauses.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: INTERACTIVE PROOFS & SHAMIR'S THEOREM -->
+        <section class="slide">
+          <h2>3. Interactive Proofs: Transforming Proofs into Dialogue (IP = PSPACE)</h2>
+          <div class="slide-content">
+            <p>
+              In 1985, Goldwasser, Micali, and Rackoff (and independently Babai &amp; Moran) replaced static verification with an <em>interactive dialogue</em> between an all-powerful Prover P and a randomized polynomial-time Verifier V.
+            </p>
+            <svg viewBox="0 0 680 180" width="100%" height="160" style="display:block;margin:0 auto;" aria-label="Interactive Proof System Diagram">
+              <!-- Prover Box -->
+              <rect x="50" y="40" width="160" height="90" rx="10" fill="#1e1b4b" stroke="#6366f1" stroke-width="2.5" />
+              <text x="130" y="75" fill="#e0e7ff" font-size="14" font-weight="bold" text-anchor="middle">Prover P</text>
+              <text x="130" y="100" fill="#a5b4fc" font-size="10" text-anchor="middle">All-Powerful / Untrusted</text>
+
+              <!-- Verifier Box -->
+              <rect x="470" y="40" width="160" height="90" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
+              <text x="550" y="75" fill="#d1fae5" font-size="14" font-weight="bold" text-anchor="middle">Verifier V</text>
+              <text x="550" y="100" fill="#6ee7b7" font-size="10" text-anchor="middle">BPP (Poly-Time + Coins)</text>
+
+              <!-- Conduits -->
+              <line x1="210" y1="65" x2="470" y2="65" stroke="#f59e0b" stroke-width="2.5" />
+              <polygon points="465,60 475,65 465,70" fill="#f59e0b" />
+              <text x="340" y="55" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">Round i: Message m_i (Claim)</text>
+
+              <line x1="470" y1="105" x2="210" y2="105" stroke="#06b6d4" stroke-width="2.5" />
+              <polygon points="215,100 205,105 215,110" fill="#06b6d4" />
+              <text x="340" y="125" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">Round i: Random Challenge r_i</text>
+            </svg>
+            <div class="step-card" data-step="1" style="margin-top:0.75rem;">
+              <strong>Shamir's Theorem (1992):</strong> <strong>IP = PSPACE</strong>. By arithmetizing Quantified Boolean Formulas (QBF) over a large finite field and using the Sum-Check protocol, a verifier can verify PSPACE-complete truths in polynomial time with soundness error ≤ 2<sup>−100</sup>.
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Dynamic interaction gives the verifier superpowers: Graph Non-Isomorphism is in IP[2] while not known to be in NP! Arithmetization is the golden key: converting boolean AND/OR into algebraic multiplication and addition.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: THE PCP THEOREM & HOLOGRAPHIC VERIFICATION -->
+        <section class="slide">
+          <h2>4. The PCP Theorem: Spot-Checking Proofs in 3 Bits</h2>
+          <div class="slide-content">
+            <p>
+              The <strong>Probabilistically Checkable Proof (PCP)</strong> Theorem (Arora, Lund, Motwani, Sudan, Szegedy 1998; Dinur 2007) is considered the crowning jewel of 20th-century complexity theory:
+            </p>
+            <div class="math-card">
+              <span style="font-size:1.15rem;font-weight:bold;">NP = PCP[O(log n), O(1)]</span>
+              <p style="margin-top:0.35rem;font-size:0.88rem;color:var(--text-secondary);">
+                Every NP certificate can be encoded into a robust holographic proof π such that a verifier reading only <strong>O(log n) random bits</strong> and querying merely <strong>3 bits of π</strong> accepts valid proofs with probability 1 and rejects invalid claims with probability ≥ 1/2!
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Equivalence with Hardness of Approximation</h4>
+                <p>The PCP theorem establishes that finding a 0.99-approximate solution to MAX-3SAT is just as hard as finding an exact satisfying assignment (NP-hard). Inapproximability is hardness of proof checking!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Dinur's Expander Walk Machinery (2007)</h4>
+                <p>Dinur proved PCP combinatorially by taking a graph constraint problem, placing it on an expander graph, and powering the graph (walking t steps) to amplify the fraction of violated constraints from ε to min(2ε, constant) without blowing up the alphabet.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Imagine an encyclopedia of 1,000 pages with an alleged proof of Riemann's hypothesis. The PCP theorem says you can convert it into 5,000 pages such that by looking at just 3 randomly chosen letters, you can detect any flaw!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SMT SOLVING & DPLL(T) -->
+        <section class="slide">
+          <h2>5. Formal Verification: SMT Solvers &amp; The DPLL(T) Architecture</h2>
+          <div class="slide-content">
+            <p>
+              Satisfiability Modulo Theories (SMT) combines propositional SAT search (CDCL) with specialized decision procedures for first-order theories (Linear Real Arithmetic, Uninterpreted Functions, Bitvectors, Arrays).
+            </p>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>DPLL(T) Cooperative Deduction</h4>
+                <p>The SAT solver abstracts theory atoms into Boolean variables, finds a candidate assignment, and passes the conjunction of active theory literals to a dedicated <strong>T-solver</strong>. If unsatisfiable, the T-solver generates an unsat core lemma (explanation clause) passed back to SAT for non-chronological backjumping.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Nelson-Oppen Theory Combination (1979)</h4>
+                <p>How do we decide formulas with mixed theories (e.g. f(x + y) = f(z) with uninterpreted functions and arithmetic)?
+                  <br /><strong>Nelson-Oppen Theorem:</strong> Disjoint stably infinite theories can be decided jointly by purifying terms and sharing deduced equalities between shared variables until reaching a mutual fixed point!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Modern tools like Z3 (de Moura &amp; Bjørner) and CVC5 discharge millions of verification conditions daily at Amazon Web Services, Intel, and Apple using Nelson-Oppen DPLL(T).
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: ABSTRACT INTERPRETATION & GALOIS CONNECTIONS -->
+        <section class="slide">
+          <h2>6. Abstract Interpretation: Provable Over-Approximation (Cousot 1977)</h2>
+          <div class="slide-content">
+            <p>
+              By Rice's Theorem, any non-trivial semantic property of programs is undecidable. <strong>Abstract Interpretation</strong> overcomes undecidability by computing sound over-approximations over complete lattices:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.1rem;font-weight:bold;">(Concrete Domain ℘(S), ⊆) &nbsp;⇄ &nbsp;(Abstract Domain A, ⊑)</span>
+              <p style="margin-top:0.35rem;font-size:0.85rem;color:var(--text-muted);">
+                Equipped with Galois Connection (α, γ): &nbsp; α(P) ⊑ a &nbsp;⟺ &nbsp; P ⊆ γ(a)
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Widening (∇) and Narrowing (Δ) Operators</h4>
+                <p>When lattices have infinite ascending chains (e.g., the interval lattice [a, b]), naive fixed-point iteration may never terminate. <strong>Widening</strong> accelerates bounds directly to +∞ or −∞, guaranteeing convergence in finite steps, followed by <strong>narrowing</strong> to restore precision.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Industrial Zero-Runtime-Error Proof: Astrée</h4>
+                <p>Used to verify the Airbus A380 / A350 primary flight control software: proved the total absence of runtime exceptions (division by zero, integer overflow, array out-of-bounds) across 500,000 lines of C without a single false alarm!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Abstract interpretation is how safety-critical software is certified. Instead of testing 10^30 potential execution paths, it analyzes abstract interval or polyhedral invariants that cover all possible paths at once.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: SEPARATION LOGIC & HEAP MUTATION -->
+        <section class="slide">
+          <h2>7. Separation Logic: Concurrency &amp; Unbounded Heaps (Reynolds &amp; O'Hearn)</h2>
+          <div class="slide-content">
+            <p>
+              Classical Hoare logic fails on pointer-aliasing: updating *p may silently mutate *q if p = q. <strong>Separation Logic (2001)</strong> solved the 30-year pointer problem via spatial decomposition:
+            </p>
+            <div class="math-card">
+              <div style="font-size:1.1rem;font-weight:bold;margin-bottom:0.3rem;">Separating Conjunction: &nbsp; P * Q</div>
+              <p style="font-size:0.85rem;color:var(--text-secondary);">
+                Holds on heap h if h can be partitioned into two <em>disjoint memory domains</em> h₁ and h₂ (dom(h₁) ∩ dom(h₂) = ∅, h = h₁ ∪ h₂) such that P holds on h₁ and Q holds on h₂.
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>The Fundamental Frame Rule</h4>
+                <div style="text-align:center;font-weight:bold;font-size:1rem;margin:0.25rem 0;">
+                  {P} C {Q} &nbsp;⟹ &nbsp; {P * R} C {Q * R} &nbsp; (provided C modifies no free vars in R)
+                </div>
+                <p>Enables <strong>local reasoning</strong>: you only need to specify and prove properties of the heap memory cells touched by command C. The rest of the universe R remains completely unchanged!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Concurrent Separation Logic (CSL)</h4>
+                <p>O'Hearn (2007) extended this to threads: {P₁} C₁ {Q₁} and {P₂} C₂ {Q₂} compose in parallel as {P₁ * P₂} (C₁ ‖ C₂) {Q₁ * Q₂} with guaranteed freedom from data races!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Separation logic is the mathematical breakthrough that powers Meta's Infer analyzer (preventing null pointer crashes across billions of lines of code) and certified concurrent algorithms.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: THE VERIFICATION TOOLKIT -->
+        <section class="slide">
+          <h2>8. The Verification Spectrum &amp; Interactive Proof Assistants</h2>
+          <div class="slide-content">
+            <p>
+              Modern formal verification spans a spectrum from fully automatic push-button solvers to interactive mechanical theorem provers:
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:0.75rem;margin-top:0.75rem;">
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#f59e0b;font-size:0.9rem;margin-bottom:0.3rem;">1. Fully Automated (SMT)</h4>
+                <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.4rem;"><strong>Tools:</strong> Z3, CVC5, Yices</p>
+                <p style="font-size:0.8rem;">Push-button solvers for decidable fragments. Superb for equivalence checking, loop invariant discharge, and bounded model checking.</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#06b6d4;font-size:0.9rem;margin-bottom:0.3rem;">2. Deductive &amp; Static</h4>
+                <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.4rem;"><strong>Tools:</strong> Dafny, F*, Astrée, Infer</p>
+                <p style="font-size:0.8rem;">Programmers write pre/post conditions and loop invariants; VCG generates proof obligations discharged automatically by SMT.</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#10b981;font-size:0.9rem;margin-bottom:0.3rem;">3. Interactive (ITP)</h4>
+                <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.4rem;"><strong>Tools:</strong> Lean 4, Coq, Isabelle/HOL</p>
+                <p style="font-size:0.8rem;">Constructive Type Theory (CIC). Humans guide proof tactics; a micro-kernel verifies every derivation step. Built seL4 and CompCert.</p>
+              </div>
+            </div>
+            <div class="step-card" data-step="1" style="margin-top:0.75rem;">
+              <h4>Curry-Howard Isomorphism</h4>
+              <p>A mathematical proposition is a <strong>Type</strong>; a proof is a <strong>Program</strong>; verifying a proof is <strong>Type Checking</strong>. Writing a sound algorithm is identical to constructing an inhabitation proof of its specification type!</p>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Lean 4 is now revolutionizing both pure mathematics (Peter Scholze's Liquid Tensor Experiment) and verified software engineering (AWS, Microsoft Research).
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: SUMMARY & RESEARCH HORIZONS -->
+        <section class="slide">
+          <h2>9. Executive Summary &amp; Frontier Horizons</h2>
+          <div class="slide-content">
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Core Takeaway 1: Verification is Complexity</h4>
+                <p>Proof verification is not an empirical engineering chore—it is bounded computational complexity. Propositional proof bounds separate NP from coNP; interactive protocols reach PSPACE; quantum correlations reach RE.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Core Takeaway 2: Soundness through Mathematics</h4>
+                <p>Via Galois connections, DPLL(T) equality sharing, and Separation Logic frame rules, we can establish total system correctness for software, microkernels, and distributed protocols.</p>
+              </div>
+              <div class="step-card" data-step="3">
+                <h4>Frontier Challenge: The Verification Singularity</h4>
+                <p>Can AI automated reasoners synthesize inductive loop invariants and Separation Logic resource invariants without human intervention? Can we mechanically verify the consistency of modern mathematics?</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            You now possess the foundational knowledge of proof complexity and formal verification. Proceed to Branch 09 and Branch 12 in the monograph directory to solve the Level 0–5 proofs!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Slide Overview Modal -->
+    <div class="overview-modal" id="overview-modal">
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

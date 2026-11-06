@@ -618,13 +618,13 @@
             <div class="grid-2">
               <div class="theorem-box">
                 <div class="box-title"><span>Theorem 2.3 — The Cut Property (Inclusion Law)</span></div>
-                <p>For any cut <span class="math">(S, V \setminus S)</span> in <span class="math">G = (V, E)</span>, if edge <span class="math">e<sup>*</sup> = (u, v)</span> is a strictly lightest edge crossing the cut, then <span class="math">e<sup>*</sup></span> belongs to <strong>every</strong> Minimum Spanning Tree of <span class="math">G</span>.</p>
-                <p style="margin-top:0.4rem;"><strong>Exchange Proof:</strong> If <span class="math">T</span> is a spanning tree without <span class="math">e<sup>*</sup></span>, adding <span class="math">e<sup>*</sup></span> to <span class="math">T</span> creates a unique cycle <span class="math">C</span>. Since <span class="math">e<sup>*</sup></span> crosses <span class="math">(S, V \setminus S)</span>, <span class="math">C</span> must cross back via another edge <span class="math">e' ∈ T</span>. Then <span class="math">T' = T ∪ {e<sup>*</sup>} \setminus {e'}</span> is a spanning tree with <span class="math">w(T') = w(T) + w(e<sup>*</sup>) − w(e') &lt; w(T)</span>.</p>
+                <p>For any cut <span class="math">(S, V  ∖  S)</span> in <span class="math">G = (V, E)</span>, if edge <span class="math">e<sup>*</sup> = (u, v)</span> is a strictly lightest edge crossing the cut, then <span class="math">e<sup>*</sup></span> belongs to <strong>every</strong> Minimum Spanning Tree of <span class="math">G</span>.</p>
+                <p style="margin-top:0.4rem;"><strong>Exchange Proof:</strong> If <span class="math">T</span> is a spanning tree without <span class="math">e<sup>*</sup></span>, adding <span class="math">e<sup>*</sup></span> to <span class="math">T</span> creates a unique cycle <span class="math">C</span>. Since <span class="math">e<sup>*</sup></span> crosses <span class="math">(S, V  ∖  S)</span>, <span class="math">C</span> must cross back via another edge <span class="math">e' ∈ T</span>. Then <span class="math">T' = T ∪ {e<sup>*</sup>}  ∖  {e'}</span> is a spanning tree with <span class="math">w(T') = w(T) + w(e<sup>*</sup>) − w(e') &lt; w(T)</span>.</p>
               </div>
               <div class="counterexample-box">
                 <div class="box-title"><span>Theorem 2.4 — The Cycle Property (Exclusion Law)</span></div>
                 <p>For any cycle <span class="math">C ⊆ E</span>, if edge <span class="math">e<sub>max</sub> ∈ C</span> is a strictly heaviest edge on <span class="math">C</span>, then <span class="math">e<sub>max</sub></span> cannot belong to <strong>any</strong> Minimum Spanning Tree of <span class="math">G</span>.</p>
-                <p style="margin-top:0.4rem;"><strong>Exchange Proof:</strong> If <span class="math">e<sub>max</sub> ∈ T</span>, deleting <span class="math">e<sub>max</sub></span> splits <span class="math">T</span> into two components <span class="math">(S, V \setminus S)</span>. Cycle <span class="math">C</span> must cross <span class="math">(S, V \setminus S)</span> via some other edge <span class="math">e' ∈ C \setminus {e<sub>max</sub>}</span>, and swapping <span class="math">e'</span> for <span class="math">e<sub>max</sub></span> lowers tree weight.</p>
+                <p style="margin-top:0.4rem;"><strong>Exchange Proof:</strong> If <span class="math">e<sub>max</sub> ∈ T</span>, deleting <span class="math">e<sub>max</sub></span> splits <span class="math">T</span> into two components <span class="math">(S, V  ∖  S)</span>. Cycle <span class="math">C</span> must cross <span class="math">(S, V  ∖  S)</span> via some other edge <span class="math">e' ∈ C  ∖  {e<sub>max</sub>}</span>, and swapping <span class="math">e'</span> for <span class="math">e<sub>max</sub></span> lowers tree weight.</p>
               </div>
             </div>
 
@@ -634,7 +634,7 @@
                   <tr>
                     <th>Algorithm</th>
                     <th>Greedy Selection Rule</th>
-                    <th>Cut <span class="math">(S, V \setminus S)</span> Certifying Safety</th>
+                    <th>Cut <span class="math">(S, V  ∖  S)</span> Certifying Safety</th>
                     <th>Data Structure</th>
                     <th>Time Complexity</th>
                   </tr>
@@ -657,7 +657,7 @@
                   <tr>
                     <td><strong>Borůvka (1926)</strong></td>
                     <td>In parallel, every component picks its cheapest outgoing edge</td>
-                    <td>Each component <span class="math">C<sub>i</sub></span> vs. <span class="math">V \setminus C<sub>i</sub></span></td>
+                    <td>Each component <span class="math">C<sub>i</sub></span> vs. <span class="math">V  ∖  C<sub>i</sub></span></td>
                     <td>Component Labeling (<span class="math">O(log n)</span> rounds)</td>
                     <td class="cell-highlight"><span class="math">O(m log n)</span> parallel</td>
                   </tr>
@@ -728,7 +728,7 @@
               <p>A finite ground set <span class="math">E</span> and a non-empty family of <em>independent subsets</em> <span class="math">ℐ ⊆ 2<sup>E</sup></span> form a <strong>matroid</strong> if they satisfy:</p>
               <ol style="margin-top:0.4rem;">
                 <li><strong>Hereditary Axiom:</strong> If <span class="math">B ∈ ℐ</span> and <span class="math">A ⊆ B</span>, then <span class="math">A ∈ ℐ</span> (every subset of a feasible set is feasible).</li>
-                <li><strong>Augmentation / Exchange Axiom:</strong> If <span class="math">A, B ∈ ℐ</span> and <span class="math">|A| &lt; |B|</span>, then there exists some element <span class="math">x ∈ B \setminus A</span> such that <span class="math">A ∪ {x} ∈ ℐ</span> (consequence: all maximal independent sets—<em>bases</em>—have identical cardinality!).</li>
+                <li><strong>Augmentation / Exchange Axiom:</strong> If <span class="math">A, B ∈ ℐ</span> and <span class="math">|A| &lt; |B|</span>, then there exists some element <span class="math">x ∈ B  ∖  A</span> such that <span class="math">A ∪ {x} ∈ ℐ</span> (consequence: all maximal independent sets—<em>bases</em>—have identical cardinality!).</li>
               </ol>
             </div>
 

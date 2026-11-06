@@ -355,18 +355,53 @@ For almost all $N$, this bound is tight: there exist tile assembly systems using
 
 ---
 
-## 5. Proven Theorems vs. Open Problems
+### 4.4 Talent Landscape & Rarity Metric
+- **Rarity Metric:** **Top ~300 researchers and evolutionary computation theorists globally.**
+- **Interdisciplinary Requirements:** Demands simultaneous expertise in discrete stochastic processes (martingale theory, Markov chain coupling, drift theorems), statistical physics of self-assembly (Onsager kinetics, partition functions), and DNA biochemistry (Watson-Crick hybridization thermodynamics).
+
+---
+
+## 5. Doctoral Seminars & Proof Barriers
+
+### 5.1 The 5-Year PhD Trajectory in Bio-Computing & Metaheuristics
+
+```mermaid
+flowchart TD
+    Y1["Year 1: Stochastic Drift Analysis & Markov Chains
+Additive & Multiplicative Drift Theorems, Hitting Times, Coupon Collector"] --> Y2["Year 2: Rigorous Runtime Analysis of Randomized Search
+OneMax, LeadingOnes, Jump Functions, Non-Elitist Selection, Population Diversity"]
+    Y3["Year 3: Continuous Optimization & Information Geometry
+CMA-ES, Natural Evolution Strategies, Covariance Matrix Metric Manifolds"] --> Y4["Year 4: Algorithmic Self-Assembly & Tile Automata
+aTAM, kTAM, Temperature-2 Universality, Rothemund-Winfree Tile Complexity"]
+    Y4 --> Y5["Year 5: Molecular Computing & DNA Strand Displacement
+Chemical Reaction Networks, Strand Displacement Cascades, Soloveichik CRN Universality"]
+```
+
+---
+
+### 5.2 Proven Theorems vs. Five Frontier Unsolved Problems
 
 ### Proven Theorems
-1. **Wolpert-Macready No Free Lunch (1997):** Uniformly averaged over all mathematical functions $f: \mathcal{X} \to \mathcal{Y}$, every non-repeating search algorithm achieves identical performance distributions.
-2. **Multiplicative Drift Theorem (Doerr et al., 2012):** Guarantees $O(\frac{\log X_0}{\delta})$ runtime for stochastic search heuristics with relative geometric progress.
+1. **Wolpert-Macready No Free Lunch (1997):** Uniformly averaged over all mathematical functions $f: \mathcal{X} 	o \mathcal{Y}$, every non-repeating search algorithm achieves identical performance distributions.
+2. **Multiplicative Drift Theorem (Doerr et al., 2012):** Guarantees $O(rac{\log X_0}{\delta})$ runtime for stochastic search heuristics with relative geometric progress.
 3. **Clerc-Kennedy Constriction Theorem (2002):** Formulates the exact necessary and sufficient spectral radius conditions for particle swarm dynamic convergence.
-4. **Rothemund-Winfree Tile Complexity Theorem (2000):** Self-assembling an $N \times N$ square requires $\Omega(\frac{\log N}{\log \log N})$ tile types, matching algorithmic information theory limits.
+4. **Rothemund-Winfree Tile Complexity Theorem (2000):** Self-assembling an $N 	imes N$ square requires $\Omega(rac{\log N}{\log \log N})$ tile types, matching algorithmic information theory limits.
 
-### Open Problems
-1. **CMA-ES Theoretical Convergence Rates on Ill-Conditioned Quadratics:** While CMA-ES empirically achieves linear convergence $O(d^2 \ln(1/\epsilon))$ on ill-conditioned convex quadratics $f(x) = x^T A x$, a complete theoretical proof bounding the expected hitting time of the covariance matrix to the inverse Hessian $A^{-1}$ under rank-adaptive updates remains open.
-2. **Error-Free Tile Assembly at Finite Kinetics:** Winfree's kinetic Tile Assembly Model (kTAM) shows that at non-zero growth rates, incorrect tiles attach with small probability $\epsilon > 0$. Can an algorithmic self-assembly system be designed that tolerates arbitrary $O(1)$ binding error rates with *sub-logarithmic* spatial tile redundancy?
-3. **Co-Evolutionary Convergence in Intransitive Games:** In multi-agent competitive co-evolution (e.g., self-play in AlphaZero or GANs), intransitive non-zero-sum dynamics (Rock-Paper-Scissors cycles) frequently lead to limit cycles or chaotic trajectories. Is there a population-based co-evolutionary selection operator that provably avoids cycling on all finite non-transitive payoff matrices?
+---
+
+### Five Frontier Unsolved Problems
+
+| Rank | Problem Name | First Formulated | Primary Obstruction | Millennium Impact |
+| :--- | :--- | :--- | :--- | :--- |
+| **F-01** | **Theoretical Convergence Rate of CMA-ES on Ill-Conditioned Quadratics** | Hansen & Ostermeier (2001) | Non-linear stochastic coupling between step-size adaptation and covariance updates | Unlocks provable derivative-free continuous optimization on arbitrary ill-conditioned surfaces |
+| **F-02** | **Error-Free Tile Assembly at Finite Kinetics with Sub-Logarithmic Redundancy** | Winfree (1998) | Kinetic trap errors at fast thermodynamic growth regimes ($	au = 2$) | Enables macro-scale molecular nanotechnology without exponential structural defects |
+| **F-03** | **Co-Evolutionary Convergence in Intransitive Continuous Games** | Hillis (1990) / AlphaZero (2018) | Non-conservative vector fields and limit cycles in continuous population dynamics | Resolves stable self-play curriculum learning in generative adversarial frameworks |
+| **F-04** | **Exact Black-Box Complexity of Jump Functions with Optimal Mutation Rates** | Lehre & Witt (2010) | Combinatorial fitness valleys of width $k$ defying uniform mutation distributions | Determines fundamental information limits of evolutionary algorithms on multimodal fitness landscapes |
+| **F-05** | **Turing Universality of Chemical Reaction Networks with Bounded Molecule Count** | Soloveichik et al. (2010) | Stochastic extinction probabilities of low-copy molecular species | Establishes whether cellular biochemistry can perform arbitrary deterministic computation |
+
+#### Problem 1: Theoretical Convergence Rate of CMA-ES on Ill-Conditioned Quadratics
+- **Statement:** For any ill-conditioned positive-definite quadratic $f(x) = x^T A x$ with condition number $\kappa = \lambda_{\max}(A) / \lambda_{\min}(A) \gg 1$, prove that the $(1, \lambda)$-CMA-ES converges linearly to the optimum with expected hitting time $O(d^2 \ln(\kappa / \epsilon))$.
+- **Current Status:** Empirically verified across thousands of benchmarks, but existing theoretical proofs assume static or step-size-decoupled covariance estimates (Akimoto et al. 2020).
 
 ---
 

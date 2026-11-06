@@ -70,11 +70,11 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>1. Loop Invariants (Iterative Correctness)</span></div>
-                <p>To prove an iterative algorithm computes property <span class="math">P</span>, establish three clauses for invariant <span class="math">\mathcal{I}(k)</span>:</p>
+                <p>To prove an iterative algorithm computes property <span class="math">P</span>, establish three clauses for invariant <span class="math">I(k)</span>:</p>
                 <ul>
-                  <li><strong>Initialization:</strong> <span class="math">\mathcal{I}(0)</span> holds prior to the first iteration.</li>
-                  <li><strong>Maintenance:</strong> If <span class="math">\mathcal{I}(k)</span> holds before iteration <span class="math">k</span>, then <span class="math">\mathcal{I}(k+1)</span> holds after.</li>
-                  <li><strong>Termination:</strong> When the loop exits at <span class="math">k = T</span>, <span class="math">\mathcal{I}(T)</span> combined with the exit condition implies correctness.</li>
+                  <li><strong>Initialization:</strong> <span class="math">I(0)</span> holds prior to the first iteration.</li>
+                  <li><strong>Maintenance:</strong> If <span class="math">I(k)</span> holds before iteration <span class="math">k</span>, then <span class="math">I(k+1)</span> holds after.</li>
+                  <li><strong>Termination:</strong> When the loop exits at <span class="math">k = T</span>, <span class="math">I(T)</span> combined with the exit condition implies correctness.</li>
                 </ul>
               </div>
               <div class="invariant-box">
@@ -89,7 +89,7 @@
               </div>
               <div class="counterexample-box">
                 <div class="box-title"><span>4. Disproof by Concrete Counterexample</span></div>
-                <p>A single small instance where a heuristic produces an infeasible or suboptimal output suffices to refute a universal claim <span class="math">∀ I,\, A(I) = \text{OPT}(I)</span>.</p>
+                <p>A single small instance where a heuristic produces an infeasible or suboptimal output suffices to refute a universal claim <span class="math">∀ I,  A(I) = OPT(I)</span>.</p>
               </div>
             </div>
           </div>
@@ -110,14 +110,14 @@
           <div class="slide-body stack">
             <div class="theorem-box">
               <div class="box-title"><span>Theorem 0.1 (Correctness &amp; Termination of Binary Search)</span></div>
-              <p>Given a sorted array <span class="math">A[0 \dots n-1]</span> and target <span class="math">x</span>, binary search determines whether <span class="math">x ∈ A</span> in at most <span class="math">\lfloor \log<sub>2</sub> n \rfloor + 1</span> comparisons.</p>
+              <p>Given a sorted array <span class="math">A[0 … n-1]</span> and target <span class="math">x</span>, binary search determines whether <span class="math">x ∈ A</span> in at most <span class="math">⌊ log<sub>2</sub> n ⌋ + 1</span> comparisons.</p>
             </div>
             <div class="proof-box stack">
               <div class="box-title"><span>Formal Proof via Invariant &amp; Potential Variant</span></div>
-              <p class="fragment"><span class="step-badge">1</span><strong>Invariant Statement <span class="math">\mathcal{I}</span>:</strong> At the start of each iteration with active range <span class="math">[\ell, r]</span>, if <span class="math">x ∈ A</span>, then there exists an index <span class="math">i ∈ [\ell, r]</span> such that <span class="math">A[i] = x</span>.</p>
-              <p class="fragment"><span class="step-badge">2</span><strong>Initialization:</strong> Initially <span class="math">\ell = 0</span> and <span class="math">r = n - 1</span>, spanning the entire array <span class="math">A[0 \dots n-1]</span>. Thus <span class="math">\mathcal{I}</span> holds trivially.</p>
-              <p class="fragment"><span class="step-badge">3</span><strong>Maintenance:</strong> Let <span class="math">m = \lfloor(\ell + r)/2\rfloor</span>. If <span class="math">A[m] &lt; x</span>, sortedness <span class="math">A[0] ≤ \dots ≤ A[m] &lt; x</span> guarantees <span class="math">x ∉ A[\ell \dots m]</span>, so setting <span class="math">\ell' = m + 1</span> preserves <span class="math">\mathcal{I}</span>. Symmetrically, if <span class="math">A[m] &gt; x</span>, setting <span class="math">r' = m - 1</span> preserves <span class="math">\mathcal{I}</span>.</p>
-              <p class="fragment"><span class="step-badge">4</span><strong>Termination &amp; Complexity:</strong> Define the strictly decreasing integer measure <span class="math">L = r - \ell + 1 ≥ 0</span>. Each unsuccessful comparison reduces <span class="math">L</span> to at most <span class="math">\lfloor L/2 \rfloor</span>. When <span class="math">\ell &gt; r</span> (<span class="math">L = 0</span>), the range is empty, so by <span class="math">\mathcal{I}</span>, <span class="math">x ∉ A</span>. <span class="qed">∎</span></p>
+              <p class="fragment"><span class="step-badge">1</span><strong>Invariant Statement <span class="math">I</span>:</strong> At the start of each iteration with active range <span class="math">[ℓ, r]</span>, if <span class="math">x ∈ A</span>, then there exists an index <span class="math">i ∈ [ℓ, r]</span> such that <span class="math">A[i] = x</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Initialization:</strong> Initially <span class="math">ℓ = 0</span> and <span class="math">r = n - 1</span>, spanning the entire array <span class="math">A[0 … n-1]</span>. Thus <span class="math">I</span> holds trivially.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Maintenance:</strong> Let <span class="math">m = ⌊(ℓ + r)/2⌋</span>. If <span class="math">A[m] &lt; x</span>, sortedness <span class="math">A[0] ≤ … ≤ A[m] &lt; x</span> guarantees <span class="math">x ∉ A[ℓ … m]</span>, so setting <span class="math">ℓ' = m + 1</span> preserves <span class="math">I</span>. Symmetrically, if <span class="math">A[m] &gt; x</span>, setting <span class="math">r' = m - 1</span> preserves <span class="math">I</span>.</p>
+              <p class="fragment"><span class="step-badge">4</span><strong>Termination &amp; Complexity:</strong> Define the strictly decreasing integer measure <span class="math">L = r - ℓ + 1 ≥ 0</span>. Each unsuccessful comparison reduces <span class="math">L</span> to at most <span class="math">⌊ L/2 ⌋</span>. When <span class="math">ℓ &gt; r</span> (<span class="math">L = 0</span>), the range is empty, so by <span class="math">I</span>, <span class="math">x ∉ A</span>. <span class="qed">∎</span></p>
             </div>
           </div>
           <aside class="notes">
@@ -141,7 +141,7 @@
                   <tr>
                     <th>Notation</th>
                     <th>Formal Quantifier Definition (<span class="math">n ≥ n<sub>0</sub></span>)</th>
-                    <th>Limit Criterion (<span class="math">n \to ∈fty</span>)</th>
+                    <th>Limit Criterion (<span class="math">n → ∞</span>)</th>
                     <th>Analogy</th>
                   </tr>
                 </thead>
@@ -149,31 +149,31 @@
                   <tr>
                     <td><span class="math">f(n) = O(g(n))</span></td>
                     <td><span class="math">∃ c &gt; 0, n<sub>0</sub> : 0 ≤ f(n) ≤ c · g(n)</span></td>
-                    <td><span class="math">\limsup \frac{f(n)}{g(n)} &lt; ∈fty</span></td>
+                    <td><span class="math">lim sup (f(n) / g(n)) &lt; ∞</span></td>
                     <td><span class="math">≤</span></td>
                   </tr>
                   <tr>
                     <td><span class="math">f(n) = Ω(g(n))</span></td>
                     <td><span class="math">∃ c &gt; 0, n<sub>0</sub> : 0 ≤ c · g(n) ≤ f(n)</span></td>
-                    <td><span class="math">\liminf \frac{f(n)}{g(n)} &gt; 0</span></td>
+                    <td><span class="math">lim inf (f(n) / g(n)) &gt; 0</span></td>
                     <td><span class="math">≥</span></td>
                   </tr>
                   <tr>
                     <td><span class="math">f(n) = Θ(g(n))</span></td>
                     <td><span class="math">∃ c<sub>1</sub>, c<sub>2</sub> &gt; 0, n<sub>0</sub> : c<sub>1</sub> g(n) ≤ f(n) ≤ c<sub>2</sub> g(n)</span></td>
-                    <td><span class="math">0 &lt; \lim \frac{f(n)}{g(n)} &lt; ∈fty</span></td>
+                    <td><span class="math">0 &lt; lim (f(n) / g(n)) &lt; ∞</span></td>
                     <td><span class="math">=</span></td>
                   </tr>
                   <tr>
                     <td><span class="math">f(n) = o(g(n))</span></td>
                     <td><span class="math">∀ c &gt; 0, ∃ n<sub>0</sub> : 0 ≤ f(n) &lt; c · g(n)</span></td>
-                    <td><span class="math">\lim \frac{f(n)}{g(n)} = 0</span></td>
+                    <td><span class="math">lim (f(n) / g(n)) = 0</span></td>
                     <td><span class="math">&lt;</span></td>
                   </tr>
                   <tr>
                     <td><span class="math">f(n) = ω(g(n))</span></td>
                     <td><span class="math">∀ c &gt; 0, ∃ n<sub>0</sub> : 0 ≤ c · g(n) &lt; f(n)</span></td>
-                    <td><span class="math">\lim \frac{f(n)}{g(n)} = ∈fty</span></td>
+                    <td><span class="math">lim (f(n) / g(n)) = ∞</span></td>
                     <td><span class="math">&gt;</span></td>
                   </tr>
                 </tbody>
@@ -214,14 +214,14 @@
               <div class="math-block">
                 Amortized Cost = <span class="frac"><span class="num">T(m)</span><span class="den">m</span></span>
               </div>
-              <p><em>Example:</em> Binary counter increments flip bit <span class="math">k</span> every <span class="math">2<sup>k</sup></span> steps: <span class="math">∑<sub>k=0</sub>^∈fty \lfloor m/2<sup>k</sup> \rfloor &lt; 2m ⇒ O(1)</span>.</p>
+              <p><em>Example:</em> Binary counter increments flip bit <span class="math">k</span> every <span class="math">2<sup>k</sup></span> steps: <span class="math">∑<sub>k=0</sub>^∞ ⌊ m/2<sup>k</sup> ⌋ &lt; 2m ⇒ O(1)</span>.</p>
             </div>
             <div class="card stack">
               <h3>2. Accounting (Banker's) Method</h3>
-              <p>Charge each operation an allocated fee <span class="math">\hat{c}<sub>i</sub></span>. When <span class="math">\hat{c}<sub>i</sub> &gt; c<sub>i</sub></span>, store the surplus as <strong>credit</strong> on specific data structure elements.</p>
+              <p>Charge each operation an allocated fee <span class="math">c<sub>i</sub></span>. When <span class="math">c<sub>i</sub> &gt; c<sub>i</sub></span>, store the surplus as <strong>credit</strong> on specific data structure elements.</p>
               <div class="invariant-box">
                 <div class="box-title"><span>Non-Negative Credit Rule</span></div>
-                <p>Total stored credit must satisfy <span class="math">∑<sub>i=1</sub><sup>m</sup> \hat{c}<sub>i</sub> - ∑<sub>i=1</sub><sup>m</sup> c<sub>i</sub> ≥ 0</span> at every step <span class="math">m</span>.</p>
+                <p>Total stored credit must satisfy <span class="math">∑<sub>i=1</sub><sup>m</sup> c<sub>i</sub> - ∑<sub>i=1</sub><sup>m</sup> c<sub>i</sub> ≥ 0</span> at every step <span class="math">m</span>.</p>
               </div>
             </div>
             <div class="card stack">
@@ -274,9 +274,9 @@
             </div>
             <div class="proof-box stack">
               <div class="box-title"><span>Potential Proof (<span class="math">Φ = 2n - C</span>)</span></div>
-              <p class="fragment"><span class="step-badge">1</span><strong>Non-Expansion (<span class="math">n<sub>i</sub> ≤ C<sub>i-1</sub></span>):</strong> <span class="math">c<sub>i</sub> = 1</span> and <span class="math">ΔΦ = 2(n<sub>i-1</sub>+1) - C - (2n<sub>i-1</sub>-C) = 2</span>. Thus <span class="math">\hat{c}<sub>i</sub> = 1 + 2 = 3</span>.</p>
+              <p class="fragment"><span class="step-badge">1</span><strong>Non-Expansion (<span class="math">n<sub>i</sub> ≤ C<sub>i-1</sub></span>):</strong> <span class="math">c<sub>i</sub> = 1</span> and <span class="math">ΔΦ = 2(n<sub>i-1</sub>+1) - C - (2n<sub>i-1</sub>-C) = 2</span>. Thus <span class="math">c<sub>i</sub> = 1 + 2 = 3</span>.</p>
               <p class="fragment"><span class="step-badge">2</span><strong>Table Doubling (<span class="math">n<sub>i-1</sub> = C</span>, <span class="math">C<sub>i</sub> = 2C</span>):</strong> Actual cost to copy <span class="math">C</span> items and insert 1 is <span class="math">c<sub>i</sub> = C + 1</span>.</p>
-              <p class="fragment"><span class="step-badge">3</span><strong>Potential Drop:</strong> <span class="math">Φ(D<sub>i-1</sub>) = 2C - C = C</span>, while <span class="math">Φ(D<sub>i</sub>) = 2(C+1) - 2C = 2</span>. Hence <span class="math">\hat{c}<sub>i</sub> = (C+1) + (2 - C) = 3 = O(1)</span>. <span class="qed">∎</span></p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Potential Drop:</strong> <span class="math">Φ(D<sub>i-1</sub>) = 2C - C = C</span>, while <span class="math">Φ(D<sub>i</sub>) = 2(C+1) - 2C = 2</span>. Hence <span class="math">c<sub>i</sub> = (C+1) + (2 - C) = 3 = O(1)</span>. <span class="qed">∎</span></p>
             </div>
           </div>
           <aside class="notes">
@@ -297,21 +297,21 @@
             <div class="stack">
               <div class="counterexample-box">
                 <div class="box-title"><span>Why Fixed Deterministic Hash Functions Fail</span></div>
-                <p>By the Pigeonhole Principle, for any fixed deterministic hash function <span class="math">h : U \to \{0, \dots, m-1\}</span> with <span class="math">|U| ≥ n · m</span>, there exists a bucket containing at least <span class="math">n</span> keys. An adversary (e.g., HashDoS attack) feeding those colliding keys degrades lookup from <span class="math">O(1)</span> to <span class="math">Θ(n)</span>.</p>
+                <p>By the Pigeonhole Principle, for any fixed deterministic hash function <span class="math">h : U → {0, …, m-1}</span> with <span class="math">|U| ≥ n · m</span>, there exists a bucket containing at least <span class="math">n</span> keys. An adversary (e.g., HashDoS attack) feeding those colliding keys degrades lookup from <span class="math">O(1)</span> to <span class="math">Θ(n)</span>.</p>
               </div>
               <div class="theorem-box">
                 <div class="box-title"><span>Theorem 0.2 (Universal Hash Family Guarantee)</span></div>
-                <p>A family <span class="math">\mathcal{H}</span> is <strong>universal</strong> if for all distinct <span class="math">x ≠ y ∈ U</span>:</p>
+                <p>A family <span class="math">H</span> is <strong>universal</strong> if for all distinct <span class="math">x ≠ y ∈ U</span>:</p>
                 <div class="math-block">
                   Pr<sub>h ∼ 𝓗</sub>[h(x) = h(y)] ≤ <span class="frac"><span class="num">1</span><span class="den">m</span></span>
                 </div>
-                <p>For any arbitrary set <span class="math">S</span> of <span class="math">n</span> keys, expected chain length for <span class="math">x</span> is <span class="math">1 + ∑<sub>y ∈ S \setminus \{x\</sub>} \Pr[h(x)=h(y)] ≤ 1 + \frac{n}{m} = 1 + α = O(1)</span>.</p>
+                <p>For any arbitrary set <span class="math">S</span> of <span class="math">n</span> keys, expected chain length for <span class="math">x</span> is <span class="math">1 + ∑<sub>y ∈ S  ∖  {x\</sub>} Pr[h(x)=h(y)] ≤ 1 + (n / m) = 1 + α = O(1)</span>.</p>
               </div>
             </div>
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Carter-Wegman Construction</span></div>
-                <p>Choose prime <span class="math">p &gt; |U|</span>. Draw random <span class="math">a ∈ \{1, \dots, p-1\}</span> and <span class="math">b ∈ \{0, \dots, p-1\}</span>:</p>
+                <p>Choose prime <span class="math">p &gt; |U|</span>. Draw random <span class="math">a ∈ {1, …, p-1}</span> and <span class="math">b ∈ {0, …, p-1}</span>:</p>
                 <div class="math-block">h<sub>a,b</sub>(x) = ((a·x + b) mod p) mod m</div>
               </div>
               <pre class="code-block"><code class="language-python">import random
@@ -384,16 +384,16 @@ class UniversalHashTable:
                 <polygon points="545,175 520,225 570,225" fill="var(--bg-tertiary)" stroke="var(--svg-edge)" stroke-width="2" />
                 <text x="545" y="215" text-anchor="middle" fill="var(--svg-text)" font-size="12">T₃</text>
               </svg>
-              <div class="diagram-caption">Figure 0.2: AVL tree rotations preserve the in-order BST key invariant <span class="math">T<sub>1</sub> &lt; x &lt; T<sub>2</sub> &lt; y &lt; T<sub>3</sub></span> while restoring balance factor <span class="math">|\text{bf}(v)| ≤ 1</span>.</div>
+              <div class="diagram-caption">Figure 0.2: AVL tree rotations preserve the in-order BST key invariant <span class="math">T<sub>1</sub> &lt; x &lt; T<sub>2</sub> &lt; y &lt; T<sub>3</sub></span> while restoring balance factor <span class="math">|bf(v)| ≤ 1</span>.</div>
             </div>
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>AVL Fibonacci Height Bound</span></div>
-                <p>Minimum nodes in an AVL tree of height <span class="math">h</span> satisfies <span class="math">N(h) = 1 + N(h-1) + N(h-2) = F<sub>h+2</sub> - 1 ≥ \varphi<sup>h</sup> / \sqrt{5}</span>, proving <span class="math">h ≤ 1.44 \log<sub>2</sub> n</span>.</p>
+                <p>Minimum nodes in an AVL tree of height <span class="math">h</span> satisfies <span class="math">N(h) = 1 + N(h-1) + N(h-2) = F<sub>h+2</sub> - 1 ≥ φ<sup>h</sup> / √(5)</span>, proving <span class="math">h ≤ 1.44 log<sub>2</sub> n</span>.</p>
               </div>
               <div class="proof-box">
-                <div class="box-title"><span>Why Floyd's Build-Heap is <span class="math">O(n)</span>, Not <span class="math">O(n \log n)</span></span></div>
-                <p>At height <span class="math">h</span> from the leaves, there are at most <span class="math">\lceil n / 2<sup>h+1</sup> \rceil</span> nodes, each doing <span class="math">O(h)</span> work:</p>
+                <div class="box-title"><span>Why Floyd's Build-Heap is <span class="math">O(n)</span>, Not <span class="math">O(n log n)</span></span></div>
+                <p>At height <span class="math">h</span> from the leaves, there are at most <span class="math">⌈ n / 2<sup>h+1</sup> ⌉</span> nodes, each doing <span class="math">O(h)</span> work:</p>
                 <div class="math-block">
                   ∑<sub>h=0</sub><sup>⌊log n⌋</sup> <span class="frac"><span class="num">n</span><span class="den">2<sup>h+1</sup></span></span> · h ≤ <span class="frac"><span class="num">n</span><span class="den">2</span></span> ∑<sub>h=1</sub><sup>∞</sup> <span class="frac"><span class="num">h</span><span class="den">2<sup>h</sup></span></span> = n = O(n)
                 </div>
@@ -419,13 +419,13 @@ class UniversalHashTable:
               <div class="invariant-box">
                 <div class="box-title"><span>Two Synergistic Heuristics</span></div>
                 <ul>
-                  <li><strong>Union by Rank (or Size):</strong> Attach the root of the shorter/smaller tree under the root of the taller/larger tree. Guarantees tree height <span class="math">≤ \lfloor \log<sub>2</sub> n \rfloor</span> because a tree of rank <span class="math">r</span> contains at least <span class="math">2<sup>r</sup></span> nodes.</li>
-                  <li><strong>Path Compression:</strong> During <code>find(x)</code>, redirect every visited node on the path directly to the root <span class="math">\text{parent}[u] ≤ftarrow \text{root}</span>.</li>
+                  <li><strong>Union by Rank (or Size):</strong> Attach the root of the shorter/smaller tree under the root of the taller/larger tree. Guarantees tree height <span class="math">≤ ⌊ log<sub>2</sub> n ⌋</span> because a tree of rank <span class="math">r</span> contains at least <span class="math">2<sup>r</sup></span> nodes.</li>
+                  <li><strong>Path Compression:</strong> During <code>find(x)</code>, redirect every visited node on the path directly to the root <span class="math">parent[u] ← root</span>.</li>
                 </ul>
               </div>
               <div class="theorem-box">
                 <div class="box-title"><span>Theorem 0.3 (Tarjan 1975 — Inverse Ackermann Bound)</span></div>
-                <p>Any sequence of <span class="math">m</span> <code>find</code> and <span class="math">n-1</span> <code>union</code> operations on <span class="math">n</span> elements executes in <span class="math">O((m + n)\,α(n))</span> worst-case total time, where <span class="math">α(n) ≤ 4</span> for all <span class="math">n ≤ 2<sup>2^{10^{19729</sup>}}</span>.</p>
+                <p>Any sequence of <span class="math">m</span> <code>find</code> and <span class="math">n-1</span> <code>union</code> operations on <span class="math">n</span> elements executes in <span class="math">O((m + n) α(n))</span> worst-case total time, where <span class="math">α(n) ≤ 4</span> for all <span class="math">n ≤ 2<sup>2^{10^{19729</sup>}}</span>.</p>
               </div>
             </div>
             <pre class="code-block"><code class="language-python">class DisjointSetUnion:
@@ -485,7 +485,7 @@ class UniversalHashTable:
                 <text x="110" y="192" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">x</text>
                 <text x="110" y="208" text-anchor="middle" fill="var(--text-muted)" font-size="10">[4, 5]</text>
 
-                <circle cx="430" cy="125" r="24" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <rect x="395" y="105" width="70" height="40" rx="12" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
                 <text x="430" y="122" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">z</text>
                 <text x="430" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="10">[9, 10]</text>
 
@@ -518,7 +518,7 @@ class UniversalHashTable:
               </div>
               <div class="invariant-box">
                 <div class="box-title"><span>BFS Queue Two-Level Invariant</span></div>
-                <p>At any moment during BFS, the queue <span class="math">Q = \langle v<sub>1</sub>, \dots, v<sub>r</sub> \rangle</span> contains vertices of at most two consecutive distances, with <span class="math">d[v<sub>r</sub>] ≤ d[v<sub>1</sub>] + 1</span>.</p>
+                <p>At any moment during BFS, the queue <span class="math">Q = ⟨ v<sub>1</sub>, …, v<sub>r</sub> ⟩</span> contains vertices of at most two consecutive distances, with <span class="math">d[v<sub>r</sub>] ≤ d[v<sub>1</sub>] + 1</span>.</p>
               </div>
             </div>
           </div>
@@ -539,18 +539,18 @@ class UniversalHashTable:
           <div class="slide-body grid-2">
             <div class="card stack">
               <h3>Topological Sort of a DAG</h3>
-              <p>A linear ordering of vertices such that every directed edge <span class="math">(u, v) ∈ E</span> goes forward (<span class="math">\text{ord}(u) &lt; \text{ord}(v)</span>).</p>
+              <p>A linear ordering of vertices such that every directed edge <span class="math">(u, v) ∈ E</span> goes forward (<span class="math">ord(u) &lt; ord(v)</span>).</p>
               <ul>
                 <li><strong>DFS Reverse Finish Order:</strong> Ordering vertices by decreasing finish time <span class="math">f[u]</span> is valid because for every edge <span class="math">(u, v)</span> in a DAG, <span class="math">f[u] &gt; f[v]</span>.</li>
-                <li><strong>Kahn's In-Degree Peeling:</strong> Repeatedly extract vertices with <span class="math">\text{in-deg}(u) = 0</span>. If fewer than <span class="math">|V|</span> vertices are extracted, a directed cycle exists!</li>
+                <li><strong>Kahn's In-Degree Peeling:</strong> Repeatedly extract vertices with <span class="math">in-deg(u) = 0</span>. If fewer than <span class="math">|V|</span> vertices are extracted, a directed cycle exists!</li>
               </ul>
             </div>
             <div class="card stack">
               <h3>Kosaraju-Sharir &amp; Tarjan SCCs in <span class="math">O(V + E)</span></h3>
-              <p>Vertices <span class="math">u, v</span> lie in the same SCC iff <span class="math">u ≤adsto v</span> and <span class="math">v ≤adsto u</span>. Contracting each SCC <span class="math">C<sub>i</sub></span> into a supernode yields the acyclic <strong>condensation DAG</strong> <span class="math">G<sup>\text{SCC</sup>}</span>.</p>
+              <p>Vertices <span class="math">u, v</span> lie in the same SCC iff <span class="math">u ⇝ v</span> and <span class="math">v ⇝ u</span>. Contracting each SCC <span class="math">C<sub>i</sub></span> into a supernode yields the acyclic <strong>condensation DAG</strong> <span class="math">G<sup>SCC</sup></span>.</p>
               <div class="theorem-box">
                 <div class="box-title"><span>Component Finish-Time Lemma</span></div>
-                <p>If <span class="math">C \to C'</span> is an edge in <span class="math">G<sup>\text{SCC</sup>}</span>, then <span class="math">\max<sub>u ∈ C</sub> f[u] &gt; \max<sub>v ∈ C'</sub> f[v]</span>. Thus the highest-<span class="math">f</span> vertex in <span class="math">G</span> is a sink in the reversed graph <span class="math">G<sup>R</sup></span>!</p>
+                <p>If <span class="math">C → C'</span> is an edge in <span class="math">G<sup>SCC</sup></span>, then <span class="math">max<sub>u ∈ C</sub> f[u] &gt; max<sub>v ∈ C'</sub> f[v]</span>. Thus the highest-<span class="math">f</span> vertex in <span class="math">G</span> is a sink in the reversed graph <span class="math">G<sup>R</sup></span>!</p>
               </div>
             </div>
           </div>
@@ -572,7 +572,7 @@ class UniversalHashTable:
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Dijkstra's Settled-Set Invariant (<span class="math">w(e) ≥ 0</span>)</span></div>
-                <p>When vertex <span class="math">u ∉ S</span> with minimum tentative distance <span class="math">d[u]</span> is extracted from the priority queue and added to <span class="math">S</span>, <span class="math">d[u] = δ(s, u)</span> is permanently optimal because any alternative path leaving <span class="math">S</span> via <span class="math">x \to y</span> already has length <span class="math">δ(s, y) ≥ d[u]</span> and subsequent edges have <span class="math">w ≥ 0</span>.</p>
+                <p>When vertex <span class="math">u ∉ S</span> with minimum tentative distance <span class="math">d[u]</span> is extracted from the priority queue and added to <span class="math">S</span>, <span class="math">d[u] = δ(s, u)</span> is permanently optimal because any alternative path leaving <span class="math">S</span> via <span class="math">x → y</span> already has length <span class="math">δ(s, y) ≥ d[u]</span> and subsequent edges have <span class="math">w ≥ 0</span>.</p>
               </div>
               <div class="table-wrapper">
                 <table class="academic-table">
@@ -594,20 +594,20 @@ class UniversalHashTable:
                     <tr>
                       <td>DAG SSSP</td>
                       <td>Topological Relaxation</td>
-                      <td>Acyclic (any <span class="math">w ∈ \mathbb{R}</span>)</td>
+                      <td>Acyclic (any <span class="math">w ∈ ℝ</span>)</td>
                       <td><span class="math">O(V + E)</span></td>
                     </tr>
                     <tr>
                       <td>Non-Negative SSSP</td>
                       <td>Dijkstra (Binary / Fib Heap)</td>
                       <td><span class="math">w(e) ≥ 0</span></td>
-                      <td><span class="math">O((V+E)\log V)</span> / <span class="math">O(E + V\log V)</span></td>
+                      <td><span class="math">O((V+E)log V)</span> / <span class="math">O(E + Vlog V)</span></td>
                     </tr>
                     <tr>
                       <td>Minimum Spanning Tree</td>
                       <td>Kruskal (DSU) / Prim (Heap)</td>
                       <td>Undirected connected</td>
-                      <td><span class="math">O(E \log V)</span></td>
+                      <td><span class="math">O(E log V)</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -629,7 +629,7 @@ class UniversalHashTable:
                 <text x="105" y="142" fill="var(--accent-teal)" font-weight="bold">+3 (settled first!)</text>
                 <text x="225" y="100" fill="var(--accent-rose)" font-weight="bold">−4 (missed!)</text>
               </svg>
-              <p>Dijkstra settles <span class="math">v</span> first with <span class="math">d[v] = 3</span>, missing the true shortest path <span class="math">s \to u \to v</span> of weight <span class="math">5 + (-4) = 1</span>.</p>
+              <p>Dijkstra settles <span class="math">v</span> first with <span class="math">d[v] = 3</span>, missing the true shortest path <span class="math">s → u → v</span> of weight <span class="math">5 + (-4) = 1</span>.</p>
             </div>
           </div>
           <aside class="notes">
@@ -659,7 +659,7 @@ class UniversalHashTable:
                   <strong>B.</strong> <span class="math">Θ(n)</span> amortized time per insertion because total copy work is an arithmetic series <span class="math">Θ(n<sup>2</sup>)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="There are n/10 resizes, not log n resizes.">
-                  <strong>C.</strong> <span class="math">Θ(\log n)</span> amortized time per insertion.
+                  <strong>C.</strong> <span class="math">Θ(log n)</span> amortized time per insertion.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Total cost over n operations is Θ(n²), so per-operation amortized cost is Θ(n²)/n = Θ(n).">
                   <strong>D.</strong> <span class="math">Θ(n<sup>2</sup>)</span> amortized time per insertion.

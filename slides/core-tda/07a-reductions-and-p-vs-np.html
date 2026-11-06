@@ -50,11 +50,11 @@
             </div>
             <div class="meta-card">
               <h4>Karp Reduction</h4>
-              <p><span class="math">A ≤<sub>P</sub> B ⇔ ∃ \text{ poly } f : x ∈ A ⇔ f(x) ∈ B</span></p>
+              <p><span class="math">A ≤<sub>P</sub> B ⇔ ∃  poly  f : x ∈ A ⇔ f(x) ∈ B</span></p>
             </div>
             <div class="meta-card">
               <h4>The First Anchor</h4>
-              <p>Cook–Levin Theorem (1971): <span class="math">\text{SAT}</span> is NP-complete via computation tableau encoding.</p>
+              <p>Cook–Levin Theorem (1971): <span class="math">SAT</span> is NP-complete via computation tableau encoding.</p>
             </div>
             <div class="meta-card">
               <h4>Graph Dualities</h4>
@@ -81,7 +81,7 @@
             <div class="stack">
               <div class="card">
                 <h3>Decision Formulation</h3>
-                <p>Complexity theory defines classes (<span class="math">P, NP, co-NP</span>) over <strong>decision problems</strong>: languages <span class="math">L ⊆ \{0,1\}^*</span> with binary YES/NO answers. Any combinatorial optimization problem converts to a decision problem by introducing a numerical threshold <span class="math">k</span>:</p>
+                <p>Complexity theory defines classes (<span class="math">P, NP, co-NP</span>) over <strong>decision problems</strong>: languages <span class="math">L ⊆ {0,1}^*</span> with binary YES/NO answers. Any combinatorial optimization problem converts to a decision problem by introducing a numerical threshold <span class="math">k</span>:</p>
                 <ul>
                   <li><strong>Optimization (MAX-IND-SET):</strong> Find an independent set of maximum cardinality in <span class="math">G</span>.</li>
                   <li><strong>Decision (IND-SET):</strong> Given <span class="math">(G, k)</span>, does <span class="math">G</span> contain an independent set of size <span class="math">≥ k</span>?</li>
@@ -95,8 +95,8 @@
                 <div class="box-title"><span>Polynomial Equivalence via Self-Reduction</span></div>
                 <p>If the decision problem can be solved in polynomial time <span class="math">T(n)</span>, both the optimal value and an optimal certificate can be found in polynomial time:</p>
                 <ol>
-                  <li><strong>Binary Search for Threshold:</strong> Find maximum <span class="math">k^*</span> in <span class="math">O(\log |V| · T(n))</span> queries.</li>
-                  <li><strong>Self-Reducibility:</strong> To construct the exact set <span class="math">S</span>, iterate over each <span class="math">v ∈ V</span>: test if <span class="math">G \setminus \{v\}</span> still has an independent set of size <span class="math">k^*</span>. If yes, drop <span class="math">v</span>; if no, <span class="math">v</span> must belong to <span class="math">S</span>!</li>
+                  <li><strong>Binary Search for Threshold:</strong> Find maximum <span class="math">k^*</span> in <span class="math">O(log |V| · T(n))</span> queries.</li>
+                  <li><strong>Self-Reducibility:</strong> To construct the exact set <span class="math">S</span>, iterate over each <span class="math">v ∈ V</span>: test if <span class="math">G  ∖  {v}</span> still has an independent set of size <span class="math">k^*</span>. If yes, drop <span class="math">v</span>; if no, <span class="math">v</span> must belong to <span class="math">S</span>!</li>
                 </ol>
                 <p>Total reconstruction time: <span class="math">O(|V| · T(n))</span> calls. Thus, decision and optimization are polynomially equivalent.</p>
               </div>
@@ -124,10 +124,10 @@
                 <h3>Formal Definition</h3>
                 <p>The complexity class <span class="math"><b>P</b></span> contains all decision problems solvable by a deterministic Turing Machine in time bounded by a polynomial in input length <span class="math">n</span>:</p>
                 <div class="math-display">
-                  \mathbf{P} = \bigcup_{k \ge 1} \mathbf{DTIME}(n^k)
+                  P = ⋃_{k ≥ 1} DTIME(n^k)
                 </div>
                 <p><strong>Cobham–Edmonds Thesis (1965):</strong> Polynomial time serves as the canonical mathematical surrogate for computational tractability and efficiency.</p>
-                <p><strong>Closure Properties:</strong> <span class="math"><b>P</b></span> is closed under complement (<span class="math"><b>P</b> = \mathbf{co\text{-}P}</span>), union, intersection, concatenation, and polynomial-time composition.</p>
+                <p><strong>Closure Properties:</strong> <span class="math"><b>P</b></span> is closed under complement (<span class="math"><b>P</b> = co-P</span>), union, intersection, concatenation, and polynomial-time composition.</p>
               </div>
             </div>
             <div class="stack">
@@ -142,7 +142,7 @@
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Why Not <span class="math">O(n)</span> or <span class="math">O(n<sup>2</sup>)</span>?</span></div>
-                <p>Fixed degrees are fragile: changing the machine model from 2 tapes to 1 tape squares running time (<span class="math">O(T) \to O(T<sup>2</sup>)</span>). But polynomial time <span class="math"><b>P</b></span> remains invariant.</p>
+                <p>Fixed degrees are fragile: changing the machine model from 2 tapes to 1 tape squares running time (<span class="math">O(T) → O(T<sup>2</sup>)</span>). But polynomial time <span class="math"><b>P</b></span> remains invariant.</p>
               </div>
             </div>
           </div>
@@ -166,9 +166,9 @@
             <div class="stack">
               <div class="card">
                 <h3>The Verifier Definition of NP</h3>
-                <p>A language <span class="math">L ⊆ \{0,1\}^*</span> belongs to <span class="math"><b>NP</b></span> if there exists a deterministic polynomial-time algorithm <span class="math">V(x, y)</span> (the <em>verifier</em>) and a constant <span class="math">c</span> such that:</p>
+                <p>A language <span class="math">L ⊆ {0,1}^*</span> belongs to <span class="math"><b>NP</b></span> if there exists a deterministic polynomial-time algorithm <span class="math">V(x, y)</span> (the <em>verifier</em>) and a constant <span class="math">c</span> such that:</p>
                 <div class="math-display">
-                  x \in L \iff \exists y \in \{0, 1\}^* \text{ with } |y| \le |x|^c \text{ such that } V(x, y) = 1
+                  x ∈ L ⇔ ∃ y ∈ {0, 1}^*  with  |y| ≤ |x|^c  such that  V(x, y) = 1
                 </div>
                 <ul>
                   <li><span class="math">x</span>: Problem instance (e.g., Boolean formula <span class="math">Φ</span>).</li>
@@ -187,7 +187,7 @@
               </div>
               <div class="counter-box">
                 <div class="box-title"><span>The Fundamental Asymmetry</span></div>
-                <p>NP requires short proofs for <strong>YES-instances</strong>. It does not require short proofs for NO-instances! Problems with short proofs for NO-instances belong to <span class="math">\mathbf{co\text{-}NP}</span> (e.g., UNSAT, TAUTOLOGY).</p>
+                <p>NP requires short proofs for <strong>YES-instances</strong>. It does not require short proofs for NO-instances! Problems with short proofs for NO-instances belong to <span class="math">co-NP</span> (e.g., UNSAT, TAUTOLOGY).</p>
               </div>
             </div>
           </div>
@@ -211,9 +211,9 @@
             <div class="stack">
               <div class="card">
                 <h3>Formal Definition (Many-One Reduction)</h3>
-                <p>A language <span class="math">A</span> is <strong>polynomial-time Karp reducible</strong> to <span class="math">B</span> (written <span class="math">A ≤<sub>P</sub> B</span>) if there exists a function <span class="math">f: \Sigma^* \to \Sigma^*</span> computable in deterministic polynomial time such that for all <span class="math">x ∈ \Sigma^*</span>:</p>
+                <p>A language <span class="math">A</span> is <strong>polynomial-time Karp reducible</strong> to <span class="math">B</span> (written <span class="math">A ≤<sub>P</sub> B</span>) if there exists a function <span class="math">f: Σ^* → Σ^*</span> computable in deterministic polynomial time such that for all <span class="math">x ∈ Σ^*</span>:</p>
                 <div class="math-display">
-                  x \in A \iff f(x) \in B
+                  x ∈ A ⇔ f(x) ∈ B
                 </div>
                 <ul>
                   <li>If <span class="math">x</span> is a YES-instance of <span class="math">A</span>, then <span class="math">f(x)</span> is a YES-instance of <span class="math">B</span>.</li>
@@ -299,14 +299,14 @@
             <div class="stack">
               <div class="counter-box">
                 <div class="box-title"><span>The Fatal Fallacy: Reducing Target to 3-SAT</span></div>
-                <p>Students frequently attempt to prove problem <span class="math">B</span> is NP-hard by showing how to solve <span class="math">B</span> via 3-SAT: <span class="math">B ≤<sub>P</sub> \text{3-SAT}</span>.</p>
+                <p>Students frequently attempt to prove problem <span class="math">B</span> is NP-hard by showing how to solve <span class="math">B</span> via 3-SAT: <span class="math">B ≤<sub>P</sub> 3-SAT</span>.</p>
                 <p><strong>This proves NOTHING about the hardness of B!</strong></p>
-                <p>Every problem in NP (including 2-SAT and Shortest Path) reduces to 3-SAT. Showing <span class="math">B ≤<sub>P</sub> \text{3-SAT}</span> merely demonstrates that <span class="math">B ∈ <b>NP</b></span>.</p>
+                <p>Every problem in NP (including 2-SAT and Shortest Path) reduces to 3-SAT. Showing <span class="math">B ≤<sub>P</sub> 3-SAT</span> merely demonstrates that <span class="math">B ∈ <b>NP</b></span>.</p>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>The Hardness Invariant</span></div>
                 <p>The relation <span class="math">A ≤<sub>P</sub> B</span> asserts: <em>"B is at least as hard as A"</em>.</p>
-                <p>To establish that <span class="math">B</span> is intractable, anchor to an already established hard problem <span class="math">A</span> and force <span class="math">B</span> to solve <span class="math">A</span>: <span class="math">\text{KnownHard} ≤<sub>P</sub> \text{Target}</span>.</p>
+                <p>To establish that <span class="math">B</span> is intractable, anchor to an already established hard problem <span class="math">A</span> and force <span class="math">B</span> to solve <span class="math">A</span>: <span class="math">KnownHard ≤<sub>P</sub> Target</span>.</p>
               </div>
             </div>
           </div>
@@ -376,13 +376,13 @@
                 <h3>Formal Taxonomy</h3>
                 <ul>
                   <li><strong>NP-Hard:</strong> A problem <span class="math">H</span> such that <span class="math">∀ L ∈ <b>NP</b>, L ≤<sub>P</sub> H</span>. (Need not be in NP; can be undecidable, e.g., Halting).</li>
-                  <li><strong>NP-Complete (NPC):</strong> Problems at the intersection: <span class="math">\mathbf{NPC} = <b>NP</b> ∩ \mathbf{NP\text{-}Hard}</span>.</li>
-                  <li><strong>co-NP:</strong> Complements of NP languages (<span class="math">\{L \mid \overline{L} ∈ <b>NP</b>\}</span>). Known to contain TAUTOLOGY and UNSAT.</li>
+                  <li><strong>NP-Complete (NPC):</strong> Problems at the intersection: <span class="math">NPC = <b>NP</b> ∩ NP-Hard</span>.</li>
+                  <li><strong>co-NP:</strong> Complements of NP languages (<span class="math">{L | L ∈ <b>NP</b>}</span>). Known to contain TAUTOLOGY and UNSAT.</li>
                 </ul>
               </div>
               <div class="theorem-box">
                 <div class="box-title"><span>The P vs. NP Dilemma</span></div>
-                <p>If <em>any single</em> NP-complete problem has a polynomial-time algorithm, then <span class="math"><b>P</b> = <b>NP</b></span>, collapsing the entire landscape: <span class="math"><b>P</b> = <b>NP</b> = \mathbf{co\text{-}NP} = \mathbf{NPC}</span>.</p>
+                <p>If <em>any single</em> NP-complete problem has a polynomial-time algorithm, then <span class="math"><b>P</b> = <b>NP</b></span>, collapsing the entire landscape: <span class="math"><b>P</b> = <b>NP</b> = co-NP = NPC</span>.</p>
               </div>
             </div>
           </div>
@@ -451,10 +451,10 @@
                 <p>Let <span class="math">M</span> verify <span class="math">x ∈ L</span> in time <span class="math">T = |x|<sup>c</sup></span>. Construct a <span class="math">T × T</span> tableau where row <span class="math">t</span> records tape contents, head position, and state at step <span class="math">t</span>.</p>
                 <p>Four sets of CNF clauses encode physical validity:</p>
                 <ul>
-                  <li><span class="math">φ<sub>\text{cell</sub>}</span>: Each grid cell contains exactly one tape symbol.</li>
-                  <li><span class="math">φ<sub>\text{start</sub>}</span>: Row 0 encodes initial state <span class="math">q<sub>0</sub></span>, input <span class="math">x</span>, and certificate <span class="math">y</span>.</li>
-                  <li><span class="math">φ<sub>\text{accept</sub>}</span>: Row <span class="math">T</span> contains the accepting state <span class="math">q<sub>\text{accept</sub>}</span>.</li>
-                  <li><span class="math">φ<sub>\text{step</sub>}</span>: Every <span class="math">2 × 3</span> local window follows transition function <span class="math">δ</span>.</li>
+                  <li><span class="math">φ<sub>cell</sub></span>: Each grid cell contains exactly one tape symbol.</li>
+                  <li><span class="math">φ<sub>start</sub></span>: Row 0 encodes initial state <span class="math">q<sub>0</sub></span>, input <span class="math">x</span>, and certificate <span class="math">y</span>.</li>
+                  <li><span class="math">φ<sub>accept</sub></span>: Row <span class="math">T</span> contains the accepting state <span class="math">q<sub>accept</sub></span>.</li>
+                  <li><span class="math">φ<sub>step</sub></span>: Every <span class="math">2 × 3</span> local window follows transition function <span class="math">δ</span>.</li>
                 </ul>
               </div>
               <div class="insight-box">
@@ -545,7 +545,7 @@
             <div class="stack">
               <div class="card">
                 <h3>The Gadget Architecture</h3>
-                <p>Given 3-CNF formula <span class="math">Φ = C<sub>1</sub> ∧ C<sub>2</sub> ∧ \dots ∧ C<sub>m</sub></span> with <span class="math">m</span> clauses over <span class="math">n</span> variables:</p>
+                <p>Given 3-CNF formula <span class="math">Φ = C<sub>1</sub> ∧ C<sub>2</sub> ∧ … ∧ C<sub>m</sub></span> with <span class="math">m</span> clauses over <span class="math">n</span> variables:</p>
                 <ol>
                   <li><strong>Clause Triangles:</strong> For each clause <span class="math">C<sub>j</sub> = (l<sub>j,1</sub> ∨ l<sub>j,2</sub> ∨ l<sub>j,3</sub>)</span>, construct a triangle <span class="math">K<sub>3</sub></span> with 3 vertices labeled by the literals.</li>
                   <li><strong>Conflict Edges:</strong> For all <span class="math">j ≠ k</span>, add an edge between vertex <span class="math">u</span> in <span class="math">C<sub>j</sub></span> and vertex <span class="math">v</span> in <span class="math">C<sub>k</sub></span> if and only if <span class="math">u = ≠g v</span> (negation pairs).</li>
@@ -586,7 +586,7 @@
                 <ul>
                   <li>Under <span class="math">τ</span>, every clause <span class="math">C<sub>j</sub></span> has at least one literal that evaluates to <span class="math">True</span>.</li>
                   <li>For each clause <span class="math">C<sub>j</sub></span>, choose exactly one vertex <span class="math">v<sub>j</sub></span> corresponding to a True literal.</li>
-                  <li>Let <span class="math">S = \{v<sub>1</sub>, v<sub>2</sub>, \dots, v<sub>m</sub>\}</span>. Clearly <span class="math">|S| = m</span>.</li>
+                  <li>Let <span class="math">S = {v<sub>1</sub>, v<sub>2</sub>, …, v<sub>m</sub>}</span>. Clearly <span class="math">|S| = m</span>.</li>
                   <li><strong>Check Independence:</strong>
                     <ul>
                       <li>No two vertices in <span class="math">S</span> belong to the same clause (we picked exactly 1 per triangle).</li>
@@ -658,7 +658,7 @@
                 <circle cx="201" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
                 <text x="201" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₅</text>
 
-                <text x="153" y="250" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">IS S = {v₁, v₄, v₅} (k=3) · VC V\S = {v₂, v₃} (n−k=2)</text>
+                <text x="153" y="250" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">IS S = {v₁, v₄, v₅} (k=3) · VC V§ = {v₂, v₃} (n−k=2)</text>
 
                 <!-- Right: Complement Graph G-bar -->
                 <rect x="312" y="18" width="270" height="244" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
@@ -691,17 +691,17 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Gallai's Identity: IS <span class="math">&equiv;<sub>P</sub></span> Vertex Cover</span></div>
-                <p><strong>Theorem:</strong> In any graph <span class="math">G = (V, E)</span>, <span class="math">S ⊆ V</span> is an independent set if and only if <span class="math">V \setminus S</span> is a vertex cover.</p>
-                <p><em>Proof:</em> <span class="math">S</span> is independent <span class="math">⇔ ∀ (u, v) ∈ E</span>, not both <span class="math">u, v ∈ S ⇔ ∀ (u, v) ∈ E</span>, at least one of <span class="math">u</span> or <span class="math">v</span> is in <span class="math">V \setminus S ⇔ V \setminus S</span> covers all edges.</p>
+                <p><strong>Theorem:</strong> In any graph <span class="math">G = (V, E)</span>, <span class="math">S ⊆ V</span> is an independent set if and only if <span class="math">V  ∖  S</span> is a vertex cover.</p>
+                <p><em>Proof:</em> <span class="math">S</span> is independent <span class="math">⇔ ∀ (u, v) ∈ E</span>, not both <span class="math">u, v ∈ S ⇔ ∀ (u, v) ∈ E</span>, at least one of <span class="math">u</span> or <span class="math">v</span> is in <span class="math">V  ∖  S ⇔ V  ∖  S</span> covers all edges.</p>
                 <div class="math-display">
-                  \alpha(G) + \beta(G) = |V|
+                  α(G) + β(G) = |V|
                 </div>
               </div>
               <div class="card">
                 <h3>Complement Duality: IS <span class="math">&equiv;<sub>P</sub></span> Clique</h3>
-                <p>In the complement graph <span class="math">\overline{G} = (V, \binom{V}{2} \setminus E)</span>:</p>
-                <p><span class="math">S</span> has no edges in <span class="math">G ⇔ S</span> has all possible edges in <span class="math">\overline{G}</span>.</p>
-                <p>Thus, <span class="math">S</span> is an Independent Set in <span class="math">G ⇔ S</span> is a Clique in <span class="math">\overline{G}</span>.</p>
+                <p>In the complement graph <span class="math">G = (V, C(V, 2)  ∖  E)</span>:</p>
+                <p><span class="math">S</span> has no edges in <span class="math">G ⇔ S</span> has all possible edges in <span class="math">G</span>.</p>
+                <p>Thus, <span class="math">S</span> is an Independent Set in <span class="math">G ⇔ S</span> is a Clique in <span class="math">G</span>.</p>
               </div>
             </div>
           </div>
@@ -752,7 +752,7 @@
 </code></pre>
             <div class="insight-box">
               <div class="box-title"><span>Verification vs. Search Complexity</span></div>
-              <p>Notice the stark computational contrast: checking whether <code>certificate</code> satisfies the graph takes <span class="math">O(|E|)</span> time. But finding that certificate via exhaustive brute-force search requires inspecting <span class="math">\binom{|V|}{k} = Ω(2<sup>|V|</sup>)</span> subsets!</p>
+              <p>Notice the stark computational contrast: checking whether <code>certificate</code> satisfies the graph takes <span class="math">O(|E|)</span> time. But finding that certificate via exhaustive brute-force search requires inspecting <span class="math">C(|V|, k) = Ω(2<sup>|V|</sup>)</span> subsets!</p>
             </div>
           </div>
           <aside class="notes">

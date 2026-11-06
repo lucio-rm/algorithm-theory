@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistical Physics &amp; Continuous Optimization — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 03 · Beyond TDA</span>
+        <span class="deck-title-bar">Statistical Physics &amp; Continuous Optimization</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 10</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE SLIDE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage 03 · Multiverse Disciplines 10 &amp; 11 · Master Lecture</span>
+          <h1>Statistical Physics &amp; Continuous Optimization</h1>
+          <p class="lecture-subtitle">
+            Combinatorial optimization recast as spin glass ground states, Gibbs measures, and phase transitions; and discrete polyhedral vertex-hopping elevated into continuous Riemannian manifold flows and Wasserstein gradient dynamics.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Statistical Physics (PHYS)</h4>
+              <p>Spin Glasses, Gibbs Measures, Cavity Method, Moser-Tardos LLL, Glauber Mixing &amp; Overlap Gap Property (OGP)</p>
+            </div>
+            <div class="meta-card">
+              <h4>Continuous Optimization (OPT)</h4>
+              <p>Self-Concordant Barriers, Riemannian Gradient Flows, Natural Gradients, and Wasserstein Otto Calculus</p>
+            </div>
+            <div class="meta-card">
+              <h4>Industrial Applications</h4>
+              <p>Thermodynamic Computing (Extropic), Trillion-Parameter LLM Optimizers (Muon, Sophia), and Robot SE(3) Planning</p>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Welcome to the interface of physics, continuous geometry, and discrete algorithms. Here, discrete graphs dissolve into probability measures, and optimization problems become physical energy landscapes.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: THE PHYSICAL ISOMORPHISM -->
+        <section class="slide">
+          <h2>1. The Physical Isomorphism: Combinatorics as Spin Glasses</h2>
+          <div class="slide-content">
+            <p>
+              Classical computer science analyzes worst-case NP-hardness. Statistical physics instead embeds discrete configurations σ ∈ {−1, +1}<sup>V</sup> into parameterized Gibbs-Boltzmann equilibrium measures:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.15rem;font-weight:bold;">μ_β(σ) = (1 / Z(β)) · exp( −β · H(σ) )</span>
+              <p style="margin-top:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
+                H(σ) is the Hamiltonian (number of violated constraints or cost function); β = 1/T is the inverse temperature; Z(β) is the Partition Function.
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Zero-Temperature Limit (β → ∞, T → 0)</h4>
+                <p>The Gibbs measure concentrates entirely on the global ground states of H(σ)—the exact satisfying assignments or minimum-cost combinatorial optima! Exact optimization is ground-state condensation.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>High-Temperature Limit (β → 0, T → ∞)</h4>
+                <p>The measure is uniform, disordered, and uncorrelated. Local search (MCMC, Glauber dynamics) mixes in polynomial O(n log n) time. Hardness emerges when lowering temperature triggers phase transitions!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            This isomorphism transforms difficult combinatorial problems into thermodynamics. Counting problems (#P) become computing partition functions Z(β).
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: PHASE TRANSITIONS & THE OVERLAP GAP PROPERTY -->
+        <section class="slide">
+          <h2>2. The Landscape of Hardness: Phase Transitions &amp; OGP</h2>
+          <div class="slide-content">
+            <p>
+              In random constraint satisfaction problems (e.g. random 3-SAT with clause density α = m/n), the solution space undergoes four geometric phase transitions before satisfiability is lost:
+            </p>
+            <svg viewBox="0 0 700 130" width="100%" height="110" style="display:block;margin:0 auto;" aria-label="Phase Transitions Spectrum">
+              <!-- Axis line -->
+              <line x1="40" y1="50" x2="660" y2="50" stroke="var(--border-color)" stroke-width="3" />
+              <!-- Ticks -->
+              <circle cx="90" cy="50" r="7" fill="#10b981" />
+              <text x="90" y="75" fill="#10b981" font-size="9" font-weight="bold" text-anchor="middle">Uniqueness</text>
+              <text x="90" y="90" fill="var(--text-muted)" font-size="8" text-anchor="middle">Fast MCMC</text>
+
+              <circle cx="230" cy="50" r="7" fill="#06b6d4" />
+              <text x="230" y="75" fill="#06b6d4" font-size="9" font-weight="bold" text-anchor="middle">Clustering (α_d)</text>
+              <text x="230" y="90" fill="var(--text-muted)" font-size="8" text-anchor="middle">Splits into exp(n) clusters</text>
+
+              <circle cx="390" cy="50" r="7" fill="#f59e0b" />
+              <text x="390" y="75" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">Condensation (α_c)</text>
+              <text x="390" y="90" fill="var(--text-muted)" font-size="8" text-anchor="middle">Few massive clusters</text>
+
+              <circle cx="530" cy="50" r="7" fill="#f43f5e" />
+              <text x="530" y="75" fill="#f43f5e" font-size="9" font-weight="bold" text-anchor="middle">Freezing (α_f)</text>
+              <text x="530" y="90" fill="var(--text-muted)" font-size="8" text-anchor="middle">Rigid variables</text>
+
+              <circle cx="630" cy="50" r="8" fill="#ef4444" stroke="#fff" stroke-width="2" />
+              <text x="630" y="75" fill="#ef4444" font-size="9" font-weight="bold" text-anchor="middle">UNSAT (α_s ≈ 4.267)</text>
+              <text x="630" y="90" fill="var(--text-muted)" font-size="8" text-anchor="middle">No solutions</text>
+            </svg>
+            <div class="step-card" data-step="1" style="margin-top:0.75rem;">
+              <h4>David Gamarnik's Overlap Gap Property (OGP 2021)</h4>
+              <p>Between clustering and freezing, any two independent satisfying solutions either have Hamming distance ≤ d₁ or distance ≥ d₂ (with empty intermediate gap). This forbidden gap topologically obstructs all local search, simulated annealing, and low-degree polynomial algorithms!</p>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            OGP explains why random problems are hard even when solutions exist! When the solution space fractures into isolated islands separated by vast oceans of invalid states, greedy search cannot traverse between them.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: MOSER-TARDOS & SPECTRAL INDEPENDENCE -->
+        <section class="slide">
+          <h2>3. Algorithmic Lovász Local Lemma &amp; Spectral Independence</h2>
+          <div class="slide-content">
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Moser-Tardos Algorithmic LLL (2010)</h4>
+                <p>The classical Lovász Local Lemma (Erdős-Lovász 1975) proved that mutually rare bad events can be simultaneously avoided, but was non-constructive.
+                  <br /><strong>Robin Moser &amp; Gábor Tardos</strong> introduced <em>witness tree entropy compression</em>: whenever a bad event fires, resample its variables. If the algorithm ran too long, it would produce an impossibly compact encoding of random bits, proving polynomial-time termination!
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Spectral Independence &amp; Optimal Mixing (Anari, Liu, Oveis Gharan 2020)</h4>
+                <p>When does Glauber dynamics mix in optimal O(n log n) time on general graphs?
+                  <br /><strong>Theorem:</strong> If the maximum eigenvalue of the pairwise influence matrix is bounded by a constant (spectral independence), the Gibbs measure satisfies a modified log-Sobolev inequality on high-dimensional expanders, guaranteeing ultrafast sampling!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Entropy compression is one of the most elegant algorithmic proof techniques invented in this century. It turns Kolmogorov complexity into an algorithm termination guarantee.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SELF-CONCORDANT BARRIERS & INTERIOR-POINT METHODS -->
+        <section class="slide">
+          <h2>4. Continuous Optimization: Self-Concordant Barriers</h2>
+          <div class="slide-content">
+            <p>
+              In 1994, Yurii Nesterov and Arkadii Nemirovski revolutionized continuous optimization by developing the differential geometry of <strong>self-concordant barrier functions</strong>:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.1rem;font-weight:bold;">| D³f(x)[h, h, h] | &nbsp;≤ &nbsp;2 · ( D²f(x)[h, h] )<sup>3/2</sup></span>
+              <p style="margin-top:0.35rem;font-size:0.85rem;color:var(--text-muted);">
+                The third derivative of f is bounded everywhere by its second derivative (the Riemannian metric).
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Affine Invariance &amp; Dikin Ellipsoids</h4>
+                <p>The local Hessian ∇²f(x) defines an intrinsic Riemannian metric. The Dikin ellipsoid E<sub>x</sub> = {y : ||y − x||<sub>∇²f(x)</sub> ≤ 1} is guaranteed to lie entirely inside the feasible interior int(K)!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Newton Decrement &amp; Quadratic Contraction</h4>
+                <p>The Newton decrement λ(x, f) = ||∇f(x)||<sub>(∇²f(x))⁻¹</sub> measures distance to the minimum. For λ(x, f) &lt; 1, damped Newton steps exhibit guaranteed quadratic convergence: λ(x⁺) ≤ 2 λ(x)², enabling polynomial-time tracking of the central path.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Before Nesterov and Nemirovski, interior point methods were considered an empirical trick. Self-concordance revealed that interior point methods are intrinsically differential-geometric algorithms.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: RIEMANNIAN MANIFOLD OPTIMIZATION -->
+        <section class="slide">
+          <h2>5. Optimization on Riemannian Matrix Manifolds</h2>
+          <div class="slide-content">
+            <p>
+              Many modern machine learning problems optimize smooth objectives f(X) over non-Euclidean matrix manifolds, such as the <strong>Stiefel manifold</strong> St(p, n) = {X ∈ ℝ<sup>n×p</sup> : X<sup>T</sup> X = I<sub>p</sub>}:
+            </p>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Tangent Space &amp; Riemannian Gradient</h4>
+                <p>The tangent space at X consists of matrices Δ satisfying X<sup>T</sup>Δ + Δ<sup>T</sup>X = 0. The intrinsic Riemannian gradient is the orthogonal projection of the Euclidean gradient:
+                  <br /><strong style="font-size:1rem;">grad f(X) = ∇f(X) − X · sym(X<sup>T</sup> ∇f(X))</strong>
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Retraction Maps (Replacing Geodesics)</h4>
+                <p>Exact matrix geodesics exp<sub>X</sub>(ξ) require computing expensive matrix exponentials. <strong>Retractions</strong> R<sub>X</sub>(ξ) provide first-order approximations mapping tangent vectors back to the manifold (e.g. via QR decomposition or polar factorization) in O(np²) time!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Riemannian optimization is how modern models enforce orthogonality, low-rank constraints, and gauge invariance without awkward Lagrange multipliers or penalty terms.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: NATURAL GRADIENT & AMARI INFORMATION GEOMETRY -->
+        <section class="slide">
+          <h2>6. Information Geometry &amp; Natural Gradient Descent</h2>
+          <div class="slide-content">
+            <p>
+              Standard Euclidean gradient descent θ<sub>t+1</sub> = θ<sub>t</sub> − η ∇L(θ) depends arbitrarily on the coordinate system chosen to parameterize probability distributions. <strong>Shun-ichi Amari (1998)</strong> introduced <strong>Natural Gradient Descent</strong>:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.15rem;font-weight:bold;">θ<sub>t+1</sub> = θ<sub>t</sub> − η · F(θ)<sup>−1</sup> · ∇L(θ)</span>
+              <p style="margin-top:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
+                F(θ) = E<sub>x~p_θ</sub> [ ∇<sub>θ</sub> log p<sub>θ</sub>(x) · (∇<sub>θ</sub> log p<sub>θ</sub>(x))<sup>T</sup> ] is the Fisher Information Metric.
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Chentsov's Uniqueness Theorem (1982)</h4>
+                <p>The Fisher metric is the <em>unique</em> Riemannian metric on the space of probability distributions that is invariant under sufficient statistics! Steepest descent under Fisher curvature is steepest descent under infinitesimal Kullback-Leibler (KL) divergence.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Modern Foundation in Policy Optimization</h4>
+                <p>Powers Deep Reinforcement Learning (TRPO, PPO) and modern preconditioned optimizers (Shampoo, K-FAC, Sophia) by ensuring updates take equal steps in distribution space regardless of parameter scale.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Natural gradient is the foundation of modern alignment and trust-region algorithms in large language models. It treats parameters as coordinates on a statistical manifold.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: WASSERSTEIN GRADIENT FLOWS & JKO SCHEME -->
+        <section class="slide">
+          <h2>7. Optimal Transport &amp; Wasserstein Gradient Flows (Otto Calculus)</h2>
+          <div class="slide-content">
+            <p>
+              In 1998, Richard Jordan, David Kinderlehrer, and Felix Otto revealed that classical diffusion partial differential equations (PDEs) are gradient flows on the space of probability measures equipped with the <strong>2-Wasserstein metric</strong> W₂:
+            </p>
+            <div class="math-card">
+              <div style="font-size:1.05rem;font-weight:bold;margin-bottom:0.3rem;">The JKO Variational Scheme:</div>
+              <div style="text-align:center;font-size:1rem;">
+                ρ<sub>k+1</sub> = argmin<sub>ρ</sub> { (1 / 2τ) · W₂²(ρ, ρ<sub>k</sub>) + F(ρ) }
+              </div>
+              <p style="margin-top:0.35rem;font-size:0.85rem;color:var(--text-muted);">
+                As time step τ → 0, this discrete sequence converges to the continuous Fokker-Planck diffusion equation: ∂<sub>t</sub>ρ = div( ρ ∇(δF/δρ) )!
+              </p>
+            </div>
+            <div class="step-card" data-step="1" style="margin-top:0.75rem;">
+              <h4>The Foundation of Generative Diffusion Models</h4>
+              <p>Score-based generative models (DDPM, SDE diffusion) are implementations of Wasserstein gradient flows: reversing the forward Ornstein-Uhlenbeck diffusion by tracking the velocity field v<sub>t</sub>(x) = ∇ log ρ<sub>t</sub>(x) learned by deep neural networks.</p>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Otto calculus revolutionized both pure analysis (Villani's Fields Medal work on Ricci curvature) and machine learning (generative diffusion and flow matching models).
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: MODERN PRECONDITIONED OPTIMIZERS -->
+        <section class="slide">
+          <h2>8. The Industrial Optimization Frontier: Shampoo, Sophia &amp; Muon</h2>
+          <div class="slide-content">
+            <p>
+              As transformer foundation models scaled past 100 billion parameters, standard first-order optimizers (AdamW) stalled. Modern preconditioning injects geometric curvature at zero extra memory cost:
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:0.75rem;margin-top:0.75rem;">
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#f59e0b;font-size:0.9rem;margin-bottom:0.3rem;">Shampoo (Google 2020)</h4>
+                <p style="font-size:0.8rem;">Approximates full-matrix Fisher curvature via Kronecker-factored left and right second-moment matrices L and R. Requires computing L<sup>−1/4</sup> and R<sup>−1/4</sup> via Schur decomposition.</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#06b6d4;font-size:0.9rem;margin-bottom:0.3rem;">Sophia (Stanford 2023)</h4>
+                <p style="font-size:0.8rem;">Uses diagonal Hessian estimates computed via Hutchinson's stochastic trace estimator, with elementwise non-linear clipping to eliminate catastrophic loss spikes.</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#10b981;font-size:0.9rem;margin-bottom:0.3rem;">Muon (Jordan 2024)</h4>
+                <p style="font-size:0.8rem;">Orthogonalized momentum: replaces Euclidean Adam updates with polar factor retractions U = G (G<sup>T</sup> G)<sup>−1/2</sup> on the matrix Stiefel manifold computed via quintic Newton-Schulz iterations.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Muon and Shampoo represent the direct industrial fruit of continuous Riemannian optimization: accelerating pretraining of frontier language models by 30% to 50% wall-clock time.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: EXECUTIVE SUMMARY -->
+        <section class="slide">
+          <h2>9. Executive Summary &amp; Frontier Horizons</h2>
+          <div class="slide-content">
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Statistical Physics Core</h4>
+                <p>Combinatorial optimization problems are energy landscapes. Phase transitions in Gibbs measures dictate the boundary of algorithmic solvability, formalizing the Overlap Gap Property as an unconditional barrier.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Continuous Geometry Core</h4>
+                <p>Self-concordant barrier dynamics, Riemannian matrix manifolds, Fisher information metrics, and Wasserstein optimal transport turn continuous differential geometry into optimal discrete algorithms.</p>
+              </div>
+              <div class="step-card" data-step="3">
+                <h4>Open Frontier Challenges</h4>
+                <p>Resolving Smale's 9th problem (strongly polynomial LP), proving universal geodesic acceleration on general curved manifolds, and solving the 1-RSB satisfiability threshold for random 3-SAT.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            You now possess the foundational toolkit of statistical physics and continuous geometric optimization. Review Branches 10 and 11 in the monograph directory to solve the Level 0–5 proofs!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Slide Overview Modal -->
+    <div class="overview-modal" id="overview-modal">
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

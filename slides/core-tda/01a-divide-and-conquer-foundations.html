@@ -46,7 +46,7 @@
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>Master Theorem</h4>
-              <p>Characterizing the three regimes of <span class="math">T(n) = a T(n/b) + f(n)</span> via the critical leaf exponent <span class="math">c<sub>\text{crit</sub>} = \log<sub>b</sub> a</span>.</p>
+              <p>Characterizing the three regimes of <span class="math">T(n) = a T(n/b) + f(n)</span> via the critical leaf exponent <span class="math">c<sub>crit</sub> = log<sub>b</sub> a</span>.</p>
             </div>
             <div class="meta-card">
               <h4>Akra-Bazzi Asymptotics</h4>
@@ -54,7 +54,7 @@
             </div>
             <div class="meta-card">
               <h4>Counting Inversions</h4>
-              <p>Piggybacking on Merge Sort to achieve optimal <span class="math">O(n \log n)</span> ranking correlation without extra passes.</p>
+              <p>Piggybacking on Merge Sort to achieve optimal <span class="math">O(n log n)</span> ranking correlation without extra passes.</p>
             </div>
             <div class="meta-card">
               <h4>BFPRT Linear Selection</h4>
@@ -90,7 +90,7 @@
               <div class="card fragment" style="margin-top:0.6rem;">
                 <h4>The Canonical Recurrence</h4>
                 <div class="math-display">
-                  T(n) = a \cdot T(n/b) + f(n)
+                  T(n) = a · T(n/b) + f(n)
                 </div>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem;">
                   Where <span class="math">a</span> is branching factor, <span class="math">b</span> is scale factor, and <span class="math">f(n)</span> is combine overhead.
@@ -104,13 +104,13 @@
                   Every divide-and-conquer recurrence is a tug-of-war between two opposing forces:
                 </p>
                 <ul class="clean-list" style="margin-top:0.5rem;">
-                  <li class="fragment"><strong>The Leaf Explosion:</strong> The number of subproblems grows exponentially with tree depth: at depth <span class="math">k</span>, there are <span class="math">a<sup>k</sup></span> problems. At the base level <span class="math">k = \log<sub>b</sub> n</span>, total leaves equal <span class="math">a<sup>\log<sub>b</sub> n</sup> = n<sup>\log<sub>b</sub> a</sup></span>.</li>
+                  <li class="fragment"><strong>The Leaf Explosion:</strong> The number of subproblems grows exponentially with tree depth: at depth <span class="math">k</span>, there are <span class="math">a<sup>k</sup></span> problems. At the base level <span class="math">k = log<sub>b</sub> n</span>, total leaves equal <span class="math">a<sup>log<sub>b</sub> n</sup> = n<sup>log<sub>b</sub> a</sup></span>.</li>
                   <li class="fragment" style="margin-top:0.4rem;"><strong>The Combine Cost:</strong> The root combine cost is <span class="math">f(n)</span>. Does <span class="math">f(n)</span> shrink fast enough to make the leaves dominate, or does root work overpower the subproblems?</li>
                 </ul>
               </div>
               <div class="theorem-box fragment" style="margin-top:0.6rem;">
                 <strong>Critical Exponent:</strong>
-                The threshold exponent <span class="math">c<sub>\text{crit</sub>} = \log<sub>b</sub> a</span> dictates the asymptotic boundary!
+                The threshold exponent <span class="math">c<sub>crit</sub> = log<sub>b</sub> a</span> dictates the asymptotic boundary!
               </div>
             </div>
           </div>
@@ -138,18 +138,18 @@
                   Let <span class="math">a ≥ 1</span> and <span class="math">b > 1</span> be constants, let <span class="math">f(n)</span> be asymptotically positive, and consider:
                 </p>
                 <div class="math-display">
-                  T(n) = a \, T(n/b) + f(n)
+                  T(n) = a   T(n/b) + f(n)
                 </div>
                 <p style="margin-top:0.4rem; font-size:0.88rem;">
-                  Let <span class="math">c<sub>\text{crit</sub>} = \log<sub>b</sub> a</span>. Then <span class="math">T(n)</span> falls into one of three cases:
+                  Let <span class="math">c<sub>crit</sub> = log<sub>b</sub> a</span>. Then <span class="math">T(n)</span> falls into one of three cases:
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.6rem;">
                 <h4>Case 1: Leaves Dominate</h4>
                 <p style="font-size:0.85rem;">
-                  If <span class="math">f(n) = O(n<sup>c<sub>\text{crit</sub></sup> - ε})</span> for some <span class="math">ε > 0</span>:
+                  If <span class="math">f(n) = O(n<sup>c<sub>crit</sub></sup> - ε)</span> for some <span class="math">ε > 0</span>:
                 </p>
-                <div class="math-display" style="margin:0.2rem 0;">T(n) = \Theta(n^{\log_b a})</div>
+                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(n^{log_b a})</div>
                 <p style="font-size:0.8rem; color:var(--text-muted);">
                   The work grows geometrically toward the leaves; base-case work overwhelms the combine cost.
                 </p>
@@ -159,19 +159,19 @@
               <div class="card highlight-card">
                 <h4>Case 2: Perfectly Balanced Levels</h4>
                 <p style="font-size:0.85rem;">
-                  If <span class="math">f(n) = Θ(n<sup>c<sub>\text{crit</sub></sup>} \log<sup>k</sup> n)</span> for some <span class="math">k ≥ 0</span>:
+                  If <span class="math">f(n) = Θ(n<sup>c<sub>crit</sub></sup> log<sup>k</sup> n)</span> for some <span class="math">k ≥ 0</span>:
                 </p>
-                <div class="math-display" style="margin:0.2rem 0;">T(n) = \Theta(n^{\log_b a} \log^{k+1} n)</div>
+                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(n^{log_b a} log^{k+1} n)</div>
                 <p style="font-size:0.8rem; color:var(--text-muted);">
-                  Work is equally distributed across all <span class="math">\log<sub>b</sub> n</span> levels; multiply by the depth.
+                  Work is equally distributed across all <span class="math">log<sub>b</sub> n</span> levels; multiply by the depth.
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.6rem;">
                 <h4>Case 3: Root Dominates</h4>
                 <p style="font-size:0.85rem;">
-                  If <span class="math">f(n) = Ω(n<sup>c<sub>\text{crit</sub></sup> + ε})</span> for <span class="math">ε > 0</span>, AND satisfies the <strong>regularity condition</strong> <span class="math">a f(n/b) ≤ c f(n)</span> for some <span class="math">c < 1</span> and large <span class="math">n</span>:
+                  If <span class="math">f(n) = Ω(n<sup>c<sub>crit</sub></sup> + ε)</span> for <span class="math">ε > 0</span>, AND satisfies the <strong>regularity condition</strong> <span class="math">a f(n/b) ≤ c f(n)</span> for some <span class="math">c < 1</span> and large <span class="math">n</span>:
                 </p>
-                <div class="math-display" style="margin:0.2rem 0;">T(n) = \Theta(f(n))</div>
+                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(f(n))</div>
                 <p style="font-size:0.8rem; color:var(--text-muted);">
                   Work decays geometrically down the tree; the top root call dominates all subproblems combined.
                 </p>
@@ -264,19 +264,19 @@
               <div class="card">
                 <h4>Geometric Series Interpretation</h4>
                 <p style="font-size:0.85rem;">
-                  Total cost is the sum over all levels <span class="math">j = 0, \dots, \log<sub>b</sub> n</span>:
+                  Total cost is the sum over all levels <span class="math">j = 0, …, log<sub>b</sub> n</span>:
                 </p>
                 <div class="math-display" style="font-size:0.9rem; margin:0.3rem 0;">
-                  \sum_{j=0}^{\log_b n} a^j f\left(\frac{n}{b^j}\right)
+                  ∑_{j=0}^{log_b n} a^j f((n / b^j))
                 </div>
               </div>
               <div class="card fragment" style="margin-top:0.6rem; border-left:3px solid #f43f5e;">
                 <h5 style="color:#f43f5e; margin:0 0 0.3rem 0;">Case 1 (Ratio &gt; 1)</h5>
-                <p style="font-size:0.82rem;">Geometric increase toward leaves. Last term dominates <span class="math">⇒ Θ(n<sup>\log<sub>b</sub> a</sup>)</span>.</p>
+                <p style="font-size:0.82rem;">Geometric increase toward leaves. Last term dominates <span class="math">⇒ Θ(n<sup>log<sub>b</sub> a</sup>)</span>.</p>
               </div>
               <div class="card fragment" style="margin-top:0.4rem; border-left:3px solid #6366f1;">
                 <h5 style="color:#6366f1; margin:0 0 0.3rem 0;">Case 2 (Ratio = 1)</h5>
-                <p style="font-size:0.82rem;">Every level contributes equally. Total work <span class="math">⇒ Θ(n<sup>\log<sub>b</sub> a</sup> \log n)</span>.</p>
+                <p style="font-size:0.82rem;">Every level contributes equally. Total work <span class="math">⇒ Θ(n<sup>log<sub>b</sub> a</sup> log n)</span>.</p>
               </div>
               <div class="card fragment" style="margin-top:0.4rem; border-left:3px solid #06b6d4;">
                 <h5 style="color:#06b6d4; margin:0 0 0.3rem 0;">Case 3 (Ratio &lt; 1)</h5>
@@ -312,7 +312,7 @@
                   <ul class="clean-list" style="margin-top:0.2rem;">
                     <li>• Asymmetric splits: <span class="math">T(n) = T(n/3) + T(2n/3) + n</span></li>
                     <li>• Unequal multipliers: <span class="math">T(n) = 2T(n/4) + 3T(n/6) + n<sup>2</sup></span></li>
-                    <li>• Small perturbations: <span class="math">T(n) = 2T(\lfloor n/2 \rfloor + 5) + n</span></li>
+                    <li>• Small perturbations: <span class="math">T(n) = 2T(⌊ n/2 ⌋ + 5) + n</span></li>
                   </ul>
                 </div>
               </div>
@@ -324,18 +324,18 @@
                   For recurrences of the form:
                 </p>
                 <div class="math-display" style="margin:0.2rem 0;">
-                  T(x) = g(x) + \sum_{i=1}^k a_i T(b_i x + h_i(x))
+                  T(x) = g(x) + ∑_{i=1}^k a_i T(b_i x + h_i(x))
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.2rem;">
-                  where <span class="math">a<sub>i</sub> > 0</span>, <span class="math">0 < b<sub>i</sub> < 1</span>, and perturbations <span class="math">|h<sub>i</sub>(x)| = O(x / \log<sup>2</sup> x)</span>:
+                  where <span class="math">a<sub>i</sub> > 0</span>, <span class="math">0 < b<sub>i</sub> < 1</span>, and perturbations <span class="math">|h<sub>i</sub>(x)| = O(x / log<sup>2</sup> x)</span>:
                 </p>
                 <ol class="clean-list fragment" style="margin-top:0.3rem; font-size:0.82rem;">
                   <li><strong>1. Characteristic Equation:</strong> Find unique real <span class="math">p</span> satisfying:
-                    <div class="math-display" style="margin:0.2rem 0;">\sum_{i=1}^k a_i b_i^p = 1</div>
+                    <div class="math-display" style="margin:0.2rem 0;">∑_{i=1}^k a_i b_i^p = 1</div>
                   </li>
                   <li><strong>2. Asymptotic Solution Formula:</strong>
                     <div class="math-display" style="margin:0.2rem 0;">
-                      T(x) = \Theta\left( x^p \left( 1 + \int_1^x \frac{g(u)}{u^{p+1}} \, du \right) \right)
+                      T(x) = Θ( x^p ( 1 + ∫_1^x (g(u) / u^{p+1)}   du ) )
                     </div>
                   </li>
                 </ol>
@@ -344,7 +344,7 @@
                 <h4>Example: <span class="math">T(n) = T(n/3) + T(2n/3) + n</span></h4>
                 <p style="font-size:0.82rem;">
                   <span class="math">(1/3)<sup>p</sup> + (2/3)<sup>p</sup> = 1 ⇒ p = 1</span>.<br />
-                  Integral: <span class="math">∈t<sub>1</sub><sup>n</sup> \frac{u}{u<sup>2</sup>} du = \ln n ⇒ T(n) = Θ(n \log n)</span>!
+                  Integral: <span class="math">∈t<sub>1</sub><sup>n</sup> (u / u<sup>2</sup>) du = ln n ⇒ T(n) = Θ(n log n)</span>!
                 </p>
               </div>
             </div>
@@ -370,13 +370,13 @@
               <div class="card">
                 <h4>What is an Inversion?</h4>
                 <p style="font-size:0.88rem;">
-                  Given an array <span class="math">A[1 \dots n]</span> of distinct elements, an <strong>inversion</strong> is a pair of indices <span class="math">(i, j)</span> such that:
+                  Given an array <span class="math">A[1 … n]</span> of distinct elements, an <strong>inversion</strong> is a pair of indices <span class="math">(i, j)</span> such that:
                 </p>
                 <div class="math-display">
-                  i < j \quad \text{and} \quad A[i] > A[j]
+                  i < j and A[i] > A[j]
                 </div>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">
-                  Measures how far an array is from being sorted. A sorted array has <span class="math">0</span> inversions; a reversed array has <span class="math">\binom{n}{2} = Θ(n<sup>2</sup>)</span> inversions.
+                  Measures how far an array is from being sorted. A sorted array has <span class="math">0</span> inversions; a reversed array has <span class="math">C(n, 2) = Θ(n<sup>2</sup>)</span> inversions.
                 </p>
               </div>
               <div class="card fragment" style="margin-top:0.6rem;">
@@ -406,7 +406,7 @@ for i in range(len(A)):
               <div class="card highlight-card fragment" style="margin-top:0.6rem;">
                 <h4>The Divide &amp; Conquer Goal</h4>
                 <p style="font-size:0.85rem;">
-                  Can we count all inversions in <span class="math">O(n \log n)</span> time, even when the number of inversions is <span class="math">Θ(n<sup>2</sup>)</span>?
+                  Can we count all inversions in <span class="math">O(n log n)</span> time, even when the number of inversions is <span class="math">Θ(n<sup>2</sup>)</span>?
                 </p>
                 <p style="font-size:0.85rem; color:#10b981; font-weight:600; margin-top:0.3rem;">
                   Yes: Count in bulk during the merge phase!
@@ -443,7 +443,7 @@ for i in range(len(A)):
                   <li class="fragment" style="margin-top:0.3rem;"><strong>3. Split / Cross Inversions:</strong> <span class="math">i ∈ L</span> and <span class="math">j ∈ R</span> with <span class="math">L[i] > R[j]</span>.</li>
                 </ol>
                 <div class="math-display fragment" style="margin:0.4rem 0;">
-                  \text{Total Inversions} = \text{inv}(L) + \text{inv}(R) + \text{cross-inv}(L, R)
+                  Total Inversions = inv(L) + inv(R) + cross-inv(L, R)
                 </div>
               </div>
             </div>
@@ -459,14 +459,14 @@ for i in range(len(A)):
                   <div class="math-display" style="margin:0.2rem 0;">R[j] < L[i]</div>
                   Then because <span class="math">L</span> is sorted, <span class="math">R[j]</span> is smaller than <span class="math">L[i]</span> and <strong>every element after <span class="math">L[i]</span> in <span class="math">L</span></strong>!
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    \text{Inversions added} = |L| - i
+                    Inversions added = |L| - i
                   </div>
                 </div>
               </div>
               <div class="card fragment" style="margin-top:0.6rem; border-left:3px solid #6366f1;">
                 <h4>Recurrence and Complexity</h4>
                 <div class="math-display" style="margin:0.2rem 0;">
-                  T(n) = 2 T(n/2) + O(n) = O(n \log n)
+                  T(n) = 2 T(n/2) + O(n) = O(n log n)
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.2rem;">
                   Master Theorem Case 2: exactly the same cost as standard Merge Sort!
@@ -565,7 +565,7 @@ def merge_and_count(left, right):
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.4rem;">
                   <li>• <span class="math">k = 1</span>: Minimum (<span class="math">n-1</span> comparisons).</li>
                   <li>• <span class="math">k = n</span>: Maximum (<span class="math">n-1</span> comparisons).</li>
-                  <li>• <span class="math">k = \lceil n/2 \rceil</span>: Median. Can we find the median in <span class="math">O(n)</span> worst-case time without sorting?</li>
+                  <li>• <span class="math">k = ⌈ n/2 ⌉</span>: Median. Can we find the median in <span class="math">O(n)</span> worst-case time without sorting?</li>
                 </ul>
               </div>
               <div class="card fragment" style="margin-top:0.6rem;">
@@ -588,7 +588,7 @@ def merge_and_count(left, right):
                   To guarantee <span class="math">O(n)</span> worst-case time, we must choose a pivot <span class="math">x</span> in <span class="math">O(n)</span> time such that both sides of the partition are guaranteed to have at least a constant fraction of the elements:
                 </p>
                 <div class="math-display fragment" style="margin:0.4rem 0;">
-                  |L| \ge \alpha n \quad \text{and} \quad |R| \ge \alpha n \quad (\alpha > 0)
+                  |L| ≥ α n and |R| ≥ α n (α > 0)
                 </div>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>The BFPRT Insight (1973):</strong>
@@ -618,10 +618,10 @@ def merge_and_count(left, right):
               <div class="card">
                 <h4>Algorithm Steps</h4>
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
-                  <li><strong>Step 1: Divide into 5-tuples.</strong> Partition <span class="math">n</span> elements into <span class="math">\lceil n/5 \rceil</span> groups of 5 elements (last group has <span class="math">≤ 5</span>).</li>
-                  <li style="margin-top:0.3rem;"><strong>Step 2: Find group medians.</strong> Sort each group of 5 in <span class="math">O(1)</span> time (<span class="math">≤ 7</span> comparisons). Collect the <span class="math">\lceil n/5 \rceil</span> medians into array <span class="math">M</span>. Total time: <span class="math">O(n)</span>.</li>
+                  <li><strong>Step 1: Divide into 5-tuples.</strong> Partition <span class="math">n</span> elements into <span class="math">⌈ n/5 ⌉</span> groups of 5 elements (last group has <span class="math">≤ 5</span>).</li>
+                  <li style="margin-top:0.3rem;"><strong>Step 2: Find group medians.</strong> Sort each group of 5 in <span class="math">O(1)</span> time (<span class="math">≤ 7</span> comparisons). Collect the <span class="math">⌈ n/5 ⌉</span> medians into array <span class="math">M</span>. Total time: <span class="math">O(n)</span>.</li>
                   <li style="margin-top:0.3rem;"><strong>Step 3: Recursive median pivot.</strong> Recursively call BFPRT to find the median <span class="math">x</span> of <span class="math">M</span>:
-                    <div class="math-display" style="margin:0.2rem 0;">x = \text{BFPRT}(M, \lceil |M|/2 \rceil)</div>
+                    <div class="math-display" style="margin:0.2rem 0;">x = BFPRT(M, ⌈ |M|/2 ⌉)</div>
                   </li>
                   <li style="margin-top:0.3rem;"><strong>Step 4: Partition around <span class="math">x</span>.</strong> Partition original array <span class="math">A</span> into <span class="math">L < x</span>, <span class="math">E = x</span>, <span class="math">R > x</span>.</li>
                   <li style="margin-top:0.3rem;"><strong>Step 5: Recurse into one partition.</strong> Based on rank <span class="math">k</span>, recurse into <span class="math">L</span> or <span class="math">R</span>.</li>
@@ -632,14 +632,14 @@ def merge_and_count(left, right):
               <div class="card highlight-card">
                 <h4>Why Groups of 5?</h4>
                 <p style="font-size:0.85rem;">
-                  Let <span class="math">x</span> be the median of medians. Look at the <span class="math">\lceil n/5 \rceil</span> groups:
+                  Let <span class="math">x</span> be the median of medians. Look at the <span class="math">⌈ n/5 ⌉</span> groups:
                 </p>
                 <ul class="clean-list fragment" style="font-size:0.82rem; margin-top:0.4rem;">
-                  <li>• At least half of the group medians are <span class="math">≥ x</span>: that is <span class="math">≥ \frac{1}{2} \lceil n/5 \rceil ≈ n/10</span> groups.</li>
+                  <li>• At least half of the group medians are <span class="math">≥ x</span>: that is <span class="math">≥ (1 / 2) ⌈ n/5 ⌉ ≈ n/10</span> groups.</li>
                   <li>• In each such group, the median and the two elements larger than it are <span class="math">≥ x</span>: that is <strong>3 elements per group</strong>!</li>
                   <li>• Therefore, at least:
                     <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                      3 \times \left( \frac{1}{2} \lceil n/5 \rceil - 2 \right) \ge \frac{3n}{10} - 6 \approx 30\%
+                      3 × ( (1 / 2) ⌈ n/5 ⌉ - 2 ) ≥ (3n / 10) - 6 ≈ 30\%
                     </div>
                     elements are guaranteed to be <span class="math">≥ x</span>!
                   </li>
@@ -766,7 +766,7 @@ def merge_and_count(left, right):
                   Total running time <span class="math">T(n)</span> satisfies:
                 </p>
                 <div class="math-display">
-                  T(n) \le T(n/5) + T(7n/10) + c \cdot n
+                  T(n) ≤ T(n/5) + T(7n/10) + c · n
                 </div>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.4rem;">
                   <li>• <span class="math">T(n/5)</span>: Time to recursively find median <span class="math">x</span> of the <span class="math">n/5</span> medians.</li>
@@ -780,10 +780,10 @@ def merge_and_count(left, right):
                   We claim <span class="math">T(n) ≤ C n</span> for some constant <span class="math">C > 0</span>. By induction:
                 </p>
                 <div class="math-display" style="font-size:0.85rem; margin:0.3rem 0;">
-                  T(n) \le C\left(\frac{n}{5}\right) + C\left(\frac{7n}{10}\right) + cn = C n \left(\frac{1}{5} + \frac{7}{10}\right) + cn
+                  T(n) ≤ C((n / 5)) + C((7n / 10)) + cn = C n ((1 / 5) + (7 / 10)) + cn
                 </div>
                 <div class="math-display" style="font-size:0.85rem; margin:0.3rem 0;">
-                  = C n \left(\frac{9}{10}\right) + cn = C n - \left(\frac{C n}{10} - cn\right)
+                  = C n ((9 / 10)) + cn = C n - ((C n / 10) - cn)
                 </div>
                 <p style="font-size:0.82rem; color:#10b981; font-weight:600;">
                   Choosing <span class="math">C ≥ 10c</span> gives <span class="math">T(n) ≤ C n</span>! Linear time confirmed!
@@ -803,11 +803,11 @@ def merge_and_count(left, right):
                   <li>• Remaining partition size: <span class="math">n - n/3 = 2n/3</span>.</li>
                   <li>• Recurrence becomes:
                     <div class="math-display" style="color:#f43f5e; margin:0.3rem 0;">
-                      T(n) \le T(n/3) + T(2n/3) + cn
+                      T(n) ≤ T(n/3) + T(2n/3) + cn
                     </div>
                   </li>
                   <li>• Sum of fractions: <span class="math">1/3 + 2/3 = 1.0</span>!</li>
-                  <li>• Solution is <span class="math">T(n) = Θ(n \log n)</span>: <strong>Fails to achieve linear time!</strong></li>
+                  <li>• Solution is <span class="math">T(n) = Θ(n log n)</span>: <strong>Fails to achieve linear time!</strong></li>
                 </ul>
               </div>
             </div>
@@ -842,21 +842,21 @@ def merge_and_count(left, right):
                 <tbody>
                   <tr>
                     <td><strong>Merge Sort</strong></td>
-                    <td><span class="math">Θ(n \log n)</span></td>
-                    <td><span class="math">Θ(n \log n)</span></td>
+                    <td><span class="math">Θ(n log n)</span></td>
+                    <td><span class="math">Θ(n log n)</span></td>
                     <td><span class="math">O(n)</span></td>
                   </tr>
                   <tr>
                     <td><strong>Quick Sort</strong></td>
-                    <td><span class="math">Θ(n \log n)</span></td>
+                    <td><span class="math">Θ(n log n)</span></td>
                     <td><span class="math">Θ(n<sup>2</sup>)</span></td>
-                    <td><span class="math">O(\log n)</span></td>
+                    <td><span class="math">O(log n)</span></td>
                   </tr>
                   <tr>
                     <td><strong>Quickselect (Hoare)</strong></td>
                     <td><span class="math">Θ(n)</span></td>
                     <td><span class="math">Θ(n<sup>2</sup>)</span></td>
-                    <td><span class="math">O(\log n)</span></td>
+                    <td><span class="math">O(log n)</span></td>
                   </tr>
                   <tr class="highlight-row">
                     <td><strong>BFPRT (Median-of-Medians)</strong></td>
@@ -868,7 +868,7 @@ def merge_and_count(left, right):
                     <td><strong>Introselect (Musser 1997)</strong></td>
                     <td><span class="math">Θ(n)</span></td>
                     <td><span class="math">Θ(n)</span></td>
-                    <td><span class="math">O(\log n)</span></td>
+                    <td><span class="math">O(log n)</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -885,7 +885,7 @@ def merge_and_count(left, right):
                   <ul class="clean-list" style="margin-top:0.3rem;">
                     <li>1. Start with fast randomized Quickselect.</li>
                     <li>2. Track recursive call depth.</li>
-                    <li>3. If depth exceeds <span class="math">2 \log<sub>2</sub> n</span>, switch automatically to Median-of-Medians!</li>
+                    <li>3. If depth exceeds <span class="math">2 log<sub>2</sub> n</span>, switch automatically to Median-of-Medians!</li>
                   </ul>
                   Yields the unmatched speed of Quickselect on 99.9% of inputs with a bulletproof <span class="math">O(n)</span> worst-case guarantee!
                 </div>
@@ -911,14 +911,14 @@ def merge_and_count(left, right):
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> Consider the recurrence <span class="math">T(n) = 4T(n/2) + n<sup>2</sup> \log n</span>. Which case of the Master Theorem applies, and what is the tight asymptotic bound?
+                <strong>Question 1:</strong> Consider the recurrence <span class="math">T(n) = 4T(n/2) + n<sup>2</sup> log n</span>. Which case of the Master Theorem applies, and what is the tight asymptotic bound?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="c_crit = log_2 4 = 2. f(n) = n^2 log n is NOT polynomially larger than n^2 (no epsilon > 0 exists such that f(n) = Omega(n^(2+epsilon))). Case 3 does NOT apply!">
-                  <strong>A.</strong> Case 3 applies, yielding <span class="math">Θ(n<sup>2</sup> \log n)</span>.
+                  <strong>A.</strong> Case 3 applies, yielding <span class="math">Θ(n<sup>2</sup> log n)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Here a=4, b=2, so c_crit = log_2 4 = 2. f(n) = n^2 log n = Theta(n^c_crit log^1 n) with k=1. By the Extended Master Theorem (Case 2), T(n) = Theta(n^c_crit log^(k+1) n) = Theta(n^2 log^2 n)!">
-                  <strong>B.</strong> Extended Case 2 (<span class="math">k=1</span>) applies, yielding <span class="math">Θ(n<sup>2</sup> \log<sup>2</sup> n)</span>.
+                  <strong>B.</strong> Extended Case 2 (<span class="math">k=1</span>) applies, yielding <span class="math">Θ(n<sup>2</sup> log<sup>2</sup> n)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="f(n) is larger than n^2, so leaves do not dominate. Case 1 does not apply.">
                   <strong>C.</strong> Case 1 applies, yielding <span class="math">Θ(n<sup>2</sup>)</span>.
@@ -936,10 +936,10 @@ def merge_and_count(left, right):
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Sorting 3 elements takes 3 comparisons, which is O(1). Finding group medians is easy.">
-                  <strong>A.</strong> Because finding the median of 3 elements requires <span class="math">Ω(n \log n)</span> comparisons.
+                  <strong>A.</strong> Because finding the median of 3 elements requires <span class="math">Ω(n log n)</span> comparisons.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! With groups of 3, the median-of-medians x guarantees only 2 * (n/6) = n/3 elements >= x. The remaining partition can be of size 2n/3. The recurrence becomes T(n) <= T(n/3) + T(2n/3) + cn. The sum of subproblem fractions is 1/3 + 2/3 = 1.0, which solves to Theta(n log n) instead of O(n)!">
-                  <strong>B.</strong> Because the subproblem fractions sum to <span class="math">1/3 + 2/3 = 1.0</span>, resulting in a balanced tree of depth <span class="math">\log n</span> and total work <span class="math">Θ(n \log n)</span>.
+                  <strong>B.</strong> Because the subproblem fractions sum to <span class="math">1/3 + 2/3 = 1.0</span>, resulting in a balanced tree of depth <span class="math">log n</span> and total work <span class="math">Θ(n log n)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Groups of 3 can be partitioned deterministically.">
                   <strong>C.</strong> Because 3 is an odd number, creating parity conflicts in the recursive calls.

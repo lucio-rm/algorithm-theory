@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Post-PhD Frontier &amp; Millennium Algorithmic Challenges — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 04 · Research Frontier</span>
+        <span class="deck-title-bar">Post-PhD Frontier &amp; Millennium Algorithmic Challenges</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 10</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE SLIDE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage 04 · Capstone Research Seminar · Lecture 02</span>
+          <h1>The Post-PhD Frontier &amp; Millennium Algorithmic Challenges</h1>
+          <p class="lecture-subtitle">
+            The deepest unsolved problems in theoretical computer science known to only ~10 to 50 active researchers worldwide: Smale's 9th problem, Dynamic Optimality, the Unique Games Conjecture, and the Meta-Complexity Barriers defending P vs. NP.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Foundational Open Problems</h4>
+              <p>Smale's 9th Problem (Strongly Poly LP), Dynamic Optimality of Splay Trees &amp; Unique Games Conjecture</p>
+            </div>
+            <div class="meta-card">
+              <h4>Meta-Complexity Barriers</h4>
+              <p>Relativization (Baker-Gill-Solovay), Natural Proofs (Razborov-Rudich) &amp; Algebrization (Aaronson-Wigderson)</p>
+            </div>
+            <div class="meta-card">
+              <h4>Quantum &amp; Undecidability Horizons</h4>
+              <p>Non-Local Games, Tsirelson's Problem, Connes' Embedding Conjecture &amp; MIP* = RE</p>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Welcome to the ultimate frontier of theoretical computer science. Every theorem discussed here stands on the precipice of current human knowledge.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: SMALE'S 9TH PROBLEM -->
+        <section class="slide">
+          <h2>1. Smale's 9th Problem: Strongly Polynomial Linear Programming</h2>
+          <div class="slide-content">
+            <p>
+              In 1998, Fields Medalist Steve Smale listed the major mathematical problems for the 21st century. Problem #9 asks:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.15rem;font-weight:bold;">Does there exist a strongly polynomial algorithm for Linear Programming?</span>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Weakly Polynomial vs. Strongly Polynomial</h4>
+                <p>Khachiyan's Ellipsoid method (1979) and Karmarkar's Interior-Point method (1984) run in time polynomial in the number of bits L of the binary encoding. A <strong>strongly polynomial algorithm</strong> must run in poly(m, n) elementary arithmetic operations (+, −, ×, ÷) completely independent of bit-length L!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Known Strong Subclasses &amp; Obstructions</h4>
+                <p>Network flows (Edmonds-Karp), bipartite matching, and two-variable-per-inequality systems (Tardos 1986) admit strongly polynomial algorithms. However, for general polyhedra, every known pivot rule for the Simplex method has been proven to take exponential steps in the worst case (Klee-Minty, Friedmann-Hansen-Zwick 2011)!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Solving Smale's 9th problem would be a monumental achievement in discrete mathematics, directly answering whether combinatorial polyhedral geometry can bypass arithmetic bit-scaling.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: THE DYNAMIC OPTIMALITY CONJECTURE -->
+        <section class="slide">
+          <h2>2. The Dynamic Optimality Conjecture (Sleator &amp; Tarjan 1985)</h2>
+          <div class="slide-content">
+            <p>
+              Can an online binary search tree match the performance of an omniscient offline optimum that knows the entire sequence of future lookups in advance?
+            </p>
+            <div class="math-card">
+              <div style="font-size:1.05rem;font-weight:bold;margin-bottom:0.3rem;">Dynamic Optimality Conjecture:</div>
+              <p style="font-size:0.88rem;color:var(--text-secondary);">
+                For any access sequence X = (x₁, x₂, ..., x_m) on an n-node BST, the standard self-adjusting <strong>Splay Tree</strong> achieves:
+                <br /><strong style="font-size:1.1rem;display:block;text-align:center;margin:0.35rem 0;">Cost<sub>splay</sub>(X) &nbsp;≤ &nbsp;O(1) · Cost<sub>OPT</sub>(X) + O(n)</strong>
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Why This Is Astonishing</h4>
+                <p>OPT is allowed to perform free rotations anywhere in the tree knowing all m queries ahead of time. Splay trees only perform localized zig-zag rotations at the accessed element with zero lookahead!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Modern Progress: Tango Trees &amp; Geometric Lower Bounds</h4>
+                <p>Demaine, Harmon, Iacono, and Pătraşcu (2007) designed Tango Trees achieving O(log log n) competitive ratio by decomposing trees into preferred paths and mapping queries to independent sets in the geometric point-access model.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            After 40 years, the Dynamic Optimality Conjecture remains open. It is the pinnacle of online competitive analysis and data structure theory.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: THE UNIQUE GAMES CONJECTURE -->
+        <section class="slide">
+          <h2>3. The Unique Games Conjecture (Subhash Khot 2002)</h2>
+          <div class="slide-content">
+            <p>
+              The <strong>Unique Games Conjecture (UGC)</strong> asserts that for any constants ε, δ &gt; 0, there exists a large alphabet k such that it is NP-hard to distinguish between a 2-prover 1-round game whose constraints are permutations where:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.15rem;font-weight:bold;">≥ (1 − ε) fraction satisfiable &nbsp; vs. &nbsp; ≤ δ fraction satisfiable</span>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Why UGC Dictates the Universe of Approximation</h4>
+                <p>If UGC is true, then for dozens of classical NP-hard problems, the simple Semidefinite Programming (SDP) relaxation is mathematically optimal! For example, Goemans-Williamson's 0.878-approximation for MAX-CUT cannot be beaten by any polynomial-time algorithm!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>The 2-to-2 Games Breakthrough (Khot, Minzer, Safra 2018)</h4>
+                <p>Khot, Minzer, and Safra proved the 2-to-2 Games Theorem using Grassmann graph expansion, providing powerful structural evidence supporting the full conjecture.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            If UGC is true, our understanding of polynomial-time approximation algorithms is essentially complete: semidefinite programming is the universal, optimal response to NP-hardness.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: THE SATISFIABILITY THRESHOLD CONJECTURE -->
+        <section class="slide">
+          <h2>4. The Random 3-SAT Satisfiability Threshold</h2>
+          <div class="slide-content">
+            <p>
+              For random 3-SAT formulas with n variables and m clauses as n → ∞ with ratio α = m/n:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.1rem;font-weight:bold;">lim<sub>n→∞</sub> Pr[ F(n, α n) is satisfiable ] &nbsp;=&nbsp; { 1 if α &lt; α<sub>s</sub>, &nbsp; 0 if α &gt; α<sub>s</sub> }</span>
+              <p style="margin-top:0.35rem;font-size:0.85rem;color:var(--text-secondary);">
+                Statistical physics predicts via 1-RSB cavity equations: <strong>α<sub>s</sub> ≈ 4.2667</strong>.
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>What Is Rigorously Proven</h4>
+                <p>Ding, Sly, and Sun (Annals of Math 2015) proved the threshold exists and matches cavity predictions for large k (k ≥ k₀). For k = 3, rigorous bounds currently pin the threshold between 3.52 and 4.49, but the exact proof for k = 3 remains an open challenge!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Algorithmic Hardness Window</h4>
+                <p>While formulas with α &lt; 3.5 can be solved by unit clause propagation and local search, formulas in the window 3.5 &lt; α &lt; 4.26 are satisfiable but essentially intractable for all known polynomial-time algorithms due to clustering!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            The exact threshold for random 3-SAT is one of the most famous open problems in discrete probability and theoretical computer science.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: THE THREE META-COMPLEXITY BARRIERS -->
+        <section class="slide">
+          <h2>5. The Three Meta-Complexity Barriers Defending P vs. NP</h2>
+          <div class="slide-content">
+            <p>
+              Why has P vs. NP resisted proof for over 50 years? Complexity theorists proved that entire mathematical proof frameworks are provably incapable of resolving the question:
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:0.75rem;margin-top:0.75rem;">
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#f59e0b;font-size:0.9rem;margin-bottom:0.3rem;">1. Relativization (1975)</h4>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.35rem;">Baker, Gill &amp; Solovay</p>
+                <p style="font-size:0.8rem;">Exists oracles A, B such that P<sup>A</sup> = NP<sup>A</sup> and P<sup>B</sup> ≠ NP<sup>B</sup>. Any proof invariant under oracle simulation (diagonalization) fails!</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#f43f5e;font-size:0.9rem;margin-bottom:0.3rem;">2. Natural Proofs (1997)</h4>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.35rem;">Razborov &amp; Rudich</p>
+                <p style="font-size:0.8rem;">If strong pseudorandom generators exist, any circuit lower bound proof possessing Constructivity and Largeness contradicts cryptography!</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;">
+                <h4 style="color:#a855f7;font-size:0.9rem;margin-bottom:0.3rem;">3. Algebrization (2008)</h4>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.35rem;">Aaronson &amp; Wigderson</p>
+                <p style="font-size:0.8rem;">Extends relativization to algebraic low-degree polynomials. Proves that Sum-Check and IP = PSPACE machinery cannot resolve P vs. NP!</p>
+              </div>
+            </div>
+            <div class="step-card" data-step="1" style="margin-top:0.75rem;">
+              <h4>The Non-Relativizing, Non-Natural, Non-Algebrizing Frontier</h4>
+              <p>Any valid separation of P from NP must simultaneously bypass all three barriers—for instance, via Geometric Complexity Theory (Mulmuley-Sohoni) or Ryan Williams' algorithmic lower bound framework!</p>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            These meta-complexity barriers are why trivial "proofs" of P ≠ NP appearing on arXiv are immediately disregarded. A valid proof must prove something non-trivial about its own proof technique.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: RYAN WILLIAMS' ALGORITHMIC LOWER BOUNDS -->
+        <section class="slide">
+          <h2>6. The Algorithmic Method for Circuit Lower Bounds (Ryan Williams)</h2>
+          <div class="slide-content">
+            <p>
+              In 2010, Ryan Williams discovered an ingenious mechanism to bypass all three barriers: <em>faster non-trivial algorithms imply circuit lower bounds!</em>
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.1rem;font-weight:bold;">NEXP ⊄ ACC⁰</span>
+              <p style="margin-top:0.35rem;font-size:0.85rem;color:var(--text-muted);">
+                Proved by designing a 2<sup>n</sup> / n<sup>10</sup> algorithm for Circuit Satisfiability on ACC⁰ circuits.
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>The Algorithmic Win-Win Paradigm</h4>
+                <p>If Circuit-SAT for class C can be solved even marginally faster than brute-force 2<sup>n</sup> (e.g. 2<sup>n</sup> / n<sup>ω(1)</sup>), then non-deterministic exponential time NEXP cannot be computed by polynomial-size circuits in class C!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Why It Bypasses Natural Proofs</h4>
+                <p>The proof technique does not analyze static combinatorial properties of truth tables (avoiding Largeness); instead, it uses the nondeterministic time hierarchy theorem and efficient PCPs!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Ryan Williams' framework turned algorithm design into a weapon for proving lower bounds. To prove lower bounds, design faster algorithms!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: QUANTUM UNDECIDABILITY & MIP* = RE -->
+        <section class="slide">
+          <h2>7. Non-Local Quantum Games &amp; MIP* = RE (Ji et al. 2020)</h2>
+          <div class="slide-content">
+            <p>
+              In 2020, Ji, Natarajan, Vidick, Wright, and Yuen proved the most profound computability breakthrough since Turing:
+            </p>
+            <div class="math-card" style="text-align:center;">
+              <span style="font-size:1.25rem;font-weight:bold;color:#a855f7;">MIP* = RE</span>
+              <p style="margin-top:0.35rem;font-size:0.88rem;color:var(--text-secondary);">
+                Multi-Prover Interactive Proofs with shared quantum entanglement can decide the <strong>Halting Problem (RE)</strong>!
+              </p>
+            </div>
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>Refutation of Connes' Embedding Conjecture &amp; Tsirelson's Problem</h4>
+                <p>In quantum information, Boris Tsirelson (1993) asked whether finite-dimensional quantum commuting measurements can approximate infinite-dimensional tensor product correlations. MIP* = RE proved they are fundamentally distinct, refuting Alain Connes' 1976 conjecture in von Neumann algebras!</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>The Power of Infinite Quantum Entanglement</h4>
+                <p>A classical verifier can force two entangled provers to recursively check that they are faithfully simulating a Turing machine on an arbitrarily large quantum state, pushing verification past the Turing computability barrier.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            MIP* = RE demonstrates that physics, quantum mechanics, and computability theory are inextricably bound. Quantum entanglement breaks the classical computability boundary.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: THE 5-YEAR PHD ROADMAP -->
+        <section class="slide">
+          <h2>8. The 5-Year Theoretical Computer Science PhD Experience</h2>
+          <div class="slide-content">
+            <p>
+              How does a doctoral student progress from undergraduate foundations to publishing original algorithmic theory at STOC, FOCS, and SODA?
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:0.5rem;margin-top:0.75rem;">
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.6rem;">
+                <h4 style="color:#10b981;font-size:0.85rem;margin-bottom:0.25rem;">Year 1</h4>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Foundations &amp; Seminars</p>
+                <p style="font-size:0.75rem;">Master spectral graph theory, polyhedral hierarchies, and concentration inequalities. Reproduce classic STOC/FOCS proofs.</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.6rem;">
+                <h4 style="color:#06b6d4;font-size:0.85rem;margin-bottom:0.25rem;">Year 2</h4>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Barrier Identification</p>
+                <p style="font-size:0.75rem;">Formulate open research questions. Prove conditional lower bounds (SETH, 3SUM, cell-probe). Pass PhD qualifying examination.</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.6rem;">
+                <h4 style="color:#f59e0b;font-size:0.85rem;margin-bottom:0.25rem;">Year 3</h4>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">First Breakthroughs</p>
+                <p style="font-size:0.75rem;">Design original algorithms beating known bounds on structured families. First publication at SODA or ICALP.</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.6rem;">
+                <h4 style="color:#a855f7;font-size:0.85rem;margin-bottom:0.25rem;">Year 4</h4>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Major Theoretical Result</p>
+                <p style="font-size:0.75rem;">Resolve an established conjecture or build new lower-bound machinery. Landmark publication at STOC or FOCS.</p>
+              </div>
+              <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.6rem;">
+                <h4 style="color:#f43f5e;font-size:0.85rem;margin-bottom:0.25rem;">Year 5</h4>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Dissertation Defense</p>
+                <p style="font-size:0.75rem;">Synthesize doctoral dissertation. Transition to research professorship or frontier industrial research labs.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            This repository is engineered to serve as your intellectual companion throughout this entire 5-year doctoral journey.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: CLOSING VISION -->
+        <section class="slide">
+          <h2>9. Conclusion: Your Gateway to Theoretical Research</h2>
+          <div class="slide-content">
+            <div class="step-group">
+              <div class="step-card" data-step="1">
+                <h4>You Have the Complete Intellectual Infrastructure</h4>
+                <p>From Stage 00 mathematical foundations and Stage 01 classical paradigms, to the 12 Multiverse branches and 157 authoritative papers in the Master Bibliography, nothing in algorithmic theory is hidden or out of reach.</p>
+              </div>
+              <div class="step-card" data-step="2">
+                <h4>Practice, Prove, and Discover</h4>
+                <p>Use your dedicated <code>workspace/</code> sandbox to solve the graded Level 0–5 problem sets, implement algorithmic prototypes in Python 3, and explore the unsolved frontiers.</p>
+              </div>
+              <div class="step-card" data-step="3">
+                <h4>The Frontier Awaits</h4>
+                <p>When you stand on the shoulders of Turing, Cook, Karp, Tarjan, Lovász, and Wigderson, the next breakthrough in algorithmic theory will be yours.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="speaker-notes">
+            Congratulations on completing the Theory of Algorithms curriculum. The repository is yours to study, extend, and conquer.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Slide Overview Modal -->
+    <div class="overview-modal" id="overview-modal">
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

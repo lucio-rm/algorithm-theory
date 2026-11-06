@@ -329,30 +329,75 @@ When noise exceeds the lattice modulus boundary $q/2$, decryption fails.
 
 ---
 
-## 8. Real-World Systems, Grounding, and Pedagogical Context
+## 8. Industry & High-Tech Grounding and Talent Landscape
 
 ### 8.1 Industrial Deployment & Real-World Implementations
-
 1. **NIST Post-Quantum Cryptography Standards (FIPS 203, 204, 205 — August 2024)**:
-   - Google Chrome & Cloudflare deployed hybrid X25519 + Kyber768 key exchanges globally to defend against "Harvest Now, Decrypt Later" quantum adversary campaigns.
+   - Google Chrome & Cloudflare deployed hybrid X25519 + ML-KEM (Kyber768) key exchanges globally to defend against "Harvest Now, Decrypt Later" quantum adversary campaigns.
    - Apple iMessage (PQ3 protocol, 2024): Integrates Module-LWE post-quantum key establishment at Level 3 security.
 2. **Zero-Knowledge Proofs & Scalability**:
    - Modern zk-SNARKs (PLONK, Halo2) and zk-STARKs use algebraic interactive proofs, Reed–Solomon proximity testing, and polynomial commitment schemes (KZG, FRI) to verify computational integrity in decentralized blockchains.
 3. **Privacy-Preserving Machine Learning via FHE**:
    - Microsoft SEAL, Google Transpiler, and OpenFHE: Libraries running neural network inference on encrypted patient genomic and biometric data using CKKS.
 
-### 8.2 Proven Theorems vs. Major Open Questions
-
-| Question / Conjecture | Status | Implications & Frontiers |
-| :--- | :--- | :--- |
-| **Is Graph Isomorphism in $\text{P}$?** | **Open** | Babai (2016) established quasi-polynomial time $n^{O(\log^c n)}$. Whether coherent configurations can be processed in deterministic $O(n^k)$ remains open. |
-| **Can LLL be extended to achieve $2^{o(n)}$ approximation in $\text{poly}(n)$ time?** | **Open** | The best known polynomial-time approximation factor remains $2^{O(n \log \log n / \log n)}$ via Schnorr's BKZ hierarchy. A polynomial-time $n^{O(1)}$-approximation would break all lattice cryptography. |
-| **Quantum vs. Classical Lattice Hardness** | **Open** | Regev's reduction is quantum. Peikert (STOC 2009) provided a classical reduction for non-standard lattice problems, but finding a purely classical reduction from $\text{GapSVP}$ to standard LWE is unresolved. |
-| **FHE Computational Overhead** | **Open** | Practical FHE ciphertext expansion is still $10^2 - 10^4\times$ slower than plaintext CPU operations. Hardware accelerators (ASICs for NTT, number-theoretic transform) are under active development. |
+### 8.2 Talent Landscape & Rarity Metric
+- **Rarity Metric:** **Top ~400 researchers and specialized mathematicians globally.**
+- **Interdisciplinary Requirements:** Mastery demands simultaneous fluencies in algebraic number theory (ideal class groups, algebraic tori), geometry of numbers (Minkowski's theorems, dual lattices), computational complexity (quantum reduction techniques, worst-case to average-case reductions), and high-performance number-theoretic transforms (NTT, AVX-512 vectorization).
 
 ---
 
-## 9. Foundational Literature and Landmark Citations
+## 9. Doctoral Seminars & Proof Barriers
+
+### 9.1 The 5-Year PhD Trajectory in Computational Algebra & Cryptography
+
+```mermaid
+flowchart TD
+    Y1["Year 1: Foundations of Algebraic Number Theory
+Ideal Class Groups, Dedekind Domains, Minkowski Convex Body Theorems"] --> Y2["Year 2: Algorithmic Group Theory & Coherent Configurations
+Weisfeiler-Leman (k-WL), Babai's Splitter Lemma, Cameron-Palfy Bounds"]
+    Y2 --> Y3["Year 3: Geometry of Numbers & Lattice Reduction
+Hermite SVP, Dual Lattices, Banaszczyk Transfer Theorems, BKZ 2.0 Hierarchy"]
+    Y3 --> Y4["Year 4: Quantum & Classical Reductions
+Quantum Fourier Transform, Regev's SIVP-to-LWE Quantum Reduction, Peikert Classical"]
+    Y4 --> Y5["Year 5: Advanced Post-Quantum Primitives
+Bootstrapping in FHE, Indistinguishability Obfuscation (iO), Threshold Ring-LWE"]
+```
+
+---
+
+### 9.2 Fundamental Mathematical Barriers in Computational Algebra
+
+#### 1. The Sieve Overhead Barrier in High Dimensions
+For the Shortest Vector Problem ($	ext{SVP}$), modern lattice sieving algorithms (e.g., Becker-Ducas-Gama-Laarhoven) achieve asymptotic time complexity $2^{0.292d + o(d)}$. However, the configuration space of kissing numbers in $\mathbb{R}^d$ imposes an information-theoretic lower bound: any configuration of vectors at angular separation $\pi/3$ requires space $\ge 2^{0.2075d}$. Finding a deterministic polynomial-space algorithm achieving time $2^{O(d)}$ remains one of the deepest obstructions in geometry of numbers.
+
+#### 2. The Quantum-to-Classical Reduction Barrier for LWE
+Oded Regev's 2005 breakthrough proved that solving the Learning With Errors ($	ext{LWE}$) problem on average is at least as hard as quantumly solving the worst-case Shortest Independent Vectors Problem ($	ext{SIVP}$) or $	ext{GapSVP}$. The reduction intrinsically uses quantum computation via the continuous Quantum Fourier Transform to construct Gaussian superpositions. Peikert (2009) constructed a classical reduction for non-standard lattice problems, but a purely classical reduction from standard $	ext{GapSVP}$ to $	ext{LWE}$ is blocked by the inability of classical Turing machines to sample from Gaussian lattice superpositions without encountering the exponential sphere-packing barrier.
+
+---
+
+## 10. Five Frontier Unsolved Problems
+
+| Rank | Problem Name | First Formulated | Primary Obstruction | Millennium Impact |
+| :--- | :--- | :--- | :--- | :--- |
+| **F-01** | **Deterministic Polynomial-Time Graph Isomorphism** | Formalized 1970s / Babai (2016) | Coherent configurations of primitive groups; lack of linear-degree permutation reductions | Places GI into $\mathbf{P}$, eliminating intermediate status between $\mathbf{P}$ and $\mathbf{NP}$ |
+| **F-02** | **Strictly Polynomial-Time $n^{O(1)}$-Approximation for Shortest Vector Problem (SVP)** | Minkowski / Lovász (1982) | BKZ exponential block size requirement; Korkine-Zolotarev projective reduction cost | Resolving would either break all lattice cryptography or establish non-classical polynomial duality |
+| **F-03** | **Purely Classical Polynomial Reduction from Worst-Case SIVP to LWE** | Oded Regev (2005) | Inability to classically sample continuous Gaussian superpositions over high-dimensional tori | Establishes classical post-quantum security without relying on quantum hardness assumptions |
+| **F-04** | **Indistinguishability Obfuscation ($i\mathcal{O}$) from Standard Polynomial Hardness Assumptions** | Barak et al. (2001) / Jain et al. (2021) | Current proofs rely on sub-exponential LWE, LPN, and PRG in $\mathbf{NC}^0$ simultaneously | Unlocks universal cryptographic compilation and witness encryption under minimal assumptions |
+| **F-05** | **Non-Interactive Key Exchange (NIKE) without Bilinear Maps or Lattices** | Diffie-Hellman (1976) | CSIDH isogeny path-finding vulnerabilities; lack of commutative trapdoor group actions | Settles whether public-key cryptography fundamentally requires algebraic geometry |
+
+### Problem 1: Deterministic Polynomial-Time Graph Isomorphism
+- **Statement:** Given two graphs $G_1, G_2 = (V, E)$, decide whether there exists a permutation $\pi \in S_n$ such that $(u, v) \in E(G_1) \iff (\pi(u), \pi(v)) \in E(G_2)$ in deterministic time $O(n^k)$ for some constant $k$.
+- **Current Status:** László Babai (2016) proved that Graph Isomorphism is solvable in quasi-polynomial time $n^{O(\log^c n)}$ using the Splitter Lemma and group-theoretic reduction to the Johnson graph. Grohe (2017) proved polynomial-time solvability for graphs of bounded genus.
+- **Deep Connection:** If $	ext{GI} \in \mathbf{P}$, it would confirm that Graph Isomorphism is not $\mathbf{NP}$-intermediate in Ladner's sense, resolving one of the longest-standing open questions in complexity theory.
+
+### Problem 2: Strictly Polynomial-Time $n^{O(1)}$-Approximation for SVP
+- **Statement:** Given a lattice basis $B \in \mathbb{Z}^{n 	imes n}$, compute a non-zero vector $v \in \mathcal{L}(B)$ such that $\|v\|_2 \le n^c \cdot \lambda_1(\mathcal{L})$ in time $	ext{poly}(n)$.
+- **Current Status:** LLL achieves approximation factor $2^{O(n)}$. The Schnorr BKZ algorithm interpolates between polynomial time and exponential time, achieving an approximation factor of $2^{O(n \log \log n / \log n)}$ in polynomial time. All lattice cryptosystems (Kyber, Dilithium, Falcon) rely on the conjectured hardness of approximating SVP to within polynomial factors $n^c$.
+- **Deep Connection:** A polynomial-time algorithm for $n^c$-SVP would immediately break the NIST Post-Quantum Cryptography standards.
+
+---
+
+## 11. Foundational Literature and Landmark Citations
 
 ### Essential Reference Books
 - **Steven D. Galbraith**, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012.
@@ -371,7 +416,7 @@ When noise exceeds the lattice modulus boundary $q/2$, decryption fails.
 
 ---
 
-## 10. Exercises with Fully Worked Solutions
+## 12. Graded Problem Set (Levels 0–5) with Complete Step-by-Step Proofs
 
 ### Exercise 1: LLL Basis Reduction Mechanics
 **Problem**: Consider the 2D lattice basis $b_1 = [1, 2]^T$ and $b_2 = [3, 1]^T$.
