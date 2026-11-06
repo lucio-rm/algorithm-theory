@@ -3,7 +3,7 @@
 **Stage**: `03 — Beyond Theory of Algorithms (Foundational & Adjacent Branches)`  
 **Branch Code**: `03.05` (Branch `05` of `05–08`)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/), [`02-advanced-tda/`](../../02-advanced-tda/), [`03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md`](../other-fields/lattice-algorithms-and-cryptography.md)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Post-PhD Specialized Frontier)  
+**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Doctoral Specialized Frontier)  
 **Verification Cutoff Date**: November 2026
 
 ---

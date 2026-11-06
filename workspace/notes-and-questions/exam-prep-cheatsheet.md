@@ -95,7 +95,7 @@ flowchart TD
 
 ---
 
-## 7. Post-PhD Theoretical Frontier Cheatsheet
+## 7. Frontier Research Challenges Cheatsheet
 
 - **Algorithmic Game Theory**:
   - *Roughgarden's $(\lambda, \mu)$-Smoothness*: $\sum_i C_i(s_i^*, s_{-i}) \le \lambda \text{OPT} + \mu \text{Cost}(s) \implies \text{PoA} \le \frac{\lambda}{1 - \mu}$ holds robustly across Pure Nash, Mixed Nash, Correlated, and Coarse Correlated Equilibria.

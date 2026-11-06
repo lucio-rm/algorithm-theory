@@ -381,7 +381,7 @@ We prove the claim by induction on generation $t$.
 
 ---
 
-### Exercise 6 (Post-PhD Theoretical Depth: Hajek's Cooling Schedule Depth Barrier — Level 5)
+### Exercise 6 (Doctoral Theoretical Depth: Hajek's Cooling Schedule Depth Barrier — Level 5)
 State and prove Hajek's theorem on why any polynomial cooling schedule $T(t) = T_0 / (1 + \alpha t)$ fails to guarantee convergence to the global minimum on a finite landscape with a local minimum of depth $d^* > 0$, whereas the logarithmic schedule $T(t) = \Gamma / \log(t + 2)$ with $\Gamma \ge d^*$ succeeds.
 
 <details>

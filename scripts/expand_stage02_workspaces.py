@@ -296,7 +296,7 @@ def build_workspace_content(meta):
         "Level 1": "Level 1 — Standard Implementation (1 Problem)",
         "Level 2": "Level 2 — Structural Variants & Core Analysis (5 Problems)",
         "Level 4": "Level 4 — Advanced Hardness, Dualities & Lower Bounds (5 Problems)",
-        "Level 5": "Level 5 — Research Frontier & Post-PhD Conjectures (3 Problems)"
+        "Level 5": "Level 5 — Doctoral Frontier & Research Preparation (3 Problems)"
     }
 
     for ex_id, lvl, title, prompt, audit in meta["problems"]:

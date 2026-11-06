@@ -2,11 +2,13 @@
 
 **Repository**: `theory-of-algorithms`  
 **Branch**: `agent/theory-of-algorithms`  
-**Last Updated**: November 5, 2026 (Phase 11 Complete — 100% Finalized)
+**Current Baseline Commit**: `f17a914`  
+**Last Updated**: November 6, 2026  
+**Active Milestone**: Milestone 2 — Workspace Memory Reconciliation and Empirical Audit (Completed)  
 
 ---
 
-## 1. Completed Tasks
+## 1. Completed Tasks & Historical Phases
 
 - **Phase 0: Baseline and Protection (`90a192b`)**: Cleaned `.venv`/`__pycache__`/nested `.git`, initialized repository on `agent/theory-of-algorithms`, and committed 1,277 baseline files.
 - **Phase 1: Full Inventory & Official Course Website Analysis (`f13f4ca`)**: Audited all 1,277 workspace files and both official FIUBA websites; produced `docs/source-inventory.md`, `docs/official-course-material.md`, and `history/0001-initial-audit/`.
@@ -20,65 +22,84 @@
   - Built Stage 01 (Core TDA: all 9 core paradigms with 15–20 diverse exercises Levels 0–5, complete proofs, and standard-library Python code).
   - Built Stage 02 (Advanced TDA: all 11 graduate modules with 10-point analytical structure, mastery checklists, and executable `algorithm.py` companions).
   - Built Stage 03 (Beyond TDA: Algorithmic Game Theory, Information Theory, Computability & Automata, and 9 Connected Field Monographs in `other-fields/`).
-  - Authored root `python` package re-exporting 50 canonical symbols and benchmark suites.
+  - Authored root `python` package re-exporting canonical symbols and benchmark suites.
   - Authored [`docs/gaps.md`](docs/gaps.md) detailing curriculum gap remediation.
   - Recorded [`history/0004-curriculum-construction/`](history/0004-curriculum-construction/).
 - **Phase 5: Scientific Research Frontier (`04-research-frontier/`)**:
   - Built `research-areas/` (6 active frontier surveys), `research-papers/` (52 landmark annotated papers), `open-problems/` (unconditional complexity and optimization conjectures), and `phd-pathways/` (6 doctoral specializations).
-  - Authored [`docs/bibliography.md`](docs/bibliography.md) (1,151 lines cataloguing 97 authoritative works with verified DOIs and bidirectional links) and `data/references.json`.
+  - Authored [`docs/bibliography.md`](docs/bibliography.md) and `data/references.json`.
   - Recorded [`history/0005-research-frontier/`](history/0005-research-frontier/).
 - **Phase 6: HTML Teaching System (`slides/`)**:
   - Built shared offline presentation engine in `slides/shared/` (`slides.css`, `slides.js`, `template.html`) with keyboard navigation, progressive reveal, full-screen mode, and interactive quizzes.
-  - Authored all 13 standalone HTML lecture decks (182 slides total) across Stage 00, Stage 01 (9 core lectures), Stage 02, Stage 03, and Stage 04. Zero `.pptx` files.
+  - Authored standalone HTML lecture decks across all curriculum stages. Zero `.pptx` files.
   - Recorded [`history/0006-html-teaching-system/`](history/0006-html-teaching-system/).
 - **Phase 7: Root Interactive Dashboard (`index.html`)**:
-  - Built offline single-page web application `index.html` featuring View A (The Algorithmic Timeline, 36 milestones 1936–2026) and View B (The Study Roadmap, 36 curriculum nodes across Stages 00–04), modal details, search/filters, and persistent `localStorage` study tracker.
+  - Built offline single-page web application `index.html` featuring View A (The Algorithmic Timeline) and View B (The Study Roadmap), modal details, search/filters, and persistent `localStorage` study tracker.
   - Structured data stores: `data/timeline.json` and `data/study-path.json`.
   - Recorded [`history/0007-root-dashboard/`](history/0007-root-dashboard/).
 - **Phase 8: Testing and Final Review (`5c0d32c`)**:
   - Built validation suite: `scripts/validate_structure.py`, `scripts/validate_html.py`, `tests/test_all_algorithms.py`.
   - Authored comprehensive root `README.md` and MIT `LICENSE`.
-  - Validated 0 broken relative markdown links, 0 forbidden legacy scope contamination terms, 0 HTML errors, and 100% Python test execution pass rate.
   - Recorded [`history/0008-testing-and-final-review/`](history/0008-testing-and-final-review/).
-- **Phase 9: Exercise Standardization, Student Workspace & Frontier Expansion**:
-  - Audited and standardized all foundational and core problem sets (Stages 00 and 01) to **EXACTLY 15 exercises per theme** under the strict requested distribution: 1 Level 0, 1 Level 1, 5 Level 2, 5 Level 4, 3 Level 5 (zero Level 3, zero Level 6). Every problem paired 1-to-1 with complete proofs in `solutions.md` and historical genesis in `fundamentals.md`.
-  - Built dedicated Personal Student Lab in [`workspace/`](workspace/README.md) (`my-solutions/` answer sheets, `notes-and-questions/` inquiry logs and cheatsheets, `sandbox/` Python testbed).
-  - Built new module [`03-beyond-tda/evolutionary-algorithms/`](03-beyond-tda/evolutionary-algorithms/README.md) and companion `evolutionary_algorithms.py` (Genetic Algorithms, Schema Theorem, Differential Evolution, CMA-ES, Simulated Annealing, Ant Colony Optimization, Particle Swarm Optimization; 100% pass rate).
-  - Deepened Algorithmic Game Theory in [`03-beyond-tda/algorithmic-game-theory/`](03-beyond-tda/algorithmic-game-theory/README.md) with Counterfactual Regret Minimization (CFR) on Kuhn Poker, Myerson optimal auction design with revenue curve ironing, and Roughgarden $(\lambda, \mu)$-smoothness.
-  - Deepened Dynamic Programming in [`01-core-tda/dynamic-programming/`](01-core-tda/dynamic-programming/README.md) with Speedups Monograph (`theory/dp-speedups-and-frontiers.md`) and companion `python/dp_speedup_algorithms.py` (Monge quadrangle inequality, Divide & Conquer DP, Knuth $O(n^2)$ OBST, Convex Hull Trick, Li Chao trees, Aliens trick / WQS binary search, Broken-profile grid tilings).
-  - Expanded HTML Lecture Slide System to **31 complete presentations** in [`slides/`](slides/README.md), introducing modular split decks for core lectures: `01a`/`01b`, `02a`/`02b`, `03a`/`03b`, `04a`/`04b`, `05a`/`05b`, `06a`/`06b`, `07a`/`07b`, `08a`/`08b`, `09a`/`09b`.
-  - Expanded Master Bibliography in [`docs/bibliography.md`](docs/bibliography.md) and `data/references.json` to **133 verified primary literature records** with active DOIs.
-  - Recorded [`history/0009-deepening-and-standardization/`](history/0009-deepening-and-standardization/).
-- **Phase 10: Multiverse Algorithmic Universe, Disciplinary Monographs & Mathematical Typography (`e3b7721`)**:
-  - Built the interactive **Multiverse Algorithmic Universe** in [`index.html`](index.html), modeled after the Loki/Avengers branching timeline with glowing celestial SVG graphics and 8 distinct, vibrant non-monochrome color palettes.
-  - Authored 8 comprehensive, graduate-to-post-PhD monographs in [`03-beyond-tda/branches/`](03-beyond-tda/branches/) (360 KB total) across Economics & Game Theory, Biology & Evolutionary Metaheuristics, Physics & Quantum Computation, Cognitive Science & RL, Algebra/Crypto, Information Theory, Distributed Systems, and Geometry/TDA.
-  - Synthesized the master multiverse architecture in [`03-beyond-tda/multiverse-algorithmic-branches.md`](03-beyond-tda/multiverse-algorithmic-branches.md).
-  - Completely sanitized mathematical formatting across all 31 HTML slide decks, reducing raw dollar signs from 63 to exactly **ZERO** with offline Unicode/HTML entities and dynamic typography normalizers.
-  - Audited all mathematical formula delimiter parities across all newly authored files (0 unmatched dollars).
-  - 100% test pass rate across structural, HTML, and Python verification suites.
-- **Phase 11: Multiverse Student Workspaces, Inquiries Journal & Master Bibliography Expansion (`075da6a`)**:
-  - Authored 8 dedicated student exercise workspaces in [`workspace/my-solutions/03-beyond-tda/`](workspace/my-solutions/03-beyond-tda/) covering all 48 problems across the 8 multiverse branches with derivation templates, self-check rubrics, and reference solution cross-links.
-  - Authored [`workspace/notes-and-questions/multiverse-inquiry-journal.md`](workspace/notes-and-questions/multiverse-inquiry-journal.md) mapping cross-disciplinary isomorphisms (Statistical Mechanics, Entropic Regularization, Convex Duality, Lattice Geometry, Impossibility) and tracking open conjectures across all 8 disciplines.
-  - Expanded master bibliography to **141 authoritative references** in [`data/references.json`](data/references.json) and [`docs/bibliography.md`](docs/bibliography.md), adding seminal papers (Babai 2016 Graph Isomorphism, Arıkan 2009 Polar Codes, Fischer-Lynch-Paterson 1985 Consensus Impossibility, Castro-Liskov 1999 PBFT, Cuturi 2013 Entropic Optimal Transport, Krotov-Hopfield 2016 Dense Associative Memory, Dütting et al. 2019 Optimal Auctions, Edelsbrunner et al. 2000 Persistent Homology).
-  - Authored synchronization utility [`scripts/generate_bibliography.py`](scripts/generate_bibliography.py) to guarantee 100% automated consistency between structured JSON and markdown bibliography.
-  - Re-verified repository invariants: 0 broken links, 0 HTML errors, 0 scope contamination terms, 100% test pass rate.
+- **Phase 9: Exercise Standardization, Student Workspace & Frontier Expansion (`history/0009-*/`)**:
+  - Standardized Stage 00 and Stage 01 problem sets to **EXACTLY 15 exercises per theme** under the distribution: 1 Level 0, 1 Level 1, 5 Level 2, 5 Level 4, 3 Level 5.
+  - Built dedicated Personal Student Lab in [`workspace/`](workspace/README.md) (`my-solutions/`, `notes-and-questions/`, `sandbox/`).
+  - Added module [`03-beyond-tda/evolutionary-algorithms/`](03-beyond-tda/evolutionary-algorithms/README.md) and companion `evolutionary_algorithms.py`.
+  - Deepened Algorithmic Game Theory in `03-beyond-tda/algorithmic-game-theory/` and Dynamic Programming Speedups in `01-core-tda/dynamic-programming/`.
+  - Expanded HTML Lecture Slide System to 31 presentations.
+- **Phase 10: Multiverse Algorithmic Universe & Disciplinary Monographs (`e3b7721`)**:
+  - Built the interactive **Multiverse Algorithmic Universe** in [`index.html`](index.html) with celestial SVG graphics and 8 distinct palettes.
+  - Authored 8 doctoral monographs in [`03-beyond-tda/branches/`](03-beyond-tda/branches/).
+  - Authored master multiverse architecture in [`03-beyond-tda/multiverse-algorithmic-branches.md`](03-beyond-tda/multiverse-algorithmic-branches.md).
+  - Sanitized mathematical typography across HTML slide decks (0 raw unparsed dollar signs).
+- **Phase 11: Multiverse Workspaces & Bibliography Expansion (`075da6a`, `history/0010-*/`)**:
+  - Authored 8 dedicated student exercise workspaces in `workspace/my-solutions/03-beyond-tda/`.
+  - Authored `workspace/notes-and-questions/multiverse-inquiry-journal.md`.
+  - Expanded master bibliography to 141 authoritative references and added `scripts/generate_bibliography.py`.
+- **Phase 12: Multiverse Full 12-Branch Expansion & 43 Slide Decks (`54cc998` through `d36f1e4`)**:
+  - Expanded Multiverse branches from 8 to **12 comprehensive monographs** in `03-beyond-tda/branches/`:
+    * Added Branch 09: Proof Complexity & Interactive Proofs (`09-proof-complexity-and-interactive-proofs.md`)
+    * Added Branch 10: Statistical Physics & Spin Glasses (`10-statistical-physics-and-random-structures.md`)
+    * Added Branch 11: Continuous Optimization & Information Geometry (`11-continuous-optimization-and-information-geometry.md`)
+    * Added Branch 12: Formal Verification & Automated Reasoning (`12-formal-verification-and-automated-reasoning.md`)
+  - Added student exercise templates for branches 09–12 in `workspace/my-solutions/03-beyond-tda/`.
+  - Expanded HTML presentation decks in [`slides/`](slides/) to **43 complete decks** (1 prerequisite deck, 27 core decks including modular split decks 01a/01b through 09a/09b, 4 advanced TDA decks, 8 multiverse branch decks, 3 research frontier decks).
+  - Expanded Master Bibliography in `data/references.json` and `docs/bibliography.md` to **187 primary scientific references** (169 with active DOIs, 56 arXiv IDs).
+- **Phase 13: Permanent Workspace Rules & Teamwork Agent Infrastructure (`f17a914` & Milestones 1–2)**:
+  - Formulated permanent workspace rules in [`AGENTS.md`](AGENTS.md) (261 lines) governing Git isolation, scientific integrity, pedagogical progression, and multi-agent coordination.
+  - **Milestone 1 Completed**: Established 6 custom CLI-native agents in `.agents/agents/` (`research-scientist`, `mathematical-auditor`, `pedagogy-specialist`, `curriculum-architect`, `html-lecture-designer`, `industry-researcher`) and 4 procedural skills in `.agents/skills/` (`deep-topic-study`, `paper-investigation`, `html-lecture-review`, `integrative-project-design`).
+  - **Milestone 2 Completed**:
+    * Established project roadmap in [`roadmap.md`](roadmap.md).
+    * Established dedicated research ledger in [`research-ledger/`](research-ledger/) (`README.md`, `ledger.md`) indexing all 187 verified publications with formal classifications.
+    * Synchronized bibliography across `data/references.json` (187), `research-ledger/` (187), and `docs/bibliography.md` (187).
+    * Updated `history/README.md` indexing all 11 iterations (`0001` through `0011`) with Completed status.
+    * Reconciled execution state in `state.md`.
+    * Updated `docs/curriculum-map.md` with branches 09–12.
+    * Sanitized `data/study-path.json` and `index.html` to purge invented demographic statistics and "Post-PhD" tier labels in strict compliance with `AGENTS.md` Rules 4, 8, and 10.
+    * Sanitized residual "Post-PhD" headings across `workspace/my-solutions/02-advanced-tda/*.md` and `03-beyond-tda/branches/`.
+    * Standardized Stage 02 modules with 15-problem layout (165 problems total: 1 L0, 1 L1, 5 L2, 5 L4, 3 L5).
+    * Initialized portfolio practical projects under `workspace/projects/` (`01-stream-telemetry`, `02-dispatch-pacing`).
+    * Expanded unit test suite in `tests/test_all_algorithms.py` to 15 tests.
+    * Documented empirical audit in `history/0011-workspace-reconciliation-and-audit/`.
 
 ---
 
 ## 2. Validation Metrics & Verification Results
 
-| Metric | Result | Status |
+| Metric | Current Repository Reality | Status |
 | :--- | :--- | :---: |
 | **Language Consistency** | 100% English across all documentation, code, slides, and commits | PASSED |
-| **Programming Language** | Pure Python 3 standard library only (zero external packages) | PASSED |
-| **Presentations Format** | 24 HTML decks (0 `.pptx` files) | PASSED |
+| **Programming Language** | Pure Python 3 standard library only (zero external dependencies) | PASSED |
+| **Presentations Format** | **43 standalone HTML decks** in `slides/` (0 `.pptx` files) | PASSED |
 | **Scope Contamination** | 0 occurrences in active theory, code, and presentations | PASSED |
-| **Exercise Distribution** | Exactly 15 exercises per topic (1 L0, 1 L1, 5 L2, 5 L4, 3 L5) | PASSED |
-| **Markdown Relative Links** | 0 broken relative links across all files | PASSED |
-| **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` | PASSED |
-| **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` (8 test suites) | PASSED |
-| **End-to-End Script Execution** | All companion scripts in Stages 00..03 and workspace exit with code 0 | PASSED |
-| **Scientific Bibliography** | 115 verified works with active DOIs and bidirectional links | PASSED |
+| **Exercise Distribution** | **Stages 00, 01 & 02**: Exactly 15 exercises/module across all 5 Stage 00, 9 Stage 01, and 11 Stage 02 modules (165 Stage 02 problems: 1 L0, 1 L1, 5 L2, 5 L4, 3 L5 with separate hints and complete solutions).<br>**Stage 03**: 6–11 exercises per monograph, 3–6 per standalone module. | PASSED / STANDARDIZED |
+| **Markdown Relative Links** | 0 broken relative links across all markdown files | PASSED |
+| **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` across 43 slide decks and `index.html` | PASSED |
+| **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` (20 tests passing in ~0.23s, covering AST compilation across all repository files, AVL trees, Disjoint Sets, Karatsuba, DP speedups, Dinic flow, Lemke-Howson, CMA-ES, Matroids, Count-Min sketch, 3SUM, Vertex Cover FPT, Ski Rental, Dynamic Connectivity HDT, SDP & SoS hierarchies, Cutting Planes & Lift-and-Project, Dynamic & Nearly-Linear Flows, Sublinear Algorithms & Property Testing, Metric Embeddings & FRT, and Curriculum inspector). Full 11-module Stage 02 advanced algorithm coverage. | PASSED |
+| **End-to-End Script Execution** | All companion scripts in Stages 00–03 and `workspace/` execute with exit code 0 | PASSED |
+| **Scientific Bibliography & Ledger** | **187 primary scientific works** indexed in `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md` (169 with verified DOIs, 56 with arXiv identifiers, 100% with canonical URLs). | PASSED |
+| **Multiverse Disciplinary Monographs** | **12 comprehensive monographs** in `03-beyond-tda/branches/` (Branches 01–12) | PASSED |
+| **Demographic Rarity & Tier Integrity** | Zero invented demographic population counts; Levels 0–5 defined strictly by pedagogical difficulty; Level 6 reserved as internal label for unresolved Frontier Research Challenges per `AGENTS.md` Rules 4 & 8. | PASSED |
 
 ---
 
@@ -86,27 +107,38 @@
 
 ```text
 theory-of-algorithms/
-├── workspace/                     # Dedicated Personal Student Lab & Learning Environment
-├── 00-prerequisites/             # Stage 00: Foundations, Data Structures, Graphs, Elementary
-├── 01-core-tda/                   # Stage 01: 9 Core TDA Paradigms (FIUBA Baseline + Extensions)
-├── 02-advanced-tda/               # Stage 02: 11 Advanced Algorithmic Paradigms
-├── 03-beyond-tda/                 # Stage 03: AGT, Evolutionary, Info Theory, Computability, 9 Connected Fields
-├── 04-research-frontier/          # Stage 04: Research Areas, Landmark Papers, Open Problems, PhD
-├── data/                          # Structured JSON (references, timeline, study-path)
-├── docs/                          # Intellectual provenance, curriculum map, mathematical audits
-├── history/                       # Detailed iteration logs (0001 through 0009)
-├── python/                        # Reference algorithms, benchmarks, top-level package
-├── scripts/                       # Integrity and structural validation tooling
-├── slides/                        # 20 complete offline HTML lecture presentations
-├── tests/                         # Automated test suites
-├── index.html                     # Offline interactive root dashboard
+├── .agents/                       # Permanent CLI-native agent specifications and procedural skills
+│   ├── agents/                   # 6 custom agents (research-scientist, mathematical-auditor, etc.)
+│   ├── skills/                   # 4 procedural skills (deep-topic-study, paper-investigation, etc.)
+│   └── teamwork/                 # Teamwork coordination metadata and execution records
+├── 00-prerequisites/             # Stage 00: Foundations, Data Structures, Graphs, Elementary (5 modules)
+├── 01-core-tda/                   # Stage 01: 9 Core TDA Paradigms (D&C, Greedy, Backtracking, DP, LP, Flows, etc.)
+├── 02-advanced-tda/               # Stage 02: 11 Advanced Algorithmic Paradigms (Matroids, Treewidth, SDP, Flows, etc.)
+├── 03-beyond-tda/                 # Stage 03: 12 Doctoral Multiverse Monographs in branches/, 4 Standalone, 9 Connected Fields
+├── 04-research-frontier/          # Stage 04: Research Areas (6 surveys), Landmark Papers, Open Problems, PhD Tracks
+├── data/                          # Structured JSON: references.json (187 papers), timeline.json, study-path.json
+├── docs/                          # Intellectual provenance, curriculum-map.md, bibliography.md, mathematical audits
+├── history/                       # Detailed iteration logs (0001 through 0011)
+├── python/                        # Reference algorithms, benchmarks, top-level package re-exports
+├── research-ledger/               # Canonical scientific publication ledger (README.md, ledger.md)
+├── roadmap.md                     # Strategic project roadmap (Workstreams 1–5, Milestones M1–M5)
+├── scripts/                       # Integrity, structural, and HTML validation tooling
+├── slides/                        # 43 complete offline HTML lecture presentations and shared presentation engine
+├── tests/                         # Automated unit test suites (tests/test_all_algorithms.py, 20 tests)
+├── workspace/                     # Dedicated Personal Student Lab (projects/, my-solutions/, notes-and-questions/, sandbox/)
+│   └── projects/                 # Integrative practical projects (01-stream-telemetry/, 02-dispatch-pacing/)
+├── index.html                     # Offline interactive root dashboard (Multiverse Universe, Roadmap, Timeline)
+├── AGENTS.md                      # Permanent workspace rules and research integrity mandates
 ├── README.md                      # Primary repository documentation
 ├── LICENSE                        # MIT License
-└── state.md                       # Current execution state (this file)
+└── state.md                       # Current repository execution state (this file)
 ```
 
 ---
 
-## 4. Final Conclusion
+## 4. Current Execution Priorities
 
-The transformation of the repository into `theory-of-algorithms` is 100% complete, scientifically rigorous, and fully verified.
+1. **Milestones 1 & 2 (Completed)**: Permanent agent infrastructure established (`.agents/`), canonical roadmap established (`roadmap.md`), research ledger synchronized to 187 publications (`research-ledger/`), history index updated (`history/README.md`), and demographic rarity & Post-PhD nomenclature sanitized.
+2. **Milestone 3 (Completed)**: Multiverse Dashboard visual overhaul (resolved SVG collisions between branches, deduplicated toolbar buttons/functions, unique IDs) and mobile touch presentation upgrades in `slides.js` / `slides.css` with zero unparsed LaTeX.
+3. **Milestone 4 (Completed)**: Standardized 15-problem layout (`exercises/problems.md` and `exercises/solutions.md`) across all 11 Stage 02 modules (165 problems, 165 hints, 165 solutions with runnable Python harnesses), decoupled from monographs.
+4. **Milestone 5 (Completed)**: Practical projects established in `workspace/projects/` (`01-stream-telemetry`, `02-dispatch-pacing`); master unit test suite expanded to 20 tests covering all 11 Stage 02 modules directly in `tests/test_all_algorithms.py`; 100% pass across validation battery.

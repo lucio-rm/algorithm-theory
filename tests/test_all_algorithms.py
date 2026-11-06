@@ -9,6 +9,8 @@ import unittest
 import py_compile
 import pathlib
 import sys
+import math
+import random
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -228,6 +230,238 @@ class TestWorkspaceSandbox(unittest.TestCase):
         self.assertTrue(hasattr(top, "AVLTree"))
         self.assertTrue(hasattr(top, "Dinic"))
         self.assertTrue(hasattr(top, "karatsuba_multiply"))
+
+def _load_mod(mod_name, file_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(mod_name, file_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+class TestStage02AdvancedAlgorithms(unittest.TestCase):
+    def test_matroids(self):
+        mat_path = ROOT / "02-advanced-tda" / "matroid-and-submodular-optimization" / "submodular_and_matroids.py"
+        if not mat_path.exists():
+            self.skipTest("submodular_and_matroids.py missing")
+        sm = _load_mod("mod_matroids", mat_path)
+
+        umat = sm.UniformMatroid(ground_set=[1, 2, 3, 4, 5], k=3)
+        weights = {1: 10, 2: 50, 3: 20, 4: 40, 5: 30}
+        base, weight = sm.rado_edmonds_greedy(umat, weights)
+        self.assertEqual(base, {2, 4, 5})
+        self.assertEqual(weight, 120.0)
+
+    def test_streaming_sketches(self):
+        stream_path = ROOT / "02-advanced-tda" / "streaming-algorithms-and-linear-sketches" / "streaming_sketches.py"
+        if not stream_path.exists():
+            self.skipTest("streaming_sketches.py missing")
+        ss = _load_mod("mod_streaming", stream_path)
+
+        cms = ss.CountMinSketch(width=128, depth=7, seed=42)
+        for _ in range(100):
+            cms.update(101, 1)
+        for _ in range(50):
+            cms.update(202, 1)
+        self.assertGreaterEqual(cms.query(101), 100)
+        self.assertGreaterEqual(cms.query(202), 50)
+
+    def test_fine_grained_complexity(self):
+        fgc_path = ROOT / "02-advanced-tda" / "fine-grained-complexity" / "algorithm.py"
+        if not fgc_path.exists():
+            self.skipTest("fine-grained algorithm.py missing")
+        fgc = _load_mod("mod_fgc", fgc_path)
+
+        triple = fgc.ThreeSumSolver.solve_two_pointer([-15, -10, -5, 0, 5, 10, 15])
+        self.assertIsNotNone(triple)
+        self.assertEqual(sum(triple), 0)
+
+    def test_parameterized_algorithms(self):
+        param_path = ROOT / "02-advanced-tda" / "parameterized-algorithms-and-treewidth" / "algorithm.py"
+        if not param_path.exists():
+            self.skipTest("parameterized algorithm.py missing")
+        param = _load_mod("mod_param", param_path)
+
+        edges = [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)]
+        adj = {i: set() for i in range(4)}
+        for u, v in edges:
+            adj[u].add(v)
+            adj[v].add(u)
+        sol = param.VertexCoverFPT.bounded_search_tree(adj, k=2)
+        self.assertIsNotNone(sol)
+        self.assertLessEqual(len(sol), 2)
+
+    def test_online_algorithms(self):
+        online_path = ROOT / "02-advanced-tda" / "online-and-learning-augmented-algorithms" / "algorithm.py"
+        if not online_path.exists():
+            self.skipTest("online algorithm.py missing")
+        online = _load_mod("mod_online", online_path)
+
+        sr = online.SkiRental(B=10)
+        cost, ratio = sr.deterministic_classical(y=15)
+        self.assertEqual(cost, 19)
+
+    def test_dynamic_connectivity(self):
+        dc_path = ROOT / "02-advanced-tda" / "dynamic-graph-algorithms-and-cell-probe" / "dynamic_connectivity.py"
+        if not dc_path.exists():
+            self.skipTest("dynamic_connectivity.py missing")
+        dc = _load_mod("mod_dc", dc_path)
+
+        hdt = dc.HDTDynamicConnectivity(5)
+        hdt.insert_edge(0, 1)
+        hdt.insert_edge(1, 2)
+        self.assertTrue(hdt.connected(0, 2))
+        self.assertFalse(hdt.connected(0, 3))
+        hdt.delete_edge(1, 2)
+        self.assertFalse(hdt.connected(0, 2))
+
+    def test_convex_hierarchies_sdp_and_sos(self):
+        sdp_path = ROOT / "02-advanced-tda" / "convex-hierarchies-sdp-and-sos" / "algorithm.py"
+        if not sdp_path.exists():
+            self.skipTest("convex-hierarchies algorithm.py missing")
+        sdp = _load_mod("mod_sdp", sdp_path)
+
+        # 1. Pseudo-expectation moment matrix verification
+        verifier = sdp.PseudoExpectationVerifier(n=3)
+        valid_M = [
+            [1.0, 0.2, -0.1, 0.0],
+            [0.2, 1.0, 0.05, 0.1],
+            [-0.1, 0.05, 1.0, -0.2],
+            [0.0, 0.1, -0.2, 1.0],
+        ]
+        is_valid, _ = verifier.verify_valid_moment_matrix(valid_M)
+        self.assertTrue(is_valid)
+
+        invalid_M = [
+            [1.0, 0.9, 0.9, 0.9],
+            [0.9, 1.0, -0.9, -0.9],
+            [0.9, -0.9, 1.0, -0.9],
+            [0.9, -0.9, -0.9, 1.0],
+        ]
+        is_invalid, _ = verifier.verify_valid_moment_matrix(invalid_M)
+        self.assertFalse(is_invalid)
+
+        # 2. Goemans-Williamson Max-Cut SDP relaxation & rounding on 5-cycle
+        c5_edges = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 4, 1.0), (4, 0, 1.0)]
+        gw = sdp.GoemansWilliamsonMaxCut(5, c5_edges, seed=42)
+        _, opt_val = gw.exact_max_cut_brute_force()
+        self.assertEqual(opt_val, 4.0)
+        v = gw.solve_sdp_projected_gradient(iterations=100, lr=0.08)
+        sdp_val = gw.sdp_objective_value(v)
+        self.assertGreaterEqual(sdp_val, opt_val - 1e-3)
+        cut, cut_w = gw.random_hyperplane_round(v, trials=50)
+        self.assertGreaterEqual(cut_w, 0.87856 * opt_val)
+
+    def test_cutting_planes_and_lift_and_project_hierarchies(self):
+        cplp_path = ROOT / "02-advanced-tda" / "cutting-planes-and-lift-and-project-hierarchies" / "algorithm.py"
+        if not cplp_path.exists():
+            self.skipTest("cutting-planes algorithm.py missing")
+        cplp = _load_mod("mod_cplp", cplp_path)
+
+        Frac = cplp.Frac
+        # Exact rational simplex tableau
+        A = [
+            [Frac(2), Frac(1), Frac(1), Frac(0)],
+            [Frac(1), Frac(2), Frac(0), Frac(1)],
+        ]
+        b = [Frac(5), Frac(5)]
+        c = [Frac(-1), Frac(-1), Frac(0), Frac(0)]
+        simplex = cplp.SimplexTableau(A, b, c)
+        self.assertTrue(simplex.solve())
+        sol = simplex.get_solution()
+        self.assertEqual(sol[0], Frac(5, 3))
+        self.assertEqual(sol[1], Frac(5, 3))
+
+        cut_coeffs, cut_rhs = simplex.generate_gomory_cut(0)
+        self.assertEqual(cut_rhs, Frac(2, 3))
+
+        # Chvatal-Gomory closure on C_5
+        c5_edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)]
+        cg_c5 = cplp.ChvatalGomoryVertexCover(5, c5_edges)
+        self.assertEqual(cg_c5.fractional_lp_optimum(), Frac(5, 2))
+        _, rhs = cg_c5.odd_cycle_chvatal_cut([0, 1, 2, 3, 4])
+        self.assertEqual(rhs, 3)
+
+    def test_dynamic_and_nearly_linear_flows(self):
+        flow_path = ROOT / "02-advanced-tda" / "dynamic-and-nearly-linear-flows" / "algorithm.py"
+        if not flow_path.exists():
+            self.skipTest("dynamic-and-nearly-linear-flows algorithm.py missing")
+        dyn = _load_mod("mod_dynflows", flow_path)
+
+        # 1. Ford-Fulkerson temporally repeated dynamic flow
+        net = dyn.DynamicFlowNetwork(n=4, source=0, sink=3, horizon=10)
+        net.add_edge(0, 1, 4.0, 1)
+        net.add_edge(1, 3, 4.0, 2)
+        net.add_edge(0, 2, 3.0, 2)
+        net.add_edge(2, 3, 3.0, 2)
+        total_flow, paths = net.compute_max_dynamic_flow()
+        self.assertEqual(total_flow, 46.0)
+        self.assertEqual(len(paths), 2)
+
+        # 2. Electrical flow solver via Laplacian CG
+        res_edges = [
+            (0, 1, 1.0),
+            (0, 2, 2.0),
+            (1, 3, 2.0),
+            (2, 3, 1.0),
+            (1, 2, 1.0),
+        ]
+        elec = dyn.ElectricalFlowSolver(n=4, edges=res_edges)
+        b_ext = [3.0, 0.0, 0.0, -3.0]
+        phi = elec.solve_potentials_cg(b_ext)
+        currents = elec.compute_currents(phi)
+        passed, kcl_err, kvl_err = elec.verify_kirchhoff_laws(phi, currents, b_ext)
+        self.assertTrue(passed)
+        self.assertLess(kcl_err, 1e-4)
+        self.assertLess(kvl_err, 1e-4)
+
+    def test_sublinear_algorithms_and_property_testing(self):
+        sublin_path = ROOT / "02-advanced-tda" / "sublinear-algorithms-and-property-testing" / "algorithm.py"
+        if not sublin_path.exists():
+            self.skipTest("sublinear algorithm.py missing")
+        sublin = _load_mod("mod_sublin", sublin_path)
+
+        # 1. Monotonicity tester
+        sorted_arr = [float(i * 3) for i in range(1000)]
+        mono_tester = sublin.MonotonicityTester(sorted_arr, seed=42)
+        self.assertTrue(mono_tester.test_monotonicity(eps=0.1))
+
+        # 2. Dense graph bipartiteness tester (GGR 1998)
+        query_bipartite = lambda u, v: (u < 50 <= v) or (v < 50 <= u)
+        ggr_bip = sublin.DenseGraphPropertyTester(100, query_bipartite, seed=42)
+        self.assertTrue(ggr_bip.test_bipartite(eps=0.1))
+
+        query_clique = lambda u, v: u != v
+        ggr_clique = sublin.DenseGraphPropertyTester(100, query_clique, seed=42)
+        self.assertFalse(ggr_clique.test_bipartite(eps=0.1))
+
+        # 3. Distribution uniformity tester
+        domain = 200
+        rng = random.Random(42)
+        unif_sampler = lambda: rng.randrange(0, domain)
+        dist_tester = sublin.DistributionUniformityTester(unif_sampler, domain, seed=42)
+        is_unif, _, _ = dist_tester.test_uniform(eps=0.3)
+        self.assertTrue(is_unif)
+
+    def test_metric_embeddings_bourgain_and_frt(self):
+        emb_path = ROOT / "02-advanced-tda" / "metric-embeddings-bourgain-and-frt" / "algorithm.py"
+        if not emb_path.exists():
+            self.skipTest("metric-embeddings algorithm.py missing")
+        emb = _load_mod("mod_emb", emb_path)
+
+        # 1. Johnson-Lindenstrauss dimension reduction
+        rng = random.Random(42)
+        pts = [[rng.gauss(0, 1) for _ in range(50)] for _ in range(15)]
+        proj = emb.JohnsonLindenstrauss.project(pts, target_dim=150, seed=123)
+        self.assertEqual(len(proj), 15)
+        self.assertEqual(len(proj[0]), 150)
+
+        # 2. FRT Tree Metric Embedding dominance on C_8
+        n_c = 8
+        D_c = [[min(abs(i - j), n_c - abs(i - j)) for j in range(n_c)] for i in range(n_c)]
+        frt = emb.FRTTreeEmbedding(D_c, seed=42)
+        avg_stretch, is_dominating = frt.evaluate_expected_distortion(num_trees=25)
+        self.assertTrue(is_dominating)
+        self.assertLess(avg_stretch, 4.0 * math.log2(n_c))
 
 class TestCurriculumTools(unittest.TestCase):
     def test_inspect_curriculum(self):

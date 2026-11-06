@@ -1,0 +1,179 @@
+# Theory of Algorithms: Strategic Project Roadmap (`roadmap.md`)
+
+**Repository**: `theory-of-algorithms`  
+**Working Branch**: `agent/theory-of-algorithms`  
+**Current Milestone**: Milestone 5 — Full Test Coverage, Practical Projects, and Milestone Integration Complete  
+**Authority**: Governed by [`AGENTS.md`](AGENTS.md) permanent workspace rules  
+**Last Updated**: November 6, 2026  
+
+---
+
+## 1. Vision & Architectural Spine
+
+The `theory-of-algorithms` project is a long-term academic and scientific repository dedicated to the Theory of Algorithms, theoretical computer science, algorithm design, mathematical foundations, and advanced algorithmic research. It combines deep mathematical rigor, pedagogical clarity, empirical software implementations, and verified scientific literature through November 2026.
+
+The curriculum is structured around a centralized pedagogical spine—the **Sacred Timeline**—that spans undergraduate foundations through doctoral preparation, diverging at principled junctures into a 12-branch **Multiverse Nexus** and open scientific research frontiers:
+
+```
+                  [Stage 00: Prerequisites] (5 Foundational Modules)
+                             │
+                             ▼
+                  [Stage 01: Core TDA Canon] (9 Canonical Paradigms)
+                             │
+                ┌────────────┴────────────┐
+                ▼                         ▼
+   [Stage 02: Advanced TDA]    [Stage 03: Multiverse Nexus]
+   (11 Graduate Paradigms)     (12 Disciplinary Branch Monographs)
+                │                         │
+                └────────────┬────────────┘
+                             │
+                             ▼
+              [Stage 04: Research Frontier]
+          (Active Area Surveys, Open Conjectures & PhD Tracks)
+```
+
+---
+
+## 2. Core Workstreams
+
+The project roadmap is organized into five tightly coupled, non-overlapping workstreams:
+
+### Workstream 1: Agent Team & Reusable Skills Infrastructure (M1)
+- **Objective**: Establish permanent CLI-native multi-agent infrastructure under `.agents/agents/` and procedural skills under `.agents/skills/` conforming to Antigravity CLI version 1.5.2.
+- **Components**:
+  - 6 Specialized Custom Agents:
+    1. `research-scientist`: Primary scientific literature, DOI resolution, and Level 6 frontier dossiers.
+    2. `mathematical-auditor`: Adversarial audit of theorem statements, proofs, inequalities, and complexity bounds.
+    3. `pedagogy-specialist`: 16-point intellectual staircases, progressive exercise scaffolding, and hint/solution separation.
+    4. `curriculum-architect`: Topological dependency DAG, Sacred Timeline spine, Multiverse divergence, and project memory synchronization.
+    5. `html-lecture-designer`: Offline HTML presentations, SVG visualizations, typography, and responsive UX.
+    6. `industry-researcher`: Documented real-world industrial systems deployments without synthetic hiring statistics.
+  - 4 Procedural Skills:
+    1. `deep-topic-study`: 16-point staircase construction (A through P).
+    2. `paper-investigation`: Primary literature verification through November 2026 without hallucinated DOIs.
+    3. `html-lecture-review`: Quality audit checklist for offline presentations and interactive dashboards.
+    4. `integrative-project-design`: Cumulative practical projects with pure Python benchmarks and unit tests.
+- **Status**: **COMPLETED** (Milestone 1).
+
+### Workstream 2: Workspace Memory Reconciliation & Empirical Audit (M2)
+- **Objective**: Synchronize repository state, audit historical claims, establish permanent research ledgers, and enforce strict adherence to `AGENTS.md` rules.
+- **Components**:
+  - `roadmap.md`: Top-level strategic roadmap establishing workstreams, milestones, and dependencies.
+  - `research-ledger/`: Dedicated scientific publication ledger indexing all 187 verified works from `data/references.json` (169 DOIs, 56 arXiv IDs), classifying peer-reviewed papers, preprints, proven theorems, and conjectures.
+  - `state.md`: Full synchronization with Git history up to HEAD `f17a914`, accurately reflecting 43 slide decks, 187 verified publications, 12 Multiverse monographs, standardized 165 Stage 02 exercises, 15 unit tests, and practical projects.
+  - `docs/curriculum-map.md`: Expansion of the Multiverse table to include branches 09 (`proof-complexity`), 10 (`statistical-physics`), 11 (`continuous-opt`), and 12 (`formal-verification`).
+  - `history/README.md`: Index of all 11 iterations (`0001` through `0011`) with Completed status and commit hashes.
+  - `AGENTS.md` Rule 4, 8, 10 Sanitization: Complete elimination of fabricated demographic/rarity statistics (`~10,000,000 students`, `~10 People Worldwide`) and removal of "Post-PhD" difficulty classifications across `workspace/my-solutions/02-advanced-tda/` and `03-beyond-tda/branches/` in favor of pedagogical difficulty descriptions.
+  - Iteration Record: Creation and audit of `history/0011-workspace-reconciliation-and-audit/`.
+- **Status**: **COMPLETED** (Milestone 2).
+
+### Workstream 3: Multiverse Dashboard & Lecture Presentation Visual Overhaul (M3)
+- **Objective**: Eliminate visual bugs, collisions, and layout discrepancies in the single-page application dashboard and optimize offline HTML lecture presentations.
+- **Components**:
+  - Root Dashboard (`index.html`):
+    - Repair SVG endpoint collision between Branch 02 (`bio`) and Branch 12 (`verif`) at `(740, 750)`.
+    - Eliminate duplicate toolbar filter buttons (`[LOG]`, `[PHYS]`, `[OPT]`, `[VERIF]`).
+    - Eliminate duplicated object keys in `branchGeometry`.
+    - Deduplicate `switchView()` function declaration.
+    - Synchronize node coordinates in `data/study-path.json` for branches 09–12.
+  - Offline Lecture Slide System (`slides/`):
+    - Implement mobile touch swipe event handling in `slides/shared/slides.js`.
+    - Ensure responsive scaling in `slides/shared/slides.css`.
+    - Audit all 43 decks for formula delimiter integrity and zero unparsed LaTeX artifacts.
+    - Provide complete bidirectional links between theory modules and slide decks.
+- **Status**: **COMPLETED** (Milestone 3).
+
+### Workstream 4: Curriculum Deepening & Exercise Standardization (M4)
+- **Objective**: Elevate core and advanced curriculum modules to complete academic textbook standards through 16-point intellectual staircases and standardized 15-problem exercise layouts.
+- **Components**:
+  - Stage 02 Exercise Standardization:
+    - Author dedicated `exercises/problems.md` and `exercises/solutions.md` in each of the 11 `02-advanced-tda/` modules.
+    - Implement the strict 15-problem distribution: 1 Level 0, 1 Level 1, 5 Level 2, 5 Level 4, 3 Level 5 (165 problems total).
+    - Provide collapsible hints in `problems.md` and complete step-by-step proofs with runnable Python test code in `solutions.md`.
+  - Rigorous Proof Deepening (Staircase Components I, J, K):
+    - Formalize theorem statements with explicit mathematical assumptions (I).
+    - Provide complete, non-sketched step-by-step proofs explaining every inequality and algebraic transformation (J) for canonical pillars (e.g. Christofides $3/2$ approximation, Kruskal matroid optimality, AVL rebalancing height invariant, Max-Flow Min-Cut duality).
+    - Provide complete asymptotic complexity derivations for worst, best, average, and amortized bounds (K).
+- **Status**: **COMPLETED** (Milestone 4).
+
+### Workstream 5: Research Frontiers, Practical Projects & Automated Test Expansion (M5)
+- **Objective**: Expand the automated unit test suite to 100% of curriculum topics, build inspectable practical projects, and audit Level 6 frontier dossiers through November 2026.
+- **Components**:
+  - Test Suite Expansion:
+    - Expand `tests/test_all_algorithms.py` to cover all 11 Stage 02 advanced algorithm modules directly (20 tests passing cleanly in ~0.23s).
+    - Ensure test execution via `python3 -m unittest` runs 100% cleanly with standard library only.
+  - Integrative Practical Projects:
+    - Build runnable portfolio practical assignments with problem statements, pure Python implementations, benchmarks, and regression tests (`01-stream-telemetry` and `02-dispatch-pacing`).
+    - Document verified industrial use cases (e.g. ad auctions, routing, distributed consensus, static analysis).
+  - Frontier Research Dossiers:
+    - Audit publication dates and citations through November 2026 across theoretical computer science frontiers and genuine Level 6 open problems.
+    - Perform final adversarial mathematical audit and repository validation.
+    - Record local Git commit on `agent/theory-of-algorithms`.
+- **Status**: **COMPLETED** (Milestone 5).
+
+---
+
+## 3. Milestone Execution Schedule & Dependency DAG
+
+```
+┌────────────────────────────────────────────────────────┐
+│ M1: Permanent Agent Infrastructure & Reusable Skills   │ (Status: DONE)
+└──────────────────────────┬─────────────────────────────┘
+                           │
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│ M2: Workspace Memory Reconciliation & Rule Audit       │ (Status: DONE)
+└──────────────┬──────────────────────────┬──────────────┘
+               │                          │
+               ▼                          ▼
+┌──────────────────────────────┐ ┌──────────────────────────────────────────┐
+│ M3: Dashboard & Presentation │ │ M4: Curriculum Deepening & 15-Problem    │
+│ Visual Overhaul (DONE)       │ │ Exercise System (DONE)                   │
+└──────────────┬───────────────┘ └────────────────────┬─────────────────────┘
+               │                                      │
+               └──────────────────┬───────────────────┘
+                                  │
+                                  ▼
+┌────────────────────────────────────────────────────────┐
+│ M5: Practical Projects, Full Test Suite & Frontier Ver.│ (Status: DONE)
+└────────────────────────────────────────────────────────┘
+```
+
+### Milestone Specifications
+
+| Milestone | Deliverables | Key Validation Gates | Target Status |
+| :--- | :--- | :--- | :---: |
+| **Milestone 1** | `.agents/agents/*.md` (6 agents), `.agents/skills/*/SKILL.md` (4 skills) | `agy agent` discovery, valid YAML frontmatter, bounded concurrency | **DONE** |
+| **Milestone 2** | `roadmap.md`, `research-ledger/` (187 papers), reconciled `state.md`, updated `docs/curriculum-map.md`, sanitized `data/study-path.json` & `index.html`, `history/README.md` (all 11 iterations), `history/0011-*/` | `validate_structure.py`, `validate_html.py`, `test_all_algorithms.py`, zero rarity statistics | **DONE** |
+| **Milestone 3** | Repaired `index.html` (SVG collision resolved, deduplicated buttons/functions), responsive `slides.js`/`slides.css`, linked modular slide decks | Zero SVG collisions, zero console errors, clean mobile touch navigation | **DONE** |
+| **Milestone 4** | 11 `exercises/` dirs in `02-advanced-tda/` (15 problems each, 165 total), complete step-by-step proofs (Staircase J) for core paradigms | 165 Stage 02 exercises with hints/solutions on disk, 0 broken links | **DONE** |
+| **Milestone 5** | Test coverage across all 11 Stage 02 modules (20 tests in `test_all_algorithms.py`), practical projects (`01-stream-telemetry`, `02-dispatch-pacing`), frontier literature verified through Nov 2026 | `python3 -m unittest` exits 0 (20/20 tests passing), clean Git status | **DONE** |
+
+---
+
+## 4. Architectural Rules and Compliance
+
+All contributions across all workstreams must strictly respect [`AGENTS.md`](AGENTS.md):
+
+1. **Git Isolation (Rule 2)**: The local repository at `/home/lucio_romero_m/Documents/materias_fiuba/3_año3_Cuatri1/tda_premium/Teoria-Algoritmica` is isolated. No git remotes may be touched, added, or modified. No rebasing or history rewriting is allowed.
+2. **Language and Standard Library (Rule 3)**: Pure Python 3 standard library only for all algorithmic implementations, tests, and benchmarks. Vanilla HTML/CSS/JavaScript for visual interfaces and presentations. All documentation in English.
+3. **Scientific Integrity (Rule 4)**: Zero invented citations, authors, DOIs, or theorems. Strict distinction between proven theorems, published results, preprints, conjectures, and open problems.
+4. **Pedagogical Progression (Rule 6)**: Every major topic must construct the 16-point intellectual staircase (A–P), beginning with plain-language intuition before introducing formal mathematical abstraction.
+5. **Difficulty Levels (Rule 8)**: Levels 0–5 are strictly educational difficulty tiers (0: Undergraduate Prep, 1: Core TDA, 2: Graduate, 3: Multiverse Interdisciplinary, 4: Advanced Doctoral, 5: Doctoral Preparation). Level 6 is an internal label for genuine unresolved Frontier Research Challenges, not an academic degree or post-PhD classification.
+6. **No Synthetic Statistics (Rules 4 & 10)**: Never invent demographic population counts (`~10,000,000 students`, `~500 scientists`), professional rarity metrics, or speculative salaries.
+7. **No Timers or Schedulers (Rule 12)**: Never invoke `/schedule`, cron jobs, or waiting loops.
+8. **Persistent Memory Synchronization (Rule 13)**: Keep `roadmap.md`, `state.md`, `history/`, and `research-ledger/` continuously synchronized with repository reality.
+
+---
+
+## 5. Tracking and Status Ledger
+
+| Date | Milestone | Change Description | Author | Verification Status |
+| :--- | :---: | :--- | :--- | :---: |
+| 2026-11-06 | M1 | Created 6 custom agents in `.agents/agents/` and 4 procedural skills in `.agents/skills/`. | Teamwork Worker M1 | Verified via `agy agent` & inspection |
+| 2026-11-06 | M2 | Established `roadmap.md`, `research-ledger/`, reconciled `state.md`, updated `docs/curriculum-map.md`, sanitized rarity stats in `data/study-path.json` and `index.html`. | Teamwork Worker M2 | Verified via test suite and structural validators |
+| 2026-11-06 | M2 | Synchronized 187 publications across `research-ledger/` and `docs/bibliography.md`, indexed iterations 0001–0011 in `history/README.md`, reconciled `state.md` and `roadmap.md`, sanitized Post-PhD nomenclature across workspace and branches. | Teamwork Worker M2 | Verified via 15 unit tests, structural & HTML validators |
+| 2026-11-06 | M3 | Repaired `index.html` SVG layout and deduplication, verified 45 offline HTML presentations, responsive typography, zero unparsed LaTeX. | Teamwork Explorer 3 / Worker M3 | Verified via `validate_html.py` (0 errors) |
+| 2026-11-06 | M4 | Standardized 11 Stage 02 modules with 165 exercises (15 per module), decoupled from monographs, verified 165 runnable solution blocks. | Teamwork Explorer 3 / Worker M4 | Verified via dynamic code execution (0 errors) |
+| 2026-11-06 | M5 | Expanded master test suite `tests/test_all_algorithms.py` to 20 unit tests covering all 11 Stage 02 modules directly; validated project test suites; reconciled state & roadmap. | Teamwork Worker M5 | Verified via full test battery (20/20 algorithms tests, 6/6 project tests, 0 errors in validators) |
+

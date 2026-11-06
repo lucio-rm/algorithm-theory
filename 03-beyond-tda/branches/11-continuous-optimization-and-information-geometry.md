@@ -499,7 +499,7 @@ Let $(\mathcal{M}, g)$ be a Riemannian manifold with sectional curvature $K$.
 
 ---
 
-## 6. Five Frontier Unsolved Problems (Level 6: Post-PhD Millennium Challenges)
+## 6. Five Frontier Unsolved Problems (Level 6: Frontier Research Challenges)
 
 ### Problem 1: Smale's 9th Problem — Strongly Polynomial Linear Programming
 - **Formal Statement:** Does there exist an algorithm for Linear Programming that runs in **strongly polynomial time**? That is, an algorithm whose total number of elementary arithmetic operations $(+, -, \times, /)$ in the real RAM model is bounded by $\mathrm{poly}(m, n)$ (where $A \in \mathbb{R}^{m \times n}$), completely independent of the bit-length $L$ of the input coefficients.

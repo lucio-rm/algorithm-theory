@@ -3,7 +3,7 @@
 **Stage**: `03 — Beyond Theory of Algorithms (Foundational & Adjacent Branches)`  
 **Branch Code**: `03.06` (Branch `06` of `05–08`)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/), [`03-beyond-tda/information-theory/`](../information-theory/)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Post-PhD Level)  
+**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Doctoral Level)  
 **Verification Cutoff Date**: November 2026
 
 ---
@@ -442,7 +442,8 @@ For Reed-Solomon codes of rate $R$, the Guruswami-Sudan algebraic list-decoding 
 - **Deep Connection:** Network coding capacity, secret sharing efficiency, and conditional independence in probabilistic graphical models are all exact projections of $\overline{\Gamma_n^*}$.
 
 ### Problem 2: Deterministic Linear-Time Capacity-Achieving Codes at Short Blocklengths
-- **Statement:** Construct binary codes with deterministic $O(N)$ encoding and decoding algorithms whose rate $R$ achieves $C - \sqrt{rac{V}{N}} Q^{-1}(\epsilon) + O\left(rac{\log N}{N}ight)$ on the Binary Symmetric Channel ($	ext{BSC}(p)$).
+- **Statement:** Construct binary codes with deterministic $O(N)$ encoding and decoding algorithms whose rate $R$ achieves $C - \sqrt{rac{V}{N}} Q^{-1}(\epsilon) + O\left(rac{\log N}{N}
+ight)$ on the Binary Symmetric Channel ($	ext{BSC}(p)$).
 - **Current Status:** Polar codes achieve capacity with complexity $O(N \log N)$ but converge slowly to capacity at short blocklengths ($N \le 1024$). LDPC codes achieve phenomenal empirical performance under belief propagation but lack deterministic capacity proofs at short blocklengths.
 
 ---

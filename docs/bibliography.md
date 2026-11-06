@@ -1,7 +1,7 @@
 # Master Bibliography & Theoretical Literature Repository (`docs/bibliography.md`)
 
 This document compiles the exhaustive scientific literature underpinning the **`theory-of-algorithms`** environment.
-Every entry represents a verified, landmark theoretical computer science, mathematical physics, or algorithmic publication (total: **174 verified scientific records**).
+Every entry represents a verified, landmark theoretical computer science, mathematical physics, or algorithmic publication (total: **187 verified scientific records**).
 
 ---
 
@@ -183,3 +183,120 @@ Every entry represents a verified, landmark theoretical computer science, mathem
 | `alman2025more` | 2025 | Josh Alman, Ran Duan, Virginia Vassilevska Williams, Yinzhan Xu, Zixuan Xu, Renfei Zhou | **More Asymmetry Yields Faster Matrix Multiplication**<br>*Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025) (Preprint: April 2024)* | [`arXiv:2404.16349`](https://arxiv.org/abs/2404.16349) | [`README.md`](../04-research-frontier/open-problems/README.md) |
 | `duan2025breaking` | 2025 | Ran Duan, Jiayi Mao, Xiao Mao, Longhui Shu, Zihan Yin | **Breaking Dijkstra's Sorting Barrier: Directed Single-Source Shortest Paths in O(m log^{2/3} n) Deterministic Time**<br>*Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) (Preprint: Nov 2024)* | [`arXiv:2411.05590`](https://arxiv.org/abs/2411.05590) | [`paper-reading-notes.md#3-duan-mao-mao-shu--yin-stoc-2025`](../04-research-frontier/research-papers/paper-reading-notes.md#3-duan-mao-mao-shu--yin-stoc-2025) |
 | `williams2025deterministic` | 2025 | Ryan Williams | **Deterministic Time Simulation in Square-Root Space**<br>*Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) (Preprint: Nov 2024)* | [`arXiv:2411.02555`](https://arxiv.org/abs/2411.02555) | [`paper-reading-notes.md#5-ryan-williams-stoc-2025`](../04-research-frontier/research-papers/paper-reading-notes.md#5-ryan-williams-stoc-2025) |
+| `hirahara2025np` | 2025 | Shuichi Hirahara, Rahul Ilango | **NP-hardness of the Minimum Circuit Size Problem from Well-Studied Assumptions**<br>*Proceedings of the 66th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2025), pp. 1648-1664* | [`link`](https://ieeexplore.ieee.org/xpl/conhome/1000282/proceeding) | [`README.md`](../04-research-frontier/open-problems/README.md) |
+| `hirahara2025communication` | 2025 | Shuichi Hirahara, Rahul Ilango, Bruno Loff | **Communication Complexity is NP-hard**<br>*Electronic Colloquium on Computational Complexity (ECCC) TR25-094 / arXiv:2507.10426* | [`arXiv:2507.10426`](https://arxiv.org/abs/2507.10426) | [`README.md`](../04-research-frontier/open-problems/README.md) |
+| `chen2025maximum` | 2025 | Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, Sushant Sachdeva | **Maximum Flow and Minimum-Cost Flow in Almost-Linear Time**<br>*Journal of the ACM (JACM), Vol. 72, Issue 3, Article 3, pp. 1-103* | [`doi:10.1145/3728631`](https://doi.org/10.1145/3728631) | [`modern-graph-and-flow-algorithms.md`](../04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md) |
+| `vandenbrand2023deterministic` | 2023 | Jan van den Brand, Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, Sushant Sachdeva, Aaron Sidford | **A Deterministic Almost-Linear Time Algorithm for Minimum-Cost Flow**<br>*Proceedings of the 64th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2023), pp. 503-514* | [`doi:10.1109/FOCS57990.2023.00037`](https://doi.org/10.1109/FOCS57990.2023.00037) | [`modern-graph-and-flow-algorithms.md`](../04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md) |
+| `chen2024almost` | 2024 | Li Chen, Rasmus Kyng, Yang P. Liu, Simon Meierhans, Maximilian Probst Gutenberg | **Almost-Linear Time Algorithms for Incremental Graphs: Cycle Detection, SCCs, s-t Shortest Path, and Minimum-Cost Flow**<br>*Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 1294-1305* | [`doi:10.1145/3618260.3649745`](https://doi.org/10.1145/3618260.3649745) | [`modern-graph-and-flow-algorithms.md`](../04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md) |
+| `vandenbrand2024almost` | 2024 | Jan van den Brand, Li Chen, Rasmus Kyng, Yang P. Liu, Simon Meierhans, Maximilian Probst Gutenberg, Sushant Sachdeva | **Almost-Linear Time Algorithms for Decremental Graphs: Min-Cost Flow and More via Duality**<br>*Proceedings of the 65th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2024), pp. 2010-2032* | [`doi:10.1109/FOCS61266.2024.00120`](https://doi.org/10.1109/FOCS61266.2024.00120) | [`modern-graph-and-flow-algorithms.md`](../04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md) |
+| `larsen2023superlogarithmic` | 2023 | Kasper Green Larsen, Huacheng Yu | **Super-Logarithmic Lower Bounds for Dynamic Graph Problems**<br>*Proceedings of the 64th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2023) / SIAM Journal on Computing 2024* | [`doi:10.1137/24M1638215`](https://doi.org/10.1137/24M1638215) | [`README.md`](../04-research-frontier/open-problems/README.md) |
+| `korten2025stronger` | 2025 | Oliver Korten, Toniann Pitassi, Russell Impagliazzo | **Stronger Cell Probe Lower Bounds via Local PRGs**<br>*Proceedings of the 66th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2025), pp. 2480-2504* | [`link`](https://eccc.weizmann.ac.il/report/2025/030/) | [`README.md`](../04-research-frontier/open-problems/README.md) |
+| `dutting2023multiagent` | 2023 | Paul Dütting, Tomer Ezra, Michal Feldman, Thomas Kesselheim | **Multi-Agent Contracts**<br>*Proceedings of the 55th Annual ACM Symposium on Theory of Computing (STOC 2023), pp. 1547-1560* | [`doi:10.1145/3564246.3585193`](https://doi.org/10.1145/3564246.3585193) | [`README.md`](../03-beyond-tda/algorithmic-game-theory/README.md) |
+| `dutting2024online` | 2024 | Paul Dütting, Thomas Kesselheim, Brendan Lucier, Rebecca Reiffenhäuser, Sahil Singla | **Online Combinatorial Allocations and Auctions with Few Samples**<br>*Proceedings of the 65th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2024), pp. 1231-1250* | [`arXiv:2409.11091`](https://arxiv.org/abs/2409.11091) | [`README.md`](../03-beyond-tda/algorithmic-game-theory/README.md) |
+| `low2024eigenvalue` | 2024 | Guang Hao Low, Yuan Su | **Quantum Eigenvalue Processing**<br>*Proceedings of the 65th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2024) / SIAM Journal on Computing, Vol. 55, No. 1, pp. 135-215, 2026* | [`arXiv:2401.06240`](https://arxiv.org/abs/2401.06240) | [`README.md`](../04-research-frontier/open-problems/README.md) |
+| `montanaro2024query` | 2024 | Ashley Montanaro, Changpeng Shao | **Quantum and Classical Query Complexities of Functions of Matrices**<br>*Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 883-894* | [`doi:10.1145/3618260.3649665`](https://doi.org/10.1145/3618260.3649665) | [`README.md`](../04-research-frontier/open-problems/README.md) |
+| `low2024linear` | 2024 | Guang Hao Low, Yuan Su | **Quantum Linear System Algorithm with Optimal Queries to Initial State Preparation**<br>*arXiv Preprint arXiv:2410.18178 [quant-ph]* | [`arXiv:2410.18178`](https://arxiv.org/abs/2410.18178) | [`README.md`](../04-research-frontier/open-problems/README.md) |
+
+### [hirahara2025np] NP-hardness of the Minimum Circuit Size Problem from Well-Studied Assumptions
+- **Authors**: Shuichi Hirahara, Rahul Ilango
+- **Year**: 2025
+- **Venue**: Proceedings of the 66th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2025), pp. 1648-1664
+- **Reference URL / DOI**: [https://ieeexplore.ieee.org/xpl/conhome/1000282/proceeding](https://ieeexplore.ieee.org/xpl/conhome/1000282/proceeding)
+- **Category**: Meta-Complexity & Circuit Complexity
+- **Abstract & Relevance**: Proves constant-factor approximate MCSP is NP-hard under quasi-polynomial time reductions assuming subexponential NIWI proofs for SAT and standard circuit lower bounds.
+
+### [hirahara2025communication] Communication Complexity is NP-hard
+- **Authors**: Shuichi Hirahara, Rahul Ilango, Bruno Loff
+- **Year**: 2025
+- **Venue**: Electronic Colloquium on Computational Complexity (ECCC) TR25-094 / arXiv:2507.10426
+- **Reference URL / DOI**: [https://arxiv.org/abs/2507.10426](https://arxiv.org/abs/2507.10426)
+- **Category**: Communication Complexity & Meta-Complexity
+- **Abstract & Relevance**: Settles Andrew Yao's 1979 open question by proving that computing deterministic 2-way communication complexity from a truth-table communication matrix is NP-hard.
+
+### [chen2025maximum] Maximum Flow and Minimum-Cost Flow in Almost-Linear Time
+- **Authors**: Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, Sushant Sachdeva
+- **Year**: 2025
+- **Venue**: Journal of the ACM (JACM), Vol. 72, Issue 3, Article 3, pp. 1-103
+- **Reference URL / DOI**: [https://doi.org/10.1145/3728631](https://doi.org/10.1145/3728631)
+- **Category**: Continuous Optimization & Graph Algorithms
+- **Abstract & Relevance**: Landmark journal archivation establishing O(m^{1+o(1)} log U) randomized time for max flow and min-cost flow via l1 IPMs and dynamic min-ratio cycle data structures.
+
+### [vandenbrand2023deterministic] A Deterministic Almost-Linear Time Algorithm for Minimum-Cost Flow
+- **Authors**: Jan van den Brand, Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, Sushant Sachdeva, Aaron Sidford
+- **Year**: 2023
+- **Venue**: Proceedings of the 64th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2023), pp. 503-514
+- **Reference URL / DOI**: [https://doi.org/10.1109/FOCS57990.2023.00037](https://doi.org/10.1109/FOCS57990.2023.00037)
+- **Category**: Continuous Optimization & Graph Algorithms
+- **Abstract & Relevance**: Derandomizes almost-linear time min-cost flow to deterministic O(m^{1+o(1)} log^2 U) time using deterministic dynamic low-stretch tree-routing data structures.
+
+### [chen2024almost] Almost-Linear Time Algorithms for Incremental Graphs: Cycle Detection, SCCs, s-t Shortest Path, and Minimum-Cost Flow
+- **Authors**: Li Chen, Rasmus Kyng, Yang P. Liu, Simon Meierhans, Maximilian Probst Gutenberg
+- **Year**: 2024
+- **Venue**: Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 1294-1305
+- **Reference URL / DOI**: [https://doi.org/10.1145/3618260.3649745](https://doi.org/10.1145/3618260.3649745)
+- **Category**: Dynamic Graph Algorithms
+- **Abstract & Relevance**: Maintains approximate min-ratio cycles in incremental graphs, achieving almost-linear total time for online cycle detection, SCCs, shortest paths, and min-cost flow.
+
+### [vandenbrand2024almost] Almost-Linear Time Algorithms for Decremental Graphs: Min-Cost Flow and More via Duality
+- **Authors**: Jan van den Brand, Li Chen, Rasmus Kyng, Yang P. Liu, Simon Meierhans, Maximilian Probst Gutenberg, Sushant Sachdeva
+- **Year**: 2024
+- **Venue**: Proceedings of the 65th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2024), pp. 2010-2032
+- **Reference URL / DOI**: [https://doi.org/10.1109/FOCS61266.2024.00120](https://doi.org/10.1109/FOCS61266.2024.00120)
+- **Category**: Dynamic Graph Algorithms
+- **Abstract & Relevance**: Introduces dual IPMs for decremental graphs, achieving almost-linear time for min-cost flow, negative-weight shortest paths, and SCCs under edge deletions.
+
+### [larsen2023superlogarithmic] Super-Logarithmic Lower Bounds for Dynamic Graph Problems
+- **Authors**: Kasper Green Larsen, Huacheng Yu
+- **Year**: 2023
+- **Venue**: Proceedings of the 64th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2023) / SIAM Journal on Computing 2024
+- **Reference URL / DOI**: [https://doi.org/10.1137/24M1638215](https://doi.org/10.1137/24M1638215)
+- **Category**: Data Structure Lower Bounds & Cell-Probe
+- **Abstract & Relevance**: Proves the first super-logarithmic cell-probe lower bound Omega(n^{1/2}) for dynamic reachability in directed acyclic graphs under edge insertions.
+
+### [korten2025stronger] Stronger Cell Probe Lower Bounds via Local PRGs
+- **Authors**: Oliver Korten, Toniann Pitassi, Russell Impagliazzo
+- **Year**: 2025
+- **Venue**: Proceedings of the 66th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2025), pp. 2480-2504
+- **Reference URL / DOI**: [https://eccc.weizmann.ac.il/report/2025/030/](https://eccc.weizmann.ac.il/report/2025/030/)
+- **Category**: Data Structure Lower Bounds & Complexity
+- **Abstract & Relevance**: Breaks the static cell-probe space barrier S >= N^{1/t} by proving S >= Omega(N^{2/t}) via local PRGs and NC0 range avoidance, proving barrier connections to EXPNP notin NC1.
+
+### [dutting2023multiagent] Multi-Agent Contracts
+- **Authors**: Paul Dütting, Tomer Ezra, Michal Feldman, Thomas Kesselheim
+- **Year**: 2023
+- **Venue**: Proceedings of the 55th Annual ACM Symposium on Theory of Computing (STOC 2023), pp. 1547-1560
+- **Reference URL / DOI**: [https://doi.org/10.1145/3564246.3585193](https://doi.org/10.1145/3564246.3585193)
+- **Category**: Algorithmic Contract Design & Mechanism Design
+- **Abstract & Relevance**: Formulates multi-agent contract design under moral hazard, proving general inapproximability while demonstrating linear contracts achieve an O(1)-approximation for submodular teams.
+
+### [dutting2024online] Online Combinatorial Allocations and Auctions with Few Samples
+- **Authors**: Paul Dütting, Thomas Kesselheim, Brendan Lucier, Rebecca Reiffenhäuser, Sahil Singla
+- **Year**: 2024
+- **Venue**: Proceedings of the 65th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2024), pp. 1231-1250
+- **Reference URL / DOI**: [https://arxiv.org/abs/2409.11091](https://arxiv.org/abs/2409.11091)
+- **Category**: Online Mechanisms & Prophet Inequalities
+- **Abstract & Relevance**: Shows a single valuation sample per bidder suffices for an O(1)-competitive online combinatorial allocation, and poly-samples yield a (2+eps)-truthful mechanism.
+
+### [low2024eigenvalue] Quantum Eigenvalue Processing
+- **Authors**: Guang Hao Low, Yuan Su
+- **Year**: 2024
+- **Venue**: Proceedings of the 65th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2024) / SIAM Journal on Computing, Vol. 55, No. 1, pp. 135-215, 2026
+- **Reference URL / DOI**: [https://arxiv.org/abs/2401.06240](https://arxiv.org/abs/2401.06240)
+- **Category**: Quantum Algorithms & Linear Algebra
+- **Abstract & Relevance**: Overcomes the normal-operator barrier of QSVT, introducing QEVT and QEVE via Faber polynomial superpositions to transform and estimate eigenvalues of non-normal operators.
+
+### [montanaro2024query] Quantum and Classical Query Complexities of Functions of Matrices
+- **Authors**: Ashley Montanaro, Changpeng Shao
+- **Year**: 2024
+- **Venue**: Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 883-894
+- **Reference URL / DOI**: [https://doi.org/10.1145/3618260.3649665](https://doi.org/10.1145/3618260.3649665)
+- **Category**: Quantum Query Complexity
+- **Abstract & Relevance**: Characterizes the query complexity of computing entries of functions of sparse matrices, proving unconditional exponential quantum vs classical query separations.
+
+### [low2024linear] Quantum Linear System Algorithm with Optimal Queries to Initial State Preparation
+- **Authors**: Guang Hao Low, Yuan Su
+- **Year**: 2024
+- **Venue**: arXiv Preprint arXiv:2410.18178 [quant-ph]
+- **Reference URL / DOI**: [https://arxiv.org/abs/2410.18178](https://arxiv.org/abs/2410.18178)
+- **Category**: Quantum Linear Systems & Amplitude Amplification
+- **Abstract & Relevance**: Resolves the optimal query complexity Theta(1/sqrt{p}) for state preparation in quantum linear system solvers via Tunable VTAA, improving cost scaling to the l_{2/3} quasinorm.

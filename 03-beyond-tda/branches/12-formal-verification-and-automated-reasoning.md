@@ -476,7 +476,7 @@ flowchart TD
 
 ---
 
-## 6. Five Frontier Unsolved Problems (Level 6: Post-PhD / Millennium Challenges)
+## 6. Five Frontier Unsolved Problems (Level 6: Frontier Research Challenges)
 
 ### 6.1 Problem 1: Decidability Boundary of Non-Linear Integer Arithmetic with Uninterpreted Functions ($\text{NIA} + \text{EUF}$)
 - **The Core Obstruction**: Hilbert's Tenth Problem, settled negatively by Yuri Matiyasevich in 1970, established that the satisfiability of arbitrary multivariate Diophantine equations over integers is undecidable. When Non-Linear Integer Arithmetic ($\text{NIA}$) is combined with Equality with Uninterpreted Functions ($\text{EUF}$), uninterpreted function symbols can encode recursive function calls and memory lookups, compounding the undecidability.

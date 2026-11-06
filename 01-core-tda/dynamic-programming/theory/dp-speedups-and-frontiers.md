@@ -313,7 +313,7 @@ For such a $k$, binary search on $\lambda$ will jump discontinuously from $m^*(\
 
 ---
 
-### Exercise 6 (Post-PhD Theoretical Depth: Broken Profile DP & Kasteleyn's Formula — Level 5)
+### Exercise 6 (Doctoral Theoretical Depth: Broken Profile DP & Kasteleyn's Formula — Level 5)
 Consider tiling an $N \times M$ grid with $2 \times 1$ dominoes.
 1. Formulate the cell-by-cell broken-profile transfer operator as a transition matrix $T$ on states $\{0, 1\}^N$.
 2. State Kasteleyn's (1961) exact product formula for the number of domino tilings:

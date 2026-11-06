@@ -5,7 +5,7 @@
 **Nexus Point on Sacred Spine**: `Stage 01, Topic 06 (Reductions & Complexity Classes)`  
 **Epistemological Distance Metric**: Pure Complexity Core / Foundational Proof-Theoretic Nexus (Divergence Angle: $15^\circ$, Distance: Ultra-Deep Theoretical Core)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/) (Reductions, NP-Completeness, Randomized Algorithms), [`02-advanced-tda/`](../../02-advanced-tda/), [`03-beyond-tda/branches/05-algebra-number-theory-and-cryptography.md`](05-algebra-number-theory-and-cryptography.md)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Post-PhD Theoretical Computer Science Frontier)  
+**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Doctoral Theoretical Computer Science Frontier)  
 **Verification Cutoff Date**: November 2026  
 
 ---

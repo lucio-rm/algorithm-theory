@@ -458,7 +458,7 @@ The OGP explains why algorithms encounter an exponential slowdown at the cluster
 
 ---
 
-## 6. Five Frontier Unsolved Problems (Level 6: Post-PhD / Millennium Challenges)
+## 6. Five Frontier Unsolved Problems (Level 6: Frontier Research Challenges)
 
 The following five open problems represent the research frontier at the intersection of statistical physics and theoretical computer science.
 

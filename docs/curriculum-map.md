@@ -84,7 +84,7 @@ Each module follows the mandatory 10-point analytical structure (classical origi
 
 ### Stage 03: Beyond Theory of Algorithms & The Multiverse (`03-beyond-tda/`)
 
-Explores both upstream foundational disciplines (Computability, Information Theory) and the **8 Disciplinary Multiverse Branches** branching off the Sacred Timeline.
+Explores both upstream foundational disciplines (Computability, Information Theory) and the **12 Disciplinary Multiverse Branches** branching off the Sacred Timeline.
 
 See the master architectural document: [`03-beyond-tda/multiverse-algorithmic-branches.md`](../03-beyond-tda/multiverse-algorithmic-branches.md).
 
@@ -98,6 +98,10 @@ See the master architectural document: [`03-beyond-tda/multiverse-algorithmic-br
 | **03.06 Information Theory & Coding** | `03-beyond-tda/branches/06-information-theory-and-data-compression.md` | Branches off `01.02` Greedy / Huffman & Stage 00 Math | Shannon Entropy & Channel Capacity, Huffman, Arithmetic Coding, LZW Asymptotic Optimality, Arıkan Polar Codes, Gallager LDPC Belief Propagation, Guruswami-Sudan, Kolmogorov. |
 | **03.07 Distributed Systems & Consensus** | `03-beyond-tda/branches/07-distributed-systems-and-consensus.md` | Branches off `00.3` Graphs & `01.06` Network Flows | FLP Impossibility Theorem, Lamport Clocks & Vector Clocks, Byzantine Generals Problem ($3m+1$), Paxos & Multi-Paxos, Raft, Castro-Liskov PBFT, Nakamoto Proof-of-Work. |
 | **03.08 Computational Geometry & TDA** | `03-beyond-tda/branches/08-computational-geometry-and-topological-data-analysis.md` | Branches off `01.01` D&C & `02.10` Metric Embeddings | Persistent Homology Matrix Reduction, Persistence Diagrams & Bottleneck Stability, Bourgain's Metric Embedding, Johnson-Lindenstrauss Lemma & Fast JL, Fortune's Voronoi, Sinkhorn OT. |
+| **03.09 Proof Complexity & Logic** | `03-beyond-tda/branches/09-proof-complexity-and-interactive-proofs.md` | Branches off `01.07` Reductions & `02.04` Cutting Planes | Cook-Reckhow Program, Resolution Size-Width Tradeoffs (Ben-Sasson-Wigderson), Cutting Planes, Frege Bounds, Sum-Check Protocol, Shamir IP = PSPACE, Dinur Expander Walk PCP, Natural Proofs Barrier, Algebrization, MIP* = RE. |
+| **03.10 Statistical Physics & Spin Glasses** | `03-beyond-tda/branches/10-statistical-physics-and-random-structures.md` | Branches off `01.09` Randomized & `02.02` Treewidth | Gibbs Measures & Partition Functions, Transfer Matrix, Random CSP Thresholds (Ding-Sly-Sun), Cavity Method & 1RSB, Overlap Gap Property (OGP), Moser-Tardos Algorithmic LLL, Path Coupling & Glauber Dynamics. |
+| **03.11 Continuous Optimization & Info Geometry** | `03-beyond-tda/branches/11-continuous-optimization-and-information-geometry.md` | Branches off `01.05` LP Duality & `02.03` SDP/SoS | Nesterov-Nemirovski Self-Concordant Barrier IPMs, Affine-Invariant Damped Newton Steps, Riemannian Stiefel/Grassmann Manifolds, Amari Natural Gradients, Jordan-Kinderlehrer-Otto (JKO) Wasserstein Flows. |
+| **03.12 Formal Verification & Automated Reasoning** | `03-beyond-tda/branches/12-formal-verification-and-automated-reasoning.md` | Branches off `01.03` Backtracking & `01.07` Reductions | Floyd-Hoare Logic & Weakest Preconditions, Cousot Abstract Interpretation & Galois Connections, Nelson-Oppen Theory Combination, DPLL(T) SMT Architecture, Separation Logic Frame Rule, Lean 4 & Coq. |
 
 ---
 

@@ -534,6 +534,37 @@
           this.toggleNotes(false);
         }
       });
+
+      // Touch events for mobile swipe navigation
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (this.overviewOpen) return;
+        if (e.changedTouches && e.changedTouches.length === 1) {
+          const touchEndX = e.changedTouches[0].clientX;
+          const touchEndY = e.changedTouches[0].clientY;
+          const diffX = touchEndX - touchStartX;
+          const diffY = touchEndY - touchStartY;
+          // Minimum horizontal displacement of 50px, predominantly horizontal gesture
+          if (Math.abs(diffX) > 50 && Math.abs(diffX) > Math.abs(diffY)) {
+            if (diffX < 0) {
+              // Swiped left -> advance to next slide/step
+              this.nextStepOrSlide();
+            } else {
+              // Swiped right -> return to previous slide/step
+              this.prevStepOrSlide();
+            }
+          }
+        }
+      }, { passive: true });
     }
   }
 

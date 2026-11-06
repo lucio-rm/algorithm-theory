@@ -207,7 +207,7 @@ def main():
                     'authors': 'Jian Ding, Allan Sly, Nike Sun (2015)',
                     'doi': '10.4007/annals.2015.182.3.4',
                     'summary': 'Rigorously confirms the statistical physics prediction of the satisfiability threshold for random k-SAT at large k using second-moment interpolation and cavity calculations.',
-                    'rarity': 'Level 5 · Post-PhD Mathematics',
+                    'rarity': 'Level 5 · Advanced Mathematical Physics',
                     'applications': 'Phase transition mathematics, threshold phenomena in random graphs, average-case complexity.'
                 },
                 {
