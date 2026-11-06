@@ -37,6 +37,8 @@ REQUIRED_TOP_LEVEL_DIRS = [
 def check_forbidden_files():
     errors = []
     for path in ROOT.rglob("*"):
+        if ".git" in path.parts:
+            continue
         if path.is_file():
             if path.suffix.lower() in FORBIDDEN_EXTENSIONS:
                 errors.append(f"Forbidden file extension found: {path.relative_to(ROOT)}")
@@ -44,17 +46,17 @@ def check_forbidden_files():
             if path.suffix.lower() in {".md", ".py", ".html", ".json", ".txt"}:
                 try:
                     rel_str = str(path.relative_to(ROOT))
-                    # Ignore the script itself
-                    if path.name == "validate_structure.py":
+                    # Ignore the script itself and agent metadata / teamwork directory
+                    if path.name == "validate_structure.py" or ".agents" in path.parts or ".agents" in rel_str:
                         continue
                     text = path.read_text(encoding="utf-8", errors="ignore").lower()
                     if "estilista" in text:
                         # Allow mentions in audit/history/inventory/gaps where it explicitly records legacy purge
-                        if not any(k in rel_str for k in ["audit", "history", "source-inventory", "gaps", "open-decisions", "official-course-material"]):
+                        if not any(k in rel_str for k in ["audit", "history", "source-inventory", "gaps", "open-decisions", "official-course-material", ".agents"]):
                             errors.append(f"Scope contamination ('estilista') found in active material: {path.relative_to(ROOT)}")
                     if "nivel 6" in text:
                         # Allow mentions in audit/history/methodology where it explicitly documents the disproof
-                        if not any(k in rel_str for k in ["audit", "history", "study-methodology", "legacy-mathematics"]):
+                        if not any(k in rel_str for k in ["audit", "history", "study-methodology", "legacy-mathematics", ".agents"]):
                             errors.append(f"Invented tier ('Nivel 6') found in active material: {path.relative_to(ROOT)}")
                 except Exception as e:
                     errors.append(f"Error reading {path.relative_to(ROOT)}: {e}")
