@@ -25,7 +25,7 @@ Every entry includes **12 mandatory analytical fields**:
 11. **Related Papers**
 12. **Why It Matters**
 
-For step-by-step mathematical proof reconstructions of 8 flagship papers, proceed to **[`paper-reading-notes.md`](paper-reading-notes.md)**.
+For step-by-step mathematical proof reconstructions of 10 flagship papers, proceed to **[`paper-reading-notes.md`](paper-reading-notes.md)**.
 
 ---
 

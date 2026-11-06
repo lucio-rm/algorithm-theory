@@ -515,3 +515,106 @@ $$W(m) = O(m) + W(m/2) \implies W(m) = \tilde{O}(m \log \epsilon^{-1}).$$
 ### 8.6 Historical & Modern Impact
 - The Spielman-Teng solver spawned the entire modern field of **Continuous Algorithmic Graph Theory**.
 - Direct ancestor of electrical-flow maximum flow (Christiano et al. 2011, Madry 2013) and the almost-linear-time min-cost flow of Chen et al. (FOCS 2022).
+
+
+---
+
+## 9. Ji, Natarajan, Vidick, Wright & Yuen (CACM 2021 / FOCS 2020)
+### *$\text{MIP}^* = \text{RE}$ and the Undecidability of Multi-Prover Quantum Interactive Proofs*
+
+- **Authors**: Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, and Henry Yuen
+- **Venue**: *Communications of the ACM*, 64(11):131–138, 2021; *61st Annual IEEE Symposium on Foundations of Computer Science (FOCS 2020)*
+- **Identifiers**: `DOI:10.1145/3485628` | `arXiv:2001.04383`
+- **Award**: FOCS 2020 Best Paper Award
+- **Keywords**: Multi-prover interactive proofs, quantum entanglement, non-local games, Tsirelson's problem, Connes' embedding conjecture, undecidability, recursively enumerable ($\mathbf{RE}$).
+
+```mermaid
+flowchart TD
+    subgraph Classical["Classical Multi-Prover Interactive Proofs"]
+        C1["MIP (Babai, Fortnow, Lund 1991)"] --> C2["MIP = NEXP"]
+        C2 --> C3["Finite Prover State Space (Deterministic Strategies)"]
+    end
+
+    subgraph Quantum["Entangled Quantum Multi-Prover Interactive Proofs"]
+        Q1["MIP* (Entangled EPR Pairs)"] --> Q2["Prover Strategies in Infinite-Dimensional Hilbert Space"]
+        Q2 --> Q3["Recursive Protocol Compression (Verifier Checks Halting Computations)"]
+        Q3 --> Q4["MIP* = RE (Undecidable!)"]
+    end
+
+    Classical -.->|Quantum Entanglement Injected| Quantum
+```
+
+### 9.1 Problem Formalization
+A **Multi-Prover Interactive Proof with Shared Entanglement ($\mathbf{MIP}^*$)** consists of a polynomial-time classical verifier $\mathcal{V}$ communicating with two or more non-communicating provers $\mathcal{P}_1, \dots, \mathcal{P}_k$ who share an arbitrary entangled quantum state $|\psi\rangle \in \mathcal{H}_1 \otimes \cdots \otimes \mathcal{H}_k$.
+The verifier sends queries $(x_1, \dots, x_k)$ sampled from a polynomial-time distribution and receives answers $(a_1, \dots, a_k)$. The verifier accepts with probability:
+$$\Pr[\text{Accept}] = \langle \psi | \left( \sum_{x, a} p(x) V(x, a) \left( A_{x_1}^{a_1} \otimes \cdots \otimes A_{x_k}^{a_k} \right) \right) | \psi \rangle$$
+where each $\{A_{x_i}^{a_i}\}$ is a Positive Operator-Valued Measure (POVM).
+A language $L \in \mathbf{MIP}^*$ if there exists a protocol such that:
+- **Completeness**: If $x \in L$, $\exists |\psi\rangle, \{A_{x_i}^{a_i}\}$ such that $\Pr[\text{Accept}] = 1$.
+- **Soundness**: If $x \notin L$, $\forall |\psi\rangle, \{A_{x_i}^{a_i}\}$, $\Pr[\text{Accept}] \le \frac{1}{2}$.
+
+### 9.2 The Classical Structural Bottleneck
+In the classical world, Babai, Fortnow, and Lund (1991) proved $\mathbf{MIP} = \mathbf{NEXP}$. Because classical provers have deterministic optimal strategies (extreme points of the strategy simplex), a verifier can be simulated in exponential space by iterating over the prover truth tables.
+In quantum mechanics, provers can share an **arbitrarily large or infinite-dimensional entangled state**. Prior to Ji et al., it was unknown whether $\mathbf{MIP}^*$ was even decidable: an algorithm searching for refutations by searching finite-dimensional strategies (Navascués-Pironio-Acín hierarchy) only converges from above, while searching for tensor products converges from below without a computable stopping guarantee.
+
+### 9.3 The Core Conceptual Leap: Recursive Compression of Non-Local Games
+Ji et al. proved that $\mathbf{MIP}^* = \mathbf{RE}$ by constructing a **protocol compression theorem**:
+Given any multi-prover game $\mathcal{G}$ with question size $N$, there exists a polynomial-time computable compressed game $\mathcal{G}' = \text{Compress}(\mathcal{G})$ with question size $O(\log N)$ such that:
+1. The value $\text{val}^*(\mathcal{G}') \approx \text{val}^*(\mathcal{G})$.
+2. The entangled state required by provers to win $\mathcal{G}'$ is exponentially larger than the state required for $\mathcal{G}$.
+Because $\mathcal{G}'$ is strictly shorter than $\mathcal{G}$ while certifying the correctness of $\mathcal{G}$'s execution, a Turing machine can define a sequence of games where the verifier checks that a given Turing machine $M$ does *not* halt on empty input. If $M$ halts after $T$ steps, the provers can win the game; if $M$ never halts, the provers cannot win. Thus deciding whether $\text{val}^*(\mathcal{G}) = 1$ is equivalent to solving the **Halting Problem**!
+
+### 9.4 Key Technical Lemmas & Invariants
+1. **Self-Testing of High-Dimensional Entanglement**: The verifier uses the Pauli basis test and the Magic Square game to self-test that the provers possess $N$ approximate EPR pairs:
+   $$|\psi\rangle \approx \frac{1}{\sqrt{2^N}} \sum_{z \in \{0, 1\}^N} |z\rangle \otimes |z\rangle$$
+2. **PCP-Driven Question Compression**: Arithmetization via low-degree polynomials allows the verifier to sample points along a random affine line in $\mathbb{F}_q^m$ rather than sending the full $N$-bit question.
+3. **Disproof of Tsirelson's Conjecture**: There exist non-local correlation matrices $p(a, b | x, y)$ that can be realized by commuting operator measurements in infinite dimensions ($\mathcal{C}_{qc}$) but cannot be approximated by finite-dimensional tensor products ($\overline{\mathcal{C}_{qa}}$).
+4. **Resolution of Connes' Embedding Problem (1976)**: There exist type $\text{II}_1$ von Neumann factors that do not embed into any ultrapower of the hyperfinite $\text{II}_1$ factor $R^\omega$.
+
+### 9.5 Complexity & Convergence Derivations
+- **Class Equivalence**: $\mathbf{MIP}^* = \mathbf{RE}$.
+- **Implication**: Computing the approximate entangled value of a 2-prover 1-round non-local game to precision $\epsilon = 1/2$ is undecidable.
+
+---
+
+## 10. Larsen & Nelson (FOCS 2017)
+### *Optimality of the Johnson-Lindenstrauss Lemma*
+
+- **Authors**: Kasper Green Larsen and Jelani Nelson
+- **Venue**: *58th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2017)*, pp. 633–638
+- **Identifiers**: `DOI:10.1109/FOCS.2017.64` | `arXiv:1609.02094`
+- **Keywords**: Metric embeddings, Johnson-Lindenstrauss lemma, dimensionality reduction, tight lower bounds, volume packing, Gram matrix eigenvalues.
+
+```mermaid
+flowchart LR
+    Upper["Johnson-Lindenstrauss (1984)\nk = O(eps^-2 log n)"] --> Gap["33-Year Gap: Factor log(1/eps)"]
+    LowerAlon["Alon (2003) Lower Bound\nk = Omega(eps^-2 log n / log(1/eps))"] --> Gap
+    Gap --> LN["Larsen-Nelson (FOCS 2017)\nTight Lower Bound: k = Omega(eps^-2 log n)\nOPTIMALITY PROVEN!"]
+```
+
+### 10.1 Problem Formalization
+Let $X \subset \mathbb{R}^d$ be a set of $n$ points. An **$\epsilon$-isometric embedding** is a mapping $f: X \to \mathbb{R}^k$ such that for all $u, v \in X$:
+$$(1 - \epsilon) \|u - v\|_2^2 \le \|f(u) - f(v)\|_2^2 \le (1 + \epsilon) \|u - v\|_2^2$$
+The fundamental question is: What is the minimum target dimension $k = k(n, \epsilon)$ that guarantees the existence of such an embedding for *any* metric point set of size $n$?
+
+### 10.2 The Classical Structural Bottleneck
+In 1984, William B. Johnson and Joram Lindenstrauss proved that a random orthogonal projection onto $k = O(\epsilon^{-2} \log n)$ dimensions preserves all pairwise Euclidean distances within $1 \pm \epsilon$.
+In 2003, Noga Alon proved a lower bound using Welch bounds from coding theory:
+$$k = \Omega\left( \frac{\epsilon^{-2} \log n}{\log(1/\epsilon)} \right)$$
+For 14 years, it remained open whether the $\log(1/\epsilon)$ divisor in Alon's bound was an artifact of the proof technique or an indicator that more sophisticated non-linear or data-dependent embeddings could achieve target dimensions strictly smaller than $O(\epsilon^{-2} \log n)$.
+
+### 10.3 The Core Conceptual Leap: Perturbed Simplex Hard Configurations
+Larsen and Nelson constructed a hard metric point set $X$ consisting of the vertices of a standard regular simplex combined with localized orthogonal perturbations.
+Instead of relying on spherical cap packing bounds (which introduce $\log(1/\epsilon)$ terms when bounding overlaps), Larsen and Nelson analyzed the **Gram matrix** $G = Y Y^T \in \mathbb{R}^{n \times n}$ of the embedded points $Y = [f(x_1), \dots, f(x_n)]^T \in \mathbb{R}^{n \times k}$.
+Because $Y$ has rank at most $k$, the Gram matrix $G$ has at most $k$ non-zero eigenvalues. By relating the trace of powers of the error matrix $(G - I)$ to the spectral distribution of the hard configuration, they showed that maintaining rank $k < c \cdot \epsilon^{-2} \log n$ violates the triangle inequality of the metric embedding.
+
+### 10.4 Key Technical Lemmas & Invariants
+1. **The Rank-Metric Rigidity Lemma**: If $G \in \mathbb{R}^{n \times n}$ has rank $k$ and satisfies $|G_{i, j} - \delta_{i, j}| \le \epsilon$ for all $i, j$, then $\operatorname{tr}(G) = n$ and:
+   $$n = \operatorname{tr}(G) \le \sqrt{k \cdot \operatorname{tr}(G^2)} \implies \sum_{i \ne j} G_{i, j}^2 \ge \frac{n^2}{k} - n$$
+2. **The Slepian Anti-Concentration Inequality**: For Gaussian processes on perturbed simplexes, distance deviations are bounded from below by the energy of the orthogonal complement.
+3. **Universality across Non-Linear Mappings**: The Larsen-Nelson lower bound holds not only for linear projections $f(x) = A x$, but for **any arbitrary non-linear mapping** $f: X \to \mathbb{R}^k$.
+
+### 10.5 Complexity & Asymptotic Bound
+**Theorem (Larsen & Nelson 2017).** *For any $\epsilon \in (1/\sqrt{n}, 1/2)$, any $\epsilon$-isometric embedding of $n$ points into Euclidean space $\mathbb{R}^k$ requires:*
+$$k = \Omega\left( \frac{\log n}{\epsilon^2} \right)$$
+*This settles the dimensionality reduction question completely: the 1984 Johnson-Lindenstrauss random projection is asymptotically optimal in both $n$ and $\epsilon$.*
