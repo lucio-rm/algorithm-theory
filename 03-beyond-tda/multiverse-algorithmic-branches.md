@@ -13,6 +13,10 @@ In reality, algorithmic theory is a **branching intellectual multiverse**. At sp
 - What if uncertainty is quantified through entropy, channel capacity, and communication bounds? $\to$ **Information Theory, Coding & Compression**
 - What if computation is partitioned across asynchronous, unreliable, adversarial network nodes? $\to$ **Distributed Systems, Fault Tolerance & Consensus**
 - What if discrete point clouds are mapped to continuous geometric manifolds and topological invariants? $\to$ **Computational Geometry & Topological Data Analysis**
+- What if propositional proofs are themselves objects of algorithmic lower-bound analysis? $\to$ **Proof Complexity, Logic & Interactive Proofs**
+- What if computation is governed by Gibbs distributions, phase transitions, and replica symmetry breaking? $\to$ **Statistical Physics, Spin Glasses & Random Structures**
+- What if optimization takes place on non-Euclidean Riemannian manifolds and probability density spaces? $\to$ **Continuous Optimization, Riemannian Manifolds & Information Geometry**
+- What if algorithm correctness is certified by mechanically checked deductive logic and type theory? $\to$ **Formal Verification, Program Synthesis & Automated Reasoning**
 
 ---
 

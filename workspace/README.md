@@ -16,7 +16,7 @@ workspace/
 │   ├── 00-prerequisites/          # Solutions for Stage 00 (00.1 through 00.5)
 │   ├── 01-core-tda/               # Solutions for Stage 01 (01.01 through 01.09)
 │   ├── 02-advanced-tda/           # Solutions for Stage 02 (02.01 through 02.11)
-│   └── 03-beyond-tda/             # 8 Multiverse Workspaces (Econ, Bio, Quantum, CogSci, Algebra, Info, Distrib, Geom)
+│   └── 03-beyond-tda/             # 12 Multiverse Workspaces (Econ, Bio, Quantum, CogSci, Algebra, Info, Distrib, Geom, Proof Complexity, Stat Phys, Continuous Opt, Formal Verification)
 │
 ├── notes-and-questions/           # Conceptual synthesis and inquiry tracking
 │   ├── questions-log.md           # Track doubts, unresolved proofs, and breakthroughs
