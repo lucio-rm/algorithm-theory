@@ -24,7 +24,7 @@ def main():
     )
 
     # 2. Add the 4 new branches to the Mermaid graph
-    old_mermaid_conduits = '''    %% Nexus Divergences
+    old_mermaid_conduits = r'''    %% Nexus Divergences
     ST4 -.->|"Junction: Duality, Minimax & Convexity"| B1["Branch 1: Economics & Game Theory (Amber/Gold)"]
     ST2 -.->|"Junction: Local Search & Combinatorial Fitness"| B2["Branch 2: Biology & Evolutionary Metaheuristics (Emerald)"]
     ST1 -.->|"Junction: FFT, Unitary Matrices & Phase"| B3["Branch 3: Physics & Quantum Computation (Ultraviolet)"]
@@ -34,7 +34,7 @@ def main():
     ST5 -.->|"Junction: Asynchronous Networks & Cuts"| B7["Branch 7: Distributed Systems & Consensus (Solar Orange)"]
     ST1 -.->|"Junction: Closest Pair, KD-Trees & Metric Spaces"| B8["Branch 8: Geometry & Topological Data Analysis (Hyper Lime)"]'''
 
-    new_mermaid_conduits = '''    %% Nexus Divergences
+    new_mermaid_conduits = r'''    %% Nexus Divergences
     ST4 -.->|"Junction: Duality, Minimax & Convexity"| B1["Branch 1: Economics & Game Theory (Amber/Gold)"]
     ST2 -.->|"Junction: Local Search & Combinatorial Fitness"| B2["Branch 2: Biology & Evolutionary Metaheuristics (Emerald)"]
     ST1 -.->|"Junction: FFT, Unitary Matrices & Phase"| B3["Branch 3: Physics & Quantum Computation (Ultraviolet)"]
@@ -50,7 +50,7 @@ def main():
 
     text = text.replace(old_mermaid_conduits, new_mermaid_conduits)
 
-    old_mermaid_classes = '''    class ST0,ST1,ST2,ST3,ST4,ST5,ST6,ST7,ST8 spine;
+    old_mermaid_classes = r'''    class ST0,ST1,ST2,ST3,ST4,ST5,ST6,ST7,ST8 spine;
     class B1 b1;
     class B2 b2;
     class B3 b3;
@@ -60,7 +60,7 @@ def main():
     class B7 b7;
     class B8 b8;'''
 
-    new_mermaid_classes = '''    classDef b9 fill:#831843,stroke:#ec4899,stroke-width:2.5px,color:#fce7f3;
+    new_mermaid_classes = r'''    classDef b9 fill:#831843,stroke:#ec4899,stroke-width:2.5px,color:#fce7f3;
     classDef b10 fill:#164e63,stroke:#06b6d4,stroke-width:2.5px,color:#cffafe;
     classDef b11 fill:#713f12,stroke:#eab308,stroke-width:2.5px,color:#fef9c3;
     classDef b12 fill:#1e3a8a,stroke:#3b82f6,stroke-width:2.5px,color:#dbeafe;
@@ -93,7 +93,7 @@ def main():
     text = text.replace(old_table_end, new_table_additions)
 
     # 4. Add Section 3 deep-dives for Branches 9, 10, 11, and 12
-    deep_dives_addition = '''
+    deep_dives_addition = r'''
 ### Branch 9: Proof Complexity, Logic & Interactive Proof Systems
 - **Nexus Origin**: Diverges at **Reductions, Cook-Levin & NP-Completeness** (Topic 07).
 - **Core Motivation**: What is the minimal computational resource cost to verify a mathematical truth? Transforms static Euclidean proofs into dynamic interactive dialogues ($\mathbf{IP}$) and spot-checkable holographic encodings ($\mathbf{PCP}$).

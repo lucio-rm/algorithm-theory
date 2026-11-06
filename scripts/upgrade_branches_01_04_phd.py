@@ -8,7 +8,7 @@ and Five Frontier Unsolved Problems into Multiverse Branches 01, 02, 03, 04.
 import sys
 import re
 
-BRANCH_01_ADDITIONS = """
+BRANCH_01_ADDITIONS = r"""
 ### 4.4 Talent Landscape & Rarity Metric
 - **Rarity Metric:** **Top ~350 researchers and algorithmic game theorists globally.**
 - **Interdisciplinary Requirements:** Demands dual mastery of non-cooperative microeconomics (Arrow-Debreu general equilibrium, mechanism design, Vickrey-Clarke-Groves auctions) and computational complexity theory (fixed-point classes $\mathbf{PPAD}$ and $\mathbf{FIXP}$, linear programming duality, convex optimization).
@@ -62,7 +62,7 @@ flowchart TD
 - **Current Status:** Daskalakis, Deckelbaum, and Tzamos (2017) proved that optimal multi-item mechanisms require randomized lotteries with infinite menu sizes, establishing that optimal pricing in multi-dimensional markets is qualitatively discontinuous from single-item Myerson auctions.
 """
 
-BRANCH_02_ADDITIONS = """
+BRANCH_02_ADDITIONS = r"""
 ### 4.4 Talent Landscape & Rarity Metric
 - **Rarity Metric:** **Top ~300 researchers and evolutionary computation theorists globally.**
 - **Interdisciplinary Requirements:** Demands simultaneous expertise in discrete stochastic processes (martingale theory, Markov chain coupling, drift theorems), statistical physics of self-assembly (Onsager kinetics, partition functions), and DNA biochemistry (Watson-Crick hybridization thermodynamics).
@@ -107,7 +107,7 @@ flowchart TD
 - **Current Status:** Empirically verified across thousands of benchmarks, but existing theoretical proofs assume static or step-size-decoupled covariance estimates (Akimoto et al. 2020).
 """
 
-BRANCH_03_ADDITIONS = """
+BRANCH_03_ADDITIONS = r"""
 ### 4.4 Talent Landscape & Rarity Metric
 - **Rarity Metric:** **Top ~400 quantum complexity theorists and algorithmic physicists globally.**
 - **Interdisciplinary Requirements:** Demands command over unitary operator algebras ($C^*$-algebras), spectral graph theory, quantum information theory (entanglement fidelity, Choi-Jamiołkowski isomorphism), and topological quantum matter (braiding of non-Abelian anyons).
@@ -153,7 +153,7 @@ flowchart TD
 - **Current Status:** Separation is known relative to classical and algebraic oracles (Simon 1994, Shor 1994, Raz-Tal 2019). Unconditionally, proving $\mathbf{BQP} \ne \mathbf{BPP}$ implies $\mathbf{P} \ne \mathbf{PSPACE}$.
 """
 
-BRANCH_04_ADDITIONS = """
+BRANCH_04_ADDITIONS = r"""
 ### 4.4 Talent Landscape & Rarity Metric
 - **Rarity Metric:** **Top ~450 theoretical RL researchers and computational cognitive scientists globally.**
 - **Interdisciplinary Requirements:** Demands joint mastery of stochastic approximation theory (Robbins-Monro dynamical systems, ODE method), high-dimensional non-convex optimization (landscape geometry, tangent kernel regimes), and biophysical neural circuits (neuromodulatory dopamine credit assignment).

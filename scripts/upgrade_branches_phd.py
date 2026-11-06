@@ -8,7 +8,7 @@ along with Rarity Index into Multiverse Branches 05, 06, 07, 08.
 import sys
 import re
 
-BRANCH_05_ADDITIONS = """
+BRANCH_05_ADDITIONS = r"""
 ## 8. Industry & High-Tech Grounding and Talent Landscape
 
 ### 8.1 Industrial Deployment & Real-World Implementations
@@ -71,7 +71,7 @@ Oded Regev's 2005 breakthrough proved that solving the Learning With Errors ($\t
 - **Deep Connection:** A polynomial-time algorithm for $n^c$-SVP would immediately break the NIST Post-Quantum Cryptography standards.
 """
 
-BRANCH_06_ADDITIONS = """
+BRANCH_06_ADDITIONS = r"""
 ## 8. Industry & High-Tech Grounding and Talent Landscape
 
 ### 8.1 Industrial Deployment & Real-World Implementations
@@ -135,7 +135,7 @@ For Reed-Solomon codes of rate $R$, the Guruswami-Sudan algebraic list-decoding 
 - **Current Status:** Polar codes achieve capacity with complexity $O(N \log N)$ but converge slowly to capacity at short blocklengths ($N \le 1024$). LDPC codes achieve phenomenal empirical performance under belief propagation but lack deterministic capacity proofs at short blocklengths.
 """
 
-BRANCH_07_ADDITIONS = """
+BRANCH_07_ADDITIONS = r"""
 ## 9. Industry & High-Tech Grounding and Talent Landscape
 
 ### 9.1 Industrial Deployment & Real-World Implementations
@@ -195,7 +195,7 @@ Fischer, Lynch, and Paterson (1985) established that deterministic consensus is 
 - **Current Status:** King and Saia (2011) achieved $O(n \log n)$ bits, but only against a static or weakly adaptive adversary. Against a strongly adaptive adversary who observes network transmissions before selecting corruptions, quadratic communication remains unbroken.
 """
 
-BRANCH_08_ADDITIONS = """
+BRANCH_08_ADDITIONS = r"""
 ## 7. Industry & High-Tech Grounding and Talent Landscape
 
 ### 7.1 Industrial Deployment & Real-World Implementations

@@ -7,7 +7,7 @@ Creates student exercise workspaces for Branches 09-12 in workspace/my-solutions
 import os
 
 FILES = {
-    "workspace/my-solutions/03-beyond-tda/09-proof-complexity-exercises.md": """# Student Exercise Workspace: Proof Complexity & Interactive Proofs
+    "workspace/my-solutions/03-beyond-tda/09-proof-complexity-exercises.md": r"""# Student Exercise Workspace: Proof Complexity & Interactive Proofs
 
 **Branch**: Multiverse Branch 09 (`LOG`)  
 **Primary Monograph**: [`09-proof-complexity-and-interactive-proofs.md`](../../../03-beyond-tda/branches/09-proof-complexity-and-interactive-proofs.md)  
