@@ -6,6 +6,7 @@
 **Epistemological Distance**: `35°` (Physical Isomorphism / Equilibrium Measure Duality)  
 **Prerequisites**: [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/), [`02-advanced-tda/`](../../02-advanced-tda/)  
 **Rarity Index**: Level 5 (5/5 — Doctoral Research Frontier bridging spin glass theory and algorithmic complexity)  
+**Algorithmic Companion**: [`statistical_physics_and_random_structures.py`](statistical_physics_and_random_structures.py) (Factor-Graph Sum-Product/Max-Product & Bethe Free Energy, Warning & Survey Propagation Decimation, Sherrington-Kirkpatrick Ising Glauber Dynamics, Moser-Tardos Constructive Lovász Local Lemma)  
 **Verification Cutoff Date**: November 2026
 
 ---

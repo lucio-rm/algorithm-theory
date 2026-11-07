@@ -4,6 +4,7 @@
 **Branch Code**: `03.06` (Branch `06` of `05–08`)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/), [`03-beyond-tda/information-theory/`](../information-theory/)  
 **Rarity Index**: Level 5 (5/5 — Graduate & Doctoral Level)  
+**Algorithmic Companion**: [`information_and_coding.py`](information_and_coding.py) (Blahut-Arimoto Channel Capacity, Arıkan Polar Codes & SC Decoder, Gallager LDPC Tanner Graph Belief Propagation)  
 **Verification Cutoff Date**: November 2026
 
 ---

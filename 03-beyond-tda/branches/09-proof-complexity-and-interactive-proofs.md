@@ -6,6 +6,7 @@
 **Epistemological Distance Metric**: Pure Complexity Core / Foundational Proof-Theoretic Nexus (Divergence Angle: $15^\circ$, Distance: Ultra-Deep Theoretical Core)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/) (Reductions, NP-Completeness, Randomized Algorithms), [`02-advanced-tda/`](../../02-advanced-tda/), [`03-beyond-tda/branches/05-algebra-number-theory-and-cryptography.md`](05-algebra-number-theory-and-cryptography.md)  
 **Rarity Index**: Level 5 (5/5 — Graduate & Doctoral Theoretical Computer Science Frontier)  
+**Algorithmic Companion**: [`proof_complexity_and_ip.py`](proof_complexity_and_ip.py) (LFKN/Shamir Sumcheck Protocol over $\mathbb{F}_p$, Resolution Width-Size Analyzer & PHP/Tseitin Refutations, Goldwasser-Micali-Rackoff Graph Non-Isomorphism Zero-Knowledge Proof)  
 **Verification Cutoff Date**: November 2026  
 
 ---

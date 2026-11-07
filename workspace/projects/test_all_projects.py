@@ -7,6 +7,8 @@ Discovers and runs all test suites across practical projects:
 - Project 02: Dual Budget Pacing & Bipartite Matching
 - Project 03: Fault-Tolerant Distributed Consensus Engine
 - Project 04: SMT DPLL(T) Decision Procedure Engine
+- Project 05: Spectral Graph Partitioning & Semidefinite Max-Cut Relaxation Engine
+- Project 06: Quantum Stabilizer Code & Topological Surface Code Fault-Tolerance Engine
 """
 
 import pathlib

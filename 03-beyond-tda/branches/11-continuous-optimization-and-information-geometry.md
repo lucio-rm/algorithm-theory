@@ -6,6 +6,7 @@
 **Epistemological Distance Metric**: `15° (Near-Core / Continuous-Differential Interface)`  
 **Prerequisites**: [`01-core-tda/04-linear-programming`](../../01-core-tda/), Multivariate Calculus, Differential Geometry, Measure-Theoretic Probability, Matrix Analysis  
 **Rarity Index**: Level 5 (5/5 — Graduate & Research Geometric Optimization Frontier)  
+**Algorithmic Companion**: [`continuous_optimization_and_info_geometry.py`](continuous_optimization_and_info_geometry.py) (Nesterov Accelerated Gradient & Lyapunov Energy, Entropic Mirror Descent, Frank-Wolfe Conditional Gradient, Amari Natural Gradient on Fisher Manifolds, Self-Concordant Barrier Interior-Point Solver)  
 **Verification Cutoff Date**: November 2026  
 
 ---
