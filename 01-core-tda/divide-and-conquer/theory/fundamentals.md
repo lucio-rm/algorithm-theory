@@ -41,7 +41,7 @@ When all subproblems have equal size $n/b$ (ignoring floors/ceilings, which are 
 
 $$T(n) = a\,T\!\left(\frac{n}{b}\right) + f(n), \qquad T(1) = \Theta(1)$$
 
-where $a \ge 1$ is the branching factor (number of recursive calls), $b > 1$ is theサイズ shrinkage factor, and $f(n) \ge 0$ is the non-recursive divide-and-combine cost.
+where $a \ge 1$ is the branching factor (number of recursive calls), $b > 1$ is the subproblem size shrinkage factor, and $f(n) \ge 0$ is the non-recursive divide-and-combine cost.
 
 ```mermaid
 flowchart TD

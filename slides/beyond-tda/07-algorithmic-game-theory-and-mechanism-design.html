@@ -41,24 +41,24 @@
           <span class="lecture-kicker">Stage IV &middot; Beyond Classical Algorithm Design &middot; Lecture 16</span>
           <h1>Algorithmic Game Theory &amp; Mechanism Design</h1>
           <p class="lecture-subtitle">
-            When computational inputs are governed by rational, self-interested agents: equilibrium existence and intractability in PPAD, price of anarchy and smooth games, dominant-strategy truthfulness via Myerson's lemma and VCG, combinatorial package bidding, fair division, and two-sided stable matching markets.
+            When computational inputs are governed by rational, self-interested agents: equilibrium existence and intractability in <span class="math">PPAD</span>, price of anarchy and smooth games, dominant-strategy truthfulness via Myerson's lemma and <span class="math">VCG</span>, combinatorial package bidding, fair division, and two-sided stable matching markets.
           </p>
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>[ECON] Strategic Foundations</h4>
-              <p>Minimax duality, mixed Nash equilibria, correlated and coarse correlated equilibria, regret-matching dynamics, and potential games.</p>
+              <p>Minimax duality, mixed Nash equilibria, correlated and coarse correlated equilibria (<span class="math">CE</span>, <span class="math">CCE</span>), regret-matching dynamics, and potential games.</p>
             </div>
             <div class="meta-card">
               <h4>[PPAD] Equilibrium Complexity</h4>
-              <p>Total search problems in TFNP, End-of-the-Line, Sperner's lemma, DGP and Chen-Deng PPAD-completeness of 2-Nash, and Rubinstein's ETH barrier.</p>
+              <p>Total search problems in <span class="math">TFNP</span>, End-of-the-Line, Sperner's lemma, DGP and Chen-Deng <span class="math">PPAD</span>-completeness of 2-Nash, and Rubinstein's <span class="math">ETH</span> barrier.</p>
             </div>
             <div class="meta-card">
               <h4>[POA] Inefficiency Quantification</h4>
-              <p>Price of Anarchy &amp; Stability, Pigou's network, Braess's paradox, Rosenthal exact potential functions, and Roughgarden's (&lambda;, &mu;)-smoothness framework.</p>
+              <p>Price of Anarchy (<span class="math">PoA</span>) &amp; Stability (<span class="math">PoS</span>), Pigou's network, Braess's paradox, Rosenthal exact potential functions, and Roughgarden's <span class="math">(&lambda;, &mu;)</span>-smoothness framework.</p>
             </div>
             <div class="meta-card">
               <h4>[VCG] Mechanism Design &amp; Markets</h4>
-              <p>Dominant Strategy Incentive Compatibility (DSIC), Myerson virtual valuations, VCG Clarke pivot transfers, combinatorial clock auctions, EF1 fair division, and Gale-Shapley matching.</p>
+              <p>Dominant Strategy Incentive Compatibility (<span class="math">DSIC</span>), Myerson virtual valuations, <span class="math">VCG</span> Clarke pivot transfers, combinatorial clock auctions, <span class="math">EF1</span> / <span class="math">EFX</span> fair division, and Gale-Shapley matching.</p>
             </div>
           </div>
           <aside class="notes">
@@ -75,7 +75,7 @@
               <span class="slide-tag">Non-Cooperative Game Theory &amp; Equilibrium Concepts</span>
               <h2>Strategic Normal-Form Games: Minimax, Nash &amp; Correlated Equilibria</h2>
             </div>
-            <span class="slide-KeyTakeaway">Nash equilibria require topological fixed points; Correlated and Coarse Correlated equilibria solve via LP and no-regret learning</span>
+            <span class="slide-KeyTakeaway">Nash equilibria require topological fixed points; Correlated (<span class="math">CE</span>) and Coarse Correlated (<span class="math">CCE</span>) equilibria solve via LP and no-regret learning</span>
           </div>
           <div class="slide-body col-50-50">
             <div class="diagram-card">
@@ -132,31 +132,39 @@
   <rect x="260" y="242" width="260" height="22" rx="11" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.5" />
 <text x="390.0" y="257.0" text-anchor="middle" fill="var(--text-primary)" font-size="9" font-weight="bold">1-Manifold Homotopy: Odd # of Equilibria</text>
 </svg>
-              <div class="diagram-caption">Figure 2.1: The Lemke-Howson complementary pivot homotopy on best-response polyhedra. The artificial equilibrium (0,0) initiates a unique 1D path of almost-completely labeled vertices terminating at an odd-indexed genuine mixed Nash equilibrium.</div>
+              <div class="diagram-caption">Figure 2.1: The Lemke-Howson complementary pivot homotopy on best-response polyhedra. The artificial equilibrium <span class="math">(0, 0)</span> initiates a unique 1D path of almost-completely labeled vertices terminating at an odd-indexed genuine mixed Nash equilibrium.</div>
             </div>
 
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>[NASH] Nash Existence Theorem (1950) &amp; Kakutani Fixed Point</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  In finite game &Gamma; = (N, (S&#7522;), (u&#7522;)), mixed strategy profiles &Delta;(S) form a compact convex set. Best-response correspondence B&#7522;(&sigma;&#7531;) = argmax u&#7522;(&sigma;&#7522;, &sigma;&#7531;) is non-empty, convex-valued, and upper hemicontinuous. By <strong>Kakutani's Fixed-Point Theorem</strong>, there exists &sigma;* &isin; B(&sigma;*).
+                  In finite game <span class="math">&Gamma; = (N, (S<sub>i</sub>), (u<sub>i</sub>))</span>, mixed strategy profiles <span class="math">&Delta;(S) = &prod;<sub>i=1</sub><sup>n</sup> &Delta;(S<sub>i</sub>)</span> form a compact convex set. Best-response correspondence <span class="math">B<sub>i</sub>(&sigma;<sub>-i</sub>) = argmax<sub>&sigma;<sub>i</sub> &isin; &Delta;(S<sub>i</sub>)</sub> u<sub>i</sub>(&sigma;<sub>i</sub>, &sigma;<sub>-i</sub>)</span> is non-empty, convex-valued, and upper hemicontinuous. By <strong>Kakutani's Fixed-Point Theorem</strong>, there exists <span class="math">&sigma;* &isin; B(&sigma;*)</span>.
                 </p>
               </div>
 
               <div class="step-card" data-step="1" style="font-size:0.82rem;">
-                <strong>von Neumann Minimax (1928):</strong> In 2-player zero-sum games (A + B = 0), min<sub>x</sub> max<sub>y</sub> x<sup>T</sup> A y = max<sub>y</sub> min<sub>x</sub> x<sup>T</sup> A y. Solvable exactly via Linear Programming in polynomial time.
+                <strong>von Neumann Minimax (1928):</strong> In 2-player zero-sum games (<span class="math">A + B = 0</span>):
+                <div class="math-block" style="font-size:0.85rem;color:var(--accent-primary);">
+                  <span class="math">min<sub>x &isin; &Delta;(S<sub>1</sub>)</sub> max<sub>y &isin; &Delta;(S<sub>2</sub>)</sub> x<sup>T</sup> A y = max<sub>y &isin; &Delta;(S<sub>2</sub>)</sub> min<sub>x &isin; &Delta;(S<sub>1</sub>)</sub> x<sup>T</sup> A y</span>
+                </div>
+                Solvable exactly via Linear Programming in polynomial time <span class="math">O(poly(|S<sub>1</sub>|, |S<sub>2</sub>|))</span>.
               </div>
               <div class="step-card" data-step="2" style="font-size:0.82rem;">
-                <strong>Aumann Correlated Equilibrium (1974):</strong> Mediated joint distribution &sigma; &isin; &Delta;(S) where agents receive private recommendations and have no incentive to deviate: &sum;<sub>s&#7531;</sub> &sigma;(s) [u&#7522;(s&#7522;, s&#7531;) &minus; u&#7522;(s&#7522;', s&#7531;)] &ge; 0. Solvable in poly(n, |S|) via LP.
+                <strong>Aumann Correlated Equilibrium (1974):</strong> Mediated joint distribution <span class="math">&sigma; &isin; &Delta;(S)</span> where agents receive private recommendations and have no incentive to deviate:
+                <div class="math-block" style="font-size:0.85rem;color:var(--accent-secondary);">
+                  <span class="math">&sum;<sub>s<sub>-i</sub></sub> &sigma;(s<sub>i</sub>, s<sub>-i</sub>) [u<sub>i</sub>(s<sub>i</sub>, s<sub>-i</sub>) &minus; u<sub>i</sub>(s<sub>i</sub>', s<sub>-i</sub>)] &ge; 0, &emsp; &forall; i &isin; N, &forall; s<sub>i</sub>, s<sub>i</sub>' &isin; S<sub>i</sub></span>
+                </div>
+                Solvable in <span class="math">poly(n, |S|)</span> via LP.
               </div>
               <div class="step-card" data-step="3" style="font-size:0.82rem;">
-                <strong>Coarse Correlated Equilibrium (CCE) &amp; No-Regret Learning:</strong> Hannan (1957) regret-matching and Multiplicative Weights converge to CCE in T = O(1/&epsilon;<sup>2</sup>) rounds. Every CE is a CCE, and every Nash is a CE.
+                <strong>Coarse Correlated Equilibrium (CCE) &amp; No-Regret Learning:</strong> Hannan (1957) regret-matching and Multiplicative Weights converge to <span class="math">CCE</span> in <span class="math">T = O(1/&epsilon;<sup>2</sup>)</span> rounds. Every <span class="math">CE</span> is a <span class="math">CCE</span>, and every Nash is a <span class="math">CE</span>.
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>[CMP] Polyhedral Pivoting &amp; Equilibrium Hierarchy</span></div>
                 <p style="font-size:0.81rem;margin:0;">
-                  Pure Nash &sube; Mixed Nash &sube; Correlated (CE) &sube; Coarse Correlated (CCE). Computing Nash requires complementary pivoting on polytopes P = {x : B<sup>T</sup> x &le; 1} and Q = {y : A y &le; 1} (Lemke-Howson 1964).
+                  <span class="math">Pure Nash &sube; Mixed Nash &sube; Correlated (CE) &sube; Coarse Correlated (CCE)</span>. Computing Nash requires complementary pivoting on polytopes <span class="math">P = {x &ge; 0 : B<sup>T</sup> x &le; 1}</span> and <span class="math">Q = {y &ge; 0 : A y &le; 1}</span> (Lemke-Howson 1964).
                 </p>
               </div>
             </div>
@@ -175,7 +183,7 @@
               <span class="slide-tag">Equilibrium Intractability &amp; TFNP Reductions</span>
               <h2>Complexity of Equilibria: Papadimitriou's Class PPAD &amp; Hardness</h2>
             </div>
-            <span class="slide-KeyTakeaway">Computing a mixed Nash equilibrium in 2-player games is PPAD-complete; PTAS is ruled out by Rubinstein's ETH barrier</span>
+            <span class="slide-KeyTakeaway">Computing a mixed Nash equilibrium in 2-player games is <span class="math">PPAD</span>-complete; PTAS is ruled out by Rubinstein's ETH barrier</span>
           </div>
           <div class="slide-body col-50-50">
             <div class="diagram-card">
@@ -236,33 +244,33 @@
   <rect x="260" y="242" width="260" height="22" rx="11" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.5" />
 <text x="390.0" y="257.0" text-anchor="middle" fill="var(--text-primary)" font-size="9" font-weight="bold">Brouwer / Nash Fixed Point Reduction</text>
 </svg>
-              <div class="diagram-caption">Figure 3.1: The canonical PPAD-complete problem End-of-the-Line (left) and its topological equivalence to Sperner's Lemma on triangulated simplices (right). A directed path starting at a known boundary facet must terminate at a fully colored fixed point.</div>
+              <div class="diagram-caption">Figure 3.1: The canonical <span class="math">PPAD</span>-complete problem End-of-the-Line (left) and its topological equivalence to Sperner's Lemma on triangulated simplices (right). A directed path starting at a known boundary facet must terminate at a fully colored fixed point.</div>
             </div>
 
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>[PPAD] The Complexity Class PPAD (Papadimitriou 1994)</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  Total search class in TFNP: solutions are guaranteed to exist by the Handshaking / Parity Lemma. Given circuits Parent P and Successor S on {0, 1}<sup>m</sup> with in/out-degree &le; 1 and standard source 0<sup>m</sup>, find another degree-1 vertex (sink or source).
+                  Total search class in <span class="math">TFNP</span>: solutions are guaranteed to exist by the Handshaking / Parity Lemma. Given circuits Parent <span class="math">P: {0, 1}<sup>m</sup> &rarr; {0, 1}<sup>m</sup></span> and Successor <span class="math">S: {0, 1}<sup>m</sup> &rarr; {0, 1}<sup>m</sup></span> with in/out-degree <span class="math">&le; 1</span> and standard source <span class="math">0<sup>m</sup></span>, find another degree-1 vertex (sink or source).
                 </p>
               </div>
 
               <div class="theorem-box">
                 <div class="box-title"><span>[THM] Landmark PPAD-Completeness Theorems</span></div>
                 <p style="font-size:0.82rem;margin-bottom:0.25rem;">
-                  <strong>Daskalakis, Goldberg, Papadimitriou (STOC 2006):</strong> Computing an &epsilon;-Nash equilibrium in 3-player normal form games is PPAD-complete.
+                  <strong>Daskalakis, Goldberg, Papadimitriou (STOC 2006):</strong> Computing an <span class="math">&epsilon;</span>-Nash equilibrium in 3-player normal form games is <span class="math">PPAD</span>-complete.
                 </p>
                 <p style="font-size:0.82rem;margin:0;">
-                  <strong>Chen, Deng, &amp; Teng (FOCS 2006):</strong> Settling the foundational 2-player problem: Computing a Nash equilibrium in 2-player bimatrix games is <strong>PPAD-complete</strong> even for &epsilon; = 1/poly(n).
+                  <strong>Chen, Deng, &amp; Teng (FOCS 2006):</strong> Settling the foundational 2-player problem: Computing a Nash equilibrium in 2-player bimatrix games is <strong><span class="math">PPAD</span>-complete</strong> even for <span class="math">&epsilon; = 1/poly(n)</span>.
                 </p>
               </div>
 
               <div class="counterexample-box">
                 <div class="box-title"><span>[ETH] Approximation Limits &amp; Rubinstein's Barrier (2018)</span></div>
                 <p style="font-size:0.81rem;margin:0;">
-                  <strong>Lipton, Markakis, Mehta (2003):</strong> An &epsilon;-Nash exists with support size O(log n / &epsilon;<sup>2</sup>), giving an n<sup>O(log n / &epsilon;<sup>2</sup>)</sup> quasi-polynomial algorithm.
+                  <strong>Lipton, Markakis, Mehta (2003):</strong> An <span class="math">&epsilon;</span>-Nash exists with support size <span class="math">O(log n / &epsilon;<sup>2</sup>)</span>, giving an <span class="math">n<sup>O(log n / &epsilon;<sup>2</sup>)</sup></span> quasi-polynomial algorithm.
                   <br />
-                  <strong>Rubinstein (FOCS 2018):</strong> Under ETH for PPAD, finding an &epsilon;-Nash requires n<sup>&Omega;&#771;(log n)</sup> time for small constant &epsilon;. Hence NO PTAS exists! Best known polynomial bound is &epsilon; = 0.3393 (Deligkas et al. 2022).
+                  <strong>Rubinstein (FOCS 2018):</strong> Under <span class="math">ETH</span> for <span class="math">PPAD</span>, finding an <span class="math">&epsilon;</span>-Nash requires <span class="math">n<sup>&Omega;&#771;(log n)</sup></span> time for small constant <span class="math">&epsilon;</span>. Hence NO <span class="math">PTAS</span> exists! Best known polynomial bound is <span class="math">&epsilon; = 0.3393</span> (Deligkas et al. 2022).
                 </p>
               </div>
             </div>
@@ -281,7 +289,7 @@
               <span class="slide-tag">Coordination Inefficiency &amp; Congestion Networks</span>
               <h2>Inefficiency of Decentralization: Price of Anarchy &amp; Smooth Games</h2>
             </div>
-            <span class="slide-KeyTakeaway">Price of Anarchy quantifies selfish routing loss; Roughgarden's smoothness extends bounds to no-regret learning</span>
+            <span class="slide-KeyTakeaway">Price of Anarchy (<span class="math">PoA</span>) quantifies selfish routing loss; Roughgarden's <span class="math">(&lambda;, &mu;)</span>-smoothness extends bounds to no-regret learning</span>
           </div>
           <div class="slide-body grid-2">
             <div class="diagram-card">
@@ -344,7 +352,7 @@
   <rect x="285" y="242" width="210" height="20" rx="10" fill="#1e1b4b" stroke="#a855f7" stroke-width="1.5" />
 <text x="390.0" y="256.0" text-anchor="middle" fill="#e9d5ff" font-size="9" font-weight="bold">PoA = 2.0 / 1.5 = 4/3 (+33.3% Travel Delay)</text>
 </svg>
-              <div class="diagram-caption">Figure 4.1: Pigou's network (left) and Braess's Paradox (right). Selfish routing degrades social welfare by exactly 4/3 for linear latency functions, proving the tight lower bound of the Price of Anarchy.</div>
+              <div class="diagram-caption">Figure 4.1: Pigou's network (left) and Braess's Paradox (right). Selfish routing degrades social welfare by exactly <span class="math">4/3</span> for linear latency functions, proving the tight lower bound of the Price of Anarchy (<span class="math">PoA = 4/3</span>).</div>
             </div>
 
             <div class="diagram-card">
@@ -395,7 +403,7 @@
   <rect x="340" y="212" width="180" height="28" rx="12" fill="#2e1065" stroke="#8b5cf6" stroke-width="1.5" />
 <text x="430.0" y="230.0" text-anchor="middle" fill="#ddd6fe" font-size="9" font-weight="bold">Linearity of &Eopf; Preserves Bound!</text>
 </svg>
-              <div class="diagram-caption">Figure 4.2: Roughgarden's (&lambda;, &mu;)-smoothness canonical derivation. Because the inequality holds point-wise for all strategy profiles, taking expectations guarantees the exact same PoA bound across all Coarse Correlated Equilibria (CCE).</div>
+              <div class="diagram-caption">Figure 4.2: Roughgarden's <span class="math">(&lambda;, &mu;)</span>-smoothness canonical derivation. Because the inequality holds point-wise for all strategy profiles, taking expectations guarantees the exact same <span class="math">PoA &le; &lambda; / (1 &minus; &mu;)</span> bound across all Coarse Correlated Equilibria (<span class="math">CCE</span>).</div>
             </div>
           </div>
           <aside class="notes">
@@ -412,7 +420,7 @@
               <span class="slide-tag">Incentive Engineering &amp; Bayesian Optimal Auctions</span>
               <h2>Algorithmic Mechanism Design: Myerson's Lemma &amp; Virtual Valuations</h2>
             </div>
-            <span class="slide-KeyTakeaway">DSIC allocations must be monotone; expected revenue equals expected virtual welfare</span>
+            <span class="slide-KeyTakeaway"><span class="math">DSIC</span> allocations must be monotone; expected revenue equals expected virtual welfare</span>
           </div>
           <div class="slide-body col-50-50">
             <div class="diagram-card">
@@ -458,19 +466,19 @@
   <rect x="30" y="245" width="480" height="22" rx="11" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.5" />
 <text x="270.0" y="260.0" text-anchor="middle" fill="var(--text-primary)" font-size="10" font-weight="bold">Revenue Equivalence: &Eopf;[&sum; p&#7522;(v)] = &Eopf;[&sum; &phi;&#7522;(v&#7522;)&middot;x&#7522;(v)]</text>
 </svg>
-              <div class="diagram-caption">Figure 5.1: Myerson's optimal auction geometry. The optimal reserve price r* occurs at the zero-crossing &phi;(r*) = 0. For non-regular distributions, Myerson's ironing procedure constructs the monotone envelope &phi;&#772;(v) via quantile revenue curves.</div>
+              <div class="diagram-caption">Figure 5.1: Myerson's optimal auction geometry. The optimal reserve price <span class="math">r*</span> occurs at the zero-crossing <span class="math">&phi;(r*) = 0</span>. For non-regular distributions, Myerson's ironing procedure constructs the monotone envelope <span class="math">&phi;&#772;(v)</span> via quantile revenue curves.</div>
             </div>
 
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>[MYER] Myerson's Allocation &amp; Payment Lemma (1981)</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  In single-parameter domains, an allocation rule x&#7522;(v&#7522;, v&#7531;) is implementable in dominant strategies (DSIC) if and only if x&#7522; is monotone non-decreasing in v&#7522;.
+                  In single-parameter domains, an allocation rule <span class="math">x<sub>i</sub>(v<sub>i</sub>, v<sub>-i</sub>)</span> is implementable in dominant strategies (<span class="math">DSIC</span>) if and only if <span class="math">x<sub>i</sub></span> is monotone non-decreasing in <span class="math">v<sub>i</sub></span>.
                 </p>
                 <div class="step-card" data-step="1" style="font-size:0.82rem;">
-                  <strong>Unique Payment Formula:</strong> Assuming normalized zero payment p&#7522;(0) = 0:
+                  <strong>Unique Payment Formula:</strong> Assuming normalized zero payment <span class="math">p<sub>i</sub>(0) = 0</span>:
                   <div class="math-block" style="font-size:0.85rem;color:var(--accent-primary);">
-                    p&#7522;(v&#7522;) = v&#7522;&middot;x&#7522;(v&#7522;) &minus; &int;<sub>0</sub><sup>v&#7522;</sup> x&#7522;(t) dt
+                    <span class="math">p<sub>i</sub>(v<sub>i</sub>) = v<sub>i</sub> &middot; x<sub>i</sub>(v<sub>i</sub>) &minus; &int;<sub>0</sub><sup>v<sub>i</sub></sup> x<sub>i</sub>(t) dt</span>
                   </div>
                 </div>
               </div>
@@ -479,19 +487,23 @@
                 <div class="box-title"><span>[REV] Expected Revenue Equivalence Identity</span></div>
                 <p style="font-size:0.82rem;margin:0;">
                   Integrating payments by parts (Fubini's theorem) yields:
-                  <br />
-                  &Eopf;[p&#7522;(v)] = &int;<sub>0</sub><sup>v<sub>max</sub></sup> &phi;&#7522;(v&#7522;) x&#7522;(v) f&#7522;(v&#7522;) dv&#7522; where virtual valuation &phi;&#7522;(v&#7522;) = v&#7522; &minus; <span class="frac"><span class="num">1 &minus; F&#7522;(v&#7522;)</span><span class="den">f&#7522;(v&#7522;)</span></span>.
-                  <br />
-                  Maximizing revenue is equivalent to maximizing virtual welfare pointwise! Award the item to bidder i with highest &phi;&#7522;(v&#7522;), provided &phi;&#7522;(v&#7522;) &ge; 0.
+                  <div class="math-block" style="font-size:0.84rem;color:var(--accent-secondary);margin:0.35rem 0;">
+                    <span class="math">&Eopf;[p<sub>i</sub>(v)] = &int;<sub>0</sub><sup>v<sub>max</sub></sup> &phi;<sub>i</sub>(v<sub>i</sub>) x<sub>i</sub>(v) f<sub>i</sub>(v<sub>i</sub>) dv<sub>i</sub></span>
+                  </div>
+                  where the virtual valuation is defined by:
+                  <div class="math-block" style="font-size:0.84rem;color:var(--accent-teal);margin:0.35rem 0;">
+                    <span class="math">&phi;<sub>i</sub>(v<sub>i</sub>) = v<sub>i</sub> &minus; <span class="frac"><span class="num">1 &minus; F<sub>i</sub>(v<sub>i</sub>)</span><span class="den">f<sub>i</sub>(v<sub>i</sub>)</span></span></span>
+                  </div>
+                  Maximizing revenue is equivalent to maximizing virtual welfare pointwise! Award the item to bidder <span class="math">i</span> with highest <span class="math">&phi;<sub>i</sub>(v<sub>i</sub>)</span>, provided <span class="math">&phi;<sub>i</sub>(v<sub>i</sub>) &ge; 0</span>.
                 </p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>[BK] Bulow-Klemperer Theorem (1996) &amp; Ironing</span></div>
                 <p style="font-size:0.81rem;margin:0;">
-                  <strong>Regular Distributions:</strong> Monotone hazard rate guarantees &phi;&#7522; is strictly increasing &rArr; optimal auction is Second-Price with reserve r* = &phi;&supmin;&sup1;(0).
+                  <strong>Regular Distributions:</strong> Monotone hazard rate guarantees <span class="math">&phi;<sub>i</sub></span> is strictly increasing &rArr; optimal auction is Second-Price with reserve <span class="math">r* = &phi;<sup>&minus;1</sup>(0)</span>.
                   <br />
-                  <strong>Bulow-Klemperer:</strong> An (n+1)-bidder Second-Price Auction with NO reserve generates at least as much expected revenue as an n-bidder optimal auction with the optimal reserve price! More competition beats market design.
+                  <strong>Bulow-Klemperer:</strong> An <span class="math">(n+1)</span>-bidder Second-Price Auction with NO reserve generates at least as much expected revenue as an <span class="math">n</span>-bidder optimal auction with the optimal reserve price! More competition beats market design: <span class="math">&Eopf;[Rev<sub>SPA</sub>(n+1)] &ge; &Eopf;[Rev<sub>Opt</sub>(n)]</span>.
                 </p>
               </div>
             </div>
@@ -510,39 +522,42 @@
               <span class="slide-tag">Multi-Dimensional Allocation &amp; Social Welfare</span>
               <h2>Multi-Dimensional Mechanisms: The Vickrey-Clarke-Groves (VCG) Engine</h2>
             </div>
-            <span class="slide-KeyTakeaway">VCG internalizes externalities to achieve DSIC and social efficiency; budget balance is impossible</span>
+            <span class="slide-KeyTakeaway"><span class="math">VCG</span> internalizes externalities to achieve <span class="math">DSIC</span> and social efficiency; budget balance is impossible</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>[VCG] The Vickrey-Clarke-Groves Mechanism (1961, 1971, 1973)</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  In combinatorial settings with outcomes &Omega; and private valuations v&#7522;: &Omega; &rarr; &reals;:
+                  In combinatorial settings with outcomes <span class="math">&Omega;</span> and private valuations <span class="math">v<sub>i</sub>: &Omega; &rarr; &reals;</span>:
                 </p>
                 <div class="step-card" data-step="1" style="font-size:0.82rem;">
                   <strong>Social Welfare Allocation:</strong>
                   <div class="math-block" style="font-size:0.84rem;color:var(--accent-primary);">
-                    f*(b) &isin; argmax<sub>&omega; &isin; &Omega;</sub> &sum;<sub>j=1</sub><sup>n</sup> b<sub>j</sub>(&omega;)
+                    <span class="math">f*(b) &isin; argmax<sub>&omega; &isin; &Omega;</sub> &sum;<sub>j=1</sub><sup>n</sup> b<sub>j</sub>(&omega;)</span>
                   </div>
                 </div>
                 <div class="step-card" data-step="2" style="font-size:0.82rem;">
                   <strong>Clarke Pivot Payment Rule:</strong>
                   <div class="math-block" style="font-size:0.84rem;color:var(--accent-secondary);">
-                    p&#7522;(b) = max<sub>&omega; &isin; &Omega;</sub> &sum;<sub>j &ne; i</sub> b<sub>j</sub>(&omega;) &minus; &sum;<sub>j &ne; i</sub> b<sub>j</sub>(f*(b))
+                    <span class="math">p<sub>i</sub>(b) = max<sub>&omega; &isin; &Omega;</sub> &sum;<sub>j &ne; i</sub> b<sub>j</sub>(&omega;) &minus; &sum;<sub>j &ne; i</sub> b<sub>j</sub>(f*(b))</span>
                   </div>
                 </div>
                 <div class="step-card" data-step="3" style="font-size:0.82rem;">
-                  <strong>Externality Payment:</strong> Agent i pays the net welfare loss inflicted on all other participants by i's presence!
+                  <strong>Externality Payment:</strong> Agent <span class="math">i</span> pays the net welfare loss inflicted on all other participants by <span class="math">i</span>'s presence:
+                  <div class="math-block" style="font-size:0.84rem;color:var(--accent-teal);">
+                    <span class="math">u<sub>i</sub>(v<sub>i</sub>, b) = v<sub>i</sub>(f*(b)) &minus; p<sub>i</sub>(b) = &sum;<sub>j=1</sub><sup>n</sup> b<sub>j</sub>(f*(b)) &minus; max<sub>&omega; &isin; &Omega;</sub> &sum;<sub>j &ne; i</sub> b<sub>j</sub>(&omega;)</span>
+                  </div>
                 </div>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>[PROP] Core Guarantees of the VCG Mechanism</span></div>
                 <ul style="margin:0;padding-left:1.1rem;font-size:0.82rem;line-height:1.4;">
-                  <li><strong>Dominant Strategy Truthfulness (DSIC):</strong> Bidding b&#7522; = v&#7522; maximizes utility regardless of others' actions.</li>
-                  <li><strong>Social Efficiency:</strong> Maximizes &sum; v&#7522;(&omega;) over feasible outcomes &Omega;.</li>
-                  <li><strong>Individual Rationality (IR):</strong> u&#7522;(v&#7522;, b&#7531;) &ge; 0 (agents never regret participating).</li>
-                  <li><strong>No Positive Transfers (No Deficit):</strong> p&#7522;(b) &ge; 0 (the auctioneer never pays bidders).</li>
+                  <li><strong>Dominant Strategy Truthfulness (<span class="math">DSIC</span>):</strong> Bidding <span class="math">b<sub>i</sub> = v<sub>i</sub></span> maximizes utility regardless of others' actions <span class="math">b<sub>-i</sub></span>.</li>
+                  <li><strong>Social Efficiency:</strong> Maximizes <span class="math">&sum;<sub>i=1</sub><sup>n</sup> v<sub>i</sub>(&omega;)</span> over feasible outcomes <span class="math">&omega; &isin; &Omega;</span>.</li>
+                  <li><strong>Individual Rationality (<span class="math">IR</span>):</strong> <span class="math">u<sub>i</sub>(v<sub>i</sub>, b<sub>-i</sub>) &ge; 0</span> (agents never regret participating).</li>
+                  <li><strong>No Positive Transfers (No Deficit):</strong> <span class="math">p<sub>i</sub>(b) &ge; 0</span> (the auctioneer never pays bidders).</li>
                 </ul>
               </div>
             </div>
@@ -551,20 +566,20 @@
               <div class="counterexample-box">
                 <div class="box-title"><span>[IMP] Fundamental Impossibility Theorems</span></div>
                 <p style="font-size:0.82rem;margin-bottom:0.3rem;">
-                  <strong>Green-Laffont Impossibility (1977):</strong> There is NO mechanism that simultaneously achieves Dominant Strategy Incentive Compatibility (DSIC), Pareto Efficiency, and Strict Budget Balance (&sum; p&#7522;(b) = 0).
+                  <strong>Green-Laffont Impossibility (1977):</strong> There is NO mechanism that simultaneously achieves Dominant Strategy Incentive Compatibility (<span class="math">DSIC</span>), Pareto Efficiency, and Strict Budget Balance (<span class="math">&sum;<sub>i=1</sub><sup>n</sup> p<sub>i</sub>(b) = 0</span>).
                 </p>
                 <p style="font-size:0.82rem;margin:0;">
-                  <strong>Myerson-Satterthwaite Theorem (1983):</strong> In bilateral trade between a buyer and seller with private valuations, NO mechanism can be Bayesian Incentive Compatible (BIC), Ex-post Efficient, and Individually Rational without an external cash subsidy!
+                  <strong>Myerson-Satterthwaite Theorem (1983):</strong> In bilateral trade between a buyer and seller with private valuations, NO mechanism can be Bayesian Incentive Compatible (<span class="math">BIC</span>), Ex-post Efficient, and Individually Rational (<span class="math">IR</span>) without an external cash subsidy!
                 </p>
               </div>
 
               <div class="theorem-box">
                 <div class="box-title"><span>[VULN] Practical Failure Modes of VCG (Ausubel &amp; Milgrom 2006)</span></div>
                 <ul style="margin:0;padding-left:1.1rem;font-size:0.82rem;line-height:1.4;">
-                  <li><strong>Revenue Suboptimality:</strong> Adding competing bidders or raising bids can cause total revenue to crash to zero!</li>
+                  <li><strong>Revenue Suboptimality:</strong> Adding competing bidders or raising bids can cause total revenue <span class="math">&sum; p<sub>i</sub></span> to crash to zero!</li>
                   <li><strong>Vulnerability to Collusion:</strong> Two losing bidders can coordinate joint high package bids to win items at zero payment.</li>
                   <li><strong>Shill Bidding:</strong> A single bidder using multiple fake identities can strictly increase their net profit.</li>
-                  <li><strong>Computational Intractability:</strong> Computing f*(b) requires solving Winner Determination, an NP-hard problem.</li>
+                  <li><strong>Computational Intractability:</strong> Computing <span class="math">f*(b)</span> requires solving Winner Determination (<span class="math">WDP</span>), an <span class="math">NP</span>-hard problem.</li>
                 </ul>
               </div>
             </div>
@@ -583,28 +598,28 @@
               <span class="slide-tag">Package Bidding &amp; Competitive Market Clearing</span>
               <h2>Combinatorial Auctions: Walrasian Pricing, Gross Substitutes &amp; Complexity</h2>
             </div>
-            <span class="slide-KeyTakeaway">Walrasian equilibria exist if valuations satisfy Gross Substitutes; general package bidding is NP-hard</span>
+            <span class="slide-KeyTakeaway">Walrasian equilibria exist if valuations satisfy Gross Substitutes; general package bidding is <span class="math">NP</span>-hard</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>[WDP] The Winner Determination Problem (WDP)</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  Given m heterogeneous items M and n bidders with bundle valuations v&#7522;: 2<sup>M</sup> &rarr; &reals;<sub>+</sub>, find disjoint partition S&#8321;, ..., S&#8345; maximizing social welfare:
+                  Given <span class="math">m</span> heterogeneous items <span class="math">M</span> and <span class="math">n</span> bidders with bundle valuations <span class="math">v<sub>i</sub>: 2<sup>M</sup> &rarr; &reals;<sub>+</sub></span>, find disjoint partition <span class="math">S<sub>1</sub>, &hellip;, S<sub>n</sub></span> maximizing social welfare:
                 </p>
                 <div class="math-block" style="font-size:0.84rem;color:var(--accent-primary);">
-                  max &sum;<sub>i=1</sub><sup>n</sup> v&#7522;(S&#7522;) &emsp; subject to &emsp; S&#7522; &cap; S<sub>j</sub> = &empty; &forall; i &ne; j
+                  <span class="math">max &sum;<sub>i=1</sub><sup>n</sup> v<sub>i</sub>(S<sub>i</sub>) &emsp; subject to &emsp; S<sub>i</sub> &cap; S<sub>j</sub> = &empty; &forall; i &ne; j, &emsp; &cup;<sub>i=1</sub><sup>n</sup> S<sub>i</sub> &sube; M</span>
                 </div>
                 <p style="font-size:0.82rem;margin:0;">
-                  <strong>Computational Complexity:</strong> Equivalent to Weighted Set Packing / Maximum Weight Independent Set. It is <strong>NP-hard</strong> and NP-hard to approximate within m<sup>1/2 &minus; &epsilon;</sup> under P &ne; NP.
+                  <strong>Computational Complexity:</strong> Equivalent to Weighted Set Packing / Maximum Weight Independent Set. It is <strong><span class="math">NP</span>-hard</strong> and <span class="math">NP</span>-hard to approximate within <span class="math">m<sup>1/2 &minus; &epsilon;</sup></span> under <span class="math">P &ne; NP</span>.
                 </p>
               </div>
 
               <div class="step-card" data-step="1" style="font-size:0.82rem;">
-                <strong>Walrasian Market Equilibrium:</strong> Item prices p &isin; &reals;<sub>+</sub><sup>m</sup> and disjoint allocation (S&#8321;*, ..., S&#8345;*) such that every agent i chooses bundle S&#7522;* &isin; argmax<sub>S</sub> [v&#7522;(S) &minus; &sum;<sub>j&isin;S</sub> p<sub>j</sub>], and unallocated items have price p<sub>j</sub> = 0.
+                <strong>Walrasian Market Equilibrium:</strong> Item prices <span class="math">p &isin; &reals;<sub>+</sub><sup>m</sup></span> and disjoint allocation <span class="math">(S<sub>1</sub>*, &hellip;, S<sub>n</sub>*)</span> such that every agent <span class="math">i</span> chooses bundle <span class="math">S<sub>i</sub>* &isin; argmax<sub>S &sube; M</sub> [v<sub>i</sub>(S) &minus; &sum;<sub>j &isin; S</sub> p<sub>j</sub>]</span>, and unallocated items have price <span class="math">p<sub>j</sub> = 0</span>.
               </div>
               <div class="step-card" data-step="2" style="font-size:0.82rem;">
-                <strong>Configuration LP Duality:</strong> In the configuration LP, dual variables on item capacity constraints directly correspond to Walrasian item market-clearing prices.
+                <strong>Configuration LP Duality:</strong> In the configuration <span class="math">LP</span>, dual variables on item capacity constraints directly correspond to Walrasian item market-clearing prices <span class="math">p<sub>j</sub></span>.
               </div>
             </div>
 
@@ -612,22 +627,22 @@
               <div class="theorem-box">
                 <div class="box-title"><span>[GS] Kelso-Crawford Gross Substitutes Condition (1982)</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  Valuation v&#7522; satisfies <strong>Gross Substitutes</strong> if increasing prices on some items never decreases demand for other items whose prices remained constant.
+                  Valuation <span class="math">v<sub>i</sub></span> satisfies <strong>Gross Substitutes (<span class="math">GS</span>)</strong> if for any price vectors <span class="math">p &le; p'</span>, if item <span class="math">j &isin; D<sub>i</sub>(p)</span> and <span class="math">p<sub>j</sub> = p'<sub>j</sub></span>, then <span class="math">j &isin; D<sub>i</sub>(p')</span>. Increasing prices on other items never decreases demand for unchanged items.
                 </p>
                 <div class="step-card" data-step="1" style="font-size:0.82rem;">
                   <strong>Equilibrium Existence:</strong> If all bidders satisfy Gross Substitutes, a Walrasian equilibrium ALWAYS exists!
                 </div>
                 <div class="step-card" data-step="2" style="font-size:0.82rem;">
-                  <strong>LP Integrality &amp; Ascending Auctions:</strong> The configuration LP relaxation has strictly integral vertices, and Ascending Clock Auctions converge to exact Walrasian clearing prices in polynomial time.
+                  <strong>LP Integrality &amp; Ascending Auctions:</strong> The configuration <span class="math">LP</span> relaxation has strictly integral extreme points, and Ascending Clock Auctions converge to exact Walrasian clearing prices in polynomial time <span class="math">O(poly(n, m))</span>.
                 </div>
               </div>
 
               <div class="counterexample-box">
                 <div class="box-title"><span>[COMM] Communication &amp; Demand Query Complexity (Nisan-Segal 2006)</span></div>
                 <p style="font-size:0.82rem;margin:0;">
-                  Representing a general bundle valuation requires 2<sup>m</sup> values.
+                  Representing a general bundle valuation requires <span class="math">2<sup>m</sup></span> values.
                   <br />
-                  <strong>Nisan &amp; Segal (2006):</strong> Computing an efficient allocation requires <strong>&Omega;(2<sup>m</sup>) bits of communication</strong>, even with value queries!
+                  <strong>Nisan &amp; Segal (2006):</strong> Computing an efficient allocation requires <strong><span class="math">&Omega;(2<sup>m</sup>)</span> bits of communication</strong>, even with value queries!
                   <br />
                   <strong>Demand Queries:</strong> Asking bidders for their utility-maximizing bundle at posted prices bypasses exponential communication under Gross Substitutes.
                 </p>
@@ -648,36 +663,36 @@
               <span class="slide-tag">Fair Allocation &amp; Computational Social Choice</span>
               <h2>Algorithmic Fair Division: Cake Cutting, Discrete Items, EF1, EFX &amp; MMS</h2>
             </div>
-            <span class="slide-KeyTakeaway">EF1 is efficiently solvable via Round-Robin; EFX existence for 4+ agents remains an iconic open problem</span>
+            <span class="slide-KeyTakeaway"><span class="math">EF1</span> is efficiently solvable via Round-Robin; <span class="math">EFX</span> existence for <span class="math">4+</span> agents remains an iconic open problem</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>[DIV] Divisible Goods: Cake Cutting Protocols</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  A heterogeneous resource [0, 1] is divided among n agents with non-atomic value measures &mu;&#7522;.
+                  A heterogeneous resource <span class="math">[0, 1]</span> is divided among <span class="math">n</span> agents with non-atomic value measures <span class="math">&mu;<sub>i</sub></span>.
                 </p>
                 <ul style="margin:0;padding-left:1.1rem;font-size:0.82rem;line-height:1.4;">
-                  <li><strong>2 Agents: Cut-and-Choose:</strong> One divides into equal halves &mu;&#8321;(A&#8321;) = &mu;&#8321;(A&#8322;) = 1/2; the other chooses preferred piece. Proportional and Envy-Free!</li>
-                  <li><strong>Robertson-Webb Model:</strong> Protocols access valuations via <code>Eval</code> and <code>Cut</code> queries.</li>
-                  <li><strong>Brams-Taylor (1995):</strong> First finite envy-free protocol for n agents.</li>
-                  <li><strong>Aziz-Mackenzie (STOC 2016):</strong> Bounded envy-free protocol in O(n<sup>n<sup>n<sup>n<sup>n<sup>n</sup></sup></sup></sup></sup>) queries.</li>
+                  <li><strong>2 Agents: Cut-and-Choose:</strong> One divides into equal halves <span class="math">&mu;<sub>1</sub>(A<sub>1</sub>) = &mu;<sub>1</sub>(A<sub>2</sub>) = 1/2</span>; the other chooses preferred piece. Proportional (<span class="math">&mu;<sub>i</sub>(A<sub>i</sub>) &ge; 1/n</span>) and Envy-Free (<span class="math">&mu;<sub>i</sub>(A<sub>i</sub>) &ge; &mu;<sub>i</sub>(A<sub>j</sub>)</span>)!</li>
+                  <li><strong>Robertson-Webb Model:</strong> Protocols access valuations via <code>Eval<sub>i</sub>(x, y)</code> and <code>Cut<sub>i</sub>(x, &alpha;)</code> queries.</li>
+                  <li><strong>Brams-Taylor (1995):</strong> First finite envy-free protocol for <span class="math">n</span> agents.</li>
+                  <li><strong>Aziz-Mackenzie (STOC 2016):</strong> Bounded envy-free protocol in <span class="math">O(n<sup>n<sup>n<sup>n<sup>n<sup>n</sup></sup></sup></sup></sup>)</span> queries.</li>
                 </ul>
               </div>
 
               <div class="theorem-box">
                 <div class="box-title"><span>[EF1] Indivisible Goods: Envy-Freeness Up to One Item (EF1)</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  Discrete goods cannot guarantee exact envy-freeness (1 item, 2 agents).
+                  Discrete goods cannot guarantee exact envy-freeness (e.g., 1 item, 2 agents).
                 </p>
                 <div class="step-card" data-step="1" style="font-size:0.82rem;">
-                  <strong>Definition (Budish 2011):</strong> Allocation A is EF1 if &forall; i, j:
+                  <strong>Definition (Budish 2011):</strong> Allocation <span class="math">A = (A<sub>1</sub>, &hellip;, A<sub>n</sub>)</span> is <span class="math">EF1</span> if <span class="math">&forall; i, j &isin; {1, &hellip;, n}</span>:
                   <div class="math-block" style="font-size:0.84rem;color:var(--accent-primary);">
-                    &exist; g &isin; A<sub>j</sub>  such that  v&#7522;(A&#7522;) &ge; v&#7522;(A<sub>j</sub> &setminus; {{g}})
+                    <span class="math">&exist; g &isin; A<sub>j</sub> \text{ such that } v<sub>i</sub>(A<sub>i</sub>) &ge; v<sub>i</sub>(A<sub>j</sub> &setminus; {g})</span>
                   </div>
                 </div>
                 <div class="step-card" data-step="2" style="font-size:0.82rem;">
-                  <strong>Round-Robin Drafting Theorem:</strong> For additive valuations, cyclic drafting (1 &rarr; 2 &rarr; ... &rarr; n &rarr; 1) outputs an EF1 allocation in O(n &middot; m) time!
+                  <strong>Round-Robin Drafting Theorem:</strong> For additive valuations, cyclic drafting (<span class="math">1 &rarr; 2 &rarr; &hellip; &rarr; n &rarr; 1</span>) outputs an <span class="math">EF1</span> allocation in <span class="math">O(n &middot; m)</span> time!
                 </div>
               </div>
             </div>
@@ -686,26 +701,26 @@
               <div class="counterexample-box">
                 <div class="box-title"><span>[EFX] Envy-Freeness Up to Any Item (EFX) — The Holy Grail</span></div>
                 <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  <strong>Definition (Caragiannis et al. 2016):</strong> Allocation A is EFX if:
+                  <strong>Definition (Caragiannis et al. 2016):</strong> Allocation <span class="math">A</span> is <span class="math">EFX</span> if:
                   <div class="math-block" style="font-size:0.84rem;color:var(--accent-rose);">
-                    v&#7522;(A&#7522;) &ge; v&#7522;(A<sub>j</sub> &setminus; {{g}})  &forall; g &isin; A<sub>j</sub>  with  v&#7522;(g) &gt; 0
+                    <span class="math">v<sub>i</sub>(A<sub>i</sub>) &ge; v<sub>i</sub>(A<sub>j</sub> &setminus; {g}) &emsp; &forall; g &isin; A<sub>j</sub> \text{ with } v<sub>i</sub>(g) &gt; 0</span>
                   </div>
-                  Significantly stronger than EF1: removing the <em>least</em> valuable item must eliminate envy!
+                  Significantly stronger than <span class="math">EF1</span>: removing the <em>least</em> valuable item must eliminate envy!
                 </p>
                 <ul style="margin:0;padding-left:1.1rem;font-size:0.82rem;line-height:1.4;">
-                  <li><strong>n = 2:</strong> Always exists (adjusted cut-and-choose).</li>
-                  <li><strong>n = 3:</strong> Resolved positively by Chaudhury, Garg, &amp; Mehlhorn (EC 2020 / J. ACM 2021).</li>
-                  <li><strong>n &ge; 4:</strong> Completely OPEN! Major PhD research frontier.</li>
+                  <li><strong><span class="math">n = 2</span>:</strong> Always exists (adjusted cut-and-choose).</li>
+                  <li><strong><span class="math">n = 3</span>:</strong> Resolved positively by Chaudhury, Garg, &amp; Mehlhorn (EC 2020 / J. ACM 2021).</li>
+                  <li><strong><span class="math">n &ge; 4</span>:</strong> Completely OPEN! Major PhD research frontier.</li>
                 </ul>
               </div>
 
               <div class="theorem-box">
                 <div class="box-title"><span>[MMS] Maximin Share Guarantee (MMS)</span></div>
-                <p style="font-size:0.83rem;margin-bottom:0.25rem;">
-                  MMS<sub>i</sub><sup>n</sup>(M) = max<sub>(P&#8321;,...,P&#8345;)</sub> min<sub>k</sub> v&#7522;(P<sub>k</sub>).
-                </p>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-amber);margin:0.25rem 0;">
+                  <span class="math">MMS<sub>i</sub><sup>n</sup>(M) = max<sub>(P<sub>1</sub>, &hellip;, P<sub>n</sub>) &isin; &Pi;<sub>n</sub>(M)</sub> min<sub>k</sub> v<sub>i</sub>(P<sub>k</sub>)</span>
+                </div>
                 <p style="font-size:0.82rem;margin:0;">
-                  Procaccia &amp; Wang (2014) proved exact MMS allocations do NOT always exist. The state-of-the-art polynomial approximation achieves (3/4 + 1/12) &approx; 0.833-MMS (Akrami et al. 2023).
+                  Procaccia &amp; Wang (2014) proved exact <span class="math">MMS</span> allocations do NOT always exist. The state-of-the-art polynomial approximation achieves <span class="math">(3/4 + 1/12) &asymp; 0.833</span>-<span class="math">MMS</span> (Akrami et al. 2023).
                 </p>
               </div>
             </div>
@@ -724,7 +739,7 @@
               <span class="slide-tag">Two-Sided Matching Markets &amp; Cooperative Stability</span>
               <h2>Stable Matching: The Gale-Shapley Engine &amp; Proposer Optimality</h2>
             </div>
-            <span class="slide-KeyTakeaway">Deferred Acceptance computes a stable matching in O(n²); proposing side gets optimal partner and weak DSIC</span>
+            <span class="slide-KeyTakeaway">Deferred Acceptance computes a stable matching in <span class="math">O(n<sup>2</sup>)</span>; proposing side gets optimal partner and weak <span class="math">DSIC</span></span>
           </div>
           <div class="slide-body col-50-50">
             <div class="diagram-card">
@@ -791,7 +806,7 @@
   <rect x="260" y="230" width="260" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.5" />
 <text x="390.0" y="244.0" text-anchor="middle" fill="var(--text-primary)" font-size="9" font-weight="bold">Conway 1976: Distributive Lattice via Rotations</text>
 </svg>
-              <div class="diagram-caption">Figure 9.1: The Gale-Shapley Deferred Acceptance algorithm (left), blocking pair instability obstruction, and the complete distributive lattice structure of stable matchings (right).</div>
+              <div class="diagram-caption">Figure 9.1: The Gale-Shapley Deferred Acceptance algorithm (left), blocking pair instability obstruction <span class="math">(m, w)</span>, and the complete distributive lattice structure of stable matchings <span class="math">(&Mu;, &or;, &and;)</span> (right).</div>
             </div>
 
             <div class="stack">
@@ -801,14 +816,14 @@
                   Proposing agents make tentative offers to receivers in order of preference. Receivers hold their preferred offer and reject the rest.
                 </p>
                 <div class="step-card" data-step="1" style="font-size:0.82rem;">
-                  <strong>Termination &amp; Stability:</strong> Terminates in at most n<sup>2</sup> total proposals. The output matching &mu; contains ZERO blocking pairs (Stable).
+                  <strong>Termination &amp; Stability:</strong> Terminates in at most <span class="math">n<sup>2</sup></span> total proposals. The output matching <span class="math">&mu;</span> contains ZERO blocking pairs (Stable: no pair <span class="math">(m, w)</span> prefer each other to their assigned partners <span class="math">&mu;(m)</span> and <span class="math">&mu;(w)</span>).
                 </div>
               </div>
 
               <div class="theorem-box">
                 <div class="box-title"><span>[OPT] Proposer Optimality &amp; Roth's Strategy-Proofness (1982)</span></div>
                 <ul style="margin:0;padding-left:1.1rem;font-size:0.82rem;line-height:1.4;">
-                  <li><strong>Proposer-Optimal / Receiver-Pessimal:</strong> Every proposer receives their best valid partner in ANY stable matching; every receiver receives their worst valid partner!</li>
+                  <li><strong>Proposer-Optimal / Receiver-Pessimal:</strong> Every proposer receives their best valid partner in ANY stable matching (<span class="math">&mu;<sub>M</sub>(m) &succeq;<sub>m</sub> &mu;(m)</span>); every receiver receives their worst valid partner (<span class="math">&mu;(w) &succeq;<sub>w</sub> &mu;<sub>M</sub>(w)</span>)!</li>
                   <li><strong>Strategy-Proofness Asymmetry (Roth 1982):</strong> Truth-telling is a weakly dominant strategy for ALL proposing agents.</li>
                   <li><strong>Impossibility:</strong> NO stable mechanism can make truth-telling a dominant strategy for both sides simultaneously!</li>
                 </ul>
@@ -817,11 +832,11 @@
               <div class="insight-box">
                 <div class="box-title"><span>[RURAL] The Rural Hospital Theorem (Roth 1986)</span></div>
                 <p style="font-size:0.82rem;margin:0;">
-                  In many-to-one matching with capacity quotas (e.g., NRMP medical residency match):
+                  In many-to-one matching with capacity quotas <span class="math">q<sub>h</sub></span> (e.g., NRMP medical residency match):
                   <br />
-                  1. Exactly the same set of applicants is matched across ALL stable matchings.
+                  1. Exactly the same set of applicants is matched across ALL stable matchings <span class="math">&mu; &isin; &Mu;</span>.
                   <br />
-                  2. Every hospital with unfilled residency vacancies fills the EXACT same number of positions across ALL stable matchings.
+                  2. Every hospital <span class="math">h</span> with unfilled residency vacancies (<span class="math">|&mu;(h)| &lt; q<sub>h</sub></span>) fills the EXACT same number of positions across ALL stable matchings.
                 </p>
               </div>
             </div>
@@ -840,7 +855,7 @@
               <span class="slide-tag">Pure Python Reference Implementation &amp; Execution Trace</span>
               <h2>Python Standard Library: Lemke-Howson, Rosenthal Congestion &amp; Gale-Shapley</h2>
             </div>
-            <span class="slide-KeyTakeaway">Pure Python 3 standard library implementations of core algorithmic game theory solvers</span>
+            <span class="slide-KeyTakeaway">Pure Python 3 standard library implementations of core algorithmic game theory solvers (<span class="math">O(n<sup>2</sup>)</span>)</span>
           </div>
           <div class="slide-body col-60-40">
             <pre class="code-block"><code class="language-python">def lemke_howson_2x2(A, B):
@@ -922,21 +937,21 @@ def gale_shapley(men_prefs, women_prefs):
                   <tbody>
                     <tr>
                       <td><strong>Lemke-Howson 2x2</strong></td>
-                      <td>Matching Pennies: A=[[3,1],[1,3]]</td>
-                      <td>Pivot on P &rarr; Pivot on Q</td>
-                      <td class="cell-optimal">&sigma;* = ([0.5, 0.5], [0.5, 0.5])</td>
+                      <td>Matching Pennies: <span class="math">A = [[3, 1], [1, 3]]</span></td>
+                      <td>Pivot on <span class="math">P</span> &rarr; Pivot on <span class="math">Q</span></td>
+                      <td class="cell-optimal"><span class="math">&sigma;* = ([0.5, 0.5], [0.5, 0.5])</span></td>
                     </tr>
                     <tr>
                       <td><strong>Rosenthal Congestion</strong></td>
-                      <td>2 players, c&#8321;(k)=2k, c&#8322;(k)=3k+1</td>
-                      <td>&Phi;: 11 &rarr; 6 (Step 1)</td>
-                      <td class="cell-optimal">Pure NE (e&#8321;, e&#8322;), Cost: [2, 4]</td>
+                      <td><span class="math">2</span> players, <span class="math">c<sub>1</sub>(k) = 2k</span>, <span class="math">c<sub>2</sub>(k) = 3k + 1</span></td>
+                      <td><span class="math">&Phi; : 11 &rarr; 6</span> (Step 1)</td>
+                      <td class="cell-optimal">Pure NE <span class="math">(e<sub>1</sub>, e<sub>2</sub>)</span>, Cost: <span class="math">[2, 4]</span></td>
                     </tr>
                     <tr>
                       <td><strong>Gale-Shapley DA</strong></td>
-                      <td>3x3 preferences</td>
-                      <td>5 proposals, 2 rejections</td>
-                      <td class="cell-optimal">&mu; = {(m&#8321;:w&#8321;, m&#8322;:w&#8322;, m&#8323;:w&#8323;)}</td>
+                      <td><span class="math">3 &times; 3</span> preferences</td>
+                      <td><span class="math">5</span> proposals, <span class="math">2</span> rejections</td>
+                      <td class="cell-optimal"><span class="math">&mu; = {(m<sub>1</sub> : w<sub>1</sub>), (m<sub>2</sub> : w<sub>2</sub>), (m<sub>3</sub> : w<sub>3</sub>)}</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -945,9 +960,9 @@ def gale_shapley(men_prefs, women_prefs):
               <div class="invariant-box">
                 <div class="box-title"><span>[INV] Algorithmic Invariants Verified</span></div>
                 <ul style="margin:0;padding-left:1.1rem;font-size:0.82rem;line-height:1.4;">
-                  <li><strong>Finite Improvement Property:</strong> In congestion games, &Delta;C&#7522; = &Delta;&Phi;. Potential strictly decreases, guaranteeing acyclic termination.</li>
-                  <li><strong>Complementary Pivoting:</strong> Lemke-Howson terminates at a non-zero fully labeled vertex.</li>
-                  <li><strong>Stability &amp; Optimality:</strong> Gale-Shapley terminates in &le; n<sup>2</sup> proposals with zero blocking pairs.</li>
+                  <li><strong>Finite Improvement Property:</strong> In congestion games, <span class="math">&Delta;C<sub>i</sub> = &Delta;&Phi;</span>. Potential <span class="math">&Phi;</span> strictly decreases along every unilateral deviation, guaranteeing acyclic termination at a pure Nash equilibrium.</li>
+                  <li><strong>Complementary Pivoting:</strong> Lemke-Howson 1-manifold homotopy terminates at a non-zero fully labeled vertex in <span class="math">P &times; Q</span>.</li>
+                  <li><strong>Stability &amp; Optimality:</strong> Gale-Shapley terminates in <span class="math">&le; n<sup>2</sup></span> proposals with zero blocking pairs.</li>
                 </ul>
               </div>
             </div>
@@ -972,20 +987,20 @@ def gale_shapley(men_prefs, women_prefs):
             <!-- Question 1 -->
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> Why can a Correlated Equilibrium (CE) be computed in polynomial time via Linear Programming, while finding a Mixed Nash Equilibrium is PPAD-complete even in 2-player bimatrix games?
+                <strong>Question 1:</strong> Why can a Correlated Equilibrium (<span class="math">CE</span>) be computed in polynomial time via Linear Programming, while finding a Mixed Nash Equilibrium is <span class="math">PPAD</span>-complete even in 2-player bimatrix games?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Correlated equilibrium does not require players to pool payoffs or play zero-sum games; payoffs remain strictly individual and non-cooperative.">
-                  <strong>A.</strong> Because CE forces players to pool payoffs, converting any general-sum game into a zero-sum game solvable by minimax.
+                  <strong>A.</strong> Because <span class="math">CE</span> forces players to pool payoffs, converting any general-sum game into a zero-sum game solvable by minimax.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! CE incentive constraints are linear in the joint probability distribution &sigma; over action profiles S, defining a convex polytope solvable in polynomial time via Linear Programming. In contrast, Nash equilibrium requires &sigma; to factor as an independent product distribution &sigma; = &prod; &sigma;&#7522;, inducing non-convex multilinear constraints whose search problem is PPAD-complete.">
-                  <strong>B.</strong> CE incentive constraints are linear in the joint probability distribution over action profiles, defining a convex polytope solvable via LP, whereas Nash requires an independent product distribution inducing non-convex multilinear constraints.
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! CE incentive constraints are linear in the joint probability distribution &sigma; over action profiles S, defining a convex polytope solvable in polynomial time via Linear Programming. In contrast, Nash equilibrium requires &sigma; to factor as an independent product distribution &sigma; = &prod; &sigma;<sub>i</sub>, inducing non-convex multilinear constraints whose search problem is PPAD-complete.">
+                  <strong>B.</strong> <span class="math">CE</span> incentive constraints are linear in the joint probability distribution over action profiles <span class="math">&Delta;(S)</span>, defining a convex polytope solvable via <span class="math">LP</span>, whereas Nash requires an independent product distribution <span class="math">&sigma; = &prod;<sub>i</sub> &sigma;<sub>i</sub></span> inducing non-convex multilinear constraints.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Both Nash and CE involve probability distributions over strategies; randomized play is not unique to CE.">
-                  <strong>C.</strong> Because CE allows randomized strategies, while Nash equilibria are strictly deterministic.
+                  <strong>C.</strong> Because <span class="math">CE</span> allows randomized strategies, while Nash equilibria are strictly deterministic.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="CE is defined for any finite n-player game and is solvable in polynomial time in n and |S| via the Ellipsoid method.">
-                  <strong>D.</strong> Because CE is only defined for 2-player games and cannot be scaled to n players.
+                  <strong>D.</strong> Because <span class="math">CE</span> is only defined for 2-player games and cannot be scaled to <span class="math">n</span> players.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
@@ -994,17 +1009,17 @@ def gale_shapley(men_prefs, women_prefs):
             <!-- Question 2 -->
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 2:</strong> Under Roughgarden's (&lambda;, &mu;)-smoothness framework, what fundamental property enables the Price of Anarchy upper bound <span class="math">&lambda; / (1 &minus; &mu;)</span> to extend beyond Pure Nash equilibria to No-Regret Learning dynamics (Coarse Correlated Equilibria)?
+                <strong>Question 2:</strong> Under Roughgarden's <span class="math">(&lambda;, &mu;)</span>-smoothness framework, what fundamental property enables the Price of Anarchy upper bound <span class="math">PoA &le; &lambda; / (1 &minus; &mu;)</span> to extend beyond Pure Nash equilibria to No-Regret Learning dynamics (Coarse Correlated Equilibria, <span class="math">CCE</span>)?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Exactly right! The (&lambda;, &mu;)-smoothness condition &sum;&#7522; C&#7522;(s&#7522;*, s&#7531;) &le; &lambda;&middot;Cost(s*) + &mu;&middot;Cost(s) holds point-wise for every strategy profile pair (s, s*). Taking the mathematical expectation with respect to any Coarse Correlated Equilibrium distribution &sigma; preserves the inequality identically by linearity of expectation, guaranteeing PoA &le; &lambda; / (1 &minus; &mu;) under all no-regret learning dynamics!">
-                  <strong>A.</strong> The smoothness inequality holds point-wise for every strategy profile pair, so taking expectations over any joint probability distribution preserves the bound identically by linearity of expectation.
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Exactly right! The (&lambda;, &mu;)-smoothness condition &sum;<sub>i</sub> C<sub>i</sub>(s<sub>i</sub>*, s<sub>-i</sub>) &le; &lambda;&middot;Cost(s*) + &mu;&middot;Cost(s) holds point-wise for every strategy profile pair (s, s*). Taking the mathematical expectation with respect to any Coarse Correlated Equilibrium distribution &sigma; preserves the inequality identically by linearity of expectation, guaranteeing PoA &le; &lambda; / (1 &minus; &mu;) under all no-regret learning dynamics!">
+                  <strong>A.</strong> The smoothness inequality holds point-wise for every strategy profile pair <span class="math">(s, s*)</span>, so taking expectations over any joint probability distribution <span class="math">&sigma; &isin; &Delta;(S)</span> preserves the bound identically by linearity of expectation <span class="math">&Eopf;</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="No-regret learning algorithms do not converge to a unique pure profile; the empirical distribution of play converges to the set of Coarse Correlated Equilibria (CCE).">
                   <strong>B.</strong> Because no-regret learning dynamics always force agents to converge to a unique pure strategy Nash equilibrium.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Potential functions exist only in potential/congestion games, not in general smooth games.">
-                  <strong>C.</strong> Because the potential function &Phi;(s) is strictly convex in all smooth games.
+                  <strong>C.</strong> Because the potential function <span class="math">&Phi;(s)</span> is strictly convex in all smooth games.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="CCE does not eliminate externalities between agents; it simply bounds individual regret against any fixed unilateral action.">
                   <strong>D.</strong> Because coarse correlated equilibria eliminate all externalities between agents.
@@ -1016,20 +1031,20 @@ def gale_shapley(men_prefs, women_prefs):
             <!-- Question 3 -->
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 3:</strong> In the Vickrey-Clarke-Groves (VCG) mechanism with Clarke pivot payments, why is truth-telling a dominant strategy for every bidder, and why does this mechanism fail to achieve budget balance?
+                <strong>Question 3:</strong> In the Vickrey-Clarke-Groves (<span class="math">VCG</span>) mechanism with Clarke pivot payments, why is truth-telling a dominant strategy for every bidder, and why does this mechanism fail to achieve budget balance?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="VCG does not take a percentage commission; payments are based on externalities.">
                   <strong>A.</strong> Bidders pay a fixed percentage of their reported valuation; budget balance fails because the seller keeps the commission.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In VCG with Clarke pivot payments, agent i's utility u&#7522;(v&#7522;, b&#7531;) equals total social welfare minus an externality term independent of i's bid, perfectly aligning selfish maximization with social optimality. Furthermore, the Green-Laffont (1977) impossibility theorem proves that no DSIC mechanism can maximize social welfare while maintaining strict budget balance (&sum; p&#7522; = 0).">
-                  <strong>B.</strong> Truth-telling aligns each bidder's private objective with social welfare by charging them the net externality they impose on others; by Green-Laffont (1977), no DSIC efficient mechanism can strictly balance the budget without external subsidies or surpluses.
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In VCG with Clarke pivot payments, agent i's utility u<sub>i</sub>(v<sub>i</sub>, b<sub>-i</sub>) equals total social welfare minus an externality term independent of i's bid, perfectly aligning selfish maximization with social optimality. Furthermore, the Green-Laffont (1977) impossibility theorem proves that no DSIC mechanism can maximize social welfare while maintaining strict budget balance (&sum; p<sub>i</sub> = 0).">
+                  <strong>B.</strong> Truth-telling aligns each bidder's private objective with social welfare by charging them the net externality they impose on others; by Green-Laffont (1977), no <span class="math">DSIC</span> efficient mechanism can strictly balance the budget (<span class="math">&sum; p<sub>i</sub> = 0</span>) without external subsidies or surpluses.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Truthfulness in VCG holds for general valuation functions, not just submodular ones, and symmetry does not guarantee budget balance.">
                   <strong>C.</strong> Truth-telling is dominant only if valuations are submodular; budget balance holds when all bidders are symmetric.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="VCG satisfies Ex-post Individual Rationality (u&#7522; &ge; 0) under Clarke pivots, but runs a strict budget surplus or deficit.">
-                  <strong>D.</strong> VCG achieves budget balance automatically, but fails individual rationality.
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="VCG satisfies Ex-post Individual Rationality (u<sub>i</sub> &ge; 0) under Clarke pivots, but runs a strict budget surplus or deficit.">
+                  <strong>D.</strong> <span class="math">VCG</span> achieves budget balance automatically, but fails individual rationality.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
@@ -1049,7 +1064,7 @@ def gale_shapley(men_prefs, women_prefs):
               <span class="slide-tag">Epistemological Synthesis &amp; Doctoral Horizons</span>
               <h2>Landmark Literature Matrix &amp; Five Open PhD Research Frontiers</h2>
             </div>
-            <span class="slide-KeyTakeaway">From Nash's topological existence to PPAD-completeness, robust smoothness, and open market frontiers</span>
+            <span class="slide-KeyTakeaway">From Nash's topological existence to <span class="math">PPAD</span>-completeness, robust smoothness, and open market frontiers</span>
           </div>
           <div class="slide-body stack">
             <div class="table-wrapper">
@@ -1067,56 +1082,56 @@ def gale_shapley(men_prefs, women_prefs):
                   <tr>
                     <td><strong>Nash Existence (1950)</strong></td>
                     <td>Nash, J. (PNAS)</td>
-                    <td>Equilibrium points in n-person games via Kakutani fixed-point theorem.</td>
+                    <td>Equilibrium points in <span class="math">n</span>-person games via Kakutani fixed-point theorem.</td>
                     <td><code>10.1073/pnas.36.1.48</code></td>
                     <td class="cell-optimal">Foundational</td>
                   </tr>
                   <tr>
                     <td><strong>Vickrey Auctions (1961)</strong></td>
                     <td>Vickrey, W. (J. Finance)</td>
-                    <td>Second-price sealed-bid auction and truthfulness as dominant strategy.</td>
+                    <td>Second-price sealed-bid auction and truthfulness as dominant strategy: <span class="math">p = max<sub>j &ne; i</sub> b<sub>j</sub></span>.</td>
                     <td><code>10.1111/j.1540-6261.1961.tb02789.x</code></td>
                     <td class="cell-optimal">Nobel Prize</td>
                   </tr>
                   <tr>
                     <td><strong>Deferred Acceptance (1962)</strong></td>
                     <td>Gale, D. &amp; Shapley, L. S. (AMM)</td>
-                    <td>Proposer-optimal stable matching algorithm in O(n<sup>2</sup>) operations.</td>
+                    <td>Proposer-optimal stable matching algorithm in <span class="math">O(n<sup>2</sup>)</span> operations.</td>
                     <td><code>10.1080/00029890.1962.11989827</code></td>
                     <td class="cell-optimal">Nobel Prize</td>
                   </tr>
                   <tr>
                     <td><strong>Potential Games (1973)</strong></td>
                     <td>Rosenthal, R. W. (IJGT)</td>
-                    <td>Exact potential function guaranteeing pure Nash equilibria in congestion games.</td>
+                    <td>Exact potential function <span class="math">&Phi;(s)</span> guaranteeing pure Nash equilibria in congestion games.</td>
                     <td><code>10.1007/BF01737559</code></td>
                     <td class="cell-optimal">Milestone</td>
                   </tr>
                   <tr>
                     <td><strong>Optimal Auctions (1981)</strong></td>
                     <td>Myerson, R. B. (Math. Oper. Res.)</td>
-                    <td>Virtual valuation theorem and revenue-maximizing reserve prices.</td>
+                    <td>Virtual valuation theorem <span class="math">&phi;(v)</span> and revenue-maximizing reserve prices.</td>
                     <td><code>10.1287/moor.6.1.58</code></td>
                     <td class="cell-optimal">Nobel Prize</td>
                   </tr>
                   <tr>
                     <td><strong>The PPAD Class (1994)</strong></td>
                     <td>Papadimitriou, C. H. (JCSS)</td>
-                    <td>Definition of PPAD and the End-of-the-Line total search problem.</td>
+                    <td>Definition of <span class="math">PPAD</span> and the End-of-the-Line total search problem.</td>
                     <td><code>10.1016/S0022-0000(05)80063-7</code></td>
                     <td class="cell-optimal">Complexity Theory</td>
                   </tr>
                   <tr>
                     <td><strong>PPAD-Completeness of Nash (2006/2009)</strong></td>
                     <td>Daskalakis et al. (STOC '06) / Chen &amp; Deng (FOCS '06)</td>
-                    <td>Proved computing a Nash equilibrium in 2-player games is PPAD-complete.</td>
+                    <td>Proved computing a Nash equilibrium in 2-player games is <span class="math">PPAD</span>-complete.</td>
                     <td><code>10.1137/070699652</code></td>
                     <td class="cell-optimal">Gödel Prize</td>
                   </tr>
                   <tr>
                     <td><strong>Smooth Games &amp; PoA (2015)</strong></td>
                     <td>Roughgarden, T. (J. ACM)</td>
-                    <td>(&lambda;, &mu;)-smoothness framework extending PoA bounds across CCE and learning.</td>
+                    <td><span class="math">(&lambda;, &mu;)</span>-smoothness framework extending <span class="math">PoA</span> bounds across <span class="math">CCE</span> and learning.</td>
                     <td><code>10.1145/2806883</code></td>
                     <td class="cell-optimal">Modern Standard</td>
                   </tr>
@@ -1127,25 +1142,25 @@ def gale_shapley(men_prefs, women_prefs):
             <div class="grid-2">
               <div class="card" style="font-size:0.81rem;">
                 <h4 style="color:var(--accent-primary);margin-top:0;margin-bottom:0.25rem;">[F-01] Smoothed Complexity of Nash</h4>
-                <p style="margin:0;">Can random continuous perturbations of payoff matrices yield polynomial-time expected convergence for pivoting algorithms (Spielman-Teng open question)?</p>
+                <p style="margin:0;">Can random continuous perturbations of payoff matrices <span class="math">A + &sigma; G</span> yield polynomial-time expected convergence for pivoting algorithms (Spielman-Teng open question)?</p>
               </div>
               <div class="card" style="font-size:0.81rem;">
                 <h4 style="color:var(--accent-secondary);margin-top:0;margin-bottom:0.25rem;">[F-02] The 0.3393 Approximation Barrier</h4>
-                <p style="margin:0;">Can we achieve an &epsilon; &lt; 0.3393-Nash equilibrium in polynomial time, or does Rubinstein's ETH_PPAD lower bound extend to 0.5?</p>
+                <p style="margin:0;">Can we achieve an <span class="math">&epsilon; &lt; 0.3393</span>-Nash equilibrium in polynomial time, or does Rubinstein's <span class="math">ETH</span> lower bound extend to <span class="math">0.5</span>?</p>
               </div>
               <div class="card" style="font-size:0.81rem;">
                 <h4 style="color:var(--accent-teal);margin-top:0;margin-bottom:0.25rem;">[F-03] Multi-Item Myerson Optimal Auctions</h4>
-                <p style="margin:0;">Characterizing closed-form revenue-optimal mechanisms for a single buyer with m &ge; 2 independent items without uncountably infinite lottery menus.</p>
+                <p style="margin:0;">Characterizing closed-form revenue-optimal mechanisms for a single buyer with <span class="math">m &ge; 2</span> independent items without uncountably infinite lottery menus.</p>
               </div>
               <div class="card" style="font-size:0.81rem;">
                 <h4 style="color:var(--accent-amber);margin-top:0;margin-bottom:0.25rem;">[F-04] EFX Fair Division for n &ge; 4</h4>
-                <p style="margin:0;">Does an Envy-Free up to Any Item (EFX) allocation always exist for 4 or more agents with additive valuations (Chaudhury-Garg-Mehlhorn frontier)?</p>
+                <p style="margin:0;">Does an Envy-Free up to Any Item (<span class="math">EFX</span>) allocation always exist for <span class="math">n &ge; 4</span> agents with additive valuations (Chaudhury-Garg-Mehlhorn frontier)?</p>
               </div>
             </div>
 
             <div class="card" style="font-size:0.81rem;">
               <h4 style="color:var(--accent-rose);margin-top:0;margin-bottom:0.25rem;">[F-05] Algorithmic Bayesian Persuasion with Multiple Receivers</h4>
-              <p style="margin:0;">Characterizing the computational complexity of optimal signaling and information disclosure schemes in multi-agent networks and auctions (Kamenica-Gentzkow agenda).</p>
+              <p style="margin:0;">Characterizing the computational complexity of optimal signaling and information disclosure schemes in multi-agent networks and auctions (<span class="math">NP</span>-hardness vs <span class="math">poly(n)</span> LP approximations; Kamenica-Gentzkow agenda).</p>
             </div>
           </div>
           <aside class="notes">

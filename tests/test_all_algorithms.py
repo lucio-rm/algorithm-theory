@@ -1228,7 +1228,23 @@ class TestCurriculumTools(unittest.TestCase):
         self.assertGreaterEqual(len(refs), 100)
 
         slides_count = ic.count_slides()
-        self.assertGreaterEqual(slides_count, 15)
+        self.assertEqual(slides_count, 45)
+
+    def test_all_study_path_resources_exist(self):
+        import json
+        sp_path = ROOT / "data" / "study-path.json"
+        if not sp_path.exists():
+            self.skipTest("data/study-path.json missing")
+        sp = json.loads(sp_path.read_text(encoding="utf-8"))
+        for node in sp.get("nodes", []):
+            for k, v in node.get("resources", {}).items():
+                if isinstance(v, list):
+                    for item in v:
+                        p = item.get("path") if isinstance(item, dict) else item
+                        if p:
+                            self.assertTrue((ROOT / p).exists(), f"Node {node['id']} resource {k} missing: {p}")
+                elif isinstance(v, str) and v:
+                    self.assertTrue((ROOT / v).exists(), f"Node {node['id']} resource {k} missing: {v}")
 
 if __name__ == "__main__":
     unittest.main()

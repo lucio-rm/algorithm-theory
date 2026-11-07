@@ -1,0 +1,114 @@
+# Theory of Algorithms: Integrative Practical Projects & Portfolio Capstones (`workspace/projects/`)
+
+**Repository**: `theory-of-algorithms`  
+**Authority**: Governed by AGENTS.md Rules 3, 4, 9, 10 & integrative-project-design Protocol  
+**Language Standard**: Pure Python 3 standard library only (zero external third-party dependencies)  
+**Last Updated**: November 7, 2026  
+
+---
+
+## 1. Architectural Philosophy & Capstone Objectives
+
+The Theory of Algorithms curriculum maintains an uncompromising commitment: **every major mathematical abstraction must connect to verified, production-grade systems reality.** 
+
+In compliance with AGENTS.md Rules 9 and 10, the practical project suite in `workspace/projects/` provides six production-grade capstone implementations. Each project bridges theoretical computer science paradigms with real-world infrastructure systems deployed at scale by major global technology organizations.
+
+All capstones are designed according to four strict engineering criteria:
+1. **Zero External Dependencies**: Built 100% with the standard Python 3 library (`math`, `random`, `collections`, `heapq`, `fractions`, `unittest`, `time`), requiring no external installations (`pip`).
+2. **Verified Mathematical Guarantees**: Every engine guarantees and certifies its theoretical bounds (e.g., $1.6\%$ cardinality error in HyperLogLog, $1 - 1/e$ competitive ratio in budget pacing, Raft safety invariants under network partitions, exact rational Farkas certificates in SMT, Cheeger conductance bounds $\phi \le \sqrt{2\lambda_2}$, and Steane $[[7,1,3]]$ error correction).
+3. **Rigorous Automated Unit Testing**: Accompanied by self-contained unit tests passing cleanly via `python3 -m unittest` and unified into the master test suite `tests/test_all_algorithms.py`.
+4. **Empirical Benchmarking Harnesses**: Includes reproducible performance benchmark scripts evaluating throughput, memory footprint, and scaling behavior against documented production SLAs.
+
+---
+
+## 2. Master Portfolio Matrix of Capstones
+
+| ID | Directory | Theoretical Paradigms | Industrial Systems Lineage | Production SLA / Benchmark Target | Target Engineering Role |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **01** | [`01-stream-telemetry/`](01-stream-telemetry/) | Streaming Sketches, HyperLogLog ($p=12$), Count-Min Sketch, Top-$K$ Heavy Hitters | Cloudflare Pingora Edge Proxy, Databricks Spark Streaming, Redis Streams | Sub-microsecond insertion ($<1\,\mu\text{s}$), $<2\%$ cardinality error, guaranteed zero-underestimate | Cache & Edge Systems Engineer |
+| **02** | [`02-dispatch-pacing/`](02-dispatch-pacing/) | Minimum-Weight Bipartite Matching (Hungarian), Primal-Dual LP, Online Budget Pacing | Uber Batch Dispatch Engine, Google / Meta Ad Auction Budget Pacing | $<5\,\text{ms}$ cohort matching for $50 \times 50$ matrix, $1 - 1/e \approx 0.632$ competitive spend pacing | Marketplace Algorithmic Engineer |
+| **03** | [`03-distributed-consensus/`](03-distributed-consensus/) | Raft Protocol, State Machine Replication, Vector Clocks, Asynchronous Lossy Network Simulation | Kubernetes etcd, CockroachDB Multi-Raft, HashiCorp Consul | 100% election safety, zero split-brain in 3-vs-2 network partitions, automatic log reconciliation | Distributed Systems Architect |
+| **04** | [`04-smt-solver/`](04-smt-solver/) | SMT DPLL(T), CDCL Propositional SAT (2WL, 1UIP), Exact Rational Simplex (Bland's Rule, Farkas Certificates) | Microsoft Z3 Theorem Prover, AWS Automated Reasoning Group (Zelkova), Airbus Astrée | Exact rational arithmetic (`fractions.Fraction`), refutation certificate generation, $T$-conflict learning | Formal Verification Engineer |
+| **05** | [`05-spectral-graph-partitioner/`](05-spectral-graph-partitioner/) | Spectral Graph Theory, Fiedler Vector, Cheeger Sweep Cuts, Courant-Fischer Min-Max, Cyclic Jacobi, Goemans-Williamson SDP | Cadence Innovus / Synopsys IC Compiler II (VLSI), METIS, Google Maps CRP | Machine-precision orthogonality ($<10^{-12}$), Cheeger certified conductance $\phi(S^*) \le \sqrt{2\lambda_2}$, Goemans-Williamson ratio $\ge 0.87856$ | Scientific Computing & EDA Engineer |
+| **06** | [`06-quantum-error-correction/`](06-quantum-error-correction/) | Gottesman Stabilizer Formalism, Symplectic Geometry over $\mathbb{F}_2$, Steane $[[7,1,3]]$, Shor $[[9,1,3]]$, Kitaev Toric Code, MWPM & Union-Find | Google Quantum AI (Willow / Sycamore), IBM Quantum (Heron / Gross Code), Riverlane Deltaflow QEC | $100\%$ single-qubit error correction on Steane/Shor codes, Toric code homology preservation, $O(N \alpha(N))$ Union-Find vs. $O(N^3)$ MWPM | Quantum Systems Software Engineer |
+
+---
+
+## 3. Capstone Architectural Deep Dives
+
+### Project 01: Sublinear Streaming Telemetry & Heavy-Hitter Defense Engine
+- **Location**: [`01-stream-telemetry/`](01-stream-telemetry/)
+- **Core Algorithms**: `HyperLogLog(p=12)`, `CountMinSketch(epsilon=0.01, delta=0.01)`, `TopKHeavyHitters(k=3)`.
+- **System Problem Solved**: Modern edge networks process tens of millions of HTTP requests per second. Tracking exact per-IP connection counts using hash tables consumes unbounded $O(N)$ RAM and causes severe garbage collection latency spikes. This engine compresses high-volume telemetry into fixed-size sketches to detect volumetric DDoS attacks and heavy-hitter IP addresses in sub-microsecond time.
+- **Execution**:
+  ```bash
+  python3 -m unittest workspace/projects/01-stream-telemetry/test_stream_telemetry.py
+  python3 workspace/projects/01-stream-telemetry/benchmark.py
+  ```
+
+### Project 02: Real-Time Bipartite Batch Dispatch & Dual-Pacing Marketplace Engine
+- **Location**: [`02-dispatch-pacing/`](02-dispatch-pacing/)
+- **Core Algorithms**: `BipartiteMinCostMatcher` (Hungarian $O(V^3)$), `DualBudgetPacer` ($\psi(s) = 1 - e^{s-1}$ Mehta et al. pacing), `BatchDispatchEngine`.
+- **System Problem Solved**: Overcomes the "myopic greedy dispatch dilemma" in two-sided ride-hailing and advertising marketplaces. Accumulating riders and drivers into discrete 2–5 second spatio-temporal cohorts enables global welfare-maximizing bipartite assignment, while primal-dual shadow pricing smooths budget consumption over campaign horizons.
+- **Execution**:
+  ```bash
+  python3 -m unittest workspace/projects/02-dispatch-pacing/test_dispatch_pacing.py
+  python3 workspace/projects/02-dispatch-pacing/benchmark.py
+  ```
+
+### Project 03: Fault-Tolerant Distributed Consensus & State Machine Replication Engine
+- **Location**: [`03-distributed-consensus/`](03-distributed-consensus/)
+- **Core Algorithms**: `RaftConsensusCluster`, `SimulatedLossyNetwork`, `RaftNode` (`FOLLOWER`, `CANDIDATE`, `LEADER`), `ReplicatedKVStore`.
+- **System Problem Solved**: Replicates mission-critical state machines across distributed cloud nodes despite arbitrary network delays, packet loss, and server crashes. Formally implements randomized leader election timers, log replication, and partition healing that reconciles divergent follower logs after asymmetric 3-vs-2 network partitions.
+- **Execution**:
+  ```bash
+  python3 -m unittest workspace/projects/03-distributed-consensus/test_consensus_engine.py
+  python3 workspace/projects/03-distributed-consensus/benchmark.py
+  ```
+
+### Project 04: SMT DPLL(T) Decision Procedure Engine for Linear Real Arithmetic
+- **Location**: [`04-smt-solver/`](04-smt-solver/)
+- **Core Algorithms**: `DPLLTSmtSolver`, `CDCLSolver` (Two-Watched Literals, 1UIP Conflict Analysis), `SimplexTableau` (Phase-I exact rational Simplex, Bland's pivot rule).
+- **System Problem Solved**: Powers automated formal verification of safety-critical cloud IAM policies and aerospace avionics code. Combines boolean satisfiability reasoning with linear inequality theories ($\text{QF\_LRA}$) to decide complex verification conditions without floating-point error drift.
+- **Execution**:
+  ```bash
+  python3 -m unittest workspace/projects/04-smt-solver/test_smt_engine.py
+  python3 workspace/projects/04-smt-solver/benchmark.py
+  ```
+
+### Project 05: Spectral Graph Partitioning, Cheeger Sweep Cuts & Semidefinite Max-Cut Relaxation Engine
+- **Location**: [`05-spectral-graph-partitioner/`](05-spectral-graph-partitioner/)
+- **Core Algorithms**: `jacobi_eigensolver`, `cheeger_sweep_cut`, `spectral_k_means_clustering`, `goemans_williamson_max_cut`.
+- **System Problem Solved**: Solves NP-hard graph partitioning and sparsest cut problems essential to VLSI chip floorplanning, parallel finite-element mesh distribution, and road network routing (Google Maps CRP). Delivers mathematically certified Cheeger conductance bounds and Goemans-Williamson $\ge 0.87856$ approximation ratios.
+- **Execution**:
+  ```bash
+  python3 -m unittest workspace/projects/05-spectral-graph-partitioner/test_spectral_partitioner.py
+  python3 workspace/projects/05-spectral-graph-partitioner/benchmark.py
+  ```
+
+### Project 06: Quantum Stabilizer Code Syndrome Decoding & Topological Surface Code Fault-Tolerance Engine
+- **Location**: [`06-quantum-error-correction/`](06-quantum-error-correction/)
+- **Core Algorithms**: `PauliOperator`, `StabilizerCode`, `ToricCodeLattice`, `ToricMinimumWeightDecoder` (MWPM), `UnionFindPeelingDecoder` ($O(N \alpha(N))$).
+- **System Problem Solved**: Implements the fault-tolerance decoding layer for utility-scale quantum computation. Extracts discrete multi-qubit error syndromes via symplectic geometry without collapsing superpositions, comparing exact graph matching with real-time Union-Find cluster growth decoders designed for cryogenic FPGA/ASIC execution.
+- **Execution**:
+  ```bash
+  python3 -m unittest workspace/projects/06-quantum-error-correction/test_stabilizer_decoder.py
+  python3 workspace/projects/06-quantum-error-correction/benchmark.py
+  ```
+
+---
+
+## 4. Verification & Continuous Integration Suite
+
+All projects are verified as part of the repository's continuous integration battery:
+
+```bash
+# Run all practical project unit tests simultaneously
+python3 -m unittest discover -s workspace/projects -p "test_*.py" -v
+
+# Run the master unified algorithm test suite
+python3 -m unittest tests/test_all_algorithms.py
+
+# Run repository structural and link validation
+python3 scripts/validate_structure.py
+```

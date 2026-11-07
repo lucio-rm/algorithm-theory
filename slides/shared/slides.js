@@ -202,7 +202,7 @@
 
           if (text.includes('$')) {
             const span = document.createElement('span');
-            let html = text.replace(/\$([^$]+)\$/g, (_match, inner) => {
+            let html = text.replace(/(?<![a-zA-Z0-9\\])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?![a-zA-Z0-9])/g, (_match, inner) => {
               let clean = inner;
               for (const [pattern, replacement] of symbolMap) {
                 clean = clean.replace(pattern, replacement);

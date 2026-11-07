@@ -70,7 +70,14 @@ The DPLL(T) architecture abstracts theory constraints into boolean proxy literal
 
 ---
 
-## 4. File Organization
+## 4. Engineering Roles & Core Technical Skills
+
+- **Target Engineering Roles**: Formal Verification Engineer, Automated Reasoning Researcher, Cloud Security Logic Specialist, Compiler Optimization Engineer.
+- **Required Core Technical Skills**: DPLL(T) Architecture, Conflict-Driven Clause Learning (Two-Watched Literals, 1UIP), Exact Rational Linear Programming (Bland's Rule), Farkas Lemma Refutation Certificates, First-Order Logic Arithmetization.
+
+---
+
+## 5. File Organization
 
 | File | Purpose |
 | :--- | :--- |
@@ -80,7 +87,7 @@ The DPLL(T) architecture abstracts theory constraints into boolean proxy literal
 
 ---
 
-## 5. Execution Instructions
+## 6. Execution Instructions
 
 ```bash
 # Execute unit tests

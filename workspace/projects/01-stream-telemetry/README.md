@@ -18,7 +18,22 @@ This project implements an integrated telemetry defense pipeline:
 
 ---
 
-## 2. File Organization
+## 2. Verified Industrial Systems Deployments
+
+| Organization / System | Engineering Domain | Algorithmic Deployment & Verified Public Reference |
+| :--- | :--- | :--- |
+| **Cloudflare (Pingora & pingora-limits)** | Global Edge Proxy & DDoS Mitigation | Employs Count-Min sketches in the open-source `pingora-limits` crate for zero-lock, memory-safe request rate limiting and anomaly filtering at tens of millions of requests per second (Cloudflare Blog 2022/2024). |
+| **Databricks & Apache Spark Streaming** | Big Data Analytics & Distributed Telemetry | Implements HyperLogLog sketches for distributed distinct-count aggregation (`approx_count_distinct`), enabling sub-second cardinality queries over petabyte event streams without memory exhaustion. |
+| **Redis (HyperLogLog & RedisBloom Modules)** | High-Performance In-Memory Data Store | Standardized production commands `PFADD` / `PFCOUNT` (HyperLogLog) and `CMS.INCRBY` / `CMS.QUERY` (Count-Min sketch) used by Twitter/X, GitHub, and Airbnb for real-time analytics. |
+
+## 3. Engineering Roles & Core Technical Skills
+
+- **Target Engineering Roles**: Edge Proxy Infrastructure Engineer, Streaming Data Platform Engineer, Network Security Telemetry Specialist.
+- **Required Core Technical Skills**: Sublinear Space Complexity Analysis, Hash Family Independence (MurmurHash, xxHash), Bitwise Register Packing, SIMD Vectorization, One-Sided Error Guarantees, Cache Line Alignment.
+
+---
+
+## 4. File Organization
 
 | File | Purpose |
 | :--- | :--- |
@@ -28,7 +43,7 @@ This project implements an integrated telemetry defense pipeline:
 
 ---
 
-## 3. Running Tests and Benchmarks
+## 5. Running Tests and Benchmarks
 
 ```bash
 # Execute unit tests

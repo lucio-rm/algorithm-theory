@@ -290,7 +290,7 @@ Level 2: Structural Variant (5 exercises)
 Level 4: Rigorous Mathematical Proof (5 exercises)
          Exchange arguments, duality certificates, NP-completeness reductions, approximation ratios.
 Level 5: Research Frontier Challenge (3 exercises)
-         Open problems, lower bounds, state-of-the-art competitive ratios, post-PhD breakthroughs.
+         Open problems, lower bounds, state-of-the-art competitive ratios, doctoral frontier breakthroughs.
 --------------------------------------------------------------------------------------------------
 Total:   EXACTLY 15 EXERCISES PER TOPIC (1 + 1 + 5 + 5 + 3 = 15; 0 Level 3, 0 Level 6)
 ```

@@ -48,7 +48,7 @@ flowchart TD
 
 ### 2.1 The Multiverse Disciplinary Monographs (`03-beyond-tda/branches/`)
 
-For students and researchers seeking complete intellectual mastery beyond classical core TDA, Stage 03 provides 12 comprehensive, graduate-to-post-PhD monographs. Each monograph provides complete definitions, formal proofs, step-by-step algorithms, real-world industry applications, intellectual positioning profiles, verified DOI citations, reading lists with priority ratings, and Graded Exercises (Levels 0–5) with complete solutions.
+For students and researchers seeking complete intellectual mastery beyond classical core TDA, Stage 03 provides 12 comprehensive, graduate and doctoral research monographs. Each monograph provides complete definitions, formal proofs, step-by-step algorithms, real-world industry applications, intellectual positioning profiles, verified DOI citations, reading lists with priority ratings, and Graded Exercises (Levels 0–5) with complete solutions.
 
 See the master architectural document: [`multiverse-algorithmic-branches.md`](multiverse-algorithmic-branches.md).
 

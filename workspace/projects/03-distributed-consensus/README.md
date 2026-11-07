@@ -47,7 +47,14 @@ The consensus engine formally verifies the five foundational Raft safety invaria
 
 ---
 
-## 4. File Organization
+## 4. Engineering Roles & Core Technical Skills
+
+- **Target Engineering Roles**: Distributed Systems Architect, Storage Engine Core Engineer, Site Reliability & High-Availability Protocol Specialist.
+- **Required Core Technical Skills**: State Machine Replication Invariants, Paxos/Raft Quorum Analysis, Asynchronous Network Failure Modeling, Vector Clocks & Partial Ordering, Deterministic Simulation Testing (Jepsen-style), Partition Healing Algorithms.
+
+---
+
+## 5. File Organization
 
 | File | Purpose |
 | :--- | :--- |
@@ -57,7 +64,7 @@ The consensus engine formally verifies the five foundational Raft safety invaria
 
 ---
 
-## 5. Execution Instructions
+## 6. Execution Instructions
 
 ```bash
 # Execute unit tests
