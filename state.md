@@ -4,7 +4,7 @@
 **Branch**: `agent/theory-of-algorithms`  
 **Current Baseline Commit**: `23428fd`  
 **Last Updated**: November 7, 2026  
-**Active Milestone**: Milestone 10 — Pedagogical Synthesis, Documented Industrial Systems, Invariant Normalization & Mathematical Typography Parity (Completed) · Milestone 11 Active  
+**Active Milestone**: Milestone 11 — Core TDA Industrial Systems, Enriched Student Scratchpads, 47 Slide Decks & Frontier Expansion (Completed) · Milestone 12 Active  
 
 ---
 
@@ -157,14 +157,14 @@ theory-of-algorithms/
 ├── 02-advanced-tda/               # Stage 02: 11 Advanced Algorithmic Paradigms (Matroids, Treewidth, SDP, Flows, etc.)
 ├── 03-beyond-tda/                 # Stage 03: 12 Doctoral Multiverse Monographs in branches/, 4 Standalone, 9 Connected Fields
 ├── 04-research-frontier/          # Stage 04: Research Areas (6 surveys), Landmark Papers, Open Problems, PhD Tracks
-├── data/                          # Structured JSON: references.json (187 papers), timeline.json, study-path.json
-├── docs/                          # Intellectual provenance, curriculum-map.md, bibliography.md, mathematical audits
-├── history/                       # Detailed iteration logs (0001 through 0014)
+├── data/                          # Structured JSON: references.json (198 papers), timeline.json, study-path.json
+├── docs/                          # Intellectual provenance, curriculum-map.md, bibliography.md, mathematical audits, core-tda-industry-applications.md
+├── history/                       # Detailed iteration logs (0001 through 0015)
 ├── python/                        # Reference algorithms, benchmarks, top-level package re-exports
-├── research-ledger/               # Canonical scientific publication ledger (README.md, ledger.md)
-├── roadmap.md                     # Strategic project roadmap (Workstreams 1–9, Milestones M1–M10)
+├── research-ledger/               # Canonical scientific publication ledger (README.md, ledger.md, 198 records)
+├── roadmap.md                     # Strategic project roadmap (Workstreams 1–9, Milestones M1–M11)
 ├── scripts/                       # Integrity, structural, and HTML validation tooling
-├── slides/                        # 45 complete offline HTML lecture presentations and shared presentation engine
+├── slides/                        # 47 complete offline HTML lecture presentations and shared presentation engine
 ├── tests/                         # Automated unit test suites (tests/test_all_algorithms.py, 41 tests)
 ├── workspace/                     # Dedicated Personal Student Lab (projects/, my-solutions/, notes-and-questions/, sandbox/)
 │   └── projects/                 # Integrative practical projects (01-stream-telemetry through 06-quantum-stabilizer-decoder)
@@ -188,4 +188,5 @@ theory-of-algorithms/
 7. **Milestone 8 (Completed)**: Unified master test suite expanded to 33 tests in `tests/test_all_algorithms.py` covering all curriculum stages and capstone projects. 100% certification across all 5 automated verification gates. Workspace memory ledgers synchronized (`state.md`, `roadmap.md`, `history/README.md`, `history/0012-*/`).
 8. **Milestone 9 (Completed)**: Certified all 165 Stage 02 solutions via `scripts/verify_exercise_solutions.py`. Built Capstone Projects 05 and 06 (`spectral-graph-partitioner` and `quantum-stabilizer-decoder`). Authored and validated 45 complete HTML presentation decks.
 9. **Milestone 10 (Completed)**: Rule 4 & 8 invariant hardening across all slide decks, monographs, and dashboards. Math typography parity in `slides/beyond-tda/07-algorithmic-game-theory-and-mechanism-design.html` (121+ math spans). Pedagogical synthesis in `workspace/notes-and-questions/` (`multiverse-inquiry-journal.md`, `questions-log.md`, `exam-prep-cheatsheet.md`). Authored comprehensive industrial systems reference (`docs/industry-applications.md`) and portfolio index (`workspace/projects/README.md`). Disambiguated 2024-2026 primary literature (Elastic Hashing vs Rainbow Hashing). Automated curriculum path integrity test in `tests/test_all_algorithms.py`.
-10. **Milestone 11 (Active)**: Universal Automated Exercise Verification across Stages 00 and 01 (author `scripts/verify_all_exercises.py` or expand exercise verifiers to validate code blocks in Stage 00 and 01 solutions), Stage 04 PhD Pathways & Research Frontier dossier expansion with verified 2024-2026 literature, and Student Lab Starter Solution templates for Stages 00 and 01 in `workspace/my-solutions/`.
+10. **Milestone 11 (Completed)**: Core TDA Industrial Systems Monograph (`docs/core-tda-industry-applications.md`, 63.1 KB), Stage 01 Student Scratchpads Enrichment (135 problems, 268+ KB), 47 Slide Decks (Branches 11 & 12 in `slides/beyond-tda/`), Stage 01 Theory Fundamentals Remediation (Akra-Bazzi uniqueness, Monge/SMAWK, LP tripartite duality, Cook-Levin tableau, Gallai duality), Spatial Overhaul of `index.html` (unconstrained canvas and spacious stage cards), and 2024–2026 Frontier Literature Authentication (11 papers, 198 references in `data/references.json` & `research-ledger/ledger.md`).
+11. **Milestone 12 (Active)**: Universal Automated Exercise Verification across Stages 00 and 01, Stage 00 prerequisite personal student lab solutions (`workspace/my-solutions/00-prerequisites/`), and doctoral dossiers for open research problems in `04-research-frontier/open-problems/`.

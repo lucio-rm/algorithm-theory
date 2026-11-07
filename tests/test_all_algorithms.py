@@ -1228,7 +1228,7 @@ class TestCurriculumTools(unittest.TestCase):
         self.assertGreaterEqual(len(refs), 100)
 
         slides_count = ic.count_slides()
-        self.assertEqual(slides_count, 45)
+        self.assertEqual(slides_count, 47)
 
     def test_all_study_path_resources_exist(self):
         import json
