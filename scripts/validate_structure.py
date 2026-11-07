@@ -70,8 +70,8 @@ def check_relative_links():
     link_pattern = re.compile(r'\[([^\]]+)\]\(([^)]+)\)')
 
     for md_file in ROOT.rglob("*.md"):
-        # Skip git directory
-        if ".git" in md_file.parts:
+        # Skip git and agent internal directories
+        if ".git" in md_file.parts or ".agents" in md_file.parts:
             continue
         try:
             content = md_file.read_text(encoding="utf-8")

@@ -236,6 +236,7 @@ def _load_mod(mod_name, file_path):
     import importlib.util
     spec = importlib.util.spec_from_file_location(mod_name, file_path)
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
     spec.loader.exec_module(mod)
     return mod
 
@@ -812,6 +813,125 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertTrue(dec_eq)
         self.assertFalse(dec_neq)
 
+    def test_proof_complexity_and_interactive_proofs(self):
+        pc_path = ROOT / "03-beyond-tda" / "branches" / "proof_complexity_and_ip.py"
+        if not pc_path.exists():
+            self.skipTest("proof_complexity_and_ip.py missing")
+        pc_mod = _load_mod("mod_proof_ip", pc_path)
+
+        # 1. LFKN Sumcheck protocol
+        clauses_3cnf = [(1, 2, 3), (-1, 2, -4), (2, -3, 4)]
+        sc = pc_mod.SumcheckProtocol.from_3cnf(4, clauses_3cnf, 10007)
+        cnt = sc.compute_exact_hypercube_sum()
+        tr = sc.run_interactive_protocol(claimed_sum=cnt)
+        self.assertTrue(tr.accepted)
+        self.assertEqual(tr.claimed_sum, cnt)
+
+        # 2. Resolution Refutation DAG & Width
+        rp = pc_mod.ResolutionProver()
+        _, _, analysis = rp.build_php_refutation(2)
+        self.assertTrue(analysis.is_valid_refutation)
+        self.assertGreater(analysis.refutation_size, 0)
+
+        # 3. GMR Graph Non-Isomorphism IP
+        g0 = ((0, 1, 1), (1, 0, 1), (1, 1, 0))
+        g1 = ((0, 1, 0), (1, 0, 1), (0, 1, 0))
+        gni = pc_mod.GraphNonIsomorphismIP(g0, g1)
+        accepted, transcript = gni.run_protocol(num_rounds=10)
+        self.assertTrue(accepted)
+        self.assertEqual(len(transcript), 10)
+
+    def test_statistical_physics_and_random_structures(self):
+        sp_path = ROOT / "03-beyond-tda" / "branches" / "statistical_physics_and_random_structures.py"
+        if not sp_path.exists():
+            self.skipTest("statistical_physics_and_random_structures.py missing")
+        sp_mod = _load_mod("mod_stat_phys", sp_path)
+
+        # 1. Exact vs Bethe BP on factor graph
+        bp = sp_mod.FactorGraphBP(num_vars=5, domain_size=2)
+        for v in range(5):
+            bp.add_factor([v], lambda a: 0.7 if a[0] == 0 else 0.3)
+        bp.add_factor([0, 1], lambda a: math.exp(1.5 if a[0] == a[1] else -1.5))
+        z_exact, _, _ = bp.exact_brute_force()
+        res = bp.run_sum_product(max_iter=40)
+        self.assertTrue(res.converged)
+        self.assertAlmostEqual(z_exact, res.bethe_partition_function, places=4)
+
+        # 2. Moser-Tardos constructive LLL
+        lll_clauses = [
+            (1, 2, 3, 4, 5),
+            (-1, 6, 7, 8, 9),
+            (-5, -9, 10, 11, 12),
+        ]
+        mt = sp_mod.MoserTardosLLL(num_vars=12, clauses=lll_clauses)
+        mres = mt.solve(seed=42)
+        self.assertTrue(mres.witness_trees_valid)
+
+    def test_continuous_optimization_and_info_geometry(self):
+        co_path = ROOT / "03-beyond-tda" / "branches" / "continuous_optimization_and_info_geometry.py"
+        if not co_path.exists():
+            self.skipTest("continuous_optimization_and_info_geometry.py missing")
+        co_mod = _load_mod("mod_cont_opt", co_path)
+
+        # 1. Nesterov Accelerated Gradient vs standard GD
+        lambdas = (5.0, 1.0)
+        x_star = (1.0, -1.0)
+        f_q = lambda x: 0.5 * sum(lam * (xi - xsi)**2 for lam, xi, xsi in zip(lambdas, x, x_star))
+        g_q = lambda x: tuple(lam * (xi - xsi) for lam, xi, xsi in zip(lambdas, x, x_star))
+        nag = co_mod.NesterovAcceleratedGradient(f_q, g_q, 5.0, x_star)
+        nag_res = nag.run_comparison((0.0, 0.0), num_steps=30)
+        self.assertTrue(nag_res.lyapunov_monotone)
+
+        # 2. Entropic Mirror Descent on simplex
+        p_target = (0.45, 0.25, 0.15, 0.05, 0.04, 0.03, 0.02, 0.01)
+        md = co_mod.MirrorDescentSimplex(dimension=8)
+        md_res = md.optimize(
+            f_fn=lambda x: 0.5 * sum((xi - pi) ** 2 for xi, pi in zip(x, p_target)),
+            grad_fn=lambda x: tuple(xi - pi for xi, pi in zip(x, p_target)),
+            lipschitz_linf=1.0,
+            num_steps=100,
+            f_star_lower_bound=0.0,
+        )
+        self.assertLess(md_res.empirical_gap, 0.2)
+
+        # 3. Natural Gradient on Gaussian manifold
+        nat = co_mod.NaturalGradientFisher()
+        cmp_res = nat.run_comparison(num_steps=30)
+        self.assertLess(cmp_res.kl_loss_natural, cmp_res.kl_loss_euclidean)
+
+    def test_information_and_coding(self):
+        ic_path = ROOT / "03-beyond-tda" / "branches" / "information_and_coding.py"
+        if not ic_path.exists():
+            self.skipTest("information_and_coding.py missing")
+        ic_mod = _load_mod("mod_info_coding", ic_path)
+
+        # 1. Blahut-Arimoto Capacity
+        ba = ic_mod.BlahutArimotoCapacity.bsc(0.11).solve()
+        self.assertTrue(ba.converged)
+        self.assertAlmostEqual(ba.capacity_bits, 1.0 - ic_mod.BlahutArimotoCapacity.binary_entropy(0.11), places=4)
+
+        # 2. Polar Codes
+        polar_16 = ic_mod.PolarCodeEngine(n_stages=4, info_bits_k=8, base_bhattacharyya=0.25)
+        msg_true = (1, 0, 1, 1, 0, 1, 0, 1)
+        cw = polar_16.encode(msg_true)
+        llrs = [4.0 if b == 0 else -4.0 for b in cw]
+        msg_dec, _ = polar_16.decode_sc(llrs)
+        self.assertEqual(msg_dec, msg_true)
+
+        # 3. LDPC BP Decoder
+        h_matrix = [
+            [1, 0, 1, 0, 1, 0, 1],
+            [0, 1, 1, 0, 0, 1, 1],
+            [0, 0, 0, 1, 1, 1, 1],
+        ]
+        ldpc = ic_mod.LDPCDecoder(h_matrix)
+        x_true = (1, 1, 0, 1, 0, 0, 1)
+        rx_llrs = [3.5 if b == 0 else -3.5 for b in x_true]
+        rx_llrs[2] = -1.2
+        ldpc_res = ldpc.decode(rx_llrs, max_iter=30)
+        self.assertTrue(ldpc_res.syndrome_zero)
+        self.assertEqual(ldpc_res.decoded_codeword, x_true)
+
     def test_other_fields_monographs(self):
         oth_path = ROOT / "03-beyond-tda" / "other-fields" / "other_fields_algorithms.py"
         if not oth_path.exists():
@@ -980,6 +1100,118 @@ class TestPracticalProjects(unittest.TestCase):
 
         is_sat_u, _, _ = smt_unsat.solve()
         self.assertFalse(is_sat_u)
+
+    def test_spectral_graph_partitioner(self):
+        sg_path = ROOT / "workspace" / "projects" / "05-spectral-graph-partitioner" / "spectral_partitioner.py"
+        if not sg_path.exists():
+            self.skipTest("spectral_partitioner.py missing")
+        sg_mod = _load_mod("mod_spectral_part", sg_path)
+
+        # 1. Exact Jacobi eigensolver verification
+        sym_mat = [
+            [4.0, 1.0, -1.0],
+            [1.0, 3.0, 0.0],
+            [-1.0, 0.0, 2.0],
+        ]
+        evals, evecs = sg_mod.jacobi_eigensolver(sym_mat)
+        self.assertLess(evals[0], evals[1])
+        self.assertLess(evals[1], evals[2])
+
+        # 2. Cheeger sweep cut on barbell graph
+        edges_barbell = [
+            (0, 1), (0, 2), (1, 2), (2, 3),
+            (3, 4), (3, 5), (4, 5)
+        ]
+        g_barbell = sg_mod.WeightedGraph.from_edges(6, edges_barbell)
+        c_res = sg_mod.cheeger_sweep_cut(g_barbell)
+        self.assertTrue(c_res.cheeger_certified)
+        self.assertLess(c_res.conductance, 0.5)
+
+        # 3. Goemans-Williamson SDP Max-Cut on C5 (ratio >= 0.878)
+        g_c5 = sg_mod.WeightedGraph.from_edges(5, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)])
+        gw_res = sg_mod.goemans_williamson_max_cut(g_c5, num_trials=30)
+        self.assertEqual(gw_res.cut_weight, 4.0)
+        self.assertGreaterEqual(gw_res.approximation_ratio, 0.87856)
+
+    def test_quantum_stabilizer_decoder(self):
+        qec_path = ROOT / "workspace" / "projects" / "06-quantum-error-correction" / "stabilizer_decoder.py"
+        if not qec_path.exists():
+            self.skipTest("stabilizer_decoder.py missing")
+        qec_mod = _load_mod("mod_stabilizer_qec", qec_path)
+
+        # 1. Steane [[7,1,3]] code 100% error correction
+        steane = qec_mod.steane_7_1_3_code()
+        err = qec_mod.PauliOperator.single_qubit(7, 2, "X")
+        correction, residual, success = steane.correct_error(err)
+        self.assertTrue(success)
+        self.assertTrue(steane.is_logical_identity(residual))
+
+        # 2. Shor [[9,1,3]] code error correction
+        shor = qec_mod.shor_9_1_3_code()
+        err_shor = qec_mod.PauliOperator.single_qubit(9, 5, "Z")
+        _, res_shor, ok_shor = shor.correct_error(err_shor)
+        self.assertTrue(ok_shor)
+        self.assertTrue(shor.is_logical_identity(res_shor))
+
+        # 3. Toric Code Lattice and homology logical commutation
+        toric = qec_mod.ToricCodeLattice(size=3)
+        err_toric = qec_mod.PauliOperator.single_qubit(toric.num_qubits, 0, "X")
+        p_def, s_def = toric.extract_syndromes(err_toric)
+        self.assertEqual(len(p_def), 2)
+
+        # 4. Decoders: MWPM and Union-Find Peeling
+        decoder = qec_mod.ToricMinimumWeightDecoder(toric)
+        _, res_toric, success_toric = decoder.correct_error(err_toric)
+        self.assertTrue(success_toric)
+        self.assertTrue(toric.is_logical_identity(res_toric))
+
+        uf_dec = qec_mod.UnionFindPeelingDecoder(toric)
+        _, res_uf, ok_uf = uf_dec.correct_error(err_toric)
+        self.assertTrue(ok_uf)
+        self.assertTrue(toric.is_logical_identity(res_uf))
+
+class TestStage04ResearchFrontier(unittest.TestCase):
+    def test_frontier_paper_replications(self):
+        rep_path = ROOT / "04-research-frontier" / "frontier_replications.py"
+        if not rep_path.exists():
+            self.skipTest("frontier_replications.py missing")
+        rep_mod = _load_mod("mod_frontier_rep", rep_path)
+
+        # 1. Hao Huang (2019) Sensitivity theorem matrix identity A_n^2 == n I
+        ok, max_deg, bound = rep_mod.verify_huang_matrix_identity(3)
+        self.assertTrue(ok)
+        self.assertGreaterEqual(max_deg, bound - 1e-9)
+
+        # 2. Cook-Mertz (STOC 2024) Catalytic Tree Evaluation
+        cat_machine = rep_mod.CatalyticRegisterMachine(modulus=101, initial_catalytic_tape=[17, 83, 42, 99, 12, 65, 77, 31, 54])
+        leaves = {4: 7, 5: 13, 6: 5, 7: 19}
+        ops = {1: "*", 2: "+", 3: "*"}
+        expected_root = ((leaves[4] + leaves[5]) * (leaves[6] * leaves[7])) % 101
+        rep_mod.catalytic_tree_eval_node(cat_machine, 1, 3, leaves, ops, out_reg=0, work_reg_base=1, sign=1)
+        computed_delta = (cat_machine.tape[0] - 17) % 101
+        self.assertEqual(computed_delta, expected_root)
+        cat_machine.add_scaled(0, expected_root, -1)
+        self.assertTrue(cat_machine.is_catalytically_restored())
+
+        # 3. Bender et al. (FOCS 2024) Elastic Hashing non-reordering
+        elastic = rep_mod.ElasticHashTable(min_capacity=64)
+        for i in range(40):
+            elastic.insert(f"k_{i}", i * 11)
+        for i in range(40):
+            self.assertEqual(elastic.search(f"k_{i}"), i * 11)
+        self.assertLess(elastic.total_insertion_probes / 40.0, 5.0)
+
+        # 4. Duan et al. (STOC 2025) Block-frontier SSSP
+        adj = {0: [(1, 2.0), (2, 5.0)], 1: [(2, 1.0), (3, 4.0)], 2: [(3, 2.0)], 3: []}
+        dists = rep_mod.block_frontier_sssp(4, adj, source=0)
+        self.assertAlmostEqual(dists[3], 5.0)
+
+        # 5. Ryan Williams fast SYM o AND evaluation
+        masks = [0b001, 0b010, 0b100]
+        sym_fn = lambda c: 1 if c >= 2 else 0
+        res = rep_mod.fast_sym_and_multipoint_eval(3, masks, sym_fn)
+        self.assertEqual(res[0b011], 1)
+        self.assertEqual(res[0b001], 0)
 
 class TestCurriculumTools(unittest.TestCase):
     def test_inspect_curriculum(self):
