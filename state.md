@@ -122,6 +122,13 @@
   - Primary literature verification and citation disambiguation in `04-research-frontier/research-areas/` (Elastic Hashing vs Rainbow Hashing; decremental min-cost flow).
   - Automated curriculum resource verification in `tests/test_all_algorithms.py` (`test_all_study_path_resources_exist` checking 41 curriculum nodes and 100% of referenced paths).
   - Recorded [`history/0014-pedagogical-synthesis-industry-and-invariants/`](history/0014-pedagogical-synthesis-industry-and-invariants/).
+- **Phase 17: Core TDA Systems Monograph, Student Scratchpad Enrichment, 47 Slide Decks & Frontier Expansion (Milestone 11)**:
+  - Authored comprehensive Core TDA industrial engineering monograph (`docs/core-tda-industry-applications.md`, 63.3 KB) analyzing production deployments across all 9 core paradigms (Spark, PyTorch Inductor, Linux RT-PREEMPT, Gurobi, WebKit, BWA-MEM, Dinic in telecom, SAT in Synopsys, Viterbi in Oxford Nanopore).
+  - Enriched all 9 Stage 01 personal student solution scratchpads in `workspace/my-solutions/01-core-tda/` (135 problems, 268+ KB) with structured synopsis, algorithmic hints, and 4-tier grading rubrics.
+  - Completed all 47 offline HTML slide decks in `slides/` with Slide Deck 11 (`slides/beyond-tda/11-continuous-optimization-and-information-geometry.html`) and Slide Deck 12 (`slides/beyond-tda/12-formal-verification-and-automated-reasoning.html`).
+  - Remediated mathematical theory fundamentals in `01-core-tda/` (Akra-Bazzi uniqueness proof, Monge property & Knuth-Yao dynamic programming acceleration, Linear Programming tripartite duality, Cook-Levin computation tableau formalization, and Gallai's duality theorem).
+  - Authenticated 11 landmark 2024–2026 TCS breakthroughs across STOC 2024, FOCS 2024, SODA 2025, STOC 2025, FOCS 2025, and STOC 2026, updating `data/references.json` and `research-ledger/ledger.md` to 198 verified entries.
+  - Recorded [`history/0015-core-tda-enrichment-and-frontier-expansion/execution-report.md`](history/0015-core-tda-enrichment-and-frontier-expansion/execution-report.md).
 
 ---
 
@@ -131,14 +138,14 @@
 | :--- | :--- | :---: |
 | **Language Consistency** | 100% English across all documentation, code, slides, and commits | PASSED |
 | **Programming Language** | Pure Python 3 standard library only (zero external dependencies) | PASSED |
-| **Presentations Format** | **45 standalone HTML decks** in `slides/` passing `scripts/validate_html.py` (0 `.pptx` files) | PASSED |
+| **Presentations Format** | **47 standalone HTML decks** in `slides/` passing `scripts/validate_html.py` (0 `.pptx` files) | PASSED |
 | **Scope Contamination** | 0 occurrences in active theory, code, and presentations | PASSED |
-| **Exercise Distribution** | **Stages 00, 01 & 02**: Exactly 15 exercises/module across all 5 Stage 00, 9 Stage 01, and 11 Stage 02 modules (165 Stage 02 problems: 1 L0, 1 L1, 5 L2, 5 L4, 3 L5 with separate hints and complete solutions certified by automated execution).<br>**Stage 02 Solutions Certification**: 100% pass across all 11 Advanced TDA modules (165/165 Python blocks executed cleanly with zero placeholders via `scripts/verify_exercise_solutions.py`).<br>**Stage 03**: 6–11 exercises per monograph, 3–6 per standalone module. | PASSED / STANDARDIZED |
+| **Exercise Distribution** | **Stages 00, 01 & 02**: Exactly 15 exercises/module across all 5 Stage 00, 9 Stage 01, and 11 Stage 02 modules (165 Stage 02 problems: 1 L0, 1 L1, 5 L2, 5 L4, 3 L5 with separate hints and complete solutions certified by automated execution).<br>**Stage 02 Solutions Certification**: 100% pass across all 11 Advanced TDA modules (165/165 Python blocks executed cleanly with zero placeholders via `scripts/verify_exercise_solutions.py`).<br>**Stage 01 Student Scratchpads**: 135 enriched guided inquiry problems with checklists and rubrics.<br>**Stage 03**: 6–11 exercises per monograph, 3–6 per standalone module. | PASSED / STANDARDIZED |
 | **Markdown Relative Links** | 0 broken relative links across all markdown files (verified by `scripts/validate_structure.py`) | PASSED |
-| **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` across all 45 slide decks and `index.html` | PASSED |
+| **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` across all 47 slide decks and `index.html` | PASSED |
 | **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` (41 master unit tests in ~0.38s) and `workspace/projects/` (25 project unit tests in ~0.22s), totaling 66 unit tests. Along with 165 exercise verification blocks in `02-advanced-tda/`, this yields **231 total automated assertions** passing cleanly. 100% verification across all 41 curriculum nodes in `data/study-path.json`. | PASSED |
 | **End-to-End Script Execution** | All companion scripts in Stages 00–03 and `workspace/` execute with exit code 0 | PASSED |
-| **Scientific Bibliography & Ledger** | **187 primary scientific works** indexed in `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md` (169 with verified DOIs, 56 with arXiv identifiers, 100% with canonical URLs). | PASSED |
+| **Scientific Bibliography & Ledger** | **198 primary scientific works** indexed in `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md` (180 with verified DOIs, 67 with arXiv identifiers, 100% with canonical URLs). | PASSED |
 | **Multiverse Disciplinary Monographs** | **12 comprehensive monographs** in `03-beyond-tda/branches/` (Branches 01–12) | PASSED |
 | **Demographic Rarity & Tier Integrity** | Zero invented demographic population counts; Levels 0–5 defined strictly by pedagogical difficulty; Level 6 reserved as internal label for unresolved Frontier Research Challenges per `AGENTS.md` Rules 4 & 8. | PASSED |
 
