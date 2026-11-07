@@ -112,7 +112,7 @@ Not all branches diverge at the same distance from traditional theoretical compu
 - **Core Motivation**: When agents are selfish, a system designer cannot mandate an optimal schedule or flow; agents will manipulate inputs unless incentives align.
 - **Why You Must Learn This**: Without mechanism design, systems collapse under strategic gaming (e.g., ad exchange sniping, transaction fee frontrunning, bandwidth hoarding).
 - **Real-World Impact**: Google/Meta ad auctions (billions in revenue), FCC spectrum auctions, Uber/Lyft surge matching, Ethereum MEV auction mechanisms.
-- **Rarity Index**: ~0.05% of professional software engineers; ~800 research economists/theorists worldwide.
+- **Specialization Focus**: Advanced microeconomic mechanism design, algorithmic equilibrium complexity (PPAD/PLS), and auction theory.
 - **Key Authors**: John Nash, William Vickrey, James Mirrlees, Christos Papadimitriou, Constantinos Daskalakis, Tim Roughgarden, Éva Tardos, Paul Milgrom.
 - **Reading Priority**:
   - `[MUST-READ BIBLE]`: Nisan, Roughgarden, Tardos, Vazirani, *Algorithmic Game Theory*, Cambridge University Press, 2007.
@@ -128,7 +128,7 @@ Not all branches diverge at the same distance from traditional theoretical compu
 - **Core Motivation**: When optimization landscapes are rugged, non-differentiable, black-box, or dynamic, classical gradient descent and exact polynomial algorithms fail.
 - **Why You Must Learn This**: In high-dimensional black-box engineering (aerospace wing geometry, neural architecture search, molecule docking), no closed-form gradients exist.
 - **Real-World Impact**: NASA evolved antennas on satellite missions, protein design, automated circuit layout synthesis, hyperparameter optimization in deep learning.
-- **Rarity Index**: High awareness in applied engineering (~5%), but rigorous theoretical runtime analysis (drift analysis, runtime on pseudo-Boolean functions) is understood by < 0.01%.
+- **Specialization Focus**: Rigorous theoretical runtime analysis of metaheuristics (drift analysis on pseudo-Boolean functions) and nature-inspired stochastic optimization.
 - **Key Authors**: John Holland, David Goldberg, Ingo Rechenberg, Hans-Paul Schwefel, Nikolaus Hansen, Benjamin Doerr, Anne Auger.
 - **Reading Priority**:
   - `[MUST-READ BIBLE]`: Eiben & Smith, *Introduction to Evolutionary Computing*, Springer, 2015.
@@ -144,7 +144,7 @@ Not all branches diverge at the same distance from traditional theoretical compu
 - **Core Motivation**: Computation is physical. Quantum mechanics provides $2^n$-dimensional state vectors whose amplitudes can constructively and destructively interfere.
 - **Why You Must Learn This**: Shor's algorithm renders all current public-key cryptography (RSA, Diffie-Hellman, ECC) vulnerable to polynomial-time factoring.
 - **Real-World Impact**: NIST Post-Quantum standardization, pharmaceutical quantum molecular simulation, portfolio optimization exploration, quantum sensor algorithms.
-- **Rarity Index**: ~0.005% of computer scientists; ~400 quantum algorithm designers worldwide.
+- **Specialization Focus**: Quantum complexity theory (BQP, QMA), quantum Fourier analysis, and unitary operator algorithm design.
 - **Key Authors**: Peter Shor, Lov Grover, David Deutsch, Richard Feynman, Alexei Kitaev, Scott Aaronson, András Gilyén.
 - **Reading Priority**:
   - `[MUST-READ BIBLE]`: Nielsen & Chuang, *Quantum Computation and Quantum Information*, Cambridge University Press, 2010.
@@ -160,7 +160,7 @@ Not all branches diverge at the same distance from traditional theoretical compu
 - **Core Motivation**: How can an embodied agent learn optimal behavior through trial and error in an unknown, stochastic, delayed-reward world?
 - **Why You Must Learn This**: Bellman optimality, multi-armed bandits, and policy gradients form the foundational algorithmic engine of modern Artificial Intelligence (AlphaGo, ChatGPT RLHF, autonomous driving).
 - **Real-World Impact**: Recommendation feeds (TikTok, Netflix, YouTube), algorithmic high-frequency market making, autonomous drone control, robotics manipulation.
-- **Rarity Index**: Applied deep RL is popular (~1-2%), but theoretical regret bounds, PAC-MDP bounds, and modern Hopfield energy landscapes are mastered by < 0.05%.
+- **Specialization Focus**: Theoretical reinforcement learning (PAC-MDP bounds, minimax regret in bandits) and associative memory energy landscapes.
 - **Key Authors**: Richard Sutton, Andrew Barto, John Hopfield, Csaba Szepesvári, Tor Lattimore, Volodymyr Mnih, Sergey Levine.
 - **Reading Priority**:
   - `[MUST-READ BIBLE]`: Sutton & Barto, *Reinforcement Learning: An Introduction*, MIT Press, 2nd Edition, 2018.
@@ -176,7 +176,7 @@ Not all branches diverge at the same distance from traditional theoretical compu
 - **Core Motivation**: Discrete structures carry hidden algebraic group, ring, and lattice symmetries that allow both subexponential search and post-quantum cryptographic hardness.
 - **Why You Must Learn This**: Lattice-based algorithms underpin the cryptographic infrastructure that protects global internet privacy against quantum decryption.
 - **Real-World Impact**: NIST FIPS 203 (ML-KEM / Kyber), FIPS 204 (ML-DSA / Dilithium), zero-knowledge SNARKs in blockchain, integer factoring records.
-- **Rarity Index**: ~0.002% of software engineers; ~500 lattice/algebraic algorithm researchers worldwide.
+- **Specialization Focus**: Lattice-based algorithms, algorithmic algebraic number theory, and post-quantum cryptographic primitives.
 - **Key Authors**: László Babai, Arjen Lenstra, Hendrik Lenstra, László Lovász, Oded Regev, Craig Gentry, Manindra Agrawal, Neeraj Kayal, Nitin Saxena.
 - **Key Algorithms**:
   - **Babai's Graph Isomorphism Algorithm (2016)**: Solves Graph Isomorphism in quasi-polynomial time $\exp((\log n)^{O(1)})$ using group-theoretic Johnson scheme combinatorial partitions.
@@ -198,7 +198,7 @@ Not all branches diverge at the same distance from traditional theoretical compu
 - **Core Motivation**: What are the absolute mathematical limits of data compression and error-free transmission over noisy channels?
 - **Why You Must Learn This**: Information theory provides the fundamental lower-bound engine for all of theoretical computer science (comparison lower bounds, streaming space bounds via communication complexity, data structure lower bounds).
 - **Real-World Impact**: 5G New Radio standards (Polar codes & LDPC), deep space communications (NASA Voyager/Artemis), lossless compression (Zstandard, Brotli), genomic storage.
-- **Rarity Index**: Basic entropy is taught widely, but capacity-achieving coding theory and incompressibility lower-bound methods are mastered by < 0.05%.
+- **Specialization Focus**: Asymptotic coding theory (Polar and LDPC codes), capacity-achieving communication, and Kolmogorov incompressibility methods.
 - **Key Authors**: Claude Shannon, David Huffman, Jacob Ziv, Abraham Lempel, Erdal Arıkan, Robert Gallager, Madhu Sudan, Venkatesan Guruswami, Andrey Kolmogorov.
 - **Key Algorithms**:
   - **Arıkan's Polar Codes (2009)**: First provably capacity-achieving codes for arbitrary binary-input symmetric memoryless channels with explicit $O(N \log N)$ encoding and decoding.
@@ -218,7 +218,7 @@ Not all branches diverge at the same distance from traditional theoretical compu
 - **Core Motivation**: How can independent computing nodes coordinate a consistent shared state when communication delays are arbitrary and nodes can crash or act maliciously?
 - **Why You Must Learn This**: Single-machine algorithms cannot scale horizontally or survive hardware failures. Modern global infrastructure (cloud, banking, blockchains) relies on consensus algorithms.
 - **Real-World Impact**: Google Cloud Spanner, AWS DynamoDB, Kubernetes etcd, Paxos-replicated banking databases, Proof-of-Stake blockchains (Ethereum, Solana).
-- **Rarity Index**: High demand in cloud engineering, but theoretical impossibility proofs (FLP, lower bounds on round complexity) are understood by < 0.05%.
+- **Specialization Focus**: Distributed systems theory, impossibility bounds (FLP), and fault-tolerant consensus under crash and Byzantine failure models.
 - **Key Authors**: Leslie Lamport, Nancy Lynch, Michael Fischer, Michael Paterson, Barbara Liskov, Miguel Castro, Diego Ongaro, John Ousterhout, Satoshi Nakamoto.
 - **Key Algorithms & Theorems**:
   - **Fischer-Lynch-Paterson (FLP) Impossibility Theorem (1985)**: Proves that in an asynchronous network, no deterministic consensus protocol can guarantee liveness in the presence of even a single unannounced crash failure.
@@ -240,7 +240,7 @@ Not all branches diverge at the same distance from traditional theoretical compu
 - **Core Motivation**: Data is not just discrete combinatorial bits—it has shape, curvature, and topological connectivity across multiple spatial scales.
 - **Why You Must Learn This**: High-dimensional datasets possess non-linear manifold structures where Euclidean distance fails; topological invariants capture holes and loops invariant to coordinate deformation.
 - **Real-World Impact**: LiDAR navigation in autonomous driving, protein binding pocket detection, single-cell RNA velocity manifold extraction, computer vision mesh reconstruction.
-- **Rarity Index**: ~0.005% of software engineers; ~600 researchers worldwide.
+- **Specialization Focus**: Computational topology (persistent homology), metric embeddings, and geometric data analysis.
 - **Key Authors**: Herbert Edelsbrunner, Gunnar Carlsson, Jean Bourgain, William Johnson, Joram Lindenstrauss, Steven Fortune, Marco Cuturi.
 - **Key Algorithms & Theorems**:
   - **Persistent Homology Algorithm (Edelsbrunner-Letscher-Zomorodian 2002)**: Computes birth and death of $k$-dimensional topological holes across a filtration via Gaussian elimination on boundary matrices in $O(m^3)$ time.

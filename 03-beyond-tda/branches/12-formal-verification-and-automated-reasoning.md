@@ -637,7 +637,7 @@ At Amazon Web Services (AWS), the Automated Reasoning Group (founded by Byron Co
 
 ### 4.5 Global Talent Rarity Index
 - **Rarity Index**: **Doctoral-level research in automated theorem proving, SAT/SMT solving, and formal verification.**
-- While tens of thousands of developers use static analysis linters, the ability to build production SMT theory solvers (DPLL(T), quantifier instantiation via E-matching, Simplex for LRA), formalize end-to-end mechanized proofs in Lean 4/Coq, and design sound abstract domain lattices with widening operators is confined to fewer than 300 elite researchers and specialized engineers worldwide.
+- While tens of thousands of developers use static analysis linters, the ability to build production SMT theory solvers (DPLL(T), quantifier instantiation via E-matching, Simplex for LRA), formalize end-to-end mechanized proofs in Lean 4/Coq, and design sound abstract domain lattices with widening operators demands specialized advanced research training in formal logic, automated deduction, and abstract interpretation.
 
 ---
 
@@ -1186,7 +1186,7 @@ flowchart TD
    *Patrick Cousot's definitive 800-page masterwork formalizing four decades of abstract interpretation, fixed-point theory, widening/narrowing, and soundness theorems.*
 7. **Biere, A., Heule, M., van Maaren, H., & Walsh, T. (Eds.)**. (2021). *Handbook of Satisfiability* (2nd ed.). IOS Press.  
    `DOI: 10.3233/FAIA200984`  
-   *The authoritative 1,200-page reference work on Boolean satisfiability algorithms, CDCL architectures, preprocessing, and proof generation.*
+   *The authoritative comprehensive reference work on Boolean satisfiability algorithms, CDCL architectures, preprocessing, and proof generation.*
 
 ### 8.3 Frontier Advanced References `[FRONTIER ADVANCED REFERENCE]`
 8. **de Moura, L., & Bjørner, N.** (2008). Z3: An efficient SMT solver. In *Tools and Algorithms for the Construction and Analysis of Systems (TACAS)* (LNCS Vol. 4963, pp. 337–340). Springer.  

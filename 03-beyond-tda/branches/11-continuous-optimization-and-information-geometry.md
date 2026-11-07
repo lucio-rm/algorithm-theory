@@ -527,7 +527,7 @@ Autonomous humanoids (Tesla Optimus, Boston Dynamics Atlas) solve continuous tra
 
 ### 4.4 Intellectual Positioning & Rarity Index
 - **Rarity Index: Level 5 (5/5).** Mastery of continuous optimization combined with differential and information geometry is among the rarest skill sets in computer science and applied mathematics.
-- **Global Population:** An estimated ~1,200 research scientists and specialized algorithm architects globally possess the dual capability to prove convergence of Riemannian/Wasserstein flows and implement distributed second-order preconditioned solvers for petaflop clusters.
+- **Research Profile:** The specialized capability to prove convergence of Riemannian/Wasserstein flows and implement distributed second-order preconditioned solvers for high-performance clusters defines advanced research at the intersection of continuous optimization and theoretical computer science.
 
 ---
 
