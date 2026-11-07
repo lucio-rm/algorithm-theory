@@ -294,7 +294,55 @@ If $DP[i][j]$ depends on $DP[i-1][j-1]$ (as in Edit Distance), updating $DP[j]$ 
 
 ---
 
-## 13. Alternative Approaches and Trade-Offs
+## 13. Advanced Dynamic Programming Speedups: Monge, SMAWK, Knuth–Yao & Convex Hull Trick
+
+When transition functions exhibit geometric convexity or algebraic submodularity, standard dynamic programming complexities collapse asymptotically without sacrificing global optimality.
+
+### 13.1 The Monge Property and the SMAWK Algorithm
+A 2D cost matrix $M \in \mathbb{R}^{n \times m}$ satisfies the **Monge Property** (also known as the discrete Quadrangle Inequality) if for all row indices $i_1 < i_2$ and column indices $j_1 < j_2$:
+$$M[i_1, j_1] + M[i_2, j_2] \le M[i_1, j_2] + M[i_2, j_1].$$
+A matrix is **totally monotone** if for all $i_1 < i_2$ and $j_1 < j_2$:
+$$M[i_1, j_1] \ge M[i_1, j_2] \implies M[i_2, j_1] \ge M[i_2, j_2].$$
+Every Monge matrix is totally monotone. While computing the row minimum of an arbitrary $n \times m$ matrix requires $\Theta(n m)$ comparisons, the **SMAWK Algorithm (Aggarwal et al., 1987)** finds the column index of the minimum element in every row of an $n \times m$ totally monotone matrix in strictly **$\mathcal{O}(n + m)$** time using recursive column deletion (`REDUCE`) and row decimation (`INTERPOLATE`).
+
+### 13.2 Knuth–Yao Quadrangle Inequality and Interval DP Acceleration
+For interval recurrences of the form:
+$$DP[i, j] = w(i, j) + \min_{i \le k < j} \big( DP[i, k] + DP[k+1, j] \big),$$
+standard evaluation requires $\Theta(n^3)$ operations.
+If the weight function $w(i, j)$ satisfies:
+1. **Quadrangle Inequality**: $w(a, c) + w(b, d) \le w(a, d) + w(b, c)$ for all $a \le b \le c \le d$.
+2. **Monotonicity on Subintervals**: $w(b, c) \le w(a, d)$ for all $[b, c] \subseteq [a, d]$.
+
+Then $DP[i, j]$ also satisfies the quadrangle inequality, and the optimal split index $K[i, j] = \arg\min_{i \le k < j} (DP[i, k] + DP[k+1, j])$ satisfies the **Knuth–Yao Monotonicity Condition**:
+$$K[i, j-1] \le K[i, j] \le K[i+1, j].$$
+
+> [!CAUTION]
+> **The Type Mismatch Trap**:  
+> A frequent mathematical error in student notes is writing $C[i, j-1] \le \text{opt}[i, j] \le C[i+1, j]$.
+> Notice that $C[i, j]$ is the scalar **cost** (in $\mathbb{R}$), whereas $\text{opt}[i, j]$ (or $K[i, j]$) is the optimal **split index** (in $\mathbb{Z} \cap [i, j-1]$). Comparing a cost with an index is a severe mathematical type error! The correct bounding condition is strictly between integer split indices:
+> $$K[i, j-1] \le K[i, j] \le K[i+1, j].$$
+
+#### Proof of $\mathcal{O}(n^2)$ Complexity via Telescoping Sum
+Restrict the search range for split $k$ in state $(i, j)$ to $[K[i, j-1], K[i+1, j]]$.
+For a fixed chain length $L = j - i$, the total number of candidate split evaluations across all starting indices $i \in \{1, \dots, n - L\}$ is:
+$$\sum_{i=1}^{n-L} \Big( K[i+1, i+L] - K[i, i+L-1] + 1 \Big) = (n - L) + \sum_{i=1}^{n-L} \Big( K[i+1, i+L] - K[i, i+L-1] \Big).$$
+The summation telescopes cleanly:
+$$\sum_{i=1}^{n-L} \Big( K[i+1, i+L] - K[i, i+L-1] \Big) = K[n-L+1, n] - K[1, L] \le n - 1.$$
+Thus, total work for all subchains of length $L$ is bounded by $(n - L) + n \le 2n$.
+Summing across all chain lengths $L = 1, \dots, n$:
+$$\text{Total Time} \le \sum_{L=1}^n 2n = \mathcal{O}(n^2).$$
+Knuth–Yao reduces the asymptotic complexity of optimal binary search trees and monotone interval DP from $\Theta(n^3)$ to $\Theta(n^2)$ with zero loss of precision.
+
+### 13.3 Convex Hull Trick (CHT) and Li Chao Tree
+For 1D dynamic programming with linear transitions:
+$$DP[i] = \min_{j < i} \big( m_j x_i + c_j \big),$$
+where candidate choices $j$ correspond to lines $y = m_j x + c_j$ evaluated at $x = x_i$:
+- **Convex Hull Trick (Deque Formulation)**: When slopes $m_j$ are sorted ($m_1 > m_2 > \dots$), lines are maintained in a double-ended queue. A newly inserted line $L_3$ makes line $L_2$ redundant on the lower envelope if and only if the intersection $x(L_1, L_2) \ge x(L_2, L_3)$ where $x(L_a, L_b) = \frac{c_b - c_a}{m_a - m_b}$. Each line is inserted and removed at most once, reducing evaluation from $\mathcal{O}(n^2)$ to $\mathcal{O}(n \log n)$ (or $\mathcal{O}(n)$ if $x_i$ is also monotonic).
+- **Li Chao Segment Tree**: When slopes $m_j$ or query coordinates $x_i$ arrive in arbitrary offline or online order, lines are inserted into a segment tree over coordinate domain $[X_{\min}, X_{\max}]$. Each node storing interval $[l, r]$ maintains the line dominating at midpoint $\text{mid} = \lfloor (l + r) / 2 \rfloor$. An incoming line replaces the current line if it achieves lower value at $\text{mid}$, and the discarded line is recursively pushed into the child interval where it could potentially intersect the winner. Insertion and query take $\mathcal{O}(\log(\text{Range}))$.
+
+---
+
+## 14. Alternative Approaches and Trade-Offs
 
 - **Dynamic Programming vs. Memoization**:
   Memoization avoids calculating unreachable states in sparse DAGs. However, when the state DAG is dense, bottom-up tabulation achieves better performance by eliminating recursion stack frames and maximizing CPU cache prefetching.
@@ -303,7 +351,7 @@ If $DP[i][j]$ depends on $DP[i-1][j-1]$ (as in Edit Distance), updating $DP[j]$ 
 
 ---
 
-## 14. Connections with Other Paradigms and Stages
+## 15. Connections with Other Paradigms and Stages
 
 - **Stage `01.05` (Linear Programming & Duality)**: Shortest path dynamic programming is the dual of a linear program maximizing potential differences: $\max d_t - d_s \text{ s.t. } d_v - d_u \le w(u, v)$.
 - **Stage `01.07` (Reductions & Complexity)**: Knapsack and Subset Sum are weakly NP-complete because they admit pseudo-polynomial DP algorithms. Problems that remain NP-complete even when numerical inputs are bounded in unary are strongly NP-complete.
@@ -311,7 +359,7 @@ If $DP[i][j]$ depends on $DP[i-1][j-1]$ (as in Edit Distance), updating $DP[j]$ 
 
 ---
 
-## 15. Self-Assessment Checkpoints
+## 16. Self-Assessment Checkpoints
 
 1. Why does 0/1 Knapsack require reverse loop iteration in its 1D rolling array implementation, whereas Unbounded Knapsack requires forward loop iteration?
 2. How does the DAG interpretation of DP prove that problems with cyclic state dependencies cannot be solved by standard Bellman tabulation?

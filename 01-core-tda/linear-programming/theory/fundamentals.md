@@ -237,10 +237,17 @@ $$c^T x \le y^T A x \le b^T y \implies c^T x \le b^T y. \quad \blacksquare$$
 
 ### 8.2 Theorem 8.2 — The Strong Duality Theorem
 
-**Theorem 8.2**: If either the Primal or the Dual has a finite optimal solution, then both problems have optimal solutions, and their optimal objective values are equal:
-$$\max_{x \in \mathcal{P}} c^T x = \min_{y \in \mathcal{D}} b^T y$$
+**Theorem 8.2 (Strong Duality)**: If a linear program is feasible and has a bounded optimal objective value, then its dual is also feasible, bounded, and their optimal objective values are strictly equal:
+$$\max_{x \in \mathcal{P}} c^T x = \min_{y \in \mathcal{D}} b^T y.$$
 
-**Proof via the Final Simplex Tableau**:
+#### The Tripartite Duality Classification
+The relationship between primal and dual linear programs falls into exactly one of three mutually exclusive possibilities:
+1. **Finite Optimum**: Both Primal and Dual are feasible; both have finite optimal solutions with matching objectives: $c^T x^* = b^T y^*$.
+2. **Unboundedness**: If the Primal is unbounded ($z \to +\infty$), the Dual must be **Infeasible**. Conversely, if the Dual is unbounded ($w \to -\infty$), the Primal must be **Infeasible**.
+3. **Mutual Infeasibility**: It is possible for **both** Primal and Dual to be simultaneously infeasible.  
+   *Concrete Example*: Consider $\max 2x_1 - x_2$ subject to $x_1 - x_2 \le 1$, $-x_1 + x_2 \le -2$, $x_1, x_2 \ge 0$. Adding constraints gives $0 \le -1$ (primal infeasible). Its dual is $\min y_1 - 2y_2$ subject to $y_1 - y_2 \ge 2$, $-y_1 + y_2 \ge -1$, $y_1, y_2 \ge 0$, which simplifies to $y_1 - y_2 \ge 2$ and $y_1 - y_2 \le 1$ (dual infeasible).
+
+**Proof of Strong Duality via the Final Simplex Tableau**:
 Suppose the Primal has an optimal solution found by the Simplex method with optimal basis $B$.
 At optimality, the reduced costs of all non-basic variables are non-positive (in maximization):
 $$c^T - c_B^T B^{-1} \bar{A} \le 0$$
@@ -261,27 +268,44 @@ By Weak Duality, since $c^T x^* = b^T y^*$, $y^*$ must be an optimal solution to
 
 ### 8.3 Theorem 8.3 — The Complementary Slackness Theorem
 
-**Theorem 8.3**: Let $x$ be primal-feasible and $y$ be dual-feasible. Then $x$ and $y$ are optimal for their respective problems if and only if:
-1. $x_j (A^T y - c)_j = 0$ for all $j \in \{1, \dots, n\}$ (If $x_j > 0$, the $j$-th dual constraint is tight: $(A^T y)_j = c_j$).
-2. $y_i (b - A x)_i = 0$ for all $i \in \{1, \dots, m\}$ (If $y_i > 0$, the $i$-th primal constraint is tight: $(A x)_i = b_i$).
+**Theorem 8.3 (Complementary Slackness)**: Let $x^*$ be primal-feasible ($A x^* \le b, x^* \ge 0$) and $y^*$ be dual-feasible ($A^T y^* \ge c, y^* \ge 0$). Then $x^*$ and $y^*$ are optimal for their respective problems if and only if both vector dot-products vanish:
+$$(y^*)^T (b - A x^*) = 0 \qquad \text{and} \qquad (A^T y^* - c)^T x^* = 0.$$
+Component-wise, this is equivalent to:
+1. $x_j^* (A^T y^* - c)_j = 0$ for all $j \in \{1, \dots, n\}$ (If $x_j^* > 0$, the $j$-th dual constraint is tight: $(A^T y^*)_j = c_j$).
+2. $y_i^* (b - A x^*)_i = 0$ for all $i \in \{1, \dots, m\}$ (If $y_i^* > 0$, the $i$-th primal constraint is tight: $(A x^*)_i = b_i$).
 
 **Proof**:
-Examine the chain of inequalities from the proof of Weak Duality:
-$$b^T y - c^T x = (b^T y - y^T A x) + (y^T A x - c^T x) = y^T (b - A x) + (A^T y - c)^T x$$
-Notice that because $x \ge 0, y \ge 0, b - Ax \ge 0$, and $A^T y - c \ge 0$:
-- Each term in $y^T (b - Ax) = \sum_{i=1}^m y_i (b_i - (Ax)_i)$ is a product of two non-negative numbers, so $y_i (b_i - (Ax)_i) \ge 0$.
-- Each term in $(A^T y - c)^T x = \sum_{j=1}^n ((A^T y)_j - c_j) x_j$ is a product of two non-negative numbers, so $((A^T y)_j - c_j) x_j \ge 0$.
-Therefore, $b^T y - c^T x = 0$ if and only if every single term in both summations is identically zero. $\blacksquare$
+Examine the chain of identities connecting the dual and primal objectives:
+$$(y^*)^T b - c^T x^* = (y^*)^T (b - A x^*) + (A^T y^* - c)^T x^*.$$
+Because $x^* \ge 0, y^* \ge 0, b - A x^* \ge 0$, and $A^T y^* - c \ge 0$:
+- Each component $y_i^* (b_i - (A x^*)_i)$ is the product of two non-negative scalars, so $y_i^* (b_i - (A x^*)_i) \ge 0$.
+- Each component $((A^T y^*)_j - c_j) x_j^*$ is the product of two non-negative scalars, so $((A^T y^*)_j - c_j) x_j^* \ge 0$.
+By Weak Duality, $(y^*)^T b - c^T x^* \ge 0$. Under Strong Duality, equality holds if and only if the sum of these non-negative terms equals zero. A sum of non-negative reals is zero if and only if every single term is zero. $\blacksquare$
 
 ---
 
-### 8.4 Theorem 8.4 — Farkas' Lemma (Infeasibility Certificate)
+### 8.4 Theorem 8.4 — Farkas' Lemma (The Fundamental Theorem of Infeasibility)
 
-**Theorem 8.4**: Let $A \in \mathbb{R}^{m \times n}$ and $b \in \mathbb{R}^m$. Exactly one of the following two systems has a solution:
+Farkas' Lemma provides an exact geometric and algebraic certificate of infeasibility: a convex polyhedral system has no solution if and only if an explicit linear witness separates the right-hand side from the feasible set.
+
+#### Variant 1: Canonical Inequality Form
+Let $A \in \mathbb{R}^{m \times n}$ and $b \in \mathbb{R}^m$. Exactly one of the following two systems has a solution:
+1. **System (I)**: $\exists x \in \mathbb{R}^n$ such that $A x \le b$ and $x \ge 0$.
+2. **System (II)**: $\exists y \in \mathbb{R}^m$ such that $A^T y \ge 0, y \ge 0$, and $b^T y < 0$.
+
+*Proof via Slack Reduction*:
+Introduce non-negative slack variables $s \in \mathbb{R}^m, s \ge 0$ into System (I), converting it into the augmented equality cone:
+$$[A \mid I_m] \begin{bmatrix} x \\ s \end{bmatrix} = b, \qquad \begin{bmatrix} x \\ s \end{bmatrix} \ge 0.$$
+Applying the separating hyperplane theorem (Variant 2) to matrix $\tilde{A} = [A \mid I_m]$:
+$$\tilde{A}^T y \ge 0 \iff \begin{bmatrix} A^T \\ I_m \end{bmatrix} y \ge 0 \iff A^T y \ge 0 \quad \text{and} \quad y \ge 0,$$
+with $b^T y < 0$. This rigorously proves Variant 1. $\blacksquare$
+
+#### Variant 2: Standard Equality Cone Form
+Let $A \in \mathbb{R}^{m \times n}$ and $b \in \mathbb{R}^m$. Exactly one of the following two systems has a solution:
 1. $\exists x \in \mathbb{R}^n$ such that $A x = b$ and $x \ge 0$.
 2. $\exists y \in \mathbb{R}^m$ such that $A^T y \ge 0$ and $b^T y < 0$.
 
-*Geometric Interpretation*: Either vector $b$ lies inside the convex polyhedral cone generated by the columns of $A$, or there exists a separating hyperplane with normal vector $y$ separating $b$ from the cone.
+*Geometric Interpretation*: Vector $b$ either belongs to the convex polyhedral cone $\text{cone}(A_1, \dots, A_n)$ generated by the columns of $A$, or there exists a separating hyperplane with normal vector $y$ strictly separating $b$ from $\text{cone}(A)$ (such that $A^T y \ge 0$ while $b^T y < 0$).
 
 ---
 

@@ -235,20 +235,23 @@
       letter-spacing: 0.04em;
     }
 
-    /* Main Workspace Layout (Container Liberated) */
+    /* Main Workspace Layout (Container Liberated & Expansive Viewport) */
     main.dashboard-container {
       flex: 1;
-      padding: 1.25rem 2rem;
+      padding: 1.5rem 3rem;
       width: 100%;
       max-width: none;
       margin: 0;
+      box-sizing: border-box;
     }
 
     .view-section {
       display: none;
+      width: 100%;
     }
     .view-section.active {
       display: block;
+      width: 100%;
     }
 
     /* Epistemic Notice Banner */
@@ -420,55 +423,55 @@
     }
 
     .multiverse-hero p {
-      font-size: 0.87rem;
+      font-size: 0.95rem;
       color: var(--text-secondary);
-      line-height: 1.55;
-      max-width: 1400px;
+      line-height: 1.65;
+      max-width: none;
     }
 
     .multiverse-toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.85rem;
       align-items: center;
       justify-content: space-between;
-      margin-top: 1rem;
-      padding-top: 0.85rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .branch-btn-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.5rem;
     }
 
     .branch-btn {
-      padding: 0.36rem 0.75rem;
-      border-radius: 7px;
-      font-size: 0.78rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      background: rgba(14, 22, 38, 0.8);
+      background: rgba(14, 22, 38, 0.85);
       border: 1.5px solid var(--border-color);
       color: var(--text-secondary);
       transition: all 0.18s ease;
       display: flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.4rem;
     }
 
     .branch-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     }
 
     .branch-btn.active {
       color: #fff;
-      box-shadow: 0 0 16px currentColor;
+      box-shadow: 0 0 18px currentColor;
     }
 
-    .branch-btn[data-branch="all"].active { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.15); }
+    .branch-btn[data-branch="all"].active { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.18); }
     .branch-btn[data-branch="econ"] { border-color: var(--branch-econ); }
     .branch-btn[data-branch="econ"].active { background: var(--branch-econ); color: #000; font-weight: 700; }
     .branch-btn[data-branch="bio"] { border-color: var(--branch-bio); }
@@ -494,45 +497,48 @@
     .branch-btn[data-branch="verif"] { border-color: var(--branch-verif); }
     .branch-btn[data-branch="verif"].active { background: var(--branch-verif); color: #fff; }
 
-    /* Canvas Wrap & SVG */
+    /* Canvas Wrap & SVG (Expanded Panoramic Dimensions) */
     .multiverse-canvas-wrap {
-      background: radial-gradient(ellipse at 50% 50%, #0c1426 0%, #050812 100%);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
+      background: radial-gradient(ellipse at 50% 50%, #0d172e 0%, #050812 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      border-radius: 18px;
       overflow: hidden;
       position: relative;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+      margin-bottom: 2rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(56, 189, 248, 0.08);
       width: 100%;
     }
 
     .multiverse-svg-header {
       position: absolute;
-      top: 1.1rem;
-      left: 1.35rem;
+      top: 1.25rem;
+      left: 1.6rem;
       z-index: 10;
       pointer-events: none;
     }
 
     .multiverse-svg-header h3 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #e2e8f0;
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }
 
     .multiverse-svg-header span {
-      font-size: 0.76rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
     .multiverse-svg {
       width: 100%;
-      height: 82vh;
-      min-height: 820px;
+      height: 88vh;
+      min-height: 920px;
       display: block;
       user-select: none;
+      cursor: grab;
+      touch-action: none;
+    }
       cursor: grab;
       touch-action: none;
     }
@@ -882,36 +888,38 @@
 
     .multiverse-branches-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
-      gap: 1.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+      gap: 2.25rem;
       width: 100%;
+      box-sizing: border-box;
     }
 
     .nexus-branch-card {
-      background: var(--bg-card);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 15, 29, 0.98) 100%);
       border: 1.5px solid var(--border-color);
       border-top: 5px solid var(--card-accent, var(--accent-primary));
-      border-radius: 14px;
-      padding: 1.6rem;
+      border-radius: 18px;
+      padding: 2.2rem 2.4rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.25rem;
+      gap: 1.5rem;
       transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
       position: relative;
       overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      min-height: 520px;
     }
 
     .nexus-branch-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-5px);
       border-color: var(--card-accent, var(--accent-primary));
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 20px var(--card-glow, rgba(56, 189, 248, 0.3));
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65), 0 0 24px var(--card-glow, rgba(56, 189, 248, 0.35));
     }
 
     .nexus-branch-card.active {
       border-color: var(--card-accent, var(--accent-primary));
-      box-shadow: 0 0 32px var(--card-glow, rgba(56, 189, 248, 0.45));
+      box-shadow: 0 0 36px var(--card-glow, rgba(56, 189, 248, 0.5));
     }
 
     .nexus-branch-card.dimmed {
@@ -921,7 +929,7 @@
     .branch-card-header {
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
+      gap: 0.75rem;
     }
 
     .branch-card-badge-row {
@@ -929,34 +937,34 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
 
     .branch-code-badge {
       font-family: var(--font-mono);
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       font-weight: 800;
-      padding: 0.25rem 0.75rem;
-      border-radius: 6px;
+      padding: 0.3rem 0.85rem;
+      border-radius: 7px;
       letter-spacing: 0.05em;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
 
     .branch-root-badge {
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       font-family: var(--font-mono);
       color: var(--trunk-gold);
       background: rgba(251, 191, 36, 0.12);
       border: 1px solid rgba(251, 191, 36, 0.35);
-      padding: 0.2rem 0.65rem;
-      border-radius: 6px;
+      padding: 0.25rem 0.75rem;
+      border-radius: 7px;
       font-weight: 600;
     }
 
     .branch-card-title {
-      font-size: 1.25rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: #fff;
       line-height: 1.35;
@@ -964,41 +972,41 @@
     }
 
     .branch-card-desc {
-      font-size: 0.87rem;
+      font-size: 0.94rem;
       color: var(--text-secondary);
-      line-height: 1.55;
+      line-height: 1.62;
     }
 
     .branch-card-body {
       display: flex;
       flex-direction: column;
-      gap: 1.1rem;
+      gap: 1.25rem;
     }
 
     .section-micro-label {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
       font-weight: 700;
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.5rem;
     }
 
     .branch-milestone-pills {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
 
     .branch-ms-btn {
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
-      border-radius: 7px;
-      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      padding: 0.52rem 0.85rem;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.65rem;
       cursor: pointer;
       text-align: left;
       transition: all 0.16s ease;
@@ -1010,22 +1018,22 @@
       background: var(--bg-secondary);
       border-color: var(--accent-primary);
       color: #fff;
-      transform: translateX(3px);
+      transform: translateX(4px);
     }
 
     .branch-ms-btn .ms-num {
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--accent-primary);
       background: rgba(56, 189, 248, 0.12);
-      padding: 0.15rem 0.45rem;
-      border-radius: 4px;
+      padding: 0.18rem 0.5rem;
+      border-radius: 5px;
       flex-shrink: 0;
     }
 
     .branch-ms-btn .ms-text {
-      font-size: 0.82rem;
+      font-size: 0.86rem;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
@@ -1034,30 +1042,30 @@
     }
 
     .branch-industry-section {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 0.85rem 1rem;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.1rem 1.35rem;
     }
 
     .branch-industry-text {
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       color: var(--text-secondary);
-      line-height: 1.5;
+      line-height: 1.58;
     }
 
     .branch-card-actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 0.5rem;
-      padding-top: 1rem;
+      gap: 0.65rem;
+      padding-top: 1.25rem;
       border-top: 1px solid var(--border-color);
     }
 
     .branch-action-btn {
-      padding: 0.55rem 0.65rem;
-      border-radius: 7px;
-      font-size: 0.78rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 700;
       font-family: var(--font-mono);
       display: flex;
@@ -1136,27 +1144,27 @@
 
     .stage-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(380px, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: repeat(5, minmax(440px, 1fr));
+      gap: 2rem;
       position: relative;
-      min-width: 1980px;
+      min-width: 2350px;
     }
 
     .card-quick-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-top: 0.65rem;
-      padding-top: 0.55rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .quick-link-pill {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 5px;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
@@ -1184,34 +1192,35 @@
     }
 
     .stage-column {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 0.95rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.25rem;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     .stage-col-header {
-      padding-bottom: 0.65rem;
+      padding-bottom: 0.85rem;
       border-bottom: 2px solid var(--border-color);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.45rem;
     }
     .stage-col-header h3 {
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 800;
     }
     .stage-col-header span {
-      font-size: 0.74rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
     .roadmap-node {
       background: var(--bg-card);
       border: 1.5px solid var(--border-color);
-      border-radius: 8px;
-      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      padding: 0.95rem 1.1rem;
       cursor: pointer;
       transition: all 0.16s ease;
       position: relative;
@@ -1219,19 +1228,20 @@
     .roadmap-node:hover {
       border-color: var(--accent-primary);
       transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
     }
     .roadmap-node.selected {
       border-color: var(--accent-primary);
-      background: rgba(56, 189, 248, 0.12);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
     }
     .roadmap-node.prereq-highlight {
       border-color: var(--accent-amber);
-      background: rgba(251, 191, 36, 0.11);
+      background: rgba(251, 191, 36, 0.14);
     }
     .roadmap-node.unlock-highlight {
       border-color: var(--accent-emerald);
-      background: rgba(52, 211, 153, 0.11);
+      background: rgba(52, 211, 153, 0.14);
     }
     .roadmap-node.dimmed {
       opacity: 0.25;
@@ -1241,23 +1251,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.35rem;
     }
     .node-code {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
       color: var(--accent-primary);
     }
     .node-order {
-      font-size: 0.7rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       font-family: var(--font-mono);
     }
     .node-title {
-      font-size: 0.86rem;
-      font-weight: 600;
-      line-height: 1.35;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.4;
       color: var(--text-primary);
     }
 

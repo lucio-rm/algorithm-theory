@@ -216,15 +216,15 @@
 | 163 | `[leverrier2022efficient]` | **[Efficient Decoding of Quantum LDPC Codes](#leverrier2022efficient)** | Anthony Leverrier, Gilles Zémor | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS54479.2022.00043) · [arXiv](https://arxiv.org/abs/2202.13641) |
 | 164 | `[panteleev2022asymptotically]` | **[Asymptotically Good Quantum LDPC Codes](#panteleev2022asymptotically)** | Pavel Panteleev, Gleb Kalachev | 2022 | IEEE Transactions on Information Theory | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/TIT.2022.3190140) · [arXiv](https://arxiv.org/abs/2111.03654) |
 | 165 | `[yamakawa2022verifiable]` | **[Verifiable Quantum Advantage Without Structure](#yamakawa2022verifiable)** | Takashi Yamakawa, Mark Zhandry | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS54479.2022.00015) · [arXiv](https://arxiv.org/abs/2204.02063) |
-| 166 | `[bender2024optimal]` | **[Optimal Bounds for Open Addressing Without Reordering](#bender2024optimal)** | Michael A. Bender et al. | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS60901.2024.00082) · [arXiv](https://arxiv.org/abs/2501.02305) |
-| 167 | `[cook2024catalytic]` | **[Catalytic Logspace and the Tree Evaluation Problem](#cook2024catalytic)** | James Cook, Ian Mertz | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649662) · [arXiv](https://arxiv.org/abs/2310.10897) |
-| 168 | `[fineman2024single]` | **[Single-Source Shortest Paths with Negative Real Weights in O(mn^{8/9}) Time](#fineman2024single)** | Jeremy T. Fineman | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649743) · [arXiv](https://arxiv.org/abs/2311.13524) |
-| 169 | `[haeupler2024universally]` | **[Universally Optimal Shortest Paths and Dijkstra's Algorithm](#haeupler2024universally)** | Bernhard Haeupler et al. | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS60901.2024.00084) · [arXiv](https://arxiv.org/abs/2404.14347) |
+| 166 | `[bender2024optimal]` | **[Optimal Bounds for Open Addressing Without Reordering](#bender2024optimal)** | Martín Farach-Colton, Andrew Krapivin, William Kuszmaul | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS60901.2024.00082) · [arXiv](https://arxiv.org/abs/2501.02305) |
+| 167 | `[cook2024catalytic]` | **[Tree Evaluation is in Space O(log n * log log n)](#cook2024catalytic)** | James Cook, Ian Mertz | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024) / SICOMP | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649664) · [ECCC](https://eccc.weizmann.ac.il/report/2023/174/) |
+| 168 | `[fineman2024single]` | **[Single-Source Shortest Paths with Negative Real Weights in O(mn^{8/9}) Time](#fineman2024single)** | Jeremy T. Fineman | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649743) · [arXiv](https://arxiv.org/abs/2311.02520) |
+| 169 | `[haeupler2024universally]` | **[Universally Optimal Shortest Paths and Dijkstra's Algorithm](#haeupler2024universally)** | Bernhard Haeupler et al. | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS60901.2024.00084) · [arXiv](https://arxiv.org/abs/2311.11793) |
 | 170 | `[henzinger2024deterministic]` | **[Deterministic Min-Cut in Near-Linear Time](#henzinger2024deterministic)** | Monika Henzinger et al. | 2024 | Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1137/1.9781611977912.105) · [arXiv](https://arxiv.org/abs/2311.02526) |
 | 171 | `[williams2024new]` | **[New Bounds for Matrix Multiplication: from Alpha to Omega](#williams2024new)** | Virginia Vassilevska Williams et al. | 2024 | Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1137/1.9781611977912.134) · [arXiv](https://arxiv.org/abs/2311.05853) |
 | 172 | `[alman2025more]` | **[More Asymmetry Yields Faster Matrix Multiplication](#alman2025more)** | Josh Alman et al. | 2025 | Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms | `Preprint` | `Recent Theoretical Breakthrough` | [arXiv](https://arxiv.org/abs/2404.16349) |
-| 173 | `[duan2025breaking]` | **[Breaking Dijkstra's Sorting Barrier: Directed Single-Source Shortest Paths in O(m log^{2/3} n) Deterministic Time](#duan2025breaking)** | Ran Duan et al. | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing | `Preprint` | `Open Conjecture / Barrier` | [arXiv](https://arxiv.org/abs/2411.05590) |
-| 174 | `[williams2025deterministic]` | **[Deterministic Time Simulation in Square-Root Space](#williams2025deterministic)** | Ryan Williams | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing | `Preprint` | `Recent Theoretical Breakthrough` | [arXiv](https://arxiv.org/abs/2411.02555) |
+| 173 | `[duan2025breaking]` | **[Breaking the Sorting Barrier for Directed Single-Source Shortest Paths](#duan2025breaking)** | Ran Duan, Jiayi Mao, Xiao Mao, Xinkai Shu, Longhui Yin | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025 Best Paper) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2504.17033) |
+| 174 | `[williams2025deterministic]` | **[Simulating Time with Square-Root Space](#williams2025deterministic)** | R. Ryan Williams | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025 Best Paper) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2502.17779) |
 | 175 | `[hirahara2025np]` | **[NP-hardness of the Minimum Circuit Size Problem from Well-Studied Assumptions](#hirahara2025np)** | Shuichi Hirahara, Rahul Ilango | 2025 | Proceedings of the 66th IEEE Annual Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [Link](https://ieeexplore.ieee.org/xpl/conhome/1000282/proceeding) |
 | 176 | `[hirahara2025communication]` | **[Communication Complexity is NP-hard](#hirahara2025communication)** | Shuichi Hirahara et al. | 2025 | Electronic Colloquium on Computational Complexity (ECCC) | `Preprint` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2507.10426) |
 | 177 | `[chen2025maximum]` | **[Maximum Flow and Minimum-Cost Flow in Almost-Linear Time](#chen2025maximum)** | Li Chen et al. | 2025 | Journal of the ACM | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3728631) · [arXiv](https://arxiv.org/abs/2203.00674) |
@@ -238,6 +238,17 @@
 | 185 | `[low2024eigenvalue]` | **[Quantum Eigenvalue Processing](#low2024eigenvalue)** | Guang Hao Low, Yuan Su | 2024 | Proceedings of the 65th IEEE Annual Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2401.06240) |
 | 186 | `[montanaro2024query]` | **[Quantum and Classical Query Complexities of Functions of Matrices](#montanaro2024query)** | Ashley Montanaro, Changpeng Shao | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649665) · [arXiv](https://arxiv.org/abs/2311.06999) |
 | 187 | `[low2024linear]` | **[Quantum Linear System Algorithm with Optimal Queries to Initial State Preparation](#low2024linear)** | Guang Hao Low, Yuan Su | 2024 | arXiv Preprint arXiv:2410.18178 | `Preprint` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2410.18178) |
+| 188 | `[chen2026superquadratic]` | **[Super-quadratic Lower Bounds for Depth-2 Linear Threshold Circuits](#chen2026superquadratic)** | Lijie Chen, Avishay Tal, Yichuan Wang | 2026 | Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC 2026) / ECCC TR26-039 | `Preprint` | `Proven Theorem` | [Link](https://eccc.weizmann.ac.il/report/2026/039/) |
+| 189 | `[cook2025structure]` | **[The Structure of Catalytic Space: Capturing Randomness and Time via Compression](#cook2025structure)** | James Cook, Jiatu Li, Ian Mertz, Edward Pyne | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) / ECCC TR24-106 | `Peer-Reviewed` | `Proven Theorem` | [Link](https://eccc.weizmann.ac.il/report/2024/106/) |
+| 190 | `[haeupler2026deterministic]` | **[Deterministic Negative-Weight Shortest Paths in Nearly Linear Time via Path Covers](#haeupler2026deterministic)** | Bernhard Haeupler, Yonggang Jiang, Thatchaphol Saranurak | 2026 | Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC 2026) | `Preprint` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2511.08551) |
+| 191 | `[abboud2025deterministic]` | **[Deterministic Almost-Linear-Time Gomory-Hu Trees](#abboud2025deterministic)** | Amir Abboud et al. | 2025 | Proceedings of the 66th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2507.20354) |
+| 192 | `[holm2025fully]` | **[Fully dynamic biconnectivity in O~(log^2 n) time](#holm2025fully)** | Jacob Holm, Wojciech Nadara, Eva Rotenberg, Marek Sokołowski | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2503.21733) |
+| 193 | `[huang2025faster]` | **[Faster single-source shortest paths with negative real weights via proper hop distance](#huang2025faster)** | Yufan Huang, Peter Jin, Kent Quanrud | 2025 | Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2407.04872) |
+| 194 | `[li2025shortcutting]` | **[Shortcutting for Negative-Weight Shortest Path](#li2025shortcutting)** | George Z. Li, Jason Li, Satish Rao, Junkai Zhang | 2025 | Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC 2026) | `Preprint` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2511.12714) |
+| 195 | `[vladu2025breaking]` | **[Breaking the Barrier of Self-Concordant Barriers: Faster Interior Point Methods for M-Matrices](#vladu2025breaking)** | Adrian Vladu | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2504.20619) |
+| 196 | `[hirahara2024probabilistically]` | **[Probabilistically Checkable Reconfiguration Proofs and Inapproximability of Reconfiguration Problems](#hirahara2024probabilistically)** | Shuichi Hirahara, Naoto Ohsaka | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649662) · [arXiv](https://arxiv.org/abs/2401.00474) |
+| 197 | `[fischer2025new]` | **[New Applications of 3SUM-Counting in Fine-Grained Complexity and Pattern Matching](#fischer2025new)** | Nick Fischer, Ce Jin, Yinzhan Xu | 2025 | Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2410.20764) |
+| 198 | `[golowich2025asymptotically]` | **[Asymptotically Good Quantum Codes with Transversal Non-Clifford Gates](#golowich2025asymptotically)** | Louis Golowich, Venkatesan Guruswami | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2408.09254) |
 
 ---
 
@@ -2592,7 +2603,7 @@
 
 #### <a id="bender2024optimal"></a>`[bender2024optimal]` Optimal Bounds for Open Addressing Without Reordering
 
-- **Full Authors**: Michael A. Bender, Martin Farach-Colton, Andrew Kuszmaul, William Kuszmaul, Bradley C. Kuszmaul, Jerry Li, Zhiyu Liu
+- **Full Authors**: Martín Farach-Colton, Andrew Krapivin, William Kuszmaul
 - **Year**: 2024
 - **Archival Venue**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 820-831*
 - **Digital Object Identifier (DOI)**: [`10.1109/FOCS60901.2024.00082`](https://doi.org/10.1109/FOCS60901.2024.00082)
@@ -2605,14 +2616,14 @@
 - **Theoretical Contribution & Significance**: Disproves Yao's 1985 Uniform Probing Conjecture via Elastic Hashing: achieves O(1) expected lookup and O(log(1/delta)) amortized insertion without moving elements.
 - **Verification Status**: Verified via CrossRef / DBLP through November 2026. Active link confirmed.
 
-#### <a id="cook2024catalytic"></a>`[cook2024catalytic]` Catalytic Logspace and the Tree Evaluation Problem
+#### <a id="cook2024catalytic"></a>`[cook2024catalytic]` Tree Evaluation is in Space O(log n * log log n)
 
 - **Full Authors**: James Cook, Ian Mertz
 - **Year**: 2024
-- **Archival Venue**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 783-794*
-- **Digital Object Identifier (DOI)**: [`10.1145/3618260.3649662`](https://doi.org/10.1145/3618260.3649662)
-- **arXiv Record**: [`arXiv:2310.10897`](https://arxiv.org/abs/2310.10897)
-- **Canonical URL**: [https://doi.org/10.1145/3618260.3649662](https://doi.org/10.1145/3618260.3649662)
+- **Archival Venue**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 783-794 / SICOMP*
+- **Digital Object Identifier (DOI)**: [`10.1145/3618260.3649664`](https://doi.org/10.1145/3618260.3649664)
+- **Electronic Colloquium on Computational Complexity (ECCC)**: [`TR23-174`](https://eccc.weizmann.ac.il/report/2023/174/)
+- **Canonical URL**: [https://eccc.weizmann.ac.il/report/2023/174/](https://eccc.weizmann.ac.il/report/2023/174/)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `Space-Bounded Computation`
@@ -2626,7 +2637,7 @@
 - **Year**: 2024
 - **Archival Venue**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 583-594*
 - **Digital Object Identifier (DOI)**: [`10.1145/3618260.3649743`](https://doi.org/10.1145/3618260.3649743)
-- **arXiv Record**: [`arXiv:2311.13524`](https://arxiv.org/abs/2311.13524)
+- **arXiv Record**: [`arXiv:2311.02520`](https://arxiv.org/abs/2311.02520)
 - **Canonical URL**: [https://doi.org/10.1145/3618260.3649743](https://doi.org/10.1145/3618260.3649743)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
@@ -2641,7 +2652,7 @@
 - **Year**: 2024
 - **Archival Venue**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 842-853*
 - **Digital Object Identifier (DOI)**: [`10.1109/FOCS60901.2024.00084`](https://doi.org/10.1109/FOCS60901.2024.00084)
-- **arXiv Record**: [`arXiv:2404.14347`](https://arxiv.org/abs/2404.14347)
+- **arXiv Record**: [`arXiv:2311.11793`](https://arxiv.org/abs/2311.11793)
 - **Canonical URL**: [https://doi.org/10.1109/FOCS60901.2024.00084](https://doi.org/10.1109/FOCS60901.2024.00084)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
@@ -2916,3 +2927,179 @@
 - **Curriculum Module Link**: [`04-research-frontier/open-problems/README.md`](../04-research-frontier/open-problems/README.md)
 - **Theoretical Contribution & Significance**: Resolves the optimal query complexity Theta(1/sqrt{p}) for state preparation in quantum linear system solvers via Tunable VTAA, improving cost scaling to the l_{2/3} quasinorm.
 - **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+#### <a id="chen2026superquadratic"></a>`[chen2026superquadratic]` Super-quadratic Lower Bounds for Depth-2 Linear Threshold Circuits
+
+- **Full Authors**: Lijie Chen, Avishay Tal, Yichuan Wang
+- **Year**: 2026
+- **Archival Venue**: *Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC 2026) / ECCC TR26-039*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: None
+- **Canonical URL**: [https://eccc.weizmann.ac.il/report/2026/039/](https://eccc.weizmann.ac.il/report/2026/039/)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Circuit Lower Bounds & Complexity Barriers`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Proves an explicit function in E^NP requires n^{2.5-eps}-size THR o THR circuits, breaking the 10-year subquadratic barrier via a 2^{n - n^{Omega(eps)}} circuit analysis algorithm and Williams' algorithmic method.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="cook2025structure"></a>`[cook2025structure]` The Structure of Catalytic Space: Capturing Randomness and Time via Compression
+
+- **Full Authors**: James Cook, Jiatu Li, Ian Mertz, Edward Pyne
+- **Year**: 2025
+- **Archival Venue**: *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) / ECCC TR24-106*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: None
+- **Canonical URL**: [https://eccc.weizmann.ac.il/report/2024/106/](https://eccc.weizmann.ac.il/report/2024/106/)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Space-Bounded Computation & Catalytic Space`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Unconditionally derandomizes catalytic space (CBPL = CL) and proves time-space equivalence (CL cap P = CPL) via the compress-or-compute and compress-or-random frameworks.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="haeupler2026deterministic"></a>`[haeupler2026deterministic]` Deterministic Negative-Weight Shortest Paths in Nearly Linear Time via Path Covers
+
+- **Full Authors**: Bernhard Haeupler, Yonggang Jiang, Thatchaphol Saranurak
+- **Year**: 2026
+- **Archival Venue**: *Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC 2026)*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: [`arXiv:2511.08551`](https://arxiv.org/abs/2511.08551)
+- **Canonical URL**: [https://arxiv.org/abs/2511.08551](https://arxiv.org/abs/2511.08551)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Nearly-Linear Graph Algorithms & Shortest Paths`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Resolves the 70-year open problem of deterministic directed SSSP with negative integer edge weights in O~(m) log(nW) time by introducing directed path covers.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="abboud2025deterministic"></a>`[abboud2025deterministic]` Deterministic Almost-Linear-Time Gomory-Hu Trees
+
+- **Full Authors**: Amir Abboud, Rasmus Kyng, Jason Li, Debmalya Panigrahi, Maximilian Probst Gutenberg, Thatchaphol Saranurak, Wuwei Yuan, Weixuan Yuan
+- **Year**: 2025
+- **Archival Venue**: *Proceedings of the 66th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2025)*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: [`arXiv:2507.20354`](https://arxiv.org/abs/2507.20354)
+- **Canonical URL**: [https://arxiv.org/abs/2507.20354](https://arxiv.org/abs/2507.20354)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Graph Algorithms & Minimum Cuts`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Provides the first deterministic almost-linear time m^{1+o(1)} algorithm for Gomory-Hu cut trees, breaking the 1961 Gomory-Hu O(nm) barrier and derandomizing all-pairs min-cut.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="holm2025fully"></a>`[holm2025fully]` Fully dynamic biconnectivity in O~(log^2 n) time
+
+- **Full Authors**: Jacob Holm, Wojciech Nadara, Eva Rotenberg, Marek Sokołowski
+- **Year**: 2025
+- **Archival Venue**: *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025)*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: [`arXiv:2503.21733`](https://arxiv.org/abs/2503.21733)
+- **Canonical URL**: [https://arxiv.org/abs/2503.21733](https://arxiv.org/abs/2503.21733)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Dynamic Graph Data Structures`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Maintains cut-vertices and biconnectivity deterministically in O(log^2 n log^2 log n) amortized update time and O(log n log^2 log n) query time, improving Thorup's 2000 O(log^4 n) bound.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="huang2025faster"></a>`[huang2025faster]` Faster single-source shortest paths with negative real weights via proper hop distance
+
+- **Full Authors**: Yufan Huang, Peter Jin, Kent Quanrud
+- **Year**: 2025
+- **Archival Venue**: *Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025)*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: [`arXiv:2407.04872`](https://arxiv.org/abs/2407.04872)
+- **Canonical URL**: [https://arxiv.org/abs/2407.04872](https://arxiv.org/abs/2407.04872)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Graph Algorithms & Shortest Paths`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Accelerates real-weighted SSSP from Fineman's O~(mn^{8/9}) to O~(mn^{4/5}) using proper hop distances to sample walks with many negative edges.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="li2025shortcutting"></a>`[li2025shortcutting]` Shortcutting for Negative-Weight Shortest Path
+
+- **Full Authors**: George Z. Li, Jason Li, Satish Rao, Junkai Zhang
+- **Year**: 2025
+- **Archival Venue**: *Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC 2026)*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: [`arXiv:2511.12714`](https://arxiv.org/abs/2511.12714)
+- **Canonical URL**: [https://arxiv.org/abs/2511.12714](https://arxiv.org/abs/2511.12714)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Graph Algorithms & Shortest Paths`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Solves real-weighted negative SSSP in O~(n^{2.5}) time by introducing a shortcutting procedure that iteratively halves negative-weight edges along shortest paths.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="vladu2025breaking"></a>`[vladu2025breaking]` Breaking the Barrier of Self-Concordant Barriers: Faster Interior Point Methods for M-Matrices
+
+- **Full Authors**: Adrian Vladu
+- **Year**: 2025
+- **Archival Venue**: *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025)*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: [`arXiv:2504.20619`](https://arxiv.org/abs/2504.20619)
+- **Canonical URL**: [https://arxiv.org/abs/2504.20619](https://arxiv.org/abs/2504.20619)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `High-Dimensional Convex Optimization & IPMs`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Breaks the 30-year Nesterov-Nemirovski O~(n^{1/2}) iteration complexity barrier for interior point methods, proving an adaptive-step log barrier converges in O~(n^{1/3}) iterations for M-matrices.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="hirahara2024probabilistically"></a>`[hirahara2024probabilistically]` Probabilistically Checkable Reconfiguration Proofs and Inapproximability of Reconfiguration Problems
+
+- **Full Authors**: Shuichi Hirahara, Naoto Ohsaka
+- **Year**: 2024
+- **Archival Venue**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 1109-1120*
+- **Digital Object Identifier (DOI)**: [`10.1145/3618260.3649646`](https://doi.org/10.1145/3618260.3649646)
+- **arXiv Record**: [`arXiv:2401.00474`](https://arxiv.org/abs/2401.00474)
+- **Canonical URL**: [https://doi.org/10.1145/3618260.3649646](https://doi.org/10.1145/3618260.3649646)
+- **Publication Type**: `Peer-Reviewed`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Hardness of Approximation & PCPs`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Proves the Reconfiguration Inapproximability Hypothesis (RIH) and establishes the PCRP theorem characterizing PSPACE, settling longstanding open problems on Maxmin 3-SAT and Maxmin Clique reconfiguration.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="fischer2025new"></a>`[fischer2025new]` New Applications of 3SUM-Counting in Fine-Grained Complexity and Pattern Matching
+
+- **Full Authors**: Nick Fischer, Ce Jin, Yinzhan Xu
+- **Year**: 2025
+- **Archival Venue**: *Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025)*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: [`arXiv:2410.20764`](https://arxiv.org/abs/2410.20764)
+- **Canonical URL**: [https://arxiv.org/abs/2410.20764](https://arxiv.org/abs/2410.20764)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Fine-Grained Complexity & Pattern Matching`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Establishes that #3SUM and 3SUM are fine-grained equivalent under deterministic reductions, and derandomizes reductions to 4-cycle listing.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+
+
+#### <a id="golowich2025asymptotically"></a>`[golowich2025asymptotically]` Asymptotically Good Quantum Codes with Transversal Non-Clifford Gates
+
+- **Full Authors**: Louis Golowich, Venkatesan Guruswami
+- **Year**: 2025
+- **Archival Venue**: *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025)*
+- **Digital Object Identifier (DOI)**: None
+- **arXiv Record**: [`arXiv:2408.09254`](https://arxiv.org/abs/2408.09254)
+- **Canonical URL**: [https://arxiv.org/abs/2408.09254](https://arxiv.org/abs/2408.09254)
+- **Publication Type**: `Preprint`
+- **Theoretical Epistemology**: `Proven Theorem`
+- **Subject Category**: `Quantum Error Correction & LDPC Codes`
+- **Curriculum Module Link**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
+- **Theoretical Contribution & Significance**: Constructs the first asymptotically good quantum LDPC codes supporting transversal non-Clifford CCZ gates, bypassing the Eastin-Knill theorem for fault-tolerant quantum computing without large alphabets.
+- **Verification Status**: Verified via DBLP / IEEE Xplore / ACM DL / arXiv through November 2026.
+

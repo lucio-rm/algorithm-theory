@@ -54,16 +54,21 @@ flowchart LR
 5. **Madry (FOCS 2013 / 2016)**: *Navigating Central Paths with Augmented Electrical Flows: $m^{4/3+o(1)}$ Max Flow*.
 
 ### 5. Frontier Literature (2021–2026)
-1. **Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022)**: *Maximum Flow and Minimum-Cost Flow in Almost-Linear Time* ($m^{1+o(1)}$).
-2. **Bernstein, Nanongkai & Wulff-Nilsen (FOCS 2022)**: *Negative-Weight Single-Source Shortest Paths in Near-Linear Time*.
-3. **Fineman (STOC 2024)**: *Single-Source Shortest Paths with Negative Real Weights in $\tilde{O}(mn^{8/9})$ Time*.
-4. **Henzinger, Li, Rao & Wang (SODA 2024)**: *Deterministic Min-Cut in Near-Linear Time*.
-5. **Duan, Mao, Mao, Shu & Yin (STOC 2025)**: *Breaking Dijkstra's Sorting Barrier: Directed SSSP in $O(m \log^{2/3} n)$ Deterministic Time*.
+1. **Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022 / J. ACM 2025)**: *Maximum Flow and Minimum-Cost Flow in Almost-Linear Time* ($m^{1+o(1)}$).
+2. **Haeupler, Jiang & Saranurak (STOC 2026)**: *Deterministic Negative-Weight Shortest Paths in Nearly Linear Time via Path Covers* ($\tilde{O}(m)\log(nW)$).
+3. **Abboud, Kyng, Li, Panigrahi, Probst Gutenberg, Saranurak, Yuan & Yuan (FOCS 2025)**: *Deterministic Almost-Linear-Time Gomory-Hu Trees* ($m^{1+o(1)}$ all-pairs min-cut).
+4. **Duan, Mao, Mao, Shu & Yin (STOC 2025 Best Paper)**: *Breaking Dijkstra's Sorting Barrier: Directed SSSP in $O(m \log^{2/3} n)$ Deterministic Time*.
+5. **Fineman (STOC 2024 Best Paper)** & **Huang, Jin & Quanrud (SODA 2025)**: *Negative Real-Weight SSSP in $\tilde{O}(mn^{8/9})$ and $\tilde{O}(mn^{4/5})$ Time*.
+6. **Li, Li, Rao & Zhang (STOC 2026)**: *Shortcutting for Negative-Weight Shortest Path* ($\tilde{O}(n^{2.5})$ time).
+7. **Holm, Nadara, Rotenberg & Sokołowski (STOC 2025)**: *Fully Dynamic Biconnectivity in $\tilde{O}(\log^2 n)$ Amortized Time*.
+8. **Vladu (STOC 2025)**: *Breaking the Barrier of Self-Concordant Barriers: Faster Interior Point Methods for M-Matrices* ($\tilde{O}(n^{1/3})$ iterations).
 
 ### 6. Actionable Starter Research Questions
-- *Question 1.1*: Can the randomized low-diameter decomposition in Bernstein et al. (2022) be derandomized to yield a deterministic near-linear time negative SSSP algorithm for integer weights?
-- *Question 1.2*: Can Fineman's $\tilde{O}(mn^{8/9})$ algorithm for real-weighted SSSP be accelerated to $\tilde{O}(mn^{3/4})$ by combining multi-level hop reduction with dynamic decremental reachability data structures?
-- *Question 1.3*: Can the almost-linear $m^{1+o(1)}$ bound for min-cost flow be improved to pure polylogarithmic overhead $\tilde{O}(m) = O(m \log^k n)$?
+- *Question 1.1 [Resolved & Frontier Extension]*: Question 1.1 regarding derandomizing negative SSSP was affirmatively resolved for integer weights by Haeupler, Jiang, and Saranurak (STOC 2026) using *path covers*. **Open Frontier**: Can directed path covers be constructed in purely deterministic near-linear time for *real* edge weights, bypassing the bit-length logarithmic dependence $\log(nW)$?
+- *Question 1.2*: Can the proper hop distance framework of Huang, Jin, and Quanrud ($\tilde{O}(mn^{4/5})$) be combined with directed expander shortcuts to achieve $\tilde{O}(m \sqrt{n})$ or near-linear time for general real weights?
+- *Question 1.3*: Can the $\tilde{O}(n^{1/3})$ iteration complexity of adaptive-step IPMs (Vladu STOC 2025) be generalized beyond M-matrices to general linear programs and semidefinite programming?
+- *Question 1.4*: Can deterministic dynamic biconnectivity be improved from $\tilde{O}(\log^2 n)$ to worst-case $O(\log n)$ update time?
+
 
 ---
 
@@ -93,16 +98,16 @@ flowchart LR
 5. **Buhrman, Cleve, Koucký, Loff & Speelman (STOC 2014)**: *Catalytic Computing* ($\text{TC}^1 \subseteq \text{CLOGSPACE}$).
 
 ### 5. Frontier Literature (2021–2026)
-1. **Cook & Mertz (STOC 2024)**: *Catalytic Logspace and the Tree Evaluation Problem* (Sublinear space TEP).
-2. **Ryan Williams (STOC 2025)**: *Deterministic Time Simulation in Square-Root Space* ($\text{TIME}[t] \subseteq \text{SPACE}[O(\sqrt{t \log t})]$).
-3. **Hoza & Zuckerman (FOCS 2021 / 2023)**: *Hitting Sets for Read-Once Branching Programs and Pseudorandomness for Small Space*.
-4. **Garg, Pyne & Vadhan (STOC 2024)**: *Derandomizing Space-Bounded Computation via PRGs with Near-Optimal Seed Length*.
-5. **Mertz (CCC 2023)**: *On the Power of Reversible and Catalytic Register Automata*.
+1. **Cook & Mertz (STOC 2024 / SICOMP 2024)**: *Tree Evaluation is in Space $O(\log n \cdot \log \log n)$*.
+2. **Ryan Williams (STOC 2025 Best Paper)**: *Simulating Time with Square-Root Space* ($\text{TIME}[t] \subseteq \text{SPACE}[O(\sqrt{t \log t})]$).
+3. **Cook, Li, Mertz & Pyne (STOC 2025)**: *The Structure of Catalytic Space: Capturing Randomness and Time via Compression* ($\text{CBPL} = \text{CL}$ and $\text{CL} \cap \text{P} = \text{CPL}$).
+4. **Hoza & Zuckerman (FOCS 2021 / J. ACM 2023)**: *Hitting Sets for Read-Once Branching Programs and Pseudorandomness for Small Space*.
+5. **Garg, Pyne & Vadhan (STOC 2024)**: *Derandomizing Space-Bounded Computation via PRGs with Near-Optimal Seed Length*.
 
 ### 6. Actionable Starter Research Questions
-- *Question 2.1*: Can Ryan Williams' $\text{TIME}[t] \subseteq \text{SPACE}[O(\sqrt{t \log t})]$ simulation be extended to non-deterministic time ($\text{NTIME}[t]$) using catalytic non-deterministic guess-and-check registers?
-- *Question 2.2*: What is the exact catalytic space complexity of Permutation Branching Programs of width $w$? Can they be simulated in clean $O(\log n)$ space with $O(w)$ catalytic registers?
-- *Question 2.3*: Can the seed length of Nisan's PRG for read-once branching programs of width $w$ and length $n$ be reduced from $O(\log^2 n)$ to $o(\log^2 n)$ for unrestricted constant-width programs?
+- *Question 2.1*: Can Ryan Williams' $\text{TIME}[t] \subseteq \text{SPACE}[O(\sqrt{t \log t})]$ simulation be sharpened to $o(\sqrt{t})$ space, or does the pebbling game on computation DAGs establish an unconditional $\Omega(\sqrt{t})$ barrier?
+- *Question 2.2*: Can Cook et al.'s compress-or-compute framework be extended to show $\text{CNL} = \text{CL}$ (catalytic nondeterministic logspace equals deterministic catalytic logspace)?
+- *Question 2.3*: Can the space complexity of the Tree Evaluation Problem be brought down from $O(\log n \cdot \log \log n)$ to pure logarithmic space $O(\log n)$, thereby separating $\text{L}$ from $\text{NC}^1$ under the KRW conjecture?
 
 ---
 
@@ -134,15 +139,15 @@ flowchart LR
 
 ### 5. Frontier Literature (2021–2026)
 1. **Panteleev & Kalachev (STOC 2022 / IEEE TIT 2022)**: *Asymptotically Good Quantum LDPC Codes*.
-2. **Leverrier & Zémor (FOCS 2022 / IEEE TIT 2023)**: *Efficient Decoding of Good Quantum LDPC Codes*.
-3. **Dinur, Evra, Livne, Lubotzky & Mozes (STOC 2022)**: *Locally Testable Codes with Constant Rate, Distance, and Locality*.
-4. **Anari, Liu, Oveis Gharan & Vinzant (STOC 2019 / Annals of Math 2021)**: *Log-Concave Polynomials and Matroid Base Counting*.
+2. **Dinur, Evra, Livne, Lubotzky & Mozes (STOC 2022)**: *Locally Testable Codes with Constant Rate, Distance, and Locality*.
+3. **Hirahara & Ohsaka (STOC 2024)**: *Probabilistically Checkable Reconfiguration Proofs and Inapproximability of Reconfiguration Problems* (Resolving the Reconfiguration Inapproximability Hypothesis RIH).
+4. **Golowich & Guruswami (STOC 2025)**: *Asymptotically Good Quantum Codes with Transversal Non-Clifford Gates* (Transversal CCZ gates on good quantum LDPC codes).
 5. **Dinur, Harsha, Kaufman, Navon & Ta-Shma (STOC 2023)**: *High-Dimensional Expanders from Fiber Products and Explicit Coboundary Expansion*.
 
 ### 6. Actionable Starter Research Questions
-- *Question 3.1*: Can Panteleev-Kalachev quantum LDPC codes be decoded in linear time $O(n)$ with parallel local-checking cellular automata while tolerating adversarial qubit errors?
-- *Question 3.2*: Can explicit $c^3$-LTCs be constructed over small alphabets (specifically binary $\mathbb{F}_2$) without requiring large Cayley group product lifts?
-- *Question 3.3*: Can completely log-concave polynomials be extended to sample from the independent sets of intersections of three or more matroids in polynomial time?
+- *Question 3.1*: Can asymptotically good quantum LDPC codes with transversal CCZ gates (Golowich & Guruswami 2025) be efficiently decoded in parallel linear time $O(n)$ under adversarial Pauli noise?
+- *Question 3.2*: Can the PCRP theorem of Hirahara & Ohsaka be scaled to deterministic verifiers without blowing up proof length, yielding combinatorial derandomizations of PSPACE reconfiguration?
+- *Question 3.3*: Can the 2-to-2 Games half-completeness theorem be boosted to full Unique Games $(1-\varepsilon, \delta)$ hardness using higher-dimensional coboundary expansion on Grassmannian complexes?
 
 ---
 
@@ -172,16 +177,16 @@ flowchart LR
 5. **Pătrașcu & Thorup (STOC 2006 / 2010)**: *Randomization Does Not Help for Searching Predecessors* (Cell-probe lower bounds).
 
 ### 5. Frontier Literature (2021–2026)
-1. **Bender, Farach-Colton, Kuszmaul, Kuszmaul & Liu (FOCS 2024)**: *Optimal Bounds for Open Addressing Without Reordering* (Elastic Hashing).
+1. **Farach-Colton, Krapivin & Kuszmaul (FOCS 2024)**: *Optimal Bounds for Open Addressing Without Reordering* (Elastic Hashing).
 2. **Haeupler, Hladík, Rozhoň, Tarjan & Tetěk (FOCS 2024)**: *Universally Optimal Shortest Paths and Dijkstra's Algorithm*.
-3. **Bender, Farach-Colton, Kuszmaul & Kuszmaul (STOC 2022)**: *Online Paging with Machine Learning Advice: Beyond the Worst Case*.
-4. **Iacono & Langerman (SODA 2023)**: *The Geometry of Binary Search Trees and Equivalence to Independent Sets*.
-5. **Rozhoň, Tetěk & Tarjan (STOC 2025)**: *Instance-Optimal Predecessor Search on Non-Uniform Key Distributions*.
+3. **Van der Hoog, Rotenberg & Rutschmann (2025)**: *Simpler Universally Optimal Dijkstra via Timestamp Heaps*.
+4. **Bender, Farach-Colton, Kuszmaul & Kuszmaul (STOC 2022)**: *Online Paging with Machine Learning Advice: Beyond the Worst Case*.
+5. **Dütting, Kesselheim, Lucier, Reiffenhäuser & Singla (FOCS 2024)**: *Online Combinatorial Allocations and Auctions with Few Samples*.
 
 ### 6. Actionable Starter Research Questions
-- *Question 4.1*: Can Elastic Hashing be made deterministic using explicit pseudo-random permutations while retaining $O(1)$ expected lookup and $O(\log \delta^{-1})$ worst-case insertion?
-- *Question 4.2*: Can Haeupler et al.'s universal optimality result for Dijkstra distance-ordering be generalized to All-Pairs Shortest Paths (APSP)?
-- *Question 4.3*: Does there exist a learning-augmented binary search tree that matches the Wilber First Lower Bound when predictions are accurate and falls back gracefully to $O(\log n)$ when predictions are adversarial?
+- *Question 4.1*: Can Elastic Hashing be made deterministic using explicit expander-based permutation generators while preserving $O(1)$ expected lookup and $O(\log \delta^{-1})$ worst-case insertion?
+- *Question 4.2*: Can universal optimality be proven for dynamic tree maintenance and dynamic minimum spanning trees?
+- *Question 4.3*: Does there exist a learning-augmented binary search tree matching Wilber's First Lower Bound while providing certified robustness against adversarial corruption?
 
 ---
 
@@ -210,16 +215,16 @@ flowchart LR
 5. **Kabanets & Impagliazzo (STOC 2004)**: *Derandomizing Polynomial Identity Testing Means Proving Circuit Lower Bounds*.
 
 ### 5. Frontier Literature (2021–2026)
-1. **Liu & Pass (FOCS 2020 / STOC 2022)**: *On One-Way Functions and Kolmogorov Complexity* (OWFs $\iff$ average-case $K^t$ hardness).
-2. **Hirahara (STOC 2022)**: *Non-Black-Box Worst-Case to Average-Case Reductions for NP via Meta-Complexity*.
-3. **Chen, Hirahara, Oliveira, Pich, Rajgopal & Santhanam (FOCS 2022)**: *Hardness Magnification and the Frontiers of Circuit Lower Bounds*.
-4. **Bürgisser, Ikenmeyer & Panova (JAMS 2019)**: *No Occurrence Obstructions in Geometric Complexity Theory for BIP and VP vs VNP*.
-5. **Williams (CCC 2024)**: *Circuit Lower Bounds for NEXP Against Symmetric Circuits and Modular Quantifiers*.
+1. **Chen, Tal & Wang (STOC 2026 / ECCC TR26-039)**: *Super-quadratic Lower Bounds for Depth-2 Linear Threshold Circuits* ($n^{2.5-\varepsilon}$ lower bound for $\text{E}^{\text{NP}}$ against $\text{THR} \circ \text{THR}$).
+2. **Fischer, Jin & Xu (SODA 2025)**: *New Applications of 3SUM-Counting in Fine-Grained Complexity and Pattern Matching* (Deterministic equivalence of #3SUM and 3SUM).
+3. **Ryan Williams (STOC 2024)**: *Self-Improvement for Circuit-Analysis Problems*.
+4. **Hirahara & Ilango (FOCS 2025)**: *NP-hardness of the Minimum Circuit Size Problem from Well-Studied Assumptions*.
+5. **Chen, Hirahara, Oliveira, Pich, Rajgopal & Santhanam (FOCS 2022)**: *Hardness Magnification and the Frontiers of Circuit Lower Bounds*.
 
 ### 6. Actionable Starter Research Questions
-- *Question 5.1*: Can Ryan Williams' algorithmic method be extended to prove $\text{NEXP} \not\subset \text{TC}^0$ (threshold circuits of constant depth) by developing a $2^{n - n^\epsilon}$ satisfiability algorithm for $\text{TC}^0$ circuits?
-- *Question 5.2*: Can the equivalence between One-Way Functions and $K^t$ average-case hardness be extended to public-key cryptography and key exchange?
-- *Question 5.3*: Can hardness magnification prove super-polynomial formula lower bounds for $\text{MCSP}$ without hitting the Natural Proofs barrier?
+- *Question 5.1*: Can the $n^{2.5-\varepsilon}$ lower bound for $\text{THR} \circ \text{THR}$ circuits in $\text{E}^{\text{NP}}$ (Chen, Tal & Wang 2026) be pushed to $\Omega(n^3)$ or super-polynomial bounds, or does a structural barrier emerge at cubic size?
+- *Question 5.2*: Can faster satisfiability algorithms ($2^{n - n^\delta}$) be designed for depth-3 threshold circuits ($\text{THR} \circ \text{THR} \circ \text{THR}$), yielding unconditional lower bounds against $\text{TC}^0$?
+- *Question 5.3*: Does the deterministic fine-grained equivalence between 3SUM and #3SUM (Fischer et al. 2025) generalize to $k$-SUM and $k$-OV for all $k \ge 4$?
 
 ---
 
@@ -247,16 +252,16 @@ flowchart LR
 5. **Aharonov, Jones & Landau (STOC 2006 / 2009)**: *A Polynomial Quantum Algorithm for Approximating the Jones Polynomial*.
 
 ### 5. Frontier Literature (2021–2026)
-1. **Hastings (2019 / 2021)**: *Classical and Quantum Bounded-Depth Circuits and Limitations of QAOA on Max-Cut*.
-2. **Yamakawa & Zhandry (FOCS 2022)**: *Verifiable Quantum Advantage Without Structure* (Random oracle quantum separation).
-3. **Anshu, Landau & Liu (STOC 2022)**: *Polynomial-Time Classical Algorithm for 1D Quantum Many-Body Systems*.
-4. **Marwaha (COLT 2022)**: *Provable Performance Guarantees for QAOA on Bounded Degree Graphs*.
-5. **Cai & Lu (2022 / Journal of the ACM)**: *Dichotomy for Counting Graph Homomorphisms and Holographic Reductions*.
+1. **Low & Su (FOCS 2024 / SICOMP 2026)**: *Quantum Eigenvalue Processing* (QEVT and QEVE for non-normal operators via Faber polynomials).
+2. **Montanaro & Shao (STOC 2024)**: *Quantum and Classical Query Complexities of Functions of Matrices*.
+3. **Low & Su (2024)**: *Quantum Linear System Algorithm with Optimal Queries to Initial State Preparation* ($\Theta(1/\sqrt{p})$ query optimality).
+4. **Golowich & Guruswami (STOC 2025)**: *Asymptotically Good Quantum Codes with Transversal Non-Clifford Gates*.
+5. **Yamakawa & Zhandry (FOCS 2022 / SICOMP 2024)**: *Verifiable Quantum Advantage Without Structure*.
 
 ### 6. Actionable Starter Research Questions
-- *Question 6.1*: Can QAOA at depth $p=1$ achieve an approximation ratio strictly exceeding the classical Goemans-Williamson $0.87856$ factor on 3-regular graphs, or does Hastings' locality obstruction prevent it?
-- *Question 6.2*: Can Yamakawa-Zhandry's unstructured quantum advantage be instantiated in the plain model using concrete post-quantum cryptographic primitives (such as LWE)?
-- *Question 6.3*: Does there exist a polynomial-time classical algorithm for approximating the permanent of non-negative matrices with constant relative error, matching the quantum optical sampling bounds?
+- *Question 6.1*: Can Quantum Eigenvalue Transformation (QEVT) be generalized to solve non-linear and non-normal matrix differential equations with unbounded pseudospectra?
+- *Question 6.2*: Can transversal CCZ gates on good quantum LDPC codes enable fault-tolerant quantum phase estimation with constant asymptotic spacetime overhead?
+- *Question 6.3*: What is the exact quantum query complexity of testing matrix positive semidefiniteness in the block-encoding model?
 
 ---
 

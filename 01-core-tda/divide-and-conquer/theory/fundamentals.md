@@ -92,9 +92,17 @@ Let $S(n) = \sum_{j=0}^{\log_b n - 1} a^j f(n / b^j)$ denote the internal-node s
   Because $f(n) = \Omega(n^{\log_b a + \epsilon})$, $n^{\log_b a} = o(f(n))$, so $T(n) = O(f(n))$ and hence $T(n) = \Theta(f(n))$. $\blacksquare$
 
 > [!WARNING]
-> **Gaps Between the Master Cases**: The difference between $f(n)$ and $n^{\log_b a}$ in Cases 1 and 3 must be **polynomial** ($n^{\pm \epsilon}$). For example:
-> - $T(n) = 2T(n/2) + \frac{n}{\log n}$ falls into the **gap between Case 1 and Case 2**: $f(n) = n/\log n$ is asymptotically smaller than $n^{\log_2 2} = n$, but *not* polynomially smaller ($n / \log n \ne O(n^{1-\epsilon})$). Summing per level gives $T(n) = \sum_{j=0}^{\log_2 n - 1} \frac{n}{\log_2 n - j} = n H_{\log_2 n} = \Theta(n \log \log n)$.
-> - The Master Theorem also **never applies** when $a$ or $b$ is non-constant (e.g., $T(n) = 2^n T(n/2) + n^n$), when the reduction is additive rather than multiplicative (e.g., $T(n) = 2T(n-1) + 1 = \Theta(2^n)$), or when subproblems have unequal sizes.
+> **Gaps Between the Master Cases & Regularity Failure**:
+> 1. **Polynomial Gap Failure (Gap between Case 1 and Case 2)**:
+>    $T(n) = 2T(n/2) + \frac{n}{\log n}$ falls into the gap: $f(n) = n/\log n$ is asymptotically smaller than $n^{\log_2 2} = n$, but *not* polynomially smaller ($n / \log n \ne O(n^{1-\epsilon})$ for any $\epsilon > 0$). Summing per level yields $T(n) = \sum_{j=0}^{\log_2 n - 1} \frac{n}{\log_2 n - j} = n H_{\log_2 n} = \Theta(n \log \log n)$.
+> 2. **Regularity Condition Failure (Case 3 Violation despite Polynomial Superiority)**:
+>    Consider $T(n) = T(n/2) + f(n)$ where $f(n) = n(2 - \cos n)$.
+>    Here $a = 1, b = 2 \implies n^{\log_b a} = n^0 = 1$. The polynomial superiority condition holds with $\epsilon = 1$, as $f(n) \ge n = \Omega(n^{0+1})$.
+>    However, evaluate the shrinkage ratio:
+>    $$\frac{a\,f(n/b)}{f(n)} = \frac{\frac{n}{2}(2 - \cos(n/2))}{n(2 - \cos n)} = \frac{2 - \cos(n/2)}{2(2 - \cos n)}.$$
+>    For infinitely many large values of $n$ where $\cos n \approx 1$ and $\cos(n/2) \approx -1$, the ratio evaluates to $\frac{2 - (-1)}{2(2 - 1)} = \frac{3}{2} = 1.5 > 1$. Hence, no constant $c < 1$ exists such that $a f(n/2) \le c f(n)$ for all $n \ge n_0$. The combine work oscillates wildly, preventing root-node domination, so the Master Theorem cannot be applied.
+> 3. **Non-Multiplicative / Variable Parameter Recurrences**:
+>    The Master Theorem also **never applies** when $a$ or $b$ is non-constant (e.g., $T(n) = 2^n T(n/2) + n^n$), when the reduction is additive rather than multiplicative (e.g., $T(n) = 2T(n-1) + 1 = \Theta(2^n)$), or when subproblems have unequal partition sizes.
 
 ### 2.3 Theorem 2.2 — The Akra–Bazzi Theorem (Unbalanced Partitions)
 
@@ -104,10 +112,27 @@ When a divide-and-conquer algorithm partitions an input of size $n$ into subprob
 > **Theorem 2.2 (Akra & Bazzi, 1998; Leighton, 1996).**  
 > Consider the recurrence
 > $$T(x) = \sum_{i=1}^k a_i\,T\!\big(\alpha_i x + h_i(x)\big) + f(x) \qquad \text{for } x \ge x_0,$$
-> where $a_i > 0$ and $\alpha_i \in (0, 1)$ are constants, $|h_i(x)| = O(x / \log^2 x)$ is a small perturbation (accounting for floors/ceilings), and $f(x)$ satisfies a polynomial growth condition. Let $p \in \mathbb{R}$ be the **unique real solution** to the characteristic equation
+> where:
+> 1. $a_i > 0$ and $\alpha_i \in (0, 1)$ are constants for all $i \in \{1, \dots, k\}$.
+> 2. Perturbations satisfy $|h_i(x)| = O\!\left(\frac{x}{\log^2 x}\right)$ (accounting for floor/ceiling functions and boundary padding).
+> 3. The driving function $f(x) \ge 0$ satisfies the **Polynomial Growth Condition**: there exist constants $c_1, c_2 > 0$ such that for all $x \ge 1$ and all $u \in [\alpha_{\min} x, x]$ (where $\alpha_{\min} = \min_i \alpha_i$),
+>    $$c_1\,f(x) \le f(u) \le c_2\,f(x).$$
+>
+> Let $p \in \mathbb{R}$ be the unique real solution to the characteristic equation
 > $$\sum_{i=1}^k a_i\,\alpha_i^p = 1.$$
 > Then:
 > $$T(x) = \Theta\!\left( x^p \left( 1 + \int_1^x \frac{f(u)}{u^{p+1}}\,du \right) \right).$$
+
+#### Existence and Uniqueness of the Characteristic Exponent $p$
+
+Define the characteristic function $\psi(p) = \sum_{i=1}^k a_i\,\alpha_i^p$ for $p \in \mathbb{R}$.
+Differentiating with respect to $p$:
+$$\psi'(p) = \frac{d}{dp} \left( \sum_{i=1}^k a_i e^{p \ln \alpha_i} \right) = \sum_{i=1}^k a_i (\ln \alpha_i) \alpha_i^p.$$
+Since $a_i > 0$ and $\alpha_i \in (0, 1)$, $\ln \alpha_i < 0$ strictly for all $i$. Because $\alpha_i^p > 0$, every term in the sum is strictly negative:
+$$\psi'(p) < 0 \qquad \forall p \in \mathbb{R}.$$
+Thus $\psi(p)$ is strictly monotonically decreasing. Furthermore:
+$$\lim_{p \to -\infty} \psi(p) = +\infty, \qquad \lim_{p \to +\infty} \psi(p) = 0.$$
+By the Intermediate Value Theorem and strict monotonicity, there exists **exactly one** real number $p \in \mathbb{R}$ such that $\psi(p) = 1$. $\blacksquare$
 
 **Verification on Standard Master Theorem**: If $a_1 = \dots = a_a = 1$ and $\alpha_i = 1/b$, then $\sum_{i=1}^a (1/b)^p = a b^{-p} = 1 \implies p = \log_b a$, and evaluating $\int_1^n u^{-p-1} f(u)\,du$ immediately recovers Cases 1, 2, and 3!
 

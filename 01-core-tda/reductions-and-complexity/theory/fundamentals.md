@@ -97,8 +97,41 @@ flowchart LR
 If any NP-complete problem can be solved in polynomial time, then every problem in $\mathbf{NP}$ can be solved in polynomial time ($\mathbf{P} = \mathbf{NP}$).
 
 ### 2.7 The Cook–Levin Theorem (1971–1973)
-To establish the first NP-complete problem, Cook and Levin showed that the operation of any nondeterministic polynomial-time Turing machine $M$ on input $x$ can be simulated by a boolean formula $\phi_{M, x}$ whose size is polynomial in $|x|$:
-$$\text{Circuit-SAT} \text{ and } \text{SAT} \text{ are NP-complete.}$$
+To establish the first NP-complete problem, Stephen Cook (1971) and Leonid Levin (1973) proved independently that boolean satisfiability (SAT) is NP-complete. Cook showed that the computation of any polynomial-time Nondeterministic Turing Machine (NTM) can be simulated by a propositional CNF formula of polynomial size.
+
+#### The Computation Tableau Formalization
+Let $L \in \mathbf{NP}$. By definition, there exists a single-tape Nondeterministic Turing Machine $M = \langle Q, \Sigma, \Gamma, \delta, q_0, q_{\text{accept}}, q_{\text{reject}} \rangle$ and a polynomial $p(n)$ such that for any input $x \in \Sigma^*$ with $|x| = n$:
+$$x \in L \iff M \text{ accepts } x \text{ within } p(n) \text{ steps}.$$
+
+A computation of $M$ on $x$ can be represented as a $(p(n) + 1) \times (p(n) + 1)$ **Space-Time Tableau**:
+- **Rows** $t \in \{0, 1, \dots, p(n)\}$ represent time steps.
+- **Columns** $i \in \{0, 1, \dots, p(n)\}$ represent tape cell indices. (An NTM running for $p(n)$ steps can visit at most tape cells $0, \dots, p(n)$).
+
+To encode this tableau into a propositional CNF formula $\Phi_{M, x}$, we define three families of boolean indicator variables:
+1. **Cell Variables**: $T_{i, t, \sigma} = 1 \iff$ cell $i$ contains tape symbol $\sigma \in \Gamma$ at time $t$. Total: $(p(n)+1)^2 \cdot |\Gamma|$.
+2. **Head Position Variables**: $H_{i, t} = 1 \iff$ the read/write head is positioned over cell $i$ at time $t$. Total: $(p(n)+1)^2$.
+3. **State Variables**: $Q_{q, t} = 1 \iff$ machine $M$ is in internal state $q \in Q$ at time $t$. Total: $(p(n)+1) \cdot |Q|$.
+
+The master boolean formula is the conjunction of six CNF clause families:
+$$\Phi_{M, x} = \phi_{\text{cell}} \land \phi_{\text{head}} \land \phi_{\text{state}} \land \phi_{\text{init}} \land \phi_{\text{accept}} \land \phi_{\text{trans}}$$
+
+1. **$\phi_{\text{cell}}$ (Cell Uniqueness)**: Every cell contains at least one and at most one symbol at every time step:
+   $$\phi_{\text{cell}} = \bigwedge_{t=0}^{p(n)} \bigwedge_{i=0}^{p(n)} \left( \bigvee_{\sigma \in \Gamma} T_{i, t, \sigma} \land \bigwedge_{\sigma \ne \sigma'} (\neg T_{i, t, \sigma} \lor \neg T_{i, t, \sigma'}) \right)$$
+2. **$\phi_{\text{head}}$ (Head Uniqueness)**: The head is at exactly one tape position at any time step:
+   $$\phi_{\text{head}} = \bigwedge_{t=0}^{p(n)} \left( \bigvee_{i=0}^{p(n)} H_{i, t} \land \bigwedge_{i \ne j} (\neg H_{i, t} \lor \neg H_{j, t}) \right)$$
+3. **$\phi_{\text{state}}$ (State Uniqueness)**: The machine is in exactly one control state at each time step:
+   $$\phi_{\text{state}} = \bigwedge_{t=0}^{p(n)} \left( \bigvee_{q \in Q} Q_{q, t} \land \bigwedge_{q \ne q'} (\neg Q_{q, t} \lor \neg Q_{q', t}) \right)$$
+4. **$\phi_{\text{init}}$ (Initial Configuration)**: At $t = 0$, the machine is in state $q_0$, the head is at cell $0$, tape cells $0, \dots, n-1$ contain input $x = x_0 x_1 \dots x_{n-1}$, and all subsequent cells $n, \dots, p(n)$ contain blank symbols $\sqcup$:
+   $$\phi_{\text{init}} = Q_{q_0, 0} \land H_{0, 0} \land \left( \bigwedge_{i=0}^{n-1} T_{i, 0, x_i} \right) \land \left( \bigwedge_{i=n}^{p(n)} T_{i, 0, \sqcup} \right)$$
+5. **$\phi_{\text{accept}}$ (Acceptance Condition)**: The machine reaches $q_{\text{accept}}$ at some time step $t \le p(n)$:
+   $$\phi_{\text{accept}} = \bigvee_{t=0}^{p(n)} Q_{q_{\text{accept}}, t}$$
+6. **$\phi_{\text{trans}}$ (Local $2 \times 3$ Window Transitions)**: The fundamental physical insight is **locality**. The symbol in cell $(i, t+1)$ is completely determined by the configuration of the $2 \times 3$ local window centered at cell $i$ at time $t$:
+   $$W(i, t) = \{ (i-1, t), (i, t), (i+1, t) \}$$
+   If the head was not at $i-1, i$, or $i+1$ at time $t$, cell $i$ cannot change symbol ($T_{i, t+1, \sigma} = T_{i, t, \sigma}$). If the head was present, the next state, written symbol, and head movement are governed strictly by the transition relation $\delta \subseteq (Q \times \Gamma) \times (Q \times \Gamma \times \{L, R\})$.
+   Since $|\Gamma|^3 \cdot |Q|^3 = O(1)$, there are only constant valid configurations for any $2 \times 3$ window. Any invalid window pattern can be expressed as a forbidden clause $(\neg l_1 \lor \neg l_2 \lor \neg l_3 \dots)$. Total size of $\phi_{\text{trans}}$ is $O(p(n)^2)$.
+
+**Conclusion**: $\Phi_{M, x}$ has $O(p(n)^2)$ variables and $O(p(n)^2)$ clauses, and is generated deterministically in $O(p(n)^2)$ time. Furthermore, $\Phi_{M, x}$ is satisfiable if and only if there exists a valid sequence of nondeterministic transitions leading to $q_{\text{accept}}$ on input $x$. Thus, **SAT is NP-complete**.
+
 Once a first problem $L_0$ is proven NP-complete, proving that a new problem $L \in \mathbf{NP}$ is NP-complete requires only:
 1. Proving $L \in \mathbf{NP}$ (by exhibiting a polynomial-time verifier and polynomial-length certificate).
 2. Choosing an established NP-complete problem $L_{\text{known}}$ and demonstrating $L_{\text{known}} \le_P L$.
@@ -212,20 +245,59 @@ Given a 3-CNF formula $\Phi = \bigwedge_{j=1}^m C_j$ with $n$ variables and $m$ 
    - Set target $k = m$.
 2. **Reduction Size & Time**: $|V| = 3m$, $|E| \le 3m + 9\binom{m}{2} = O(m^2)$. Computed in $O(m^2)$ time.
 
-### 8.2 Independent Set $\le_P$ Vertex Cover
-**Fundamental Duality Theorem**: Let $G = (V, E)$ be an undirected graph, and let $S \subseteq V$. Then $S$ is an **Independent Set** in $G$ if and only if $V \setminus S$ is a **Vertex Cover** of $G$.
+### 8.2 Independent Set $\le_P$ Vertex Cover (Gallai's Duality)
+**Gallai's Duality Theorem**: Let $G = (V, E)$ be an undirected graph without self-loops, and let $S \subseteq V$. Then $S$ is an **Independent Set** in $G$ if and only if $V \setminus S$ is a **Vertex Cover** of $G$.
 
-- **Reduction**: Given instance $\langle G, k_{\text{IS}} \rangle$, output $\langle G, k_{\text{VC}} = |V| - k_{\text{IS}} \rangle$.
+#### Rigorous Bidirectional Proof
+1. **($\implies$) Forward Direction**:
+   Assume $S$ is an independent set. By definition, no two vertices in $S$ share an edge:
+   $$\forall (u, v) \in E \implies \neg(u \in S \land v \in S)$$
+   Applying De Morgan's Law, for every edge $(u, v) \in E$, at least one of $u$ or $v$ is not in $S$:
+   $$\forall (u, v) \in E \implies (u \notin S \lor v \notin S) \iff (u \in V \setminus S \lor v \in V \setminus S)$$
+   Thus, every edge in $E$ has at least one endpoint in $V \setminus S$, which means $V \setminus S$ is a valid vertex cover of $G$.
+2. **($\impliedby$) Backward Direction**:
+   Assume $V \setminus S$ is a vertex cover of $G$. Then every edge $(u, v) \in E$ is incident to at least one vertex in $V \setminus S$:
+   $$\forall (u, v) \in E \implies (u \in V \setminus S \lor v \in V \setminus S)$$
+   Contrapositively, it cannot be that both $u \in S$ and $v \in S$.
+   Therefore, no two vertices in $S$ are joined by an edge, proving that $S$ is an independent set in $G$. $\blacksquare$
+
+- **Reduction**: Given an instance $\langle G, k_{\text{IS}} \rangle$, output $\langle G, k_{\text{VC}} = |V| - k_{\text{IS}} \rangle$.
 - **Time**: $O(1)$ additional work beyond reading $G$.
+- **Corollaries**:
+  - $\alpha(G) + \tau(G) = |V|$, where $\alpha(G)$ is the independence number and $\tau(G)$ is the vertex cover number.
+  - Finding the maximum independent set and finding the minimum vertex cover are computationally dual optimization problems.
 
-### 8.3 Vertex Cover $\le_P$ Set Cover
+### 8.3 Direct Karp Reduction: 3-SAT $\le_P$ Vertex Cover
+In addition to the chain $3\text{-SAT} \le_P \text{IS} \le_P \text{VC}$, Richard Karp (1972) presented a direct gadget reduction from 3-SAT to Vertex Cover:
+
+Given a 3-CNF formula $\Phi = \bigwedge_{j=1}^m C_j$ over variables $x_1, \dots, x_n$:
+1. **Variable Gadget**: For each variable $x_i$, create two vertices labeled $v_i$ and $\neg v_i$, connected by an edge $(v_i, \neg v_i)$. To cover this edge, any vertex cover must select at least 1 vertex from each variable pair (at least $n$ vertices total).
+2. **Clause Gadget**: For each clause $C_j = (l_{j,1} \lor l_{j,2} \lor l_{j,3})$, create a triangle of 3 vertices labeled $a_j, b_j, c_j$, fully connected by edges $(a_j, b_j), (b_j, c_j), (a_j, c_j)$. To cover a triangle, any vertex cover must select at least 2 vertices from each clause triangle (at least $2m$ vertices total).
+3. **Connecting Edges**: For each clause $C_j$, add 3 consistency edges connecting each clause vertex to its corresponding literal vertex: $(a_j, l_{j,1}), (b_j, l_{j,2}), (c_j, l_{j,3})$.
+4. **Target Size**: Set $k = n + 2m$.
+
+#### Proof of Equivalence
+- **Completeness ($\Phi$ satisfiable $\implies G$ has Vertex Cover of size $\le n + 2m$)**:
+  Let $\sigma$ be a satisfying assignment. From each variable gadget $\{v_i, \neg v_i\}$, select the vertex corresponding to the literal that evaluates to True under $\sigma$ ($n$ vertices). Since $\sigma$ satisfies $\Phi$, each clause $C_j$ contains at least one True literal, say $l_{j, 1}$. In the clause triangle $\{a_j, b_j, c_j\}$, select the other two vertices ($b_j$ and $c_j$).
+  Now check edge coverage:
+  - All $n$ variable edges are covered by the $n$ chosen truth vertices.
+  - All $3m$ clause triangle edges are covered (2 vertices per triangle covers all 3 edges).
+  - The consistency edges incident to $b_j$ and $c_j$ are covered by the clause vertices. The edge incident to $a_j$ is $(a_j, l_{j, 1})$, which is covered by the variable vertex $l_{j, 1}$ since $l_{j, 1}$ is True!
+  Total vertices selected: $n + 2m = k$.
+- **Soundness ($G$ has Vertex Cover $S$ of size $\le n + 2m \implies \Phi$ is satisfiable)**:
+  Any vertex cover must contain at least 1 vertex per variable edge ($n$ total) and at least 2 vertices per clause triangle ($2m$ total). Because $|S| \le n + 2m$, $S$ must contain *exactly* 1 vertex per variable edge and *exactly* 2 vertices per clause triangle.
+  Define truth assignment $\sigma(x_i) = \text{True} \iff v_i \in S$. Because exactly one of $\{v_i, \neg v_i\}$ is in $S$, $\sigma$ is a valid, well-defined truth assignment.
+  In each clause triangle $\{a_j, b_j, c_j\}$, exactly 2 vertices are in $S$. The remaining vertex, say $a_j \notin S$, has an incident consistency edge $(a_j, l_{j,1})$. Because $S$ is a vertex cover, this edge must be covered by its other endpoint, which implies $l_{j,1} \in S$. By our assignment definition, literal $l_{j,1}$ evaluates to True, thereby satisfying clause $C_j$.
+  Thus $\Phi$ is satisfied. $\blacksquare$
+
+### 8.4 Vertex Cover $\le_P$ Set Cover
 Given graph $G = (V, E)$ and bound $k$:
 1. Universe $U = E$ (the set of edges to be covered).
 2. For each vertex $v \in V$, form a subset $S_v = \{ e \in E : e \text{ is incident to } v \}$.
 3. Family $\mathcal{F} = \{ S_v : v \in V \}$, target bound $k' = k$.
 - Every vertex cover of size $\le k$ in $G$ corresponds directly to a collection of $\le k$ subsets covering all elements $E$.
 
-### 8.4 3-SAT $\le_P$ Subset Sum
+### 8.5 3-SAT $\le_P$ Subset Sum
 Given 3-CNF formula $\Phi$ with $n$ variables and $m$ clauses:
 Construct $2n + 2m$ numbers written in base 10 (or base 4), each having $n + m$ digits:
 - The first $n$ digits correspond to variables $x_1, \dots, x_n$.
