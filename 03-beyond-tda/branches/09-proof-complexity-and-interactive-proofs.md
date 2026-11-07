@@ -96,6 +96,40 @@ Håken introduced the **Bottleneck Method**:
 2. In any resolution refutation directed acyclic graph, every critical assignment traces an elimination path from the root empty clause $\square$ backwards to an initial clause.
 3. Håken proved that there exists an intermediate "bottleneck" band of clauses containing a linear number of literals through which an exponential number of assignment paths must pass, forcing the refutation tree to contain at least $2^{\Omega(n)}$ distinct clauses.
 
+#### Step K: First-Principles Derivation of Håken's Exponential Resolution Lower Bound for $\text{PHP}_n^{n+1}$
+
+**Theorem 2.2.1 (Håken 1985).**
+Any Resolution refutation of the Pigeonhole Principle $\text{PHP}_n^{n+1}$ requires at least $2^{n / 20}$ clauses.
+
+*Derivation via the Bottleneck Counting Method:*
+1. **CNF Formulation:**
+   Variables $p_{i, j}$ indicate pigeon $i \in \{1, \dots, n+1\}$ is placed in hole $j \in \{1, \dots, n\}$.
+   - Pigeon clauses: $P_i = \bigvee_{j=1}^n p_{i, j}$ for each pigeon $i \in [n+1]$ ($n+1$ clauses).
+   - Hole exclusion clauses: $H_{i, k}^j = \neg p_{i, j} \lor \neg p_{k, j}$ for $1 \le i < k \le n+1$ and $j \in [n]$ ($\binom{n+1}{2} n$ clauses).
+2. **Critical Truth Assignments:**
+   A partial assignment $\alpha: [n+1] \to [n] \cup \{*\}$ is a *critical assignment* if it assigns $n$ pigeons to $n$ distinct holes, leaving exactly one pigeon unassigned.
+   There are $(n+1) \cdot n! = (n+1)!$ critical truth assignments.
+   Under any critical assignment $\alpha$, all hole exclusion clauses $H_{i, k}^j$ are satisfied, and exactly one pigeon clause $P_{i^*}$ (where $i^*$ is the unassigned pigeon) is falsified.
+3. **Weight and Bottleneck Clause Definition:**
+   For any clause $C$ in a resolution refutation DAG:
+   Define the domain $\operatorname{dom}(C) \subseteq [n+1]$ as the set of pigeons $i$ whose positive literals $p_{i, j}$ appear in $C$.
+   A clause $C$ is called **medium-sized** or a **bottleneck clause** if:
+   $$\frac{n}{3} \le |\operatorname{dom}(C)| \le \frac{2n}{3}$$
+4. **Flow of Critical Assignments:**
+   For any critical assignment $\alpha$, the root empty clause $\square$ has $\operatorname{dom}(\square) = \emptyset$ (size 0).
+   Each initial pigeon clause $P_i$ has $|\operatorname{dom}(P_i)| = 1$.
+   By tracing the path of falsified clauses from $P_{i^*}$ down to $\square$, and observing that each resolution step $(A \lor x) \land (B \lor \neg x) \implies A \lor B$ changes $|\operatorname{dom}(C)|$ by at most 1, every critical assignment must falsify at least one medium-sized bottleneck clause $C$.
+5. **Upper Bounding Critical Assignments per Bottleneck Clause:**
+   Let $C$ be a medium-sized clause with $|\operatorname{dom}(C)| = m \in [n/3, 2n/3]$.
+   For $\alpha$ to falsify $C$, none of the positive literals $p_{i, j}$ in $C$ can be true under $\alpha$.
+   This restricts the placement of the $m$ pigeons into the remaining holes.
+   The fraction of critical assignments falsifying $C$ is at most:
+   $$\mathbb{P}_\alpha(\alpha \text{ falsifies } C) \le \left( 1 - \frac{m}{n} \right)^m \le \left(1 - \frac{1}{3}\right)^{n/3} = \left(\frac{2}{3}\right)^{n/3} = 2^{-\log_2(3/2) n/3} \approx 2^{-0.195 n}$$
+6. **Lower Bounding Total Bottleneck Clauses:**
+   Since every critical assignment must falsify at least one bottleneck clause, by Pigeonhole Principle over the assignment measure:
+   $$\text{Total Bottleneck Clauses} \ge \frac{1}{\max_C \mathbb{P}(\alpha \text{ falsifies } C)} \ge \left(\frac{3}{2}\right)^{n/3} \ge 2^{n / 20}$$
+   Therefore, any Resolution refutation DAG must contain at least $2^{\Omega(n)}$ distinct clauses. $\blacksquare$
+
 ### 2.3 The Interactive Proof Revolution: GMR and Babai–Moran (1985–1986)
 Simultaneously in 1985, two independent groups questioned whether proofs must be deterministic and static:
 - **Shafi Goldwasser, Silvio Micali, and Charles Rackoff (1985)** introduced **Interactive Proof Systems ($\mathbf{IP}$)**, motivated by cryptography and the desire to define **Zero-Knowledge Proofs**: proofs yielding zero knowledge beyond the validity of the assertion. In their model, the Verifier possesses private random coins concealed from the Prover.
@@ -297,6 +331,71 @@ We proceed by induction on $m$.
   By the induction hypothesis, the prover's deception probability in the remaining $m-1$ rounds is at most $\frac{(m-1)d}{|\mathbb{F}|}$.
   By the union bound:
   $$\Pr[\text{Cheating succeeds}] \le \frac{d}{|\mathbb{F}|} + \frac{(m-1)d}{|\mathbb{F}|} = \frac{m \cdot d}{|\mathbb{F}|} \qquad \blacksquare$$
+
+#### Step D: Worked Numerical Execution of the LFKN Sumcheck Protocol on $g(x_1, x_2) = 2x_1^2 x_2 + x_2$ over $\mathbb{F}_{17}$
+
+Consider the polynomial $g(x_1, x_2) = 2 x_1^2 x_2 + x_2$ defined over finite field $\mathbb{F}_{17}$.
+The degree in each variable is $d_1 = 2, d_2 = 1$.
+The claim is the boolean hypercube sum:
+$$H = \sum_{x_1 \in \{0, 1\}} \sum_{x_2 \in \{0, 1\}} g(x_1, x_2) \pmod{17}$$
+
+**1. True Sum Computation:**
+- $(x_1, x_2) = (0, 0) \implies g(0, 0) = 0$
+- $(x_1, x_2) = (0, 1) \implies g(0, 1) = 2(0)(1) + 1 = 1$
+- $(x_1, x_2) = (1, 0) \implies g(1, 0) = 2(1)(0) + 0 = 0$
+- $(x_1, x_2) = (1, 1) \implies g(1, 1) = 2(1)(1) + 1 = 3$
+Total sum $H = 0 + 1 + 0 + 3 = 4 \pmod{17}$.
+
+**2. Round 1:**
+- **Prover sends univariate polynomial $s_1(x_1)$:**
+  $$s_1(x_1) = \sum_{b_2 \in \{0, 1\}} g(x_1, b_2) = g(x_1, 0) + g(x_1, 1) = 0 + (2x_1^2(1) + 1) = 2 x_1^2 + 1 \pmod{17}$$
+- **Verifier checks consistency with claim $H$:**
+  $$s_1(0) + s_1(1) = (2(0)^2 + 1) + (2(1)^2 + 1) = 1 + 3 = 4 \equiv H \pmod{17} \quad (\text{PASS})$$
+  Degree check: $\deg(s_1) = 2 \le d_1$ (PASS).
+- **Verifier picks random challenge $r_1 \in \mathbb{F}_{17}$:**
+  Let $r_1 = 5 \in \mathbb{F}_{17}$.
+  Target for round 2: $s_1(5) = 2(5^2) + 1 = 2(25) + 1 = 51 = 3 \times 17 + 0 \equiv 0 \pmod{17}$.
+
+**3. Round 2:**
+- **Prover sends univariate polynomial $s_2(x_2)$:**
+  $$s_2(x_2) = g(r_1, x_2) = g(5, x_2) = 2(5^2) x_2 + x_2 = 2(25) x_2 + x_2 = 50 x_2 + x_2 = 51 x_2 \equiv 0 \cdot x_2 = 0 \pmod{17}$$
+- **Verifier checks consistency with $s_1(r_1)$:**
+  $$s_2(0) + s_2(1) = 0 + 0 = 0 \equiv s_1(5) \pmod{17} \quad (\text{PASS})$$
+  Degree check: $\deg(s_2) \le d_2 = 1$ (PASS).
+- **Verifier picks random challenge $r_2 \in \mathbb{F}_{17}$:**
+  Let $r_2 = 3 \in \mathbb{F}_{17}$.
+
+**4. Final Verification Query:**
+- Verifier directly evaluates $g(r_1, r_2) = g(5, 3)$ in $\mathbb{F}_{17}$:
+  $$g(5, 3) = 2(5^2)(3) + 3 = 2(25)(3) + 3 = 150 + 3 = 153 = 9 \times 17 \equiv 0 \pmod{17}$$
+- Compares with claimed $s_2(r_2) = s_2(3) = 0$:
+  $$g(5, 3) = 0 \equiv s_2(3) \pmod{17} \quad (\text{PASS})$$
+Verifier outputs **ACCEPT**.
+
+#### Step I & J: Rigorous Measure-Theoretic Soundness Proof via Schwartz-Zippel
+
+**Theorem 3.3.1 (Schwartz-Zippel Lemma and Exact Soundness Error).**
+Let $g \in \mathbb{F}[x_1, \dots, x_m]$ be a non-zero multivariate polynomial of total degree $D$ over finite field $\mathbb{F}$.
+For $r_1, \dots, r_m$ sampled independently and uniformly from $\mathbb{F}$:
+$$\mathbb{P}_{r \sim \mathbb{F}^m}[g(r_1, \dots, r_m) = 0] \le \frac{D}{|\mathbb{F}|}$$
+
+*Inductive Soundness Error Proof for Sum-Check:*
+1. **Hypothesis Formulation (Step I):**
+   Let $\mathcal{P}^*$ be a cheating prover asserting $H^* \ne \sum_{x \in \{0, 1\}^m} g(x)$.
+   Let $\mathcal{E}_i$ be the event that $\mathcal{P}^*$ successfully avoids detection up to round $i$.
+2. **First Round Failure Probability:**
+   In round 1, $\mathcal{P}^*$ sends $s_1(x_1) \ne h_1(x_1) = \sum_{b_2, \dots, b_m} g(x_1, b_2, \dots, b_m)$.
+   If $\mathcal{V}$ does not reject immediately, $\mathcal{V}$ samples $r_1 \leftarrow \mathcal{U}(\mathbb{F})$.
+   The difference polynomial $\Delta_1(x_1) = s_1(x_1) - h_1(x_1)$ is non-zero with $\deg(\Delta_1) \le d$.
+   By the Schwartz-Zippel Lemma for univariate polynomials:
+   $$\mathbb{P}_{r_1}[s_1(r_1) = h_1(r_1)] = \mathbb{P}_{r_1}[\Delta_1(r_1) = 0] \le \frac{d}{|\mathbb{F}|}$$
+3. **Inductive Hypothesis Step:**
+   Conditioned on $\Delta_1(r_1) \ne 0$, the prover faces a new incorrect claim for the $(m-1)$-variate polynomial $g(r_1, x_2, \dots, x_m)$.
+   By the induction hypothesis on $m-1$ rounds:
+   $$\mathbb{P}[\mathcal{E}_m \mid \Delta_1(r_1) \ne 0] \le \frac{(m - 1) d}{|\mathbb{F}|}$$
+4. **Union Bound Integration (Step J):**
+   Applying Boole's inequality (the Union Bound):
+   $$\mathbb{P}[\mathcal{V} \text{ accepts false claim } H^*] \le \mathbb{P}[\Delta_1(r_1) = 0] + \mathbb{P}[\mathcal{E}_m \mid \Delta_1(r_1) \ne 0] \le \frac{d}{|\mathbb{F}|} + \frac{(m - 1) d}{|\mathbb{F}|} = \frac{m \cdot d}{|\mathbb{F}|} \quad \blacksquare$$
 
 ---
 

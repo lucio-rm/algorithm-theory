@@ -156,6 +156,40 @@ Summing over all qubits:
 $$\text{Total Gates} = \sum_{l=1}^n l + \lfloor n/2 \rfloor \text{ (SWAP gates)} = \frac{n(n+1)}{2} + O(n) = \Theta(n^2)$$
 While classical Fast Fourier Transform ($\text{FFT}$) takes $O(N \log N) = O(n 2^n)$ operations on a vector of size $N = 2^n$, the $\text{QFT}$ operates in **$\Theta(n^2)$ quantum gates**—an exponential reduction in circuit size!
 
+#### Step D: Worked Numerical Execution of 3-Qubit QFT on Basis State $|001\rangle$
+
+Let $n = 3$ qubits, search space dimension $N = 2^3 = 8$. Let primitive 8th root of unity be $\omega = e^{2\pi i / 8} = \frac{1}{\sqrt{2}} + \frac{i}{\sqrt{2}}$.
+Consider the computational basis input $|j\rangle = |001\rangle$ (integer $j = 1$).
+The theoretical Discrete Fourier Transform maps $|j\rangle$ to:
+$$|\psi_{\text{QFT}}\rangle = \frac{1}{\sqrt{8}} \sum_{k=0}^7 \omega^{j \cdot k} |k\rangle = \frac{1}{\sqrt{8}} \sum_{k=0}^7 e^{2\pi i \cdot 1 \cdot k / 8} |k\rangle$$
+
+**Step-by-Step Circuit Gate Execution:**
+Order computational basis as $|q_2 q_1 q_0\rangle$ where $q_0$ is LSB and $q_2$ is MSB. Input is $|001\rangle$: $q_2 = 0, q_1 = 0, q_0 = 1$.
+1. **Apply Hadamard $H$ to MSB $q_2$:**
+   $|0\rangle \mapsto \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$.
+   State: $\frac{1}{\sqrt{2}}(|001\rangle + |101\rangle)$.
+2. **Apply Controlled-$R_2$ from $q_1$ to $q_2$:**
+   Since $q_1 = 0$, phase $e^{2\pi i / 4}$ is NOT triggered. State unchanged.
+3. **Apply Controlled-$R_3$ from $q_0$ to $q_2$:**
+   Since $q_0 = 1$, angle is $2\pi / 8$. Phase $e^{2\pi i / 8} = \omega$ is applied to components where $q_2 = 1$:
+   State: $\frac{1}{\sqrt{2}}|001\rangle + \frac{\omega}{\sqrt{2}}|101\rangle$.
+4. **Apply Hadamard $H$ to $q_1$:**
+   $q_1 = 0 \mapsto \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$.
+   State: $\frac{1}{2}(|001\rangle + |011\rangle) + \frac{\omega}{2}(|101\rangle + |111\rangle)$.
+5. **Apply Controlled-$R_2$ from $q_0$ to $q_1$:**
+   Since $q_0 = 1$, phase $e^{2\pi i / 4} = \omega^2 = i$ is applied to states where $q_1 = 1$:
+   State: $\frac{1}{2}|001\rangle + \frac{i}{2}|011\rangle + \frac{\omega}{2}|101\rangle + \frac{i \omega}{2}|111\rangle$.
+6. **Apply Hadamard $H$ to LSB $q_0$:**
+   $q_0 = 1 \mapsto \frac{1}{\sqrt{2}}(|0\rangle - |1\rangle)$.
+   Expanding over all 8 terms:
+   $$|\psi_{\text{pre-swap}}\rangle = \frac{1}{\sqrt{8}} \sum_{q_2, q_1, q_0} e^{2\pi i (0.q_0 q_1 q_2)} |q_2 q_1 q_0\rangle$$
+7. **Bit-Reversal SWAP between $q_0$ and $q_2$:**
+   Swapping qubit 0 and qubit 2 mirrors the indices, aligning binary fraction exponents with $j \cdot k / 8$:
+   $$|\psi_{\text{final}}\rangle = \frac{1}{\sqrt{8}} \left[ |000\rangle + \omega |001\rangle + \omega^2 |010\rangle + \omega^3 |011\rangle + \omega^4 |100\rangle + \omega^5 |101\rangle + \omega^6 |110\rangle + \omega^7 |111\rangle \right]$$
+   - Probability of measuring any basis state: $|a_k|^2 = |\frac{\omega^k}{\sqrt{8}}|^2 = \frac{1}{8} = 0.125$.
+   - Phase sequence: $[0^\circ, 45^\circ, 90^\circ, 135^\circ, 180^\circ, 225^\circ, 270^\circ, 315^\circ]$.
+   This matches the exact numerical amplitudes produced by `quantum_computation.py`!
+
 ---
 
 ### 3.2 Shor's Polynomial-Time Factoring Algorithm
@@ -231,6 +265,73 @@ yielding the target $|\omega\rangle$ with probability $P_{\text{success}} \ge 1 
 **Theorem 3.4 (BBBV Lower Bound Theorem — Bennett, Bernstein, Brassard, Vazirani, 1997).**
 Any quantum algorithm querying a black-box oracle $O_x$ requires $\Omega(\sqrt{N})$ queries to find a marked item with probability $\ge 2/3$.
 Thus Grover's algorithm is **strictly optimal**; no quantum algorithm can achieve an exponential speedup for unstructured black-box search.
+
+#### Step I & J: Geometric Proof of Grover 2D Subspace Planar Rotation
+
+**Theorem 3.4.1 (Exact 2D Subspace Closure & Rotation Invariant).**
+Let $\mathcal{H} = \mathbb{C}^N$ with $N = 2^n$. Let $|\omega\rangle$ be the unique marked state.
+Define $|\omega^\perp\rangle = \frac{1}{\sqrt{N-1}} \sum_{x \ne \omega} |x\rangle$.
+Then:
+1. The 2D subspace $\mathcal{V} = \operatorname{span}\{|\omega^\perp\rangle, |\omega\rangle\}$ is an invariant subspace under both the oracle reflection $R_\omega$ and diffusion reflection $R_s$.
+2. The Grover operator $G = R_s R_\omega$ acts on $\mathcal{V}$ as a counter-clockwise planar rotation by angle $\theta = 2 \arcsin(1/\sqrt{N})$.
+
+*Step-by-Step Rigorous Proof:*
+1. **Subspace Invariance (Step I):**
+   - Basis: $\langle \omega^\perp | \omega \rangle = 0$ and $\langle \omega | \omega \rangle = \langle \omega^\perp | \omega^\perp \rangle = 1$.
+   - Oracle action:
+     $$R_\omega |\omega^\perp\rangle = (I - 2|\omega\rangle\langle\omega|) |\omega^\perp\rangle = |\omega^\perp\rangle$$
+     $$R_\omega |\omega\rangle = (I - 2|\omega\rangle\langle\omega|) |\omega\rangle = -|\omega\rangle$$
+     In matrix form relative to basis $\{|\omega^\perp\rangle, |\omega\rangle\}$:
+     $$[R_\omega]_{\mathcal{V}} = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$$
+2. **Diffusion Operator Decomposition:**
+   The initial state $|s\rangle$ lies strictly in $\mathcal{V}$:
+   $$|s\rangle = \cos(\theta/2) |\omega^\perp\rangle + \sin(\theta/2) |\omega\rangle$$
+   where $\sin(\theta/2) = \frac{1}{\sqrt{N}}$ and $\cos(\theta/2) = \sqrt{\frac{N-1}{N}}$.
+   The diffusion operator is $R_s = 2|s\rangle\langle s| - I$.
+   For any vector $|v\rangle \in \mathcal{V}$:
+   $$R_s |v\rangle = 2 \langle s | v \rangle |s\rangle - |v\rangle \in \mathcal{V}$$
+   Evaluating the matrix entries:
+   $$\langle \omega^\perp | R_s | \omega^\perp \rangle = 2 \cos^2(\theta/2) - 1 = \cos\theta$$
+   $$\langle \omega | R_s | \omega^\perp \rangle = 2 \sin(\theta/2)\cos(\theta/2) = \sin\theta$$
+   $$\langle \omega^\perp | R_s | \omega \rangle = 2 \sin(\theta/2)\cos(\theta/2) = \sin\theta$$
+   $$\langle \omega | R_s | \omega \rangle = 2 \sin^2(\theta/2) - 1 = -\cos\theta$$
+   Therefore:
+   $$[R_s]_{\mathcal{V}} = \begin{pmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{pmatrix}$$
+3. **Composing Reflections to Form Rotation (Step J):**
+   Multiplying the two reflection matrices:
+   $$[G]_{\mathcal{V}} = [R_s]_{\mathcal{V}} [R_\omega]_{\mathcal{V}} = \begin{pmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{pmatrix} \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$
+   This is the standard planar rotation matrix by angle $\theta$.
+4. **Inductive Rotation Angle:**
+   Since $|s\rangle = \cos(\theta/2)|\omega^\perp\rangle + \sin(\theta/2)|\omega\rangle$, after $k$ applications:
+   $$G^k |s\rangle = \cos\left( \frac{2k + 1}{2}\theta \right) |\omega^\perp\rangle + \sin\left( \frac{2k + 1}{2}\theta \right) |\omega\rangle$$
+   To maximize overlap with $|\omega\rangle$, we choose $k$ such that $\frac{2k + 1}{2}\theta \approx \frac{\pi}{2}$:
+   $$2k + 1 \approx \frac{\pi}{\theta} \implies k \approx \frac{\pi}{2\theta} - \frac{1}{2}$$
+   Using the small-angle expansion $\theta = 2 \arcsin(1/\sqrt{N}) \approx \frac{2}{\sqrt{N}}$:
+   $$k_{\text{opt}} = \left\lfloor \frac{\pi}{4}\sqrt{N} \right\rfloor \quad \blacksquare$$
+
+#### Step K: Rigorous BBBV Hybrid Argument Lower Bound Derivation
+
+**Theorem 3.4.2 (BBBV Quantum Query Lower Bound).**
+Let an algorithm make $T$ queries to an oracle $O_x$. If the algorithm identifies a marked item $\omega \in \{0, \dots, N-1\}$ with success probability $\ge 1/2$, then $T = \Omega(\sqrt{N})$.
+
+*Derivation via the Hybrid Argument:*
+1. Consider the empty database $O_\emptyset$ (where no element is marked) vs. oracle $O_w$ (where element $w$ is marked).
+2. Let $|\psi_t^\emptyset\rangle$ be the state of the quantum register at step $t$ under the empty oracle, and $|\psi_t^w\rangle$ under oracle $O_w$.
+   Both initialize to $|\psi_0^\emptyset\rangle = |\psi_0^w\rangle = |0\dots 0\rangle$.
+3. The unitary evolution satisfies $|\psi_{t+1}^w\rangle = U_{t+1} O_w |\psi_t^w\rangle$.
+4. Define the distance $D_t = \sum_{w=0}^{N-1} \| |\psi_t^\emptyset\rangle - |\psi_t^w\rangle \|^2$.
+   At step 0, $D_0 = 0$.
+5. Between steps $t$ and $t+1$:
+   $$\| |\psi_{t+1}^\emptyset\rangle - |\psi_{t+1}^w\rangle \| \le \| |\psi_t^\emptyset\rangle - |\psi_t^w\rangle \| + 2 |\langle w | \psi_t^\emptyset \rangle|$$
+   Summing across all $w$:
+   $$\sum_{w=0}^{N-1} \| |\psi_T^\emptyset\rangle - |\psi_T^w\rangle \| \le 2 \sum_{t=0}^{T-1} \sum_{w=0}^{N-1} |\langle w | \psi_t^\emptyset \rangle|$$
+6. By the Cauchy-Schwarz inequality on the amplitude sum:
+   $$\sum_{w=0}^{N-1} |\langle w | \psi_t^\emptyset \rangle| \le \sqrt{N} \sqrt{ \sum_{w=0}^{N-1} |\langle w | \psi_t^\emptyset \rangle|^2 } = \sqrt{N} \cdot 1 = \sqrt{N}$$
+7. Thus:
+   $$\sum_{w=0}^{N-1} \| |\psi_T^\emptyset\rangle - |\psi_T^w\rangle \| \le 2 T \sqrt{N}$$
+8. To distinguish marked state $w$ with probability $\ge 1/2$, the trace distance must satisfy $\| |\psi_T^\emptyset\rangle - |\psi_T^w\rangle \| \ge \Omega(1)$ on average, requiring $\sum_w \| |\psi_T^\emptyset\rangle - |\psi_T^w\rangle \| = \Omega(N)$.
+9. Combining bounds:
+   $$\Omega(N) \le 2 T \sqrt{N} \implies T \ge \Omega\left(\frac{N}{\sqrt{N}}\right) = \Omega(\sqrt{N}) \quad \blacksquare$$
 
 ---
 

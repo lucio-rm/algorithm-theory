@@ -193,6 +193,114 @@ If $\lambda(x, f) < 1 - \frac{1}{\sqrt{2}} \approx 0.2929$, the pure Newton step
 $$\lambda(x_{\mathrm{nt}}, f) \le \left( \frac{\lambda(x, f)}{1 - \lambda(x, f)} \right)^2$$
 For $\lambda(x, f) \le \frac{1}{4}$, we have $\lambda(x_{\mathrm{nt}}, f) \le 2 \lambda(x, f)^2$, exhibiting quadratic local convergence. $\blacksquare$
 
+#### Step D: Worked Numerical Calculation of Damped Newton Step on a 2D Simplex Barrier
+
+Consider the standard 3-self-concordant logarithmic barrier on the open simplex $Q = \{x \in \mathbb{R}^2 : x_1 < 1, x_2 < 1, x_1 + x_2 > 1\}$:
+$$f(x) = -\ln(1 - x_1) - \ln(1 - x_2) - \ln(x_1 + x_2 - 1)$$
+The analytical minimizer is the centroid $x^* = (2/3, 2/3)^T \approx (0.6667, 0.6667)^T$.
+We execute a damped Newton step starting from the non-centered point $x = (0.8, 0.8)^T$:
+- Slack values:
+  $s_1 = 1 - x_1 = 1 - 0.8 = 0.2$
+  $s_2 = 1 - x_2 = 1 - 0.8 = 0.2$
+  $s_3 = x_1 + x_2 - 1 = 0.8 + 0.8 - 1 = 0.6$
+- Objective value:
+  $$f(x) = -\ln(0.2) - \ln(0.2) - \ln(0.6) = 1.6094 + 1.6094 + 0.5108 = 3.7297$$
+
+**1. Gradient Evaluation:**
+$$\nabla f(x) = \begin{pmatrix} \frac{1}{1 - x_1} - \frac{1}{x_1 + x_2 - 1} \\ \frac{1}{1 - x_2} - \frac{1}{x_1 + x_2 - 1} \end{pmatrix} = \begin{pmatrix} \frac{1}{0.2} - \frac{1}{0.6} \\ \frac{1}{0.2} - \frac{1}{0.6} \end{pmatrix} = \begin{pmatrix} 5.0 - 1.6667 \\ 5.0 - 1.6667 \end{pmatrix} = \begin{pmatrix} 3.3333 \\ 3.3333 \end{pmatrix}$$
+
+**2. Hessian Evaluation:**
+$$\nabla^2 f(x) = \begin{pmatrix} \frac{1}{(1 - x_1)^2} + \frac{1}{(x_1 + x_2 - 1)^2} & \frac{1}{(x_1 + x_2 - 1)^2} \\ \frac{1}{(x_1 + x_2 - 1)^2} & \frac{1}{(1 - x_2)^2} + \frac{1}{(x_1 + x_2 - 1)^2} \end{pmatrix}$$
+- Diagonal terms: $\frac{1}{0.04} + \frac{1}{0.36} = 25.0 + 2.7778 = 27.7778$.
+- Off-diagonal terms: $\frac{1}{0.36} = 2.7778$.
+$$\nabla^2 f(x) = \begin{pmatrix} 27.7778 & 2.7778 \\ 2.7778 & 27.7778 \end{pmatrix}$$
+
+**3. Inverse Hessian:**
+Determinant: $\det = 27.7778^2 - 2.7778^2 = (27.7778 - 2.7778)(27.7778 + 2.7778) = 25.0 \times 30.5556 = 763.8889$.
+$$[\nabla^2 f(x)]^{-1} = \frac{1}{763.8889} \begin{pmatrix} 27.7778 & -2.7778 \\ -2.7778 & 27.7778 \end{pmatrix} \approx \begin{pmatrix} 0.03636 & -0.003636 \\ -0.003636 & 0.03636 \end{pmatrix}$$
+
+**4. Newton Step Direction ($\Delta x_{\mathrm{nt}}$):**
+$$\Delta x_{\mathrm{nt}} = -[\nabla^2 f(x)]^{-1} \nabla f(x) = -\begin{pmatrix} 0.03636(3.3333) - 0.003636(3.3333) \\ -0.003636(3.3333) + 0.03636(3.3333) \end{pmatrix} = -\begin{pmatrix} 0.1091 \\ 0.1091 \end{pmatrix} = \begin{pmatrix} -0.1091 \\ -0.1091 \end{pmatrix}$$
+
+**5. Newton Decrement ($\lambda(x)$):**
+$$\lambda^2(x) = \nabla f(x)^T (- \Delta x_{\mathrm{nt}}) = 3.3333(0.1091) + 3.3333(0.1091) = 0.3636 + 0.3636 = 0.7273$$
+$$\lambda(x) = \sqrt{0.7273} \approx 0.8528$$
+
+**6. Damped Newton Iterate ($x^+$):**
+Damping step factor: $\alpha = \frac{1}{1 + \lambda(x)} = \frac{1}{1 + 0.8528} = \frac{1}{1.8528} \approx 0.5397$.
+$$x^+ = x + \alpha \Delta x_{\mathrm{nt}} = \begin{pmatrix} 0.8 \\ 0.8 \end{pmatrix} + 0.5397 \begin{pmatrix} -0.1091 \\ -0.1091 \end{pmatrix} = \begin{pmatrix} 0.8 - 0.0589 \\ 0.8 - 0.0589 \end{pmatrix} = \begin{pmatrix} 0.7411 \\ 0.7411 \end{pmatrix}$$
+- New slacks: $1 - 0.7411 = 0.2589$, $x_1^+ + x_2^+ - 1 = 0.4822$.
+- New objective value:
+  $$f(x^+) = -\ln(0.2589) - \ln(0.2589) - \ln(0.4822) = 1.3513 + 1.3513 + 0.7294 = 3.4320$$
+- Guaranteed theoretical decrease:
+  $$\Delta f \ge \lambda - \ln(1 + \lambda) = 0.8528 - \ln(1.8528) = 0.8528 - 0.6167 = 0.2361$$
+  Actual decrease: $f(x) - f(x^+) = 3.7297 - 3.4320 = 0.2977 \ge 0.2361$!
+
+#### Step I & J: Complete Proof of Quadratic Contraction in the Region of Quadratic Convergence
+
+**Theorem 3.2.1 (Self-Concordant Local Quadratic Contraction).**
+Let $f: Q \to \mathbb{R}$ be a self-concordant function with parameter $M = 2$.
+If $\lambda(x, f) < 1 - \frac{1}{\sqrt{2}}$, then for the pure Newton step $x^+ = x - [\nabla^2 f(x)]^{-1} \nabla f(x)$:
+$$\lambda(x^+, f) \le \left(\frac{\lambda(x, f)}{1 - \lambda(x, f)}\right)^2$$
+In particular, for $\lambda(x, f) \le \frac{1}{4}$:
+$$\lambda(x^+, f) \le \frac{\lambda^2}{(3/4)^2} = \frac{16}{9} \lambda^2 \le 2 \lambda(x, f)^2$$
+
+*Complete Step-by-Step Proof:*
+1. **Regularity Assumptions (Step I):**
+   - $Q \subset \mathbb{R}^n$ is an open convex domain.
+   - $f \in C^3(Q)$ is strictly convex with $\nabla^2 f(x) \succ 0$ for all $x \in Q$.
+   - For all $x \in Q$ and $h \in \mathbb{R}^n$: $|\nabla^3 f(x)[h, h, h]| \le 2 \|h\|_x^3$.
+2. **Hessian Ratio Bound along Newton Direction (Step J):**
+   Let $p = x^+ - x = -[\nabla^2 f(x)]^{-1} \nabla f(x)$. Then $\|p\|_x = \lambda(x, f) \equiv \lambda$.
+   Since $\lambda < 1$, the line segment $[x, x^+]$ lies in the Dikin ellipsoid $W_1(x) \subset Q$.
+   By Nesterov's differential inequality, for $t \in [0, 1]$:
+   $$(1 - t \lambda) \nabla^2 f(x)^{1/2} \preceq \nabla^2 f(x + t p)^{1/2} \preceq \frac{1}{1 - t \lambda} \nabla^2 f(x)^{1/2}$$
+3. **Integral Expression for the Gradient at $x^+$:**
+   By Taylor's theorem:
+   $$\nabla f(x^+) = \nabla f(x) + \int_0^1 \nabla^2 f(x + t p) p \, dt$$
+   Substitute $\nabla f(x) = -\nabla^2 f(x) p = -\int_0^1 \nabla^2 f(x) p \, dt$:
+   $$\nabla f(x^+) = \int_0^1 \bigl( \nabla^2 f(x + t p) - \nabla^2 f(x) \bigr) p \, dt$$
+4. **Bounding the Gradient in the Dual Local Norm at $x$:**
+   $$\|\nabla f(x^+)\|_{x, *} = \left\| \int_0^1 \nabla^2 f(x)^{-1/2} \bigl( \nabla^2 f(x + t p) - \nabla^2 f(x) \bigr) \nabla^2 f(x)^{-1/2} \cdot \nabla^2 f(x)^{1/2} p \, dt \right\|_2$$
+   Using the operator norm bound $\|\nabla^2 f(x)^{-1/2} \nabla^2 f(x + t p) \nabla^2 f(x)^{-1/2} - I\|_2 \le \frac{1}{(1 - t \lambda)^2} - 1$:
+   $$\|\nabla f(x^+)\|_{x, *} \le \int_0^1 \left( \frac{1}{(1 - t \lambda)^2} - 1 \right) dt \cdot \|p\|_x = \left[ \frac{1}{\lambda(1 - t \lambda)} - t \right]_0^1 \cdot \lambda$$
+   $$= \left( \frac{1}{\lambda(1 - \lambda)} - \frac{1}{\lambda} - 1 \right) \cdot \lambda = \frac{1}{1 - \lambda} - 1 - \lambda = \frac{\lambda^2}{1 - \lambda}$$
+5. **Transferring Dual Norm from $x$ to $x^+$:**
+   Using the lower Hessian bound $\nabla^2 f(x^+) \succeq (1 - \lambda)^2 \nabla^2 f(x)$, the inverse Hessian satisfies:
+   $$[\nabla^2 f(x^+)]^{-1} \preceq \frac{1}{(1 - \lambda)^2} [\nabla^2 f(x)]^{-1}$$
+   Therefore:
+   $$\lambda(x^+, f) = \|\nabla f(x^+)\|_{x^+, *} \le \frac{1}{1 - \lambda} \|\nabla f(x^+)\|_{x, *} \le \frac{1}{1 - \lambda} \cdot \frac{\lambda^2}{1 - \lambda} = \left(\frac{\lambda}{1 - \lambda}\right)^2$$
+6. **Quadratic Convergence Evaluation:**
+   For $\lambda \le 1/4$: $1 - \lambda \ge 3/4$, so $\frac{1}{(1 - \lambda)^2} \le \frac{16}{9} \approx 1.778 \le 2$.
+   Hence:
+   $$\lambda(x^+, f) \le 2 \lambda(x, f)^2 \quad \blacksquare$$
+
+#### Step K: Total Iteration Complexity Derivation for Path-Following Interior-Point Methods
+
+**Theorem 3.2.2 (Polynomial Complexity of Short-Step Path-Following IPM).**
+For a linear program or conic problem endowed with a $\nu$-self-concordant barrier $\Phi(x)$, the short-step path-following algorithm converges to an $\epsilon$-approximate solution in at most:
+$$N(\epsilon) = O\left( \sqrt{\nu} \ln\left(\frac{\nu}{\epsilon}\right) \right) \quad \text{Newton iterations}$$
+
+*Derivation:*
+1. **Central Path Objective:** Minimize $f_t(x) = t \cdot c^T x + \Phi(x)$ for increasing penalty parameter $t > 0$.
+2. **Parameter Update Step:**
+   At iteration $k$, the penalty is increased by a factor:
+   $$t_{k+1} = t_k \left(1 + \frac{\gamma}{\sqrt{\nu}}\right)$$
+   where $\gamma = \frac{1}{8}$ ensures that the new point $x_k$ remains within the region of quadratic convergence of $f_{t_{k+1}}$:
+   $$\lambda(x_k, f_{t_{k+1}}) \le \lambda(x_k, f_{t_k}) + \frac{\gamma}{\sqrt{\nu}} \sqrt{\nu} \le \frac{1}{8} + \frac{1}{8} = \frac{1}{4}$$
+3. **Single Newton Step per Update:**
+   Because $\lambda \le 1/4$, a single pure Newton step restores proximity to the central path:
+   $$\lambda(x_{k+1}, f_{t_{k+1}}) \le 2 (1/4)^2 = \frac{1}{8}$$
+4. **Duality Gap Reduction:**
+   The duality gap at parameter $t_k$ is bounded by $\frac{\nu}{t_k}$.
+   To achieve duality gap $\le \epsilon$, we require $t_K \ge \frac{\nu}{\epsilon}$.
+5. **Solving for Iteration Count $K$:**
+   $$t_K = t_0 \left(1 + \frac{\gamma}{\sqrt{\nu}}\right)^K \ge \frac{\nu}{\epsilon}$$
+   Taking natural logarithms:
+   $$K \ln\left(1 + \frac{\gamma}{\sqrt{\nu}}\right) \ge \ln\left(\frac{\nu}{t_0 \epsilon}\right)$$
+   Using $\ln(1 + z) \ge z - \frac{z^2}{2} \ge \frac{z}{2}$ for $z \in [0, 1]$:
+   $$K \cdot \frac{\gamma}{2 \sqrt{\nu}} \ge \ln\left(\frac{\nu}{t_0 \epsilon}\right) \implies K = O\left( \sqrt{\nu} \ln\left(\frac{\nu}{\epsilon}\right) \right) \quad \blacksquare$$
+
 ---
 
 ### 3.2 Riemannian Manifolds and Geodesic Optimization

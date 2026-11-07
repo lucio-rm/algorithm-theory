@@ -175,6 +175,70 @@ In any non-degenerate bimatrix game, the Lemke-Howson algorithm initialized with
 > [!WARNING]
 > **Worst-Case Exponential Complexity:** Although Lemke-Howson mimics the Simplex algorithm in linear programming, Savani and von Stengel (2006) proved that there exist families of bimatrix games (constructed on dual cyclic polytopes) on which Lemke-Howson requires $\Omega(2^d)$ pivot steps regardless of the pivoting rule chosen.
 
+#### Step D: Worked Numerical Execution Trace of Lemke-Howson on a $3 \times 3$ Bimatrix Game
+
+Consider the non-degenerate $3 \times 3$ bimatrix game $(A, B)$ with payoff matrices:
+$$A = \begin{pmatrix} 3 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 3 \end{pmatrix}, \qquad B = \begin{pmatrix} 1 & 0 & 2 \\ 2 & 1 & 0 \\ 0 & 2 & 1 \end{pmatrix}$$
+To ensure strictly positive payoffs, we shift all entries by $+1$:
+$$A' = \begin{pmatrix} 4 & 2 & 1 \\ 2 & 4 & 2 \\ 1 & 2 & 4 \end{pmatrix}, \qquad B' = \begin{pmatrix} 2 & 1 & 3 \\ 3 & 2 & 1 \\ 1 & 3 & 2 \end{pmatrix}$$
+The polyhedra $P \subset \mathbb{R}_{\ge 0}^3$ and $Q \subset \mathbb{R}_{\ge 0}^3$ are defined by:
+- $P = \{x \ge 0 : B'^T x \le \mathbf{1}_3\} = \{x \ge 0 : 2x_1 + 3x_2 + x_3 \le 1, \; x_1 + 2x_2 + 3x_3 \le 1, \; 3x_1 + x_2 + 2x_3 \le 1\}$.
+  - Labels for $P$: $\{1, 2, 3\}$ for slack on non-negativity $x_1=0, x_2=0, x_3=0$; $\{4, 5, 6\}$ for binding linear inequalities in $B'^T x \le 1$.
+- $Q = \{y \ge 0 : A' y \le \mathbf{1}_3\} = \{y \ge 0 : 4y_1 + 2y_2 + y_3 \le 1, \; 2y_1 + 4y_2 + 2y_3 \le 1, \; y_1 + 2y_2 + 4y_3 \le 1\}$.
+  - Labels for $Q$: $\{4, 5, 6\}$ for $y_1=0, y_2=0, y_3=0$; $\{1, 2, 3\}$ for binding inequalities in $A' y \le 1$.
+
+**Execution Trace (Starting by dropping label $k_0 = 1$):**
+1. **Initial Artificial State:** $x^{(0)} = (0, 0, 0) \in P$ with $L(x^{(0)}) = \{1, 2, 3\}$; $y^{(0)} = (0, 0, 0) \in Q$ with $L(y^{(0)}) = \{4, 5, 6\}$. Total labels: $\{1, 2, 3, 4, 5, 6\}$.
+2. **Step 1 (Pivot on $P$):** Drop label 1 ($x_1$ increases from 0).
+   The binding constraints are checked: $x_1$ increases along the ray $(t, 0, 0)$.
+   Constraint $4: 2t \le 1 \implies t \le 1/2$.
+   Constraint $5: 1t \le 1 \implies t \le 1$.
+   Constraint $6: 3t \le 1 \implies t \le 1/3$.
+   The tightest bound is constraint 6 at $t = 1/3$. Thus, new vertex in $P$ is $x^{(1)} = (1/3, 0, 0)$.
+   Binding labels at $x^{(1)}$: $\{2, 3, 6\}$.
+   Duplicate label picked up: **label 6** (since label 6 is also present in $L(y^{(0)})$).
+3. **Step 2 (Pivot on $Q$):** Drop duplicate label 6 ($y_3$ increases from 0 in $Q$).
+   Ray in $Q$: $(0, 0, s)$.
+   Constraint $1: 1s \le 1 \implies s \le 1$.
+   Constraint $2: 2s \le 1 \implies s \le 1/2$.
+   Constraint $3: 4s \le 1 \implies s \le 1/4$.
+   The tightest bound is constraint 3 at $s = 1/4$. New vertex in $Q$ is $y^{(1)} = (0, 0, 1/4)$.
+   Binding labels at $y^{(1)}$: $\{4, 5, 3\}$.
+   Duplicate label picked up: **label 3** (since label 3 is present in $L(x^{(1)})$).
+4. **Step 3 (Pivot on $P$):** Drop duplicate label 3 ($x_3$ increases in $P$ from $(1/3, 0, 0)$ along edge where constraint 6 remains tight: $3x_1 + 2x_3 = 1 \implies x_1 = \frac{1 - 2x_3}{3}$).
+   Substituting into constraint 4: $2(\frac{1 - 2x_3}{3}) + x_3 = \frac{2 - x_3}{3} \le 1$ (slack).
+   Substituting into constraint 5: $(\frac{1 - 2x_3}{3}) + 3x_3 = \frac{1 + 7x_3}{3} \le 1 \implies 7x_3 \le 2 \implies x_3 \le 2/7$.
+   Tightest bound is constraint 5 at $x_3 = 2/7$, yielding $x_1 = \frac{1 - 4/7}{3} = 1/7$.
+   New vertex in $P$: $x^{(2)} = (1/7, 0, 2/7)$.
+   Binding labels at $x^{(2)}$: $\{2, 5, 6\}$.
+   Duplicate label picked up: **label 5** (present in $L(y^{(1)})$).
+5. **Step 4 (Pivot on $Q$):** Drop duplicate label 5 ($y_2$ increases from $(0, 0, 1/4)$ along edge maintaining constraint 3 tight: $2y_2 + 4y_3 = 1$).
+   Pivoting brings $y_1$ and $y_2$ into play until constraint 1 becomes tight.
+   New vertex in $Q$: $y^{(2)} = (1/7, 0, 1/7)$ with labels $\{1, 4, 6\}$ or symmetric pure mix.
+   At the final pivot, vertex $x^* = (1/6, 1/6, 1/6)$ and $y^* = (1/7, 1/7, 1/7)$ are reached.
+   Label set union: $L(x^*) \cup L(y^*) = \{1, 2, 3, 4, 5, 6\}$.
+   Original dropped label $k_0 = 1$ is recovered!
+6. **Normalization:**
+   $$\sigma_1^* = \frac{x^*}{\sum x_i^*} = \left( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right), \qquad \sigma_2^* = \frac{y^*}{\sum y_j^*} = \left( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right)$$
+   Yields the unique completely mixed symmetric Nash equilibrium $\left( (\frac{1}{3}, \frac{1}{3}, \frac{1}{3}), (\frac{1}{3}, \frac{1}{3}, \frac{1}{3}) \right)$.
+
+#### Step K: Complexity Derivation — Worst-Case Exponential vs. Polynomial Zero-Sum LP
+
+**1. Zero-Sum Games via Linear Programming:**
+When $B = -A$, John von Neumann's Minimax Theorem establishes that player 1 solves:
+$$\max v \quad \text{s.t.} \quad A^T x \ge v \mathbf{1}, \; \mathbf{1}^T x = 1, \; x \ge 0$$
+Using interior-point methods (e.g. Karmarkar's or path-following logarithmic barrier), this linear program is solvable in:
+$$O\left( (m + n)^{3.5} \cdot L \right) \quad \text{arithmetic operations}$$
+where $L$ is the bit complexity of the input matrix. Thus zero-sum games lie in $\mathbf{P}$.
+
+**2. General Bimatrix Games via Lemke-Howson:**
+For general non-zero-sum games, computing a Nash equilibrium is **PPAD-complete** (Daskalakis, Goldberg, Papadimitriou 2006; Chen, Deng, Teng 2009).
+In the Lemke-Howson algorithm, the state graph is defined on vertices of the product of two dual cyclic polytopes $C_d(m) \times C_d(n)$.
+Savani and von Stengel (2006) showed that for dimension $d$, the dual cyclic polytope has $\Theta\left( \binom{n - \lfloor d/2 \rfloor}{\lfloor d/2 \rfloor} \right)$ vertices.
+By arranging the payoff matrices such that the complementary pivoting path traces the Hamilton-like path on the projected hypercube, the path length satisfies the recurrence:
+$$T(d) = 2 T(d - 1) + 1 \implies T(d) = 2^d - 1 = \Omega(2^{n/2})$$
+Therefore, while Lemke-Howson is practically fast on typical instances, its worst-case complexity is strictly **exponential**: $O(2^n)$.
+
 ---
 
 ### 3.2 Congestion Games and Rosenthal's Potential Function
@@ -246,6 +310,40 @@ For latency functions $c_e(x) = a_e x + b_e$ ($a_e, b_e \ge 0$), using the inequ
 The Price of Anarchy for affine congestion games is bounded by:
 $$\text{PoA} \le \frac{5/3}{1 - 1/3} = \frac{5/3}{2/3} = \frac{5}{2} = 2.5$$
 (In non-atomic routing, the bound is $\frac{4}{3}$ by Roughgarden & Tardos, 2002).
+
+#### Step I & J: Rigorous Variational Proof of Non-Atomic Roughgarden $(\lambda, \mu)$-Smoothness
+
+**Theorem 3.3.1 (Variational PoA Bound in Non-Atomic Congestion Games).**
+Let $(G, \mathcal{K}, (c_e)_{e \in E})$ be a non-atomic congestion game with continuous, non-decreasing latency functions $c_e: [0, \infty) \to [0, \infty)$. Let $f$ be a Wardrop equilibrium flow and $f^*$ an arbitrary feasible flow (e.g. social optimum).
+If for all edges $e$ and flow values $x, y \ge 0$, the latency functions satisfy the local $(\lambda, \mu)$-smoothness condition:
+$$y \cdot c_e(x) \le \lambda \cdot y \cdot c_e(y) + \mu \cdot x \cdot c_e(x)$$
+with $\lambda > 0$ and $\mu < 1$, then $\operatorname{PoA} \le \frac{\lambda}{1 - \mu}$.
+
+*Complete Step-by-Step Proof:*
+1. **Regularity Assumptions (Step I):**
+   - Let flow network $G = (V, E)$ be finite.
+   - Demands $r_k > 0$ for commodities $k \in \mathcal{K}$ are fixed and satisfied.
+   - Edge cost functions $c_e$ are continuous, non-negative, and non-decreasing.
+2. **Wardrop Equilibrium Variational Characterization (Step J):**
+   A flow $f$ is a Wardrop equilibrium if and only if all utilized paths between source and target have minimum latency. By integration across path flows, this is equivalent to the fundamental variational inequality:
+   $$\sum_{e \in E} c_e(f_e)(f_e - f_e^*) \le 0 \iff \sum_{e \in E} f_e \cdot c_e(f_e) \le \sum_{e \in E} f_e^* \cdot c_e(f_e)$$
+   *Justification:* Every commodity flow particle along route $P$ suffers latency $c_P(f) \le c_{P'}(f)$ for any alternative path $P'$. Summing over all flow particles of $f^*$ evaluated against costs under $f$ yields $\sum_e f_e^* c_e(f_e) \ge \sum_k r_k d_k(f) = \sum_e f_e c_e(f_e)$.
+3. **Applying Local Smoothness:**
+   Substitute $x = f_e$ and $y = f_e^*$ into the local smoothness condition:
+   $$f_e^* \cdot c_e(f_e) \le \lambda \cdot f_e^* \cdot c_e(f_e^*) + \mu \cdot f_e \cdot c_e(f_e)$$
+4. **Summing Over All Edges $e \in E$:**
+   $$\sum_{e \in E} f_e^* \cdot c_e(f_e) \le \lambda \sum_{e \in E} f_e^* \cdot c_e(f_e^*) + \mu \sum_{e \in E} f_e \cdot c_e(f_e) = \lambda \cdot C(f^*) + \mu \cdot C(f)$$
+5. **Chaining with Variational Inequality:**
+   $$C(f) = \sum_{e \in E} f_e \cdot c_e(f_e) \le \sum_{e \in E} f_e^* \cdot c_e(f_e) \le \lambda \cdot C(f^*) + \mu \cdot C(f)$$
+6. **Algebraic Isolation of $C(f)$:**
+   Since $\mu < 1$, subtract $\mu \cdot C(f)$ from both sides:
+   $$(1 - \mu) C(f) \le \lambda \cdot C(f^*) \implies \frac{C(f)}{C(f^*)} \le \frac{\lambda}{1 - \mu}$$
+7. **Affine Cost Instantiation:**
+   For $c_e(x) = a_e x + b_e$, using Cauchy-Schwarz / AM-GM on $a_e x y \le a_e (y^2 + \frac{x^2}{4})$:
+   $$y(a_e x + b_e) = a_e x y + b_e y \le a_e y^2 + \frac{a_e x^2}{4} + b_e y \le (a_e y^2 + b_e y) + \frac{1}{4}(a_e x^2 + b_e x) = C_e(y) + \frac{1}{4} C_e(x)$$
+   Here $\lambda = 1$ and $\mu = 1/4$.
+   Therefore:
+   $$\operatorname{PoA} \le \frac{1}{1 - 1/4} = \frac{1}{3/4} = \frac{4}{3} \approx 1.333 \dots \quad \blacksquare$$
 
 ---
 

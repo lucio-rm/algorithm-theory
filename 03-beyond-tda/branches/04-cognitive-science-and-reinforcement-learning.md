@@ -98,6 +98,42 @@ Now examine the update rule $s_k' = \text{sgn}\left(\sum_{j=1}^N W_{kj} s_j - \t
 In all cases, $\Delta E \le 0$.
 Since the state space $\{-1, +1\}^N$ is finite ($2^N$ states) and $E(s)$ is bounded from below ($E(s) \ge -\frac{1}{2}\sum_{i, j} |W_{ij}| - \sum_i |\theta_i|$), the discrete non-increasing sequence must reach a fixed point where $\Delta E = 0$ for all $k$, proving convergence to an attractor state. $\blacksquare$
 
+#### Step D: Worked Numerical Trace of a 4-Neuron Hopfield Network with Energy Descent
+
+Let $N = 4$ neurons with zero thresholds $\theta = 0$.
+We store two orthogonal bipolar memories:
+$$\xi^1 = (+1, +1, -1, -1)^T, \qquad \xi^2 = (+1, -1, +1, -1)^T$$
+Notice $\langle \xi^1, \xi^2 \rangle = 1 - 1 - 1 + 1 = 0$ (mutually orthogonal).
+
+**1. Hebbian Weight Matrix Construction:**
+$$W = \frac{1}{4} \left[ \xi^1 (\xi^1)^T + \xi^2 (\xi^2)^T \right] - \frac{2}{4} I_4$$
+- $\xi^1 (\xi^1)^T = \begin{pmatrix} 1 & 1 & -1 & -1 \\ 1 & 1 & -1 & -1 \\ -1 & -1 & 1 & 1 \\ -1 & -1 & 1 & 1 \end{pmatrix}$
+- $\xi^2 (\xi^2)^T = \begin{pmatrix} 1 & -1 & 1 & -1 \\ -1 & 1 & -1 & 1 \\ 1 & -1 & 1 & -1 \\ -1 & 1 & -1 & 1 \end{pmatrix}$
+Summing matrices with zero diagonal ($W_{ii} = 0$):
+$$W = \frac{1}{4} \begin{pmatrix} 0 & 0 & 0 & -2 \\ 0 & 0 & -2 & 0 \\ 0 & -2 & 0 & 0 \\ -2 & 0 & 0 & 0 \end{pmatrix} = \begin{pmatrix} 0 & 0 & 0 & -0.5 \\ 0 & 0 & -0.5 & 0 \\ 0 & -0.5 & 0 & 0 \\ -0.5 & 0 & 0 & 0 \end{pmatrix}$$
+
+**2. Asynchronous Retrieval from a 1-Bit Corrupted State:**
+Consider input state $s^{(0)} = (+1, -1, -1, -1)^T$ (corrupted version of $\xi^1$ at neuron 2).
+- Initial Lyapunov energy:
+  $$E(s^{(0)}) = -\frac{1}{2} s^T W s = -\frac{1}{2} [ 2 \cdot (-0.5) s_1 s_4 + 2 \cdot (-0.5) s_2 s_3 ]$$
+  $$E(s^{(0)}) = -\frac{1}{2} [ -1.0(1)(-1) - 1.0(-1)(-1) ] = -\frac{1}{2} [ 1.0 - 1.0 ] = 0.0$$
+
+- **Neuron 2 Update ($k = 2$):**
+  Local field: $h_2 = \sum_j W_{2j} s_j = W_{23} s_3 = (-0.5)(-1) = +0.5$.
+  Threshold update: $s_2' = \operatorname{sgn}(h_2) = \operatorname{sgn}(+0.5) = +1$.
+  Neuron 2 flips from $-1 \to +1$ ($\Delta s_2 = +2$).
+  New state: $s^{(1)} = (+1, +1, -1, -1)^T = \xi^1$.
+  Energy decrement:
+  $$\Delta E = -\Delta s_2 \cdot h_2 = -(+2)(+0.5) = -1.0$$
+  New energy: $E(s^{(1)}) = 0.0 - 1.0 = -1.0$.
+
+- **Checking Stability on Remaining Neurons:**
+  - $h_1 = W_{14} s_4 = (-0.5)(-1) = +0.5 > 0 \implies s_1' = +1$ (stable, $\Delta E = 0$).
+  - $h_2 = W_{23} s_3 = (-0.5)(-1) = +0.5 > 0 \implies s_2' = +1$ (stable, $\Delta E = 0$).
+  - $h_3 = W_{32} s_2 = (-0.5)(+1) = -0.5 < 0 \implies s_3' = -1$ (stable, $\Delta E = 0$).
+  - $h_4 = W_{41} s_1 = (-0.5)(+1) = -0.5 < 0 \implies s_4' = -1$ (stable, $\Delta E = 0$).
+The state $s^{(1)} = \xi^1$ is a strictly stable attractor! Energy monotonically descended from $0.0 \to -1.0$.
+
 ---
 
 ### 2.2 Modern Hopfield Networks and the Transformer Equivalence
@@ -200,6 +236,36 @@ Setting learning rate $\eta = \sqrt{\frac{2 \ln K}{K T}}$, the expected regret o
 $$R_T = \max_{j \in \{1, \dots, K\}} \sum_{t=1}^T r_{t, j} - \mathbb{E}\left[ \sum_{t=1}^T r_{t, I_t} \right] \le \sqrt{2 K T \ln K}$$
 This matches the theoretical minimax lower bound $\Omega(\sqrt{K T})$ up to a $\sqrt{\ln K}$ factor!
 
+#### Step K: First-Principles Regret Derivation of EXP3 via Potential Functions
+
+We derive the $O(\sqrt{T K \ln K})$ regret bound using the log-partition potential function $W_t = \sum_{i=1}^K w_{t, i}$:
+1. **Unbiased Estimator Properties:**
+   For arm $i$, the estimator is $\hat{r}_{t, i} = \frac{r_{t, i}}{p_{t, i}} \mathbb{I}(I_t = i)$.
+   $$\mathbb{E}_{I_t \sim p_t}[\hat{r}_{t, i}] = p_{t, i} \cdot \frac{r_{t, i}}{p_{t, i}} + (1 - p_{t, i}) \cdot 0 = r_{t, i} \quad \text{(unbiasedness)}$$
+   $$\mathbb{E}_{I_t \sim p_t}[\hat{r}_{t, i}^2] = p_{t, i} \left( \frac{r_{t, i}}{p_{t, i}} \right)^2 = \frac{r_{t, i}^2}{p_{t, i}} \le \frac{1}{p_{t, i}}$$
+2. **Potential Step Ratio:**
+   With update rule $w_{t+1, i} = w_{t, i} e^{\eta \hat{r}_{t, i}}$ and initial weights $w_{1, i} = 1$:
+   $$\frac{W_{t+1}}{W_t} = \sum_{i=1}^K \frac{w_{t, i}}{W_t} e^{\eta \hat{r}_{t, i}} = \sum_{i=1}^K p_{t, i} e^{\eta \hat{r}_{t, i}}$$
+   Using the analytic inequality $e^z \le 1 + z + \frac{z^2}{2}$ valid for $z \ge 0$:
+   $$\frac{W_{t+1}}{W_t} \le \sum_{i=1}^K p_{t, i} \left( 1 + \eta \hat{r}_{t, i} + \frac{\eta^2}{2} \hat{r}_{t, i}^2 \right) = 1 + \eta \sum_{i=1}^K p_{t, i} \hat{r}_{t, i} + \frac{\eta^2}{2} \sum_{i=1}^K p_{t, i} \hat{r}_{t, i}^2$$
+   Taking logarithms and using $\ln(1 + x) \le x$:
+   $$\ln\left(\frac{W_{t+1}}{W_t}\right) \le \eta \sum_{i=1}^K p_{t, i} \hat{r}_{t, i} + \frac{\eta^2}{2} \sum_{i=1}^K p_{t, i} \hat{r}_{t, i}^2$$
+3. **Telescoping Sum across $t = 1 \dots T$:**
+   $$\ln\left(\frac{W_{T+1}}{W_1}\right) = \sum_{t=1}^T \ln\left(\frac{W_{t+1}}{W_t}\right) \le \eta \sum_{t=1}^T \sum_{i=1}^K p_{t, i} \hat{r}_{t, i} + \frac{\eta^2}{2} \sum_{t=1}^T \sum_{i=1}^K p_{t, i} \hat{r}_{t, i}^2$$
+4. **Lower Bounding $\ln(W_{T+1})$ by the Best Arm $j^*$:**
+   For any arm $j$:
+   $$\ln(W_{T+1}) = \ln\left( \sum_{i=1}^K w_{T+1, i} \right) \ge \ln(w_{T+1, j}) = \eta \sum_{t=1}^T \hat{r}_{t, j}$$
+   Since $W_1 = K$, we have $\ln(W_1) = \ln K$. Therefore:
+   $$\eta \sum_{t=1}^T \hat{r}_{t, j} - \ln K \le \eta \sum_{t=1}^T \sum_{i=1}^K p_{t, i} \hat{r}_{t, i} + \frac{\eta^2}{2} \sum_{t=1}^T \sum_{i=1}^K p_{t, i} \hat{r}_{t, i}^2$$
+5. **Taking Expectations on Both Sides:**
+   Using $\mathbb{E}[\sum_i p_{t, i} \hat{r}_{t, i}] = \mathbb{E}[r_{t, I_t}]$ and $\mathbb{E}[\sum_i p_{t, i} \hat{r}_{t, i}^2] \le \sum_i p_{t, i} \frac{1}{p_{t, i}} = K$:
+   $$\eta \sum_{t=1}^T r_{t, j} - \ln K \le \eta \mathbb{E}\left[ \sum_{t=1}^T r_{t, I_t} \right] + \frac{\eta^2}{2} T K$$
+   Dividing through by $\eta$:
+   $$\sum_{t=1}^T r_{t, j} - \mathbb{E}\left[ \sum_{t=1}^T r_{t, I_t} \right] \le \frac{\ln K}{\eta} + \frac{\eta T K}{2}$$
+6. **Optimizing Learning Rate $\eta$:**
+   Setting the derivative with respect to $\eta$ to zero yields $\eta^* = \sqrt{\frac{2 \ln K}{T K}}$. Substituting:
+   $$R_T \le \sqrt{2 T K \ln K} \quad \blacksquare$$
+
 ---
 
 ## 3. Core Algorithms, Theorems & Rigorous Proofs
@@ -232,21 +298,45 @@ For any discount factor $\gamma \in [0, 1)$:
 3. **Value Iteration** $V_{k+1} = T^* V_k$ converges globally from *any* initial vector $V_0$ at linear geometric rate:
    $$\|V_k - V^*\|_\infty \le \gamma^k \|V_0 - V^*\|_\infty \le \frac{\gamma^k}{1 - \gamma} \|V_1 - V_0\|_\infty$$
 
-*Proof.*
-1. Fix any state $s \in \mathcal{S}$. Let $a_1^* \in \arg\max_{a} [R(s, a) + \gamma \sum_{s'} P(s' \mid s, a) U(s')]$ and $a_2^* \in \arg\max_{a} [R(s, a) + \gamma \sum_{s'} P(s' \mid s, a) V(s')]$.
-   Evaluate the difference:
-   $$(T^* U)(s) - (T^* V)(s) = \max_{a} \left[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a) U(s') \right] - \max_{a'} \left[ R(s, a') + \gamma \sum_{s'} P(s' \mid s, a') V(s') \right]$$
-   Using the sub-optimality of $a_2^*$ under $U$:
-   $$(T^* U)(s) - (T^* V)(s) \le \left[ R(s, a_1^*) + \gamma \sum_{s'} P(s' \mid s, a_1^*) U(s') \right] - \left[ R(s, a_1^*) + \gamma \sum_{s'} P(s' \mid s, a_1^*) V(s') \right]$$
-   The immediate reward terms $R(s, a_1^*)$ cancel:
-   $$(T^* U)(s) - (T^* V)(s) \le \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a_1^*) \big( U(s') - V(s') \big)$$
-   Since $P(s' \mid s, a_1^*) \ge 0$ and $\sum_{s'} P(s' \mid s, a_1^*) = 1$:
-   $$(T^* U)(s) - (T^* V)(s) \le \gamma \sum_{s'} P(s' \mid s, a_1^*) \|U - V\|_\infty = \gamma \|U - V\|_\infty$$
-   By symmetry, reversing the roles of $U$ and $V$ yields:
-   $$(T^* V)(s) - (T^* U)(s) \le \gamma \|U - V\|_\infty \implies |(T^* U)(s) - (T^* V)(s)| \le \gamma \|U - V\|_\infty$$
+#### Step I & J: Rigorous Measure-Theoretic Proof of the Bellman Contraction Theorem
+
+*Assumptions (Step I):*
+1. **Bounded Rewards:** Rewards are uniformly bounded: $\sup_{s, a} |R(s, a)| \le R_{\max} < \infty$.
+2. **Markovian Transition Kernels:** For every $(s, a)$, $P(\cdot \mid s, a)$ is a valid probability measure on $\mathcal{S}$, satisfying $P(s' \mid s, a) \ge 0$ and $\sum_{s'} P(s' \mid s, a) = 1$.
+3. **Strictly Sub-Unit Discounting:** $0 \le \gamma < 1$, ensuring geometric series convergence.
+4. **Complete Metric Space:** $(\mathbb{R}^{|\mathcal{S}|}, \|\cdot\|_\infty)$ is complete under the infinity norm (a Banach space).
+
+*Step-by-Step Rigorous Proof (Step J):*
+1. **Pointwise Evaluation at an Arbitrary State:**
+   Fix any state $s \in \mathcal{S}$. Let $a_U \in \arg\max_{a \in \mathcal{A}} \left[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a) U(s') \right]$ and $a_V \in \arg\max_{a \in \mathcal{A}} \left[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a) V(s') \right]$.
+2. **One-Sided Inequality via Sub-Optimality:**
+   By definition of the maximum operator:
+   $$(T^* U)(s) = R(s, a_U) + \gamma \sum_{s'} P(s' \mid s, a_U) U(s')$$
+   $$(T^* V)(s) \ge R(s, a_U) + \gamma \sum_{s'} P(s' \mid s, a_U) V(s')$$
+   Subtracting the lower bound on $(T^* V)(s)$ from $(T^* U)(s)$:
+   $$(T^* U)(s) - (T^* V)(s) \le \left[ R(s, a_U) + \gamma \sum_{s'} P(s' \mid s, a_U) U(s') \right] - \left[ R(s, a_U) + \gamma \sum_{s'} P(s' \mid s, a_U) V(s') \right]$$
+3. **Cancellation of Immediate Payoffs:**
+   $$(T^* U)(s) - (T^* V)(s) \le \gamma \sum_{s'} P(s' \mid s, a_U) [U(s') - V(s')]$$
+4. **Hölder / Monotonicity Upper Bound:**
+   Since $U(s') - V(s') \le |U(s') - V(s')| \le \max_{z} |U(z) - V(z)| = \|U - V\|_\infty$:
+   $$\sum_{s'} P(s' \mid s, a_U) [U(s') - V(s')] \le \sum_{s'} P(s' \mid s, a_U) \|U - V\|_\infty = \|U - V\|_\infty \sum_{s'} P(s' \mid s, a_U) = \|U - V\|_\infty$$
+   Therefore:
+   $$(T^* U)(s) - (T^* V)(s) \le \gamma \|U - V\|_\infty$$
+5. **Reverse Direction by Symmetry:**
+   Reversing $U$ and $V$:
+   $$(T^* V)(s) - (T^* U)(s) \le \gamma \|V - U\|_\infty = \gamma \|U - V\|_\infty$$
+   Combining the two inequalities:
+   $$|(T^* U)(s) - (T^* V)(s)| \le \gamma \|U - V\|_\infty$$
+6. **Supremum over All States:**
    Taking the supremum over all $s \in \mathcal{S}$:
-   $$\|T^* U - T^* V\|_\infty = \max_{s \in \mathcal{S}} |(T^* U)(s) - (T^* V)(s)| \le \gamma \|U - V\|_\infty$$
-2. Since $\gamma < 1$, $(\mathbb{R}^{|\mathcal{S}|}, \|\cdot\|_\infty)$ is a complete metric space (a Banach space). By the Banach Fixed-Point Theorem, $T^*$ has a unique fixed point $V^*$, and the sequence $V_{k+1} = T^* V_k$ converges linearly to $V^*$. $\blacksquare$
+   $$\|T^* U - T^* V\|_\infty = \sup_{s \in \mathcal{S}} |(T^* U)(s) - (T^* V)(s)| \le \gamma \|U - V\|_\infty$$
+7. **Banach Fixed-Point Application:**
+   Because $\gamma < 1$, $T^*$ is a strict contraction mapping on the complete metric space $(\mathbb{R}^{|\mathcal{S}|}, \|\cdot\|_\infty)$.
+   By Banach's theorem:
+   - There exists a unique $V^* \in \mathbb{R}^{|\mathcal{S}|}$ such that $T^* V^* = V^*$.
+   - The sequence $V_{k+1} = T^* V_k$ satisfies $\|V_k - V^*\|_\infty \le \gamma^k \|V_0 - V^*\|_\infty$.
+   - Using the triangle inequality $\|V_0 - V^*\|_\infty \le \|V_0 - V_1\|_\infty + \|V_1 - V^*\|_\infty \le \|V_0 - V_1\|_\infty + \gamma \|V_0 - V^*\|_\infty$, we obtain $\|V_0 - V^*\|_\infty \le \frac{1}{1 - \gamma} \|V_1 - V_0\|_\infty$.
+   - Thus $\|V_k - V^*\|_\infty \le \frac{\gamma^k}{1 - \gamma} \|V_1 - V_0\|_\infty$. $\blacksquare$
 
 ---
 

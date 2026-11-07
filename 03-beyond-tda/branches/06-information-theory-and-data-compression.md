@@ -87,6 +87,53 @@ $$A_\epsilon^{(n)} = \left\{ x^n \in \mathcal{X}^n : \left| -\frac{1}{n} \log_2 
 
 **Shannon's Source Coding Theorem:** *Any sequence of $n$ i.i.d. symbols from an alphabet with entropy $H(X)$ can be compressed into $n H(X)$ bits with arbitrarily small probability of reconstruction error as $n \to \infty$. Conversely, any compression scheme using fewer than $n(H(X) - \epsilon)$ bits has reconstruction error probability approaching 1.*
 
+#### Step I & J: Complete Measure-Theoretic Proof of Shannon's Source Coding Theorem
+
+**Theorem 2.2.1 (Shannon's Lossless Source Coding Theorem).**
+Let $X_1, X_2, \dots, X_n$ be an i.i.d. source over finite alphabet $\mathcal{X}$ with probability mass function $p(x)$ and Shannon entropy $H(X) = -\sum_{x \in \mathcal{X}} p(x) \log_2 p(x)$.
+1. **Direct Part (Achievability):** For any $\epsilon > 0$ and any rate $R > H(X)$, there exists a block encoding function $f_n: \mathcal{X}^n \to \{0, 1\}^{\lceil n R \rceil}$ and decoder $g_n$ such that $\lim_{n \to \infty} \mathbb{P}(g_n(f_n(X^n)) \ne X^n) = 0$.
+2. **Converse Part (Strong Incompressibility):** For any rate $R < H(X)$, any sequence of encoders and decoders satisfies $\lim_{n \to \infty} \mathbb{P}(g_n(f_n(X^n)) \ne X^n) = 1$.
+
+*Complete Rigorous Proof:*
+1. **Regularity Assumptions (Step I):**
+   - The alphabet $\mathcal{X}$ is finite, with cardinality $|\mathcal{X}| < \infty$.
+   - $p(x) > 0$ for all $x \in \mathcal{X}$ (elements with zero probability are removed without loss of generality).
+   - Random variables $W_i = -\log_2 p(X_i)$ are independent, identically distributed, with finite mean $\mathbb{E}[W_i] = H(X)$ and finite variance $\sigma^2 = \operatorname{Var}(W_i) < \infty$.
+2. **Chebyshev Bound on Typical Set Probability (Step J):**
+   Consider the empirical sample mean $S_n = \frac{1}{n} \sum_{i=1}^n W_i = -\frac{1}{n} \log_2 p(X^n)$.
+   By linearity of expectation, $\mathbb{E}[S_n] = H(X)$, and $\operatorname{Var}(S_n) = \frac{\sigma^2}{n}$.
+   By Chebyshev's inequality, for any $\epsilon > 0$:
+   $$\mathbb{P}(X^n \notin A_\epsilon^{(n)}) = \mathbb{P}(|S_n - H(X)| \ge \epsilon) \le \frac{\operatorname{Var}(S_n)}{\epsilon^2} = \frac{\sigma^2}{n \epsilon^2}$$
+   Taking the limit as $n \to \infty$:
+   $$\lim_{n \to \infty} \mathbb{P}(X^n \in A_\epsilon^{(n)}) \ge 1 - \lim_{n \to \infty} \frac{\sigma^2}{n \epsilon^2} = 1 - 0 = 1$$
+3. **Upper Bound on Typical Set Size:**
+   For any $x^n \in A_\epsilon^{(n)}$, $p(x^n) \ge 2^{-n(H(X) + \epsilon)}$.
+   Since the sum of probabilities of all sequences cannot exceed 1:
+   $$1 \ge \sum_{x^n \in A_\epsilon^{(n)}} p(x^n) \ge \sum_{x^n \in A_\epsilon^{(n)}} 2^{-n(H(X) + \epsilon)} = |A_\epsilon^{(n)}| \cdot 2^{-n(H(X) + \epsilon)}$$
+   Rearranging gives the upper bound on typical set cardinality:
+   $$|A_\epsilon^{(n)}| \le 2^{n(H(X) + \epsilon)}$$
+4. **Lower Bound on Typical Set Size:**
+   For sufficiently large $n$, $\mathbb{P}(X^n \in A_\epsilon^{(n)}) \ge 1 - \epsilon$.
+   Also, for $x^n \in A_\epsilon^{(n)}$, $p(x^n) \le 2^{-n(H(X) - \epsilon)}$.
+   $$1 - \epsilon \le \mathbb{P}(X^n \in A_\epsilon^{(n)}) = \sum_{x^n \in A_\epsilon^{(n)}} p(x^n) \le |A_\epsilon^{(n)}| \cdot 2^{-n(H(X) - \epsilon)}$$
+   Rearranging gives:
+   $$|A_\epsilon^{(n)}| \ge (1 - \epsilon) 2^{n(H(X) - \epsilon)}$$
+5. **Achievability Construction:**
+   Assign fixed-length binary codewords of length $L = \lceil n(H(X) + \epsilon) \rceil + 1$ to each sequence in $A_\epsilon^{(n)}$ (indexing in lexicographic order with leading bit 0).
+   Assign all non-typical sequences $x^n \notin A_\epsilon^{(n)}$ a failure flag (leading bit 1).
+   Rate $R = \frac{L}{n} \le H(X) + \epsilon + \frac{2}{n}$.
+   Error occurs only if $X^n \notin A_\epsilon^{(n)}$:
+   $$P_{\text{error}} = \mathbb{P}(X^n \notin A_\epsilon^{(n)}) \le \frac{\sigma^2}{n \epsilon^2} \xrightarrow{n \to \infty} 0$$
+6. **Converse (Impossibility of Compressing Below Entropy):**
+   Suppose code $C$ uses $M = 2^{n R}$ codewords with rate $R = H(X) - 2\epsilon$.
+   Let $S \subset \mathcal{X}^n$ be the set of sequences correctly decoded, $|S| \le 2^{n R} = 2^{n(H(X) - 2\epsilon)}$.
+   The probability of correct decoding is:
+   $$\mathbb{P}(\text{success}) = \mathbb{P}(X^n \in S) = \mathbb{P}(X^n \in S \cap A_\epsilon^{(n)}) + \mathbb{P}(X^n \in S \setminus A_\epsilon^{(n)})$$
+   $$\mathbb{P}(X^n \in S \cap A_\epsilon^{(n)}) \le |S| \cdot \max_{x^n \in A_\epsilon^{(n)}} p(x^n) \le 2^{n(H(X) - 2\epsilon)} \cdot 2^{-n(H(X) - \epsilon)} = 2^{-n \epsilon}$$
+   $$\mathbb{P}(X^n \in S \setminus A_\epsilon^{(n)}) \le \mathbb{P}(X^n \notin A_\epsilon^{(n)}) \le \frac{\sigma^2}{n \epsilon^2}$$
+   Therefore:
+   $$\mathbb{P}(\text{success}) \le 2^{-n \epsilon} + \frac{\sigma^2}{n \epsilon^2} \xrightarrow{n \to \infty} 0 \implies \lim_{n \to \infty} P_{\text{error}} = 1 \quad \blacksquare$$
+
 ### 2.3 Shannon's Noisy Channel Coding Theorem
 
 A **Discrete Memoryless Channel (DMC)** is characterized by input alphabet $\mathcal{X}$, output alphabet $\mathcal{Y}$, and transition probabilities $W(y|x) = \Pr[Y = y | X = x]$.
@@ -239,6 +286,58 @@ $$\lim_{N \to \infty} \frac{1}{N} \left| \left\{ i \in [N] : I(W_N^{(i)}) > 1 - 
 1. Identify the $K = \lfloor N R \rfloor$ best channels with smallest Bhattacharyya error parameters $Z(W_N^{(i)})$. Transmit information bits on this set $\mathcal{A}$.
 2. On the remaining $N - K$ noisy channels (the frozen set $\mathcal{A}^c$), transmit predetermined **frozen bits** (typically 0), known to both sender and receiver.
 3. Codeword is $x^N = u^N G_N$.
+
+#### Step D: Worked Numerical Calculation of Arıkan $N = 4$ Polar Code Channel Polarization
+
+Consider a Binary Erasure Channel $\text{BEC}(p)$ with initial erasure probability $p = 0.5$.
+The Bhattacharyya parameter measures the reliability: $Z(W) = p = 0.5$.
+The two polarization transforms update $Z(W)$ recursively:
+$$Z(W^-) = 2 Z(W) - Z(W)^2, \qquad Z(W^+) = Z(W)^2$$
+
+**Recursion Level 1 ($N = 2$):**
+- Degraded channel: $Z(W_2^{(1)}) = Z(W^-) = 2(0.5) - (0.5)^2 = 1.0 - 0.25 = 0.75$.
+- Upgraded channel: $Z(W_2^{(2)}) = Z(W^+) = (0.5)^2 = 0.25$.
+Notice conservation of Bhattacharyya sum: $0.75 + 0.25 = 1.0 = 2 \times 0.5$.
+
+**Recursion Level 2 ($N = 4 = 2^2$):**
+Branching both $W_2^{(1)}$ and $W_2^{(2)}$:
+1. **Channel 1 ($W_4^{(1)} = (W^-)^-$):**
+   $$Z(W_4^{(1)}) = 2(0.75) - (0.75)^2 = 1.5 - 0.5625 = 0.9375$$
+2. **Channel 2 ($W_4^{(2)} = (W^-)^+$):**
+   $$Z(W_4^{(2)}) = (0.75)^2 = 0.5625$$
+3. **Channel 3 ($W_4^{(3)} = (W^+)^-$):**
+   $$Z(W_4^{(3)}) = 2(0.25) - (0.25)^2 = 0.5 - 0.0625 = 0.4375$$
+4. **Channel 4 ($W_4^{(4)} = (W^+)^+$):**
+   $$Z(W_4^{(4)}) = (0.25)^2 = 0.0625$$
+
+**Channel Selection for Rate $R = 1/2$ ($K = 2$ information bits):**
+- Sort channels by reliability (ascending $Z$):
+  $$Z(W_4^{(4)}) = 0.0625 < Z(W_4^{(3)}) = 0.4375 < Z(W_4^{(2)}) = 0.5625 < Z(W_4^{(1)}) = 0.9375$$
+- Information bit set: $\mathcal{A} = \{3, 4\}$ (smallest erasure probability).
+- Frozen bit set: $\mathcal{A}^c = \{1, 2\}$ with $u_1 = 0, u_2 = 0$.
+- Polarization progress: The best channel $Z_4 = 0.0625$ is dramatically more reliable than raw channel $Z = 0.50$, while the worst $Z_1 = 0.9375$ is almost pure noise.
+
+#### Step K: First-Principles Derivation of Polar Code Encoding and SC Decoding Complexity
+
+**1. Encoding Complexity:**
+The encoding transformation is $x^N = u^N G_N$ where $G_N = B_N F^{\otimes n}$ with $F = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$ and $N = 2^n$.
+Using the recursive factorization:
+$$G_N = (I_{N/2} \otimes F) \cdot (G_{N/2} \oplus G_{N/2})$$
+The number of XOR operations $E(N)$ satisfies the standard butterfly divide-and-conquer recurrence:
+$$E(N) = 2 E(N/2) + \frac{N}{2}$$
+With base case $E(1) = 0$:
+$$E(N) = \frac{N}{2} \log_2 N = O(N \log N)$$
+
+**2. Successive Cancellation (SC) Decoding Complexity:**
+The SC decoder computes likelihood ratios $L_N^{(i)}(y^N, \hat{u}^{i-1})$ using Arıkan's recursive update formulas:
+$$L_N^{(2i-1)}(y_1^N, \hat{u}_1^{2i-2}) = \frac{L_{N/2}^{(i)}(y_1^{N/2}, \hat{u}_{1, \text{even}}^{2i-2} \oplus \hat{u}_{1, \text{odd}}^{2i-2}) \cdot L_{N/2}^{(i)}(y_{N/2+1}^N, \hat{u}_{1, \text{even}}^{2i-2}) + 1}{L_{N/2}^{(i)}(y_1^{N/2}, \hat{u}_{1, \text{even}}^{2i-2} \oplus \hat{u}_{1, \text{odd}}^{2i-2}) + L_{N/2}^{(i)}(y_{N/2+1}^N, \hat{u}_{1, \text{even}}^{2i-2})}$$
+$$L_N^{(2i)}(y_1^N, \hat{u}_1^{2i-1}) = \left( L_{N/2}^{(i)}(y_1^{N/2}, \hat{u}_{1, \text{even}}^{2i-2} \oplus \hat{u}_{1, \text{odd}}^{2i-2}) \right)^{1 - 2\hat{u}_{2i-1}} \cdot L_{N/2}^{(i)}(y_{N/2+1}^N, \hat{u}_{1, \text{even}}^{2i-2})$$
+In logarithmic domain, these correspond to min-sum operations $f(a, b) \approx \operatorname{sgn}(a)\operatorname{sgn}(b)\min(|a|, |b|)$ and $g(a, b, u) = b + (1 - 2u) a$.
+The decoding binary tree has $n = \log_2 N$ levels:
+- Level $j \in \{0, \dots, n\}$ contains $2^j$ nodes, each processing a vector of size $N / 2^j$.
+- Total operations per level: $2^j \times (N / 2^j) = N$.
+- Summing across all $n = \log_2 N$ levels:
+  $$T_{\text{SC}}(N) = \sum_{j=1}^{\log_2 N} N = N \log_2 N = O(N \log N) \quad \blacksquare$$
 
 ### 4.3 Successive Cancellation (SC) and List Decoding (SCL)
 
@@ -470,7 +569,7 @@ ight)$ on the Binary Symmetric Channel ($	ext{BSC}(p)$).
 
 ## 12. Graded Problem Set (Levels 0–5) with Complete Step-by-Step Proofs
 
-### Exercise 1: Channel Capacity of Binary Erasure Channel (BEC)
+### Exercise 1 (Level 0 — Warmup: Channel Capacity of Binary Erasure Channel (BEC))
 **Problem**: A Binary Erasure Channel $\text{BEC}(p)$ transmits bits $X \in \{0, 1\}$. With probability $1-p$, the bit arrives unchanged ($Y = X$); with probability $p$, the bit is erased ($Y = e$).
 1. Compute the mutual information $I(X; Y)$ as a function of the input distribution $\Pr[X = 1] = \alpha$.
 2. Find the channel capacity $C$ and the maximizing input distribution.
@@ -506,7 +605,7 @@ The maximizing distribution is the uniform distribution $\Pr[X = 0] = \Pr[X = 1]
 
 ---
 
-### Exercise 2: Arıkan 2x2 Polarization Conservation
+### Exercise 2 (Level 1 — Foundational: Arıkan 2x2 Polarization Conservation)
 **Problem**: For a Binary Erasure Channel $W = \text{BEC}(p)$, compute the exact erasure probabilities and capacities of the degraded channel $W^-$ and upgraded channel $W^+$ after one polarization step, and verify capacity conservation.
 
 <details>
@@ -540,7 +639,7 @@ Capacity is exactly conserved. Notice that $I(W^+) = 1 - p^2 > 1 - p = I(W)$ for
 
 ---
 
-### Exercise 3: Incompressibility Method Proof of Tournament Hamiltonian Paths
+### Exercise 3 (Level 2 — Application: Incompressibility Method Proof of Tournament Hamiltonian Paths)
 **Problem**: Use Kolmogorov complexity and the incompressibility method to prove that there exists a tournament on $n$ vertices with at most $\frac{n!}{2^{n-1}}$ Hamiltonian paths.
 
 <details>
@@ -565,7 +664,7 @@ Hence, at least one tournament must have $\le \frac{n!}{2^{n-1}}$ Hamiltonian pa
 
 ---
 
-### Exercise 4 (Level 2: Coding Theory — Density Evolution for LDPC Codes on the BEC)
+### Exercise 4 (Level 3 — Analysis: Coding Theory — Density Evolution for LDPC Codes on the BEC)
 **Problem**: Consider a regular $(j, k)$ LDPC code where each variable node has degree $j$ and each check node has degree $k$, operating over a Binary Erasure Channel with erasure probability $\epsilon \in (0, 1)$.
 1. Derive the density evolution recurrence for the probability $x_t$ that a message from a variable node to a check node is an erasure at iteration $t$.
 2. For a $(3, 6)$ LDPC code, compute the maximum channel erasure threshold $\epsilon^*$ above which belief propagation decoding fails to converge.
@@ -602,7 +701,7 @@ Thus, for all $\epsilon < \epsilon^* \approx 0.4294$, belief propagation decodes
 
 ---
 
-### Exercise 5 (Level 4: Algebraic Coding Theory — Guruswami–Sudan Multiplicity Constraints)
+### Exercise 5 (Level 4 — Synthesis: Algebraic Coding Theory — Guruswami–Sudan Multiplicity Constraints)
 **Problem**: In the Guruswami–Sudan list decoding algorithm for an $[n, k]$ Reed–Solomon code over $\mathbb{F}_q$, given received points $(x_i, y_i)_{i=1}^n$, explain why enforcing a multiplicity constraint $s \ge 1$ at each point allows decoding beyond the unique decoding radius $(1 - R)/2$. Write the linear system constraint count for $s=2$ and derive the resulting decoded list size bound.
 
 <details>
@@ -636,7 +735,7 @@ This proves that Guruswami–Sudan decodes up to the **Johnson radius** $1 - \sq
 
 ---
 
-### Exercise 6 (Level 5: Research Frontier — Fano's Inequality Minimax Lower Bounds)
+### Exercise 6 (Level 5 — Research Frontier: Fano's Inequality Minimax Lower Bounds)
 **Problem**: State generalized Fano's inequality for testing across $M$ hypotheses. Use Fano's inequality to prove an unconditional minimax query lower bound of $\Omega(n)$ for identifying the secret parity vector in the noisy Learning Parity with Noise (LPN) problem.
 
 <details>

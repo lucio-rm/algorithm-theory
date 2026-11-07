@@ -1,0 +1,38 @@
+"""
+Master Test Suite for Practical Projects
+========================================
+
+Discovers and runs all test suites across practical projects:
+- Project 01: Sublinear Streaming Telemetry
+- Project 02: Dual Budget Pacing & Bipartite Matching
+- Project 03: Fault-Tolerant Distributed Consensus Engine
+- Project 04: SMT DPLL(T) Decision Procedure Engine
+"""
+
+import pathlib
+import sys
+import unittest
+
+
+def load_tests(loader, standard_tests, pattern):
+    suite = unittest.TestSuite()
+    root_dir = pathlib.Path(__file__).resolve().parent
+
+    for test_file in sorted(root_dir.glob("*/test_*.py")):
+        dir_str = str(test_file.parent)
+        if dir_str not in sys.path:
+            sys.path.insert(0, dir_str)
+        mod_name = test_file.stem
+        # Import module and load its test cases
+        try:
+            mod = __import__(mod_name)
+            suite.addTests(loader.loadTestsFromModule(mod))
+        except Exception as e:
+            print(f"Error loading {test_file}: {e}", file=sys.stderr)
+            raise
+
+    return suite
+
+
+if __name__ == "__main__":
+    unittest.main()

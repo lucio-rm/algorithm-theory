@@ -145,6 +145,58 @@ CMA-ES satisfies two profound geometric invariance properties:
 
 *Proof Idea.* Under transformation $x' = A x + b$, if $m' = A m + b$ and $C' = A C A^T$, sampling $y' \sim \mathcal{N}(0, C')$ gives $y' = A y$ for $y \sim \mathcal{N}(0, C)$. The ranking of candidates is identical since $f_{\text{affine}}(x') = f(A(A^{-1}(x'-b))+b) = f(x)$. Hence the weights $w_i$ assigned to each rank are identical. All updates to $m, p_c$, and $C$ transform equivariantly under multiplication by $A$, so $(C')^{-1/2} y' = (A C A^T)^{-1/2} A y = C^{-1/2} y$, preserving the isotropic step-size adaptation. $\blacksquare$
 
+#### Step D: Worked Numerical Update Step of CMA-ES on 2D Sphere Function
+
+Consider minimizing the Sphere function $f(x_1, x_2) = x_1^2 + x_2^2$ in $d = 2$ dimensions.
+We trace generation $g = 0 \to g = 1$ with population size $\lambda = 4$ and selection size $\mu = 2$:
+- Initial parameters:
+  - Mean vector: $m^{(0)} = (2.0, 2.0)^T$
+  - Step size: $\sigma^{(0)} = 1.0$
+  - Covariance matrix: $C^{(0)} = I_2 = \begin{pmatrix} 1.0 & 0.0 \\ 0.0 & 1.0 \end{pmatrix}$
+  - Evolution paths: $p_\sigma^{(0)} = (0.0, 0.0)^T, \; p_c^{(0)} = (0.0, 0.0)^T$
+  - Recombination weights for $\mu = 2$: $w_1 = 2/3 \approx 0.667, \; w_2 = 1/3 \approx 0.333$ (so $\sum w_i = 1$).
+  - Effective selection mass: $\mu_{\text{eff}} = \frac{1}{\sum w_i^2} = \frac{1}{(4/9 + 1/9)} = \frac{9}{5} = 1.8$.
+  - Learning rates: $c_c = 0.4, \; c_\sigma = 0.4, \; c_1 = 0.2, \; c_\mu = 0.2, \; d_\sigma = 1.4$.
+
+**1. Sampling $\lambda = 4$ Offspring:**
+Let standard normal perturbations $z_k \sim \mathcal{N}(0, I_2)$ be sampled as:
+- $z_1 = (-0.8, -0.6)^T \implies x_1 = m^{(0)} + \sigma^{(0)} z_1 = (1.2, 1.4)^T \implies f(x_1) = 1.2^2 + 1.4^2 = 3.40$
+- $z_2 = (-1.0, -1.0)^T \implies x_2 = m^{(0)} + \sigma^{(0)} z_2 = (1.0, 1.0)^T \implies f(x_2) = 1.0^2 + 1.0^2 = 2.00$
+- $z_3 = (0.5, 0.5)^T \implies x_3 = m^{(0)} + \sigma^{(0)} z_3 = (2.5, 2.5)^T \implies f(x_3) = 6.25 + 6.25 = 12.50$
+- $z_4 = (-0.2, 0.8)^T \implies x_4 = m^{(0)} + \sigma^{(0)} z_4 = (1.8, 2.8)^T \implies f(x_4) = 3.24 + 7.84 = 11.08$
+
+**2. Ranking and Selection:**
+Sorting by objective value $f(x)$:
+- Rank 1: $x_2$ with $f(x_2) = 2.00 \implies y_{1:4} = z_2 = (-1.0, -1.0)^T$
+- Rank 2: $x_1$ with $f(x_1) = 3.40 \implies y_{2:4} = z_1 = (-0.8, -0.6)^T$
+- Rank 3: $x_4$ ($f = 11.08$), Rank 4: $x_3$ ($f = 12.50$).
+
+**3. Mean Vector Update ($m^{(1)}$):**
+Weighted mean displacement $y_w$:
+$$y_w = w_1 y_{1:4} + w_2 y_{2:4} = \frac{2}{3} \begin{pmatrix} -1.0 \\ -1.0 \end{pmatrix} + \frac{1}{3} \begin{pmatrix} -0.8 \\ -0.6 \end{pmatrix} = \begin{pmatrix} -0.667 - 0.267 \\ -0.667 - 0.200 \end{pmatrix} = \begin{pmatrix} -0.933 \\ -0.867 \end{pmatrix}$$
+New mean:
+$$m^{(1)} = m^{(0)} + \sigma^{(0)} y_w = \begin{pmatrix} 2.0 \\ 2.0 \end{pmatrix} + 1.0 \begin{pmatrix} -0.933 \\ -0.867 \end{pmatrix} = \begin{pmatrix} 1.067 \\ 1.133 \end{pmatrix}$$
+Objective value at new mean: $f(m^{(1)}) = 1.067^2 + 1.133^2 \approx 1.138 + 1.284 = 2.422$ (down from $8.00$).
+
+**4. Evolution Path & Step-Size Adaptation:**
+With $p_\sigma^{(0)} = 0$, factor $\sqrt{c_\sigma (2 - c_\sigma) \mu_{\text{eff}}} = \sqrt{0.4(1.6)(1.8)} = \sqrt{1.152} \approx 1.073$:
+$$p_\sigma^{(1)} = 0 + 1.073 (C^{(0)})^{-1/2} y_w = 1.073 \begin{pmatrix} -0.933 \\ -0.867 \end{pmatrix} = \begin{pmatrix} -1.001 \\ -0.930 \end{pmatrix}$$
+Norm $\|p_\sigma^{(1)}\| = \sqrt{(-1.001)^2 + (-0.930)^2} = \sqrt{1.002 + 0.865} = \sqrt{1.867} \approx 1.366$.
+Expected length $\mathbb{E}[\|\mathcal{N}(0, I_2)\|] \approx \sqrt{2}(1 - 1/8 + 1/84) \approx 1.414(0.887) \approx 1.254$.
+Updated step size:
+$$\sigma^{(1)} = 1.0 \times \exp\left( \frac{0.4}{1.4} \left( \frac{1.366}{1.254} - 1 \right) \right) = \exp(0.286 \times 0.089) = \exp(0.0255) \approx 1.026$$
+
+**5. Covariance Matrix Adaptation ($C^{(1)}$):**
+Evolution path $p_c^{(1)} = 1.073 \begin{pmatrix} -0.933 \\ -0.867 \end{pmatrix} = \begin{pmatrix} -1.001 \\ -0.930 \end{pmatrix}$.
+Rank-1 matrix:
+$$p_c^{(1)} (p_c^{(1)})^T = \begin{pmatrix} -1.001 \\ -0.930 \end{pmatrix} \begin{pmatrix} -1.001 & -0.930 \end{pmatrix} = \begin{pmatrix} 1.002 & 0.931 \\ 0.931 & 0.865 \end{pmatrix}$$
+Rank-$\mu$ matrix:
+$$\sum_{i=1}^2 w_i y_{i:4} y_{i:4}^T = \frac{2}{3} \begin{pmatrix} 1.0 & 1.0 \\ 1.0 & 1.0 \end{pmatrix} + \frac{1}{3} \begin{pmatrix} 0.64 & 0.48 \\ 0.48 & 0.36 \end{pmatrix} = \begin{pmatrix} 0.667 + 0.213 & 0.667 + 0.160 \\ 0.667 + 0.160 & 0.667 + 0.120 \end{pmatrix} = \begin{pmatrix} 0.880 & 0.827 \\ 0.827 & 0.787 \end{pmatrix}$$
+Assembling $C^{(1)}$ with $1 - c_1 - c_\mu = 1 - 0.2 - 0.2 = 0.6$:
+$$C^{(1)} = 0.6 \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} + 0.2 \begin{pmatrix} 1.002 & 0.931 \\ 0.931 & 0.865 \end{pmatrix} + 0.2 \begin{pmatrix} 0.880 & 0.827 \\ 0.827 & 0.787 \end{pmatrix}$$
+$$C^{(1)} = \begin{pmatrix} 0.600 & 0.000 \\ 0.000 & 0.600 \end{pmatrix} + \begin{pmatrix} 0.200 & 0.186 \\ 0.186 & 0.173 \end{pmatrix} + \begin{pmatrix} 0.176 & 0.165 \\ 0.165 & 0.157 \end{pmatrix} = \begin{pmatrix} 0.976 & 0.351 \\ 0.351 & 0.930 \end{pmatrix}$$
+The positive off-diagonal covariance entries ($+0.351$) reflect that moving simultaneously along $-x_1$ and $-x_2$ yields maximum descent toward the origin $(0, 0)$.
+
 ---
 
 ### 3.2 Swarm Intelligence: Ant Colony and Particle Swarm Optimization
@@ -234,6 +286,66 @@ $$\mathbb{E}[X_t - X_{t+1} \mid X_t] \ge 1 \cdot \frac{X_t}{e n} = \left(\frac{1
 Applying the Multiplicative Drift Theorem with $\delta = \frac{1}{e n}$ and $X_{\min} = 1$:
 $$\mathbb{E}[T \mid X_0] \le \frac{\ln(n) + 1}{1 / (e n)} \le e n \ln n + e n = O(n \log n)$$
 A matching $\Omega(n \log n)$ lower bound follows from coupon collector coupon dynamics on the remaining bits. $\blacksquare$
+
+#### Step I & J: Measure-Theoretic Proof of Additive Drift via Optional Stopping
+
+**Theorem 3.5.1 (Formal Additive Drift Theorem with Optional Stopping).**
+Let $(\Omega, \mathcal{F}, (\mathcal{F}_t)_{t \ge 0}, \mathbb{P})$ be a filtered probability space. Let $(X_t)_{t \ge 0}$ be an adapted non-negative stochastic process taking values in $S \subset [0, \infty)$ with $0 \in S$.
+Define the stopping time $T = \inf\{t \ge 0 : X_t = 0\}$.
+Suppose:
+1. **Regularity (Step I):** $X_0 = x_0$ is deterministic, and $\mathbb{E}[X_t] < \infty$ for all $t \ge 0$.
+2. **Uniform Additive Drift Condition (Step I):** There exists $\delta > 0$ such that for all $t \ge 0$ on the event $\{T > t\}$:
+   $$\mathbb{E}[X_t - X_{t+1} \mid \mathcal{F}_t] \ge \delta \iff \mathbb{E}[X_{t+1} \mid \mathcal{F}_t] \le X_t - \delta$$
+Then $\mathbb{E}[T \mid X_0] \le \frac{X_0}{\delta}$, and $T < \infty$ almost surely.
+
+*Step-by-Step Rigorous Proof (Step J):*
+1. **Constructing the Shifted Stopped Process:**
+   For each $t \ge 0$, define $M_t = X_{t \land T} + \delta \cdot (t \land T)$, where $t \land T = \min(t, T)$.
+2. **Supermartingale Property Verification:**
+   We compute the conditional drift $\mathbb{E}[M_{t+1} - M_t \mid \mathcal{F}_t]$:
+   - Partition into disjoint events $\{T \le t\}$ and $\{T > t\}$. Both belong to $\mathcal{F}_t$ since $T$ is a stopping time.
+   - On $\{T \le t\}$: $t \land T = (t+1) \land T = T$, so $X_{(t+1) \land T} = X_T = 0$, giving:
+     $$M_{t+1} - M_t = (0 + \delta T) - (0 + \delta T) = 0$$
+   - On $\{T > t\}$: $t \land T = t$ and $(t+1) \land T = t + 1$. Thus:
+     $$\mathbb{E}[M_{t+1} - M_t \mid \mathcal{F}_t] = \mathbb{E}[X_{t+1} - X_t + \delta \mid \mathcal{F}_t] = \mathbb{E}[X_{t+1} \mid \mathcal{F}_t] - X_t + \delta$$
+     By the drift assumption $\mathbb{E}[X_{t+1} \mid \mathcal{F}_t] \le X_t - \delta$, we have:
+     $$\mathbb{E}[M_{t+1} - M_t \mid \mathcal{F}_t] \le (X_t - \delta) - X_t + \delta = 0$$
+   Since the conditional expectation is $\le 0$ on both partitions, $(M_t)_{t \ge 0}$ is a supermartingale with respect to $(\mathcal{F}_t)$.
+3. **Bounded Expectation along Stopped Trajectory:**
+   By the supermartingale property, $\mathbb{E}[M_t] \le \mathbb{E}[M_0]$ for all finite horizons $t$:
+   $$\mathbb{E}[M_t] = \mathbb{E}[X_{t \land T}] + \delta \cdot \mathbb{E}[t \land T] \le \mathbb{E}[M_0] = X_0$$
+4. **Positivity and Inequality Isolation:**
+   Since $X$ is non-negative, $X_{t \land T} \ge 0$ almost surely, which implies:
+   $$\delta \cdot \mathbb{E}[t \land T] \le \mathbb{E}[X_{t \land T}] + \delta \cdot \mathbb{E}[t \land T] \le X_0 \implies \mathbb{E}[t \land T] \le \frac{X_0}{\delta}$$
+5. **Monotone Convergence Theorem Limit ($t \to \infty$):**
+   The sequence of non-negative random variables $Z_t = t \land T$ is monotonically increasing ($Z_t \le Z_{t+1}$) and converges pointwise to $T$ as $t \to \infty$.
+   By the Beppo Levi / Monotone Convergence Theorem:
+   $$\mathbb{E}[T] = \mathbb{E}\left[ \lim_{t \to \infty} (t \land T) \right] = \lim_{t \to \infty} \mathbb{E}[t \land T] \le \frac{X_0}{\delta}$$
+   Since $X_0 < \infty$ and $\delta > 0$, $\mathbb{E}[T] < \infty$, which additionally implies $\mathbb{P}(T < \infty) = 1$. $\blacksquare$
+
+#### Step K: First-Principles Runtime Derivation of (1+1)-EA on OneMax
+
+Let the current state be $x_t \in \{0, 1\}^n$ with $k = \sum_{i=1}^n x_i$ ones and $n - k$ zeros ($X_t = n - k$).
+1. **Transition Probabilities:**
+   Mutation flips each bit independently with probability $p = 1/n$.
+   An offspring $x'$ is accepted if $\text{OneMax}(x') \ge \text{OneMax}(x)$.
+   To reduce the distance by $j \ge 1$, we must flip $j$ zero-bits into ones while flipping at most $j - 1$ one-bits into zeros.
+2. **Lower Bounding Single-Bit Improvement ($j = 1$):**
+   The event $E_1$ of flipping exactly one zero-bit and zero one-bits has probability:
+   $$\mathbb{P}(E_1) = \binom{n - k}{1} \frac{1}{n} \left(1 - \frac{1}{n}\right)^{n - 1} = \frac{n - k}{n} \left(1 - \frac{1}{n}\right)^{n - 1}$$
+   Using the standard inequality $(1 - 1/n)^{n-1} \ge 1/e$ for all $n \ge 1$:
+   $$\mathbb{P}(E_1) \ge \frac{n - k}{e n} = \frac{X_t}{e n}$$
+3. **Evaluating Drift:**
+   Since any other favorable mutation only increases the step size $X_t - X_{t+1} \ge 1$:
+   $$\mathbb{E}[X_t - X_{t+1} \mid X_t] \ge 1 \cdot \mathbb{P}(E_1) \ge \frac{X_t}{e n}$$
+4. **Additive Drift Step-by-Step Summation:**
+   Partition the trajectory into fitness levels $k \in \{0, 1, \dots, n-1\}$.
+   On level $k$, distance is $X_t = n - k$. The expected waiting time $T_k$ to escape level $k$ is bounded by:
+   $$\mathbb{E}[T_k] \le \frac{1}{\mathbb{P}(E_1)} \le \frac{e n}{n - k}$$
+   Summing across all levels from initial state $X_0 \le n$:
+   $$\mathbb{E}[T] = \sum_{k=0}^{n-1} \mathbb{E}[T_k] \le \sum_{k=0}^{n-1} \frac{e n}{n - k} = e n \sum_{j=1}^n \frac{1}{j} = e n H_n$$
+   Since the $n$-th harmonic number satisfies $H_n = \ln n + \gamma + O(1/n)$ (Euler-Mascheroni constant $\gamma \approx 0.5772$):
+   $$\mathbb{E}[T] \le e n (\ln n + 1) = e n \ln n + O(n) = \Theta(n \ln n) \quad \blacksquare$$
 
 ---
 

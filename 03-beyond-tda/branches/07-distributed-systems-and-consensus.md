@@ -121,6 +121,65 @@ Because $p_1$ and $p_2$ operate on disjoint local states and distinct messages, 
 
 **Conclusion:** An adversary scheduling messages can repeatedly locate the critical configuration and delay event $e$, keeping the protocol in a bivalent configuration forever. Hence, deterministic termination is impossible. $\blacksquare$
 
+#### Step I & J: Rigorous Complete Proof of the FLP Impossibility Theorem
+
+**Theorem 2.2.1 (Fischer, Lynch, Paterson 1985).**
+In an asynchronous network of $N \ge 2$ processes where at most one process may fail by crashing (unannounced stop), there exists no deterministic consensus protocol that satisfies Agreement, Validity, and Guaranteed Termination.
+
+*Complete Step-by-Step Proof:*
+1. **Model & Assumptions (Step I):**
+   - **Processes:** Set $\Pi = \{p_1, \dots, p_N\}$. Each process is a deterministic state machine with internal state $s_i$.
+   - **Message Buffer:** A multiset $\mathcal{M}$ of pending messages $(p, m)$ where $p \in \Pi$ is the destination and $m \in \Sigma^*$ is the message content.
+   - **Asynchrony:** Message delay is finite but arbitrarily long. The scheduler chooses which message $(p, m) \in \mathcal{M}$ is delivered next.
+   - **Crash Model:** At most one process may crash, after which it ceases taking steps forever.
+   - **Validity:** If all processes begin with input $v \in \{0, 1\}$, any decided value must be $v$.
+   - **Agreement:** No two processes decide different values.
+2. **Configuration Space & Valence:**
+   A global configuration $C = ((s_1, \dots, s_N), \mathcal{M})$ transitions via step $e = (p, m)$ to $e(C)$.
+   Let $\operatorname{decisions}(C) \subseteq \{0, 1\}$ be the set of decision values reachable from $C$ in all possible fair continuations.
+   - $C$ is **0-valent** if $\operatorname{decisions}(C) = \{0\}$.
+   - $C$ is **1-valent** if $\operatorname{decisions}(C) = \{1\}$.
+   - $C$ is **bivalent** if $\operatorname{decisions}(C) = \{0, 1\}$.
+3. **Lemma 1: Existence of an Initial Bivalent Configuration:**
+   Suppose for contradiction that all $2^N$ initial configurations are univalent.
+   By Validity, $(0, 0, \dots, 0)$ is 0-valent, and $(1, 1, \dots, 1)$ is 1-valent.
+   Order initial configurations in a chain where adjacent configurations $C_0$ and $C_0'$ differ only by the input of process $p_k$.
+   There must exist adjacent $C_0$ (0-valent) and $C_0'$ (1-valent).
+   Consider an execution where $p_k$ is crashed from the beginning.
+   Processes in $\Pi \setminus \{p_k\}$ cannot distinguish $C_0$ from $C_0'$, because their inputs, states, and message buffers are identical.
+   Under identical message delivery scheduling, $\Pi \setminus \{p_k\}$ must reach identical decisions in both runs:
+   - If decision is 0, it contradicts 1-valence of $C_0'$.
+   - If decision is 1, it contradicts 0-valence of $C_0$.
+   Hence, there must exist an initial configuration $C_0$ that is bivalent!
+4. **Lemma 2: Diamond Commutativity of Disjoint Events:**
+   Let $e_1 = (p_1, m_1)$ and $e_2 = (p_2, m_2)$ be two applicable events with $p_1 \ne p_2$.
+   Since $p_1$ and $p_2$ modify disjoint state registers and process distinct messages from $\mathcal{M}$:
+   $$e_1(e_2(C)) = e_2(e_1(C))$$
+5. **Lemma 3: Non-Terminating Bivalent Step Reachability (The Core Step J Induction):**
+   Let $C$ be any bivalent configuration, and let $e = (p, m)$ be an applicable event.
+   Let $\mathcal{C}$ be the set of configurations reachable from $C$ without delivering $e$, and define $\mathcal{D} = \{e(D) : D \in \mathcal{C}\}$.
+   We claim that $\mathcal{D}$ contains at least one bivalent configuration.
+   *Proof by Contradiction:*
+   Suppose every configuration in $\mathcal{D}$ is univalent.
+   Since $C$ is bivalent, both 0 and 1 are reachable from $C$. Thus $\mathcal{D}$ must contain both a 0-valent configuration and a 1-valent configuration.
+   Since $\mathcal{C}$ is connected by single-event steps, there must exist configurations $C_1, C_2 \in \mathcal{C}$ and an event $e' = (p', m')$ such that:
+   $$C_2 = e'(C_1), \qquad e(C_1) \text{ is } 0\text{-valent}, \qquad e(C_2) = e(e'(C_1)) \text{ is } 1\text{-valent}$$
+   We analyze the destination processes of $e$ and $e'$:
+   - **Subcase A ($p \ne p'$):**
+     By Diamond Commutativity, $e(e'(C_1)) = e'(e(C_1))$.
+     Since $e(C_1)$ is 0-valent, any configuration reachable from it—including $e'(e(C_1))$—must be 0-valent.
+     However, $e(e'(C_1))$ is 1-valent! Contradiction!
+   - **Subcase B ($p = p'$):**
+     Consider an execution where process $p$ crashes immediately after configuration $C_1$.
+     By assumption of 1-crash tolerance, the remaining $N - 1$ processes in $\Pi \setminus \{p\}$ must still be able to decide.
+     Let $\sigma$ be a finite sequence of events involving only $\Pi \setminus \{p\}$ that leads from $C_1$ to a decided configuration $C^*$.
+     Since $\sigma$ contains no steps of process $p$, events $e$ and $e'$ commute with every step in $\sigma$.
+     Applying $e$ to $C^*$ must yield the same decision as $e(C_1)$ (0-valent), but applying $e'$ and then $e$ must yield the decision of $e(e'(C_1))$ (1-valent).
+     Both are reachable from $C^*$, contradicting that $C^*$ is a decided configuration!
+6. **Synthesis:**
+   Starting from initial bivalent $C_0$, an adversarial scheduler can perpetually choose an event $e$ and a finite path to another bivalent configuration $C' \in \mathcal{D}$.
+   The protocol remains bivalent indefinitely without ever reaching a decision, proving that deterministic consensus is impossible in an asynchronous network under crash faults. $\blacksquare$
+
 ### 2.3 Bypassing FLP in Modern Systems
 
 1. **Partial Synchrony (Dwork, Lynch, Stockmeyer 1988 - DLS)**: The network is asynchronous initially, but after an unknown **Global Stabilization Time (GST)**, message delays are bounded by $\Delta$. Algorithms guarantee safety at all times, and guarantee liveness after GST.
@@ -292,6 +351,53 @@ Created by Diego Ongaro and John Ousterhout (Stanford, 2014), **Raft** achieves 
 4. **Leader Completeness**: If a log entry is committed in a given term, that entry will be present in the logs of the leaders for all higher-numbered terms.
    - Enforced by candidate voting rule: an acceptor denies its vote if the candidate's log is less up-to-date than its own ($\text{lastTerm}_{\text{candidate}} < \text{lastTerm}_{\text{voter}}$ or terms equal and $\text{lastIndex}_{\text{candidate}} < \text{lastIndex}_{\text{voter}}$).
 
+#### Step D: Worked Execution Trace of Raft 5-Node Cluster Under 3-vs-2 Partition and Reconciliation
+
+Consider a 5-node cluster $\{N_0, N_1, N_2, N_3, N_4\}$ initialized in Term 1 with Leader $N_0$:
+- Committed log up to index 2: `[(T1, I1, "x=1"), (T1, I2, "y=2")]` on all nodes.
+- Quorum size required for commit: $\lfloor 5/2 \rfloor + 1 = 3$.
+
+**1. Network Partition Injected:**
+The network splits into two disjoint partitions:
+- **Majority Group:** $\{N_0, N_1, N_2\}$ (3 nodes)
+- **Minority Group:** $\{N_3, N_4\}$ (2 nodes)
+
+**2. Client Submissions during Partition:**
+- **In Majority Group:**
+  Client submits command `"SET z = 3"` to $N_0$.
+  $N_0$ appends entry `(T1, I3, "z=3")` to its log.
+  $N_0$ broadcasts `AppendEntries` to $N_1$ and $N_2$.
+  Both $N_1$ and $N_2$ replicate the entry and reply with success.
+  Replication count is 3 ($N_0, N_1, N_2$), which satisfies majority quorum $\ge 3$.
+  $N_0$ advances `commitIndex = 3` and applies `"z=3"` to its state machine.
+- **In Minority Group:**
+  $N_3$ times out (receiving no heartbeats from $N_0$).
+  $N_3$ increments term to Term 2, transitions to CANDIDATE, and votes for itself.
+  $N_3$ requests vote from $N_4$. $N_4$ grants vote (term 2 > term 1).
+  Total votes for $N_3$ is 2 ($N_3, N_4$).
+  Since $2 < 3$, $N_3$ CANNOT achieve majority quorum and CANNOT become leader.
+  $N_3$ times out again, increments term to Term 3, but remains stuck in election loop.
+  Any speculative write received by minority is never committed.
+
+**3. Partition Heals and Reconciliation Occurs:**
+- Communication is fully restored.
+- $N_0$ sends `AppendEntries(term=1)` to $N_3$.
+- $N_3$ sees Term 1, but $N_3$'s current term is 3 ($3 > 1$).
+  $N_3$ rejects `AppendEntries` with `term=3`.
+- $N_0$ receives rejection indicating a higher term exists, steps down to FOLLOWER, and updates its term to 3.
+- An election is triggered:
+  - $N_1$ increments term to 4, becomes candidate, and requests votes.
+  - $N_1$'s log contains committed entry at index 3 with Term 1.
+  - $N_3$ and $N_4$'s logs only extend to index 2.
+  - By the **Leader Completeness Rule**, $N_3$ and $N_4$ check log up-to-dateness: $N_1$'s last log index is 3 vs their 2.
+  - Both $N_3$ and $N_4$ grant votes to $N_1$.
+  - $N_1$ collects 4 votes ($N_0, N_1, N_3, N_4$) and becomes Leader for Term 4!
+- **Log Reconciliation:**
+  $N_1$ sends `AppendEntries` with `prevLogIndex=2, prevLogTerm=1, entries=[(T1, I3, "z=3")]` to $N_3$ and $N_4$.
+  $N_3$ and $N_4$ verify their log entry at index 2 matches Term 1, accept the entry at index 3, and advance their `commitIndex` to 3.
+  All 5 nodes now possess byte-identical logs and identical KV state machines:
+  `{"x": 1, "y": 2, "z": 3}`.
+
 ---
 
 ## 6. Practical Byzantine Fault Tolerance (PBFT)
@@ -333,6 +439,33 @@ When the primary replica fails, delays requests, or attempts equivocation:
 2. The new primary for view $v+1$ collects a **View-Change Certificate** containing $2f + 1$ valid view-change messages from distinct replicas.
 3. The new primary synthesizes a $\langle \text{NEW-VIEW} \rangle$ message containing all verified certificates.
 4. Because any committed transaction possessed a prepared certificate held by at least $f+1$ honest nodes, and the view-change quorum intersects those honest nodes in at least one honest replica, **no committed state machine command is ever lost during a view change**.
+
+#### Step K: Message Complexity Derivation of PBFT Normal Case vs. View Change
+
+**1. Normal-Case Operation Complexity:**
+Let $N = 3f + 1$ denote the number of replicas.
+Tracing the 3-phase commit path for a single client request $m$:
+- **Pre-Prepare Phase:** Primary node multicasts `<<PRE-PREPARE, v, n, d>, m>` to all $N - 1$ backup replicas:
+  $$\text{Messages} = N - 1 = O(N)$$
+- **Prepare Phase:** Each backup replica validates the pre-prepare digest and multicasts `<PREPARE, v, n, d, i>` to all other $N - 1$ replicas.
+  With $N$ total replicas sending to $N - 1$ peers:
+  $$\text{Messages} = N(N - 1) = O(N^2)$$
+- **Commit Phase:** Each prepared replica multicasts `<COMMIT, v, n, d, i>` to all other replicas:
+  $$\text{Messages} = N(N - 1) = O(N^2)$$
+- **Reply Phase:** Each replica executing the operation sends a `<REPLY, v, t, c, i, r>` directly to the client:
+  $$\text{Messages} = N = O(N)$$
+- **Total Normal-Path Message Complexity:**
+  $$T_{\text{normal}}(N) = (N - 1) + N(N - 1) + N(N - 1) + N = 2N^2 - 1 = O(N^2)$$
+  In contrast to synchronous systems where $O(N)$ suffices, the quadratic $O(N^2)$ term arises from the all-to-all cross-verification necessary to defeat Byzantine equivocation.
+
+**2. View-Change Protocol Complexity:**
+When primary $p$ is suspected of Byzantine fault:
+- **View-Change Broadcast:** Each backup replica broadcasts $\langle \text{VIEW-CHANGE}, v+1, n, \mathcal{C}, \mathcal{P}, i \rangle$ to all $N - 1$ replicas:
+  $$N \times (N - 1) = O(N^2) \text{ messages}$$
+  However, each message payload contains the set of prepared certificates $\mathcal{P}$ across checkpoint window $W$. If $W$ contains up to $K$ entries, the payload size is $O(K \cdot N)$.
+- **New-View Broadcast:** The newly designated primary $p' = (v+1) \bmod N$ collects $2f + 1$ view-change messages into set $\mathcal{V}$, computes stable checkpoint and pre-prepare assignments, and multicasts $\langle \text{NEW-VIEW}, v+1, \mathcal{V}, \mathcal{Q} \rangle$ to all $N$ replicas:
+  $$N \times |\mathcal{V}| = O(N \cdot (N \cdot K)) = O(K \cdot N^2) \text{ message bits}$$
+- If view change fails (e.g. multiple successive Byzantine primaries), the message complexity over view changes scales as $O(N^3)$, explaining why PBFT clusters are historically restricted to $N \le 16$ nodes in production systems (e.g., Hyperledger Fabric). $\blacksquare$
 
 ---
 
@@ -506,7 +639,7 @@ Fischer, Lynch, and Paterson (1985) established that deterministic consensus is 
 
 ## 13. Graded Problem Set (Levels 0–5) with Complete Step-by-Step Proofs
 
-### Exercise 1: Vector Clock Concurrency Verification
+### Exercise 1 (Level 0 — Warmup: Vector Clock Concurrency Verification)
 **Problem**: In a 3-process system ($P_1, P_2, P_3$), three events $a, b, c$ have the following vector clock timestamps:
 - $V(a) = [2, 1, 3]$
 - $V(b) = [3, 1, 4]$
@@ -552,7 +685,7 @@ Neither vector dominates the other. Therefore, **$b \parallel c$ (events $b$ and
 
 ---
 
-### Exercise 2: PBFT Quorum Intersection Proof
+### Exercise 2 (Level 1 — Foundational: PBFT Quorum Intersection Proof)
 **Problem**: In PBFT with $N = 3f + 1$ replicas, prove algebraically that any two quorums $Q_1$ and $Q_2$ of size $2f + 1$ must share at least one non-faulty (honest) replica, regardless of how the $f$ faulty replicas are distributed.
 
 <details>
@@ -580,7 +713,7 @@ Thus, the intersection $Q_1 \cap Q_2$ contains at least one guaranteed honest re
 
 ---
 
-### Exercise 3: Dijkstra Self-Stabilizing Invariant Proof
+### Exercise 3 (Level 2 — Application: Dijkstra Self-Stabilizing Invariant Proof)
 **Problem**: In Dijkstra's 4-machine token ring ($n = 4$) with $K \ge 4$, define a legitimate configuration. Prove that from the illegitimate configuration $X = (x_0, x_1, x_2, x_3) = (0, 1, 0, 1)$, only a finite number of transitions occur before reaching a legitimate state.
 
 <details>
@@ -614,7 +747,7 @@ The system has entered the legitimate set. Machine 0 will increment to 1, which 
 
 ---
 
-### Exercise 4 (Level 2: Distributed Impossibility — The FLP Commutativity Diamond Lemma)
+### Exercise 4 (Level 3 — Analysis: Distributed Impossibility — The FLP Commutativity Diamond Lemma)
 **Problem**: In the Fischer–Lynch–Paterson (FLP) impossibility proof, consider an asynchronous distributed system configuration $C$. Let $e_1 = (p_1, m_1)$ and $e_2 = (p_2, m_2)$ be two events occurring at distinct processes $p_1 \ne p_2$, both applicable to $C$.
 1. Prove the **Commutativity Diamond Lemma**: the event schedules $e_1 e_2$ and $e_2 e_1$ are both applicable to $C$ and lead to the exact same resulting configuration: $e_2(e_1(C)) = e_1(e_2(C))$.
 2. Explain why this diamond property is the mathematical mechanism that allows an adversary to indefinitely postpone consensus termination without violating liveness.
@@ -650,7 +783,7 @@ Thus, the adversary can always find a critical step where applying $e$ maintains
 
 ---
 
-### Exercise 5 (Level 4: Consensus Protocols — Paxos Quorum Log Completeness Invariant)
+### Exercise 5 (Level 4 — Synthesis: Consensus Protocols — Paxos Quorum Log Completeness Invariant)
 **Problem**: In the Paxos consensus protocol, explain why a proposer in Phase 2 (Accept) is strictly forbidden from proposing its own client value if any acceptor in Phase 1b (Promise) responded with a previously accepted value. State the Paxos Invariant and prove that once a value $v$ is chosen at proposal number $n$, any proposal with number $n' > n$ must also propose $v$.
 
 <details>
@@ -690,7 +823,7 @@ By mathematical induction, no conflicting value can ever be proposed or chosen f
 
 ---
 
-### Exercise 6 (Level 5: Research Frontier — Nakamoto Selfish Mining Markov Chain)
+### Exercise 6 (Level 5 — Research Frontier: Nakamoto Selfish Mining Markov Chain)
 **Problem**: In Nakamoto consensus (Bitcoin), the Eyal & Sirer (2014) selfish mining attack shows that an adversarial mining cartel with hash power fraction $\alpha \in (0, 0.5)$ can earn revenue strictly exceeding its fair share $\alpha$.
 Draw the state transition diagram for the relative lead of the selfish pool's private chain over the public chain, derive the relative revenue formula, and compute the critical hash power threshold $\alpha^*$ above which selfish mining becomes strictly profitable.
 

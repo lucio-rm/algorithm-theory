@@ -223,6 +223,112 @@ Let $F$ be a quantifier-free formula in theory $T$, where satisfiability of conj
 2. **Soundness**: If the derivation reaches a state $\langle M, F \cup \{C_k\} \rangle$ containing a conflict at decision level 0, then $F$ is $T$-unsatisfiable.
 3. **Completeness**: If no transition applies and there is no conflict, $M$ defines a propositional valuation that is $T$-consistent, and $F$ is $T$-satisfiable.
 
+#### Step D: Worked Numerical Trace of 1-UIP Conflict Analysis in CDCL
+
+To observe how modern propositional solvers prune combinatorial search spaces, consider the formula $F = \bigwedge_{i=1}^8 c_i$ over 8 Boolean variables $x_1, \dots, x_8$:
+$$\begin{aligned}
+c_1 &= (\neg x_1 \vee x_2) \\
+c_2 &= (\neg x_1 \vee x_3) \\
+c_3 &= (\neg x_2 \vee \neg x_3 \vee x_4) \\
+c_4 &= (\neg x_4 \vee x_5 \vee x_7) \\
+c_5 &= (\neg x_4 \vee x_6) \\
+c_6 &= (\neg x_5 \vee \neg x_6) \\
+c_7 &= (\neg x_7 \vee x_8) \\
+c_8 &= (\neg x_8 \vee \neg x_1)
+\end{aligned}$$
+
+##### Execution Trace:
+1. **Decision Level 1**:
+   - The solver makes decision $x_7 = \text{False}$ (annotated $\neg x_7@1$).
+   - Unit propagation inspects watched lists: clause $c_4$ becomes $(\neg x_4 \vee x_5)$, clause $c_7$ is satisfied. No unit clause exists. Decision level 1 is quiescent.
+   - Trail $M = [\neg x_7@1]$.
+
+2. **Decision Level 2**:
+   - The solver makes decision $x_1 = \text{True}$ (annotated $x_1@2$).
+   - **Unit Propagation (BCP)**:
+     - Clause $c_1 = (\neg x_1 \vee x_2)$: since $x_1 = 1$, literal $\neg x_1 = 0$, forcing $x_2 = 1@2$ with antecedent $c_1$.
+     - Clause $c_2 = (\neg x_1 \vee x_3)$: since $x_1 = 1$, forcing $x_3 = 1@2$ with antecedent $c_2$.
+     - Clause $c_3 = (\neg x_2 \vee \neg x_3 \vee x_4)$: since $x_2 = 1$ and $x_3 = 1$, both $\neg x_2 = 0$ and $\neg x_3 = 0$, forcing $x_4 = 1@2$ with antecedent $c_3$.
+     - Clause $c_4 = (\neg x_4 \vee x_5 \vee x_7)$: since $x_4 = 1$ ($\neg x_4 = 0$) and $x_7 = 0$ from Level 1, this forces $x_5 = 1@2$ with antecedent $c_4$.
+     - Clause $c_5 = (\neg x_4 \vee x_6)$: since $x_4 = 1$, forcing $x_6 = 1@2$ with antecedent $c_5$.
+     - Clause $c_6 = (\neg x_5 \vee \neg x_6)$: both literals evaluate to false ($x_5 = 1 \implies \neg x_5 = 0$ and $x_6 = 1 \implies \neg x_6 = 0$).
+     - **Conflict detected**: Clause $c_6$ is falsified!
+
+##### Implication Graph Construction:
+At conflict, the implication graph $G = (V_G, E_G)$ consists of:
+- Decision nodes: $(\neg x_7, \delta=1)$, $(x_1, \delta=2)$.
+- Implied nodes:
+  - $(x_1, 2) \xrightarrow{c_1} (x_2, 2)$
+  - $(x_1, 2) \xrightarrow{c_2} (x_3, 2)$
+  - $(x_2, 2) \xrightarrow{c_3} (x_4, 2)$ and $(x_3, 2) \xrightarrow{c_3} (x_4, 2)$
+  - $(x_4, 2) \xrightarrow{c_4} (x_5, 2)$ and $(\neg x_7, 1) \xrightarrow{c_4} (x_5, 2)$
+  - $(x_4, 2) \xrightarrow{c_5} (x_6, 2)$
+  - $(x_5, 2) \xrightarrow{c_6} \kappa$ and $(x_6, 2) \xrightarrow{c_6} \kappa$ (where $\kappa$ is the conflict node).
+
+##### Backward Resolution & 1-UIP Identification:
+The First Unique Implication Point (1-UIP) is the single node at the current decision level ($\delta = 2$) through which all paths from the decision $(x_1, 2)$ to $\kappa$ must pass, closest to the conflict.
+Inspecting the graph:
+- Paths from $x_1$ to $\kappa$:
+  1. $x_1 \to x_2 \to x_4 \to x_5 \to \kappa$
+  2. $x_1 \to x_3 \to x_4 \to x_5 \to \kappa$
+  3. $x_1 \to x_2 \to x_4 \to x_6 \to \kappa$
+  4. $x_1 \to x_3 \to x_4 \to x_6 \to \kappa$
+All paths converge at node $x_4$. Thus $x_4$ dominates $\kappa$, making $x_4$ the **1-UIP**.
+
+We derive the asserting clause by backward resolution from the conflict clause $c_6$:
+1. $C_0 = c_6 = (\neg x_5 \vee \neg x_6)$.
+   - Literals at decision level 2: $\{\neg x_5, \neg x_6\}$ (count = 2 > 1).
+   - Most recently assigned literal: $x_6$ (antecedent $c_5 = \neg x_4 \vee x_6$).
+2. Resolve $C_0$ with antecedent $c_5$ on variable $x_6$:
+   $$C_1 = \operatorname{Res}(C_0, c_5, x_6) = (\neg x_5) \vee (\neg x_4)$$
+   - Literals at decision level 2: $\{\neg x_5, \neg x_4\}$ (count = 2 > 1).
+   - Most recently assigned remaining literal at level 2: $x_5$ (antecedent $c_4 = \neg x_4 \vee x_5 \vee x_7$).
+3. Resolve $C_1$ with antecedent $c_4$ on variable $x_5$:
+   $$C_2 = \operatorname{Res}(C_1, c_4, x_5) = (\neg x_4) \vee (\neg x_4 \vee x_7) = (\neg x_4 \vee x_7)$$
+   - Literals at decision level 2: exactly **one** literal, $\neg x_4$.
+   - Literals at prior decision levels: $x_7$ (decision level 1).
+
+##### Learned Clause & Non-Chronological Backjump:
+- **Learned Clause**: $C_{\text{learned}} = (\neg x_4 \vee x_7)$.
+- **Backjump Level Calculation**:
+  $$\text{bround} = \max \{ \text{level}(l) : l \in C_{\text{learned}} \setminus \{\neg x_4\} \} = \text{level}(x_7) = 1$$
+- The solver backjumps non-chronologically from Level 2 to Level 1.
+- All assignments made at Level 2 ($x_1, x_2, x_3, x_4, x_5, x_6$) are cancelled.
+- At Level 1, $x_7 = \text{False}$, so $C_{\text{learned}}$ becomes unit for $\neg x_4$.
+- The solver immediately infers $x_4 = \text{False}@1$ with antecedent $C_{\text{learned}}$, avoiding any future exploration of the subspace where $x_4 = \text{True} \wedge x_7 = \text{False}$.
+
+#### Step K: Complexity Derivation — Worst-Case Exponential vs. 2WL Unit Propagation Practical Efficiency
+
+##### 1. Theoretical Worst-Case Resolution Lower Bound:
+Boolean Satisfiability is NP-complete (Cook 1971; Levin 1973). Any deterministic CDCL execution corresponds to a Directed Acyclic Graph (DAG) Resolution derivation of the empty clause $\bot$ from $F \cup \mathcal{C}_{\text{learned}}$.
+
+**Theorem (Håken 1985; Urquhart 1987).**
+For the Pigeonhole Principle formula $\text{PHP}_{n}^{n+1}$ asserting that $n+1$ pigeons can be placed into $n$ holes without sharing:
+$$\text{Size}(\Pi_{\text{Resolution}}(\text{PHP}_n^{n+1})) = 2^{\Omega(n)}$$
+Because CDCL without extended resolution simulates general resolution, its worst-case runtime on $\text{PHP}_n^{n+1}$ and random 3-SAT formulas at the phase transition density $\alpha = m/n \approx 4.26$ is strictly bounded below by $2^{\Omega(n)}$.
+
+##### 2. Practical Polynomial Efficiency: The Two-Watched-Literals (2WL) Invariant:
+In classical DPLL (e.g., Davis-Putnam-Loveland 1962), unit propagation maintains a literal counter for each clause $C$, counting active unassigned and true literals.
+- When literal $l$ is set to false, every clause containing $l$ must decrement its counter. For a formula with $M$ clauses and total length $L = \sum_{C} |C|$, assigning a variable requires scanning all occurrences of $l$, costing $O(\operatorname{deg}(l))$.
+- Crucially, when backtracking across $k$ variables, every counter change must be reversed, costing $\sum_{i=1}^k O(\operatorname{deg}(l_i))$. On deep backtracks, this creates massive overhead.
+
+In 1999–2001, Moskewicz, Madigan, Zhao, Zhang, and Malik introduced the **Two-Watched-Literals (2WL)** data structure in the Chaff SAT solver:
+1. **Invariant**: In every non-unit, non-satisfied clause $C$, exactly two distinct literals $w_1, w_2 \in C$ are designated as "watched".
+   $$\text{val}(w_1) \ne 0 \quad \text{and} \quad \text{val}(w_2) \ne 0 \quad (\text{or one is satisfied})$$
+2. **Backtrack Invariance ($O(1)$ Backtracking)**:
+   When a variable is unassigned during backjumping, **no watched pointers need to be moved**. The fact that $w_1$ or $w_2$ was falsified and now becomes unassigned does not violate the condition that $w_1$ is not false! Thus:
+   $$\text{Cost of backjumping across } k \text{ decision levels} = O(k) \quad \text{(independent of formula size } M \text{ and length } L\text{)}$$
+3. **Propagation Amortized Complexity**:
+   A clause $C$ is inspected **only when one of its two watched literals is falsified**. If literal $l$ is set to true (falsifying $\neg l$), only the watch list $W(\neg l)$ is traversed.
+   - For each clause $C \in W(\neg l)$, the solver seeks a replacement literal $l' \in C \setminus \{w_1, w_2\}$ such that $\text{val}(l') \ne 0$.
+   - If found, $C$ is moved from $W(\neg l)$ to $W(l')$.
+   - If no replacement exists and the other watched literal $w_2$ is unassigned, $w_2$ is immediately unit-propagated.
+   - If $w_2$ is already falsified, a conflict is detected.
+
+On industrial benchmarks where clause sizes range from 3 to $10^4$ (after learning), the average clause is examined in only $\frac{2}{|C|}$ of variable assignments. Combined with VSIDS (Variable State Independent Decaying Sum) activity decay:
+$$A(x) \leftarrow A(x) + 1, \qquad A(v) \leftarrow A(v) \cdot \lambda \quad (\lambda \approx 0.95)$$
+the solver concentrates decisions on the dynamic conflict sub-graph, achieving near-linear empirical runtime $O((N + M)^{1.2})$ on vast classes of industrial hardware and software verification problems.
+
 ---
 
 ### 3.2 The Nelson-Oppen Combination Framework
@@ -259,6 +365,106 @@ Let $T_1$ and $T_2$ be signature-disjoint, stably infinite theories with sound a
 2. The purified conjunction $\phi_1 \wedge \phi_2$ is $(T_1 \cup T_2)$-satisfiable if and only if there exists an equivalence relation $E$ on $V$ (an *arrangement*) such that:
    $$\phi_1 \wedge \text{arr}(V, E) \text{ is } T_1\text{-satisfiable} \quad \text{and} \quad \phi_2 \wedge \text{arr}(V, E) \text{ is } T_2\text{-satisfiable}$$
    where $\text{arr}(V, E) = \bigwedge_{(u, v) \in E} (u = v) \wedge \bigwedge_{(u, v) \notin E} (u \ne v)$.
+
+#### Step I & J: Complete Proof of the Nelson-Oppen Theory Combination Completeness Theorem
+
+We provide the complete mathematical proof of Theorem 3.2 for two signature-disjoint, stably infinite theories $T_1, T_2$ over signatures $\Sigma_1, \Sigma_2$ ($\Sigma_1 \cap \Sigma_2 = \emptyset$).
+
+##### Theorem Statement:
+Let $\phi = \phi_1 \wedge \phi_2$ be a purified conjunction of literals where $\phi_i$ is a $\Sigma_i$-formula, and let $V = \operatorname{vars}(\phi_1) \cap \operatorname{vars}(\phi_2)$.
+Then $\phi_1 \wedge \phi_2$ is $(T_1 \cup T_2)$-satisfiable if and only if there exists an equivalence relation $E$ on $V$ (an *arrangement*) such that:
+$$\phi_1 \wedge \text{arr}(V, E) \text{ is } T_1\text{-satisfiable} \quad \text{and} \quad \phi_2 \wedge \text{arr}(V, E) \text{ is } T_2\text{-satisfiable}$$
+where $\operatorname{arr}(V, E) = \bigwedge_{(u, v) \in E} (u = v) \wedge \bigwedge_{(u, v) \notin E} (u \ne v)$.
+
+##### Proof:
+
+**$(\implies)$ Soundness (Necessity):**
+Assume $\phi_1 \wedge \phi_2$ is $(T_1 \cup T_2)$-satisfiable.
+Then there exists a structure $\mathcal{M} = (D, I)$ over $\Sigma_1 \cup \Sigma_2$ such that $\mathcal{M} \models T_1$, $\mathcal{M} \models T_2$, and $\mathcal{M} \models \phi_1 \wedge \phi_2$.
+Define an equivalence relation $E_{\mathcal{M}}$ on $V$ by:
+$$(u, v) \in E_{\mathcal{M}} \iff \mathcal{M}(u) = \mathcal{M}(v)$$
+By construction of $E_{\mathcal{M}}$, for all $(u, v) \in E_{\mathcal{M}}$ we have $\mathcal{M} \models (u = v)$, and for all $(u, v) \notin E_{\mathcal{M}}$ we have $\mathcal{M} \models (u \ne v)$.
+Hence $\mathcal{M} \models \operatorname{arr}(V, E_{\mathcal{M}})$.
+Restricting $\mathcal{M}$ to signature $\Sigma_1$ yields $\mathcal{M}|_{\Sigma_1} \models T_1 \wedge \phi_1 \wedge \operatorname{arr}(V, E_{\mathcal{M}})$.
+Restricting $\mathcal{M}$ to signature $\Sigma_2$ yields $\mathcal{M}|_{\Sigma_2} \models T_2 \wedge \phi_2 \wedge \operatorname{arr}(V, E_{\mathcal{M}})$.
+Thus the arrangement $E_{\mathcal{M}}$ satisfies the condition. $\checkmark$
+
+---
+
+**$(\impliedby)$ Completeness (Sufficiency via Model Amalgamation):**
+Assume there exists an equivalence relation $E$ on $V$ such that:
+1. There exists a model $\mathcal{A} \models T_1$ such that $\mathcal{A} \models \phi_1 \wedge \operatorname{arr}(V, E)$.
+2. There exists a model $\mathcal{B} \models T_2$ such that $\mathcal{B} \models \phi_2 \wedge \operatorname{arr}(V, E)$.
+
+We construct a joint model $\mathcal{M} \models T_1 \cup T_2$ satisfying $\phi_1 \wedge \phi_2$ through five structural steps:
+
+**Step 1: Application of Stable Infinity to Equalize Cardinalities.**
+By definition, theories $T_1$ and $T_2$ are stably infinite. Since $\phi_1 \wedge \operatorname{arr}(V, E)$ is $T_1$-satisfiable, it possesses a model $\mathcal{A}$ of infinite cardinality.
+Similarly, $\phi_2 \wedge \operatorname{arr}(V, E)$ possesses a model $\mathcal{B}$ of infinite cardinality.
+By the downward and upward Löwenheim-Skolem theorems of first-order logic, any infinite model of a countable theory can be elementary-equivalent to a model of any infinite cardinality $\kappa \ge \max(|\Sigma_1|, |\Sigma_2|, \aleph_0)$.
+Therefore, without loss of generality, we choose models $\mathcal{A}$ and $\mathcal{B}$ having identical infinite cardinality:
+$$|\operatorname{dom}(\mathcal{A})| = |\operatorname{dom}(\mathcal{B})| = \kappa$$
+
+**Step 2: Partition Alignment over Shared Variables.**
+Consider the valuations of the shared variables $V$ in $\mathcal{A}$ and $\mathcal{B}$:
+- Since $\mathcal{A} \models \operatorname{arr}(V, E)$, for any $u, v \in V$:
+  $$u^{\mathcal{A}} = v^{\mathcal{A}} \iff (u, v) \in E$$
+- Since $\mathcal{B} \models \operatorname{arr}(V, E)$, for any $u, v \in V$:
+  $$u^{\mathcal{B}} = v^{\mathcal{B}} \iff (u, v) \in E$$
+Therefore:
+$$u^{\mathcal{A}} = v^{\mathcal{A}} \iff u^{\mathcal{B}} = v^{\mathcal{B}}$$
+Let $V/E = \{ [v_1], [v_2], \dots, [v_k] \}$ be the set of equivalence classes of $V$ under $E$.
+The interpretation of $V$ in $\mathcal{A}$ is a finite subset $D_V^{\mathcal{A}} = \{ v_1^{\mathcal{A}}, \dots, v_k^{\mathcal{A}} \} \subseteq \operatorname{dom}(\mathcal{A})$ of cardinality $k = |V/E|$.
+The interpretation of $V$ in $\mathcal{B}$ is a finite subset $D_V^{\mathcal{B}} = \{ v_1^{\mathcal{B}}, \dots, v_k^{\mathcal{B}} \} \subseteq \operatorname{dom}(\mathcal{B})$ of cardinality $k = |V/E|$.
+
+**Step 3: Constructing a Domain Bijection.**
+Because $|D_V^{\mathcal{A}}| = |D_V^{\mathcal{B}}| = k$, the map $h_V: D_V^{\mathcal{A}} \to D_V^{\mathcal{B}}$ defined by:
+$$h_V(v^{\mathcal{A}}) = v^{\mathcal{B}} \quad \forall v \in V$$
+is a well-defined bijection between $D_V^{\mathcal{A}}$ and $D_V^{\mathcal{B}}$.
+Furthermore, the complement sets have equal infinite cardinality:
+$$|\operatorname{dom}(\mathcal{A}) \setminus D_V^{\mathcal{A}}| = \kappa - k = \kappa = \kappa - k = |\operatorname{dom}(\mathcal{B}) \setminus D_V^{\mathcal{B}}|$$
+Hence, $h_V$ can be extended to a full bijection:
+$$h: \operatorname{dom}(\mathcal{A}) \to \operatorname{dom}(\mathcal{B})$$
+such that $h(v^{\mathcal{A}}) = v^{\mathcal{B}}$ for all $v \in V$.
+
+**Step 4: Isomorphic Transport of Structure.**
+We transport the $\Sigma_2$-structure of $\mathcal{B}$ onto the domain $\operatorname{dom}(\mathcal{A})$ using the bijection $h$.
+Define a new structure $\mathcal{B}'$ with domain $\operatorname{dom}(\mathcal{B}') = \operatorname{dom}(\mathcal{A})$ as follows:
+- For each constant symbol $c \in \Sigma_2$:
+  $$c^{\mathcal{B}'} = h^{-1}(c^{\mathcal{B}})$$
+- For each $m$-ary function symbol $f \in \Sigma_2$ and $d_1, \dots, d_m \in \operatorname{dom}(\mathcal{A})$:
+  $$f^{\mathcal{B}'}(d_1, \dots, d_m) = h^{-1}\left( f^{\mathcal{B}}(h(d_1), \dots, h(d_m)) \right)$$
+- For each $m$-ary relation symbol $R \in \Sigma_2$ and $d_1, \dots, d_m \in \operatorname{dom}(\mathcal{A})$:
+  $$(d_1, \dots, d_m) \in R^{\mathcal{B}'} \iff (h(d_1), \dots, h(d_m)) \in R^{\mathcal{B}}$$
+By construction, $h$ is an isomorphism between $\mathcal{B}'$ and $\mathcal{B}$.
+Because isomorphism preserves all first-order satisfaction:
+$$\mathcal{B}' \models T_2 \quad \text{and} \quad \mathcal{B}' \models \phi_2 \wedge \operatorname{arr}(V, E)$$
+Moreover, for every shared variable $v \in V$:
+$$v^{\mathcal{B}'} = h^{-1}(v^{\mathcal{B}}) = h^{-1}(h(v^{\mathcal{A}})) = v^{\mathcal{A}}$$
+That is, $\mathcal{A}$ and $\mathcal{B}'$ agree identically on the interpretation of all shared variables $V$ on the shared carrier $D = \operatorname{dom}(\mathcal{A})$.
+
+**Step 5: Amalgamation into Joint Model $\mathcal{M}$.**
+We define the combined structure $\mathcal{M}$ over signature $\Sigma_1 \cup \Sigma_2$ with domain $D = \operatorname{dom}(\mathcal{A})$:
+- For any symbol $S \in \Sigma_1$: $S^{\mathcal{M}} = S^{\mathcal{A}}$.
+- For any symbol $S \in \Sigma_2$: $S^{\mathcal{M}} = S^{\mathcal{B}'}$.
+- For any variable $x \in \operatorname{vars}(\phi_1)$: $x^{\mathcal{M}} = x^{\mathcal{A}}$.
+- For any variable $y \in \operatorname{vars}(\phi_2) \setminus V$: $y^{\mathcal{M}} = y^{\mathcal{B}'}$.
+- For any shared variable $v \in V$: $v^{\mathcal{M}} = v^{\mathcal{A}} = v^{\mathcal{B}'}$.
+
+Since $\Sigma_1 \cap \Sigma_2 = \emptyset$, this definition is completely unambiguous.
+By the Reduct Lemma of model theory:
+- The $\Sigma_1$-reduct $\mathcal{M}|_{\Sigma_1} = \mathcal{A} \models T_1 \wedge \phi_1$.
+- The $\Sigma_2$-reduct $\mathcal{M}|_{\Sigma_2} = \mathcal{B}' \cong \mathcal{B} \models T_2 \wedge \phi_2$.
+
+Consequently:
+$$\mathcal{M} \models T_1 \cup T_2 \quad \text{and} \quad \mathcal{M} \models \phi_1 \wedge \phi_2$$
+proving that $\phi_1 \wedge \phi_2$ is $(T_1 \cup T_2)$-satisfiable. $\blacksquare$
+
+##### The Role of Convexity in Practical Algorithms:
+The amalgamation theorem guarantees completeness over *any* consistent arrangement $E$. However:
+- If a theory $T$ is **convex**, whenever $\Gamma \models_T \bigvee_{j=1}^k (x_j = y_j)$, there exists an index $j$ such that $\Gamma \models_T (x_j = y_j)$.
+  Therefore, no combinatorial branching is required: each theory can deterministically deduce and broadcast variable equalities, converging to the unique arrangement in polynomial time $O(|V|^3)$ equality propagations.
+- If either theory is **non-convex** (e.g., Linear Integer Arithmetic or Arrays), the solver must search over the Bell number $B(|V|)$ of possible equivalence relations, implemented in modern SMT via DPLL(T) case-splitting on equality literals $(x = y)$.
 
 ---
 
