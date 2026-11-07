@@ -11,6 +11,7 @@ import pathlib
 import sys
 import math
 import random
+import collections
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -462,6 +463,523 @@ class TestStage02AdvancedAlgorithms(unittest.TestCase):
         avg_stretch, is_dominating = frt.evaluate_expected_distortion(num_trees=25)
         self.assertTrue(is_dominating)
         self.assertLess(avg_stretch, 4.0 * math.log2(n_c))
+
+class TestStage03BeyondTDA(unittest.TestCase):
+    def test_quantum_computation(self):
+        qc_path = ROOT / "03-beyond-tda" / "branches" / "quantum_computation.py"
+        if not qc_path.exists():
+            self.skipTest("quantum_computation.py missing")
+        qc_mod = _load_mod("mod_qc", qc_path)
+
+        # 1. QuantumCircuit, normalization and Bell state
+        qc = qc_mod.QuantumCircuit(2)
+        self.assertTrue(qc.is_normalized())
+        qc.h(0)
+        qc.cnot(0, 1)
+        self.assertTrue(qc.is_normalized())
+        probs = qc.get_probabilities()
+        self.assertAlmostEqual(probs[0], 0.5, places=5)
+        self.assertAlmostEqual(probs[3], 0.5, places=5)
+
+        # 2. QFT & Inverse QFT exact reversibility on 3 qubits
+        qc3 = qc_mod.QuantumCircuit(3)
+        qc3.x(0)
+        qc_mod.quantum_fourier_transform(qc3, [0, 1, 2], inverse=False)
+        self.assertTrue(qc3.is_normalized())
+        for p in qc3.get_probabilities():
+            self.assertAlmostEqual(p, 0.125, places=5)
+        qc_mod.quantum_fourier_transform(qc3, [0, 1, 2], inverse=True)
+        p3_rev = qc3.get_probabilities()
+        self.assertAlmostEqual(p3_rev[1], 1.0, places=5)
+
+        # 3. Grover search (4-qubit space, target 11)
+        target = 11
+        oracle = lambda x: x == target
+        found, p_succ = qc_mod.grover_search(oracle, num_qubits=4)
+        self.assertEqual(found, target)
+        self.assertGreater(p_succ, 0.90)
+
+        # 4. Quantum Phase Estimation (phase 3/8 = 0.375)
+        theta_true = 3.0 / 8.0
+        theta_est = qc_mod.quantum_phase_estimation(theta_true, precision_qubits=3)
+        self.assertAlmostEqual(theta_est, theta_true, places=5)
+
+    def test_algebra_and_cryptography(self):
+        alg_path = ROOT / "03-beyond-tda" / "branches" / "algebra_and_cryptography.py"
+        if not alg_path.exists():
+            self.skipTest("algebra_and_cryptography.py missing")
+        alg_mod = _load_mod("mod_alg_crypto", alg_path)
+
+        # 1. Exact rational Gram-Schmidt orthogonality
+        basis = [[1, -1, 1], [1, 0, 1], [1, 1, 2]]
+        gs = alg_mod.ExactGramSchmidt(basis)
+        for i in range(3):
+            for j in range(i + 1, 3):
+                dp = alg_mod.dot_product(gs.b_star[i], gs.b_star[j])
+                self.assertEqual(dp, alg_mod.Fraction(0))
+
+        # 2. LLL basis reduction
+        unreduced = [[1, 1, 1], [-1, 0, 2], [3, 5, 6]]
+        lll = alg_mod.LLLBasisReduction(unreduced, delta=alg_mod.Fraction(3, 4))
+        self.assertTrue(lll.verify_invariants())
+        reduced = lll.get_reduced_basis()
+        self.assertEqual(len(reduced), 3)
+
+        # 3. Babai CVP nearest plane
+        target = [alg_mod.Fraction(21, 10), alg_mod.Fraction(19, 10), alg_mod.Fraction(20, 10)]
+        closest = alg_mod.babai_cvp_nearest_plane(reduced, target)
+        self.assertEqual(len(closest), 3)
+
+        # 4. AKS deterministic primality test
+        primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+        composites = [4, 6, 8, 9, 10, 12, 14, 15, 16, 18]
+        for p in primes:
+            self.assertTrue(alg_mod.aks_primality_test(p))
+        for c in composites:
+            self.assertFalse(alg_mod.aks_primality_test(c))
+
+        # 5. LWE toy cryptosystem
+        random.seed(42)
+        lwe = alg_mod.LearningWithErrorsToy(n=8, m=16, q=101, error_bound=1)
+        test_bits = [0, 1, 1, 0, 1, 0, 0, 1]
+        decrypted = [lwe.decrypt_bit(lwe.encrypt_bit(b)) for b in test_bits]
+        self.assertEqual(test_bits, decrypted)
+
+    def test_distributed_consensus(self):
+        dist_path = ROOT / "03-beyond-tda" / "branches" / "distributed_consensus.py"
+        if not dist_path.exists():
+            self.skipTest("distributed_consensus.py missing")
+        dist_mod = _load_mod("mod_dist_consensus", dist_path)
+
+        # 1. Vector Clock causality tracking & concurrency
+        vc_a = dist_mod.VectorClock("A", ["A", "B", "C"])
+        vc_b = dist_mod.VectorClock("B", ["A", "B", "C"])
+        vc_c = dist_mod.VectorClock("C", ["A", "B", "C"])
+        msg_a = vc_a.send_event()
+        vc_b.receive_event(msg_a)
+        self.assertTrue(vc_a.happens_before(vc_b))
+        vc_c.tick()
+        self.assertTrue(vc_b.are_concurrent(vc_c))
+
+        # 2. Raft cluster simulation
+        random.seed(123)
+        cluster = dist_mod.RaftClusterSimulator(num_nodes=5)
+        leader_found = False
+        for _ in range(50):
+            cluster.tick()
+            if any(n.role == "LEADER" for n in cluster.nodes):
+                leader_found = True
+                break
+        self.assertTrue(leader_found)
+        self.assertTrue(cluster.submit_command("SET x = 42"))
+        for _ in range(25):
+            cluster.tick()
+        self.assertTrue(cluster.verify_log_matching_invariant())
+
+        # 3. PBFT 3-phase commit with 1 Byzantine node
+        pbft = dist_mod.PBFTConsensusSimulator(num_nodes=4, max_faulty=1)
+        pbft.set_byzantine(3)
+        success = pbft.execute_transaction(seq_num=1, command="TRANSFER $100 FROM Alice TO Bob")
+        self.assertTrue(success)
+        self.assertEqual(len(pbft.executed_commands[0]), 1)
+
+        # 4. Dijkstra self-stabilizing ring
+        ring = dist_mod.DijkstraSelfStabilizingRing(num_nodes=5, num_states=6)
+        ring.set_arbitrary_state([1, 4, 2, 5, 3])
+        self.assertGreater(len(ring.privileged_nodes()), 1)
+        stabilized, _ = ring.stabilize()
+        self.assertTrue(stabilized)
+        self.assertEqual(len(ring.privileged_nodes()), 1)
+
+    def test_formal_verification(self):
+        fv_path = ROOT / "03-beyond-tda" / "branches" / "formal_verification.py"
+        if not fv_path.exists():
+            self.skipTest("formal_verification.py missing")
+        fv_mod = _load_mod("mod_formal_verif", fv_path)
+
+        # 1. CDCL SAT solver (SAT and PHP UNSAT)
+        sat_clauses = [[1, 2], [-1, 2], [-2, 3]]
+        solver_sat = fv_mod.CDCLSatSolver(num_vars=3, clauses=sat_clauses)
+        is_sat, assignment = solver_sat.solve()
+        self.assertTrue(is_sat)
+        self.assertTrue(assignment[2])
+        self.assertTrue(assignment[3])
+
+        unsat_clauses = [[1], [2], [-1, -2]]
+        solver_unsat = fv_mod.CDCLSatSolver(num_vars=2, clauses=unsat_clauses)
+        is_sat_u, _ = solver_unsat.solve()
+        self.assertFalse(is_sat_u)
+
+        # 2. Difference Logic Theory Solver (feasible and infeasible)
+        dl = fv_mod.DifferenceLogicTheorySolver(["x1", "x2", "x3"])
+        dl.add_constraint("x1", "x2", 3.0)
+        dl.add_constraint("x2", "x3", -1.0)
+        dl.add_constraint("x3", "x1", 5.0)
+        sat, res = dl.solve()
+        self.assertTrue(sat)
+        self.assertIsNotNone(res)
+
+        dl_inf = fv_mod.DifferenceLogicTheorySolver(["x1", "x2"])
+        dl_inf.add_constraint("x1", "x2", -2.0)
+        dl_inf.add_constraint("x2", "x1", 1.0)
+        sat_inf, cycle = dl_inf.solve()
+        self.assertFalse(sat_inf)
+        self.assertIsNotNone(cycle)
+
+        # 3. Interval Abstract Interpreter
+        ai = fv_mod.IntervalAbstractInterpreter()
+        inv = ai.analyze_counter_loop(init_val=0, upper_bound=100)
+        self.assertEqual(inv.low, 0)
+        self.assertGreaterEqual(inv.high, 100)
+
+        # 4. Separation Logic
+        h_total = fv_mod.SeparationLogicHeap({100: 42, 200: 99})
+        pred_100 = lambda h: h.satisfies_points_to(100, 42)
+        pred_200 = lambda h: h.satisfies_points_to(200, 99)
+        self.assertTrue(h_total.satisfies_star(pred_100, pred_200))
+
+    def test_cognitive_and_rl(self):
+        cog_path = ROOT / "03-beyond-tda" / "branches" / "cognitive_and_rl.py"
+        if not cog_path.exists():
+            self.skipTest("cognitive_and_rl.py missing")
+        cog_mod = _load_mod("mod_cog_rl", cog_path)
+
+        # 1. Hopfield attractor recall
+        pat1 = [1, 1, 1, 1, -1, -1, -1, -1]
+        pat2 = [1, -1, 1, -1, 1, -1, 1, -1]
+        hopfield = cog_mod.HopfieldNetwork(num_neurons=8)
+        hopfield.store_patterns([pat1, pat2])
+        noisy = list(pat1)
+        noisy[0] = -noisy[0]
+        noisy[1] = -noisy[1]
+        retrieved, _ = hopfield.retrieve(noisy)
+        self.assertEqual(retrieved, pat1)
+
+        # 2. Modern Hopfield attention
+        cmh = cog_mod.ContinuousModernHopfield(dim=4, beta=2.0)
+        pats = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 1.0]]
+        cmh.store_patterns(pats)
+        query = [0.9, 0.1, 0.0, 0.0]
+        _, attn = cmh.update_step(query)
+        self.assertGreater(attn[0], 0.7)
+
+        # 3. EXP3 multi-armed bandit
+        bandit = cog_mod.EXP3AdversarialBandit(num_arms=3, gamma=0.1)
+        random.seed(42)
+        arm_counts = [0, 0, 0]
+        for _ in range(200):
+            arm = bandit.select_arm()
+            arm_counts[arm] += 1
+            payoff = 1.0 if arm == 1 else 0.1
+            bandit.update(arm, payoff)
+        self.assertGreater(arm_counts[1], arm_counts[0])
+        self.assertGreater(arm_counts[1], arm_counts[2])
+
+        # 4. Bellman contraction solver
+        states = [0, 1]
+        actions = [0, 1]
+        transitions = {(0, 0): [(1.0, 0)], (0, 1): [(0.8, 1), (0.2, 0)], (1, 0): [(1.0, 0)], (1, 1): [(1.0, 1)]}
+        rewards = {(0, 0): 0.0, (0, 1): 1.0, (1, 0): 0.0, (1, 1): 2.0}
+        solver = cog_mod.BellmanContractionSolver(states, actions, transitions, rewards, discount=0.8)
+        is_contract, d_before, d_after = solver.verify_contraction({0: 5.0, 1: 10.0}, {0: 1.0, 1: 3.0})
+        self.assertTrue(is_contract)
+        self.assertLessEqual(d_after, 0.8 * d_before + 1e-9)
+        V_opt, iters = solver.solve()
+        self.assertGreater(V_opt[1], V_opt[0])
+
+    def test_geometry_and_tda(self):
+        geom_path = ROOT / "03-beyond-tda" / "branches" / "geometry_and_tda.py"
+        if not geom_path.exists():
+            self.skipTest("geometry_and_tda.py missing")
+        geom_mod = _load_mod("mod_geom_tda", geom_path)
+
+        # 1. Vietoris-Rips homology
+        pts = [[0.0, 0.0], [1.0, 0.0], [0.5, math.sqrt(3.0) / 2.0]]
+        vr = geom_mod.VietorisRipsComplex(pts, max_radius=1.5, max_dim=2)
+        ph = geom_mod.PersistentHomologyBoundaryReduction(vr.filtration)
+        self.assertIn(0, ph.intervals)
+        self.assertGreaterEqual(len(ph.intervals[0]), 1)
+
+        # 2. Bowyer-Watson Delaunay
+        pts_del = [(0.0, 0.0), (2.0, 0.0), (1.0, 1.5), (1.0, 0.5)]
+        dt = geom_mod.BowyerWatsonDelaunay2D(pts_del)
+        self.assertGreaterEqual(len(dt.triangles), 2)
+
+        # 3. Sinkhorn optimal transport
+        cost_matrix = [[0.0, 2.0], [2.0, 0.0]]
+        p = [0.5, 0.5]
+        q = [0.5, 0.5]
+        sinkhorn = geom_mod.SinkhornOptimalTransport(cost_matrix, p, q, reg=0.1)
+        plan, dist = sinkhorn.solve()
+        self.assertLess(dist, 0.1)
+        self.assertGreater(plan[0][0], 0.45)
+        self.assertGreater(plan[1][1], 0.45)
+
+    def test_computability_and_automata(self):
+        comp_path = ROOT / "03-beyond-tda" / "computability-theory" / "computability_and_automata.py"
+        if not comp_path.exists():
+            self.skipTest("computability_and_automata.py missing")
+        comp_mod = _load_mod("mod_comp_auto", comp_path)
+
+        # 1. Turing machine binary increment
+        transitions = {
+            ("q0", "0"): ("q0", "0", "R"),
+            ("q0", "1"): ("q0", "1", "R"),
+            ("q0", "_"): ("q_carry", "_", "L"),
+            ("q_carry", "1"): ("q_carry", "0", "L"),
+            ("q_carry", "0"): ("q_done", "1", "L"),
+            ("q_carry", "_"): ("q_done", "1", "L"),
+            ("q_done", "0"): ("q_done", "0", "L"),
+            ("q_done", "1"): ("q_done", "1", "L"),
+            ("q_done", "_"): ("q_acc", "_", "R"),
+        }
+        tm = comp_mod.TuringMachine(
+            states={"q0", "q_carry", "q_done", "q_acc", "q_rej"},
+            input_alphabet={"0", "1"},
+            tape_alphabet={"0", "1", "_"},
+            transitions=transitions,
+            start_state="q0",
+            accept_state="q_acc",
+        )
+        acc, _, tape = tm.run("101")
+        self.assertTrue(acc)
+        self.assertIn("110", tape)
+
+        # 2. PCP verifier & bounded search
+        dominoes = [("ab", "a"), ("a", "ba"), ("b", "b")]
+        pcp = comp_mod.PostCorrespondenceProblem(dominoes)
+        sol = pcp.bounded_search(max_depth=4)
+        self.assertIsNotNone(sol)
+        self.assertTrue(pcp.verify_solution(sol))
+
+        # 3. Büchi automaton emptiness
+        nba_nonempty = comp_mod.BuchiAutomaton(
+            states={0, 1, 2},
+            start_state=0,
+            accept_states={1},
+            transitions={0: [1], 1: [2], 2: [1]},
+        )
+        is_empty, _, _ = nba_nonempty.check_emptiness()
+        self.assertFalse(is_empty)
+
+        nba_empty = comp_mod.BuchiAutomaton(
+            states={0, 1},
+            start_state=0,
+            accept_states={1},
+            transitions={0: [1], 1: []},
+        )
+        is_empty2, _, _ = nba_empty.check_emptiness()
+        self.assertTrue(is_empty2)
+
+        # 4. Parity game solver (Zielonka)
+        pg = comp_mod.ParityGame(
+            player_0_nodes={0, 2},
+            player_1_nodes={1},
+            edges={0: [1], 1: [0, 2], 2: [2]},
+            priorities={0: 2, 1: 1, 2: 0},
+        )
+        W0, W1 = pg.solve_zielonka()
+        self.assertEqual(W0, {0, 1, 2})
+        self.assertEqual(W1, set())
+
+    def test_information_theory(self):
+        it_path = ROOT / "03-beyond-tda" / "information-theory" / "information_theory.py"
+        if not it_path.exists():
+            self.skipTest("information_theory.py missing")
+        it_mod = _load_mod("mod_inf_theory", it_path)
+
+        # 1. Shannon entropy
+        fair_coin = {"H": 0.5, "T": 0.5}
+        self.assertAlmostEqual(it_mod.shannon_entropy(fair_coin), 1.0, places=5)
+
+        # 2. Huffman coding & source coding theorem
+        freqs = {"a": 0.45, "b": 0.13, "c": 0.12, "d": 0.16, "e": 0.09, "f": 0.05}
+        h_source = it_mod.shannon_entropy(freqs)
+        root = it_mod.build_huffman_tree(freqs)
+        codes = it_mod.generate_huffman_codes(root)
+        avg_len = it_mod.average_code_length(codes, freqs)
+        self.assertGreaterEqual(avg_len, h_source - 1e-9)
+        self.assertLess(avg_len, h_source + 1.0)
+
+        # 3. Fano bound
+        p_e = it_mod.fano_minimax_lower_bound(num_hypotheses=16, mutual_info_bound=1.0)
+        self.assertAlmostEqual(p_e, 0.5, places=5)
+
+        # 4. Communication complexity equality protocol
+        self.assertEqual(it_mod.compute_fooling_set_size_equality(8), 256)
+        dec_eq, _ = it_mod.simulate_equality_randomized_protocol(12345, 12345, 16)
+        dec_neq, _ = it_mod.simulate_equality_randomized_protocol(12345, 67890, 16)
+        self.assertTrue(dec_eq)
+        self.assertFalse(dec_neq)
+
+    def test_other_fields_monographs(self):
+        oth_path = ROOT / "03-beyond-tda" / "other-fields" / "other_fields_algorithms.py"
+        if not oth_path.exists():
+            self.skipTest("other_fields_algorithms.py missing")
+        oth_mod = _load_mod("mod_other_fields", oth_path)
+
+        oth_mod.test_spectral_graph_theory()
+        oth_mod.test_online_convex_optimization()
+        oth_mod.test_lattice_lll_and_cvp()
+        oth_mod.test_tropical_geometry()
+        oth_mod.test_differential_privacy()
+        oth_mod.test_conformal_prediction()
+        oth_mod.test_restless_bandits()
+        oth_mod.test_maxent_irl()
+        oth_mod.test_persistent_homology_and_audit_u24_1()
+
+class TestPracticalProjects(unittest.TestCase):
+    def test_stream_telemetry(self):
+        st_path = ROOT / "workspace" / "projects" / "01-stream-telemetry" / "stream_telemetry.py"
+        if not st_path.exists():
+            self.skipTest("stream_telemetry.py missing")
+        st_mod = _load_mod("mod_stream_telemetry", st_path)
+
+        # 1. HyperLogLog cardinality
+        hll = st_mod.HyperLogLog(p=12)
+        true_set = set()
+        rng = random.Random(42)
+        for _ in range(5000):
+            ip = f"192.168.{rng.randint(0, 50)}.{rng.randint(0, 255)}"
+            true_set.add(ip)
+            hll.add(ip)
+        est = hll.estimate()
+        rel_err = abs(est - len(true_set)) / len(true_set)
+        self.assertLess(rel_err, 0.05)
+
+        # 2. Count-Min sketch no underestimate
+        cms = st_mod.CountMinSketch(epsilon=0.01, delta=0.01)
+        freq = collections.Counter()
+        rng = random.Random(1337)
+        for _ in range(1000):
+            item = f"key_{rng.randint(1, 30)}"
+            freq[item] += 1
+            cms.add(item, 1)
+        for item, cnt in freq.items():
+            self.assertGreaterEqual(cms.estimate(item), cnt)
+
+        # 3. Top-K heavy hitters
+        cms_top = st_mod.CountMinSketch(epsilon=0.005, delta=0.01)
+        topk = st_mod.TopKHeavyHitters(k=3, sketch=cms_top)
+        for _ in range(500):
+            topk.add("heavy_1")
+        for _ in range(300):
+            topk.add("heavy_2")
+        for _ in range(150):
+            topk.add("heavy_3")
+        for i in range(50):
+            topk.add(f"noise_{i}")
+        result = topk.get_top_k()
+        keys = [k for k, _ in result]
+        self.assertIn("heavy_1", keys)
+        self.assertIn("heavy_2", keys)
+        self.assertIn("heavy_3", keys)
+
+    def test_dispatch_pacing(self):
+        dp_path = ROOT / "workspace" / "projects" / "02-dispatch-pacing" / "dispatch_pacing.py"
+        if not dp_path.exists():
+            self.skipTest("dispatch_pacing.py missing")
+        dp_mod = _load_mod("mod_dispatch_pacing", dp_path)
+
+        # 1. BipartiteMinCostMatcher
+        cost_matrix = [
+            [10.0, 5.0, 8.0],
+            [9.0, 8.0, 1.0],
+            [4.0, 12.0, 7.0]
+        ]
+        matcher = dp_mod.BipartiteMinCostMatcher(cost_matrix)
+        total_cost, pairs = matcher.solve()
+        self.assertAlmostEqual(total_cost, 10.0)
+        self.assertEqual(len(pairs), 3)
+
+        # 2. DualBudgetPacer
+        campaigns = {
+            "fleet_alpha": dp_mod.FleetCampaign(campaign_id="fleet_alpha", total_budget=100.0, spent_budget=0.0)
+        }
+        pacer = dp_mod.DualBudgetPacer(campaigns)
+        m0 = pacer.get_pacing_multiplier("fleet_alpha")
+        self.assertAlmostEqual(m0, 1.0 - 1.0 / 2.718281828, places=2)
+        pacer.record_spend("fleet_alpha", 100.0)
+        m1 = pacer.get_pacing_multiplier("fleet_alpha")
+        self.assertAlmostEqual(m1, 0.0, places=4)
+
+    def test_distributed_consensus_engine(self):
+        rft_path = ROOT / "workspace" / "projects" / "03-distributed-consensus" / "consensus_engine.py"
+        if not rft_path.exists():
+            self.skipTest("consensus_engine.py missing")
+        rft_mod = _load_mod("mod_consensus_engine", rft_path)
+
+        random.seed(42)
+        cluster = rft_mod.RaftConsensusCluster(num_nodes=5, drop_rate=0.0)
+        leader_id = cluster.run_until_leader(max_ticks=80)
+        self.assertIsNotNone(leader_id)
+
+        # Commit consensus and state replication
+        ok1 = cluster.execute_transaction("SET", "cluster_name", "alpha")
+        self.assertTrue(ok1)
+        cluster.run_ticks(30)
+        for node in cluster.nodes:
+            self.assertEqual(node.kv_store.get("cluster_name"), "alpha")
+
+        # Partition healing: 3 vs 2 partition
+        cluster.network.set_partition([{0, 1, 2}, {3, 4}])
+        cluster.run_ticks(60)
+        cluster.execute_transaction("SET", "majority_key", "v_majority")
+        cluster.run_ticks(40)
+        for nid in [0, 1, 2]:
+            self.assertEqual(cluster.nodes[nid].kv_store.get("majority_key"), "v_majority")
+        for nid in [3, 4]:
+            self.assertNotIn("majority_key", cluster.nodes[nid].kv_store)
+
+        cluster.network.heal()
+        cluster.run_ticks(80)
+        for node in cluster.nodes:
+            self.assertEqual(node.kv_store.get("majority_key"), "v_majority")
+        self.assertTrue(cluster.verify_safety_invariants())
+
+    def test_smt_decision_engine(self):
+        smt_path = ROOT / "workspace" / "projects" / "04-smt-solver" / "smt_engine.py"
+        if not smt_path.exists():
+            self.skipTest("smt_engine.py missing")
+        smt_mod = _load_mod("mod_smt_engine", smt_path)
+
+        # 1. DPLL(T) CDCL SAT coupled with rational Simplex (Satisfiable formula)
+        smt = smt_mod.DPLLTSmtSolver()
+        smt.add_linear_constraint(1, {"x": 1}, "<=", 1)
+        smt.add_linear_constraint(2, {"y": 1}, ">=", 3)
+        smt.add_linear_constraint(3, {"x": 1, "y": 1}, "<=", 2)
+        smt.add_linear_constraint(4, {"x": 1}, ">=", 0)
+        smt.add_linear_constraint(5, {"y": 1}, ">=", 0)
+
+        smt.add_clause([1, 2])
+        smt.add_clause([3])
+        smt.add_clause([4])
+        smt.add_clause([5])
+
+        is_sat, model, _ = smt.solve()
+        self.assertTrue(is_sat)
+        self.assertIsNotNone(model)
+        x, y = model["x"], model["y"]
+        self.assertLessEqual(x + y, smt_mod.Fraction(2))
+        self.assertGreaterEqual(x, smt_mod.Fraction(0))
+        self.assertGreaterEqual(y, smt_mod.Fraction(0))
+        self.assertTrue(x <= smt_mod.Fraction(1) or y >= smt_mod.Fraction(3))
+
+        # 2. Infeasible formula refuted via theory lemmas
+        smt_unsat = smt_mod.DPLLTSmtSolver()
+        smt_unsat.add_linear_constraint(1, {"x": 1}, ">=", 2)
+        smt_unsat.add_linear_constraint(2, {"y": 1}, ">=", 3)
+        smt_unsat.add_linear_constraint(3, {"x": 1, "y": 1}, "<=", 1)
+        smt_unsat.add_linear_constraint(4, {"x": 1}, ">=", 0)
+        smt_unsat.add_linear_constraint(5, {"y": 1}, ">=", 0)
+
+        smt_unsat.add_clause([1, 2])
+        smt_unsat.add_clause([3])
+        smt_unsat.add_clause([4])
+        smt_unsat.add_clause([5])
+
+        is_sat_u, _, _ = smt_unsat.solve()
+        self.assertFalse(is_sat_u)
 
 class TestCurriculumTools(unittest.TestCase):
     def test_inspect_curriculum(self):

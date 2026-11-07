@@ -2,9 +2,9 @@
 
 **Repository**: `theory-of-algorithms`  
 **Working Branch**: `agent/theory-of-algorithms`  
-**Current Milestone**: Milestone 5 — Full Test Coverage, Practical Projects, and Milestone Integration Complete  
+**Current Milestone**: Milestone 8 — Master Test Suite Expansion & Repository Certification Complete  
 **Authority**: Governed by [`AGENTS.md`](AGENTS.md) permanent workspace rules  
-**Last Updated**: November 6, 2026  
+**Last Updated**: November 7, 2026  
 
 ---
 
@@ -36,7 +36,7 @@ The curriculum is structured around a centralized pedagogical spine—the **Sacr
 
 ## 2. Core Workstreams
 
-The project roadmap is organized into five tightly coupled, non-overlapping workstreams:
+The project roadmap is organized into eight tightly coupled, non-overlapping workstreams:
 
 ### Workstream 1: Agent Team & Reusable Skills Infrastructure (M1)
 - **Objective**: Establish permanent CLI-native multi-agent infrastructure under `.agents/agents/` and procedural skills under `.agents/skills/` conforming to Antigravity CLI version 1.5.2.
@@ -111,6 +111,54 @@ The project roadmap is organized into five tightly coupled, non-overlapping work
     - Record local Git commit on `agent/theory-of-algorithms`.
 - **Status**: **COMPLETED** (Milestone 5).
 
+### Workstream 6: Root Dashboard Visual Overhaul (M6)
+- **Objective**: Conduct comprehensive visual and architectural overhaul of the root interactive web application (`index.html`), providing an expansive, responsive Multiverse Nexus canvas, dynamic font scaling, mutual exclusion in telemetry drawers, zero unparsed LaTeX delimiters, and pure offline vanilla JavaScript.
+- **Components**:
+  - Multiverse SVG Architecture:
+    - Expanded 1200×800 responsive SVG coordinate viewport with smooth pan and zoom.
+    - Collision-free quadratic Bezier branch trajectories for all 12 disciplines diverging from the Core TDA bifurcation point `(600, 420)`.
+    - 12 distinct celestial glow palettes (`feGaussianBlur`, `feMerge`) matching disciplinary aesthetics.
+  - Interactive Telemetry Drawers:
+    - Floating side drawers displaying branch abstracts, verified citations, and direct slide deck links.
+    - Strict drawer mutual exclusion preventing panel overlap.
+    - Responsive mobile layout with auto-wrapping labels.
+- **Status**: **COMPLETED** (Milestone 6).
+
+### Workstream 7: Stage 03 Algorithmic Companions & Capstone Projects (M7)
+- **Objective**: Deepen Stage 03 beyond-TDA disciplines with runnable pure Python algorithmic companions, establish doctoral preparation capstone practical projects, and enforce research integrity by eliminating speculative researcher demographic statistics.
+- **Components**:
+  - Six Algorithmic Companion Modules:
+    - `03-beyond-tda/branches/quantum_computation.py` (QuantumCircuit, Bell state normalization, QFT/IQFT, Grover search, QPE).
+    - `03-beyond-tda/branches/algebra_and_cryptography.py` (Exact rational Gram-Schmidt, LLL basis reduction, Babai CVP, AKS primality, LWE toy).
+    - `03-beyond-tda/branches/distributed_consensus.py` (VectorClock causality, Raft cluster simulation, PBFT 3-phase consensus, Dijkstra self-stabilizing ring).
+    - `03-beyond-tda/branches/formal_verification.py` (CDCL SAT with 2WL and 1UIP, Difference Logic, Interval Abstract Interpreter, Separation Logic).
+    - `03-beyond-tda/branches/cognitive_and_rl.py` (Hopfield attractor recall, Modern continuous Hopfield dense attention, EXP3 bandit, Bellman contraction Banach fixed point).
+    - `03-beyond-tda/branches/geometry_and_tda.py` (Vietoris-Rips homology, Bowyer-Watson Delaunay, Sinkhorn optimal transport).
+  - Two Doctoral Capstone Projects:
+    - `workspace/projects/03-distributed-consensus/`: Replicated state machine with Raft consensus, asymmetric 3-vs-2 partitions, and partition healing log reconciliation.
+    - `workspace/projects/04-smt-solver/`: DPLL(T) decision procedure coupling CDCL propositional reasoning with exact rational Simplex for Linear Real Arithmetic (LRA).
+  - Research Integrity & Rule 4 Compliance:
+    - Rigorous audit purging all demographic rarity percentages, speculative salary metrics, and researcher headcount claims repository-wide.
+- **Status**: **COMPLETED** (Milestone 7).
+
+### Workstream 8: Master Test Suite Expansion & Repository Certification (M8)
+- **Objective**: Unify all algorithm implementations and practical capstone projects under a consolidated master test suite in `tests/test_all_algorithms.py`, and certify repository readiness via an automated 5-gate verification battery.
+- **Components**:
+  - Master Test Suite Unification:
+    - Expand `tests/test_all_algorithms.py` from 20 to 33 tests using the dynamic `_load_mod` pattern.
+    - Add `TestStage03BeyondTDA` covering all 9 Stage 03 algorithm modules.
+    - Add `TestPracticalProjects` covering all 4 practical capstones.
+    - Ensure 100% test pass rate in pure standard library Python.
+  - Automated Five-Gate Verification Battery:
+    - Gate 1: Structure and link validation (`scripts/validate_structure.py`).
+    - Gate 2: HTML presentation and offline asset validation (`scripts/validate_html.py`).
+    - Gate 3: Master unit test discovery (`python3 -m unittest discover`).
+    - Gate 4: Mathematical typography audit across `slides/` and `index.html`.
+    - Gate 5: Scientific integrity and curriculum inspection (`python/tools/inspect_curriculum.py`).
+  - Persistent Memory Synchronization:
+    - Synchronize `state.md`, `roadmap.md`, `history/0012-*/`, and `history/README.md`.
+- **Status**: **COMPLETED** (Milestone 8).
+
 ---
 
 ## 3. Milestone Execution Schedule & Dependency DAG
@@ -136,6 +184,21 @@ The project roadmap is organized into five tightly coupled, non-overlapping work
                                   ▼
 ┌────────────────────────────────────────────────────────┐
 │ M5: Practical Projects, Full Test Suite & Frontier Ver.│ (Status: DONE)
+└──────────────────────────┬─────────────────────────────┘
+                           │
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│ M6: Root Dashboard Expansive Multiverse Overhaul       │ (Status: DONE)
+└──────────────────────────┬─────────────────────────────┘
+                           │
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│ M7: Stage 03 Companions, Capstones & Rule 4 Audit      │ (Status: DONE)
+└──────────────────────────┬─────────────────────────────┘
+                           │
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│ M8: Master Test Suite Unification & 5-Gate Battery Cert│ (Status: DONE)
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -148,6 +211,9 @@ The project roadmap is organized into five tightly coupled, non-overlapping work
 | **Milestone 3** | Repaired `index.html` (SVG collision resolved, deduplicated buttons/functions), responsive `slides.js`/`slides.css`, linked modular slide decks | Zero SVG collisions, zero console errors, clean mobile touch navigation | **DONE** |
 | **Milestone 4** | 11 `exercises/` dirs in `02-advanced-tda/` (15 problems each, 165 total), complete step-by-step proofs (Staircase J) for core paradigms | 165 Stage 02 exercises with hints/solutions on disk, 0 broken links | **DONE** |
 | **Milestone 5** | Test coverage across all 11 Stage 02 modules (20 tests in `test_all_algorithms.py`), practical projects (`01-stream-telemetry`, `02-dispatch-pacing`), frontier literature verified through Nov 2026 | `python3 -m unittest` exits 0 (20/20 tests passing), clean Git status | **DONE** |
+| **Milestone 6** | Overhauled `index.html` (1200×800 SVG canvas, 12 collision-free trajectories, celestial glow palettes, mutually exclusive telemetry drawers) | Zero SVG collisions, dynamic font scaling, zero console errors, offline isolation | **DONE** |
+| **Milestone 7** | 6 companion modules in `03-beyond-tda/branches/`, 2 practical capstones (`03-distributed-consensus/`, `04-smt-solver/`), Rule 4 demographic rarity audit | 100% standard library Python, verified consensus & SMT benchmarks, 0 rarity claims | **DONE** |
+| **Milestone 8** | Unified master test suite (`tests/test_all_algorithms.py`, 33 tests), 5-gate automated battery execution, full workspace memory synchronization (`state.md`, `roadmap.md`, `history/0012-*/`) | 100% pass across all 33 master tests, 0 errors in 5-gate battery, clean Git status | **DONE** |
 
 ---
 
@@ -176,4 +242,7 @@ All contributions across all workstreams must strictly respect [`AGENTS.md`](AGE
 | 2026-11-06 | M3 | Repaired `index.html` SVG layout and deduplication, verified 45 offline HTML presentations, responsive typography, zero unparsed LaTeX. | Teamwork Explorer 3 / Worker M3 | Verified via `validate_html.py` (0 errors) |
 | 2026-11-06 | M4 | Standardized 11 Stage 02 modules with 165 exercises (15 per module), decoupled from monographs, verified 165 runnable solution blocks. | Teamwork Explorer 3 / Worker M4 | Verified via dynamic code execution (0 errors) |
 | 2026-11-06 | M5 | Expanded master test suite `tests/test_all_algorithms.py` to 20 unit tests covering all 11 Stage 02 modules directly; validated project test suites; reconciled state & roadmap. | Teamwork Worker M5 | Verified via full test battery (20/20 algorithms tests, 6/6 project tests, 0 errors in validators) |
+| 2026-11-07 | M6 | Comprehensive visual and architectural overhaul of `index.html` with expansive 1200×800 SVG canvas, 12 celestial palettes, and floating telemetry drawers. | Teamwork Worker M6 | Verified via `validate_html.py` & manual inspection (0 errors) |
+| 2026-11-07 | M7 | Deepened Stage 03 with 6 algorithmic companions, 2 practical capstones (`03-distributed-consensus`, `04-smt-solver`), and purged demographic rarity claims per Rule 4. | Teamwork Worker M7 | Verified via companion test harnesses & adversarial audits |
+| 2026-11-07 | M8 | Unified master test suite in `tests/test_all_algorithms.py` (33 tests), executed 5-gate verification battery, synchronized memory ledgers and iteration 0012. | Teamwork Worker M8 | Verified via full 5-gate verification battery (33/33 tests pass) |
 
