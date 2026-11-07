@@ -1603,6 +1603,9 @@ def build_overhauled_index():
 
     /* Drawer Management */
     function openDrawer(drawerId) {{
+      document.querySelectorAll('.slide-drawer').forEach(d => {{
+        if (d.id !== drawerId) d.classList.remove('open');
+      }});
       const drawer = document.getElementById(drawerId);
       const backdrop = document.getElementById('drawer-backdrop');
       if (drawer) drawer.classList.add('open');
@@ -1616,8 +1619,9 @@ def build_overhauled_index():
       }} else {{
         document.querySelectorAll('.slide-drawer').forEach(d => d.classList.remove('open'));
       }}
+      const anyOpen = document.querySelector('.slide-drawer.open');
       const backdrop = document.getElementById('drawer-backdrop');
-      if (backdrop) backdrop.classList.remove('open');
+      if (backdrop && !anyOpen) backdrop.classList.remove('open');
     }}
 
     document.addEventListener('keydown', (e) => {{
@@ -2263,6 +2267,11 @@ def build_overhauled_index():
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         if (e.target.closest('.branch-node-circle, .trunk-node-circle, .branch-placard-group')) return;
 
+        if (canvasState.animId) {{
+          cancelAnimationFrame(canvasState.animId);
+          canvasState.animId = null;
+        }}
+
         canvasState.isDragging = true;
         canvasState.startX = e.clientX;
         canvasState.startY = e.clientY;
@@ -2324,11 +2333,12 @@ def build_overhauled_index():
 
     function initMultiverse() {{
       renderMultiverseSVG();
-      selectMultiverseNode(activeMultiverseNodeId);
+      selectMultiverseNode(activeMultiverseNodeId, false);
       initCanvasPanZoom();
     }}
 
     function switchView(viewName) {{
+      closeDrawer();
       document.getElementById('view-multiverse').classList.toggle('active', viewName === 'multiverse');
       document.getElementById('view-roadmap').classList.toggle('active', viewName === 'roadmap');
       document.getElementById('view-timeline').classList.toggle('active', viewName === 'timeline');
@@ -2387,18 +2397,18 @@ def build_overhauled_index():
       renderMultiverseSVG();
     }}
 
-    function selectMultiverseNode(nodeId) {{
+    function selectMultiverseNode(nodeId, shouldOpenDrawer = true) {{
       activeMultiverseNodeId = nodeId;
       highlightedTrunkNodeId = null;
       renderMultiverseSVG();
-      renderMultiverseDossier(nodeId);
+      renderMultiverseDossier(nodeId, shouldOpenDrawer);
     }}
 
-    function selectTrunkNode(trunkId) {{
+    function selectTrunkNode(trunkId, shouldOpenDrawer = true) {{
       highlightedTrunkNodeId = trunkId;
       activeMultiverseNodeId = null;
       renderMultiverseSVG();
-      renderTrunkDossier(trunkId);
+      renderTrunkDossier(trunkId, shouldOpenDrawer);
     }}
 
     function resetMultiverseHighlight() {{
@@ -2596,11 +2606,16 @@ def build_overhauled_index():
         circle.setAttribute('fill', '#fbbf24');
         g.appendChild(circle);
 
+        const isRightEdge = tNode.x > 3200;
+        const isLeftEdge = tNode.x < 400;
+        const textAnchor = isRightEdge ? 'end' : (isLeftEdge ? 'start' : 'middle');
+        const labelX = isRightEdge ? tNode.x - 18 : (isLeftEdge ? tNode.x + 18 : tNode.x);
+
         // Code label above trunk (y = 1018)
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', String(tNode.x));
+        text.setAttribute('x', String(labelX));
         text.setAttribute('y', '1018');
-        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('text-anchor', textAnchor);
         text.setAttribute('class', 'trunk-node-code');
         text.setAttribute('fill', '#fbbf24');
         text.textContent = tNode.code;
@@ -2608,9 +2623,9 @@ def build_overhauled_index():
 
         // Title below trunk (y = 1084)
         const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        sub.setAttribute('x', String(tNode.x));
+        sub.setAttribute('x', String(labelX));
         sub.setAttribute('y', '1084');
-        sub.setAttribute('text-anchor', 'middle');
+        sub.setAttribute('text-anchor', textAnchor);
         sub.setAttribute('class', 'trunk-node-title');
         sub.setAttribute('fill', '#f1f5f9');
         sub.textContent = tNode.title;
@@ -2618,9 +2633,9 @@ def build_overhauled_index():
 
         // Paradigm below title (y = 1104)
         const pgm = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        pgm.setAttribute('x', String(tNode.x));
+        pgm.setAttribute('x', String(labelX));
         pgm.setAttribute('y', '1104');
-        pgm.setAttribute('text-anchor', 'middle');
+        pgm.setAttribute('text-anchor', textAnchor);
         pgm.setAttribute('class', 'trunk-node-paradigm');
         pgm.setAttribute('fill', '#94a3b8');
         pgm.textContent = tNode.paradigm;
@@ -2630,7 +2645,7 @@ def build_overhauled_index():
       }});
     }}
 
-    function renderMultiverseDossier(nodeId) {{
+    function renderMultiverseDossier(nodeId, shouldOpenDrawer = true) {{
       const panel = document.getElementById('multiverse-dossier-content');
       if (!panel) return;
 
@@ -2742,10 +2757,12 @@ def build_overhauled_index():
         </div>
       `;
 
-      openDrawer('multiverse-dossier');
+      if (shouldOpenDrawer) {{
+        openDrawer('multiverse-dossier');
+      }}
     }}
 
-    function renderTrunkDossier(trunkId) {{
+    function renderTrunkDossier(trunkId, shouldOpenDrawer = true) {{
       const panel = document.getElementById('multiverse-dossier-content');
       if (!panel) return;
 
@@ -2787,7 +2804,9 @@ def build_overhauled_index():
         </div>
       `;
 
-      openDrawer('multiverse-dossier');
+      if (shouldOpenDrawer) {{
+        openDrawer('multiverse-dossier');
+      }}
     }}
 
     /* Initialize Theme, Components, and Listeners */
