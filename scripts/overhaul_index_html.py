@@ -1369,7 +1369,7 @@ def build_overhauled_index():
             <button class="hud-btn" onclick="zoomCanvas(0.8)" title="Zoom In">[+] In</button>
             <button class="hud-btn" onclick="zoomCanvas(1.25)" title="Zoom Out">[−] Out</button>
             <button class="hud-btn" onclick="resetCanvasZoom()" title="Reset Zoom">[1:1] Reset</button>
-            <button class="hud-btn" onclick="focusMultiverseSector('all')" title="Fit All Cosmos">[⛶ Fit]</button>
+            <button class="hud-btn" onclick="focusMultiverseSector('all')" title="Fit All Cosmos">[Fit]</button>
             <select id="hud-sector-select" class="hud-select" onchange="focusMultiverseSector(this.value)">
               <option value="all">◈ Full Algorithmic Cosmos</option>
               <option value="trunk">§ Central Golden Trunk (Core TDA)</option>

@@ -19,9 +19,9 @@ When a problem is NP-hard, polynomial-time algorithms are conjectured not to exi
 ```mermaid
 flowchart TD
     Node["Partial Assignment Pₖ"] --> CheckFeas{"Feasibility Test\nViolates(Pₖ)?"}
-    CheckFeas -- "Yes" --> PruneFeas["✂ PRUNE Subtree\n(Backtrack to parent)"]
+    CheckFeas -- "Yes" --> PruneFeas["[PRUNE] Subtree\n(Backtrack to parent)"]
     CheckFeas -- "No" --> CheckOpt{"Branch & Bound\nBound(Pₖ) ≥ Incumbent?"}
-    CheckOpt -- "Yes" --> PruneOpt["✂ PRUNE Subtree\n(Suboptimal branch)"]
+    CheckOpt -- "Yes" --> PruneOpt["[PRUNE] Subtree\n(Suboptimal branch)"]
     CheckOpt -- "No" --> LeafCheck{"Complete Assignment\nk == n?"}
     LeafCheck -- "Yes" --> UpdateSol["Update Best Solution / Record Solution"]
     LeafCheck -- "No" --> Heuristic["Select Next Variable (MRV)\nIterate Values (LCV)"]

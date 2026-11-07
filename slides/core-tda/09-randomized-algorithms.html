@@ -104,9 +104,9 @@
                 <p>Let <span class="math">Ω</span> be the sample space of random coin toss strings <span class="math">r ∈ {0, 1}<sup>m</sup></span>.</p>
                 <p>For any fixed input <span class="math">x</span>, running time <span class="math">T(x, r)</span> and output <span class="math">A(x, r)</span> are random variables over <span class="math">r</span>.</p>
                 <div class="math-block">
-                  <span class="math">𝔼<sub>r</sub>[T(x, r)] = ∑<sub>r ∈ Ω</sub> T(x, r) · Pr[r]</span>
+                  <span class="math">E<sub>r</sub>[T(x, r)] = ∑<sub>r ∈ Ω</sub> T(x, r) · Pr[r]</span>
                 </div>
-                <p>The guarantee holds for the worst possible input: <span class="math">max<sub>x</sub> 𝔼<sub>r</sub>[T(x, r)]</span>.</p>
+                <p>The guarantee holds for the worst possible input: <span class="math">max<sub>x</sub> E<sub>r</sub>[T(x, r)]</span>.</p>
               </div>
 
               <div class="counterexample-box">
@@ -174,7 +174,7 @@
             <div class="grid-2">
               <div class="theorem-box">
                 <div class="box-title"><span>Converting Las Vegas to Monte Carlo</span></div>
-                <p>Run the Las Vegas algorithm. If it doesn't terminate after <span class="math">k · 𝔼[T]</span> steps, abort and output failure! By Markov's Inequality, error probability is at most <span class="math">1/k</span>.</p>
+                <p>Run the Las Vegas algorithm. If it doesn't terminate after <span class="math">k · E[T]</span> steps, abort and output failure! By Markov's Inequality, error probability is at most <span class="math">1/k</span>.</p>
               </div>
 
               <div class="invariant-box">
@@ -484,14 +484,14 @@
                 <div class="box-title"><span>Linearity of Expectation</span></div>
                 <p>For <strong>any</strong> random variables <span class="math">X<sub>1</sub>, X<sub>2</sub>, …, X<sub>m</sub></span> (independent or dependent!):</p>
                 <div class="math-block">
-                  <span class="math">𝔼[∑<sub>i=1</sub><sup>m</sup> X<sub>i</sub>] = ∑<sub>i=1</sub><sup>m</sup> 𝔼[X<sub>i</sub>]</span>
+                  <span class="math">E[∑<sub>i=1</sub><sup>m</sup> X<sub>i</sub>] = ∑<sub>i=1</sub><sup>m</sup> E[X<sub>i</sub>]</span>
                 </div>
                 <p>This is the most potent elementary theorem in probabilistic combinatorics.</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>The Probabilistic Method (Erdős, 1947)</span></div>
-                <p>If <span class="math">𝔼[X] = μ</span>, then there must exist at least one outcome <span class="math">ω</span> with <span class="math">X(ω) ≥ μ</span>, and at least one with <span class="math">X(ω) ≤ μ</span>.</p>
+                <p>If <span class="math">E[X] = μ</span>, then there must exist at least one outcome <span class="math">ω</span> with <span class="math">X(ω) ≥ μ</span>, and at least one with <span class="math">X(ω) ≤ μ</span>.</p>
                 <p>Proving that a random structure has high expected quality proves that an optimal structure <strong>exists</strong>!</p>
               </div>
             </div>
@@ -507,7 +507,7 @@
                 </div>
                 <p>By Linearity of Expectation:</p>
                 <div class="math-block">
-                  <span class="math">𝔼[|Cut|] = ∑<sub>e ∈ E</sub> 𝔼[X<sub>e</sub>] = ∑<sub>e ∈ E</sub> (1 / 2) = (|E| / 2)</span>
+                  <span class="math">E[|Cut|] = ∑<sub>e ∈ E</sub> E[X<sub>e</sub>] = ∑<sub>e ∈ E</sub> (1 / 2) = (|E| / 2)</span>
                 </div>
                 <p>Since <span class="math">OPT ≤ |E|</span>, this trivial coin-flipping achieves an expected <strong>0.5-approximation</strong> in <span class="math">O(V)</span> time! <span class="qed">∎</span></p>
               </div>
@@ -543,9 +543,9 @@
                 <tbody>
                   <tr>
                     <td><strong>Markov's Inequality</strong></td>
-                    <td>Non-negative <span class="math">X ≥ 0</span>, First Moment <span class="math">𝔼[X]</span></td>
+                    <td>Non-negative <span class="math">X ≥ 0</span>, First Moment <span class="math">E[X]</span></td>
                     <td>Linear <span class="math">1/a</span></td>
-                    <td><span class="math">Pr[X ≥ a] ≤ (𝔼[X] / a)</span></td>
+                    <td><span class="math">Pr[X ≥ a] ≤ (E[X] / a)</span></td>
                   </tr>
                   <tr>
                     <td><strong>Chebyshev's Inequality</strong></td>
@@ -566,7 +566,7 @@
             <div class="grid-2">
               <div class="theorem-box">
                 <div class="box-title"><span>Chernoff Lower Tail Bound</span></div>
-                <p>For independent <span class="math">X<sub>i</sub> ∈ [0, 1]</span> with <span class="math">μ = 𝔼[X]</span> and <span class="math">0 < δ < 1</span>:</p>
+                <p>For independent <span class="math">X<sub>i</sub> ∈ [0, 1]</span> with <span class="math">μ = E[X]</span> and <span class="math">0 < δ < 1</span>:</p>
                 <div class="math-block">
                   <span class="math">Pr[X ≤ (1 - δ)μ] ≤ e<sup>-(δ^2 μ / 2)}</span>
                 </div>
@@ -745,21 +745,21 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Derandomization Principle</span></div>
-                <p>Let randomized algorithm make coin flips <span class="math">X<sub>1</sub>, X<sub>2</sub>, …, X<sub>n</sub> ∈ {0, 1}</span> with objective <span class="math">W(X)</span> and expected value <span class="math">𝔼[W] ≥ α · OPT</span>.</p>
+                <p>Let randomized algorithm make coin flips <span class="math">X<sub>1</sub>, X<sub>2</sub>, …, X<sub>n</sub> ∈ {0, 1}</span> with objective <span class="math">W(X)</span> and expected value <span class="math">E[W] ≥ α · OPT</span>.</p>
                 <p>By the law of total expectation:</p>
                 <div class="math-block">
-                  <span class="math">𝔼[W | x<sub>1</sub>, …, x<sub>k</sub>] = (1 / 2) 𝔼[W | x<sub>1</sub>, …, x<sub>k</sub>, 0] + (1 / 2) 𝔼[W | x<sub>1</sub>, …, x<sub>k</sub>, 1]</span>
+                  <span class="math">E[W | x<sub>1</sub>, …, x<sub>k</sub>] = (1 / 2) E[W | x<sub>1</sub>, …, x<sub>k</sub>, 0] + (1 / 2) E[W | x<sub>1</sub>, …, x<sub>k</sub>, 1]</span>
                 </div>
-                <p>At least one of the two choices must be <span class="math">≥ 𝔼[W | x<sub>1</sub>, …, x<sub>k</sub>]</span>!</p>
+                <p>At least one of the two choices must be <span class="math">≥ E[W | x<sub>1</sub>, …, x<sub>k</sub>]</span>!</p>
                 <p><strong>Deterministic Rule:</strong> Pick <span class="math">x<sub>k+1</sub> ∈ {0, 1}</span> that maximizes the conditional expectation!</p>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Non-Decreasing Invariant</span></div>
                 <div class="math-block">
-                  <span class="math">𝔼[W] ≤ 𝔼[W | x<sub>1</sub>] ≤ 𝔼[W | x<sub>1</sub>, x<sub>2</sub>] ≤ ·s ≤ W(x<sub>1</sub>, …, x<sub>n</sub>)</span>
+                  <span class="math">E[W] ≤ E[W | x<sub>1</sub>] ≤ E[W | x<sub>1</sub>, x<sub>2</sub>] ≤ ·s ≤ W(x<sub>1</sub>, …, x<sub>n</sub>)</span>
                 </div>
-                <p>The resulting deterministic solution is guaranteed to achieve <span class="math">W(x) ≥ 𝔼[W]</span>!</p>
+                <p>The resulting deterministic solution is guaranteed to achieve <span class="math">W(x) ≥ E[W]</span>!</p>
               </div>
             </div>
 

@@ -81,7 +81,7 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Definition: ρ(n)-Approximation Algorithm</span></div>
-                <p>A polynomial-time algorithm <span class="math">𝒜</span> is a <strong><span class="math">ρ(n)</span>-approximation</strong> (with <span class="math">ρ(n) ≥ 1</span>) if for every instance <span class="math">I</span> of size <span class="math">n</span>, its feasible output <span class="math">ALG(I)</span> satisfies:</p>
+                <p>A polynomial-time algorithm <span class="math">A</span> is a <strong><span class="math">ρ(n)</span>-approximation</strong> (with <span class="math">ρ(n) ≥ 1</span>) if for every instance <span class="math">I</span> of size <span class="math">n</span>, its feasible output <span class="math">ALG(I)</span> satisfies:</p>
                 <div class="math-block">
                   <span class="math">Minimization: &nbsp;<span class="frac"><span class="num">ALG(I)</span><span class="den">OPT(I)</span></span> ≤ ρ(n) &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; Maximization: &nbsp;<span class="frac"><span class="num">OPT(I)</span><span class="den">ALG(I)</span></span> ≤ ρ(n)</span>
                 </div>
@@ -330,9 +330,9 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Greedy Set Cover Algorithm &amp; Guarantee</span></div>
-                <p>Given universe <span class="math">U</span> (<span class="math">|U| = n</span>) and subsets <span class="math">𝒮 = {S<sub>1</sub>, …, S<sub>m</sub>}</span> with costs <span class="math">c(S<sub>i</sub>) &gt; 0</span>, repeatedly pick the set minimizing <strong>cost per newly covered element</strong>:</p>
+                <p>Given universe <span class="math">U</span> (<span class="math">|U| = n</span>) and subsets <span class="math">S = {S<sub>1</sub>, …, S<sub>m</sub>}</span> with costs <span class="math">c(S<sub>i</sub>) &gt; 0</span>, repeatedly pick the set minimizing <strong>cost per newly covered element</strong>:</p>
                 <div class="math-block">
-                  <span class="math">S<sup>*</sup> = arg min<sub>S ∈ 𝒮</sub> <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> &nbsp;&nbsp;(where R = uncovered elements)</span>
+                  <span class="math">S<sup>*</sup> = arg min<sub>S ∈ S</sub> <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> &nbsp;&nbsp;(where R = uncovered elements)</span>
                 </div>
                 <p style="margin-top:0.35rem;">Then <span class="math">c(ALG) ≤ H<sub>d</sub> · OPT ≤ (ln n + 1) · OPT</span>, where <span class="math">d = max<sub>S</sub> |S|</span>.</p>
               </div>
@@ -343,12 +343,12 @@
             </div>
             <div class="proof-box stack">
               <div class="box-title"><span>Proof via Harmonic Price Bound (Press Space)</span></div>
-              <p class="fragment"><span class="step-badge">1</span><strong>Bound on Any Optimal Set <span class="math">S ∈ 𝒮<sup>*</sup></span>:</strong> Order the elements of <span class="math">S = {e<sub>1</sub>, e<sub>2</sub>, …, e<sub>k</sub>}</span> in the order they are covered by the Greedy algorithm.</p>
+              <p class="fragment"><span class="step-badge">1</span><strong>Bound on Any Optimal Set <span class="math">S ∈ S<sup>*</sup></span>:</strong> Order the elements of <span class="math">S = {e<sub>1</sub>, e<sub>2</sub>, …, e<sub>k</sub>}</span> in the order they are covered by the Greedy algorithm.</p>
               <p class="fragment"><span class="step-badge">2</span><strong>Greedy Choice Bound at Step Covering <span class="math">e<sub>j</sub></span>:</strong> Just before <span class="math">e<sub>j</sub></span> is covered, at least <span class="math">k − j + 1</span> elements of <span class="math">S</span> (<span class="math">{e<sub>j</sub>, …, e<sub>k</sub>}</span>) are still uncovered in <span class="math">R</span>. Since <span class="math">S</span> itself was a valid candidate, the minimum average cost picked by Greedy satisfies:</p>
               <div class="math-block fragment">
                 <span class="math">p(e<sub>j</sub>) ≤ <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> ≤ <span class="frac"><span class="num">c(S)</span><span class="den">k − j + 1</span></span></span>
               </div>
-              <p class="fragment"><span class="step-badge">3</span><strong>Summing Over <span class="math">S ∈ 𝒮<sup>*</sup></span>:</strong> For every set <span class="math">S</span> in the optimal cover <span class="math">𝒮<sup>*</sup></span>, <span class="math">∑<sub>e ∈ S</sub> p(e) ≤ c(S) · (1 + <span class="frac"><span class="num">1</span><span class="den">2</span></span> + … + <span class="frac"><span class="num">1</span><span class="den">k</span></span>) = H<sub>k</sub> · c(S)</span>. Summing over all <span class="math">S ∈ 𝒮<sup>*</sup></span> gives <span class="math">c(ALG) = ∑<sub>e ∈ U</sub> p(e) ≤ ∑<sub>S ∈ 𝒮<sup>*</sup></sub> ∑<sub>e ∈ S</sub> p(e) ≤ H<sub>d</sub> · OPT</span>. <span class="qed">∎</span></p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Summing Over <span class="math">S ∈ S<sup>*</sup></span>:</strong> For every set <span class="math">S</span> in the optimal cover <span class="math">S<sup>*</sup></span>, <span class="math">∑<sub>e ∈ S</sub> p(e) ≤ c(S) · (1 + <span class="frac"><span class="num">1</span><span class="den">2</span></span> + … + <span class="frac"><span class="num">1</span><span class="den">k</span></span>) = H<sub>k</sub> · c(S)</span>. Summing over all <span class="math">S ∈ S<sup>*</sup></span> gives <span class="math">c(ALG) = ∑<sub>e ∈ U</sub> p(e) ≤ ∑<sub>S ∈ S<sup>*</sup></sub> ∑<sub>e ∈ S</sub> p(e) ≤ H<sub>d</sub> · OPT</span>. <span class="qed">∎</span></p>
             </div>
           </div>
           <aside class="notes">

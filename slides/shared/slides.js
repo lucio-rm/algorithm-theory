@@ -189,7 +189,7 @@
         [/\\mathbb\{Z\}/g, 'ℤ'],
         [/\\mathbb\{Q\}/g, 'ℚ'],
         [/\\mathbb\{C\}/g, 'ℂ'],
-        [/\\mathbb\{E\}/g, '𝔼']
+        [/\\mathbb\{E\}/g, 'E']
       ];
 
       const walkTextNodes = (element) => {

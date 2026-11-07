@@ -115,7 +115,7 @@
               <p><strong>Correctness is 100% deterministic; running time is a random variable.</strong></p>
               <ul>
                 <li><strong>Guarantee</strong>: The output is guaranteed to be correct on every execution: <span class="math">Pr[Output = OPT] = 1</span>.</li>
-                <li><strong>Resource</strong>: Running time <span class="math">T(n)</span> is a random variable with bounded expectation <span class="math">𝔼[T(n)] ≤ f(n)</span>.</li>
+                <li><strong>Resource</strong>: Running time <span class="math">T(n)</span> is a random variable with bounded expectation <span class="math">E[T(n)] ≤ f(n)</span>.</li>
                 <li><strong>Examples</strong>:
                   <ul>
                     <li>Randomized Quicksort (<span class="math">O(n log n)</span> expected time, always sorts).</li>
@@ -164,13 +164,13 @@
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>Theorem Statement &amp; Formula</span></div>
-              <p><strong>Theorem (Andrey Markov, 1856–1922)</strong>: Let <span class="math">X ≥ 0</span> be a non-negative random variable with expectation <span class="math">𝔼[X] &lt; ∞</span>. Then for any scalar <span class="math">a &gt; 0</span>:</p>
+              <p><strong>Theorem (Andrey Markov, 1856–1922)</strong>: Let <span class="math">X ≥ 0</span> be a non-negative random variable with expectation <span class="math">E[X] &lt; ∞</span>. Then for any scalar <span class="math">a &gt; 0</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.15rem; font-weight:bold; margin:15px 0;">
-                <span class="math">Pr[X ≥ a] ≤ (𝔼[X] / a)</span>
+                <span class="math">Pr[X ≥ a] ≤ (E[X] / a)</span>
               </div>
-              <p>Equivalently, setting <span class="math">a = k · 𝔼[X]</span> for <span class="math">k &gt; 1</span>:</p>
+              <p>Equivalently, setting <span class="math">a = k · E[X]</span> for <span class="math">k &gt; 1</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
-                <span class="math">Pr[X ≥ k · 𝔼[X]] ≤ (1 / k)</span>
+                <span class="math">Pr[X ≥ k · E[X]] ≤ (1 / k)</span>
               </div>
               <p><em>Example</em>: If an algorithm runs in expected time 10 ms, the probability it takes <span class="math">≥ 100 ms</span> is at most <span class="math">10/100 = 10\%</span>.</p>
             </div>
@@ -187,7 +187,7 @@
               </ul>
               <p>Taking expectations on both sides using linearity of expectation:</p>
               <p class="math" style="text-align:center; font-weight:bold;">
-                𝔼[X] ≥ a · 𝔼[1_{X ≥ a}] = a · Pr[X ≥ a]
+                E[X] ≥ a · E[1_{X ≥ a}] = a · Pr[X ≥ a]
               </p>
               <p>Dividing by <span class="math">a</span> completes the proof! <span class="math">∎</span></p>
             </div>
@@ -211,7 +211,7 @@
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>Theorem Statement &amp; Derivation</span></div>
-              <p><strong>Theorem (Pafnuty Chebyshev, 1867)</strong>: Let <span class="math">X</span> be any random variable with finite mean <span class="math">μ = 𝔼[X]</span> and variance <span class="math">σ<sup>2</sup> = Var(X)</span>. For any <span class="math">t &gt; 0</span>:</p>
+              <p><strong>Theorem (Pafnuty Chebyshev, 1867)</strong>: Let <span class="math">X</span> be any random variable with finite mean <span class="math">μ = E[X]</span> and variance <span class="math">σ<sup>2</sup> = Var(X)</span>. For any <span class="math">t &gt; 0</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.15rem; font-weight:bold; margin:15px 0;">
                 <span class="math">Pr[|X - μ| ≥ t] ≤ (Var(X) / t<sup>2</sup>) = (σ<sup>2</sup> / t<sup>2</sup>)</span>
               </div>
@@ -221,7 +221,7 @@
               </div>
               <p><strong>Proof</strong>: Apply Markov's inequality to the non-negative random variable <span class="math">Y = (X - μ)<sup>2</sup></span> with threshold <span class="math">a = t<sup>2</sup></span>:</p>
               <p class="math" style="text-align:center;">
-                Pr[|X - μ| ≥ t] = Pr[(X - μ)^2 ≥ t^2] ≤ (𝔼[(X - μ)^2] / t^2) = (σ^2 / t^2) ∎
+                Pr[|X - μ| ≥ t] = Pr[(X - μ)^2 ≥ t^2] ≤ (E[(X - μ)^2] / t^2) = (σ^2 / t^2) ∎
               </p>
             </div>
             <div class="card highlight-card">
@@ -259,14 +259,14 @@
           <div class="slide-body col-50-50">
             <div class="card">
               <div class="card-title"><span>The Moment Generating Engine</span></div>
-              <p>Let <span class="math">X = ∑<sub>i=1</sub><sup>n</sup> X<sub>i</sub></span> be the sum of <strong>mutually independent</strong> indicator random variables with mean <span class="math">μ = 𝔼[X]</span>.</p>
+              <p>Let <span class="math">X = ∑<sub>i=1</sub><sup>n</sup> X<sub>i</sub></span> be the sum of <strong>mutually independent</strong> indicator random variables with mean <span class="math">μ = E[X]</span>.</p>
               <p>We optimize Markov's inequality over the <em>moment generating function</em> for any parameter <span class="math">t &gt; 0</span>:</p>
               <div class="callout-box" style="text-align:center; font-size:1.0rem; margin:10px 0;">
-                <span class="math">Pr[X ≥ (1 + δ)μ] = Pr[e<sup>t X</sup> ≥ e<sup>t(1+δ)μ</sup>] ≤ (𝔼[e<sup>t X</sup>] / e<sup>t(1+δ)μ</sup>)</span>
+                <span class="math">Pr[X ≥ (1 + δ)μ] = Pr[e<sup>t X</sup> ≥ e<sup>t(1+δ)μ</sup>] ≤ (E[e<sup>t X</sup>] / e<sup>t(1+δ)μ</sup>)</span>
               </div>
               <p>Because <span class="math">X<sub>i</sub></span> are independent, the expectation of products factors:</p>
               <p class="math" style="text-align:center;">
-                𝔼[e^{t X}] = ∏_{i=1}^n 𝔼[e^{t X_i}] ≤ ∏_{i=1}^n e^{p_i(e^t - 1)} = e^{μ(e^t - 1)}
+                E[e^{t X}] = ∏_{i=1}^n E[e^{t X_i}] ≤ ∏_{i=1}^n e^{p_i(e^t - 1)} = e^{μ(e^t - 1)}
               </p>
               <p>Minimizing with respect to <span class="math">t = ln(1 + δ)</span> yields the exponential bound.</p>
             </div>
@@ -387,7 +387,7 @@
                 <li>Expected number of trials to get a good pivot: geometric distribution with <span class="math">p = 1/2 ⇒ 2</span> rounds.</li>
               </ul>
               <div class="callout-box" style="margin:10px 0;">
-                <span class="math">𝔼[T(n)] ≤ ∑<sub>j=0</sub>^∞ 2 c ((3 / 4))<sup>j</sup> n = 2 c n ∑<sub>j=0</sub>^∞ ((3 / 4))<sup>j</sup> = 2 c n · 4 = 8 c n = O(n)</span>
+                <span class="math">E[T(n)] ≤ ∑<sub>j=0</sub>^∞ 2 c ((3 / 4))<sup>j</sup> n = 2 c n ∑<sub>j=0</sub>^∞ ((3 / 4))<sup>j</sup> = 2 c n · 4 = 8 c n = O(n)</span>
               </div>
               <p><em>Conclusion</em>: Quickselect runs in <span class="math">O(n)</span> expected time with tiny constants, completely avoiding the overhead of deterministic BFPRT.</p>
             </div>

@@ -72,7 +72,7 @@
                 <div class="box-title"><span>Edmonds' Matroid Intersection Theorem (1970)</span></div>
                 <p>For any two matroids <span class="math">M<sub>1</sub> = (E, I<sub>1</sub>)</span> and <span class="math">M<sub>2</sub> = (E, I<sub>2</sub>)</span> with rank functions <span class="math">r<sub>1</sub>, r<sub>2</sub></span>, the maximum size of a common independent set satisfies strong min-max duality:</p>
                 <div class="math-block">
-                  max<sub>I ∈ 𝓘₁ ∩ 𝓘₂</sub> |I| = min<sub>U ⊆ E</sub> (r₁(U) + r₂(E \ U))
+                  max<sub>I ∈ I₁ ∩ I₂</sub> |I| = min<sub>U ⊆ E</sub> (r₁(U) + r₂(E \ U))
                 </div>
               </div>
               <div class="invariant-box">
@@ -126,7 +126,7 @@
               <h3>Continuous Greedy (Vondrák 2008)</h3>
               <p>For general matroid constraints <span class="math">S ∈ I</span>, combinatorial greedy only achieves <span class="math">1/2</span>. To recover <span class="math">1 - 1/e</span>:</p>
               <ol>
-                <li>Lift <span class="math">f</span> to its smooth <strong>Multilinear Extension</strong> <span class="math">F(x) = 𝔼<sub>R ∼ x</sub>[f(R)]</span> on the matroid polytope <span class="math">x ∈ P(M)</span>.</li>
+                <li>Lift <span class="math">f</span> to its smooth <strong>Multilinear Extension</strong> <span class="math">F(x) = E<sub>R ∼ x</sub>[f(R)]</span> on the matroid polytope <span class="math">x ∈ P(M)</span>.</li>
                 <li>Integrate <span class="math">(dx / dt) = v^*(x(t))</span> where <span class="math">v^* = arg max<sub>v ∈ P(M)} ⟨ v, ∇ F(x) ⟩</span> along <span class="math">t ∈ [0, 1]</span>.</li>
                 <li>Round <span class="math">x(1) ∈ P(M)</span> losslessly to an integral basis via <strong>Pipage / Swap Rounding</strong>.</li>
               </ol>
@@ -409,7 +409,7 @@
               </div>
               <div class="theorem-box">
                 <div class="box-title"><span>AMS <span class="math">F<sub>2</sub></span> Sketch Unbiasedness &amp; 4-Wise Independence</span></div>
-                <p>Draw 4-wise independent signs <span class="math">σ : [n] → {-1, +1}</span> and maintain <span class="math">Z = ∑<sub>i</sub> σ(i) f<sub>i</sub></span>. Then <span class="math">𝔼[Z<sup>2</sup>] = ∑<sub>i</sub> f<sub>i</sub><sup>2</sup> + ∑<sub>i ≠ j</sub> 𝔼[σ(i)σ(j)] f<sub>i</sub> f<sub>j</sub> = F<sub>2</sub></span>, and <span class="math">Var(Z<sup>2</sup>) ≤ 2 F<sub>2</sub><sup>2</sup></span>!</p>
+                <p>Draw 4-wise independent signs <span class="math">σ : [n] → {-1, +1}</span> and maintain <span class="math">Z = ∑<sub>i</sub> σ(i) f<sub>i</sub></span>. Then <span class="math">E[Z<sup>2</sup>] = ∑<sub>i</sub> f<sub>i</sub><sup>2</sup> + ∑<sub>i ≠ j</sub> E[σ(i)σ(j)] f<sub>i</sub> f<sub>j</sub> = F<sub>2</sub></span>, and <span class="math">Var(Z<sup>2</sup>) ≤ 2 F<sub>2</sub><sup>2</sup></span>!</p>
               </div>
             </div>
             <pre class="code-block"><code class="language-python">import random
@@ -557,11 +557,11 @@ class CountMinSketch:
           <div class="slide-body grid-2">
             <div class="card stack">
               <h3>Pseudo-Distributions &amp; Degree-<span class="math">d</span> SoS</h3>
-              <p>Instead of searching for a single solution <span class="math">x ∈ {0,1}<sup>n</sup></span>, optimize a linear <strong>pseudo-expectation operator</strong> <span class="math">𝔼 : ℝ[x]<sub>≤ d</sub> → ℝ</span> satisfying:</p>
+              <p>Instead of searching for a single solution <span class="math">x ∈ {0,1}<sup>n</sup></span>, optimize a linear <strong>pseudo-expectation operator</strong> <span class="math">E : ℝ[x]<sub>≤ d</sub> → ℝ</span> satisfying:</p>
               <ul>
-                <li><strong>Normalization:</strong> <span class="math">𝔼[1] = 1</span>.</li>
-                <li><strong>Booleanity:</strong> <span class="math">𝔼[x<sub>i</sub><sup>2</sup> · p(x)] = 𝔼[x<sub>i</sub> · p(x)]</span> for <span class="math">deg(p) ≤ d-2</span>.</li>
-                <li><strong>Positivity on Squares:</strong> <span class="math">𝔼[q(x)<sup>2</sup>] ≥ 0</span> for every polynomial <span class="math">deg(q) ≤ d/2</span>.</li>
+                <li><strong>Normalization:</strong> <span class="math">E[1] = 1</span>.</li>
+                <li><strong>Booleanity:</strong> <span class="math">E[x<sub>i</sub><sup>2</sup> · p(x)] = E[x<sub>i</sub> · p(x)]</span> for <span class="math">deg(p) ≤ d-2</span>.</li>
+                <li><strong>Positivity on Squares:</strong> <span class="math">E[q(x)<sup>2</sup>] ≥ 0</span> for every polynomial <span class="math">deg(q) ≤ d/2</span>.</li>
               </ul>
               <p>Solvable in <span class="math">n<sup>O(d)</sup></span> time via an SDP of size <span class="math">C(n, ≤ d/2) × C(n, ≤ d/2)</span>. At <span class="math">d = 2</span>, SoS recovers Goemans-Williamson SDP; at <span class="math">d = n</span>, it is exact for any 0/1 integer program!</p>
             </div>
@@ -610,7 +610,7 @@ class CountMinSketch:
                   </tr>
                   <tr>
                     <td><strong>Submodular Optimization</strong></td>
-                    <td>Multilinear Extension <span class="math">F(x) = 𝔼[f(R)]</span></td>
+                    <td>Multilinear Extension <span class="math">F(x) = E[f(R)]</span></td>
                     <td>Tight <span class="math">(1 - 1/e) ≈ 0.632</span> approximation</td>
                     <td>Sensor Placement, Welfare Maximization</td>
                   </tr>

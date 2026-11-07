@@ -83,7 +83,7 @@
                 <ul>
                   <li><strong>Dominant Strategy <span class="math">s<sub>i</sub><sup>*</sup></span>:</strong> <span class="math">u<sub>i</sub>(s<sub>i</sub><sup>*</sup>, s<sub>−i</sub>) ≥ u<sub>i</sub>(s<sub>i</sub>', s<sub>−i</sub>)</span> for <em>all</em> <span class="math">s<sub>i</sub>' ∈ S<sub>i</sub></span> and <em>all</em> opponent profiles <span class="math">s<sub>−i</sub> ∈ S<sub>−i</sub></span>.</li>
                   <li><strong>Pure Nash Equilibrium (PNE):</strong> No player can unilaterally profit by deviating: <span class="math">u<sub>i</sub>(s<sub>i</sub><sup>*</sup>, s<sub>−i</sub><sup>*</sup>) ≥ u<sub>i</sub>(s<sub>i</sub>', s<sub>−i</sub><sup>*</sup>)</span> for all <span class="math">i ∈ N, s<sub>i</sub>' ∈ S<sub>i</sub></span>.</li>
-                  <li><strong>Mixed Nash Equilibrium (MNE):</strong> Each player <span class="math">i</span> chooses a probability distribution <span class="math">σ<sub>i</sub> ∈ Δ(S<sub>i</sub>)</span> maximizing expected payoff <span class="math"><span class="math-op">𝔼</span><sub>s∼σ</sub>[u<sub>i</sub>(s)]</span>.</li>
+                  <li><strong>Mixed Nash Equilibrium (MNE):</strong> Each player <span class="math">i</span> chooses a probability distribution <span class="math">σ<sub>i</sub> ∈ Δ(S<sub>i</sub>)</span> maximizing expected payoff <span class="math"><span class="math-op">E</span><sub>s∼σ</sub>[u<sub>i</sub>(s)]</span>.</li>
                 </ul>
               </div>
               <div class="invariant-box">
@@ -400,16 +400,16 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Core Information-Theoretic Measures (Shannon 1948)</span></div>
                 <ul>
-                  <li><strong>Shannon Entropy <span class="math">H(X)</span>:</strong> Expected surprise (in bits) of discrete random variable <span class="math">X ∼ p</span> over support <span class="math">𝒳</span>:
+                  <li><strong>Shannon Entropy <span class="math">H(X)</span>:</strong> Expected surprise (in bits) of discrete random variable <span class="math">X ∼ p</span> over support <span class="math">X</span>:
                     <div class="math-block">
-                      H(X) = − ∑<sub>x ∈ 𝒳</sub> p(x) <span class="math-op">log</span><sub>2</sub> p(x) ≤ <span class="math-op">log</span><sub>2</sub> |𝒳|
+                      H(X) = − ∑<sub>x ∈ X</sub> p(x) <span class="math-op">log</span><sub>2</sub> p(x) ≤ <span class="math-op">log</span><sub>2</sub> |X|
                     </div>
                   </li>
                   <li><strong>Kullback–Leibler (KL) Divergence:</strong> By Gibbs's Inequality (<span class="math"><span class="math-op">ln</span> z ≤ z − 1</span>),
                     <div class="math-block">
-                      D<sub>KL</sub>(P ∥ Q) = ∑<sub>x ∈ 𝒳</sub> P(x) <span class="math-op">log</span><sub>2</sub> <span class="frac"><span class="num">P(x)</span><span class="den">Q(x)</span></span> ≥ 0
+                      D<sub>KL</sub>(P ∥ Q) = ∑<sub>x ∈ X</sub> P(x) <span class="math-op">log</span><sub>2</sub> <span class="frac"><span class="num">P(x)</span><span class="den">Q(x)</span></span> ≥ 0
                     </div>
-                    with equality iff <span class="math">P = Q</span>. Setting <span class="math">Q = <span class="math-op">Unif</span>(𝒳)</span> yields <span class="math">H(X) = <span class="math-op">log</span><sub>2</sub>|𝒳| − D<sub>KL</sub>(P ∥ Q) ≤ <span class="math-op">log</span><sub>2</sub>|𝒳|</span>.
+                    with equality iff <span class="math">P = Q</span>. Setting <span class="math">Q = <span class="math-op">Unif</span>(X)</span> yields <span class="math">H(X) = <span class="math-op">log</span><sub>2</sub>|X| − D<sub>KL</sub>(P ∥ Q) ≤ <span class="math-op">log</span><sub>2</sub>|X|</span>.
                   </li>
                   <li><strong>Mutual Information:</strong> <span class="math">I(X; Y) = H(X) − H(X | Y) = D<sub>KL</sub>(P<sub>XY</sub> ∥ P<sub>X</sub> P<sub>Y</sub>) ≥ 0</span>.</li>
                 </ul>
@@ -425,7 +425,7 @@
                   ∑<sub>i=1</sub><sup>k</sup> 2<sup>−ℓ<sub>i</sub></sup> ≤ 1
                 </div>
                 <p>
-                  Consequently, for any prefix-free encoding <span class="math">C : 𝒳 → {0,1}<sup>*</sup></span> of <span class="math">X ∼ p</span>, the expected code length <span class="math">L(C) = ∑<sub>x</sub> p(x) ℓ(x)</span> satisfies:
+                  Consequently, for any prefix-free encoding <span class="math">C : X → {0,1}<sup>*</sup></span> of <span class="math">X ∼ p</span>, the expected code length <span class="math">L(C) = ∑<sub>x</sub> p(x) ℓ(x)</span> satisfies:
                 </p>
                 <div class="math-block">
                   H(X) ≤ L(C) &lt; H(X) + 1
@@ -460,10 +460,10 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Theorem (Yao's Minimax Principle — 1977)</span></div>
                 <p>
-                  Let <span class="math">𝒜</span> be the family of deterministic algorithms for a problem, <span class="math">𝒳</span> be the set of inputs of size <span class="math">n</span>, and <span class="math">c(A, x)</span> be the cost of running <span class="math">A ∈ 𝒜</span> on <span class="math">x ∈ 𝒳</span>. For any randomized Las Vegas algorithm <span class="math">R ∼ μ ∈ Δ(𝒜)</span> and any hard input distribution <span class="math">X ∼ D ∈ Δ(𝒳)</span>:
+                  Let <span class="math">A</span> be the family of deterministic algorithms for a problem, <span class="math">X</span> be the set of inputs of size <span class="math">n</span>, and <span class="math">c(A, x)</span> be the cost of running <span class="math">A ∈ A</span> on <span class="math">x ∈ X</span>. For any randomized Las Vegas algorithm <span class="math">R ∼ μ ∈ Δ(A)</span> and any hard input distribution <span class="math">X ∼ D ∈ Δ(X)</span>:
                 </p>
                 <div class="math-block">
-                  <span class="math-op">max</span><sub>x ∈ 𝒳</sub> <span class="math-op">𝔼</span><sub>A ∼ μ</sub>[c(A, x)] ≥ <span class="math-op">min</span><sub>A ∈ 𝒜</sub> <span class="math-op">𝔼</span><sub>X ∼ D</sub>[c(A, X)]
+                  <span class="math-op">max</span><sub>x ∈ X</sub> <span class="math-op">E</span><sub>A ∼ μ</sub>[c(A, x)] ≥ <span class="math-op">min</span><sub>A ∈ A</sub> <span class="math-op">E</span><sub>X ∼ D</sub>[c(A, X)]
                 </div>
               </div>
               <div class="invariant-box">
@@ -486,7 +486,7 @@
                   <strong>3. Prefix-Free Code Equivalence:</strong> Root-to-leaf paths in <span class="math">T</span> form a binary prefix-free encoding of <span class="math">π ∈ S<sub>n</sub></span> with length <span class="math">d<sub>T</sub>(π)</span>. By Shannon's Source Coding Theorem and Stirling's approximation:
                 </p>
                 <div class="math-block">
-                  <span class="math-op">𝔼</span><sub>π ∼ D</sub>[d<sub>T</sub>(π)] ≥ H(π) = <span class="math-op">log</span><sub>2</sub>(n!) = n <span class="math-op">log</span><sub>2</sub> n − n <span class="math-op">log</span><sub>2</sub> e + Θ(<span class="math-op">log</span> n)
+                  <span class="math-op">E</span><sub>π ∼ D</sub>[d<sub>T</sub>(π)] ≥ H(π) = <span class="math-op">log</span><sub>2</sub>(n!) = n <span class="math-op">log</span><sub>2</sub> n − n <span class="math-op">log</span><sub>2</sub> e + Θ(<span class="math-op">log</span> n)
                 </div>
                 <p>
                   <strong>4. Conclusion via Yao's Principle:</strong> Every randomized comparison sort requires at least <span class="math">n <span class="math-op">log</span><sub>2</sub> n − 1.443n</span> expected comparisons in the worst case. <span class="qed">∎</span>
@@ -517,22 +517,22 @@
                 </p>
                 <ul>
                   <li><strong>Monochromatic Rectangles:</strong> Any <span class="math">c</span>-bit deterministic protocol partitions <span class="math">M<sub>f</sub></span> into at most <span class="math">2<sup>c</sup></span> combinatorial rectangles <span class="math">R = A × B</span> on which <span class="math">f</span> is constant.</li>
-                  <li><strong>Rank Method (Mehlhorn–Schmidt 1982):</strong> <span class="math">D(f) ≥ <span class="math-op">log</span><sub>2</sub> <span class="math-op">rank</span><sub>𝔽</sub>(M<sub>f</sub>)</span>.</li>
+                  <li><strong>Rank Method (Mehlhorn–Schmidt 1982):</strong> <span class="math">D(f) ≥ <span class="math-op">log</span><sub>2</sub> <span class="math-op">rank</span><sub>F</sub>(M<sub>f</sub>)</span>.</li>
                   <li><strong>Fooling Set Method:</strong> If <span class="math">S = {(x<sub>1</sub>, y<sub>1</sub>), …, (x<sub>k</sub>, y<sub>k</sub>)}</span> has <span class="math">f(x<sub>i</sub>, y<sub>i</sub>) = z</span>, and for <span class="math">i ≠ j</span> either <span class="math">f(x<sub>i</sub>, y<sub>j</sub>) ≠ z</span> or <span class="math">f(x<sub>j</sub>, y<sub>i</sub>) ≠ z</span>, then <span class="math">D(f) ≥ <span class="math-op">log</span><sub>2</sub> k</span>.</li>
                 </ul>
               </div>
               <div class="proof-box">
-                <div class="box-title"><span>Equality <span class="math"><span class="math-op">EQ</span><sub>n</sub>(x, y) = 𝟙[x = y]</span>: Deterministic vs. Randomized</span></div>
+                <div class="box-title"><span>Equality <span class="math"><span class="math-op">EQ</span><sub>n</sub>(x, y) = 1[x = y]</span>: Deterministic vs. Randomized</span></div>
                 <p>
                   <strong>Deterministic <span class="math">D(<span class="math-op">EQ</span><sub>n</sub>) = n + 1</span>:</strong> <span class="math">M<sub>EQ</sub> = I<sub>2<sup>n</sup></sub></span> has full rank <span class="math">2<sup>n</sup></span> (and diagonal fooling set of size <span class="math">2<sup>n</sup></span>), so <span class="math">D(<span class="math-op">EQ</span><sub>n</sub>) ≥ n + 1</span>.
                   <br />
-                  <strong>Randomized <span class="math">R<sub>1/3</sub>(<span class="math-op">EQ</span><sub>n</sub>) = O(<span class="math-op">log</span> n)</span> (Rabin–Yao Fingerprinting):</strong> Interpret <span class="math">x, y</span> as degree-<span class="math">n</span> polynomials <span class="math">P<sub>x</sub>, P<sub>y</sub></span> over <span class="math">𝔽<sub>p</sub></span> for prime <span class="math">p ∈ [n<sup>2</sup>, 2n<sup>2</sup>]</span>. Alice picks random <span class="math">r ∈ 𝔽<sub>p</sub></span> and sends <span class="math">(r, P<sub>x</sub>(r))</span> (<span class="math">O(<span class="math-op">log</span> n)</span> bits). If <span class="math">x ≠ y</span>, <span class="math">P<sub>x</sub> − P<sub>y</sub></span> has at most <span class="math">n</span> roots, so collision probability is <span class="math">≤ n / n<sup>2</sup> = 1/n</span>!
+                  <strong>Randomized <span class="math">R<sub>1/3</sub>(<span class="math-op">EQ</span><sub>n</sub>) = O(<span class="math-op">log</span> n)</span> (Rabin–Yao Fingerprinting):</strong> Interpret <span class="math">x, y</span> as degree-<span class="math">n</span> polynomials <span class="math">P<sub>x</sub>, P<sub>y</sub></span> over <span class="math">F<sub>p</sub></span> for prime <span class="math">p ∈ [n<sup>2</sup>, 2n<sup>2</sup>]</span>. Alice picks random <span class="math">r ∈ F<sub>p</sub></span> and sends <span class="math">(r, P<sub>x</sub>(r))</span> (<span class="math">O(<span class="math-op">log</span> n)</span> bits). If <span class="math">x ≠ y</span>, <span class="math">P<sub>x</sub> − P<sub>y</sub></span> has at most <span class="math">n</span> roots, so collision probability is <span class="math">≤ n / n<sup>2</sup> = 1/n</span>!
                 </p>
               </div>
             </div>
             <div class="stack">
               <div class="theorem-box">
-                <div class="box-title"><span>Set Disjointness <span class="math"><span class="math-op">DISJ</span><sub>n</sub>(x, y) = 𝟙[x ∩ y = ∅]</span></span></div>
+                <div class="box-title"><span>Set Disjointness <span class="math"><span class="math-op">DISJ</span><sub>n</sub>(x, y) = 1[x ∩ y = ∅]</span></span></div>
                 <p>
                   <strong>Theorem (Kalyanasundaram–Schnitger 1992; Razborov 1992):</strong> Even with bounded-error two-way randomness, Set Disjointness requires linear communication:
                 </p>
@@ -668,24 +668,24 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Theorem (Rice 1953 — Universal Semantic Undecidability)</span></div>
                 <p>
-                  Let <span class="math">𝒫</span> be any class of Turing-recognizable languages such that:
+                  Let <span class="math">P</span> be any class of Turing-recognizable languages such that:
                 </p>
                 <ol>
-                  <li><strong>Semantic:</strong> Whether <span class="math">⟨M⟩ ∈ L<sub>𝒫</sub></span> depends only on the recognized language <span class="math">L(M)</span> (if <span class="math">L(M<sub>1</sub>) = L(M<sub>2</sub>)</span>, then <span class="math">⟨M<sub>1</sub>⟩ ∈ L<sub>𝒫</sub> ⇔ ⟨M<sub>2</sub>⟩ ∈ L<sub>𝒫</sub></span>).</li>
-                  <li><strong>Nontrivial:</strong> There exist <span class="math">M<sub>yes</sub></span> with <span class="math">L(M<sub>yes</sub>) ∈ 𝒫</span> and <span class="math">M<sub>no</sub></span> with <span class="math">L(M<sub>no</sub>) ∉ 𝒫</span>.</li>
+                  <li><strong>Semantic:</strong> Whether <span class="math">⟨M⟩ ∈ L<sub>P</sub></span> depends only on the recognized language <span class="math">L(M)</span> (if <span class="math">L(M<sub>1</sub>) = L(M<sub>2</sub>)</span>, then <span class="math">⟨M<sub>1</sub>⟩ ∈ L<sub>P</sub> ⇔ ⟨M<sub>2</sub>⟩ ∈ L<sub>P</sub></span>).</li>
+                  <li><strong>Nontrivial:</strong> There exist <span class="math">M<sub>yes</sub></span> with <span class="math">L(M<sub>yes</sub>) ∈ P</span> and <span class="math">M<sub>no</sub></span> with <span class="math">L(M<sub>no</sub>) ∉ P</span>.</li>
                 </ol>
-                <p>Then <span class="math">L<sub>𝒫</sub> = {⟨M⟩ | L(M) ∈ 𝒫}</span> is <strong>undecidable</strong>.</p>
+                <p>Then <span class="math">L<sub>P</sub> = {⟨M⟩ | L(M) ∈ P}</span> is <strong>undecidable</strong>.</p>
               </div>
               <div class="proof-box">
-                <div class="box-title"><span>Reduction Proof (<span class="math">A<sub>TM</sub> ≤<sub>m</sub> L<sub>𝒫</sub></span>)</span></div>
+                <div class="box-title"><span>Reduction Proof (<span class="math">A<sub>TM</sub> ≤<sub>m</sub> L<sub>P</sub></span>)</span></div>
                 <p>
-                  Assume WLOG <span class="math">∅ ∉ 𝒫</span> (otherwise prove for complement <span class="math">𝒫<sup>c</sup></span>) and fix <span class="math">M<sub>1</sub></span> with <span class="math">L(M<sub>1</sub>) ∈ 𝒫</span>. Given <span class="math">⟨M, w⟩</span>, construct machine <span class="math">M'<sub>M,w</sub>(x)</span>:
+                  Assume WLOG <span class="math">∅ ∉ P</span> (otherwise prove for complement <span class="math">P<sup>c</sup></span>) and fix <span class="math">M<sub>1</sub></span> with <span class="math">L(M<sub>1</sub>) ∈ P</span>. Given <span class="math">⟨M, w⟩</span>, construct machine <span class="math">M'<sub>M,w</sub>(x)</span>:
                   <br />
                   <code>1. Simulate M on w. If M rejects or loops, do not accept.</code>
                   <br />
                   <code>2. If M accepts w, simulate M₁ on x and output M₁(x).</code>
                   <br />
-                  Then <span class="math">M <span class="math-op">accepts</span> w ⇒ L(M'<sub>M,w</sub>) = L(M<sub>1</sub>) ∈ 𝒫</span>, whereas <span class="math">M <span class="math-op">does not accept</span> w ⇒ L(M'<sub>M,w</sub>) = ∅ ∉ 𝒫</span>. Thus deciding <span class="math">L<sub>𝒫</sub></span> would decide <span class="math">A<sub>TM</sub></span>! <span class="qed">∎</span>
+                  Then <span class="math">M <span class="math-op">accepts</span> w ⇒ L(M'<sub>M,w</sub>) = L(M<sub>1</sub>) ∈ P</span>, whereas <span class="math">M <span class="math-op">does not accept</span> w ⇒ L(M'<sub>M,w</sub>) = ∅ ∉ P</span>. Thus deciding <span class="math">L<sub>P</sub></span> would decide <span class="math">A<sub>TM</sub></span>! <span class="qed">∎</span>
                 </p>
               </div>
             </div>
@@ -754,7 +754,7 @@
                   <strong>Theorem (Safra 1988; Piterman 2007):</strong> Every <span class="math">n</span>-state Nondeterministic Büchi Automaton can be converted into an equivalent <strong>Deterministic Rabin / Parity / Muller Automaton</strong> with <span class="math">2<sup>O(n <span class="math-op">log</span> n)</sup></span> states (matching the <span class="math">Ω((n/e)<sup>n</sup>)</span> lower bound, vs. <span class="math">2<sup>n</sup></span> for classic subset construction).
                 </p>
                 <p>
-                  <strong>Application to LTL Model Checking:</strong> Given system <span class="math">M</span> and Linear Temporal Logic spec <span class="math">φ</span>, build NBA <span class="math">𝒜<sub>¬φ</sub></span> of size <span class="math">2<sup>O(|φ|)</sup></span> and test <span class="math">L(M) ∩ L(𝒜<sub>¬φ</sub>) = ∅</span> in <span class="math"><span class="math-op">PSPACE</span></span> (Vardi–Wolper 1986).
+                  <strong>Application to LTL Model Checking:</strong> Given system <span class="math">M</span> and Linear Temporal Logic spec <span class="math">φ</span>, build NBA <span class="math">A<sub>¬φ</sub></span> of size <span class="math">2<sup>O(|φ|)</sup></span> and test <span class="math">L(M) ∩ L(A<sub>¬φ</sub>) = ∅</span> in <span class="math"><span class="math-op">PSPACE</span></span> (Vardi–Wolper 1986).
                 </p>
               </div>
               <div class="invariant-box">

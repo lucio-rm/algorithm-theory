@@ -448,7 +448,7 @@
                 </li>
                 <li>By <strong>Linearity of Expectation</strong> (requires no independence!):
                   <div class="callout-box" style="text-align:center; font-weight:bold; margin:8px 0;">
-                    <span class="math">𝔼[Cut Size] = 𝔼[ ∑<sub>e ∈ E</sub> X<sub>e</sub> ] = ∑<sub>e ∈ E</sub> 𝔼[X<sub>e</sub>] = (|E| / 2)</span>
+                    <span class="math">E[Cut Size] = E[ ∑<sub>e ∈ E</sub> X<sub>e</sub> ] = ∑<sub>e ∈ E</sub> E[X<sub>e</sub>] = (|E| / 2)</span>
                   </div>
                 </li>
                 <li>Because the average is <span class="math">m/2</span>, there <strong>must exist</strong> at least one partition with cut size <span class="math">≥ m/2</span>! <span class="math">∎</span></li>
@@ -477,11 +477,11 @@
               <p>Erdős proved a cut of size <span class="math">≥ m/2</span> exists. But can we find one <strong>deterministically</strong> in polynomial time?</p>
               <p>Let <span class="math">x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub> ∈ {0, 1}</span> be the vertex assignments. By the Law of Total Expectation:</p>
               <div class="callout-box" style="text-align:center; font-size:0.95rem; margin:10px 0;">
-                <span class="math">𝔼[X | x<sub>1</sub>, …, x<sub>i-1</sub>] = (1 / 2) 𝔼[X | x<sub>1</sub>, …, x<sub>i-1</sub>, x<sub>i</sub> = 0] + (1 / 2) 𝔼[X | x<sub>1</sub>, …, x<sub>i-1</sub>, x<sub>i</sub> = 1]</span>
+                <span class="math">E[X | x<sub>1</sub>, …, x<sub>i-1</sub>] = (1 / 2) E[X | x<sub>1</sub>, …, x<sub>i-1</sub>, x<sub>i</sub> = 0] + (1 / 2) E[X | x<sub>1</sub>, …, x<sub>i-1</sub>, x<sub>i</sub> = 1]</span>
               </div>
               <p>Because the average of two numbers is bounded between them, at least one choice must be <strong>greater than or equal to</strong> the current conditional expectation:</p>
               <div class="callout-box" style="text-align:center; font-size:1.0rem; font-weight:bold; margin:10px 0;">
-                <span class="math">max<sub>b ∈ {0, 1\</sub>} 𝔼[X | x<sub>1</sub>, …, x<sub>i</sub> = b] ≥ 𝔼[X | x<sub>1</sub>, …, x<sub>i-1</sub>]</span>
+                <span class="math">max<sub>b ∈ {0, 1\</sub>} E[X | x<sub>1</sub>, …, x<sub>i</sub> = b] ≥ E[X | x<sub>1</sub>, …, x<sub>i-1</sub>]</span>
               </div>
             </div>
             <div class="card highlight-card">
@@ -499,7 +499,7 @@
               </ol>
               <p><strong>Invariance Chain</strong>:</p>
               <p class="math" style="text-align:center;">
-                Final Cut = 𝔼[X | x_1, …, x_n] ≥ … ≥ 𝔼[X] = (m / 2)
+                Final Cut = E[X | x_1, …, x_n] ≥ … ≥ E[X] = (m / 2)
               </p>
               <p><strong>Complexity</strong>: Strictly deterministic, running in <span class="math">O(V + E)</span> time!</p>
             </div>

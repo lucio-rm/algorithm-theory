@@ -407,22 +407,22 @@ def main():
     # 2. Add header tab button
     old_switcher = """    <div class="view-switcher" role="tablist" aria-label="Primary Dashboard Experiences">
       <button id="tab-roadmap" class="view-btn active" onclick="switchView('roadmap')" role="tab" aria-selected="true">
-        <span>🗺️ View B: Interactive Study Roadmap</span>
+        <span>View B: Interactive Study Roadmap</span>
       </button>
       <button id="tab-timeline" class="view-btn" onclick="switchView('timeline')" role="tab" aria-selected="false">
-        <span>⏳ View A: The Algorithmic Timeline (300 BCE–2026)</span>
+        <span>View A: The Algorithmic Timeline (300 BCE–2026)</span>
       </button>
     </div>"""
 
     new_switcher = """    <div class="view-switcher" role="tablist" aria-label="Primary Dashboard Experiences">
       <button id="tab-multiverse" class="view-btn active" onclick="switchView('multiverse')" role="tab" aria-selected="true">
-        <span>🌌 Multiverse Universe (The Loki / Avengers Timeline)</span>
+        <span>Multiverse Universe</span>
       </button>
       <button id="tab-roadmap" class="view-btn" onclick="switchView('roadmap')" role="tab" aria-selected="false">
-        <span>🗺️ View B: Study Roadmap</span>
+        <span>View B: Study Roadmap</span>
       </button>
       <button id="tab-timeline" class="view-btn" onclick="switchView('timeline')" role="tab" aria-selected="false">
-        <span>⏳ View A: Historical Timeline</span>
+        <span>View A: Historical Timeline</span>
       </button>
     </div>"""
 
@@ -434,7 +434,7 @@ def main():
     <!-- ==================== VIEW M: THE MULTIVERSE ALGORITHMIC UNIVERSE ==================== -->
     <section id="view-multiverse" class="view-section active" aria-label="View M: The Multiverse Universe">
       <div class="multiverse-hero">
-        <h2>🌌 The Multiverse of Algorithmic Theory: The Sacred Timeline &amp; 8 Nexus Branches</h2>
+        <h2>The Multiverse of Algorithmic Theory: Central Spine &amp; Nexus Branches</h2>
         <p>
           Classical Theory of Algorithms is the golden <strong>Sacred Timeline</strong> (Divide &amp; Conquer → Greedy → DP → LP → Flows → Reductions → Approx → Randomized).
           At critical mathematical junction points, reality fractures into <strong>8 vibrant disciplinary universes</strong>.
@@ -443,15 +443,15 @@ def main():
 
         <div class="multiverse-toolbar">
           <div class="branch-btn-group" id="multiverse-branch-filters">
-            <button class="branch-btn active" data-branch="all" onclick="filterMultiverseBranch('all')">🌟 All 8 Nexus Disciplines</button>
-            <button class="branch-btn" data-branch="econ" onclick="filterMultiverseBranch('econ')">🪙 Economics &amp; Game Theory</button>
-            <button class="branch-btn" data-branch="bio" onclick="filterMultiverseBranch('bio')">🧬 Biology &amp; Evolutionary</button>
-            <button class="branch-btn" data-branch="quantum" onclick="filterMultiverseBranch('quantum')">⚛️ Physics &amp; Quantum</button>
-            <button class="branch-btn" data-branch="cogsci" onclick="filterMultiverseBranch('cogsci')">🧠 Cognitive Science &amp; RL</button>
-            <button class="branch-btn" data-branch="algebra" onclick="filterMultiverseBranch('algebra')">📐 Algebra &amp; Lattice Crypto</button>
-            <button class="branch-btn" data-branch="info" onclick="filterMultiverseBranch('info')">📡 Information Theory</button>
-            <button class="branch-btn" data-branch="distrib" onclick="filterMultiverseBranch('distrib')">🌐 Distributed Consensus</button>
-            <button class="branch-btn" data-branch="geom" onclick="filterMultiverseBranch('geom')">🌐 Geometry &amp; TDA</button>
+            <button class="branch-btn active" data-branch="all" onclick="filterMultiverseBranch('all')">[ALL] All 8 Nexus Disciplines</button>
+            <button class="branch-btn" data-branch="econ" onclick="filterMultiverseBranch('econ')">[ECON] Economics &amp; Game Theory</button>
+            <button class="branch-btn" data-branch="bio" onclick="filterMultiverseBranch('bio')">[BIO] Biology &amp; Evolutionary</button>
+            <button class="branch-btn" data-branch="quantum" onclick="filterMultiverseBranch('quantum')">[QTM] Physics &amp; Quantum</button>
+            <button class="branch-btn" data-branch="cogsci" onclick="filterMultiverseBranch('cogsci')">[COG] Cognitive Science &amp; RL</button>
+            <button class="branch-btn" data-branch="algebra" onclick="filterMultiverseBranch('algebra')">[ALG] Algebra &amp; Lattice Crypto</button>
+            <button class="branch-btn" data-branch="info" onclick="filterMultiverseBranch('info')">[INF] Information Theory</button>
+            <button class="branch-btn" data-branch="distrib" onclick="filterMultiverseBranch('distrib')">[DIST] Distributed Consensus</button>
+            <button class="branch-btn" data-branch="geom" onclick="filterMultiverseBranch('geom')">[GEOM] Geometry &amp; TDA</button>
           </div>
           <div style="display:flex;gap:0.5rem;align-items:center;">
             <input type="text" id="multiverse-search" class="filter-input" placeholder="Search algorithm, author, DOI, application..." oninput="handleMultiverseSearch()" style="min-width:240px;" />

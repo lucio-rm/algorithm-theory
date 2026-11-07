@@ -31,10 +31,10 @@ flowchart TD
     Root --> S2["Assign X₁ = v₂"]
     S1 --> S11["Assign X₂ = w₁ (Valid)"]
     S1 --> S12["Assign X₂ = w₂ (Violates Constraint)"]
-    S12 -. Pruned Subtree .-> Dead["✂ PRUNE (Backtrack to X₁)"]
+    S12 -. Pruned Subtree .-> Dead["[PRUNE] (Backtrack to X₁)"]
     S11 --> S111["Leaf: Complete Valid Solution!"]
     S2 --> S21["Bounding Function > BestKnown"]
-    S21 -. Suboptimal Branch .-> PruneOpt["✂ PRUNE (Branch and Bound)"]
+    S21 -. Suboptimal Branch .-> PruneOpt["[PRUNE] (Branch and Bound)"]
 ```
 
 ---

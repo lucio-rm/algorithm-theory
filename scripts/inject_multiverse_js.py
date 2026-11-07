@@ -108,7 +108,7 @@ def get_multiverse_data():
                 "name": "Economics & Algorithmic Game Theory",
                 "color": "#f59e0b",
                 "glow": "rgba(245, 158, 11, 0.45)",
-                "icon": "🪙",
+                "icon": "[ECON]",
                 "divergenceAngle": "30° Upward",
                 "distance": "Near-Core (LP Duality / PPAD)",
                 "rootNodeId": "ST-4",
@@ -214,7 +214,7 @@ def get_multiverse_data():
                 "name": "Biology & Evolutionary Metaheuristics",
                 "color": "#10b981",
                 "glow": "rgba(16, 185, 129, 0.45)",
-                "icon": "🧬",
+                "icon": "[BIO]",
                 "divergenceAngle": "75° Downward",
                 "distance": "Far Divergence (Empirical / Heuristic)",
                 "rootNodeId": "ST-2",
@@ -319,7 +319,7 @@ def get_multiverse_data():
                 "name": "Physics & Quantum Computation",
                 "color": "#a855f7",
                 "glow": "rgba(168, 85, 247, 0.5)",
-                "icon": "⚛️",
+                "icon": "[QTM]",
                 "divergenceAngle": "45° Upward",
                 "distance": "Orthogonal Hardware Paradigm (BQP)",
                 "rootNodeId": "ST-1",
@@ -423,7 +423,7 @@ def get_multiverse_data():
                 "name": "Cognitive Science & Reinforcement Learning",
                 "color": "#f43f5e",
                 "glow": "rgba(244, 63, 94, 0.45)",
-                "icon": "🧠",
+                "icon": "[COG]",
                 "divergenceAngle": "35° Downward",
                 "distance": "Near-Core (DP / Bellman Operators)",
                 "rootNodeId": "ST-3",
@@ -529,7 +529,7 @@ def get_multiverse_data():
                 "name": "Algebra, Number Theory & Cryptography",
                 "color": "#6366f1",
                 "glow": "rgba(99, 102, 241, 0.5)",
-                "icon": "📐",
+                "icon": "[ALG]",
                 "divergenceAngle": "20° Upward",
                 "distance": "Pure Theoretical Core Extension",
                 "rootNodeId": "ST-1",
@@ -634,7 +634,7 @@ def get_multiverse_data():
                 "name": "Information Theory, Coding & Compression",
                 "color": "#14b8a6",
                 "glow": "rgba(20, 184, 166, 0.45)",
-                "icon": "📡",
+                "icon": "[INF]",
                 "divergenceAngle": "25° Downward",
                 "distance": "Direct Upstream Predecessor",
                 "rootNodeId": "ST-2",
@@ -739,7 +739,7 @@ def get_multiverse_data():
                 "name": "Distributed Systems, Fault Tolerance & Consensus",
                 "color": "#f97316",
                 "glow": "rgba(249, 115, 22, 0.5)",
-                "icon": "🌐",
+                "icon": "[DIST]",
                 "divergenceAngle": "40° Downward",
                 "distance": "Asynchronous / Fault-Tolerant Model",
                 "rootNodeId": "ST-5",
@@ -844,7 +844,7 @@ def get_multiverse_data():
                 "name": "Computational Geometry & Topological Data Analysis",
                 "color": "#84cc16",
                 "glow": "rgba(132, 204, 22, 0.45)",
-                "icon": "🌐",
+                "icon": "[DIST]",
                 "divergenceAngle": "30° Upward",
                 "distance": "Continuous-Discrete Interface",
                 "rootNodeId": "ST-1",
@@ -1226,7 +1226,7 @@ def build_javascript_engine(data):
 
         <div style="margin-bottom:0.75rem;">
           <span class="tag-chip" style="border-color:${{foundBranch.color}};">${{foundMilestone.level}}</span>
-          <span class="rarity-pill">⚡ Rarity: ${{foundMilestone.rarity}}</span>
+          <span class="rarity-pill">[RARITY]: ${{foundMilestone.rarity}}</span>
         </div>
 
         <div class="dossier-section">
@@ -1266,14 +1266,14 @@ def build_javascript_engine(data):
           <h4>Primary Publication &amp; DOI</h4>
           <p style="margin-bottom:0.4rem;">${{foundMilestone.citation}}</p>
           <a class="resource-link-btn" href="https://doi.org/${{foundMilestone.doi}}" target="_blank" rel="noopener noreferrer">
-            🔗 Open Primary Paper (DOI: ${{foundMilestone.doi}})
+            [DOI] Open Primary Paper (DOI: ${{foundMilestone.doi}})
           </a>
         </div>
 
         <div class="dossier-section">
           <h4>Full Branch Monograph in Repository</h4>
           <a class="resource-link-btn" href="${{foundBranch.monographPath}}" target="_blank">
-            📖 Open Complete Branch Monograph (${{foundBranch.name}})
+            [MONO] Open Complete Branch Monograph (${{foundBranch.name}})
           </a>
         </div>
       `;
@@ -1315,8 +1315,8 @@ def build_javascript_engine(data):
           <h4>How to Study This Milestone</h4>
           <p>Master this stage on the Sacred Timeline before adventuring into its diverging nexus branches. You must have rock-solid algorithmic foundations before attempting research-grade frontier theories.</p>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;">
-            <a class="resource-link-btn" href="javascript:void(0)" onclick="switchView('roadmap')">🗺️ View in Study Roadmap</a>
-            <a class="resource-link-btn" href="slides/README.md">🎞️ Launch Lecture Slides</a>
+            <a class="resource-link-btn" href="javascript:void(0)" onclick="switchView('roadmap')">[MAP] View in Study Roadmap</a>
+            <a class="resource-link-btn" href="slides/README.md">[SLI] Launch Lecture Slides</a>
           </div>
         </div>
       `;

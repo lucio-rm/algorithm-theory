@@ -86,7 +86,7 @@ def clean_latex(text: str) -> str:
         (r'\\mathbb\{N\}', 'ℕ'),
         (r'\\mathbb\{Q\}', 'ℚ'),
         (r'\\mathbb\{C\}', 'ℂ'),
-        (r'\\mathbb\{E\}', '𝔼'),
+        (r'\\mathbb\{E\}', 'E'),
         (r'\\mathbb\{P\}', 'ℙ'),
         (r'\\mathcal\{O\}', 'O'),
         (r'\\mathcal\{P\}', 'P'),
