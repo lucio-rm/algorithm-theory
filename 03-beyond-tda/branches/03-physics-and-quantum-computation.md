@@ -53,7 +53,7 @@ Quantum computation is not merely a hardware acceleration paradigm; it is the fu
 - **Battery Materials & Solid-State Electrolytes:** Simulating lithium-ion diffusion barriers and cobalt-free cathode chemical kinetics via quantum Hamiltonian simulation algorithms.
 
 ### 1.4 Rarity Index & Intellectual Positioning
-- **Rarity Index:** **Top ~400 theorists globally.** Navigating the intersection of unitary matrix Lie groups, algebraic number theory (continued fractions, cyclotomic fields), non-commutative operator theory, and structural computational complexity ($\mathbf{BQP}, \mathbf{QMA}, \mathbf{BPP}$) represents one of the most elite mathematical specializations in modern science.
+- **Rarity Index:** **Doctoral Research Frontier.** Navigating the intersection of unitary matrix Lie groups, algebraic number theory (continued fractions, cyclotomic fields), non-commutative operator theory, and structural computational complexity ($\mathbf{BQP}, \mathbf{QMA}, \mathbf{BPP}$) represents one of the most elite mathematical specializations in modern science.
 
 ---
 
@@ -463,7 +463,7 @@ Consider two balanced binary trees of depth $n$ whose $2^n$ leaves are connected
 ---
 
 ### 4.4 Talent Landscape & Rarity Metric
-- **Rarity Metric:** **Top ~400 quantum complexity theorists and algorithmic physicists globally.**
+- **Rarity Metric:** **Doctoral-level theoretical research in quantum computational complexity.**
 - **Interdisciplinary Requirements:** Demands command over unitary operator algebras ($C^*$-algebras), spectral graph theory, quantum information theory (entanglement fidelity, Choi-Jamiołkowski isomorphism), and topological quantum matter (braiding of non-Abelian anyons).
 
 ---
@@ -491,10 +491,9 @@ Quantum PCP Conjecture, Tsirelson's Problem, Connes' Embedding, MIP*=RE"]
 
 ### Proven Theorems
 1. **BBBV Theorem (1997):** $\Omega(\sqrt{N})$ quantum query lower bound for unstructured database search.
-2. **Solovay-Kitaev Theorem (1997/2005):** Any single-qubit unitary can be approximated to precision $\epsilon$ using a sequence of $O(\log^c(1/\epsilon))$ gates from a finite universal gate set ($c pprox 3.97$).
-3. **Quantum Threshold Theorem (Aharonov-Ben-Or, Kitaev 1997):** If physical gate error rates fall below a threshold $\epsilon_{	ext{th}} \sim 10^{-3} - 10^{-4}$, fault-tolerant quantum computation can simulate arbitrary quantum circuits with polylogarithmic overhead.
-4. **Raz-Tal Oracle Separation (2019):** There exists an explicit oracle problem (Oracle Separation of $\mathbf{BQP}$ and the Polynomial Hierarchy $\mathbf{PH}$) establishing that $\mathbf{BQP} 
-ot\subseteq \mathbf{PH}$ relative to an oracle.
+2. **Solovay-Kitaev Theorem (1997/2005):** Any single-qubit unitary can be approximated to precision $\epsilon$ using a sequence of $O(\log^c(1/\epsilon))$ gates from a finite universal gate set ($c \approx 3.97$).
+3. **Quantum Threshold Theorem (Aharonov-Ben-Or, Kitaev 1997):** If physical gate error rates fall below a threshold $\epsilon_{\text{th}} \sim 10^{-3} - 10^{-4}$, fault-tolerant quantum computation can simulate arbitrary quantum circuits with polylogarithmic overhead.
+4. **Raz-Tal Oracle Separation (2019):** There exists an explicit oracle problem (Oracle Separation of $\mathbf{BQP}$ and the Polynomial Hierarchy $\mathbf{PH}$) establishing that $\mathbf{BQP} \not\subseteq \mathbf{PH}$ relative to an oracle.
 
 ---
 
@@ -509,11 +508,8 @@ ot\subseteq \mathbf{PH}$ relative to an oracle.
 | **F-05** | **Magic State Distillation Overhead for Fault-Tolerant Surface Codes** | Bravyi & Kitaev (2005) | Transversal non-Clifford gate impossibility (Eastin-Knill Theorem) | Dictates the physical qubit footprint required for practical cryptanalytic quantum computers |
 
 #### Problem 1: Unconditional $\mathbf{BQP}$ vs $\mathbf{BPP}$ Separation
-- **Statement:** Prove that there exists a language $L \in \mathbf{BQP}$ such that $L 
-otin \mathbf{BPP}$ without relying on relativistic or algebraic oracles.
-- **Current Status:** Separation is known relative to classical and algebraic oracles (Simon 1994, Shor 1994, Raz-Tal 2019). Unconditionally, proving $\mathbf{BQP} 
-e \mathbf{BPP}$ implies $\mathbf{P} 
-e \mathbf{PSPACE}$.
+- **Statement:** Prove that there exists a language $L \in \mathbf{BQP}$ such that $L \notin \mathbf{BPP}$ without relying on relativistic or algebraic oracles.
+- **Current Status:** Separation is known relative to classical and algebraic oracles (Simon 1994, Shor 1994, Raz-Tal 2019). Unconditionally, proving $\mathbf{BQP} \ne \mathbf{BPP}$ implies $\mathbf{P} \ne \mathbf{PSPACE}$.
 
 ---
 

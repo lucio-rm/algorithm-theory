@@ -3,7 +3,7 @@
 **Stage**: `03 — Beyond Theory of Algorithms (Foundational & Adjacent Branches)`  
 **Branch Code**: `03.05` (Branch `05` of `05–08`)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/), [`02-advanced-tda/`](../../02-advanced-tda/), [`03-beyond-tda/other-fields/lattice-algorithms-and-cryptography.md`](../other-fields/lattice-algorithms-and-cryptography.md)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Doctoral Specialized Frontier)  
+**Rarity Index**: Level 5 (5/5 — Graduate & Doctoral Specialized Frontier)  
 **Verification Cutoff Date**: November 2026
 
 ---
@@ -463,7 +463,7 @@ When noise exceeds the lattice modulus boundary $q/2$, decryption fails.
    - Microsoft SEAL, Google Transpiler, and OpenFHE: Libraries running neural network inference on encrypted patient genomic and biometric data using CKKS.
 
 ### 8.2 Talent Landscape & Rarity Metric
-- **Rarity Metric:** **Top ~400 researchers and specialized mathematicians globally.**
+- **Rarity Metric:** **Doctoral-level theoretical research in algebraic number theory, lattices, and cryptography.**
 - **Interdisciplinary Requirements:** Mastery demands simultaneous fluencies in algebraic number theory (ideal class groups, algebraic tori), geometry of numbers (Minkowski's theorems, dual lattices), computational complexity (quantum reduction techniques, worst-case to average-case reductions), and high-performance number-theoretic transforms (NTT, AVX-512 vectorization).
 
 ---
@@ -490,10 +490,10 @@ Bootstrapping in FHE, Indistinguishability Obfuscation (iO), Threshold Ring-LWE"
 ### 9.2 Fundamental Mathematical Barriers in Computational Algebra
 
 #### 1. The Sieve Overhead Barrier in High Dimensions
-For the Shortest Vector Problem ($	ext{SVP}$), modern lattice sieving algorithms (e.g., Becker-Ducas-Gama-Laarhoven) achieve asymptotic time complexity $2^{0.292d + o(d)}$. However, the configuration space of kissing numbers in $\mathbb{R}^d$ imposes an information-theoretic lower bound: any configuration of vectors at angular separation $\pi/3$ requires space $\ge 2^{0.2075d}$. Finding a deterministic polynomial-space algorithm achieving time $2^{O(d)}$ remains one of the deepest obstructions in geometry of numbers.
+For the Shortest Vector Problem ($\text{SVP}$), modern lattice sieving algorithms (e.g., Becker-Ducas-Gama-Laarhoven) achieve asymptotic time complexity $2^{0.292d + o(d)}$. However, the configuration space of kissing numbers in $\mathbb{R}^d$ imposes an information-theoretic lower bound: any configuration of vectors at angular separation $\pi/3$ requires space $\ge 2^{0.2075d}$. Finding a deterministic polynomial-space algorithm achieving time $2^{O(d)}$ remains one of the deepest obstructions in geometry of numbers.
 
 #### 2. The Quantum-to-Classical Reduction Barrier for LWE
-Oded Regev's 2005 breakthrough proved that solving the Learning With Errors ($	ext{LWE}$) problem on average is at least as hard as quantumly solving the worst-case Shortest Independent Vectors Problem ($	ext{SIVP}$) or $	ext{GapSVP}$. The reduction intrinsically uses quantum computation via the continuous Quantum Fourier Transform to construct Gaussian superpositions. Peikert (2009) constructed a classical reduction for non-standard lattice problems, but a purely classical reduction from standard $	ext{GapSVP}$ to $	ext{LWE}$ is blocked by the inability of classical Turing machines to sample from Gaussian lattice superpositions without encountering the exponential sphere-packing barrier.
+Oded Regev's 2005 breakthrough proved that solving the Learning With Errors ($\text{LWE}$) problem on average is at least as hard as quantumly solving the worst-case Shortest Independent Vectors Problem ($\text{SIVP}$) or $\text{GapSVP}$. The reduction intrinsically uses quantum computation via the continuous Quantum Fourier Transform to construct Gaussian superpositions. Peikert (2009) constructed a classical reduction for non-standard lattice problems, but a purely classical reduction from standard $\text{GapSVP}$ to $\text{LWE}$ is blocked by the inability of classical Turing machines to sample from Gaussian lattice superpositions without encountering the exponential sphere-packing barrier.
 
 ---
 
@@ -510,10 +510,10 @@ Oded Regev's 2005 breakthrough proved that solving the Learning With Errors ($	e
 ### Problem 1: Deterministic Polynomial-Time Graph Isomorphism
 - **Statement:** Given two graphs $G_1, G_2 = (V, E)$, decide whether there exists a permutation $\pi \in S_n$ such that $(u, v) \in E(G_1) \iff (\pi(u), \pi(v)) \in E(G_2)$ in deterministic time $O(n^k)$ for some constant $k$.
 - **Current Status:** László Babai (2016) proved that Graph Isomorphism is solvable in quasi-polynomial time $n^{O(\log^c n)}$ using the Splitter Lemma and group-theoretic reduction to the Johnson graph. Grohe (2017) proved polynomial-time solvability for graphs of bounded genus.
-- **Deep Connection:** If $	ext{GI} \in \mathbf{P}$, it would confirm that Graph Isomorphism is not $\mathbf{NP}$-intermediate in Ladner's sense, resolving one of the longest-standing open questions in complexity theory.
+- **Deep Connection:** If $\text{GI} \in \mathbf{P}$, it would confirm that Graph Isomorphism is not $\mathbf{NP}$-intermediate in Ladner's sense, resolving one of the longest-standing open questions in complexity theory.
 
 ### Problem 2: Strictly Polynomial-Time $n^{O(1)}$-Approximation for SVP
-- **Statement:** Given a lattice basis $B \in \mathbb{Z}^{n 	imes n}$, compute a non-zero vector $v \in \mathcal{L}(B)$ such that $\|v\|_2 \le n^c \cdot \lambda_1(\mathcal{L})$ in time $	ext{poly}(n)$.
+- **Statement:** Given a lattice basis $B \in \mathbb{Z}^{n \times n}$, compute a non-zero vector $v \in \mathcal{L}(B)$ such that $\|v\|_2 \le n^c \cdot \lambda_1(\mathcal{L})$ in time $\text{poly}(n)$.
 - **Current Status:** LLL achieves approximation factor $2^{O(n)}$. The Schnorr BKZ algorithm interpolates between polynomial time and exponential time, achieving an approximation factor of $2^{O(n \log \log n / \log n)}$ in polynomial time. All lattice cryptosystems (Kyber, Dilithium, Falcon) rely on the conjectured hardness of approximating SVP to within polynomial factors $n^c$.
 - **Deep Connection:** A polynomial-time algorithm for $n^c$-SVP would immediately break the NIST Post-Quantum Cryptography standards.
 

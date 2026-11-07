@@ -92,6 +92,15 @@ class CDCLSatSolver:
             for i, c_idx in enumerate(watch_list):
                 clause = self.clauses[c_idx]
 
+                # Guard against unit clauses: cannot swap watches
+                if len(clause) == 1:
+                    self.watched[false_lit].append(c_idx)
+                    if self._lit_val(clause[0]) is False:
+                        for rem in watch_list[i + 1 :]:
+                            self.watched[false_lit].append(rem)
+                        return c_idx
+                    continue
+
                 # Ensure false_lit is at clause[1]
                 if clause[0] == false_lit:
                     clause[0], clause[1] = clause[1], clause[0]
@@ -182,6 +191,27 @@ class CDCLSatSolver:
                         uip_lit = lit
                         break
                 break
+
+        # Ensure 1-UIP asserting literal is placed at index 0
+        uip_idx = None
+        for i, lit in enumerate(learned_clause):
+            if self.decision_level_map.get(abs(lit), 0) == self.current_level:
+                uip_idx = i
+                break
+        if uip_idx is not None and uip_idx != 0:
+            learned_clause[0], learned_clause[uip_idx] = learned_clause[uip_idx], learned_clause[0]
+
+        # Ensure index 1 has maximum decision level among remaining literals
+        if len(learned_clause) > 1:
+            max_other_idx = 1
+            max_other_lvl = self.decision_level_map.get(abs(learned_clause[1]), 0)
+            for j in range(2, len(learned_clause)):
+                lvl_j = self.decision_level_map.get(abs(learned_clause[j]), 0)
+                if lvl_j > max_other_lvl:
+                    max_other_lvl = lvl_j
+                    max_other_idx = j
+            if max_other_idx != 1:
+                learned_clause[1], learned_clause[max_other_idx] = learned_clause[max_other_idx], learned_clause[1]
 
         # Determine backjump level: maximum decision level among other literals in learned clause
         other_levels = [

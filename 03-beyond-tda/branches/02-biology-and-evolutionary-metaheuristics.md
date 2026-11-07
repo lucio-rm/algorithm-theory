@@ -52,7 +52,7 @@ While heuristic algorithms were historically criticized for lacking mathematical
 - **Automated Program Synthesis & Architecture Search (NAS):** Genetic Programming and Evolutionary Neural Architecture Search (e.g., AmoebaNet) evolve neural topologies that outperform hand-crafted deep learning architectures on ImageNet.
 
 ### 1.4 Rarity Index & Intellectual Positioning
-- **Rarity Index:** **Top ~600 theorists globally.** The field requires bridging empirical engineering intuition, continuous Riemannian geometry (Fisher information, covariance adaptation), discrete probability theory (martingales, drift analysis), and physical statistical mechanics (DNA hybridization thermodynamics, self-assembly kinetics).
+- **Rarity Index:** **Doctoral Research Frontier.** The field requires bridging empirical engineering intuition, continuous Riemannian geometry (Fisher information, covariance adaptation), discrete probability theory (martingales, drift analysis), and physical statistical mechanics (DNA hybridization thermodynamics, self-assembly kinetics).
 
 ---
 
@@ -468,7 +468,7 @@ For almost all $N$, this bound is tight: there exist tile assembly systems using
 ---
 
 ### 4.4 Talent Landscape & Rarity Metric
-- **Rarity Metric:** **Top ~300 researchers and evolutionary computation theorists globally.**
+- **Rarity Metric:** **Doctoral-level research in stochastic heuristics and theoretical biology.**
 - **Interdisciplinary Requirements:** Demands simultaneous expertise in discrete stochastic processes (martingale theory, Markov chain coupling, drift theorems), statistical physics of self-assembly (Onsager kinetics, partition functions), and DNA biochemistry (Watson-Crick hybridization thermodynamics).
 
 ---
@@ -494,10 +494,10 @@ Chemical Reaction Networks, Strand Displacement Cascades, Soloveichik CRN Univer
 ### 5.2 Proven Theorems vs. Five Frontier Unsolved Problems
 
 ### Proven Theorems
-1. **Wolpert-Macready No Free Lunch (1997):** Uniformly averaged over all mathematical functions $f: \mathcal{X} 	o \mathcal{Y}$, every non-repeating search algorithm achieves identical performance distributions.
-2. **Multiplicative Drift Theorem (Doerr et al., 2012):** Guarantees $O(rac{\log X_0}{\delta})$ runtime for stochastic search heuristics with relative geometric progress.
+1. **Wolpert-Macready No Free Lunch (1997):** Uniformly averaged over all mathematical functions $f: \mathcal{X} \to \mathcal{Y}$, every non-repeating search algorithm achieves identical performance distributions.
+2. **Multiplicative Drift Theorem (Doerr et al., 2012):** Guarantees $O(\frac{\log X_0}{\delta})$ runtime for stochastic search heuristics with relative geometric progress.
 3. **Clerc-Kennedy Constriction Theorem (2002):** Formulates the exact necessary and sufficient spectral radius conditions for particle swarm dynamic convergence.
-4. **Rothemund-Winfree Tile Complexity Theorem (2000):** Self-assembling an $N 	imes N$ square requires $\Omega(rac{\log N}{\log \log N})$ tile types, matching algorithmic information theory limits.
+4. **Rothemund-Winfree Tile Complexity Theorem (2000):** Self-assembling an $N \times N$ square requires $\Omega(\frac{\log N}{\log \log N})$ tile types, matching algorithmic information theory limits.
 
 ---
 
@@ -506,7 +506,7 @@ Chemical Reaction Networks, Strand Displacement Cascades, Soloveichik CRN Univer
 | Rank | Problem Name | First Formulated | Primary Obstruction | Millennium Impact |
 | :--- | :--- | :--- | :--- | :--- |
 | **F-01** | **Theoretical Convergence Rate of CMA-ES on Ill-Conditioned Quadratics** | Hansen & Ostermeier (2001) | Non-linear stochastic coupling between step-size adaptation and covariance updates | Unlocks provable derivative-free continuous optimization on arbitrary ill-conditioned surfaces |
-| **F-02** | **Error-Free Tile Assembly at Finite Kinetics with Sub-Logarithmic Redundancy** | Winfree (1998) | Kinetic trap errors at fast thermodynamic growth regimes ($	au = 2$) | Enables macro-scale molecular nanotechnology without exponential structural defects |
+| **F-02** | **Error-Free Tile Assembly at Finite Kinetics with Sub-Logarithmic Redundancy** | Winfree (1998) | Kinetic trap errors at fast thermodynamic growth regimes ($\tau = 2$) | Enables macro-scale molecular nanotechnology without exponential structural defects |
 | **F-03** | **Co-Evolutionary Convergence in Intransitive Continuous Games** | Hillis (1990) / AlphaZero (2018) | Non-conservative vector fields and limit cycles in continuous population dynamics | Resolves stable self-play curriculum learning in generative adversarial frameworks |
 | **F-04** | **Exact Black-Box Complexity of Jump Functions with Optimal Mutation Rates** | Lehre & Witt (2010) | Combinatorial fitness valleys of width $k$ defying uniform mutation distributions | Determines fundamental information limits of evolutionary algorithms on multimodal fitness landscapes |
 | **F-05** | **Turing Universality of Chemical Reaction Networks with Bounded Molecule Count** | Soloveichik et al. (2010) | Stochastic extinction probabilities of low-copy molecular species | Establishes whether cellular biochemistry can perform arbitrary deterministic computation |

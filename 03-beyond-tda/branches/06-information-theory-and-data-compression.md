@@ -3,7 +3,7 @@
 **Stage**: `03 — Beyond Theory of Algorithms (Foundational & Adjacent Branches)`  
 **Branch Code**: `03.06` (Branch `06` of `05–08`)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/), [`03-beyond-tda/information-theory/`](../information-theory/)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Doctoral Level)  
+**Rarity Index**: Level 5 (5/5 — Graduate & Doctoral Level)  
 **Verification Cutoff Date**: November 2026
 
 ---
@@ -490,7 +490,7 @@ The **Incompressibility Method** proves theorems by assuming an incompressible o
    - Algorithmic information theory guides primer-free enzymatic DNA data storage systems (e.g., Microsoft Research & Twist Bioscience), using constraint codes to avoid homopolymer repeats and GC-imbalance errors.
 
 ### 8.2 Talent Landscape & Rarity Metric
-- **Rarity Metric:** **Top ~350 researchers and communications theorists globally.**
+- **Rarity Metric:** **Doctoral-level research in information theory, high-dimensional probability, and coding theory.**
 - **Interdisciplinary Requirements:** Demands deep command over martingale theory (Arikan channel polarization), modern algebraic geometry (Goppa and Hermitian error-correcting codes), algorithmic information theory (Martin-Löf randomness, Kolmogorov prefix complexity), and hardware microarchitecture for iterative belief propagation.
 
 ---
@@ -541,8 +541,7 @@ For Reed-Solomon codes of rate $R$, the Guruswami-Sudan algebraic list-decoding 
 - **Deep Connection:** Network coding capacity, secret sharing efficiency, and conditional independence in probabilistic graphical models are all exact projections of $\overline{\Gamma_n^*}$.
 
 ### Problem 2: Deterministic Linear-Time Capacity-Achieving Codes at Short Blocklengths
-- **Statement:** Construct binary codes with deterministic $O(N)$ encoding and decoding algorithms whose rate $R$ achieves $C - \sqrt{rac{V}{N}} Q^{-1}(\epsilon) + O\left(rac{\log N}{N}
-ight)$ on the Binary Symmetric Channel ($	ext{BSC}(p)$).
+- **Statement:** Construct binary codes with deterministic $O(N)$ encoding and decoding algorithms whose rate $R$ achieves $C - \sqrt{\frac{V}{N}} Q^{-1}(\epsilon) + O\left(\frac{\log N}{N}\right)$ on the Binary Symmetric Channel ($\text{BSC}(p)$).
 - **Current Status:** Polar codes achieve capacity with complexity $O(N \log N)$ but converge slowly to capacity at short blocklengths ($N \le 1024$). LDPC codes achieve phenomenal empirical performance under belief propagation but lack deterministic capacity proofs at short blocklengths.
 
 ---

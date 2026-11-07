@@ -5,7 +5,7 @@
 **Nexus Point on Sacred Spine**: `Stage 01, Topic 06 (Reductions & Complexity Classes)`  
 **Epistemological Distance Metric**: Pure Complexity Core / Foundational Proof-Theoretic Nexus (Divergence Angle: $15^\circ$, Distance: Ultra-Deep Theoretical Core)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/) (Reductions, NP-Completeness, Randomized Algorithms), [`02-advanced-tda/`](../../02-advanced-tda/), [`03-beyond-tda/branches/05-algebra-number-theory-and-cryptography.md`](05-algebra-number-theory-and-cryptography.md)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Doctoral Theoretical Computer Science Frontier)  
+**Rarity Index**: Level 5 (5/5 — Graduate & Doctoral Theoretical Computer Science Frontier)  
 **Verification Cutoff Date**: November 2026  
 
 ---
@@ -488,7 +488,7 @@ The theoretical machinery developed in interactive proofs and PCPs constitutes t
 2. **Resolution Certificates (DRAT / LRAT):** When a SAT solver (e.g., CaDiCaL, Kissat) determines that a boolean circuit condition is unsatisfiable (no counterexample bug exists), safety regulations in avionics (DO-254) and automotive systems (ISO 26262) mandate an independently checkable proof. The solvers output **DRAT (Deletion Resolution Asymmetric Tautology)** proof logs, which are verified by verified theorem provers (such as ACL2 or Coq) using Resolution proof checkers.
 
 ### 4.3 Rarity Index and Talent Landscape
-- **Rarity Metric:** **Top ~300 researchers and specialized engineers globally.**
+- **Rarity Metric:** **Doctoral-level theoretical research in proof complexity, circuit lower bounds, and interactive proofs.**
 - Mastery requires simultaneous expertise in structural proof complexity (Resolution, Cutting Planes, Sum-of-Squares lower bounds), algebraic geometry / finite fields, interactive proof protocols (Sum-Check, IOPs, FRI), and cryptographic implementation.
 
 ---

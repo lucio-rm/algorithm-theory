@@ -55,7 +55,7 @@ For a computer scientist or mathematician, AGT provides the theoretical toolkit 
 - **Algorithmic Contract Design in Supply Chains & Freelance Platforms:** Platforms like Uber, Upwork, and enterprise procurement use contract theory under moral hazard (unobservable effort) to design optimal fee schedules that maximize platform revenue while incentivizing agent exertion.
 
 ### 1.4 Rarity Index & Intellectual Positioning
-- **Rarity Index:** **Top ~500 theorists globally.** The intersection of structural computational complexity (reductions among NP, PPAD, PLS), algebraic topology (Sperner's lemma, fixed-point indices), and rigorous microeconomic mechanism design (KKT duality, virtual valuations) represents one of the steepest intellectual entry barriers in theoretical computer science.
+- **Rarity Index:** **Doctoral Research Frontier.** The intersection of structural computational complexity (reductions among NP, PPAD, PLS), algebraic topology (Sperner's lemma, fixed-point indices), and rigorous microeconomic mechanism design (KKT duality, virtual valuations) represents one of the steepest intellectual entry barriers in theoretical computer science.
 
 ---
 
@@ -177,50 +177,96 @@ In any non-degenerate bimatrix game, the Lemke-Howson algorithm initialized with
 
 #### Step D: Worked Numerical Execution Trace of Lemke-Howson on a $3 \times 3$ Bimatrix Game
 
-Consider the non-degenerate $3 \times 3$ bimatrix game $(A, B)$ with payoff matrices:
-$$A = \begin{pmatrix} 3 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 3 \end{pmatrix}, \qquad B = \begin{pmatrix} 1 & 0 & 2 \\ 2 & 1 & 0 \\ 0 & 2 & 1 \end{pmatrix}$$
-To ensure strictly positive payoffs, we shift all entries by $+1$:
-$$A' = \begin{pmatrix} 4 & 2 & 1 \\ 2 & 4 & 2 \\ 1 & 2 & 4 \end{pmatrix}, \qquad B' = \begin{pmatrix} 2 & 1 & 3 \\ 3 & 2 & 1 \\ 1 & 3 & 2 \end{pmatrix}$$
-The polyhedra $P \subset \mathbb{R}_{\ge 0}^3$ and $Q \subset \mathbb{R}_{\ge 0}^3$ are defined by:
-- $P = \{x \ge 0 : B'^T x \le \mathbf{1}_3\} = \{x \ge 0 : 2x_1 + 3x_2 + x_3 \le 1, \; x_1 + 2x_2 + 3x_3 \le 1, \; 3x_1 + x_2 + 2x_3 \le 1\}$.
-  - Labels for $P$: $\{1, 2, 3\}$ for slack on non-negativity $x_1=0, x_2=0, x_3=0$; $\{4, 5, 6\}$ for binding linear inequalities in $B'^T x \le 1$.
-- $Q = \{y \ge 0 : A' y \le \mathbf{1}_3\} = \{y \ge 0 : 4y_1 + 2y_2 + y_3 \le 1, \; 2y_1 + 4y_2 + 2y_3 \le 1, \; y_1 + 2y_2 + 4y_3 \le 1\}$.
-  - Labels for $Q$: $\{4, 5, 6\}$ for $y_1=0, y_2=0, y_3=0$; $\{1, 2, 3\}$ for binding inequalities in $A' y \le 1$.
+Consider the non-degenerate $3 \times 3$ cyclic bimatrix game $(A, B)$ (the canonical Rock-Paper-Scissors game) with payoff matrices:
+$$A = \begin{pmatrix} 0 & -1 & 1 \\ 1 & 0 & -1 \\ -1 & 1 & 0 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 & 1 & -1 \\ -1 & 0 & 1 \\ 1 & -1 & 0 \end{pmatrix}$$
+To ensure strictly positive payoffs for the projective polytope formulation, shift all entries by $+2$:
+$$A' = \begin{pmatrix} 2 & 1 & 3 \\ 3 & 2 & 1 \\ 1 & 3 & 2 \end{pmatrix}, \qquad B' = \begin{pmatrix} 2 & 3 & 1 \\ 1 & 2 & 3 \\ 3 & 1 & 2 \end{pmatrix}$$
+The primal best-response polyhedra $P \subset \mathbb{R}_{\ge 0}^3$ and $Q \subset \mathbb{R}_{\ge 0}^3$ are defined by:
+- $P = \{x \ge 0 : B'^T x \le \mathbf{1}_3\} = \{x \ge 0 : 2x_1 + x_2 + 3x_3 \le 1, \; 3x_1 + 2x_2 + x_3 \le 1, \; x_1 + 3x_2 + 2x_3 \le 1\}$.
+  - Labels for $P$: $\{1, 2, 3\}$ for slack on non-negativity $x_1=0, x_2=0, x_3=0$; $\{4, 5, 6\}$ for binding linear inequalities:
+    - Label 4: $2x_1 + x_2 + 3x_3 = 1$
+    - Label 5: $3x_1 + 2x_2 + x_3 = 1$
+    - Label 6: $x_1 + 3x_2 + 2x_3 = 1$
+- $Q = \{y \ge 0 : A' y \le \mathbf{1}_3\} = \{y \ge 0 : 2y_1 + y_2 + 3y_3 \le 1, \; 3y_1 + 2y_2 + y_3 \le 1, \; y_1 + 3y_2 + 2y_3 \le 1\}$.
+  - Labels for $Q$: $\{4, 5, 6\}$ for $y_1=0, y_2=0, y_3=0$; $\{1, 2, 3\}$ for binding inequalities:
+    - Label 1: $2y_1 + y_2 + 3y_3 = 1$
+    - Label 2: $3y_1 + 2y_2 + y_3 = 1$
+    - Label 3: $y_1 + 3y_2 + 2y_3 = 1$
 
-**Execution Trace (Starting by dropping label $k_0 = 1$):**
-1. **Initial Artificial State:** $x^{(0)} = (0, 0, 0) \in P$ with $L(x^{(0)}) = \{1, 2, 3\}$; $y^{(0)} = (0, 0, 0) \in Q$ with $L(y^{(0)}) = \{4, 5, 6\}$. Total labels: $\{1, 2, 3, 4, 5, 6\}$.
-2. **Step 1 (Pivot on $P$):** Drop label 1 ($x_1$ increases from 0).
-   The binding constraints are checked: $x_1$ increases along the ray $(t, 0, 0)$.
-   Constraint $4: 2t \le 1 \implies t \le 1/2$.
-   Constraint $5: 1t \le 1 \implies t \le 1$.
-   Constraint $6: 3t \le 1 \implies t \le 1/3$.
-   The tightest bound is constraint 6 at $t = 1/3$. Thus, new vertex in $P$ is $x^{(1)} = (1/3, 0, 0)$.
-   Binding labels at $x^{(1)}$: $\{2, 3, 6\}$.
-   Duplicate label picked up: **label 6** (since label 6 is also present in $L(y^{(0)})$).
-3. **Step 2 (Pivot on $Q$):** Drop duplicate label 6 ($y_3$ increases from 0 in $Q$).
-   Ray in $Q$: $(0, 0, s)$.
-   Constraint $1: 1s \le 1 \implies s \le 1$.
-   Constraint $2: 2s \le 1 \implies s \le 1/2$.
-   Constraint $3: 4s \le 1 \implies s \le 1/4$.
-   The tightest bound is constraint 3 at $s = 1/4$. New vertex in $Q$ is $y^{(1)} = (0, 0, 1/4)$.
-   Binding labels at $y^{(1)}$: $\{4, 5, 3\}$.
-   Duplicate label picked up: **label 3** (since label 3 is present in $L(x^{(1)})$).
-4. **Step 3 (Pivot on $P$):** Drop duplicate label 3 ($x_3$ increases in $P$ from $(1/3, 0, 0)$ along edge where constraint 6 remains tight: $3x_1 + 2x_3 = 1 \implies x_1 = \frac{1 - 2x_3}{3}$).
-   Substituting into constraint 4: $2(\frac{1 - 2x_3}{3}) + x_3 = \frac{2 - x_3}{3} \le 1$ (slack).
-   Substituting into constraint 5: $(\frac{1 - 2x_3}{3}) + 3x_3 = \frac{1 + 7x_3}{3} \le 1 \implies 7x_3 \le 2 \implies x_3 \le 2/7$.
-   Tightest bound is constraint 5 at $x_3 = 2/7$, yielding $x_1 = \frac{1 - 4/7}{3} = 1/7$.
-   New vertex in $P$: $x^{(2)} = (1/7, 0, 2/7)$.
-   Binding labels at $x^{(2)}$: $\{2, 5, 6\}$.
-   Duplicate label picked up: **label 5** (present in $L(y^{(1)})$).
-5. **Step 4 (Pivot on $Q$):** Drop duplicate label 5 ($y_2$ increases from $(0, 0, 1/4)$ along edge maintaining constraint 3 tight: $2y_2 + 4y_3 = 1$).
-   Pivoting brings $y_1$ and $y_2$ into play until constraint 1 becomes tight.
-   New vertex in $Q$: $y^{(2)} = (1/7, 0, 1/7)$ with labels $\{1, 4, 6\}$ or symmetric pure mix.
-   At the final pivot, vertex $x^* = (1/6, 1/6, 1/6)$ and $y^* = (1/7, 1/7, 1/7)$ are reached.
-   Label set union: $L(x^*) \cup L(y^*) = \{1, 2, 3, 4, 5, 6\}$.
-   Original dropped label $k_0 = 1$ is recovered!
-6. **Normalization:**
-   $$\sigma_1^* = \frac{x^*}{\sum x_i^*} = \left( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right), \qquad \sigma_2^* = \frac{y^*}{\sum y_j^*} = \left( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right)$$
-   Yields the unique completely mixed symmetric Nash equilibrium $\left( (\frac{1}{3}, \frac{1}{3}, \frac{1}{3}), (\frac{1}{3}, \frac{1}{3}, \frac{1}{3}) \right)$.
+**Execution Trace (Initialized by dropping label $k_0 = 1$):**
+1. **Initial Artificial State:**
+   - $x^{(0)} = (0, 0, 0) \in P$ with binding labels $L(x^{(0)}) = \{1, 2, 3\}$ ($x_1=0, x_2=0, x_3=0$).
+   - $y^{(0)} = (0, 0, 0) \in Q$ with binding labels $L(y^{(0)}) = \{4, 5, 6\}$ ($y_1=0, y_2=0, y_3=0$).
+   - Label set union: $L(x^{(0)}) \cup L(y^{(0)}) = \{1, 2, 3, 4, 5, 6\}$. Both points are strictly feasible in $P$ and $Q$.
+2. **Step 1 (Pivot on $P$, drop label 1):**
+   - In $P$, drop label 1 by increasing $x_1$ from 0 along ray $(t, 0, 0)$ while maintaining $x_2 = 0$ (label 2) and $x_3 = 0$ (label 3).
+   - Constraint checks:
+     - Constraint 4: $2t \le 1 \implies t \le 1/2$.
+     - Constraint 5: $3t \le 1 \implies t \le 1/3$.
+     - Constraint 6: $1t \le 1 \implies t \le 1$.
+   - Tightest bound is constraint 5 at $t = 1/3$.
+   - New vertex in $P$: $x^{(1)} = (1/3, 0, 0) \in P$. Feasibility verified: $B'^T x^{(1)} = (2/3, 1, 1/3) \le \mathbf{1}$.
+   - Binding labels at $x^{(1)}$: $L(x^{(1)}) = \{2, 3, 5\}$.
+   - Duplicate label picked up: **label 5** (since label 5 is currently present in $L(y^{(0)}) = \{4, 5, 6\}$).
+3. **Step 2 (Pivot on $Q$, drop duplicate label 5):**
+   - In $Q$, drop duplicate label 5 by increasing $y_2$ from 0 along ray $(0, s, 0)$ while maintaining $y_1 = 0$ (label 4) and $y_3 = 0$ (label 6).
+   - Constraint checks:
+     - Constraint 1: $1s \le 1 \implies s \le 1$.
+     - Constraint 2: $2s \le 1 \implies s \le 1/2$.
+     - Constraint 3: $3s \le 1 \implies s \le 1/3$.
+   - Tightest bound is constraint 3 at $s = 1/3$.
+   - New vertex in $Q$: $y^{(1)} = (0, 1/3, 0) \in Q$. Feasibility verified: $A' y^{(1)} = (1/3, 2/3, 1) \le \mathbf{1}$.
+   - Binding labels at $y^{(1)}$: $L(y^{(1)}) = \{3, 4, 6\}$.
+   - Duplicate label picked up: **label 3** (since label 3 is present in $L(x^{(1)}) = \{2, 3, 5\}$).
+4. **Step 3 (Pivot on $P$, drop duplicate label 3):**
+   - In $P$, drop label 3 (relax $x_3 = 0$) while maintaining label 2 ($x_2 = 0$) and label 5 (constraint 5 tight: $3x_1 + x_3 = 1 \implies x_3 = 1 - 3x_1$).
+   - Along this 1D edge, as $x_1$ decreases from $1/3$, $x_3$ increases:
+     - Constraint 4: $2x_1 + 3(1 - 3x_1) = 3 - 7x_1 \le 1 \implies 7x_1 \ge 2 \implies x_1 \ge 2/7$.
+     - Constraint 6: $x_1 + 2(1 - 3x_1) = 2 - 5x_1 \le 1 \implies 5x_1 \ge 1 \implies x_1 \ge 1/5$.
+   - Tightest bound is hit at $x_1 = 2/7$ when constraint 4 becomes tight. Then $x_3 = 1 - 3(2/7) = 1/7$.
+   - New vertex in $P$: $x^{(2)} = (2/7, 0, 1/7) \in P$. Feasibility verified: $B'^T x^{(2)} = (1, 1, 4/7) \le \mathbf{1}$.
+   - Binding labels at $x^{(2)}$: $L(x^{(2)}) = \{2, 4, 5\}$.
+   - Duplicate label picked up: **label 4** (present in $L(y^{(1)}) = \{3, 4, 6\}$).
+5. **Step 4 (Pivot on $Q$, drop duplicate label 4):**
+   - In $Q$, drop label 4 (relax $y_1 = 0$) while maintaining label 6 ($y_3 = 0$) and label 3 (constraint 3 tight: $y_1 + 3y_2 = 1 \implies y_1 = 1 - 3y_2$).
+   - Along this edge, as $y_2$ decreases from $1/3$, $y_1$ increases:
+     - Constraint 1: $2(1 - 3y_2) + y_2 = 2 - 5y_2 \le 1 \implies 5y_2 \ge 1 \implies y_2 \ge 1/5$.
+     - Constraint 2: $3(1 - 3y_2) + 2y_2 = 3 - 7y_2 \le 1 \implies 7y_2 \ge 2 \implies y_2 \ge 2/7$.
+   - Tightest bound is hit at $y_2 = 2/7$ when constraint 2 becomes tight. Then $y_1 = 1 - 3(2/7) = 1/7$.
+   - New vertex in $Q$: $y^{(2)} = (1/7, 2/7, 0) \in Q$. Feasibility verified: $A' y^{(2)} = (4/7, 1, 1) \le \mathbf{1}$.
+   - Binding labels at $y^{(2)}$: $L(y^{(2)}) = \{2, 3, 6\}$.
+   - Duplicate label picked up: **label 2** (present in $L(x^{(2)}) = \{2, 4, 5\}$).
+6. **Step 5 (Pivot on $P$, drop duplicate label 2):**
+   - In $P$, drop label 2 (relax $x_2 = 0$) while maintaining constraints 4 and 5 tight:
+     $$\begin{cases} 2x_1 + x_2 + 3x_3 = 1 \\ 3x_1 + 2x_2 + x_3 = 1 \end{cases} \implies x_1 = 1 - 5x_3, \quad x_2 = 7x_3 - 1$$
+   - Substituting into constraint 6:
+     $$x_1 + 3x_2 + 2x_3 = (1 - 5x_3) + 3(7x_3 - 1) + 2x_3 = 18x_3 - 2 \le 1 \implies 18x_3 \le 3 \implies x_3 \le 1/6$$
+   - Tightest bound is hit at $x_3 = 1/6$, where constraint 6 becomes tight.
+   - At $x_3 = 1/6$: $x_1 = 1 - 5(1/6) = 1/6$, and $x_2 = 7(1/6) - 1 = 1/6$.
+   - New vertex in $P$: $x^* = (1/6, 1/6, 1/6) \in P$. Feasibility verified: $B'^T x^* = (1, 1, 1) \le \mathbf{1}$.
+   - Binding labels at $x^*$: $L(x^*) = \{4, 5, 6\}$ (all three inequalities 4, 5, 6 are tight).
+   - Duplicate label picked up: **label 6** (present in $L(y^{(2)}) = \{2, 3, 6\}$).
+7. **Step 6 (Pivot on $Q$, drop duplicate label 6):**
+   - In $Q$, drop label 6 (relax $y_3 = 0$) while maintaining constraints 2 and 3 tight:
+     $$\begin{cases} 3y_1 + 2y_2 + y_3 = 1 \\ y_1 + 3y_2 + 2y_3 = 1 \end{cases} \implies y_2 = 1 - 5y_3, \quad y_1 = 7y_3 - 1$$
+   - Substituting into constraint 1:
+     $$2y_1 + y_2 + 3y_3 = 2(7y_3 - 1) + (1 - 5y_3) + 3y_3 = 12y_3 - 1 \le 1 \implies 12y_3 \le 2 \implies y_3 \le 1/6$$
+   - Tightest bound is hit at $y_3 = 1/6$, where constraint 1 becomes tight.
+   - At $y_3 = 1/6$: $y_1 = 7(1/6) - 1 = 1/6$, and $y_2 = 1 - 5(1/6) = 1/6$.
+   - New vertex in $Q$: $y^* = (1/6, 1/6, 1/6) \in Q$. Feasibility verified: $A' y^* = (1, 1, 1) \le \mathbf{1}$.
+   - Binding labels at $y^*$: $L(y^*) = \{1, 2, 3\}$ (all three inequalities 1, 2, 3 are tight).
+   - Duplicate label picked up: **label 1**!
+   - **Original dropped label $k_0 = 1$ is recovered!**
+   - Final label union: $L(x^*) \cup L(y^*) = \{1, 2, 3, 4, 5, 6\}$. Completely labeled non-zero pair found!
+8. **Normalization & Certified Nash Equilibrium:**
+   - Normalizing the projective vertices:
+     $$\sigma_1^* = \frac{x^*}{\sum_{i=1}^3 x_i^*} = \frac{(1/6, 1/6, 1/6)}{1/2} = \left( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right)$$
+     $$\sigma_2^* = \frac{y^*}{\sum_{j=1}^3 y_j^*} = \frac{(1/6, 1/6, 1/6)}{1/2} = \left( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right)$$
+   - **Expected Payoff Verification under Original $(A, B)$:**
+     $$A \sigma_2^* = \begin{pmatrix} 0 & -1 & 1 \\ 1 & 0 & -1 \\ -1 & 1 & 0 \end{pmatrix} \begin{pmatrix} 1/3 \\ 1/3 \\ 1/3 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix}$$
+     $$B^T \sigma_1^* = \begin{pmatrix} 0 & -1 & 1 \\ 1 & 0 & -1 \\ -1 & 1 & 0 \end{pmatrix} \begin{pmatrix} 1/3 \\ 1/3 \\ 1/3 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix}$$
+     Every pure strategy yields expected payoff 0 for both players. Neither player can strictly increase their expected payoff by unilaterally deviating to any other mixed or pure strategy.
+     Hence, $(\sigma_1^*, \sigma_2^*)$ is a **mathematically certified, genuine Nash equilibrium**.
 
 #### Step K: Complexity Derivation — Worst-Case Exponential vs. Polynomial Zero-Sum LP
 
@@ -492,7 +538,7 @@ Introduced to computer science by Babaioff, Feldman, Nisan, and Winter (2006/202
 ---
 
 ### 4.4 Talent Landscape & Rarity Metric
-- **Rarity Metric:** **Top ~350 researchers and algorithmic game theorists globally.**
+- **Rarity Metric:** **Doctoral-level theoretical research in algorithmic game theory and complexity.**
 - **Interdisciplinary Requirements:** Demands dual mastery of non-cooperative microeconomics (Arrow-Debreu general equilibrium, mechanism design, Vickrey-Clarke-Groves auctions) and computational complexity theory (fixed-point classes $\mathbf{PPAD}$ and $\mathbf{FIXP}$, linear programming duality, convex optimization).
 
 ---
@@ -520,9 +566,9 @@ Principal-Agent Moral Hazard, Bayesian Persuasion, Information Design"]
 
 ### Proven Theorems
 1. **Daskalakis-Goldberg-Papadimitriou / Chen-Deng Theorem (2006/2009):** Computing a Nash equilibrium in a 2-player general-sum bimatrix game is $\mathbf{PPAD}$-complete.
-2. **Smoothness Extension Theorem (Roughgarden 2015):** If a cost-minimization game is $(\lambda, \mu)$-smooth, then the bound $	ext{PoA} \le rac{\lambda}{1 - \mu}$ holds across Pure Nash, Mixed Nash, Correlated Equilibria, and Coarse Correlated Equilibria.
+2. **Smoothness Extension Theorem (Roughgarden 2015):** If a cost-minimization game is $(\lambda, \mu)$-smooth, then the bound $\text{PoA} \le \frac{\lambda}{1 - \mu}$ holds across Pure Nash, Mixed Nash, Correlated Equilibria, and Coarse Correlated Equilibria.
 3. **Bulow-Klemperer Theorem (1996):** For i.i.d. regular bidders, a simple $(n+1)$-bidder second-price auction without a reserve price yields at least as much expected revenue as an $n$-bidder optimal Myerson auction with an optimal reserve price.
-4. **Green-Laffont Impossibility Theorem (1977):** There exists no mechanism that is simultaneously socially efficient, dominant strategy incentive compatible ($	ext{DSIC}$), and strictly budget-balanced ($\sum_{i=1}^n p_i(b) = 0$).
+4. **Green-Laffont Impossibility Theorem (1977):** There exists no mechanism that is simultaneously socially efficient, dominant strategy incentive compatible ($\text{DSIC}$), and strictly budget-balanced ($\sum_{i=1}^n p_i(b) = 0$).
 
 ---
 
@@ -537,13 +583,12 @@ Principal-Agent Moral Hazard, Bayesian Persuasion, Information Design"]
 | **F-05** | **Optimal Bayesian Persuasion with Multiple Receivers** | Kamenica & Gentzkow (2011) | Exponential polytope constraints in multi-agent belief state transitions | Establishes the computational limits of algorithmic information disclosure and strategic regulation |
 
 #### Problem 1: Smoothed Analysis of 2-Player Nash
-- **Statement:** Can the Lemke-Howson algorithm or any alternative pivoting scheme compute an exact or $\epsilon$-Nash equilibrium in expected polynomial time under arbitrary Gaussian perturbation of player payoff matrices $A, B \in [-1, 1]^{n 	imes n}$?
+- **Statement:** Can the Lemke-Howson algorithm or any alternative pivoting scheme compute an exact or $\epsilon$-Nash equilibrium in expected polynomial time under arbitrary Gaussian perturbation of player payoff matrices $A, B \in [-1, 1]^{n \times n}$?
 - **Current Status:** Chen, Deng, and Teng (2009) established that finding $\epsilon$-Nash equilibria for $\epsilon = O(1/n)$ remains $\mathbf{PPAD}$-hard even under smoothed analysis. Whether this holds for constant $\epsilon > 0$ remains open.
 
 #### Problem 2: Polynomial-Time Constant Approximation Barrier
 - **Statement:** What is the infimum constant $\epsilon^* > 0$ such that computing an $\epsilon$-Nash equilibrium can be achieved in deterministic polynomial time?
-- **Current Status:** The best known polynomial-time upper bound is $\epsilon = 0.3393$ (Deligkas, Fasoulakis & Markakis, 2022). The best known conditional lower bound rules out a fully polynomial-time approximation scheme (FPTAS) assuming $\mathbf{PPAD} 
-e \mathbf{P}$.
+- **Current Status:** The best known polynomial-time upper bound is $\epsilon = 0.3393$ (Deligkas, Fasoulakis & Markakis, 2022). The best known conditional lower bound rules out a fully polynomial-time approximation scheme (FPTAS) assuming $\mathbf{PPAD} \ne \mathbf{P}$.
 
 #### Problem 3: Optimal Multi-Dimensional Myerson Auction
 - **Statement:** Find an explicit, computationally tractable, closed-form characterization of the revenue-optimal auction for a single additive buyer with values drawn independently from $m \ge 2$ distributions.

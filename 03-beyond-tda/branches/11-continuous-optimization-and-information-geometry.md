@@ -5,7 +5,7 @@
 **Nexus on Sacred Spine**: `Stage 01, Topic 04 (Linear Programming & Polyhedral Geometry)`  
 **Epistemological Distance Metric**: `15° (Near-Core / Continuous-Differential Interface)`  
 **Prerequisites**: [`01-core-tda/04-linear-programming`](../../01-core-tda/), Multivariate Calculus, Differential Geometry, Measure-Theoretic Probability, Matrix Analysis  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Research Geometric Optimization Frontier)  
+**Rarity Index**: Level 5 (5/5 — Graduate & Research Geometric Optimization Frontier)  
 **Verification Cutoff Date**: November 2026  
 
 ---
@@ -526,7 +526,7 @@ Autonomous humanoids (Tesla Optimus, Boston Dynamics Atlas) solve continuous tra
 - **Guaranteed Convergence on Manifolds:** Algorithms such as **GuSTO** (Guaranteed Sequential Trajectory Optimization) linearize dynamics along a trajectory on a differential manifold, solve a sequence of convex Second-Order Cone Programs (SOCPs), and enforce trust-region constraints defined by Riemannian distance metrics, guaranteeing convergence to local optima with zero constraint violation.
 
 ### 4.4 Intellectual Positioning & Rarity Index
-- **Rarity Index: ⭐⭐⭐⭐⭐ (5/5).** Mastery of continuous optimization combined with differential and information geometry is among the rarest skill sets in computer science and applied mathematics.
+- **Rarity Index: Level 5 (5/5).** Mastery of continuous optimization combined with differential and information geometry is among the rarest skill sets in computer science and applied mathematics.
 - **Global Population:** An estimated ~1,200 research scientists and specialized algorithm architects globally possess the dual capability to prove convergence of Riemannian/Wasserstein flows and implement distributed second-order preconditioned solvers for petaflop clusters.
 
 ---

@@ -3,7 +3,7 @@
 **Stage**: `03 — Beyond Theory of Algorithms (Foundational & Adjacent Branches)`  
 **Branch Code**: `03.07` (Branch `07` of `05–08`)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/), [`02-advanced-tda/`](../../02-advanced-tda/)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Distributed Systems Frontier)  
+**Rarity Index**: Level 5 (5/5 — Graduate & Distributed Systems Frontier)  
 **Verification Cutoff Date**: November 2026
 
 ---
@@ -567,7 +567,7 @@ Consider $n$ machines $0, 1, \dots, n-1$ arranged in a unidirectional ring. Each
    - IPFS, Filecoin, and CockroachDB: Employing dynamic quorum slices and multi-region consensus with zero downtime during network partitions.
 
 ### 9.2 Talent Landscape & Rarity Metric
-- **Rarity Metric:** **Top ~350 researchers and senior distributed systems architects globally.**
+- **Rarity Metric:** **Doctoral-level research in distributed algorithms, consensus theory, and fault tolerance.**
 - **Interdisciplinary Requirements:** Demands simultaneous mastery of algebraic topology (simplicial homology of distributed protocol complexes), game theory (mechanism design for MEV mitigation), formal verification (TLA+ specifications), and low-level kernel networking (eBPF, RDMA).
 
 ---
@@ -594,7 +594,7 @@ Longest-Chain Nakamoto, Sleepy Consensus, MEV-Boost & Proposer-Builder Separatio
 
 #### 1. The Dolev-Reischuk Quadratic Communication Barrier
 Dolev and Reischuk (1985) proved that in any deterministic consensus protocol with $n$ nodes tolerating $f$ Byzantine failures, the number of messages sent in the worst case must satisfy:
-$$\Omega(n \cdot f) \quad 	ext{messages}$$
+$$\Omega(n \cdot f) \quad \text{messages}$$
 When $f = \Theta(n)$, any deterministic Byzantine agreement algorithm requires $\Omega(n^2)$ communication complexity. Bypassing this quadratic barrier requires either randomization (e.g., King-Saia $O(n \log n)$ communication under adaptive adversaries) or cryptographic threshold signatures in the optimistic happy path (as in HotStuff).
 
 #### 2. The FLP Topological Disconnectivity Barrier

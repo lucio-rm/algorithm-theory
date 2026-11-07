@@ -55,7 +55,7 @@ flowchart TD
 - **Brain-Machine Interfaces & Neuromorphic Chips:** Neuroprosthetics record motor cortex spike trains and adapt decoding filters in real time using Spike-Timing Dependent Plasticity ($\text{STDP}$) running on event-based neuromorphic processors.
 
 ### 1.4 Rarity Index & Intellectual Positioning
-- **Rarity Index:** **Top ~500 researchers globally.** Mastering the triple intersection of statistical physics (replica theory, spin glasses, Ising models), non-asymptotic concentration of measure (martingales, sub-Gaussian bandit bounds), and functional analysis (Banach fixed points in $\ell_\infty$) constitutes a rare and elite intellectual pedigree.
+- **Rarity Index:** **Doctoral Research Frontier.** Mastering the triple intersection of statistical physics (replica theory, spin glasses, Ising models), non-asymptotic concentration of measure (martingales, sub-Gaussian bandit bounds), and functional analysis (Banach fixed points in $\ell_\infty$) constitutes a rare and elite intellectual pedigree.
 
 ---
 
@@ -430,7 +430,7 @@ This represents one of the crowning triumphs of computational neuroscience: an a
 ---
 
 ### 4.4 Talent Landscape & Rarity Metric
-- **Rarity Metric:** **Top ~450 theoretical RL researchers and computational cognitive scientists globally.**
+- **Rarity Metric:** **Doctoral-level theoretical research in reinforcement learning and cognitive algorithms.**
 - **Interdisciplinary Requirements:** Demands joint mastery of stochastic approximation theory (Robbins-Monro dynamical systems, ODE method), high-dimensional non-convex optimization (landscape geometry, tangent kernel regimes), and biophysical neural circuits (neuromodulatory dopamine credit assignment).
 
 ---
@@ -457,7 +457,7 @@ Feedback Alignment, Equilibrium Propagation, Modern Continuous Hopfield Networks
 ### 5.2 Proven Theorems vs. Five Frontier Unsolved Problems
 
 ### Proven Theorems
-1. **Lai-Robbins Theorem (1985):** Any consistent stochastic bandit algorithm incurs at least $\liminf_{T 	o \infty} rac{R_T}{\ln T} \ge \sum_{i: \Delta_i > 0} rac{\Delta_i}{D_{	ext{KL}}(\mu_i \| \mu^*)}$ regret.
+1. **Lai-Robbins Theorem (1985):** Any consistent stochastic bandit algorithm incurs at least $\liminf_{T \to \infty} \frac{R_T}{\ln T} \ge \sum_{i: \Delta_i > 0} \frac{\Delta_i}{D_{\text{KL}}(\mu_i \| \mu^*)}$ regret.
 2. **Auer-Cesa-Bianchi-Freund-Schapire Minimax Bound (2002):** Adversarial multi-armed bandits have a minimax regret of $\Theta(\sqrt{K T})$.
 3. **Bellman Contraction Theorem (1957):** The Bellman optimality operator $T^*$ is a strict $\gamma$-contraction in $\|\cdot\|_\infty$, guaranteeing unique convergence of value iteration.
 4. **Modern Hopfield-Transformer Equivalence Theorem (Ramsauer et al., 2020):** The CCCP update of continuous Modern Hopfield Networks is identical to dot-product self-attention.

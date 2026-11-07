@@ -3,7 +3,7 @@
 **Stage**: `03 — Beyond Theory of Algorithms (Foundational & Adjacent Branches)`  
 **Branch Code**: `03.08` (Branch `08` of `05–08`)  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/), [`02-advanced-tda/`](../../02-advanced-tda/), [`03-beyond-tda/other-fields/computational-topology-and-persistent-homology.md`](../other-fields/computational-topology-and-persistent-homology.md)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Graduate & Research Geometric Frontier)  
+**Rarity Index**: Level 5 (5/5 — Graduate & Research Geometric Frontier)  
 **Verification Cutoff Date**: November 2026
 
 ---
@@ -457,7 +457,7 @@ Input: Histograms a in R^n, b in R^m, Kernel K = exp(-C / gamma)
    - Generative modeling via Wasserstein GANs (WGAN-GP) and Flow Matching computes optimal transport geodesics to model continuous probability distributions.
 
 ### 7.2 Talent Landscape & Rarity Metric
-- **Rarity Metric:** **Top ~320 researchers and computational geometers globally.**
+- **Rarity Metric:** **Doctoral-level research in computational geometry, algebraic topology, and topological data analysis.**
 - **Interdisciplinary Requirements:** Demands deep command over algebraic topology (simplicial homology, persistence modules, quiver representations), differential geometry (Riemannian metrics, Wasserstein manifold curvature), and numerical linear algebra (matrix reduction algorithms, fast Fourier transforms on simplexes).
 
 ---
@@ -483,7 +483,7 @@ Multi-Filtrations, Gabriel's Theorem, Commutative Graded Rings, Sheaf Theory"]
 ### 8.2 Fundamental Mathematical Barriers in Geometry & Topology
 
 #### 1. The Multi-Parameter Persistence Algebraic Barrier
-For 1-parameter filtrations, the structure theorem of persistent homology (Zomorodian-Carlsson 2005) guarantees that every persistence module decomposes into a direct sum of interval representations $igoplus_i I[b_i, d_i)$, enabling persistence diagrams. However, for multi-parameter filtrations ($d \ge 2$, such as point density and spatial scale simultaneously), **Gabriel's Theorem** from quiver theory shows that the underlying quiver $A_n 	imes A_m$ is of **wild representation type**. There is no discrete set of indecomposable interval representations! Multi-parameter persistence modules cannot be completely classified by barcodes, forcing researchers to pursue coarse approximations such as the Hilbert function, rank invariant, or sheaf-theoretic interleavings.
+For 1-parameter filtrations, the structure theorem of persistent homology (Zomorodian-Carlsson 2005) guarantees that every persistence module decomposes into a direct sum of interval representations $\bigoplus_i I[b_i, d_i)$, enabling persistence diagrams. However, for multi-parameter filtrations ($d \ge 2$, such as point density and spatial scale simultaneously), **Gabriel's Theorem** from quiver theory shows that the underlying quiver $A_n \times A_m$ is of **wild representation type**. There is no discrete set of indecomposable interval representations! Multi-parameter persistence modules cannot be completely classified by barcodes, forcing researchers to pursue coarse approximations such as the Hilbert function, rank invariant, or sheaf-theoretic interleavings.
 
 #### 2. The Johnson-Lindenstrauss Optimality Barrier
 The Johnson-Lindenstrauss (JL) Lemma guarantees that $n$ points in Euclidean space can be embedded into $\mathbb{R}^k$ with $k = O(\epsilon^{-2} \log n)$ while preserving all pairwise distances within $1 \pm \epsilon$. In 2017, Kasper Green Larsen and Jelani Nelson proved the tight lower bound: any embedding preserving pairwise distances within $1 \pm \epsilon$ requires $k = \Omega(\epsilon^{-2} \log n)$ dimensions. This confirms that the JL lemma is mathematically optimal and cannot be improved by any non-linear embedding.

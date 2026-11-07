@@ -5,7 +5,7 @@
 **Nexus on Sacred Spine**: Stage 01, Topic 03 (*Backtracking, Branch & Bound, and State-Space Search*) and Topic 06/07 (*Reductions, 2-SAT/3-SAT, and NP-Completeness*)  
 **Divergence Angle & Epistemological Distance**: $15^\circ$ — *Direct Logical Foundation & Meta-Algorithmic Core*  
 **Prerequisites**: [`01-core-tda/`](../../01-core-tda/), [`02-advanced-tda/`](../../02-advanced-tda/), [`03-beyond-tda/computability-theory/`](../computability-theory/)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Highest Echelon of Mathematical Logic, Theoretical Computer Science, and Mission-Critical Systems Safety)  
+**Rarity Index**: Level 5 (5/5 — Highest Echelon of Mathematical Logic, Theoretical Computer Science, and Mission-Critical Systems Safety)  
 **Verification Cutoff Date**: November 2026  
 
 ---
@@ -636,7 +636,7 @@ At Amazon Web Services (AWS), the Automated Reasoning Group (founded by Byron Co
 - **AWS Tiros**: Models VPC (Virtual Private Cloud) packet routing, security groups, and firewalls as first-order network reachability queries, computing all ingress paths and guaranteeing zero unauthorized network traversals.
 
 ### 4.5 Global Talent Rarity Index
-- **Rarity Index**: **Top ~300 researchers and engineers globally.**
+- **Rarity Index**: **Doctoral-level research in automated theorem proving, SAT/SMT solving, and formal verification.**
 - While tens of thousands of developers use static analysis linters, the ability to build production SMT theory solvers (DPLL(T), quantifier instantiation via E-matching, Simplex for LRA), formalize end-to-end mechanized proofs in Lean 4/Coq, and design sound abstract domain lattices with widening operators is confined to fewer than 300 elite researchers and specialized engineers worldwide.
 
 ---

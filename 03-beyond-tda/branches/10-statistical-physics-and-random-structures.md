@@ -5,7 +5,7 @@
 **Nexus on Sacred Spine**: `Stage 01, Topic 09 (Randomized Algorithms & Concentration Inequalities)`  
 **Epistemological Distance**: `35°` (Physical Isomorphism / Equilibrium Measure Duality)  
 **Prerequisites**: [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/), [`02-advanced-tda/`](../../02-advanced-tda/)  
-**Rarity Index**: ⭐⭐⭐⭐⭐ (5/5 — Top ~300 researchers worldwide bridging spin glass theory and algorithmic complexity)  
+**Rarity Index**: Level 5 (5/5 — Doctoral Research Frontier bridging spin glass theory and algorithmic complexity)  
 **Verification Cutoff Date**: November 2026
 
 ---
@@ -519,7 +519,7 @@ $$\Delta G = \int_0^1 \left\langle \frac{\partial \mathcal{H}(\lambda)}{\partial
 Accelerating these integrations enables pharmaceutical pipelines to evaluate millions of candidate molecules in silico before chemical synthesis.
 
 ### 4.5 Rarity Index & Intellectual Positioning
-- **Rarity Index**: ⭐⭐⭐⭐⭐ (**5/5 — Top ~300 researchers worldwide**).
+- **Rarity Index**:  (**Level 5 (Doctoral Research Frontier in statistical physics and phase transitions)**).
 - **Intellectual Positioning**: The intersection of disordered statistical mechanics (spin glass theory, Parisi replica symmetry breaking, cavity message passing) and theoretical computer science (worst-case complexity, MCMC conductance, concentration of measure, expander graphs) is a rare specialization. Mastery of this branch equips researchers to tackle the theoretical limits of deep learning loss landscapes, high-dimensional algorithmic statistics, quantum optimization, and next-generation thermodynamic hardware architectures.
 
 ---
