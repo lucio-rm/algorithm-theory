@@ -235,6 +235,12 @@ class SinglyLinkedList(Generic[T]):
 
 **Usage to Sum Even Numbers until Negative**:
 ```python
+from data_structures import SinglyLinkedList as _SLL
+
+linked_list = _SLL()
+for val in [2, 4, 6, -1, 8, 10]:
+    linked_list.insert_last(val)
+
 total_even_sum = 0
 
 
@@ -247,7 +253,8 @@ def visitor(val: int) -> bool:
     return True
 
 
-linked_list.iterar(visitor)
+linked_list.iterate(visitor)
+assert total_even_sum == 12
 ```
 
 ---

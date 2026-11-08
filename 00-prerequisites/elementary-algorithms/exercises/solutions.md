@@ -108,31 +108,30 @@
 ### Solution 4: Element Out of Place in Almost-Sorted Array
 
 ```python
+from typing import Sequence
+
+
 def find_misplaced_element(A: Sequence[int]) -> int:
     n = len(A)
     if n <= 1:
         return -1
 
-    # First, find which element violates local sortedness
     def search(low: int, high: int) -> int:
         if low >= high:
             return -1
 
         mid = low + (high - low) // 2
 
-        # Check local inversions at boundary
         if mid > 0 and A[mid] < A[mid - 1]:
-            return A[mid]  # or A[mid-1] depending on displacement direction
+            return A[mid]
         if mid < n - 1 and A[mid] > A[mid + 1]:
             return A[mid]
 
-        # If left subarray is not strictly sorted or violates range
         if A[low] > A[mid]:
             return search(low, mid - 1)
         elif A[mid] > A[high]:
             return search(mid + 1, high)
 
-        # Displaced element might break global sortedness
         left_res = search(low, mid - 1)
         if left_res != -1:
             return left_res

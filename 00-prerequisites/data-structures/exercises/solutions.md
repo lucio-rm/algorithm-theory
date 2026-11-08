@@ -9,29 +9,35 @@
 
 1. **`DynamicStack.multitop(self, n: int) -> list[T]`**:
    Because `multitop` is a **primitive** of `DynamicStack`, it accesses `self._data` and `self._size` directly without popping or allocating auxiliary stacks:
-   ```python
-   def multitop(self, n: int) -> list[T]:
-       count = min(max(0, n), self._size)
-       return [self._data[self._size - 1 - i] for i in range(count)]  # type: ignore[misc]
-   ```
+```python
+from typing import Any, TypeVar
+
+T = TypeVar("T")
+
+
+def multitop(self: Any, n: int) -> list[T]:
+    count = min(max(0, n), self._size)
+    return [self._data[self._size - 1 - i] for i in range(count)]  # type: ignore[misc]
+```
    - **Complexity**: Inspects and copies $\min(n, \text{size})$ elements in $\Theta(\min(n, \text{size}))$ worst-case time and $O(1)$ extra working space beyond the returned slice.
 
 2. **`is_balanced(text: str) -> bool`**:
-   ```python
-   from data_structures import DynamicStack
+```python
+from data_structures import DynamicStack
 
-   def is_balanced(text: str) -> bool:
-       matching = {")": "(", "]": "[", "}": "{"}
-       openers = set(matching.values())
-       stack = DynamicStack[str]()
-       for ch in text:
-           if ch in openers:
-               stack.push(ch)
-           elif ch in matching:
-               if stack.is_empty() or stack.pop() != matching[ch]:
-                   return False
-       return stack.is_empty()
-   ```
+
+def is_balanced(text: str) -> bool:
+    matching = {")": "(", "]": "[", "}": "{"}
+    openers = set(matching.values())
+    stack = DynamicStack[str]()
+    for ch in text:
+        if ch in openers:
+            stack.push(ch)
+        elif ch in matching:
+            if stack.is_empty() or stack.pop() != matching[ch]:
+                return False
+    return stack.is_empty()
+```
    - **Traces**:
      - `"[{([])}]"`: Pushes `[`, `{`, `(`, `[`; then `]` matches `[`, `)` matches `(`, `}` matches `{`, `]` matches `[`. Stack ends empty $\implies$ `True`.
      - `"[(])"`: Pushes `[`, `(`; then `]` sees top `(` $\ne$ `[` $\implies$ `False`.
@@ -167,15 +173,18 @@
    - **Complexity**: Iterating over $n_1$ keys of `d1` performs $n_1$ $O(1)$-expected membership checks in `d2` and at most $n_1$ insertions into `result`; similarly for the $n_2$ keys of `d2`. Total expected time is $\Theta(n_1 + n_2)$.
 
 2. **$O(n)$ Two-Sum**:
-   ```python
-   def has_two_sum(arr: list[int], target: int) -> bool:
-       seen = ChainedHashTable[int, bool]()
-       for x in arr:
-           if seen.contains(target - x):
-               return True
-           seen.put(x, True)
-       return False
-   ```
+```python
+from data_structures import ChainedHashTable
+
+
+def has_two_sum(arr: list[int], target: int) -> bool:
+    seen = ChainedHashTable[int, bool]()
+    for x in arr:
+        if seen.contains(target - x):
+            return True
+        seen.put(x, True)
+    return False
+```
    - **Complexity**: Performs at most $n$ hash lookups and $n$ insertions, running in $O(n)$ expected time and $O(n)$ space. $\blacksquare$
 
 ---
@@ -183,6 +192,9 @@
 ### Solution 6: Sorting a Stack Using Only One Auxiliary Stack
 
 ```python
+from data_structures import DynamicStack
+
+
 def sort_stack(s: DynamicStack[int]) -> None:
     aux = DynamicStack[int]()
     while not s.is_empty():
@@ -190,12 +202,12 @@ def sort_stack(s: DynamicStack[int]) -> None:
         while not aux.is_empty() and aux.peek() > curr:
             s.push(aux.pop())
         aux.push(curr)
-    # Transfer back? Wait: in `aux`, the largest element is at the top of `aux`
-    # and the smallest is at the bottom! If we want `s` to have the largest at the top,
-    # we sort into `aux` with smallest at top (`aux.peek() < curr`), then pop all into `s`:
 ```
 Let's make the order explicit: to leave `s` with the **largest element at the top** (so popping from `s` yields elements from largest to smallest, or `[1, 2, 3, 4, 5]` from bottom to top):
 ```python
+from data_structures import DynamicStack
+
+
 def sort_stack_ascending(s: DynamicStack[int]) -> None:
     aux = DynamicStack[int]()
     while not s.is_empty():
@@ -402,17 +414,21 @@ def sort_stack_ascending(s: DynamicStack[int]) -> None:
    - **Complexity**: The heap holds at most $k$ elements at any time. Initializing takes $O(k)$, and each of the $n$ elements is popped once and triggers at most one push of cost $O(\log k)$, giving $O(n \log k)$ total time and $O(k)$ heap space.
 
 2. **Threshold Combination (`combine_above_threshold`)**:
-   ```python
-   def combine_above_threshold(arr: list[int], k_threshold: int) -> Optional[list[int]]:
-       heap = BinaryHeap(arr)  # Copies `arr` and runs O(n) Floyd heapify
-       while not heap.is_empty() and heap.peek() <= k_threshold:
-           if len(heap) < 2:
-               return None
-           smallest = heap.pop()
-           second_smallest = heap.pop()
-           heap.push(smallest + 2 * second_smallest)
-       return [heap.pop() for _ in range(len(heap))]
-   ```
+```python
+from typing import Optional
+from data_structures import BinaryHeap
+
+
+def combine_above_threshold(arr: list[int], k_threshold: int) -> Optional[list[int]]:
+    heap = BinaryHeap(arr)  # Copies `arr` and runs O(n) Floyd heapify
+    while not heap.is_empty() and heap.peek() <= k_threshold:
+        if len(heap) < 2:
+            return None
+        smallest = heap.pop()
+        second_smallest = heap.pop()
+        heap.push(smallest + 2 * second_smallest)
+    return [heap.pop() for _ in range(len(heap))]
+```
    - **Trace on `[11, 14, 8, 19, 42, 3, 1, 9]`, $K = 13$**:
      - Initial min elements: `1, 3` $\to 1 + 2(3) = 7$. Remaining $\le 13$: `7, 8, 9, 11`.
      - Next: `7, 8` $\to 7 + 2(8) = 23 > 13$. Remaining $\le 13$: `9, 11`.

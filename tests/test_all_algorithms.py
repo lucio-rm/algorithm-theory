@@ -1246,5 +1246,19 @@ class TestCurriculumTools(unittest.TestCase):
                 elif isinstance(v, str) and v:
                     self.assertTrue((ROOT / v).exists(), f"Node {node['id']} resource {k} missing: {v}")
 
+class TestUniversalExerciseVerification(unittest.TestCase):
+    def test_all_exercise_solution_blocks_pass(self):
+        script_path = ROOT / "scripts" / "verify_all_exercises.py"
+        if not script_path.exists():
+            self.skipTest("scripts/verify_all_exercises.py missing")
+        sys.path.insert(0, str(script_path.parent))
+        import verify_all_exercises as vae
+
+        res = vae.run_verification(stages=["00", "01", "02"], verbose=False)
+        self.assertTrue(res["all_passed"], f"Universal exercise failures: {res['errors']}")
+        self.assertGreaterEqual(res["total_blocks"], 219)
+        self.assertEqual(res["failed_blocks"], 0)
+        self.assertEqual(res["placeholder_errors"], 0)
+
 if __name__ == "__main__":
     unittest.main()
