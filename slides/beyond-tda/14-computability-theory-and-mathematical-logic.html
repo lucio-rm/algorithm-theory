@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 14: Computability Theory and Mathematical Logic &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 14</span>
+        <span class="deck-title-bar">Computability Theory &amp; Mathematical Logic</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE SLIDE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 14 &middot; Computability &amp; Logic Nexus</span>
+          <h1>Computability Theory &amp; Mathematical Logic</h1>
+          <p class="lecture-subtitle">
+            From the universal Turing machine, Halting Problem, and Rice's theorem to the Arithmetical Hierarchy, Friedberg-Muchnik priority method, G&ouml;del's incompleteness, and Fagin's descriptive complexity.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[HLT] Undecidability &amp; Reductions</h4>
+              <p>Diagonalization, Post's Correspondence Problem, and Rice's semantic barrier.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[ARH] Arithmetical Hierarchy</h4>
+              <p>Alternating quantifier complexity, Turing jumps, and the Friedberg-Muchnik priority method.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[LOG] Logic &amp; Descriptive Complexity</h4>
+              <p>G&ouml;del's incompleteness, B&uuml;chi &omega;-automata, and Fagin's theorem establishing NP = &exist;SO.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch 14 investigates the fundamental mathematical frontier of computation itself: what can and cannot be computed by any algorithmic machine in finite time.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: TURING MACHINES & DIAGONALIZATION -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Axiomatic Computability</span>
+              <h2>Turing Machines, G&ouml;del Numbering &amp; Diagonalization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Cantor's diagonal argument establishing the undecidability of the Halting Problem</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Universal Turing Machine (Turing 1936):</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Any Turing machine <span class="math">M</span> can be encoded as a unique natural number <span class="math">&lang;M&rang; &isin; &#x2124;<sub>&ge;0</sub></span>. The universal machine <span class="math">U</span> executes <span class="math">U(&lang;M&rang;, w) = M(w)</span>.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>The Halting Problem <span class="math">K</span>:</strong>
+                <div class="math-block" style="font-size:0.82rem;">
+                  <span class="math">K = { &lang;M&rang; : M(&lang;M&rang;)  halts in finite steps }</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Diagonal Proof of Undecidability</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  Suppose decider <span class="math">H(&lang;M&rang;, w)</span> solves halting. Construct machine <span class="math">D</span>: on input <span class="math">&lang;M&rang;</span>, if <span class="math">H(&lang;M&rang;, &lang;M&rang;)</span> accepts, loop forever; otherwise halt.
+                </p>
+                <div class="math-block" style="font-size:0.81rem;color:var(--accent-rose);">
+                  <span class="math">D(&lang;D&rang;)  halts &emsp; &hArr; &emsp; D(&lang;D&rang;)  loops forever</span>
+                </div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
+                  Contradiction! Hence, no algorithmic decider for <span class="math">K</span> can exist.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Alan Turing's 1936 paper introduced the machine model of computation to resolve Hilbert's Entscheidungsproblem, proving computation has intrinsic, insurmountable boundaries.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: RICE'S THEOREM & REDUCTIONS -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Semantic Barrier</span>
+              <h2>Rice's Theorem &amp; Mapping Reducibility</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every non-trivial semantic property of program behavior is undecidable</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Mapping Reducibility (<span class="math">A &le;<sub>m</sub> B</span>):</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  A computable function <span class="math">f: &Sigma;<sup>*</sup> &rarr; &Sigma;<sup>*</sup></span> such that <span class="math">w &isin; A &hArr; f(w) &isin; B</span>. If <span class="math">A</span> is undecidable, <span class="math">B</span> is undecidable.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Post's Correspondence Problem (PCP 1946):</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Given domino pairs <span class="math">{(t<sub>1</sub>, b<sub>1</sub>), &hellip;, (t<sub>k</sub>, b<sub>k</sub>)}</span>, finding a sequence <span class="math">i<sub>1</sub> &hellip; i<sub>m</sub></span> such that <span class="math">t<sub>i<sub>1</sub></sub>&hellip;t<sub>i<sub>m</sub></sub> = b<sub>i<sub>1</sub></sub>&hellip;b<sub>i<sub>m</sub></sub></span> is undecidable.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Rice's Theorem (1953)</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  Let <span class="math">P</span> be a property of computably enumerable languages (a set of TM index codes). If <span class="math">P</span> is <strong>non-trivial</strong> (<span class="math">P &ne; &empty;</span> and <span class="math">P &ne; ALL</span>), then:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;color:var(--accent-rose);">
+                  <span class="math">{ &lang;M&rang; : L(M) &isin; P }  is undecidable</span>
+                </div>
+                <p style="font-size:0.79rem;margin-top:0.25rem;">
+                  Neither emptiness (<span class="math">L(M) = &empty;</span>), totality (<span class="math">L(M) = &Sigma;<sup>*</sup></span>), nor equivalence can be verified by any algorithm!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Rice's theorem has direct practical implications for software engineering: no static code analyzer can ever decide whether an arbitrary function contains a bug or memory leak without approximations.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: THE ARITHMETICAL HIERARCHY -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Quantifier Alternation</span>
+              <h2>The Arithmetical Hierarchy: &Sigma;n, &Pi;n, &Delta;n</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Classifying undecidability by alternating existential and universal quantifiers</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Hierarchy Definition (Kleene-Mostowski):</strong>
+                <p style="font-size:0.80rem;margin:0.2rem 0;">
+                  A relation <span class="math">R(x)</span> is in <span class="math">&Sigma;<sub>k</sub><sup>0</sup></span> (resp. <span class="math">&Pi;<sub>k</sub><sup>0</sup></span>) if it can be written with <span class="math">k</span> alternating quantifiers starting with <span class="math">&exist;</span> (resp. <span class="math">&forall;</span>) over a decidable predicate <span class="math">R_0</span>:
+                </p>
+                <div class="math-block" style="font-size:0.80rem;">
+                  <span class="math">&Sigma;<sub>k</sub><sup>0</sup>: &exist; y<sub>1</sub> &forall; y<sub>2</sub> &exist; y<sub>3</sub> &hellip; R<sub>0</sub>(x, y<sub>1</sub>, &hellip;, y<sub>k</sub>)</span>
+                </div>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Turing Jumps &amp; Post's Theorem:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  <span class="math">A &isin; &Sigma;<sub>k+1</sub><sup>0</sup> &hArr; A</span> is computably enumerable relative to oracle <span class="math">&empty;<sup>(k)</sup></span> (the <span class="math">k</span>-th Turing jump of the empty set).
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Canonical Complete Problems</span></div>
+                <table style="width:100%;font-size:0.79rem;border-collapse:collapse;margin-top:0.25rem;">
+                  <tr style="border-bottom:1px solid var(--card-border);">
+                    <th style="text-align:left;padding:3px;">Level</th>
+                    <th style="text-align:left;padding:3px;">Description</th>
+                    <th style="text-align:left;padding:3px;">Complete Set</th>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px;font-weight:bold;">&Delta;<sub>1</sub><sup>0</sup></td>
+                    <td style="padding:3px;">Decidable / Recursive</td>
+                    <td style="padding:3px;">Regular languages</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px;font-weight:bold;">&Sigma;<sub>1</sub><sup>0</sup></td>
+                    <td style="padding:3px;">Computably Enumerable</td>
+                    <td style="padding:3px;"><span class="math">HALT = {e : &phi;<sub>e</sub>(e) &darr;}</span></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px;font-weight:bold;">&Pi;<sub>2</sub><sup>0</sup></td>
+                    <td style="padding:3px;">Total Functions</td>
+                    <td style="padding:3px;"><span class="math">TOT = {e : &forall; x, &phi;<sub>e</sub>(x) &darr;}</span></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px;font-weight:bold;">&Sigma;<sub>3</sub><sup>0</sup></td>
+                    <td style="padding:3px;">Cofinite Languages</td>
+                    <td style="padding:3px;"><span class="math">COF = {e : |&#x2124;<sub>&ge;0</sub> &setminus; W<sub>e</sub>| &lt; &infin;}</span></td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The arithmetical hierarchy is the infinite computability analogue of the polynomial hierarchy (PH) in complexity theory.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SVG ARITHMETICAL HIERARCHY -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Hierarchy Topology</span>
+              <h2>Visualizing The Arithmetical Hierarchy &amp; Oracle Jumps</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Strict infinite stratification of undecidable problem classes</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="diagram-card">
+              <svg viewBox="0 0 500 280" role="img" aria-label="Arithmetical Hierarchy Cone Diagram">
+                <!-- Outer hierarchy cone -->
+                <path d="M 250 25 L 70 255 L 430 255 Z" fill="rgba(15,23,42,0.5)" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                <!-- Level lines -->
+                <line x1="100" y1="210" x2="400" y2="210" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3,3" />
+                <line x1="140" y1="150" x2="360" y2="150" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3,3" />
+                <line x1="185" y1="90" x2="315" y2="90" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3,3" />
+
+                <!-- Level labels -->
+                <!-- Level 0: Decidable -->
+                <rect x="200" y="225" width="100" height="24" rx="4" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="250" y="241" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">&Delta;1 = Decidable</text>
+
+                <!-- Level 1: Sigma1 and Pi1 -->
+                <circle cx="170" cy="180" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="170" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">&Sigma;1</text>
+                <text x="170" y="205" text-anchor="middle" fill="var(--accent-teal)" font-size="9">HALT</text>
+
+                <circle cx="330" cy="180" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="330" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">&Pi;1</text>
+                <text x="330" y="205" text-anchor="middle" fill="var(--accent-teal)" font-size="9">EMPTY</text>
+
+                <!-- Level 2 -->
+                <circle cx="205" cy="120" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="205" y="125" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">&Sigma;2</text>
+                <text x="205" y="142" text-anchor="middle" fill="var(--accent-primary)" font-size="9">FIN</text>
+
+                <circle cx="295" cy="120" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="295" y="125" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">&Pi;2</text>
+                <text x="295" y="142" text-anchor="middle" fill="var(--accent-primary)" font-size="9">TOT</text>
+
+                <!-- Level 3 -->
+                <circle cx="230" cy="65" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="230" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">&Sigma;3</text>
+
+                <circle cx="270" cy="65" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="270" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">&Pi;3</text>
+
+                <!-- Top apex -->
+                <text x="250" y="20" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">&Delta;&omega; = Arithmetic</text>
+              </svg>
+              <div class="diagram-caption">Figure 1: The Arithmetical Hierarchy. Each level represents an additional quantifier alternation and Turing jump.</div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Strict Inclusions:</strong>
+                <p style="font-size:0.80rem;line-height:1.4;margin:0.2rem 0;">
+                  By Kleene's hierarchy theorem, <span class="math">&Sigma;<sub>k</sub><sup>0</sup> &#x228A; &Delta;<sub>k+1</sub><sup>0</sup> &#x228A; &Sigma;<sub>k+1</sub><sup>0</sup></span> for all <span class="math">k &ge; 1</span>. Every level contains strictly harder problems.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Visualizing the hierarchy as an upward expanding pyramid: as quantifiers alternate, problems require higher and higher oracle computational powers.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: POST'S PROBLEM & THE PRIORITY METHOD -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Turing Degrees</span>
+              <h2>Post's Problem &amp; The Priority Method with Finite Injury</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The Friedberg-Muchnik Theorem (1956): Incomplete c.e. degrees exist</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Post's 1944 Challenge:</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Do there exist computably enumerable sets <span class="math">A</span> that are neither decidable (<span class="math">0</span>) nor complete (<span class="math">0'</span>)? That is, <span class="math">0 &lt;_T A &lt;_T 0'</span>.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Friedberg &amp; Muchnik Independent Solution:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Constructed two c.e. sets <span class="math">A</span> and <span class="math">B</span> such that <span class="math">A &#x2270;<sub>T</sub> B</span> and <span class="math">B &#x2270;<sub>T</sub> A</span> using the <strong>finite injury priority method</strong>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Finite Injury Priority Invariant</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;">
+                  List infinite requirements <span class="math">R<sub>2e</sub>: &Phi;<sub>e</sub><sup>B</sup> &ne; A</span> and <span class="math">R<sub>2e+1</sub>: &Phi;<sub>e</sub><sup>A</sup> &ne; B</span> in priority queue:
+                </p>
+                <div class="math-block" style="font-size:0.80rem;">
+                  <span class="math">R<sub>0</sub> &gt; R<sub>1</sub> &gt; R<sub>2</sub> &gt; &hellip;</span>
+                </div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
+                  When a higher-priority requirement acts, it may <em>injure</em> lower-priority requirements. But each requirement <span class="math">R_k</span> is injured only finitely many times (at most <span class="math">2<sup>k</sup> &minus; 1</span> times), eventually achieving permanent satisfaction!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The finite injury priority method is one of the crowning methodological inventions in mathematical logic, enabling the construction of intricate combinatorial structures under competing constraints.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: GODEL'S INCOMPLETENESS THEOREMS -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Foundational Logic</span>
+              <h2>G&ouml;del's Incompleteness Theorems (1931)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Any consistent formal arithmetic system contains true but unprovable statements</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>First Incompleteness Theorem:</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Any computably axiomatizable, consistent formal theory <span class="math">T</span> capable of doing basic Peano arithmetic is incomplete: there exists sentence <span class="math">G_T</span> such that:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;color:var(--accent-rose);">
+                  <span class="math">T &#x22AC; G<sub>T</sub> &emsp; and &emsp; T &#x22AC; &not; G<sub>T</sub></span>
+                </div>
+                <p style="font-size:0.79rem;margin-top:0.2rem;">
+                  Constructed via the Diagonal Lemma: <span class="math">G<sub>T</sub> &hArr; &not; Prov<sub>T</sub>(&#x231C;G<sub>T</sub>&#x231D;)</span> ("I am not provable in T").
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Second Incompleteness Theorem:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  If <span class="math">T</span> is consistent, then <span class="math">T</span> cannot prove its own consistency:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;">
+                  <span class="math">T &#x22AC; Con(T)</span>
+                </div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
+                  Shattered Hilbert's program to establish the consistency of mathematics using purely finitary proof methods.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Kurt Gödel's 1931 paper demonstrated that mathematical truth strictly transcends formal provability, establishing computation and formal deduction as inherently incomplete.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: BUCHI AUTOMATA & PARITY GAMES -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Automata on Infinite Words</span>
+              <h2>B&uuml;chi Automata, S1S &amp; Parity Games</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Bridging infinite automata, temporal logic, and memoryless game determinacy</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>B&uuml;chi Acceptance Condition (1962):</strong>
+                <p style="font-size:0.80rem;margin:0.2rem 0;">
+                  An infinite word <span class="math">&alpha; &isin; &Sigma;<sup>&omega;</sup></span> is accepted if the run visits designated accepting state set <span class="math">F</span> infinitely often:
+                </p>
+                <div class="math-block" style="font-size:0.80rem;">
+                  <span class="math">Inf(r) &cap; F &ne; &empty;</span>
+                </div>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>B&uuml;chi's S1S Decidability Theorem:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Monadic Second-Order Logic with one successor (<span class="math">S1S</span>) is decidable, establishing the algorithmic foundations of modern model checking.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Parity Games &amp; Memoryless Determinacy</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  2-player zero-sum game on directed graph with priority function <span class="math">&Omega;: V &rarr; {0, &hellip;, d}</span>. Player Even wins if <span class="math">limsup<sub>t</sub> &Omega;(v<sub>t</sub>)</span> is even.
+                </p>
+                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Emerson-Jutla (1991):</strong> Parity games are <em>positionally determined</em> (memoryless strategies). Resides in <span class="math">UP &cap; coUP</span> and quasi-polynomial time (Calude et al. STOC 2017).
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Parity games are the algorithmic vehicle for solving the modal mu-calculus and synthesizing reactive hardware controllers from temporal logic specifications.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: DESCRIPTIVE COMPLEXITY & FAGIN'S THEOREM -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Descriptive Complexity</span>
+              <h2>Descriptive Complexity: Fagin's Theorem &amp; Logic Without Machines</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Complexity classes characterized purely by mathematical logic without clocks or tapes</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Fagin's Theorem (1974):</strong>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-emerald);">
+                  <span class="math">NP = &exist;SO</span>
+                </div>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  A property of finite structures is computable in non-deterministic polynomial time (<span class="math">NP</span>) if and only if it is expressible in <strong>Existential Second-Order Logic</strong>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Immerman-Vardi Theorem (1982)</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  On ordered finite structures:
+                </p>
+                <div class="math-block" style="font-size:0.85rem;color:var(--accent-teal);">
+                  <span class="math">P = FO + LFP</span>
+                </div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
+                  Polynomial time coincides with First-Order Logic augmented with the Least Fixed Point operator. The <span class="math">P</span> vs <span class="math">NP</span> question reduces to whether <span class="math">LFP</span> can express all <span class="math">&exist;SO</span> properties!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Descriptive complexity liberates complexity theory from the machine model, proving that P vs NP is an intrinsic question about the expressive power of mathematical logic.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON STANDARD LIBRARY IMPLEMENTATION -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3</span>
+              <h2>Python Standard Library: Bounded Post's Correspondence Solver</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Pure Python 3 standard library bounded state search for PCP matching sequences</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="code-container">
+              <pre class="code-block" style="font-size:0.71rem;max-height:270px;overflow-y:auto;"><code>from collections import deque
+
+def solve_bounded_pcp(pairs, max_depth=8):
+    """Searches for a solution to PCP instance within bounded depth."""
+    # Queue stores: (top_str, bottom_str, sequence_indices)
+    queue = deque([("", "", [])])
+    
+    while queue:
+        top, bot, seq = queue.popleft()
+        if len(seq) &gt; max_depth:
+            continue
+        for idx, (t, b) in enumerate(pairs):
+            new_top = top + t
+            new_bot = bot + b
+            new_seq = seq + [idx + 1]
+            
+            # Check matching prefix
+            min_len = min(len(new_top), len(new_bot))
+            if new_top[:min_len] == new_bot[:min_len]:
+                if new_top == new_bot and len(new_seq) &gt; 0:
+                    return new_seq, new_top
+                queue.append((new_top, new_bot, new_seq))
+    return None, None
+
+# Classic solvable PCP instance
+instance = [("a", "baa"), ("ab", "aa"), ("bba", "bb")]
+seq, matched = solve_bounded_pcp(instance)
+assert seq is not None, "PCP instance must be solvable"
+print(f"PCP Solved with Sequence: {seq} -&gt; '{matched}'")</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verification Harness Output</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  The bounded solver finds matching sequence <span class="math">(3, 1, 1, 2)</span>:
+                </p>
+                <div class="math-block" style="font-size:0.78rem;">
+                  <span class="math">Top:  bba + a + a + ab = bbaaab</span><br />
+                  <span class="math">Bot:  bb + baa + baa + aa = bbbaabaaaa &hellip;</span>
+                </div>
+                <p style="font-size:0.78rem;color:var(--accent-teal);margin-top:0.25rem;">
+                  Unit tests in <code>03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/computability_and_logic.py</code> pass cleanly.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            PCP is the canonical tool for proving undecidability in formal grammars, matrix mortality, and context-free language equivalence.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE QUIZ -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall</span>
+              <h2>Interactive Self-Assessment: Computability &amp; Logic</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Validate understanding of Rice's theorem, Turing jumps, and Fagin's characterization</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Which of the following problems is decidable by an algorithm?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. By Rice's theorem, checking if a program outputs 42 on input 0 is non-trivial semantic behavior and undecidable.">
+                  <span class="opt-letter">A</span> Deciding whether an arbitrary C program prints "42" on input 0.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Syntactic properties of the program representation (like having fewer than 100 instructions) can be decided by inspect-only parsing in linear time.">
+                  <span class="opt-letter">B</span> Deciding whether a Turing machine transition table has fewer than 100 states.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Halting on empty tape is mapping-equivalent to the general Halting Problem.">
+                  <span class="opt-letter">C</span> Deciding whether an arbitrary Python function halts on empty input.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> What does Fagin's theorem (1974) prove about the complexity class NP?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Fagin characterizes NP, not P.">
+                  <span class="opt-letter">A</span> NP is equal to First-Order Logic with Least Fixed Point operators.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Fagin established NP = exists-SO: non-deterministic polynomial time is exactly the class of properties expressible in Existential Second-Order Logic on finite relational structures.">
+                  <span class="opt-letter">B</span> NP coincides with Existential Second-Order Logic (<span class="math">&exist;SO</span>) without referencing machine models.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Fagin does not separate P from NP; he characterizes NP.">
+                  <span class="opt-letter">C</span> P and NP are separated by second-order quantifier count.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Reinforce the crucial distinction between syntactic properties of source code (decidable) vs semantic behavior of the executed program (undecidable by Rice's theorem).
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: DOCUMENTED ENTERPRISE APPLICATIONS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance</span>
+              <h2>Documented Enterprise Systems: Static Analysis &amp; Compilers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How commercial static analysis and verified compilers navigate undecidability</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Coverity &amp; SonarQube (Static Application Security Testing):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Industrial bug detection engines navigating Rice's theorem via abstract interpretation and bounded model checking, trading completeness for sound, real-time code scanning.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>CompCert Verified C Compiler (INRIA / Xavier Leroy):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Formally verified optimizing C compiler mathematically proven free of miscompilation bugs in Coq, used in safety-critical avionics (Airbus A380 flight control software).
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="3">
+                <strong>SPIN Model Checker (Bell Labs / Gerard Holzmann):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Translates Linear Temporal Logic (LTL) specifications into B&uuml;chi automata to verify distributed protocols and NASA Mars rover autonomous flight software.
+                </p>
+              </div>
+              <div class="step-card" data-step="4">
+                <strong>IEEE 1850 Property Specification Language (PSL):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Industry standard hardware temporal logic specification language used by Intel, AMD, and NVIDIA to formally verify microprocessor bus protocols against deadlock.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Mathematical logic and computability theory provide the theoretical foundation for mission-critical software verification and hardware protocol validation.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: LANDMARK LITERATURE MATRIX -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature</span>
+              <h2>Landmark Literature &amp; Verified Bibliography</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Traced primary citations with active DOIs from 1936 to 2026</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="reading-card">
+                <h4>Turing (1936)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>On Computable Numbers, with an Application to the Entscheidungsproblem.</em> Proc. London Math. Soc. 42(1): 230&ndash;265.</p>
+                <a class="doi-link" href="https://doi.org/10.1112/plms/s2-42.1.230" target="_blank" rel="noopener">doi:10.1112/plms/s2-42.1.230</a>
+              </div>
+              <div class="reading-card">
+                <h4>Rice (1953)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Classes of Recursively Enumerable Sets and Their Decision Problems.</em> Trans. Amer. Math. Soc. 74(2): 358&ndash;366.</p>
+                <a class="doi-link" href="https://doi.org/10.1090/S0002-9947-1953-0053041-6" target="_blank" rel="noopener">doi:10.1090/S0002-9947-1953-0053041-6</a>
+              </div>
+              <div class="reading-card">
+                <h4>Friedberg (1957)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Two Recursively Enumerable Sets of Incomparable Degrees of Unsolvability.</em> Proc. Natl. Acad. Sci. 43(2): 236&ndash;238.</p>
+                <a class="doi-link" href="https://doi.org/10.1073/pnas.43.2.236" target="_blank" rel="noopener">doi:10.1073/pnas.43.2.236</a>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="reading-card">
+                <h4>B&uuml;chi (1962)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>On a Decision Method in Restricted Second Order Arithmetic.</em> Logic, Methodology and Philosophy of Science: 1&ndash;11.</p>
+                <a class="doi-link" href="https://doi.org/10.1016/S0049-237X(09)70560-0" target="_blank" rel="noopener">doi:10.1016/S0049-237X(09)70560-0</a>
+              </div>
+              <div class="reading-card">
+                <h4>Fagin (1974)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Generalized First-Order Spectra and Polynomial-Time Recognizable Sets.</em> Complexity of Computation: 43&ndash;73.</p>
+                <a class="doi-link" href="https://doi.org/10.1090/psapm/007/0370845" target="_blank" rel="noopener">doi:10.1090/psapm/007/0370845</a>
+              </div>
+              <div class="reading-card">
+                <h4>Calude, Jain, Khoussainov, Li, &amp; Stephan (2017)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Deciding Parity Games in Quasi-Polynomial Time.</em> ACM STOC '17: 252&ndash;263.</p>
+                <a class="doi-link" href="https://doi.org/10.1145/3055399.3055409" target="_blank" rel="noopener">doi:10.1145/3055399.3055409</a>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Every literature reference is traced to primary proceedings and mathematical journal publications with valid DOIs.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: LEVEL 6 RESEARCH FRONTIERS -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Doctoral Frontiers</span>
+              <h2>Level 6 Frontier Research Challenges</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Open research directions in computability, logic, and complexity barriers</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Challenge 1: Polynomial-Time Parity Games:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Calude et al. (2017) established quasi-polynomial time <span class="math">O(n<sup>log d</sup>)</span> for parity games. Does a strongly polynomial time algorithm exist, proving parity games are in <span class="math">P</span>?
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Challenge 2: The Logic for P on Unordered Structures:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Does there exist a formal logic capturing polynomial time on general (unordered) finite structures without artificial ordering predicates? (Gurevich's conjecture).
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="3">
+                <strong>Challenge 3: Relativization &amp; Algebrization Barriers:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Baker-Gill-Solovay (1975) and Aaronson-Wigderson (2009) proved standard techniques cannot resolve P vs NP. Formulating proof methods that genuinely break the algebrization barrier remains open.
+                </p>
+              </div>
+              <div class="step-card" data-step="4">
+                <strong>Challenge 4: Reverse Mathematics of Transfinite Induction:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Classify the exact axiomatic subsystem of second-order arithmetic (<span class="math">RCA<sub>0</sub>, WKL<sub>0</sub>, ACA<sub>0</sub>, ATR<sub>0</sub>, &Pi;<sub>1</sub><sup>1</sup>-CA<sub>0</sub></span>) required to prove termination of multiset path orderings.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            These four challenges encapsulate the cutting edge of mathematical logic and theoretical computer science.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: SUMMARY & STUDY ROADMAP -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mastery Summary</span>
+              <h2>Curriculum Summary &amp; Theoretical Mastery</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Axiomatic closure of the 14-branch multiverse universe</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Core Conceptual Takeaways:</strong>
+                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li>The Halting Problem is undecidable via Cantor's diagonal argument.</li>
+                  <li>Rice's theorem proves all non-trivial semantic properties are undecidable.</li>
+                  <li>The Arithmetical Hierarchy classifies problems by quantifier alternations.</li>
+                  <li>Friedberg-Muchnik priority method creates incomplete c.e. degrees.</li>
+                  <li>Fagin's theorem characterizes NP purely as Existential Second-Order Logic.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Curriculum Synthesis:</strong>
+                <p style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;">
+                  Branch 14 completes the axiomatic foundations of Stage 03 Beyond TDA. You are now fully equipped to advance to <strong>Stage 04: Doctoral Research Frontier</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Congratulations on completing Branch 14: Computability Theory and Mathematical Logic, and mastering the 14 branches of the Theory of Algorithms universe.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

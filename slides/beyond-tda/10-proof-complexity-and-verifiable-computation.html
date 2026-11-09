@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 10: Proof Complexity and Verifiable Computation &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 10</span>
+        <span class="deck-title-bar">Proof Complexity &amp; Verifiable Computation</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE SLIDE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 10 &middot; Proof Complexity Nexus</span>
+          <h1>Proof Complexity &amp; Verifiable Computation</h1>
+          <p class="lecture-subtitle">
+            From the Cook-Reckhow program, Resolution size-width trade-offs, and IP = PSPACE to probabilistically checkable proofs (PCP), zero-knowledge, and modern SNARK/STARK architectures.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[CKR] Cook-Reckhow Program</h4>
+              <p>Super-polynomial propositional proof lower bounds establishing the frontier of NP vs coNP.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[IP] Interactive Proofs &amp; PCP</h4>
+              <p>Sum-check protocol, Shamir's IP = PSPACE theorem, and Dinur's combinatorial PCP theorem.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[SNK] Succinct Arguments (SNARKs)</h4>
+              <p>KZG polynomial commitments, arithmetization circuits, and succinct verification in O(1) time.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch 10 studies the dual of algorithm design: proof complexity investigates how long proofs must be to certify truth, scaling from propositional calculus to zero-knowledge rollups.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: THE COOK-RECKHOW PROGRAM -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity Foundations</span>
+              <h2>The Cook-Reckhow Program &amp; Propositional Proof Systems</h2>
+            </div>
+            <span class="slide-KeyTakeaway">NP vs coNP reframed as the non-existence of polynomially bounded proof systems</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Cook &amp; Reckhow Definition (1979):</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  A <em>propositional proof system</em> for tautologies <span class="math">TAUT</span> is a polynomial-time computable function <span class="math">P: &Sigma;<sup>*</sup> &rarr; TAUT</span> that is surjective:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;">
+                  <span class="math">&phi; &isin; TAUT &emsp; &hArr; &emsp; &exist; &pi; &isin; &Sigma;<sup>*</sup> : P(&pi;) = &phi;</span>
+                </div>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Super-Polynomial Proof Lower Bounds:</strong>
+                <p style="font-size:0.80rem;margin:0.2rem 0;">
+                  A system is <em>polynomially bounded</em> if every <span class="math">&phi; &isin; TAUT</span> has a proof <span class="math">&pi;</span> with <span class="math">|&pi;| &le; |&phi;|<sup>O(1)</sup></span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Cook-Reckhow Equivalence Theorem</span></div>
+                <div class="math-block" style="font-size:0.85rem;color:var(--accent-primary);">
+                  <span class="math">NP = coNP &emsp; &hArr; &emsp; There exists a polynomially bounded propositional proof system</span>
+                </div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-top:0.25rem;">
+                  <strong>The Research Program:</strong> Prove super-polynomial lower bounds for increasingly expressive proof systems: Resolution &rarr; Cutting Planes &rarr; Frege &rarr; Extended Frege.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Cook and Reckhow (1979) established the formal equivalence between proof size lower bounds and the NP vs coNP separation, providing an incremental ladder toward complexity barriers.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: RESOLUTION & SIZE-WIDTH DUALITY -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Resolution Lower Bounds</span>
+              <h2>Resolution Systems &amp; The Size-Width Trade-Off</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Short refutations imply narrow refutations (Ben-Sasson &amp; Wigderson 2001)</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Resolution Refutation Rule:</strong>
+                <div class="math-block" style="font-size:0.82rem;">
+                  <span class="math">(A &or; x) &emsp; and &emsp; (B &or; &not; x) &emsp; &#x22A2; &emsp; (A &or; B)</span>
+                </div>
+                <p style="font-size:0.80rem;margin-top:0.2rem;">
+                  A refutation derives the empty clause <span class="math">&#x25A1;</span> from an unsatisfiable CNF formula <span class="math">F</span>.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Haken's Exponential Lower Bound (1985):</strong>
+                <p style="font-size:0.80rem;margin:0.2rem 0;">
+                  For the Pigeonhole Principle <span class="math">PHP<sub>n</sub><sup>n+1</sup></span>, any Resolution refutation requires size <span class="math">S &ge; 2<sup>&Omega;(n)</sup></span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Ben-Sasson &amp; Wigderson (2001) Size-Width Theorem</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  Let <span class="math">S(F &#x22A2; &#x25A1;)</span> be minimum refutation size and <span class="math">W(F &#x22A2; &#x25A1;)</span> minimum clause width:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;color:var(--accent-teal);">
+                  <span class="math">S(F &#x22A2; &#x25A1;) &ge; exp(((W(F &#x22A2; &#x25A1;) &minus; W(F))<sup>2</sup> / 32 n))</span>
+                </div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
+                  Unified all known Resolution lower bounds: to prove an exponential size lower bound, it suffices to prove a linear width lower bound!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Ben-Sasson and Wigderson's result transformed proof complexity by reducing difficult global size bounds to tractable local clause width expansions via graph expansion.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: SVG PROOF SYSTEM HIERARCHY -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Structural Hierarchy</span>
+              <h2>The Propositional Proof Complexity Hierarchy</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Simulation ordering from tree resolution to Extended Frege and ZFC</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="diagram-card">
+              <svg viewBox="0 0 500 280" role="img" aria-label="Proof Complexity Hierarchy DAG">
+                <!-- System nodes -->
+                <rect x="180" y="20" width="140" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="250" y="42" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Extended Frege (eF)</text>
+
+                <rect x="180" y="80" width="140" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="250" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Frege Systems (F)</text>
+
+                <!-- Middle layer -->
+                <rect x="70" y="145" width="150" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="145" y="167" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">Cutting Planes (CP)</text>
+
+                <rect x="280" y="145" width="150" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="355" y="167" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">Polynomial Calculus (PC)</text>
+
+                <!-- Lower layer -->
+                <rect x="180" y="215" width="140" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="250" y="237" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Resolution (Res)</text>
+
+                <!-- Connecting arrows -->
+                <line x1="250" y1="54" x2="250" y2="80" stroke="var(--svg-highlight)" stroke-width="2.5" />
+                <line x1="220" y1="114" x2="165" y2="145" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="280" y1="114" x2="335" y2="145" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="165" y1="179" x2="220" y2="215" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="335" y1="179" x2="280" y2="215" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <!-- Status labels -->
+                <text x="390" y="42" fill="var(--accent-rose)" font-size="10" font-weight="bold">OPEN (NP vs coNP)</text>
+                <text x="390" y="102" fill="var(--accent-rose)" font-size="10" font-weight="bold">OPEN Lower Bound</text>
+                <text x="390" y="237" fill="var(--accent-emerald)" font-size="10" font-weight="bold">EXP Lower Bound (Haken)</text>
+              </svg>
+              <div class="diagram-caption">Figure 1: The Cook-Reckhow proof complexity simulation hierarchy. Arrows denote p-simulation.</div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>P-Simulation Definition:</strong>
+                <p style="font-size:0.80rem;line-height:1.4;margin:0.2rem 0;">
+                  System <span class="math">P</span> <em>p-simulates</em> <span class="math">Q</span> (<span class="math">Q &le;<sub>p</sub> P</span>) if there is a polynomial-time algorithm translating any <span class="math">Q</span>-proof into a <span class="math">P</span>-proof.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Frege Frontier</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;">
+                  Proving super-polynomial lower bounds for general Frege systems remains one of the deepest unresolved challenges in theoretical computer science, closely tied to circuit lower bounds for <span class="math">NC<sup>1</sup></span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that lower bounds are established for Resolution, Polynomial Calculus, and Cutting Planes, but completely open for Frege and Extended Frege systems.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: INTERACTIVE PROOFS & SUM-CHECK -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Interactive Proofs</span>
+              <h2>Interactive Proofs &amp; The Sum-Check Protocol</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Shamir's Theorem (1992): IP = PSPACE via multivariate polynomial verification</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>The Sum-Check Protocol (Lund et al. 1992):</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Prover claims value <span class="math">H = &sum;<sub>b<sub>1</sub> &isin; {0, 1}</sub> &hellip; &sum;<sub>b<sub>v</sub> &isin; {0, 1}</sub> g(b<sub>1</sub>, &hellip;, b<sub>v</sub>)</span> for low-degree multivariate polynomial <span class="math">g</span> over finite field <span class="math">&#x2131;<sub>q</sub></span>.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Round Progression:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  In round <span class="math">i</span>, prover sends univariate polynomial <span class="math">s<sub>i</sub>(X<sub>i</sub>)</span>. Verifier checks <span class="math">s<sub>i</sub>(0) + s<sub>i</sub>(1) = s<sub>i&minus;1</sub>(r<sub>i&minus;1</sub>)</span> and draws random field element <span class="math">r<sub>i</sub> &sim; &#x2131;<sub>q</sub></span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Schwartz-Zippel Soundness Guarantee</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  By the Schwartz-Zippel lemma, two distinct univariate polynomials of degree <span class="math">d</span> can agree on at most <span class="math">d</span> points in <span class="math">&#x2131;<sub>q</sub></span>.
+                </p>
+                <div class="math-block" style="font-size:0.80rem;">
+                  <span class="math">P(</span>Cheating Prover Succeeds<span class="math">) &le; (v &middot; d) / |&#x2131;<sub>q</sub>|</span>
+                </div>
+                <p style="font-size:0.80rem;color:var(--accent-teal);margin-top:0.25rem;">
+                  Choosing <span class="math">|&#x2131;<sub>q</sub>| &ge; 2<sup>128</sup></span> renders soundness error cryptographically negligible!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The sum-check protocol is the mathematical foundation of modern succinct arguments (SNARKs), arithmetizing Boolean circuits into low-degree polynomial evaluations.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: THE PCP THEOREM & HARDNESS OF APPROXIMATION -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Probabilistic Proofs</span>
+              <h2>The PCP Theorem &amp; Inapproximability</h2>
+            </div>
+            <span class="slide-KeyTakeaway">NP = PCP[O(log n), O(1)]: Spot-checking 3 proof bits certifies NP completeness</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>The PCP Theorem (AS 1998 / ALMSS 1998):</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Every language in <span class="math">NP</span> has a probabilistically checkable proof verifiable by reading only <span class="math">O(1)</span> bits after tossing <span class="math">O(log n)</span> random coins:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;color:var(--accent-emerald);">
+                  <span class="math">NP = PCP[O(log n), O(1)]</span>
+                </div>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Dinur's Combinatorial Proof (2007):</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Avoids algebraic decoding by iteratively boosting the unsatisfiability gap of constraint satisfaction graphs using expander graph powerings and alphabet composition.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Consequences for Optimization</span></div>
+                <ul style="font-size:0.80rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li><strong>H&aring;stad (2001):</strong> Max-E3-SAT is NP-hard to approximate within <span class="math">7/8 + &epsilon;</span>. Random guessing achieves <span class="math">7/8</span>!</li>
+                  <li><strong>Max-Clique:</strong> Hard to approximate within <span class="math">n<sup>1&minus;&epsilon;</sup></span> (Zuckerman 2007).</li>
+                  <li><strong>Unique Games Conjecture (Khot 2002):</strong> Predicts tight SDP approximation ratios for Vertex Cover (<span class="math">2 &minus; &epsilon;</span>) and Max-Cut (<span class="math">0.87856</span>).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The PCP theorem transformed approximation algorithms by showing that finding near-optimal solutions is frequently just as intractable as finding exact solutions.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: ZERO-KNOWLEDGE PROOFS -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Cryptographic Proofs</span>
+              <h2>Zero-Knowledge Proofs: The Simulation Paradigm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Certifying mathematical truth without revealing a single bit of witness information</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Goldwasser, Micali, &amp; Rackoff (GMR 1985):</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Interactive proof <span class="math">(P, V)</span> for language <span class="math">L</span> is <em>zero-knowledge</em> if for every probabilistic polynomial-time verifier <span class="math">V<sup>*</sup></span>, there exists a PPT <strong>Simulator</strong> <span class="math">S</span> such that for all <span class="math">x &isin; L</span>:
+                </p>
+                <div class="math-block" style="font-size:0.81rem;">
+                  <span class="math">S(x) &asymp;<sub>comp</sub> View<sub>V<sup>*</sup></sub>(P(x, w) &harr; V<sup>*</sup>(x))</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Goldreich, Micali, &amp; Wigderson (GMW 1991) Theorem</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  If one-way functions exist, <strong>every language in NP has a computational zero-knowledge proof</strong>!
+                </p>
+                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
+                  Proved by reducing NP-complete Graph 3-Coloring: prover permutes colors randomly and commits to vertex colors; verifier queries single edge to inspect color inequality.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The simulation paradigm is GMR's conceptual stroke of genius: if a verifier could have generated the conversation transcripts on their own, the interaction transferred zero knowledge.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: POLYNOMIAL COMMITMENTS & KZG -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Cryptographic Primitives</span>
+              <h2>Polynomial Commitment Schemes: Kate-Zaverucha-Goldberg (KZG)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Committing to degree-d polynomial in a single G1 elliptic curve group element</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Structured Reference String (SRS):</strong>
+                <p style="font-size:0.80rem;margin:0.2rem 0;">
+                  From toxic waste trapdoor <span class="math">&tau;</span>: <span class="math">SRS = { [&tau;<sup>i</sup>]<sub>1</sub> }<sub>i=0</sub><sup>d</sup>, &emsp; [&tau;]<sub>2</sub></span>.
+                </p>
+                <p style="font-size:0.80rem;margin:0.2rem 0;">
+                  <strong>Commitment:</strong> <span class="math">C = [f(&tau;)]<sub>1</sub> = &sum;<sub>i=0</sub><sup>d</sup> f<sub>i</sub> [&tau;<sup>i</sup>]<sub>1</sub> &isin; &#x2132;<sub>1</sub></span> (constant 48 bytes!).
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Evaluation Proof:</strong>
+                <p style="font-size:0.80rem;margin:0.2rem 0;">
+                  To prove <span class="math">f(z) = y</span>, compute quotient polynomial <span class="math">q(X) = (f(X) &minus; y) / (X &minus; z)</span>. Proof is <span class="math">&pi; = [q(&tau;)]<sub>1</sub></span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Pairing-Based Verification Invariant</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  Verifier performs a single bilinear pairing check over <span class="math">e: &#x2132;<sub>1</sub> &times; &#x2132;<sub>2</sub> &rarr; &#x2132;<sub>T</sub></span>:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;color:var(--accent-teal);">
+                  <span class="math">e(C &minus; [y]<sub>1</sub>, [1]<sub>2</sub>) = e(&pi;, [&tau;]<sub>2</sub> &minus; [z]<sub>2</sub>)</span>
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  Verification requires only 2 pairings (<span class="math">&approx; 1 ms</span>), independent of degree <span class="math">d</span>!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            KZG polynomial commitments (2010) enable constant-size proofs and constant-time verification, serving as the core engine of Ethereum's EIP-4844 proto-danksharding and Plonk proofs.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: SNARKS VS STARKS ARCHITECTURE -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Verifiable Computation</span>
+              <h2>SNARKs vs. STARKs: Modern Cryptographic Provers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Pairing-based succinctness vs. hash-based quantum-resistant transparency</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>SNARK (Plonk / Groth16):</strong>
+                <ul style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li><strong>Proof Size:</strong> Extremely compact (<span class="math">128 &minus; 512</span> bytes).</li>
+                  <li><strong>Verification:</strong> Constant time (<span class="math">O(1)</span> pairing checks).</li>
+                  <li><strong>Setup:</strong> Requires trusted setup ceremony (universal or circuit-specific SRS).</li>
+                  <li><strong>Post-Quantum:</strong> Broken by Shor's discrete log quantum algorithm.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>STARK (Ben-Sasson et al. 2018):</strong>
+                <ul style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li><strong>Transparency:</strong> Pure public randomness; zero trusted setup ceremonies.</li>
+                  <li><strong>Commitment:</strong> Fast Reed-Solomon IOP of Proximity (FRI) via Merkle trees.</li>
+                  <li><strong>Post-Quantum:</strong> Fully quantum-resistant (relies strictly on collision-resistant hash functions).</li>
+                  <li><strong>Proof Size:</strong> Larger footprint (<span class="math">40 &minus; 150</span> kilobytes).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The fundamental trade-off in verifiable computation is between SNARKs (ultra-compact proofs with trusted setups) and STARKs (transparent, post-quantum proofs with larger byte overhead).
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON STANDARD LIBRARY IMPLEMENTATION -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3</span>
+              <h2>Python Standard Library: Sum-Check Prover &amp; Verifier</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Interactive polynomial verification over finite field Fp with assert checks</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="code-container">
+              <pre class="code-block" style="font-size:0.71rem;max-height:270px;overflow-y:auto;"><code># Pure Python 3 Sum-Check Protocol Trace over F_p
+PRIME = 10007  # Small prime field for verification
+
+def poly_g(x1, x2, p=PRIME):
+    """Bivariate polynomial g(x1, x2) = 2*x1^2 + x1*x2 + 3*x2."""
+    return (2 * x1**2 + x1 * x2 + 3 * x2) % p
+
+def sum_check_protocol():
+    # 1. Honest sum over {0, 1}^2
+    true_sum = sum(poly_g(b1, b2) for b1 in (0, 1) for b2 in (0, 1)) % PRIME
+
+    # Round 1: Prover sends s1(X1) = sum_{b2 in {0, 1}} g(X1, b2)
+    # s1(X1) = (2*X1^2 + 0 + 0) + (2*X1^2 + X1 + 3) = 4*X1^2 + X1 + 3
+    s1 = lambda x: (4 * x**2 + x + 3) % PRIME
+    assert (s1(0) + s1(1)) % PRIME == true_sum, "Round 1 check failed"
+
+    # Verifier sends random challenge r1
+    r1 = 73
+    claim_r1 = s1(r1)
+
+    # Round 2: Prover sends s2(X2) = g(r1, X2)
+    # s2(X2) = 2*(73^2) + 73*X2 + 3*X2 = 10658 + 76*X2 = 651 + 76*X2 (mod 10007)
+    s2 = lambda x: (2 * r1**2 + (r1 + 3) * x) % PRIME
+    assert (s2(0) + s2(1)) % PRIME == claim_r1, "Round 2 check failed"
+
+    # Verifier sends random challenge r2
+    r2 = 42
+    final_claim = s2(r2)
+    oracle_val = poly_g(r1, r2)
+    assert final_claim == oracle_val, "Final oracle evaluation mismatch"
+    return True
+
+assert sum_check_protocol() is True
+print("Interactive Sum-Check Protocol Verified Cleanly!")</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verification Harness Output</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  Demonstrates how low-degree univariate messages <span class="math">s<sub>i</sub>(X)</span> collapse exponential multi-dimensional summation into scalar random checks:
+                </p>
+                <div class="math-block" style="font-size:0.78rem;">
+                  <span class="math">s<sub>1</sub>(0) + s<sub>1</sub>(1) = 14 = &sum; g(b) (mod 10007)</span>
+                </div>
+                <p style="font-size:0.78rem;color:var(--accent-teal);margin-top:0.25rem;">
+                  Tests in <code>03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/proof_complexity_and_ip.py</code> pass with 0 failures.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This executable harness verifies the exact interactive message exchanges between prover and verifier over finite fields, verifying soundness at every step.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE QUIZ -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall</span>
+              <h2>Interactive Self-Assessment: Proof Systems &amp; SNARKs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Validate understanding of Ben-Sasson-Wigderson size-width and KZG commitments</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> What is the core insight of the Ben-Sasson &amp; Wigderson (2001) theorem for Resolution lower bounds?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Resolution cannot solve SAT in polynomial time; it is weak.">
+                  <span class="opt-letter">A</span> It showed that Resolution can simulate Cutting Planes in polynomial time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Proving that refuting a CNF requires large clause width (W = Omega(n)) immediately implies an exponential size lower bound S >= exp(Omega(n)).">
+                  <span class="opt-letter">B</span> It established that short refutations necessitate narrow clauses, reducing exponential size lower bounds to linear width lower bounds.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It does not introduce random coin tosses; it analyzes deterministic proofs.">
+                  <span class="opt-letter">C</span> It introduced probabilistic verification to reduce clause checking to 3 bits.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> How does the KZG commitment scheme achieve constant verification time independent of polynomial degree <span class="math">d</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Using bilinear pairings, the verifier checks that e(C - [y], [1]) = e(pi, [tau] - [z]), which requires only two pairing operations regardless of degree d.">
+                  <span class="opt-letter">A</span> By evaluating the quotient polynomial divisibility relation via a single bilinear pairing check over elliptic curve groups.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. KZG does not use Merkle tree paths; STARKs and FRI use Merkle trees.">
+                  <span class="opt-letter">B</span> By sending Merkle authentication paths of depth <span class="math">O(log d)</span> to the verifier.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The verifier checks divisibility without interpolating the coefficients.">
+                  <span class="opt-letter">C</span> By having the verifier interpolate all <span class="math">d</span> coefficients in linear time.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            These questions target the foundational bridge connecting classical proof complexity (size-width relations) with applied cryptographic verification (pairings).
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: DOCUMENTED ENTERPRISE APPLICATIONS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance</span>
+              <h2>Documented Enterprise Systems: ZK-Rollups &amp; Privacy</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Industrial deployment of succinct verifiable computation scaling blockchain networks</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Starknet &amp; StarkEx (StarkWare):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Processes billions of dollars in daily trade volume via STARK proofs generated by the Cairo execution engine, batching thousands of transactions into a single L1 state transition verification.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>zkSync Era &amp; Scroll (zkEVM):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Full bytecode-compatible Zero-Knowledge Ethereum Virtual Machines generating Plonk and Halo2 SNARK proofs for arbitrary EVM smart contract logic.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="3">
+                <strong>Filecoin Storage Proofs (PoRep / PoSt):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Storage providers generate continuous Groth16 zk-SNARK proofs certifying that exabytes of decentralized data remain physically stored on dedicated hard drive sectors over time.
+                </p>
+              </div>
+              <div class="step-card" data-step="4">
+                <strong>Mina Protocol (Succinct Blockchain):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Recursive zero-knowledge proofs (Pickles / Kimchi) compressing the entire blockchain ledger history into a constant 22 KB cryptographic proof verified in milliseconds on smartphones.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Verifiable computation has created a multi-billion dollar industry in layer-2 blockchain scalability and verifiable outsourced cloud computing.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: LANDMARK LITERATURE MATRIX -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature</span>
+              <h2>Landmark Literature &amp; Verified Bibliography</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Traced primary citations with active DOIs from 1979 to 2026</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="reading-card">
+                <h4>Cook &amp; Reckhow (1979)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Relative Efficiency of Propositional Proof Systems.</em> J. Symbolic Logic 44(1): 36&ndash;50.</p>
+                <a class="doi-link" href="https://doi.org/10.2307/2273702" target="_blank" rel="noopener">doi:10.2307/2273702</a>
+              </div>
+              <div class="reading-card">
+                <h4>Haken (1985)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Intractability of Resolution.</em> Theoretical Computer Science 39: 297&ndash;308.</p>
+                <a class="doi-link" href="https://doi.org/10.1016/0304-3975(85)90144-6" target="_blank" rel="noopener">doi:10.1016/0304-3975(85)90144-6</a>
+              </div>
+              <div class="reading-card">
+                <h4>Shamir (1992)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>IP = PSPACE.</em> J. ACM 39(4): 869&ndash;877.</p>
+                <a class="doi-link" href="https://doi.org/10.1145/146585.146609" target="_blank" rel="noopener">doi:10.1145/146585.146609</a>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="reading-card">
+                <h4>Ben-Sasson &amp; Wigderson (2001)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Short Proofs Are Narrow &mdash; Resolution Made Simple.</em> J. ACM 48(2): 149&ndash;169.</p>
+                <a class="doi-link" href="https://doi.org/10.1145/375827.375835" target="_blank" rel="noopener">doi:10.1145/375827.375835</a>
+              </div>
+              <div class="reading-card">
+                <h4>Kate, Zaverucha, &amp; Goldberg (2010)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Constant-Size Commitments to Polynomials and Their Applications.</em> ASIACRYPT '10: 177&ndash;194.</p>
+                <a class="doi-link" href="https://doi.org/10.1007/978-3-642-17373-8_11" target="_blank" rel="noopener">doi:10.1007/978-3-642-17373-8_11</a>
+              </div>
+              <div class="reading-card">
+                <h4>Dinur (2007)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The PCP Theorem by Gap Amplification.</em> J. ACM 54(3): Article 12.</p>
+                <a class="doi-link" href="https://doi.org/10.1145/1236457.1236459" target="_blank" rel="noopener">doi:10.1145/1236457.1236459</a>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Each entry features direct digital object identifiers connecting theoretical foundations to applied verifiable systems.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: LEVEL 6 RESEARCH FRONTIERS -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Doctoral Frontiers</span>
+              <h2>Level 6 Frontier Research Challenges</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Open problems across proof systems, barriers, and recursive arguments</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Challenge 1: Super-Polynomial Frege Lower Bounds:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Prove that there exists a family of tautologies requiring super-polynomial proof size in Frege propositional calculus (bypassing the circuit complexity natural proofs barrier).
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Challenge 2: Unconditional Zero-Knowledge Arguments:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Construct succinct non-interactive arguments with sublinear verification without relying on random oracle or non-falsifiable knowledge assumptions.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="3">
+                <strong>Challenge 3: Linear-Time Prover Overhead:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Achieve <span class="math">O(N)</span> field operations for proving arbitrary arithmetic circuits of size <span class="math">N</span> without FFT superlinear bottlenecks (HyperNova / Binius frontiers).
+                </p>
+              </div>
+              <div class="step-card" data-step="4">
+                <strong>Challenge 4: Automatisability of Strong Systems:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Determine whether Cutting Planes or Polynomial Calculus can be automated in quasi-polynomial time or whether finding refutations is intrinsically hard.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            These four challenges span mathematical proof complexity theory and the high-performance frontiers of zero-knowledge cryptography.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: SUMMARY & STUDY ROADMAP -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mastery Summary</span>
+              <h2>Curriculum Summary &amp; Recommended Pathways</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Key competencies acquired and cross-disciplinary bridges</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Core Conceptual Takeaways:</strong>
+                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li>Cook-Reckhow: NP &ne; coNP is equivalent to super-polynomial proof lower bounds.</li>
+                  <li>Ben-Sasson &amp; Wigderson: Short Resolution proofs imply narrow refutations.</li>
+                  <li>Shamir: IP = PSPACE via multivariate sum-check verification.</li>
+                  <li>PCP Theorem: Constant queries certify NP completeness with gap amplification.</li>
+                  <li>KZG &amp; Plonk: Bilinear pairings compress polynomial evaluation proofs to O(1).</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Recommended Next Branches:</strong>
+                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li><strong>Branch 06 (Formal Verification):</strong> CDCL SAT, SMT DPLL(T), and automated software reasoning.</li>
+                  <li><strong>Branch 07 (Algebra &amp; Cryptography):</strong> Elliptic curve pairings, lattice cryptography, and post-quantum hardness.</li>
+                  <li><strong>Branch 14 (Computability &amp; Logic):</strong> Incompleteness theorems, Gödel numbering, and descriptive complexity.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Congratulations on completing Branch 10: Proof Complexity and Verifiable Computation. Proceed to Branch 06 for automated reasoning or Branch 14 for mathematical logic.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

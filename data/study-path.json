@@ -1,8 +1,8 @@
 {
   "metadata": {
     "title": "Theory of Algorithms — Interactive Study Dependency Graph",
-    "version": "1.0.0",
-    "lastUpdated": "2026-11-03",
+    "version": "2.0.0",
+    "lastUpdated": "2026-11-09",
     "specializations": [
       {
         "id": "all",
@@ -34,7 +34,8 @@
         "name": "Algorithmic Game Theory, Online Learning & Privacy",
         "description": "Pathway from Greedy/LP/Flows to Competitive Online & Learning-Augmented Algorithms, Nash Equilibria, Fair Division (EF1/EFX), Mirror Descent, and Differential Privacy."
       }
-    ]
+    ],
+    "description": "Complete 5-stage hierarchical curriculum graph covering Axiomatic Foundations (Stage 00), Core TDA (Stage 01), Advanced TDA (Stage 02), Specialized Disciplinary Multiverse (Stage 03: 14 branches, 43 sub-branches), and Doctoral Frontiers (Stage 04)."
   },
   "nodes": [
     {
@@ -1560,11 +1561,12 @@
       "rarityScore": 3
     },
     {
-      "id": "03-agt",
-      "code": "03.01",
-      "title": "Algorithmic Game Theory, Mechanism Design & Fair Division",
+      "id": "03-econ-01-general-equilibrium-and-markets",
+      "code": "01.1",
+      "title": "General Equilibrium and Markets",
       "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-econ",
       "recommendedOrder": 26,
       "tracks": [
         "all",
@@ -1572,890 +1574,3081 @@
         "approx-convex"
       ],
       "x": 900,
-      "y": 140,
-      "whyLearnFirst": "Introduces strategic incentives into optimization: characterizes PPAD-hardness of Nash Equilibrium, proves VCG truthfulness, bounds the Price of Anarchy (4/3 linear selfish routing), and constructs EF1/EFX fair allocations.",
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Economics and Market Design: explores General Equilibrium and Markets with rigorous theoretical formulations and proofs.",
       "prerequisites": [
-        "01-lp",
-        "01-flows",
-        "01-np",
-        "02-matroids",
-        "02-online"
+        "03-econ"
       ],
       "unlocks": [
+        "03-agt",
         "04-ds-online"
       ],
-      "nextRecommended": "03-info",
-      "parallelWith": [
-        "03-info",
-        "03-computability"
-      ],
+      "nextRecommended": "03-agt",
+      "parallelWith": [],
       "mathRequired": [
-        "Sperner's Lemma & PPAD End-of-Line",
-        "Potential Games & Convex Latency Potentials",
-        "Eisenberg-Gale KKT Conditions"
+        "Convex Duality & Eisenberg-Gale",
+        "Fixed-Point Theorems (Kakutani, Brouwer)",
+        "Envy-Cycle Elimination Invariants"
       ],
       "recommendedReadings": [
         "Nisan, Roughgarden, Tardos & Vazirani — Algorithmic Game Theory (2007)",
-        "Roughgarden — Twenty Lectures on Algorithmic Game Theory (2016)",
-        "Caragiannis et al. (EC 2016 / TEAC 2019); Chaudhury, Garg & Mehlhorn (J. ACM, 2024)"
+        "Dütting, Roughgarden, Talgam-Cohen (FOCS 2019)"
       ],
       "practiceBeforeAdvancing": [
-        "Compute the Price of Anarchy in Pigou's network (4/3 for linear latencies) and Braess's 4-node network.",
-        "Prove dominant-strategy incentive compatibility (DSIC) of the Vickrey-Clarke-Groves (VCG) mechanism.",
-        "Prove that Lipton et al.'s Envy-Cycle Elimination algorithm always produces an EF1 allocation for arbitrary monotone valuations.",
-        "Explain why exact Competitive Equilibrium from Equal Incomes (CEEI) exists for divisible goods (Eisenberg-Gale) but can fail to exist for indivisible goods."
+        "Master the formal theorems, definitions, and invariant guarantees in General Equilibrium and Markets."
       ],
       "resources": {
-        "readme": "03-beyond-tda/algorithmic-game-theory/README.md",
-        "theory": "03-beyond-tda/algorithmic-game-theory/README.md",
-        "problems": "03-beyond-tda/algorithmic-game-theory/README.md",
-        "solutions": "03-beyond-tda/algorithmic-game-theory/README.md",
-        "python": "03-beyond-tda/algorithmic-game-theory/game_theory_algorithms.py",
-        "slides": "slides/beyond-tda/07-algorithmic-game-theory-and-mechanism-design.html"
+        "readme": "03-beyond-tda/branches/01-economics-and-market-design/01-general-equilibrium-and-markets/README.md",
+        "theory": "03-beyond-tda/branches/01-economics-and-market-design/01-general-equilibrium-and-markets/README.md"
       },
       "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
+      "layerTitle": "Layer 3: Economics and Market Design · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
       "rarityScore": 4
     },
     {
-      "id": "03-info",
-      "code": "03.02",
-      "title": "Information Theory, Kolmogorov Complexity & Communication Complexity",
+      "id": "03-econ-02-fair-division-and-social-choice",
+      "code": "01.2",
+      "title": "Fair Division and Social Choice",
       "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-econ",
       "recommendedOrder": 27,
       "tracks": [
         "all",
-        "randomized-sublinear",
-        "complexity-lowerbounds"
-      ],
-      "x": 900,
-      "y": 320,
-      "whyLearnFirst": "Supplies the mathematical foundation for unconditional lower bounds across streaming, distributed algorithms, data structures, and statistical learning via Shannon Entropy, Fano's Inequality, and Communication Complexity.",
-      "prerequisites": [
-        "00-math",
-        "01-greedy",
-        "01-rand",
-        "02-streaming"
-      ],
-      "unlocks": [
-        "04-barriers",
-        "04-ds-online"
-      ],
-      "nextRecommended": "03-computability",
-      "parallelWith": [
-        "03-agt",
-        "03-computability"
-      ],
-      "mathRequired": [
-        "Jensen's Inequality (Gibbs' KL >= 0)",
-        "Data Processing & Fano's Inequalities",
-        "Communication Matrix Rank, Fooling Sets & Discrepancy"
-      ],
-      "recommendedReadings": [
-        "Cover & Thomas — Elements of Information Theory (2nd ed., 2006)",
-        "Kushilevitz & Nisan — Communication Complexity (1997); Rao & Yehudayoff (2020)",
-        "Li & Vitányi — An Introduction to Kolmogorov Complexity and Its Applications (4th ed., 2019)"
-      ],
-      "practiceBeforeAdvancing": [
-        "Prove Gibbs' Inequality D_KL(P || Q) >= 0 and Pinsker's Inequality ||P - Q||_TV <= sqrt(D_KL(P || Q) / 2).",
-        "Derive Fano's Inequality H(X | hat{X}) <= H_b(P_e) + P_e log(|X| - 1) and use it to prove a minimax estimation lower bound.",
-        "Prove D(EQ) = n + 1 via monochromatic rectangles and R_{1/3}(EQ) = O(log n) via polynomial fingerprinting.",
-        "Show how the Omega(n) randomized communication complexity of Set Disjointness proves space lower bounds for streaming algorithms."
-      ],
-      "resources": {
-        "readme": "03-beyond-tda/information-theory/README.md",
-        "theory": "03-beyond-tda/information-theory/README.md",
-        "problems": "03-beyond-tda/information-theory/README.md",
-        "solutions": "03-beyond-tda/information-theory/README.md",
-        "python": "03-beyond-tda/information-theory/information_theory.py",
-        "slides": "slides/beyond-tda/08-information-theory-and-data-compression.html"
-      },
-      "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
-      "rarityScore": 4
-    },
-    {
-      "id": "03-computability",
-      "code": "03.03",
-      "title": "Computability Theory, Monadic Logic, Infinite Games & Formal Verification",
-      "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA",
-      "recommendedOrder": 28,
-      "tracks": [
-        "all",
-        "complexity-lowerbounds"
-      ],
-      "x": 900,
-      "y": 500,
-      "whyLearnFirst": "Establishes the absolute limits of computation (Halting Problem, Rice's Theorem, Arithmetical Hierarchy) alongside decidable infinite-horizon synthesis (Büchi/Safra, Rabin's Tree Theorem, Parity Games) and mechanized proof assistants (Lean 4 / Curry-Howard).",
-      "prerequisites": [
-        "00-math",
-        "01-np",
-        "02-fpt"
-      ],
-      "unlocks": [
-        "04-barriers",
-        "04-space"
-      ],
-      "nextRecommended": "03-other",
-      "parallelWith": [
-        "03-agt",
-        "03-info"
-      ],
-      "mathRequired": [
-        "Cantor Diagonalization & Gödel Numbering",
-        "omega-Automata & Safra Trees",
-        "Dependent Type Theory (Calculus of Inductive Constructions)"
-      ],
-      "recommendedReadings": [
-        "Sipser — Introduction to the Theory of Computation, Chapters 3–6",
-        "Safra (FOCS 1988); Rabin (Trans. AMS, 1969); Calude, Jain, Khoussainov, Li & Stephan (STOC 2017)"
-      ],
-      "practiceBeforeAdvancing": [
-        "Prove the undecidability of the Halting Problem by diagonalization and prove Rice's Theorem in full generality.",
-        "Explain why the standard 2^n subset construction fails to determinize non-deterministic Büchi automata on infinite words (Sigma^omega) and why Safra's construction requires 2^{Theta(n log n)} states.",
-        "State Calude et al.'s quasi-polynomial O(n^{lceil log d rceil + 6}) bound for Parity Games via play-summary universal trees."
-      ],
-      "resources": {
-        "readme": "03-beyond-tda/computability-theory/README.md",
-        "theory": "03-beyond-tda/computability-theory/README.md",
-        "problems": "03-beyond-tda/computability-theory/README.md",
-        "solutions": "03-beyond-tda/computability-theory/README.md",
-        "python": "03-beyond-tda/computability-theory/computability_and_automata.py",
-        "slides": "slides/beyond-tda/01-game-theory-information-and-computability.html"
-      },
-      "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
-      "rarityScore": 4
-    },
-    {
-      "id": "03-other",
-      "code": "03.04",
-      "title": "Connected Fields: Spectral Graphs, OCO/Mirror Descent, Lattices, Privacy, Conformal & Topology",
-      "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA",
-      "recommendedOrder": 29,
-      "tracks": [
-        "all",
-        "graphs-flows",
         "games-online",
         "approx-convex"
       ],
       "x": 900,
-      "y": 680,
-      "whyLearnFirst": "Explores nine mathematically rich intersections audited and rebuilt from the legacy corpus: Spectral Graph Theory, Online Convex Optimization, Euclidean Lattices (LLL/LWE), Tropical Geometry, Differential Privacy, Conformal Prediction, Restless Bandits, MaxEnt IRL, and Persistent Homology.",
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Economics and Market Design: explores Fair Division and Social Choice with rigorous theoretical formulations and proofs.",
       "prerequisites": [
-        "01-dp",
-        "01-lp",
-        "01-rand",
-        "02-flows-ipm",
-        "02-online"
+        "03-econ"
       ],
       "unlocks": [
-        "04-flows-sssp",
-        "04-quantum",
+        "03-agt",
         "04-ds-online"
       ],
-      "nextRecommended": "04-flows-sssp",
-      "parallelWith": [
-        "03-agt",
-        "03-info"
-      ],
+      "nextRecommended": "03-agt",
+      "parallelWith": [],
       "mathRequired": [
-        "Courant-Fischer & Cheeger's Inequality",
-        "Bregman Divergences D_Psi(x,y)",
-        "Gram-Schmidt & LLL Lovász Condition",
-        "Simplicial Homology H_k = ker(partial_k)/im(partial_{k+1})"
+        "Convex Duality & Eisenberg-Gale",
+        "Fixed-Point Theorems (Kakutani, Brouwer)",
+        "Envy-Cycle Elimination Invariants"
       ],
       "recommendedReadings": [
-        "Spielman — Spectral and Algebraic Graph Theory (2019)",
-        "Hazan — Introduction to Online Convex Optimization (2016)",
-        "Dwork & Roth — The Algorithmic Foundations of Differential Privacy (2014)",
-        "Edelsbrunner & Harer — Computational Topology (2010)"
+        "Nisan, Roughgarden, Tardos & Vazirani — Algorithmic Game Theory (2007)",
+        "Dütting, Roughgarden, Talgam-Cohen (FOCS 2019)"
       ],
       "practiceBeforeAdvancing": [
-        "Prove Cheeger's Inequality lambda_2 / 2 <= phi(G) <= sqrt(2 d_max lambda_2) and verify mu(K_{3,3}) = 4 using M = [[0, -J_3], [-J_3, 0]].",
-        "Prove the fundamental Bregman three-point identity of Mirror Descent and verify positive curvature of the Tsallis simplex.",
-        "Prove the 2^{(n-1)/2} shortest-vector approximation of LLL basis reduction.",
-        "Explain why 0D and 1D persistent homology on a graph with zero 2-simplices runs in O(m alpha(n)) via Union-Find, whereas 2-simplex reduction takes O(m^omega)."
+        "Master the formal theorems, definitions, and invariant guarantees in Fair Division and Social Choice."
       ],
       "resources": {
-        "readme": "03-beyond-tda/other-fields/README.md",
-        "theory": "03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md",
-        "problems": "03-beyond-tda/other-fields/README.md",
-        "solutions": "03-beyond-tda/other-fields/README.md",
-        "python": "03-beyond-tda/other-fields/other_fields_algorithms.py",
-        "slides": "slides/beyond-tda/05-distributed-consensus-and-topological-fault-tolerance.html"
+        "readme": "03-beyond-tda/branches/01-economics-and-market-design/02-fair-division-and-social-choice/README.md",
+        "theory": "03-beyond-tda/branches/01-economics-and-market-design/02-fair-division-and-social-choice/README.md"
       },
       "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
+      "layerTitle": "Layer 3: Economics and Market Design · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
       "rarityScore": 4
     },
     {
-      "id": "03-evolutionary",
-      "code": "03.05",
-      "title": "Evolutionary & Nature-Inspired Algorithms: GAs, Schema Theorem, DE, CMA-ES, SA, ACO, PSO",
+      "id": "03-econ-03-algorithmic-contract-theory",
+      "code": "01.3",
+      "title": "Algorithmic Contract Theory",
       "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-econ",
+      "recommendedOrder": 28,
+      "tracks": [
+        "all",
+        "games-online",
+        "approx-convex"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Economics and Market Design: explores Algorithmic Contract Theory with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-econ"
+      ],
+      "unlocks": [
+        "03-agt",
+        "04-ds-online"
+      ],
+      "nextRecommended": "03-agt",
+      "parallelWith": [],
+      "mathRequired": [
+        "Convex Duality & Eisenberg-Gale",
+        "Fixed-Point Theorems (Kakutani, Brouwer)",
+        "Envy-Cycle Elimination Invariants"
+      ],
+      "recommendedReadings": [
+        "Nisan, Roughgarden, Tardos & Vazirani — Algorithmic Game Theory (2007)",
+        "Dütting, Roughgarden, Talgam-Cohen (FOCS 2019)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Algorithmic Contract Theory."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/01-economics-and-market-design/03-algorithmic-contract-theory/README.md",
+        "theory": "03-beyond-tda/branches/01-economics-and-market-design/03-algorithmic-contract-theory/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Economics and Market Design · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-econ",
+      "code": "03.01",
+      "title": "Economics and Market Design",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 29,
+      "tracks": [
+        "all",
+        "games-online",
+        "approx-convex"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Introduces market equilibria, general equilibrium models (Arrow-Debreu), fair division (EF1, EFX), and principal-agent contract theory.",
+      "prerequisites": [
+        "01-lp",
+        "02-matroids"
+      ],
+      "unlocks": [
+        "03-econ-01-general-equilibrium-and-markets",
+        "03-econ-02-fair-division-and-social-choice",
+        "03-econ-03-algorithmic-contract-theory"
+      ],
+      "nextRecommended": "03-econ-01-general-equilibrium-and-markets",
+      "parallelWith": [],
+      "mathRequired": [
+        "Convex Duality & Eisenberg-Gale",
+        "Fixed-Point Theorems (Kakutani, Brouwer)",
+        "Envy-Cycle Elimination Invariants"
+      ],
+      "recommendedReadings": [
+        "Nisan, Roughgarden, Tardos & Vazirani — Algorithmic Game Theory (2007)",
+        "Dütting, Roughgarden, Talgam-Cohen (FOCS 2019)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in market_design.py.",
+        "Review lecture presentation in slides/beyond-tda/07-algorithmic-game-theory-and-mechanism-design.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/01-economics-and-market-design/README.md",
+        "theory": "03-beyond-tda/branches/01-economics-and-market-design/README.md",
+        "python": "03-beyond-tda/branches/01-economics-and-market-design/market_design.py",
+        "slides": "slides/beyond-tda/01-economics-and-market-design.html"
+      },
+      "subBranches": [
+        "03-econ-01-general-equilibrium-and-markets",
+        "03-econ-02-fair-division-and-social-choice",
+        "03-econ-03-algorithmic-contract-theory"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Economics and Market Design",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-agt-01-strategic-games-and-equilibria",
+      "code": "02.1",
+      "title": "Strategic Games and Equilibria",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-agt",
       "recommendedOrder": 30,
       "tracks": [
         "all",
-        "approx-convex",
-        "randomized-sublinear"
+        "games-online"
       ],
       "x": 900,
-      "y": 800,
-      "whyLearnFirst": "Bridges theoretical discrete optimization with continuous metaheuristics, runtime drift analysis, and black-box complexity.",
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Algorithmic Game Theory & Mechanism Design: explores Strategic Games and Equilibria with rigorous theoretical formulations and proofs.",
       "prerequisites": [
-        "01-rand",
-        "01-approx"
+        "03-agt"
       ],
       "unlocks": [
-        "04-barriers"
+        "04-ds-online"
       ],
-      "nextRecommended": "04-flows-sssp",
-      "parallelWith": [
-        "03-agt",
-        "03-other"
-      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
       "mathRequired": [
-        "Holland's Schema Theorem",
-        "Markov chain ergodicity & Hajek's cooling schedule",
-        "Covariance matrix adaptation invariance",
-        "Drift Analysis theorems (He & Yao, Doerr)"
+        "Sperner Lemma & PPAD Reductions",
+        "Potential Functions in Congestion Games",
+        "Myerson Monotonicity & Virtual Valuations"
       ],
       "recommendedReadings": [
-        "Holland — Adaptation in Natural and Artificial Systems (1975)",
-        "Storn & Price — Differential Evolution (J. Global Optimization, 1997)",
-        "Hansen & Ostermeier — Completely Derandomized Self-Adaptation in Evolution Strategies (2001)",
-        "Doerr & Neumann — Theory of Evolutionary Computation (Springer 2020)"
+        "Roughgarden — Twenty Lectures on Algorithmic Game Theory (2016)",
+        "Daskalakis, Goldberg, Papadimitriou (SIAM J. Comput. 2009)"
       ],
       "practiceBeforeAdvancing": [
-        "Prove the Schema Theorem for bitstring genetic algorithms under 1-point crossover and bitwise mutation.",
-        "Derive Hajek's logarithmic cooling schedule for Simulated Annealing to guarantee asymptotic convergence to global minima.",
-        "Explain the geometric invariance properties of CMA-ES under strictly monotonic transformations of the objective.",
-        "Implement and benchmark DE, PSO, and ACO on standard continuous and permutation TSP benchmarks."
+        "Master the formal theorems, definitions, and invariant guarantees in Strategic Games and Equilibria."
       ],
       "resources": {
-        "readme": "03-beyond-tda/evolutionary-algorithms/README.md",
-        "theory": "03-beyond-tda/evolutionary-algorithms/README.md",
-        "problems": "03-beyond-tda/evolutionary-algorithms/README.md",
-        "solutions": "03-beyond-tda/evolutionary-algorithms/README.md",
-        "python": "03-beyond-tda/evolutionary-algorithms/evolutionary_algorithms.py",
-        "slides": "slides/beyond-tda/06-biology-and-evolutionary-metaheuristics.html"
+        "readme": "03-beyond-tda/branches/02-algorithmic-game-theory/01-strategic-games-and-equilibria/README.md",
+        "theory": "03-beyond-tda/branches/02-algorithmic-game-theory/01-strategic-games-and-equilibria/README.md"
       },
       "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
+      "layerTitle": "Layer 3: Algorithmic Game Theory & Mechanism Design · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
       "rarityScore": 4
     },
     {
-      "id": "04-flows-sssp",
-      "code": "04.01",
-      "title": "Frontier: Almost-Linear Flows (FOCS '22, STOC '26) & Sub-Sorting SSSP (STOC '24, STOC '25)",
-      "stage": "04-research-frontier",
-      "stageLabel": "Stage 04: Research Frontier",
+      "id": "03-agt-02-complexity-of-equilibria",
+      "code": "02.2",
+      "title": "Complexity of Equilibria",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-agt",
+      "recommendedOrder": 31,
+      "tracks": [
+        "all",
+        "games-online"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Algorithmic Game Theory & Mechanism Design: explores Complexity of Equilibria with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-agt"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Sperner Lemma & PPAD Reductions",
+        "Potential Functions in Congestion Games",
+        "Myerson Monotonicity & Virtual Valuations"
+      ],
+      "recommendedReadings": [
+        "Roughgarden — Twenty Lectures on Algorithmic Game Theory (2016)",
+        "Daskalakis, Goldberg, Papadimitriou (SIAM J. Comput. 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Complexity of Equilibria."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/02-algorithmic-game-theory/02-complexity-of-equilibria/README.md",
+        "theory": "03-beyond-tda/branches/02-algorithmic-game-theory/02-complexity-of-equilibria/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Algorithmic Game Theory & Mechanism Design · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-agt-03-price-of-anarchy-and-congestion",
+      "code": "02.3",
+      "title": "Price of Anarchy and Congestion Games",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-agt",
+      "recommendedOrder": 32,
+      "tracks": [
+        "all",
+        "games-online"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Algorithmic Game Theory & Mechanism Design: explores Price of Anarchy and Congestion Games with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-agt"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Sperner Lemma & PPAD Reductions",
+        "Potential Functions in Congestion Games",
+        "Myerson Monotonicity & Virtual Valuations"
+      ],
+      "recommendedReadings": [
+        "Roughgarden — Twenty Lectures on Algorithmic Game Theory (2016)",
+        "Daskalakis, Goldberg, Papadimitriou (SIAM J. Comput. 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Price of Anarchy and Congestion Games."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/02-algorithmic-game-theory/03-price-of-anarchy-and-congestion/README.md",
+        "theory": "03-beyond-tda/branches/02-algorithmic-game-theory/03-price-of-anarchy-and-congestion/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Algorithmic Game Theory & Mechanism Design · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-agt-04-mechanism-design-and-auctions",
+      "code": "02.4",
+      "title": "Mechanism Design and Auctions",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-agt",
+      "recommendedOrder": 33,
+      "tracks": [
+        "all",
+        "games-online"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Algorithmic Game Theory & Mechanism Design: explores Mechanism Design and Auctions with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-agt"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Sperner Lemma & PPAD Reductions",
+        "Potential Functions in Congestion Games",
+        "Myerson Monotonicity & Virtual Valuations"
+      ],
+      "recommendedReadings": [
+        "Roughgarden — Twenty Lectures on Algorithmic Game Theory (2016)",
+        "Daskalakis, Goldberg, Papadimitriou (SIAM J. Comput. 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Mechanism Design and Auctions."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/02-algorithmic-game-theory/04-mechanism-design-and-auctions/README.md",
+        "theory": "03-beyond-tda/branches/02-algorithmic-game-theory/04-mechanism-design-and-auctions/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Algorithmic Game Theory & Mechanism Design · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-agt",
+      "code": "03.02",
+      "title": "Algorithmic Game Theory & Mechanism Design",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 34,
+      "tracks": [
+        "all",
+        "games-online"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Analyzes computational equilibrium concepts: PPAD-completeness of Nash equilibria, Price of Anarchy in selfish routing, and truthful VCG mechanisms.",
+      "prerequisites": [
+        "01-lp",
+        "01-np",
+        "03-econ"
+      ],
+      "unlocks": [
+        "03-agt-01-strategic-games-and-equilibria",
+        "03-agt-02-complexity-of-equilibria",
+        "03-agt-03-price-of-anarchy-and-congestion",
+        "03-agt-04-mechanism-design-and-auctions"
+      ],
+      "nextRecommended": "03-agt-01-strategic-games-and-equilibria",
+      "parallelWith": [],
+      "mathRequired": [
+        "Sperner Lemma & PPAD Reductions",
+        "Potential Functions in Congestion Games",
+        "Myerson Monotonicity & Virtual Valuations"
+      ],
+      "recommendedReadings": [
+        "Roughgarden — Twenty Lectures on Algorithmic Game Theory (2016)",
+        "Daskalakis, Goldberg, Papadimitriou (SIAM J. Comput. 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in game_theory_algorithms.py.",
+        "Review lecture presentation in slides/beyond-tda/07-algorithmic-game-theory-and-mechanism-design.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/02-algorithmic-game-theory/README.md",
+        "theory": "03-beyond-tda/branches/02-algorithmic-game-theory/README.md",
+        "python": "03-beyond-tda/branches/02-algorithmic-game-theory/game_theory_algorithms.py",
+        "slides": "slides/beyond-tda/02-algorithmic-game-theory.html"
+      },
+      "subBranches": [
+        "03-agt-01-strategic-games-and-equilibria",
+        "03-agt-02-complexity-of-equilibria",
+        "03-agt-03-price-of-anarchy-and-congestion",
+        "03-agt-04-mechanism-design-and-auctions"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Algorithmic Game Theory & Mechanism Design",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-distrib-01-classical-consensus-and-smr",
+      "code": "03.1",
+      "title": "Classical Consensus and State Machine Replication",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-distrib",
       "recommendedOrder": 35,
       "tracks": [
         "all",
         "graphs-flows"
       ],
-      "x": 1180,
-      "y": 100,
-      "whyLearnFirst": "Studies the flagship 2022–2026 breakthroughs in core graph algorithms: Chen et al. m^{1+o(1)} min-cost flow, Fineman O~(m n^{8/9}) negative-weight SSSP, Haeupler et al. universally optimal Dijkstra, and Duan et al. O(m log^{2/3} n) deterministic directed SSSP.",
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Distributed Systems, Fault Tolerance & Consensus: explores Classical Consensus and State Machine Replication with rigorous theoretical formulations and proofs.",
       "prerequisites": [
-        "01-flows",
-        "02-flows-ipm",
-        "02-dynamic-graphs",
-        "02-embeddings"
+        "03-distrib"
       ],
       "unlocks": [
-        "04-phd"
+        "04-ds-online"
       ],
-      "nextRecommended": "04-space",
-      "parallelWith": [
-        "04-space",
-        "04-hdx",
-        "04-ds-online",
-        "04-barriers",
-        "04-quantum"
-      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
       "mathRequired": [
-        "l1-Interior Point Potential Reduction",
-        "Tree-Chain Dynamic Min-Ratio Cycle Hierarchies",
-        "Betweenness & Hop-Reducing Shortcuts"
+        "FLP Asynchronous Impossibility",
+        "Byzantine Quorum Intersection & BFT Bounds (3f+1)",
+        "Algebraic Topology of Distributed Protocols"
       ],
       "recommendedReadings": [
-        "Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022, arXiv:2203.00671)",
-        "Fineman (STOC 2024, arXiv:2311.02520)",
-        "Haeupler, Hladík, Rozhoň, Tarjan & Tetěk (FOCS 2024, arXiv:2311.11793)",
-        "Duan, Mao, Mao, Shu & Yin (STOC 2025, arXiv:2504.17033)"
+        "Lynch — Distributed Algorithms (Morgan Kaufmann 1996)",
+        "Ongaro & Ousterhout — In Search of an Understandable Consensus Algorithm (USENIX ATC 2014)"
       ],
       "practiceBeforeAdvancing": [
-        "Read the step-by-step technical walkthroughs in 04-research-frontier/research-papers/paper-reading-notes.md.",
-        "Explain how Duan et al. (STOC 2025) interleave k-step Bellman-Ford relaxation with partial Dijkstra pivot selection to avoid sorting all n vertices."
+        "Master the formal theorems, definitions, and invariant guarantees in Classical Consensus and State Machine Replication."
       ],
       "resources": {
-        "readme": "04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md",
-        "theory": "04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md",
-        "problems": "04-research-frontier/open-problems/README.md",
-        "solutions": "04-research-frontier/research-papers/paper-reading-notes.md",
-        "python": "02-advanced-tda/dynamic-and-nearly-linear-flows/algorithm.py",
-        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+        "readme": "03-beyond-tda/branches/03-distributed-systems-and-consensus/01-classical-consensus-and-smr/README.md",
+        "theory": "03-beyond-tda/branches/03-distributed-systems-and-consensus/01-classical-consensus-and-smr/README.md"
       },
-      "layer": 4,
-      "layerTitle": "Layer 4: Doctoral Frontier & Unresolved Research Challenges",
-      "rarity": "Level 5 · Doctoral Research Frontier & Unresolved Challenge Preparation",
-      "rarityScore": 5
+      "layer": 3,
+      "layerTitle": "Layer 3: Distributed Systems, Fault Tolerance & Consensus · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
     },
     {
-      "id": "04-space",
-      "code": "04.02",
-      "title": "Frontier: Catalytic Tree Evaluation (STOC '24) & Square-Root Space Simulation (STOC '25)",
-      "stage": "04-research-frontier",
-      "stageLabel": "Stage 04: Research Frontier",
+      "id": "03-distrib-02-byzantine-agreement-and-blockchains",
+      "code": "03.2",
+      "title": "Byzantine Agreement and Blockchains",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-distrib",
       "recommendedOrder": 36,
       "tracks": [
         "all",
-        "complexity-lowerbounds"
+        "graphs-flows"
       ],
-      "x": 1180,
-      "y": 240,
-      "whyLearnFirst": "Examines Cook & Mertz's (STOC 2024) O(log n log log n)-space Tree Evaluation algorithm and Ryan Williams's (STOC 2025) TIME[t] ⊆ SPACE[O(sqrt(t log t))] breakthrough.",
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Distributed Systems, Fault Tolerance & Consensus: explores Byzantine Agreement and Blockchains with rigorous theoretical formulations and proofs.",
       "prerequisites": [
-        "01-np",
-        "03-computability"
+        "03-distrib"
       ],
       "unlocks": [
-        "04-phd"
+        "04-ds-online"
       ],
-      "nextRecommended": "04-hdx",
-      "parallelWith": [
-        "04-flows-sssp",
-        "04-barriers"
-      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
       "mathRequired": [
-        "Catalytic Space & Reversible Finite-Field Polynomial Interpolation",
-        "Block-Respecting Turing Machine Computation Graphs"
+        "FLP Asynchronous Impossibility",
+        "Byzantine Quorum Intersection & BFT Bounds (3f+1)",
+        "Algebraic Topology of Distributed Protocols"
       ],
       "recommendedReadings": [
-        "Buhrman, Cleve, Koucký, Loff & Speelman (STOC 2014) — Catalytic Computing",
-        "Cook & Mertz (STOC 2024, DOI:10.1145/3618260.3649664)",
-        "Ryan Williams (STOC 2025, arXiv:2502.17779)"
+        "Lynch — Distributed Algorithms (Morgan Kaufmann 1996)",
+        "Ongaro & Ousterhout — In Search of an Understandable Consensus Algorithm (USENIX ATC 2014)"
       ],
       "practiceBeforeAdvancing": [
-        "Trace a reversible catalytic register update r <- r + x*y that computes a product using already-full memory and restores r afterward.",
-        "Explain how Williams (STOC 2025) reduces a time-t multitape TM computation divided into B blocks of size b to a height-(t/b) Tree Evaluation instance."
+        "Master the formal theorems, definitions, and invariant guarantees in Byzantine Agreement and Blockchains."
       ],
       "resources": {
-        "readme": "04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md",
-        "theory": "04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md",
-        "problems": "04-research-frontier/open-problems/README.md",
-        "solutions": "04-research-frontier/research-papers/paper-reading-notes.md",
-        "python": "03-beyond-tda/computability-theory/computability_and_automata.py",
-        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+        "readme": "03-beyond-tda/branches/03-distributed-systems-and-consensus/02-byzantine-agreement-and-blockchains/README.md",
+        "theory": "03-beyond-tda/branches/03-distributed-systems-and-consensus/02-byzantine-agreement-and-blockchains/README.md"
       },
-      "layer": 4,
-      "layerTitle": "Layer 4: Doctoral Frontier & Unresolved Research Challenges",
-      "rarity": "Level 5 · Doctoral Research Frontier & Unresolved Challenge Preparation",
-      "rarityScore": 5
+      "layer": 3,
+      "layerTitle": "Layer 3: Distributed Systems, Fault Tolerance & Consensus · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
     },
     {
-      "id": "04-hdx",
-      "code": "04.03",
-      "title": "Frontier: High-Dimensional Expanders (HDX), c^3-LTCs & Good Quantum LDPC Codes",
-      "stage": "04-research-frontier",
-      "stageLabel": "Stage 04: Research Frontier",
+      "id": "03-distrib-03-self-stabilization-and-p2p",
+      "code": "03.3",
+      "title": "Self-Stabilization and Peer-to-Peer Networks",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-distrib",
       "recommendedOrder": 37,
       "tracks": [
         "all",
-        "randomized-sublinear",
-        "approx-convex"
+        "graphs-flows"
       ],
-      "x": 1180,
-      "y": 380,
-      "whyLearnFirst": "Studies local-to-global spectral expansion on simplicial complexes (Oppenheim's Trickle-Down Theorem), Anari et al.'s log-concave matroid basis sampling, and the resolution of the c^3-LTC and qLDPC conjectures.",
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Distributed Systems, Fault Tolerance & Consensus: explores Self-Stabilization and Peer-to-Peer Networks with rigorous theoretical formulations and proofs.",
       "prerequisites": [
-        "02-matroids",
-        "02-sublinear",
-        "03-other"
+        "03-distrib"
       ],
       "unlocks": [
-        "04-phd"
+        "04-ds-online"
       ],
       "nextRecommended": "04-ds-online",
-      "parallelWith": [
-        "04-flows-sssp",
-        "04-quantum"
-      ],
+      "parallelWith": [],
       "mathRequired": [
-        "Simplicial Links & Garland's Method",
-        "Left-Right Cayley Complexes",
-        "Lorentzian / Log-Concave Polynomials"
+        "FLP Asynchronous Impossibility",
+        "Byzantine Quorum Intersection & BFT Bounds (3f+1)",
+        "Algebraic Topology of Distributed Protocols"
       ],
       "recommendedReadings": [
-        "Oppenheim (Comb. Probab. Comput., 2018)",
-        "Anari, Liu, Oveis Gharan & Vinzant (STOC 2019)",
-        "Panteleev & Kalachev (STOC 2022); Dinur, Evra, Livne, Lubotzky & Mozes (STOC 2022)"
+        "Lynch — Distributed Algorithms (Morgan Kaufmann 1996)",
+        "Ongaro & Ousterhout — In Search of an Understandable Consensus Algorithm (USENIX ATC 2014)"
       ],
       "practiceBeforeAdvancing": [
-        "Prove Oppenheim's Trickle-Down inequality lambda_2(X^{(1)}) <= lambda / (1 - lambda) from vertex links.",
-        "Explain why tensor products of classical codes fail to give linear-distance quantum codes, and how balanced products over non-abelian groups overcome this."
+        "Master the formal theorems, definitions, and invariant guarantees in Self-Stabilization and Peer-to-Peer Networks."
       ],
       "resources": {
-        "readme": "04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md",
-        "theory": "04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md",
-        "problems": "04-research-frontier/open-problems/README.md",
-        "solutions": "04-research-frontier/research-papers/README.md",
-        "python": "02-advanced-tda/matroid-and-submodular-optimization/submodular_and_matroids.py",
-        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+        "readme": "03-beyond-tda/branches/03-distributed-systems-and-consensus/03-self-stabilization-and-p2p/README.md",
+        "theory": "03-beyond-tda/branches/03-distributed-systems-and-consensus/03-self-stabilization-and-p2p/README.md"
       },
-      "layer": 4,
-      "layerTitle": "Layer 4: Doctoral Frontier & Unresolved Research Challenges",
-      "rarity": "Level 5 · Doctoral Research Frontier & Unresolved Challenge Preparation",
-      "rarityScore": 5
+      "layer": 3,
+      "layerTitle": "Layer 3: Distributed Systems, Fault Tolerance & Consensus · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
     },
     {
-      "id": "04-ds-online",
-      "code": "04.04",
-      "title": "Frontier: Optimal Open Addressing (FOCS '24) & Smoothed Online Learning (FOCS '25)",
-      "stage": "04-research-frontier",
-      "stageLabel": "Stage 04: Research Frontier",
+      "id": "03-distrib",
+      "code": "03.03",
+      "title": "Distributed Systems, Fault Tolerance & Consensus",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
       "recommendedOrder": 38,
       "tracks": [
         "all",
-        "games-online",
-        "randomized-sublinear"
+        "graphs-flows"
       ],
-      "x": 1180,
-      "y": 520,
-      "whyLearnFirst": "Examines how Bender et al. (FOCS 2024/2025) disproved Yao's 1985 Uniform Probing Conjecture for open-addressing hash tables and how Ahmadi et al. (FOCS 2025) established exponential lower bounds in smoothed online learning.",
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Formalizes agreement in asynchronous distributed networks subject to crash and Byzantine failures (FLP impossibility, Raft, PBFT, Dijkstra self-stabilization).",
       "prerequisites": [
-        "00-ds",
-        "02-online",
-        "03-info"
+        "00-graphs",
+        "01-flows"
       ],
       "unlocks": [
-        "04-phd"
+        "03-distrib-01-classical-consensus-and-smr",
+        "03-distrib-02-byzantine-agreement-and-blockchains",
+        "03-distrib-03-self-stabilization-and-p2p"
       ],
-      "nextRecommended": "04-barriers",
-      "parallelWith": [
-        "04-flows-sssp"
-      ],
+      "nextRecommended": "03-distrib-01-classical-consensus-and-smr",
+      "parallelWith": [],
       "mathRequired": [
-        "Sub-Array Geometric Batching (Elastic & Funnel Hashing)",
-        "Smoothed Adversary Regret Lower Bounds"
+        "FLP Asynchronous Impossibility",
+        "Byzantine Quorum Intersection & BFT Bounds (3f+1)",
+        "Algebraic Topology of Distributed Protocols"
       ],
       "recommendedReadings": [
-        "Bender, Farach-Colton, Kuszmaul, Kuszmaul & Liu (FOCS 2024 / arXiv:2501.02305)",
-        "Ahmadi, Bhandari, Blum, Dinitz &ilk (FOCS 2025, arXiv:2504.11398)"
+        "Lynch — Distributed Algorithms (Morgan Kaufmann 1996)",
+        "Ongaro & Ousterhout — In Search of an Understandable Consensus Algorithm (USENIX ATC 2014)"
       ],
       "practiceBeforeAdvancing": [
-        "Contrast Ullman/Yao's Omega(delta^{-1}) bound for greedy open addressing against the O(log delta^{-1}) bound of non-greedy Funnel/Elastic Hashing."
+        "Implement and verify companion algorithms in distributed_consensus.py.",
+        "Review lecture presentation in slides/beyond-tda/05-distributed-consensus-and-topological-fault-tolerance.html."
       ],
       "resources": {
-        "readme": "04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md",
-        "theory": "04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md",
-        "problems": "04-research-frontier/open-problems/README.md",
-        "solutions": "04-research-frontier/research-papers/paper-reading-notes.md",
-        "python": "00-prerequisites/data-structures/python/data_structures.py",
-        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+        "readme": "03-beyond-tda/branches/03-distributed-systems-and-consensus/README.md",
+        "theory": "03-beyond-tda/branches/03-distributed-systems-and-consensus/README.md",
+        "python": "03-beyond-tda/branches/03-distributed-systems-and-consensus/distributed_consensus.py",
+        "slides": "slides/beyond-tda/03-distributed-systems-and-consensus.html"
       },
-      "layer": 4,
-      "layerTitle": "Layer 4: Doctoral Frontier & Unresolved Research Challenges",
-      "rarity": "Level 5 · Doctoral Research Frontier & Unresolved Challenge Preparation",
-      "rarityScore": 5
+      "subBranches": [
+        "03-distrib-01-classical-consensus-and-smr",
+        "03-distrib-02-byzantine-agreement-and-blockchains",
+        "03-distrib-03-self-stabilization-and-p2p"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Distributed Systems, Fault Tolerance & Consensus",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
     },
     {
-      "id": "04-barriers",
-      "code": "04.05",
-      "title": "Frontier: Complexity Barriers (Relativization, Natural Proofs, Algebrization, GCT) & Circuit Lower Bounds",
-      "stage": "04-research-frontier",
-      "stageLabel": "Stage 04: Research Frontier",
+      "id": "03-quantum-01-quantum-circuits-and-algorithms",
+      "code": "04.1",
+      "title": "Quantum Circuits and Algorithms",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-quantum",
       "recommendedOrder": 39,
       "tracks": [
         "all",
-        "complexity-lowerbounds"
+        "complexity-lowerbounds",
+        "randomized-sublinear"
       ],
-      "x": 1180,
-      "y": 660,
-      "whyLearnFirst": "Synthesizes the three formal barriers to P vs. NP, Ryan Williams's algorithmic method for NEXP not in ACC^0, Geometric Complexity Theory (VP vs. VNP), and Meta-Complexity (MCSP).",
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Quantum Computation and Quantum Information: explores Quantum Circuits and Algorithms with rigorous theoretical formulations and proofs.",
       "prerequisites": [
-        "01-np",
-        "02-sdp-sos",
-        "02-fine-grained",
-        "03-computability"
+        "03-quantum"
       ],
       "unlocks": [
-        "04-phd"
+        "04-quantum",
+        "04-hdx"
       ],
       "nextRecommended": "04-quantum",
-      "parallelWith": [
-        "04-space"
-      ],
+      "parallelWith": [],
       "mathRequired": [
-        "Low-Degree Polynomial Extensions (Algebrization)",
-        "Pseudorandom Function Generators (Natural Proofs)",
-        "Easy Witness Lemma"
+        "Unitary Operators & Density Matrices",
+        "Quantum Fourier Transform & Phase Estimation",
+        "Kitaev Hamiltonian Local-Hamiltonian QMA-Completeness"
       ],
       "recommendedReadings": [
-        "Baker, Gill & Solovay (1975); Razborov & Rudich (1997); Aaronson & Wigderson (2009)",
-        "Ryan Williams (J. ACM, 2014); Bürgisser, Ikenmeyer & Panova (J. ACM, 2019)"
+        "Nielsen & Chuang — Quantum Computation and Quantum Information (Cambridge 2010)",
+        "Gilyén, Su, Low, Wiebe — Quantum Singular Value Transformation (STOC 2019)"
       ],
       "practiceBeforeAdvancing": [
-        "State precisely which property of a proof technique is blocked by Relativization, by Natural Proofs, and by Algebrization.",
-        "Explain how Ryan Williams's proof of NEXP not in ACC^0 avoids all three barriers simultaneously."
+        "Master the formal theorems, definitions, and invariant guarantees in Quantum Circuits and Algorithms."
       ],
       "resources": {
-        "readme": "04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md",
-        "theory": "04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md",
-        "problems": "04-research-frontier/open-problems/README.md",
-        "solutions": "04-research-frontier/research-papers/README.md",
-        "python": "02-advanced-tda/fine-grained-complexity/algorithm.py",
-        "slides": "slides/research-frontier/03-meta-complexity-and-the-cryptographic-landscape.html"
+        "readme": "03-beyond-tda/branches/04-quantum-computation-and-information/01-quantum-circuits-and-algorithms/README.md",
+        "theory": "03-beyond-tda/branches/04-quantum-computation-and-information/01-quantum-circuits-and-algorithms/README.md"
       },
-      "layer": 4,
-      "layerTitle": "Layer 4: Doctoral Frontier & Unresolved Research Challenges",
-      "rarity": "Level 5 · Doctoral Research Frontier & Unresolved Challenge Preparation",
-      "rarityScore": 5
+      "layer": 3,
+      "layerTitle": "Layer 3: Quantum Computation and Quantum Information · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
     },
     {
-      "id": "04-quantum",
-      "code": "04.06",
-      "title": "Frontier: Quantum Optimization (QAOA), Quantum Walks & Holographic Counting (#P)",
-      "stage": "04-research-frontier",
-      "stageLabel": "Stage 04: Research Frontier",
+      "id": "03-quantum-02-quantum-information-and-error-correction",
+      "code": "04.2",
+      "title": "Quantum Information and Error Correction",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-quantum",
       "recommendedOrder": 40,
       "tracks": [
         "all",
         "complexity-lowerbounds",
-        "approx-convex"
+        "randomized-sublinear"
       ],
-      "x": 1180,
-      "y": 800,
-      "whyLearnFirst": "Evaluates provable quantum speedups and limitations: Szegedy quantum walks, exact QAOA expectations vs. local classical algorithms (Hastings 2019), Yamakawa-Zhandry (FOCS 2022), and Valiant's holographic matchgates.",
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Quantum Computation and Quantum Information: explores Quantum Information and Error Correction with rigorous theoretical formulations and proofs.",
       "prerequisites": [
-        "01-np",
-        "01-rand",
-        "03-other"
+        "03-quantum"
       ],
       "unlocks": [
-        "04-phd"
+        "04-quantum",
+        "04-hdx"
       ],
-      "nextRecommended": "04-phd",
-      "parallelWith": [
-        "04-hdx",
-        "04-barriers"
-      ],
+      "nextRecommended": "04-quantum",
+      "parallelWith": [],
       "mathRequired": [
-        "Pauli Lie Algebra & Unitary Evolution",
-        "Pfaffians, FKT Theorem & Grassmann-Plücker Identities"
+        "Unitary Operators & Density Matrices",
+        "Quantum Fourier Transform & Phase Estimation",
+        "Kitaev Hamiltonian Local-Hamiltonian QMA-Completeness"
       ],
       "recommendedReadings": [
-        "Valiant (SIAM J. Comput., 2008) — Holographic Algorithms",
-        "Farhi, Goldstone & Gutmann (2014); Hastings (2019); Yamakawa & Zhandry (FOCS 2022)"
+        "Nielsen & Chuang — Quantum Computation and Quantum Information (Cambridge 2010)",
+        "Gilyén, Su, Low, Wiebe — Quantum Singular Value Transformation (STOC 2019)"
       ],
       "practiceBeforeAdvancing": [
-        "Derive the exact p=1 QAOA expected cut 5/3 (ratio 5/6) on the triangle C_3.",
-        "Verify the Grassmann-Plücker identity for planar matchgate signatures and the FKT Pfaffian dimer count."
+        "Master the formal theorems, definitions, and invariant guarantees in Quantum Information and Error Correction."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/04-quantum-computation-and-information/02-quantum-information-and-error-correction/README.md",
+        "theory": "03-beyond-tda/branches/04-quantum-computation-and-information/02-quantum-information-and-error-correction/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Quantum Computation and Quantum Information · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-quantum-03-hamiltonian-complexity-and-qma",
+      "code": "04.3",
+      "title": "Hamiltonian Complexity and QMA",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-quantum",
+      "recommendedOrder": 41,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Quantum Computation and Quantum Information: explores Hamiltonian Complexity and QMA with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-quantum"
+      ],
+      "unlocks": [
+        "04-quantum",
+        "04-hdx"
+      ],
+      "nextRecommended": "04-quantum",
+      "parallelWith": [],
+      "mathRequired": [
+        "Unitary Operators & Density Matrices",
+        "Quantum Fourier Transform & Phase Estimation",
+        "Kitaev Hamiltonian Local-Hamiltonian QMA-Completeness"
+      ],
+      "recommendedReadings": [
+        "Nielsen & Chuang — Quantum Computation and Quantum Information (Cambridge 2010)",
+        "Gilyén, Su, Low, Wiebe — Quantum Singular Value Transformation (STOC 2019)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Hamiltonian Complexity and QMA."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/04-quantum-computation-and-information/03-hamiltonian-complexity-and-qma/README.md",
+        "theory": "03-beyond-tda/branches/04-quantum-computation-and-information/03-hamiltonian-complexity-and-qma/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Quantum Computation and Quantum Information · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-quantum",
+      "code": "03.04",
+      "title": "Quantum Computation and Quantum Information",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 42,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Exploits complex Hilbert spaces and unitary transformations to achieve exponential speedups for factoring (Shor), quadratic speedups for search (Grover), and QSVT polynomial transforms.",
+      "prerequisites": [
+        "01-dyc",
+        "01-rand"
+      ],
+      "unlocks": [
+        "03-quantum-01-quantum-circuits-and-algorithms",
+        "03-quantum-02-quantum-information-and-error-correction",
+        "03-quantum-03-hamiltonian-complexity-and-qma"
+      ],
+      "nextRecommended": "03-quantum-01-quantum-circuits-and-algorithms",
+      "parallelWith": [],
+      "mathRequired": [
+        "Unitary Operators & Density Matrices",
+        "Quantum Fourier Transform & Phase Estimation",
+        "Kitaev Hamiltonian Local-Hamiltonian QMA-Completeness"
+      ],
+      "recommendedReadings": [
+        "Nielsen & Chuang — Quantum Computation and Quantum Information (Cambridge 2010)",
+        "Gilyén, Su, Low, Wiebe — Quantum Singular Value Transformation (STOC 2019)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in quantum_computation.py.",
+        "Review lecture presentation in slides/beyond-tda/04-quantum-algorithms-and-computational-algebra.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/04-quantum-computation-and-information/README.md",
+        "theory": "03-beyond-tda/branches/04-quantum-computation-and-information/README.md",
+        "python": "03-beyond-tda/branches/04-quantum-computation-and-information/quantum_computation.py",
+        "slides": "slides/beyond-tda/04-quantum-computation-and-information.html"
+      },
+      "subBranches": [
+        "03-quantum-01-quantum-circuits-and-algorithms",
+        "03-quantum-02-quantum-information-and-error-correction",
+        "03-quantum-03-hamiltonian-complexity-and-qma"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Quantum Computation and Quantum Information",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-opt-01-first-order-and-interior-point",
+      "code": "05.1",
+      "title": "First-Order and Interior-Point Methods",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-opt",
+      "recommendedOrder": 43,
+      "tracks": [
+        "all",
+        "graphs-flows",
+        "approx-convex"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Continuous Optimization and Manifolds: explores First-Order and Interior-Point Methods with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-opt"
+      ],
+      "unlocks": [
+        "04-flows-sssp"
+      ],
+      "nextRecommended": "04-flows-sssp",
+      "parallelWith": [],
+      "mathRequired": [
+        "Self-Concordant Barrier Functions",
+        "Riemannian Manifold Exp/Log Maps & Retractions",
+        "Bregman Divergences & Mirror Descent"
+      ],
+      "recommendedReadings": [
+        "Boyd & Vandenberghe — Convex Optimization (Cambridge 2004)",
+        "Bubeck — Convex Optimization: Algorithms and Complexity (Foundations & Trends 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in First-Order and Interior-Point Methods."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/01-first-order-and-interior-point/README.md",
+        "theory": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/01-first-order-and-interior-point/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Continuous Optimization and Manifolds · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-opt-02-riemannian-and-information-geometry",
+      "code": "05.2",
+      "title": "Riemannian and Information Geometry",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-opt",
+      "recommendedOrder": 44,
+      "tracks": [
+        "all",
+        "graphs-flows",
+        "approx-convex"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Continuous Optimization and Manifolds: explores Riemannian and Information Geometry with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-opt"
+      ],
+      "unlocks": [
+        "04-flows-sssp"
+      ],
+      "nextRecommended": "04-flows-sssp",
+      "parallelWith": [],
+      "mathRequired": [
+        "Self-Concordant Barrier Functions",
+        "Riemannian Manifold Exp/Log Maps & Retractions",
+        "Bregman Divergences & Mirror Descent"
+      ],
+      "recommendedReadings": [
+        "Boyd & Vandenberghe — Convex Optimization (Cambridge 2004)",
+        "Bubeck — Convex Optimization: Algorithms and Complexity (Foundations & Trends 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Riemannian and Information Geometry."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/02-riemannian-and-information-geometry/README.md",
+        "theory": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/02-riemannian-and-information-geometry/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Continuous Optimization and Manifolds · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-opt-03-optimal-transport-and-wasserstein",
+      "code": "05.3",
+      "title": "Optimal Transport and Wasserstein Spaces",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-opt",
+      "recommendedOrder": 45,
+      "tracks": [
+        "all",
+        "graphs-flows",
+        "approx-convex"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Continuous Optimization and Manifolds: explores Optimal Transport and Wasserstein Spaces with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-opt"
+      ],
+      "unlocks": [
+        "04-flows-sssp"
+      ],
+      "nextRecommended": "04-flows-sssp",
+      "parallelWith": [],
+      "mathRequired": [
+        "Self-Concordant Barrier Functions",
+        "Riemannian Manifold Exp/Log Maps & Retractions",
+        "Bregman Divergences & Mirror Descent"
+      ],
+      "recommendedReadings": [
+        "Boyd & Vandenberghe — Convex Optimization (Cambridge 2004)",
+        "Bubeck — Convex Optimization: Algorithms and Complexity (Foundations & Trends 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Optimal Transport and Wasserstein Spaces."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/03-optimal-transport-and-wasserstein/README.md",
+        "theory": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/03-optimal-transport-and-wasserstein/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Continuous Optimization and Manifolds · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-opt",
+      "code": "03.05",
+      "title": "Continuous Optimization and Manifolds",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 46,
+      "tracks": [
+        "all",
+        "graphs-flows",
+        "approx-convex"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Bridges discrete algorithms and continuous dynamics: interior-point path-following, Nesterov accelerated gradient, Riemannian geometry, and entropic optimal transport (Sinkhorn).",
+      "prerequisites": [
+        "01-lp",
+        "02-sdp-sos"
+      ],
+      "unlocks": [
+        "03-opt-01-first-order-and-interior-point",
+        "03-opt-02-riemannian-and-information-geometry",
+        "03-opt-03-optimal-transport-and-wasserstein"
+      ],
+      "nextRecommended": "03-opt-01-first-order-and-interior-point",
+      "parallelWith": [],
+      "mathRequired": [
+        "Self-Concordant Barrier Functions",
+        "Riemannian Manifold Exp/Log Maps & Retractions",
+        "Bregman Divergences & Mirror Descent"
+      ],
+      "recommendedReadings": [
+        "Boyd & Vandenberghe — Convex Optimization (Cambridge 2004)",
+        "Bubeck — Convex Optimization: Algorithms and Complexity (Foundations & Trends 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in continuous_optimization_and_info_geometry.py.",
+        "Review lecture presentation in slides/beyond-tda/11-continuous-optimization-and-information-geometry.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/README.md",
+        "theory": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/README.md",
+        "python": "03-beyond-tda/branches/05-continuous-optimization-and-manifolds/continuous_optimization_and_info_geometry.py",
+        "slides": "slides/beyond-tda/05-continuous-optimization-and-manifolds.html"
+      },
+      "subBranches": [
+        "03-opt-01-first-order-and-interior-point",
+        "03-opt-02-riemannian-and-information-geometry",
+        "03-opt-03-optimal-transport-and-wasserstein"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Continuous Optimization and Manifolds",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-verif-01-sat-smt-and-decision-procedures",
+      "code": "06.1",
+      "title": "SAT, SMT and Decision Procedures",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-verif",
+      "recommendedOrder": 47,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Formal Verification and Program Logics: explores SAT, SMT and Decision Procedures with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-verif"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Nelson-Oppen Theory Combination",
+        "Galois Connections & Widening Operators",
+        "Separation Logic Frame Invariants"
+      ],
+      "recommendedReadings": [
+        "Kroening & Strichman — Decision Procedures (Springer 2016)",
+        "Pierce et al. — Software Foundations (Types and Programming Languages)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in SAT, SMT and Decision Procedures."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/06-formal-verification-and-program-logics/01-sat-smt-and-decision-procedures/README.md",
+        "theory": "03-beyond-tda/branches/06-formal-verification-and-program-logics/01-sat-smt-and-decision-procedures/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Formal Verification and Program Logics · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-verif-02-abstract-interpretation-and-model-checking",
+      "code": "06.2",
+      "title": "Abstract Interpretation and Model Checking",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-verif",
+      "recommendedOrder": 48,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Formal Verification and Program Logics: explores Abstract Interpretation and Model Checking with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-verif"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Nelson-Oppen Theory Combination",
+        "Galois Connections & Widening Operators",
+        "Separation Logic Frame Invariants"
+      ],
+      "recommendedReadings": [
+        "Kroening & Strichman — Decision Procedures (Springer 2016)",
+        "Pierce et al. — Software Foundations (Types and Programming Languages)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Abstract Interpretation and Model Checking."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/06-formal-verification-and-program-logics/02-abstract-interpretation-and-model-checking/README.md",
+        "theory": "03-beyond-tda/branches/06-formal-verification-and-program-logics/02-abstract-interpretation-and-model-checking/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Formal Verification and Program Logics · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-verif-03-program-logics-and-type-theory",
+      "code": "06.3",
+      "title": "Program Logics and Type Theory",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-verif",
+      "recommendedOrder": 49,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Formal Verification and Program Logics: explores Program Logics and Type Theory with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-verif"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Nelson-Oppen Theory Combination",
+        "Galois Connections & Widening Operators",
+        "Separation Logic Frame Invariants"
+      ],
+      "recommendedReadings": [
+        "Kroening & Strichman — Decision Procedures (Springer 2016)",
+        "Pierce et al. — Software Foundations (Types and Programming Languages)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Program Logics and Type Theory."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/06-formal-verification-and-program-logics/03-program-logics-and-type-theory/README.md",
+        "theory": "03-beyond-tda/branches/06-formal-verification-and-program-logics/03-program-logics-and-type-theory/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Formal Verification and Program Logics · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-verif",
+      "code": "03.06",
+      "title": "Formal Verification and Program Logics",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 50,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Applies automated reasoning (CDCL SAT, DPLL(T) SMT), Cousot abstract interpretation, and Hoare/Separation logic to mechanically prove software correctness.",
+      "prerequisites": [
+        "00-math",
+        "01-bt"
+      ],
+      "unlocks": [
+        "03-verif-01-sat-smt-and-decision-procedures",
+        "03-verif-02-abstract-interpretation-and-model-checking",
+        "03-verif-03-program-logics-and-type-theory"
+      ],
+      "nextRecommended": "03-verif-01-sat-smt-and-decision-procedures",
+      "parallelWith": [],
+      "mathRequired": [
+        "Nelson-Oppen Theory Combination",
+        "Galois Connections & Widening Operators",
+        "Separation Logic Frame Invariants"
+      ],
+      "recommendedReadings": [
+        "Kroening & Strichman — Decision Procedures (Springer 2016)",
+        "Pierce et al. — Software Foundations (Types and Programming Languages)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in formal_verification.py.",
+        "Review lecture presentation in slides/beyond-tda/12-formal-verification-and-automated-reasoning.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/06-formal-verification-and-program-logics/README.md",
+        "theory": "03-beyond-tda/branches/06-formal-verification-and-program-logics/README.md",
+        "python": "03-beyond-tda/branches/06-formal-verification-and-program-logics/formal_verification.py",
+        "slides": "slides/beyond-tda/06-formal-verification-and-program-logics.html"
+      },
+      "subBranches": [
+        "03-verif-01-sat-smt-and-decision-procedures",
+        "03-verif-02-abstract-interpretation-and-model-checking",
+        "03-verif-03-program-logics-and-type-theory"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Formal Verification and Program Logics",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-algebra-01-algorithmic-number-theory-and-algebra",
+      "code": "07.1",
+      "title": "Algorithmic Number Theory and Algebra",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-algebra",
+      "recommendedOrder": 51,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Algebra, Number Theory & Cryptography: explores Algorithmic Number Theory and Algebra with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-algebra"
+      ],
+      "unlocks": [
+        "04-barriers",
+        "04-hdx"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Euclidean Lattices & Gram-Schmidt Orthogonalization",
+        "Lovász Condition & Minkowski Shortest Vector Bound",
+        "Learning With Errors (LWE) Average-to-Worst-Case Reductions"
+      ],
+      "recommendedReadings": [
+        "Galbraith — Mathematics of Public Key Cryptography (Cambridge 2012)",
+        "Peikert — A Decade of Lattice Cryptography (NOW 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Algorithmic Number Theory and Algebra."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/01-algorithmic-number-theory-and-algebra/README.md",
+        "theory": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/01-algorithmic-number-theory-and-algebra/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Algebra, Number Theory & Cryptography · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-algebra-02-lattice-based-and-post-quantum-cryptography",
+      "code": "07.2",
+      "title": "Lattice-Based and Post-Quantum Cryptography",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-algebra",
+      "recommendedOrder": 52,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Algebra, Number Theory & Cryptography: explores Lattice-Based and Post-Quantum Cryptography with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-algebra"
+      ],
+      "unlocks": [
+        "04-barriers",
+        "04-hdx"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Euclidean Lattices & Gram-Schmidt Orthogonalization",
+        "Lovász Condition & Minkowski Shortest Vector Bound",
+        "Learning With Errors (LWE) Average-to-Worst-Case Reductions"
+      ],
+      "recommendedReadings": [
+        "Galbraith — Mathematics of Public Key Cryptography (Cambridge 2012)",
+        "Peikert — A Decade of Lattice Cryptography (NOW 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Lattice-Based and Post-Quantum Cryptography."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/02-lattice-based-and-post-quantum-cryptography/README.md",
+        "theory": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/02-lattice-based-and-post-quantum-cryptography/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Algebra, Number Theory & Cryptography · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-algebra-03-advanced-cryptographic-primitives",
+      "code": "07.3",
+      "title": "Advanced Cryptographic Primitives",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-algebra",
+      "recommendedOrder": 53,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Algebra, Number Theory & Cryptography: explores Advanced Cryptographic Primitives with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-algebra"
+      ],
+      "unlocks": [
+        "04-barriers",
+        "04-hdx"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Euclidean Lattices & Gram-Schmidt Orthogonalization",
+        "Lovász Condition & Minkowski Shortest Vector Bound",
+        "Learning With Errors (LWE) Average-to-Worst-Case Reductions"
+      ],
+      "recommendedReadings": [
+        "Galbraith — Mathematics of Public Key Cryptography (Cambridge 2012)",
+        "Peikert — A Decade of Lattice Cryptography (NOW 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Advanced Cryptographic Primitives."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/03-advanced-cryptographic-primitives/README.md",
+        "theory": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/03-advanced-cryptographic-primitives/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Algebra, Number Theory & Cryptography · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-algebra",
+      "code": "03.07",
+      "title": "Algebra, Number Theory & Cryptography",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 54,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Foundations of algebraic complexity and modern post-quantum cryptography: LLL lattice basis reduction, Babai CVP, AKS primality test, and Learning With Errors (LWE).",
+      "prerequisites": [
+        "01-dyc",
+        "01-rand"
+      ],
+      "unlocks": [
+        "03-algebra-01-algorithmic-number-theory-and-algebra",
+        "03-algebra-02-lattice-based-and-post-quantum-cryptography",
+        "03-algebra-03-advanced-cryptographic-primitives"
+      ],
+      "nextRecommended": "03-algebra-01-algorithmic-number-theory-and-algebra",
+      "parallelWith": [],
+      "mathRequired": [
+        "Euclidean Lattices & Gram-Schmidt Orthogonalization",
+        "Lovász Condition & Minkowski Shortest Vector Bound",
+        "Learning With Errors (LWE) Average-to-Worst-Case Reductions"
+      ],
+      "recommendedReadings": [
+        "Galbraith — Mathematics of Public Key Cryptography (Cambridge 2012)",
+        "Peikert — A Decade of Lattice Cryptography (NOW 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in algebra_and_cryptography.py.",
+        "Review lecture presentation in slides/beyond-tda/04-quantum-algorithms-and-computational-algebra.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/README.md",
+        "theory": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/README.md",
+        "python": "03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/algebra_and_cryptography.py",
+        "slides": "slides/beyond-tda/07-algebra-number-theory-and-cryptography.html"
+      },
+      "subBranches": [
+        "03-algebra-01-algorithmic-number-theory-and-algebra",
+        "03-algebra-02-lattice-based-and-post-quantum-cryptography",
+        "03-algebra-03-advanced-cryptographic-primitives"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Algebra, Number Theory & Cryptography",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-info-01-shannon-entropy-and-source-coding",
+      "code": "08.1",
+      "title": "Shannon Entropy and Source Coding",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-info",
+      "recommendedOrder": 55,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Information Theory and Coding: explores Shannon Entropy and Source Coding with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-info"
+      ],
+      "unlocks": [
+        "04-hdx"
+      ],
+      "nextRecommended": "04-hdx",
+      "parallelWith": [],
+      "mathRequired": [
+        "Shannon Entropy & Mutual Information",
+        "Channel Polarization & Martingale Convergence",
+        "Guruswami-Sudan Algebraic List Decoding"
+      ],
+      "recommendedReadings": [
+        "Cover & Thomas — Elements of Information Theory (Wiley 2006)",
+        "Richardson & Urbanke — Modern Coding Theory (Cambridge 2008)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Shannon Entropy and Source Coding."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/08-information-theory-and-coding/01-shannon-entropy-and-source-coding/README.md",
+        "theory": "03-beyond-tda/branches/08-information-theory-and-coding/01-shannon-entropy-and-source-coding/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Information Theory and Coding · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-info-02-channel-coding-and-capacity",
+      "code": "08.2",
+      "title": "Channel Coding and Capacity",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-info",
+      "recommendedOrder": 56,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Information Theory and Coding: explores Channel Coding and Capacity with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-info"
+      ],
+      "unlocks": [
+        "04-hdx"
+      ],
+      "nextRecommended": "04-hdx",
+      "parallelWith": [],
+      "mathRequired": [
+        "Shannon Entropy & Mutual Information",
+        "Channel Polarization & Martingale Convergence",
+        "Guruswami-Sudan Algebraic List Decoding"
+      ],
+      "recommendedReadings": [
+        "Cover & Thomas — Elements of Information Theory (Wiley 2006)",
+        "Richardson & Urbanke — Modern Coding Theory (Cambridge 2008)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Channel Coding and Capacity."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/08-information-theory-and-coding/02-channel-coding-and-capacity/README.md",
+        "theory": "03-beyond-tda/branches/08-information-theory-and-coding/02-channel-coding-and-capacity/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Information Theory and Coding · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-info-03-algorithmic-information-and-kolmogorov",
+      "code": "08.3",
+      "title": "Algorithmic Information and Kolmogorov Complexity",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-info",
+      "recommendedOrder": 57,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Information Theory and Coding: explores Algorithmic Information and Kolmogorov Complexity with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-info"
+      ],
+      "unlocks": [
+        "04-hdx"
+      ],
+      "nextRecommended": "04-hdx",
+      "parallelWith": [],
+      "mathRequired": [
+        "Shannon Entropy & Mutual Information",
+        "Channel Polarization & Martingale Convergence",
+        "Guruswami-Sudan Algebraic List Decoding"
+      ],
+      "recommendedReadings": [
+        "Cover & Thomas — Elements of Information Theory (Wiley 2006)",
+        "Richardson & Urbanke — Modern Coding Theory (Cambridge 2008)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Algorithmic Information and Kolmogorov Complexity."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/08-information-theory-and-coding/03-algorithmic-information-and-kolmogorov/README.md",
+        "theory": "03-beyond-tda/branches/08-information-theory-and-coding/03-algorithmic-information-and-kolmogorov/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Information Theory and Coding · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-info",
+      "code": "03.08",
+      "title": "Information Theory and Coding",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 58,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Establishes fundamental operational limits on compression and transmission: Shannon channel capacity, LZW universal compression, LDPC belief propagation, and Polar codes.",
+      "prerequisites": [
+        "01-greedy",
+        "01-rand"
+      ],
+      "unlocks": [
+        "03-info-01-shannon-entropy-and-source-coding",
+        "03-info-02-channel-coding-and-capacity",
+        "03-info-03-algorithmic-information-and-kolmogorov"
+      ],
+      "nextRecommended": "03-info-01-shannon-entropy-and-source-coding",
+      "parallelWith": [],
+      "mathRequired": [
+        "Shannon Entropy & Mutual Information",
+        "Channel Polarization & Martingale Convergence",
+        "Guruswami-Sudan Algebraic List Decoding"
+      ],
+      "recommendedReadings": [
+        "Cover & Thomas — Elements of Information Theory (Wiley 2006)",
+        "Richardson & Urbanke — Modern Coding Theory (Cambridge 2008)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in information_and_coding.py.",
+        "Review lecture presentation in slides/beyond-tda/08-information-theory-and-data-compression.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/08-information-theory-and-coding/README.md",
+        "theory": "03-beyond-tda/branches/08-information-theory-and-coding/README.md",
+        "python": "03-beyond-tda/branches/08-information-theory-and-coding/information_and_coding.py",
+        "slides": "slides/beyond-tda/08-information-theory-and-coding.html"
+      },
+      "subBranches": [
+        "03-info-01-shannon-entropy-and-source-coding",
+        "03-info-02-channel-coding-and-capacity",
+        "03-info-03-algorithmic-information-and-kolmogorov"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Information Theory and Coding",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-geom-01-discrete-and-computational-geometry",
+      "code": "09.1",
+      "title": "Discrete and Computational Geometry",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-geom",
+      "recommendedOrder": 59,
+      "tracks": [
+        "all",
+        "graphs-flows"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Computational Geometry and Topological Data Analysis: explores Discrete and Computational Geometry with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-geom"
+      ],
+      "unlocks": [
+        "04-flows-sssp"
+      ],
+      "nextRecommended": "04-flows-sssp",
+      "parallelWith": [],
+      "mathRequired": [
+        "Delaunay Incircle Criterion & Voronoi Duality",
+        "Simplicial Homology & Boundary Matrices over Z2",
+        "Persistent Homology Bottleneck Stability Theorem"
+      ],
+      "recommendedReadings": [
+        "de Berg, Cheong, van Kreveld, Overmars — Computational Geometry (Springer 2008)",
+        "Edelsbrunner & Harer — Computational Topology (AMS 2010)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Discrete and Computational Geometry."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/09-computational-geometry-and-tda/01-discrete-and-computational-geometry/README.md",
+        "theory": "03-beyond-tda/branches/09-computational-geometry-and-tda/01-discrete-and-computational-geometry/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Computational Geometry and Topological Data Analysis · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-geom-02-topological-data-analysis-and-persistence",
+      "code": "09.2",
+      "title": "Topological Data Analysis and Persistence",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-geom",
+      "recommendedOrder": 60,
+      "tracks": [
+        "all",
+        "graphs-flows"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Computational Geometry and Topological Data Analysis: explores Topological Data Analysis and Persistence with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-geom"
+      ],
+      "unlocks": [
+        "04-flows-sssp"
+      ],
+      "nextRecommended": "04-flows-sssp",
+      "parallelWith": [],
+      "mathRequired": [
+        "Delaunay Incircle Criterion & Voronoi Duality",
+        "Simplicial Homology & Boundary Matrices over Z2",
+        "Persistent Homology Bottleneck Stability Theorem"
+      ],
+      "recommendedReadings": [
+        "de Berg, Cheong, van Kreveld, Overmars — Computational Geometry (Springer 2008)",
+        "Edelsbrunner & Harer — Computational Topology (AMS 2010)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Topological Data Analysis and Persistence."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/09-computational-geometry-and-tda/02-topological-data-analysis-and-persistence/README.md",
+        "theory": "03-beyond-tda/branches/09-computational-geometry-and-tda/02-topological-data-analysis-and-persistence/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Computational Geometry and Topological Data Analysis · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-geom-03-geometric-deep-learning-and-sheaves",
+      "code": "09.3",
+      "title": "Geometric Deep Learning and Sheaves",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-geom",
+      "recommendedOrder": 61,
+      "tracks": [
+        "all",
+        "graphs-flows"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Computational Geometry and Topological Data Analysis: explores Geometric Deep Learning and Sheaves with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-geom"
+      ],
+      "unlocks": [
+        "04-flows-sssp"
+      ],
+      "nextRecommended": "04-flows-sssp",
+      "parallelWith": [],
+      "mathRequired": [
+        "Delaunay Incircle Criterion & Voronoi Duality",
+        "Simplicial Homology & Boundary Matrices over Z2",
+        "Persistent Homology Bottleneck Stability Theorem"
+      ],
+      "recommendedReadings": [
+        "de Berg, Cheong, van Kreveld, Overmars — Computational Geometry (Springer 2008)",
+        "Edelsbrunner & Harer — Computational Topology (AMS 2010)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Geometric Deep Learning and Sheaves."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/09-computational-geometry-and-tda/03-geometric-deep-learning-and-sheaves/README.md",
+        "theory": "03-beyond-tda/branches/09-computational-geometry-and-tda/03-geometric-deep-learning-and-sheaves/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Computational Geometry and Topological Data Analysis · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-geom",
+      "code": "03.09",
+      "title": "Computational Geometry and Topological Data Analysis",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 62,
+      "tracks": [
+        "all",
+        "graphs-flows"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Studies geometric algorithms and persistent homology: Voronoi/Delaunay triangulations, sweep-line algorithms, Vietoris-Rips complexes, and cellular sheaves on graphs.",
+      "prerequisites": [
+        "01-dyc",
+        "02-embeddings"
+      ],
+      "unlocks": [
+        "03-geom-01-discrete-and-computational-geometry",
+        "03-geom-02-topological-data-analysis-and-persistence",
+        "03-geom-03-geometric-deep-learning-and-sheaves"
+      ],
+      "nextRecommended": "03-geom-01-discrete-and-computational-geometry",
+      "parallelWith": [],
+      "mathRequired": [
+        "Delaunay Incircle Criterion & Voronoi Duality",
+        "Simplicial Homology & Boundary Matrices over Z2",
+        "Persistent Homology Bottleneck Stability Theorem"
+      ],
+      "recommendedReadings": [
+        "de Berg, Cheong, van Kreveld, Overmars — Computational Geometry (Springer 2008)",
+        "Edelsbrunner & Harer — Computational Topology (AMS 2010)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in geometry_and_tda.py.",
+        "Review lecture presentation in slides/beyond-tda/10-computational-geometry-and-topological-data-analysis.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/09-computational-geometry-and-tda/README.md",
+        "theory": "03-beyond-tda/branches/09-computational-geometry-and-tda/README.md",
+        "python": "03-beyond-tda/branches/09-computational-geometry-and-tda/geometry_and_tda.py",
+        "slides": "slides/beyond-tda/09-computational-geometry-and-tda.html"
+      },
+      "subBranches": [
+        "03-geom-01-discrete-and-computational-geometry",
+        "03-geom-02-topological-data-analysis-and-persistence",
+        "03-geom-03-geometric-deep-learning-and-sheaves"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Computational Geometry and Topological Data Analysis",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-log-01-propositional-proof-complexity",
+      "code": "10.1",
+      "title": "Propositional Proof Complexity",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-log",
+      "recommendedOrder": 63,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Proof Complexity and Verifiable Computation: explores Propositional Proof Complexity with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-log"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Resolution Width-to-Size Relations (Ben-Sasson & Wigderson)",
+        "Sum-Check Protocol & Arithmetization",
+        "PCP Theorem & Low-Degree Testing"
+      ],
+      "recommendedReadings": [
+        "Krajíček — Proof Complexity (Cambridge 2019)",
+        "Arora & Barak — Computational Complexity: A Modern Approach (Cambridge 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Propositional Proof Complexity."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/01-propositional-proof-complexity/README.md",
+        "theory": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/01-propositional-proof-complexity/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Proof Complexity and Verifiable Computation · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-log-02-interactive-proofs-and-pcps",
+      "code": "10.2",
+      "title": "Interactive Proofs and PCPs",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-log",
+      "recommendedOrder": 64,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Proof Complexity and Verifiable Computation: explores Interactive Proofs and PCPs with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-log"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Resolution Width-to-Size Relations (Ben-Sasson & Wigderson)",
+        "Sum-Check Protocol & Arithmetization",
+        "PCP Theorem & Low-Degree Testing"
+      ],
+      "recommendedReadings": [
+        "Krajíček — Proof Complexity (Cambridge 2019)",
+        "Arora & Barak — Computational Complexity: A Modern Approach (Cambridge 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Interactive Proofs and PCPs."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/02-interactive-proofs-and-pcps/README.md",
+        "theory": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/02-interactive-proofs-and-pcps/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Proof Complexity and Verifiable Computation · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-log-03-succinct-arguments-and-snarks",
+      "code": "10.3",
+      "title": "Succinct Arguments and SNARKs",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-log",
+      "recommendedOrder": 65,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Proof Complexity and Verifiable Computation: explores Succinct Arguments and SNARKs with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-log"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Resolution Width-to-Size Relations (Ben-Sasson & Wigderson)",
+        "Sum-Check Protocol & Arithmetization",
+        "PCP Theorem & Low-Degree Testing"
+      ],
+      "recommendedReadings": [
+        "Krajíček — Proof Complexity (Cambridge 2019)",
+        "Arora & Barak — Computational Complexity: A Modern Approach (Cambridge 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Succinct Arguments and SNARKs."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/03-succinct-arguments-and-snarks/README.md",
+        "theory": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/03-succinct-arguments-and-snarks/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Proof Complexity and Verifiable Computation · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-log",
+      "code": "03.10",
+      "title": "Proof Complexity and Verifiable Computation",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 66,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Investigates proof length lower bounds and succinct verification: Resolution lower bounds, cutting planes, Frege systems, IP=PSPACE, the PCP Theorem, and zk-SNARKs.",
+      "prerequisites": [
+        "01-np"
+      ],
+      "unlocks": [
+        "03-log-01-propositional-proof-complexity",
+        "03-log-02-interactive-proofs-and-pcps",
+        "03-log-03-succinct-arguments-and-snarks"
+      ],
+      "nextRecommended": "03-log-01-propositional-proof-complexity",
+      "parallelWith": [],
+      "mathRequired": [
+        "Resolution Width-to-Size Relations (Ben-Sasson & Wigderson)",
+        "Sum-Check Protocol & Arithmetization",
+        "PCP Theorem & Low-Degree Testing"
+      ],
+      "recommendedReadings": [
+        "Krajíček — Proof Complexity (Cambridge 2019)",
+        "Arora & Barak — Computational Complexity: A Modern Approach (Cambridge 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in proof_complexity_and_ip.py.",
+        "Review lecture presentation in slides/beyond-tda/02-proof-complexity-and-verification.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/README.md",
+        "theory": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/README.md",
+        "python": "03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/proof_complexity_and_ip.py",
+        "slides": "slides/beyond-tda/10-proof-complexity-and-verifiable-computation.html"
+      },
+      "subBranches": [
+        "03-log-01-propositional-proof-complexity",
+        "03-log-02-interactive-proofs-and-pcps",
+        "03-log-03-succinct-arguments-and-snarks"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Proof Complexity and Verifiable Computation",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-phys-01-gibbs-measures-and-phase-transitions",
+      "code": "11.1",
+      "title": "Gibbs Measures and Phase Transitions",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-phys",
+      "recommendedOrder": 67,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Statistical Physics and Random Structures: explores Gibbs Measures and Phase Transitions with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-phys"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Markov Chain Coupling & Path Coupling",
+        "Spatial Mixing & Correlation Decay (Weitz)",
+        "Replica Symmetry Breaking & Survey Propagation"
+      ],
+      "recommendedReadings": [
+        "Levin, Peres, Wilmer — Markov Chains and Mixing Times (AMS 2009)",
+        "Mézard & Montanari — Information, Physics, and Computation (Oxford 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Gibbs Measures and Phase Transitions."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/01-gibbs-measures-and-phase-transitions/README.md",
+        "theory": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/01-gibbs-measures-and-phase-transitions/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Statistical Physics and Random Structures · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-phys-02-mcmc-sampling-and-mixing-times",
+      "code": "11.2",
+      "title": "MCMC Sampling and Mixing Times",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-phys",
+      "recommendedOrder": 68,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Statistical Physics and Random Structures: explores MCMC Sampling and Mixing Times with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-phys"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Markov Chain Coupling & Path Coupling",
+        "Spatial Mixing & Correlation Decay (Weitz)",
+        "Replica Symmetry Breaking & Survey Propagation"
+      ],
+      "recommendedReadings": [
+        "Levin, Peres, Wilmer — Markov Chains and Mixing Times (AMS 2009)",
+        "Mézard & Montanari — Information, Physics, and Computation (Oxford 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in MCMC Sampling and Mixing Times."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/02-mcmc-sampling-and-mixing-times/README.md",
+        "theory": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/02-mcmc-sampling-and-mixing-times/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Statistical Physics and Random Structures · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-phys-03-random-graphs-and-percolation",
+      "code": "11.3",
+      "title": "Random Graphs and Percolation",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-phys",
+      "recommendedOrder": 69,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Statistical Physics and Random Structures: explores Random Graphs and Percolation with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-phys"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Markov Chain Coupling & Path Coupling",
+        "Spatial Mixing & Correlation Decay (Weitz)",
+        "Replica Symmetry Breaking & Survey Propagation"
+      ],
+      "recommendedReadings": [
+        "Levin, Peres, Wilmer — Markov Chains and Mixing Times (AMS 2009)",
+        "Mézard & Montanari — Information, Physics, and Computation (Oxford 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Random Graphs and Percolation."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/03-random-graphs-and-percolation/README.md",
+        "theory": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/03-random-graphs-and-percolation/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Statistical Physics and Random Structures · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-phys",
+      "code": "03.11",
+      "title": "Statistical Physics and Random Structures",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 70,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Analyzes algorithmic phase transitions and sampling: Gibbs measures, Ising/Potts spin glasses, Glauber dynamics mixing times, and Erdős-Rényi percolation.",
+      "prerequisites": [
+        "01-rand",
+        "02-sublinear"
+      ],
+      "unlocks": [
+        "03-phys-01-gibbs-measures-and-phase-transitions",
+        "03-phys-02-mcmc-sampling-and-mixing-times",
+        "03-phys-03-random-graphs-and-percolation"
+      ],
+      "nextRecommended": "03-phys-01-gibbs-measures-and-phase-transitions",
+      "parallelWith": [],
+      "mathRequired": [
+        "Markov Chain Coupling & Path Coupling",
+        "Spatial Mixing & Correlation Decay (Weitz)",
+        "Replica Symmetry Breaking & Survey Propagation"
+      ],
+      "recommendedReadings": [
+        "Levin, Peres, Wilmer — Markov Chains and Mixing Times (AMS 2009)",
+        "Mézard & Montanari — Information, Physics, and Computation (Oxford 2009)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in statistical_physics_and_random_structures.py.",
+        "Review lecture presentation in slides/beyond-tda/03-statistical-physics-and-continuous-opt.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/README.md",
+        "theory": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/README.md",
+        "python": "03-beyond-tda/branches/11-statistical-physics-and-random-structures/statistical_physics_and_random_structures.py",
+        "slides": "slides/beyond-tda/11-statistical-physics-and-random-structures.html"
+      },
+      "subBranches": [
+        "03-phys-01-gibbs-measures-and-phase-transitions",
+        "03-phys-02-mcmc-sampling-and-mixing-times",
+        "03-phys-03-random-graphs-and-percolation"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Statistical Physics and Random Structures",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-evolutionary-01-genetic-algorithms-and-eda",
+      "code": "12.1",
+      "title": "Genetic Algorithms and Estimation of Distribution Algorithms",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-evolutionary",
+      "recommendedOrder": 71,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Evolutionary and Nature-Inspired Search: explores Genetic Algorithms and Estimation of Distribution Algorithms with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-evolutionary"
+      ],
+      "unlocks": [
+        "04-evolutionary"
+      ],
+      "nextRecommended": "04-evolutionary",
+      "parallelWith": [],
+      "mathRequired": [
+        "Holland Schema Inequality",
+        "Hajek Logarithmic Cooling Theorem for Simulated Annealing",
+        "Additive & Multiplicative Drift Analysis (Doerr et al.)"
+      ],
+      "recommendedReadings": [
+        "Doerr & Neumann — Theory of Evolutionary Computation (Springer 2020)",
+        "Eiben & Smith — Introduction to Evolutionary Computing (Springer 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Genetic Algorithms and Estimation of Distribution Algorithms."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/01-genetic-algorithms-and-eda/README.md",
+        "theory": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/01-genetic-algorithms-and-eda/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Evolutionary and Nature-Inspired Search · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-evolutionary-02-swarm-intelligence-and-aco",
+      "code": "12.2",
+      "title": "Swarm Intelligence and Ant Colony Optimization",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-evolutionary",
+      "recommendedOrder": 72,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Evolutionary and Nature-Inspired Search: explores Swarm Intelligence and Ant Colony Optimization with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-evolutionary"
+      ],
+      "unlocks": [
+        "04-evolutionary"
+      ],
+      "nextRecommended": "04-evolutionary",
+      "parallelWith": [],
+      "mathRequired": [
+        "Holland Schema Inequality",
+        "Hajek Logarithmic Cooling Theorem for Simulated Annealing",
+        "Additive & Multiplicative Drift Analysis (Doerr et al.)"
+      ],
+      "recommendedReadings": [
+        "Doerr & Neumann — Theory of Evolutionary Computation (Springer 2020)",
+        "Eiben & Smith — Introduction to Evolutionary Computing (Springer 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Swarm Intelligence and Ant Colony Optimization."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/02-swarm-intelligence-and-aco/README.md",
+        "theory": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/02-swarm-intelligence-and-aco/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Evolutionary and Nature-Inspired Search · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-evolutionary-03-theory-of-randomized-search-heuristics",
+      "code": "12.3",
+      "title": "Theory of Randomized Search Heuristics",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-evolutionary",
+      "recommendedOrder": 73,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Evolutionary and Nature-Inspired Search: explores Theory of Randomized Search Heuristics with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-evolutionary"
+      ],
+      "unlocks": [
+        "04-evolutionary"
+      ],
+      "nextRecommended": "04-evolutionary",
+      "parallelWith": [],
+      "mathRequired": [
+        "Holland Schema Inequality",
+        "Hajek Logarithmic Cooling Theorem for Simulated Annealing",
+        "Additive & Multiplicative Drift Analysis (Doerr et al.)"
+      ],
+      "recommendedReadings": [
+        "Doerr & Neumann — Theory of Evolutionary Computation (Springer 2020)",
+        "Eiben & Smith — Introduction to Evolutionary Computing (Springer 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Theory of Randomized Search Heuristics."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/03-theory-of-randomized-search-heuristics/README.md",
+        "theory": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/03-theory-of-randomized-search-heuristics/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Evolutionary and Nature-Inspired Search · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-evolutionary",
+      "code": "03.12",
+      "title": "Evolutionary and Nature-Inspired Search",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 74,
+      "tracks": [
+        "all",
+        "randomized-sublinear"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Black-box optimization and stochastic search: Genetic Algorithms, Holland Schema Theorem, Covariance Matrix Adaptation (CMA-ES), Simulated Annealing, and Ant Colony Optimization.",
+      "prerequisites": [
+        "01-greedy",
+        "01-rand"
+      ],
+      "unlocks": [
+        "03-evolutionary-01-genetic-algorithms-and-eda",
+        "03-evolutionary-02-swarm-intelligence-and-aco",
+        "03-evolutionary-03-theory-of-randomized-search-heuristics"
+      ],
+      "nextRecommended": "03-evolutionary-01-genetic-algorithms-and-eda",
+      "parallelWith": [],
+      "mathRequired": [
+        "Holland Schema Inequality",
+        "Hajek Logarithmic Cooling Theorem for Simulated Annealing",
+        "Additive & Multiplicative Drift Analysis (Doerr et al.)"
+      ],
+      "recommendedReadings": [
+        "Doerr & Neumann — Theory of Evolutionary Computation (Springer 2020)",
+        "Eiben & Smith — Introduction to Evolutionary Computing (Springer 2015)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in evolutionary_algorithms.py.",
+        "Review lecture presentation in slides/beyond-tda/06-biology-and-evolutionary-metaheuristics.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/README.md",
+        "theory": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/README.md",
+        "python": "03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/evolutionary_algorithms.py",
+        "slides": "slides/beyond-tda/12-evolutionary-and-nature-inspired-search.html"
+      },
+      "subBranches": [
+        "03-evolutionary-01-genetic-algorithms-and-eda",
+        "03-evolutionary-02-swarm-intelligence-and-aco",
+        "03-evolutionary-03-theory-of-randomized-search-heuristics"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Evolutionary and Nature-Inspired Search",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-cogsci-01-markov-decision-processes-and-rl",
+      "code": "13.1",
+      "title": "Markov Decision Processes and Reinforcement Learning",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-cogsci",
+      "recommendedOrder": 75,
+      "tracks": [
+        "all",
+        "games-online"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Cognitive Science and Reinforcement Learning: explores Markov Decision Processes and Reinforcement Learning with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-cogsci"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Bellman Contraction in l_infty Norm",
+        "Regret Lower Bounds Theta(sqrt(KT))",
+        "Dense Associative Memory & Transformer Attention Equivalence"
+      ],
+      "recommendedReadings": [
+        "Sutton & Barto — Reinforcement Learning: An Introduction (MIT Press 2018)",
+        "Lattimore & Szepesvári — Bandit Algorithms (Cambridge 2020)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Markov Decision Processes and Reinforcement Learning."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/01-markov-decision-processes-and-rl/README.md",
+        "theory": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/01-markov-decision-processes-and-rl/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Cognitive Science and Reinforcement Learning · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-cogsci-02-neural-associative-memories-and-energy",
+      "code": "13.2",
+      "title": "Neural Associative Memories and Energy Models",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-cogsci",
+      "recommendedOrder": 76,
+      "tracks": [
+        "all",
+        "games-online"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Cognitive Science and Reinforcement Learning: explores Neural Associative Memories and Energy Models with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-cogsci"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Bellman Contraction in l_infty Norm",
+        "Regret Lower Bounds Theta(sqrt(KT))",
+        "Dense Associative Memory & Transformer Attention Equivalence"
+      ],
+      "recommendedReadings": [
+        "Sutton & Barto — Reinforcement Learning: An Introduction (MIT Press 2018)",
+        "Lattimore & Szepesvári — Bandit Algorithms (Cambridge 2020)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Neural Associative Memories and Energy Models."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/02-neural-associative-memories-and-energy/README.md",
+        "theory": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/02-neural-associative-memories-and-energy/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Cognitive Science and Reinforcement Learning · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-cogsci-03-multi-agent-learning-and-game-dynamics",
+      "code": "13.3",
+      "title": "Multi-Agent Learning and Game Dynamics",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-cogsci",
+      "recommendedOrder": 77,
+      "tracks": [
+        "all",
+        "games-online"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Cognitive Science and Reinforcement Learning: explores Multi-Agent Learning and Game Dynamics with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-cogsci"
+      ],
+      "unlocks": [
+        "04-ds-online"
+      ],
+      "nextRecommended": "04-ds-online",
+      "parallelWith": [],
+      "mathRequired": [
+        "Bellman Contraction in l_infty Norm",
+        "Regret Lower Bounds Theta(sqrt(KT))",
+        "Dense Associative Memory & Transformer Attention Equivalence"
+      ],
+      "recommendedReadings": [
+        "Sutton & Barto — Reinforcement Learning: An Introduction (MIT Press 2018)",
+        "Lattimore & Szepesvári — Bandit Algorithms (Cambridge 2020)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Multi-Agent Learning and Game Dynamics."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/03-multi-agent-learning-and-game-dynamics/README.md",
+        "theory": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/03-multi-agent-learning-and-game-dynamics/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Cognitive Science and Reinforcement Learning · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-cogsci",
+      "code": "03.13",
+      "title": "Cognitive Science and Reinforcement Learning",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 78,
+      "tracks": [
+        "all",
+        "games-online"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "Adaptive decision making under uncertainty: Markov Decision Processes (MDPs), Bellman contractions, Multi-Armed Bandits (UCB1, EXP3), Modern Hopfield networks, and MARL.",
+      "prerequisites": [
+        "01-dp",
+        "02-online"
+      ],
+      "unlocks": [
+        "03-cogsci-01-markov-decision-processes-and-rl",
+        "03-cogsci-02-neural-associative-memories-and-energy",
+        "03-cogsci-03-multi-agent-learning-and-game-dynamics"
+      ],
+      "nextRecommended": "03-cogsci-01-markov-decision-processes-and-rl",
+      "parallelWith": [],
+      "mathRequired": [
+        "Bellman Contraction in l_infty Norm",
+        "Regret Lower Bounds Theta(sqrt(KT))",
+        "Dense Associative Memory & Transformer Attention Equivalence"
+      ],
+      "recommendedReadings": [
+        "Sutton & Barto — Reinforcement Learning: An Introduction (MIT Press 2018)",
+        "Lattimore & Szepesvári — Bandit Algorithms (Cambridge 2020)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in cognitive_and_rl.py.",
+        "Review lecture presentation in slides/beyond-tda/09-cognitive-science-and-reinforcement-learning.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/README.md",
+        "theory": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/README.md",
+        "python": "03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/cognitive_and_rl.py",
+        "slides": "slides/beyond-tda/13-cognitive-science-and-reinforcement-learning.html"
+      },
+      "subBranches": [
+        "03-cogsci-01-markov-decision-processes-and-rl",
+        "03-cogsci-02-neural-associative-memories-and-energy",
+        "03-cogsci-03-multi-agent-learning-and-game-dynamics"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Cognitive Science and Reinforcement Learning",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-computability-01-turing-machines-and-undecidability",
+      "code": "14.1",
+      "title": "Turing Machines and Undecidability",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-computability",
+      "recommendedOrder": 79,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Computability Theory and Mathematical Logic: explores Turing Machines and Undecidability with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-computability"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Cantor Diagonalization & Turing Reducibility",
+        "Arithmetical Hierarchy (Sigma_n, Pi_n, Delta_n)",
+        "Gödel Numbering & Fixpoint Lemma"
+      ],
+      "recommendedReadings": [
+        "Sipser — Introduction to the Theory of Computation (Cengage 2012)",
+        "Soare — Turing Computability: Theory and Applications (Springer 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Turing Machines and Undecidability."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/01-turing-machines-and-undecidability/README.md",
+        "theory": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/01-turing-machines-and-undecidability/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Computability Theory and Mathematical Logic · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-computability-02-arithmetical-hierarchy-and-reducibility",
+      "code": "14.2",
+      "title": "Arithmetical Hierarchy and Reducibility",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-computability",
+      "recommendedOrder": 80,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Computability Theory and Mathematical Logic: explores Arithmetical Hierarchy and Reducibility with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-computability"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Cantor Diagonalization & Turing Reducibility",
+        "Arithmetical Hierarchy (Sigma_n, Pi_n, Delta_n)",
+        "Gödel Numbering & Fixpoint Lemma"
+      ],
+      "recommendedReadings": [
+        "Sipser — Introduction to the Theory of Computation (Cengage 2012)",
+        "Soare — Turing Computability: Theory and Applications (Springer 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Arithmetical Hierarchy and Reducibility."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/02-arithmetical-hierarchy-and-reducibility/README.md",
+        "theory": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/02-arithmetical-hierarchy-and-reducibility/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Computability Theory and Mathematical Logic · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-computability-03-godel-incompleteness-and-model-theory",
+      "code": "14.3",
+      "title": "Gödel Incompleteness and Model Theory",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "parentBranchId": "03-computability",
+      "recommendedOrder": 81,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1500,
+      "whyLearnFirst": "Specialized sub-branch of Computability Theory and Mathematical Logic: explores Gödel Incompleteness and Model Theory with rigorous theoretical formulations and proofs.",
+      "prerequisites": [
+        "03-computability"
+      ],
+      "unlocks": [
+        "04-barriers"
+      ],
+      "nextRecommended": "04-barriers",
+      "parallelWith": [],
+      "mathRequired": [
+        "Cantor Diagonalization & Turing Reducibility",
+        "Arithmetical Hierarchy (Sigma_n, Pi_n, Delta_n)",
+        "Gödel Numbering & Fixpoint Lemma"
+      ],
+      "recommendedReadings": [
+        "Sipser — Introduction to the Theory of Computation (Cengage 2012)",
+        "Soare — Turing Computability: Theory and Applications (Springer 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Master the formal theorems, definitions, and invariant guarantees in Gödel Incompleteness and Model Theory."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/03-godel-incompleteness-and-model-theory/README.md",
+        "theory": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/03-godel-incompleteness-and-model-theory/README.md"
+      },
+      "layer": 3,
+      "layerTitle": "Layer 3: Computability Theory and Mathematical Logic · Sub-Branch",
+      "rarity": "Level 4 · Specialized Sub-Branch Investigation",
+      "rarityScore": 4
+    },
+    {
+      "id": "03-computability",
+      "code": "03.14",
+      "title": "Computability Theory and Mathematical Logic",
+      "stage": "03-beyond-tda",
+      "stageLabel": "Stage 03: Disciplinary Multiverse",
+      "recommendedOrder": 82,
+      "tracks": [
+        "all",
+        "complexity-lowerbounds"
+      ],
+      "x": 900,
+      "y": 1200,
+      "whyLearnFirst": "The ultimate boundaries of computation: Turing machines, the Halting Problem, Rice's Theorem, Post's Problem & Arithmetical Hierarchy, and Gödel's Incompleteness Theorems.",
+      "prerequisites": [
+        "00-math",
+        "01-np"
+      ],
+      "unlocks": [
+        "03-computability-01-turing-machines-and-undecidability",
+        "03-computability-02-arithmetical-hierarchy-and-reducibility",
+        "03-computability-03-godel-incompleteness-and-model-theory"
+      ],
+      "nextRecommended": "03-computability-01-turing-machines-and-undecidability",
+      "parallelWith": [],
+      "mathRequired": [
+        "Cantor Diagonalization & Turing Reducibility",
+        "Arithmetical Hierarchy (Sigma_n, Pi_n, Delta_n)",
+        "Gödel Numbering & Fixpoint Lemma"
+      ],
+      "recommendedReadings": [
+        "Sipser — Introduction to the Theory of Computation (Cengage 2012)",
+        "Soare — Turing Computability: Theory and Applications (Springer 2016)"
+      ],
+      "practiceBeforeAdvancing": [
+        "Implement and verify companion algorithms in computability_and_logic.py.",
+        "Review lecture presentation in slides/beyond-tda/01-game-theory-information-and-computability.html."
+      ],
+      "resources": {
+        "readme": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/README.md",
+        "theory": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/README.md",
+        "python": "03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/computability_and_logic.py",
+        "slides": "slides/beyond-tda/14-computability-theory-and-mathematical-logic.html"
+      },
+      "subBranches": [
+        "03-computability-01-turing-machines-and-undecidability",
+        "03-computability-02-arithmetical-hierarchy-and-reducibility",
+        "03-computability-03-godel-incompleteness-and-model-theory"
+      ],
+      "layer": 3,
+      "layerTitle": "Layer 3: Multiverse Discipline · Computability Theory and Mathematical Logic",
+      "rarity": "Level 4 · Specialized Disciplinary Nexus",
+      "rarityScore": 4
+    },
+    {
+      "id": "04-flows-sssp",
+      "code": "04.1",
+      "title": "Modern Graph & Flow Algorithms",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 83,
+      "tracks": [
+        "all"
+      ],
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Almost-linear time decremental min-cost flows (STOC 2026), sub-sorting single-source shortest paths (STOC 2024 / STOC 2025), and universal optimality of Dijkstra (FOCS 2024).",
+      "prerequisites": [
+        "02-flows-ipm",
+        "03-opt"
+      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
+      "mathRequired": [
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
+      ],
+      "recommendedReadings": [
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Replicate core lemmas documented in 04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md",
+        "theory": "04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      },
+      "layer": 4,
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Modern Graph & Flow Algorithms",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
+      "rarityScore": 5
+    },
+    {
+      "id": "04-space",
+      "code": "04.2",
+      "title": "Space-Bounded & Catalytic Computing",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 84,
+      "tracks": [
+        "all"
+      ],
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Tree Evaluation in space O(log n * log log n) via catalytic computing (Cook & Mertz, STOC 2024) and time-space tradeoffs via square-root space simulation (Williams, STOC 2025).",
+      "prerequisites": [
+        "01-np",
+        "03-computability"
+      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
+      "mathRequired": [
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
+      ],
+      "recommendedReadings": [
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Replicate core lemmas documented in 04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md",
+        "theory": "04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      },
+      "layer": 4,
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Space-Bounded & Catalytic Computing",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
+      "rarityScore": 5
+    },
+    {
+      "id": "04-hdx",
+      "code": "04.3",
+      "title": "High-Dimensional Expanders & Quantum Coding",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 85,
+      "tracks": [
+        "all"
+      ],
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Resolution of the c^3-locally testable codes (c^3-LTC) and good quantum LDPC code conjectures via high-dimensional expanders (Panteleev & Kalachev, Dinur et al.).",
+      "prerequisites": [
+        "03-quantum",
+        "03-info",
+        "03-algebra"
+      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
+      "mathRequired": [
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
+      ],
+      "recommendedReadings": [
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Replicate core lemmas documented in 04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md",
+        "theory": "04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      },
+      "layer": 4,
+      "layerTitle": "Layer 4: Doctoral Research Frontier · High-Dimensional Expanders & Quantum Coding",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
+      "rarityScore": 5
+    },
+    {
+      "id": "04-ds-online",
+      "code": "04.4",
+      "title": "Modern Data Structures & Online Optimization",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 86,
+      "tracks": [
+        "all"
+      ],
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Optimal open-addressing hash tables breaking Yao's 1985 conjecture (Bender et al., FOCS 2024) and smoothed online learning lower bounds (Ahmadi et al., FOCS 2025 Best Paper).",
+      "prerequisites": [
+        "00-ds",
+        "02-online",
+        "03-econ"
+      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
+      "mathRequired": [
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
+      ],
+      "recommendedReadings": [
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Replicate core lemmas documented in 04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md",
+        "theory": "04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      },
+      "layer": 4,
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Modern Data Structures & Online Optimization",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
+      "rarityScore": 5
+    },
+    {
+      "id": "04-barriers",
+      "code": "04.5",
+      "title": "Complexity Barriers & Circuit Lower Bounds",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 87,
+      "tracks": [
+        "all"
+      ],
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "The meta-mathematics of intractability: Relativization (Baker-Gill-Solovay), Natural Proofs (Razborov-Rudich), Algebrization (Aaronson-Wigderson), and Geometric Complexity Theory (Mulmuley-Sohoni).",
+      "prerequisites": [
+        "01-np",
+        "03-log",
+        "03-computability"
+      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
+      "mathRequired": [
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
+      ],
+      "recommendedReadings": [
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Replicate core lemmas documented in 04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md",
+        "theory": "04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      },
+      "layer": 4,
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Complexity Barriers & Circuit Lower Bounds",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
+      "rarityScore": 5
+    },
+    {
+      "id": "04-quantum",
+      "code": "04.6",
+      "title": "Quantum Algorithms & Counting Complexity",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 88,
+      "tracks": [
+        "all"
+      ],
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Quantum Singular Value Transformation (QSVT), Hamiltonian complexity, holographic counting, and quantum vs classical query complexity separations.",
+      "prerequisites": [
+        "03-quantum"
+      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
+      "mathRequired": [
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
+      ],
+      "recommendedReadings": [
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Replicate core lemmas documented in 04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md."
       ],
       "resources": {
         "readme": "04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md",
         "theory": "04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md",
-        "problems": "04-research-frontier/open-problems/README.md",
-        "solutions": "04-research-frontier/research-papers/README.md",
-        "python": "03-beyond-tda/other-fields/other_fields_algorithms.py",
-        "slides": "slides/beyond-tda/04-quantum-algorithms-and-computational-algebra.html"
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
       },
       "layer": 4,
-      "layerTitle": "Layer 4: Doctoral Frontier & Unresolved Research Challenges",
-      "rarity": "Level 5 · Doctoral Research Frontier & Unresolved Challenge Preparation",
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Quantum Algorithms & Counting Complexity",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
       "rarityScore": 5
     },
     {
-      "id": "04-phd",
-      "code": "04.07",
-      "title": "Open Problems Catalogue & PhD Research Pathways",
+      "id": "04-evolutionary",
+      "code": "04.7",
+      "title": "Evolutionary & Metaheuristic Complexity",
       "stage": "04-research-frontier",
       "stageLabel": "Stage 04: Research Frontier",
-      "recommendedOrder": 41,
+      "recommendedOrder": 89,
       "tracks": [
-        "all",
-        "graphs-flows",
-        "complexity-lowerbounds",
-        "approx-convex",
-        "randomized-sublinear",
-        "games-online"
+        "all"
       ],
-      "x": 1440,
-      "y": 450,
-      "whyLearnFirst": "Synthesizes the entire curriculum into structured PhD preparation roadmaps, separating resolved milestones from genuine open problems and starter research questions.",
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Drift analysis on non-convex fitness landscapes, runtime bounds for crossover-driven search, and theoretical limits of randomized search heuristics.",
       "prerequisites": [
-        "04-flows-sssp",
-        "04-space",
-        "04-hdx",
-        "04-ds-online",
-        "04-barriers",
-        "04-quantum"
+        "03-evolutionary"
       ],
       "unlocks": [],
-      "nextRecommended": null,
+      "nextRecommended": "04-phd-pathways",
       "parallelWith": [],
       "mathRequired": [
-        "Specialization-Specific Graduate Mathematics"
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
       ],
       "recommendedReadings": [
-        "04-research-frontier/open-problems/README.md",
-        "04-research-frontier/phd-pathways/README.md",
-        "docs/bibliography.md"
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md"
       ],
       "practiceBeforeAdvancing": [
-        "Reconstruct the main theorem and proof architecture of 3 frontier papers in your chosen specialization.",
-        "Formulate a concrete, well-scoped open sub-question (e.g., tightening a polylog factor, extending a static bound to decremental updates, or testing an integrality gap on a restricted graph family)."
+        "Replicate core lemmas documented in 04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md",
+        "theory": "04-research-frontier/research-areas/evolutionary-and-metaheuristic-complexity.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      },
+      "layer": 4,
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Evolutionary & Metaheuristic Complexity",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
+      "rarityScore": 5
+    },
+    {
+      "id": "04-open-problems",
+      "code": "04.8",
+      "title": "Millennium Open Problems Catalogue",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 90,
+      "tracks": [
+        "all"
+      ],
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Rigorous dossier of the major unresolved scientific barriers in theoretical computer science with explicit separation between proven theorems and open frontiers.",
+      "prerequisites": [
+        "04-barriers",
+        "04-flows-sssp"
+      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
+      "mathRequired": [
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
+      ],
+      "recommendedReadings": [
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/open-problems/README.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Replicate core lemmas documented in 04-research-frontier/open-problems/README.md."
+      ],
+      "resources": {
+        "readme": "04-research-frontier/open-problems/README.md",
+        "theory": "04-research-frontier/open-problems/README.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
+      },
+      "layer": 4,
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Millennium Open Problems Catalogue",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
+      "rarityScore": 5
+    },
+    {
+      "id": "04-phd-pathways",
+      "code": "04.9",
+      "title": "Doctoral Pathways & Research Methodologies",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 91,
+      "tracks": [
+        "all"
+      ],
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Structured doctoral research syllabus, thesis topic selection, literature replication standards, and peer review methodologies.",
+      "prerequisites": [
+        "04-open-problems"
+      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
+      "mathRequired": [
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
+      ],
+      "recommendedReadings": [
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/phd-pathways/README.md"
+      ],
+      "practiceBeforeAdvancing": [
+        "Replicate core lemmas documented in 04-research-frontier/phd-pathways/README.md."
       ],
       "resources": {
         "readme": "04-research-frontier/phd-pathways/README.md",
-        "theory": "04-research-frontier/open-problems/README.md",
-        "problems": "04-research-frontier/open-problems/README.md",
-        "solutions": "04-research-frontier/research-papers/paper-reading-notes.md",
-        "python": "python/benchmarks/triangular_pyramid_dp.py",
-        "slides": "slides/research-frontier/02-millennium-frontiers-and-barriers.html"
+        "theory": "04-research-frontier/phd-pathways/README.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
       },
       "layer": 4,
-      "layerTitle": "Layer 4: Doctoral Frontier & Unresolved Research Challenges",
-      "rarity": "Level 5 · Doctoral Research Frontier & Unresolved Challenge Preparation",
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Doctoral Pathways & Research Methodologies",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
       "rarityScore": 5
     },
     {
-      "id": "03-proof-complexity",
-      "code": "03.06",
-      "title": "Proof Complexity, Interactive Proofs & PCP Theorem",
-      "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA (Multiverse Nexus)",
-      "recommendedOrder": 31,
+      "id": "04-research-papers",
+      "code": "04.10",
+      "title": "Landmark Papers & Primary Literature Replication",
+      "stage": "04-research-frontier",
+      "stageLabel": "Stage 04: Research Frontier",
+      "recommendedOrder": 92,
       "tracks": [
-        "all",
-        "complexity-lowerbounds"
+        "all"
       ],
-      "whyLearnFirst": "Establishes that NP = coNP iff polynomial propositional proof systems exist, arithmetizes logic for interactive verification (IP = PSPACE), and equates proof verification to inapproximability via the PCP theorem.",
+      "x": 900,
+      "y": 1900,
+      "whyLearnFirst": "Annotated reading notes, verified DOIs, algorithmic replications, and proof walkthroughs of landmark STOC, FOCS, and SODA publications.",
       "prerequisites": [
-        "01-np",
-        "01-rand",
-        "02-sdp-sos"
+        "04-phd-pathways"
       ],
-      "unlocks": [
-        "04-barriers",
-        "04-phd"
-      ],
-      "nextRecommended": "03-stat-phys",
-      "parallelWith": [
-        "03-computability"
-      ],
+      "unlocks": [],
+      "nextRecommended": "04-phd-pathways",
+      "parallelWith": [],
       "mathRequired": [
-        "Propositional Logic & Tautologies",
-        "Polynomial Rings & Ideal Membership",
-        "Finite Field Arithmetization",
-        "Expander Graphs & Spectral Gaps"
+        "Contemporary STOC/FOCS Proof Techniques",
+        "Barrier Frameworks & Concentration Inequalities"
       ],
       "recommendedReadings": [
-        "Arora & Barak — Computational Complexity: A Modern Approach (Chapters 8, 11)",
-        "Krajíček — Proof Complexity (Cambridge University Press)",
-        "Dinur — The PCP Theorem by Gap Amplification (J. ACM 2007)"
+        "Landmark STOC 2024–2026 and FOCS 2024–2025 conference proceedings",
+        "04-research-frontier/research-papers/README.md"
       ],
       "practiceBeforeAdvancing": [
-        "Construct an explicit resolution refutation tree for the Pigeonhole Principle.",
-        "Trace the LFKN Sum-Check protocol on a low-degree polynomial over a finite field.",
-        "Derive the sound gap amplification under expander random walks in Dinur's PCP proof."
+        "Replicate core lemmas documented in 04-research-frontier/research-papers/README.md."
       ],
       "resources": {
-        "readme": "03-beyond-tda/branches/09-proof-complexity-and-interactive-proofs.md",
-        "theory": "03-beyond-tda/branches/09-proof-complexity-and-interactive-proofs.md",
-        "problems": "03-beyond-tda/branches/09-proof-complexity-and-interactive-proofs.md",
-        "solutions": "03-beyond-tda/branches/09-proof-complexity-and-interactive-proofs.md",
-        "python": "01-core-tda/reductions-and-complexity/python/reductions_and_2sat.py",
-        "slides": "slides/beyond-tda/02-proof-complexity-and-verification.html"
+        "readme": "04-research-frontier/research-papers/README.md",
+        "theory": "04-research-frontier/research-papers/README.md",
+        "python": "04-research-frontier/frontier_replications.py",
+        "slides": "slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html"
       },
-      "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
-      "rarityScore": 4,
-      "x": 900,
-      "y": 230
-    },
-    {
-      "id": "03-stat-phys",
-      "code": "03.07",
-      "title": "Statistical Physics, Spin Glasses & Random Structures",
-      "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA (Multiverse Nexus)",
-      "recommendedOrder": 32,
-      "tracks": [
-        "all",
-        "randomized-sublinear",
-        "complexity-lowerbounds"
-      ],
-      "whyLearnFirst": "Recasts discrete combinatorial optimization as zero-temperature spin-glass ground states, explaining algorithmic failure through geometric phase transitions (clustering, freezing) and the Overlap Gap Property.",
-      "prerequisites": [
-        "01-rand",
-        "02-streaming",
-        "02-sublinear"
-      ],
-      "unlocks": [
-        "04-hdx",
-        "04-phd"
-      ],
-      "nextRecommended": "03-continuous-opt",
-      "parallelWith": [
-        "03-info"
-      ],
-      "mathRequired": [
-        "Gibbs-Boltzmann Measures & Partition Functions",
-        "Markov Chain Mixing & Cheeger Conductance",
-        "Cavity Method & Bethe Free Energy",
-        "Overlap Gap Property (OGP)"
-      ],
-      "recommendedReadings": [
-        "Mézard & Montanari — Information, Physics, and Computation (Oxford University Press)",
-        "Levin & Peres — Markov Chains and Mixing Times (AMS)",
-        "Ding, Sly & Sun — Proof of the Satisfiability Conjecture for Large k (Annals of Math 2015)"
-      ],
-      "practiceBeforeAdvancing": [
-        "Derive the transfer matrix and partition function of the 1D Ising chain.",
-        "Apply Moser-Tardos entropy compression to algorithmic Lovász Local Lemma.",
-        "Prove rapid mixing of Glauber dynamics up to the uniqueness threshold on trees."
-      ],
-      "resources": {
-        "readme": "03-beyond-tda/branches/10-statistical-physics-and-random-structures.md",
-        "theory": "03-beyond-tda/branches/10-statistical-physics-and-random-structures.md",
-        "problems": "03-beyond-tda/branches/10-statistical-physics-and-random-structures.md",
-        "solutions": "03-beyond-tda/branches/10-statistical-physics-and-random-structures.md",
-        "python": "01-core-tda/randomized-algorithms/python/randomized_algorithms.py",
-        "slides": "slides/beyond-tda/03-statistical-physics-and-continuous-opt.html"
-      },
-      "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
-      "rarityScore": 4,
-      "x": 900,
-      "y": 410
-    },
-    {
-      "id": "03-continuous-opt",
-      "code": "03.08",
-      "title": "Continuous Optimization & Information Geometry",
-      "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA (Multiverse Nexus)",
-      "recommendedOrder": 33,
-      "tracks": [
-        "all",
-        "approx-convex",
-        "graphs-flows"
-      ],
-      "whyLearnFirst": "Bridges combinatorial algorithms with differential geometry: self-concordant interior point methods, Riemannian gradient descent on matrix manifolds, natural gradients, and Wasserstein gradient flows.",
-      "prerequisites": [
-        "01-lp",
-        "02-flows-ipm",
-        "02-sdp-sos"
-      ],
-      "unlocks": [
-        "04-flows-sssp",
-        "04-phd"
-      ],
-      "nextRecommended": "03-formal-verif",
-      "parallelWith": [
-        "02-flows-ipm"
-      ],
-      "mathRequired": [
-        "Self-Concordant Barriers & Dikin Ellipsoids",
-        "Riemannian Manifolds & Retractions",
-        "Fisher Information Metric & Amari Connections",
-        "Wasserstein Distance & Otto Calculus"
-      ],
-      "recommendedReadings": [
-        "Nesterov & Nemirovski — Interior-Point Polynomial Algorithms in Convex Programming (SIAM)",
-        "Absil, Mahony & Sepulchre — Optimization Algorithms on Matrix Manifolds (Princeton)",
-        "Amari — Information Geometry and Its Applications (Springer)"
-      ],
-      "practiceBeforeAdvancing": [
-        "Prove quadratic local convergence of damped Newton steps under self-concordance.",
-        "Compute the Riemannian gradient and retraction on the Stiefel manifold St(p, n).",
-        "Derive Entropic Mirror Descent regret bound via the Bregman Three-Point Identity."
-      ],
-      "resources": {
-        "readme": "03-beyond-tda/branches/11-continuous-optimization-and-information-geometry.md",
-        "theory": "03-beyond-tda/branches/11-continuous-optimization-and-information-geometry.md",
-        "problems": "03-beyond-tda/branches/11-continuous-optimization-and-information-geometry.md",
-        "solutions": "03-beyond-tda/branches/11-continuous-optimization-and-information-geometry.md",
-        "python": "01-core-tda/linear-programming/python/simplex_and_duality.py",
-        "slides": "slides/beyond-tda/03-statistical-physics-and-continuous-opt.html"
-      },
-      "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
-      "rarityScore": 4,
-      "x": 900,
-      "y": 590
-    },
-    {
-      "id": "03-formal-verif",
-      "code": "03.09",
-      "title": "Formal Verification & Automated Reasoning",
-      "stage": "03-beyond-tda",
-      "stageLabel": "Stage 03: Beyond TDA (Multiverse Nexus)",
-      "recommendedOrder": 34,
-      "tracks": [
-        "all",
-        "complexity-lowerbounds"
-      ],
-      "whyLearnFirst": "Eliminates reliance on empirical testing by producing mechanically checked mathematical certificates: DPLL(T) SMT engines, abstract interpretation, Separation Logic, and interactive theorem provers (Lean 4, Coq).",
-      "prerequisites": [
-        "01-bt",
-        "01-np",
-        "03-computability"
-      ],
-      "unlocks": [
-        "04-phd"
-      ],
-      "nextRecommended": "04-flows-sssp",
-      "parallelWith": [
-        "03-computability"
-      ],
-      "mathRequired": [
-        "Floyd-Hoare Logic & Weakest Preconditions",
-        "DPLL(T) & Nelson-Oppen Equality Sharing",
-        "Complete Lattices & Galois Connections",
-        "Separation Logic & Heap Semantics",
-        "Curry-Howard Isomorphism & Dependent Types"
-      ],
-      "recommendedReadings": [
-        "Kroening & Strichman — Decision Procedures: An Algorithmic Point of View (Springer)",
-        "Cousot & Cousot — Abstract Interpretation (ACM 1977)",
-        "Pierce et al. — Software Foundations (University of Pennsylvania)"
-      ],
-      "practiceBeforeAdvancing": [
-        "Synthesize loop invariants for numerical division via Floyd-Hoare logic.",
-        "Execute Nelson-Oppen theory combination combining EUF and Linear Real Arithmetic.",
-        "Prove memory safety of in-place linked list reversal via Separation Logic frame rules."
-      ],
-      "resources": {
-        "readme": "03-beyond-tda/branches/12-formal-verification-and-automated-reasoning.md",
-        "theory": "03-beyond-tda/branches/12-formal-verification-and-automated-reasoning.md",
-        "problems": "03-beyond-tda/branches/12-formal-verification-and-automated-reasoning.md",
-        "solutions": "03-beyond-tda/branches/12-formal-verification-and-automated-reasoning.md",
-        "python": "01-core-tda/reductions-and-complexity/python/reductions_and_2sat.py",
-        "slides": "slides/beyond-tda/02-proof-complexity-and-verification.html"
-      },
-      "layer": 3,
-      "layerTitle": "Layer 3: Cross-Disciplinary Multiverse Nexus",
-      "rarity": "Level 3 · Multiverse Nexus & Specialized Disciplinary Crossings",
-      "rarityScore": 4,
-      "x": 900,
-      "y": 900
+      "layer": 4,
+      "layerTitle": "Layer 4: Doctoral Research Frontier · Landmark Papers & Primary Literature Replication",
+      "rarity": "Level 5 · Doctoral Research Preparation & Frontier Exploration",
+      "rarityScore": 5
     }
   ]
 }

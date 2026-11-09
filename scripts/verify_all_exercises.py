@@ -58,6 +58,11 @@ STAGE_CONFIGS = {
         "dir": ROOT / "02-advanced-tda",
         "expected_blocks": 165,
     },
+    "03": {
+        "name": "Stage 03 (Beyond TDA — Multiverse Branches)",
+        "dir": ROOT / "03-beyond-tda" / "branches",
+        "expected_blocks": 98,
+    },
 }
 
 BLOCK_RE = re.compile(r"```python\n(.*?)```", re.DOTALL)
@@ -115,6 +120,16 @@ def setup_environment(root: pathlib.Path) -> None:
                 paths.append(str(m))
                 if (m / "python").is_dir():
                     paths.append(str(m / "python"))
+
+    # Add Stage 03 branches and python files
+    stage03 = root / "03-beyond-tda" / "branches"
+    if stage03.is_dir():
+        paths.append(str(stage03))
+        for b in sorted(stage03.iterdir()):
+            if b.is_dir():
+                paths.append(str(b))
+                if (b / "python").is_dir():
+                    paths.append(str(b / "python"))
 
     for p in reversed(paths):
         if p not in sys.path:
@@ -219,6 +234,12 @@ def verify_module(
         if n_sol != 15:
             placeholder_errors.append(f"{module_name}: expected 15 solutions in solutions.md, found {n_sol}")
 
+    # Specific Stage 03 contract verification: exactly 7 solutions (L0 to L6)
+    if stage_id == "03":
+        n_sol = len(re.findall(r"^### Solution \d+", sol_text, re.MULTILINE))
+        if n_sol != 7:
+            placeholder_errors.append(f"{module_name}: expected 7 solutions in solutions.md, found {n_sol}")
+
     passed = 0
     execution_errors: list[str] = []
 
@@ -264,10 +285,10 @@ def verify_module(
 
 def discover_solution_files(stages: Sequence[str] | None = None) -> list[tuple[str, pathlib.Path]]:
     """Returns sorted list of (stage_id, file_path) for all selected stages."""
-    target_stages = list(stages) if stages else ["00", "01", "02"]
+    target_stages = list(stages) if stages else ["00", "01", "02", "03"]
     discovered: list[tuple[str, pathlib.Path]] = []
 
-    for sid in ["00", "01", "02"]:
+    for sid in ["00", "01", "02", "03"]:
         if sid not in target_stages:
             continue
         cfg = STAGE_CONFIGS.get(sid)
@@ -338,8 +359,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--stage",
         "-s",
         nargs="+",
-        choices=["00", "01", "02"],
-        help="Filter by stages: 00 (prerequisites), 01 (core TDA), 02 (advanced TDA)",
+        choices=["00", "01", "02", "03"],
+        help="Filter by stages: 00 (prerequisites), 01 (core TDA), 02 (advanced TDA), 03 (beyond TDA)",
     )
     parser.add_argument(
         "--filter",

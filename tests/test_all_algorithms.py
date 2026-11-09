@@ -1228,7 +1228,7 @@ class TestCurriculumTools(unittest.TestCase):
         self.assertGreaterEqual(len(refs), 100)
 
         slides_count = ic.count_slides()
-        self.assertEqual(slides_count, 47)
+        self.assertEqual(slides_count, 61)
 
     def test_all_study_path_resources_exist(self):
         import json
@@ -1254,9 +1254,9 @@ class TestUniversalExerciseVerification(unittest.TestCase):
         sys.path.insert(0, str(script_path.parent))
         import verify_all_exercises as vae
 
-        res = vae.run_verification(stages=["00", "01", "02"], verbose=False)
+        res = vae.run_verification(stages=["00", "01", "02", "03"], verbose=False)
         self.assertTrue(res["all_passed"], f"Universal exercise failures: {res['errors']}")
-        self.assertGreaterEqual(res["total_blocks"], 219)
+        self.assertGreaterEqual(res["total_blocks"], 317)
         self.assertEqual(res["failed_blocks"], 0)
         self.assertEqual(res["placeholder_errors"], 0)
 

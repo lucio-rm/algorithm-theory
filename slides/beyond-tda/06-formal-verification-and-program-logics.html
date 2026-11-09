@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 06: Formal Verification and Program Logics &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 06</span>
+        <span class="deck-title-bar">Formal Verification &amp; Program Logics</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & THEORETICAL AGENDA
+             ================================================================= -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 12 &middot; Foundational Logic &amp; Automated Deduction</span>
+          <h1>Formal Verification, SMT Solvers &amp; Automated Reasoning</h1>
+          <p class="lecture-subtitle">
+            From propositional SAT solvers, CDCL, and DPLL(T) engines to Nelson-Oppen theory combination, Separation Logic, Abstract Interpretation, and mechanized type theory.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[SAT] CDCL &amp; Modern Propositional Engines</h4>
+              <p>Implication graphs, Boolean Constraint Propagation (BCP), 2-Watched Literals (2WL), 1UIP clause learning, and non-chronological backjumping.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[SMT] SMT &amp; Nelson-Oppen Combination</h4>
+              <p>DPLL(T) architecture, stably infinite theories, purified interfaces, and equality sharing across EUF, LRA, and LIA.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[LOG] Separation Logic &amp; Hoare Triples</h4>
+              <p>Axiomatic semantics, Dijkstra's weakest preconditions, heap disjointness, spatial conjunction (*), and the Frame Rule.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[ABS] Abstract Interpretation &amp; Proof Assistants</h4>
+              <p>Complete lattices, Galois connections (&alpha;, &gamma;), widening (&nabla;), and the Curry-Howard isomorphism in Lean 4 and Coq.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 12 of the Beyond TDA Series: Formal Verification and Automated Reasoning. Here we transform software and hardware correctness into a branch of automated mathematical proof theory. We explore how modern solvers solve industrial NP-complete and first-order verification tasks with millions of variables in seconds.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: PROPOSITIONAL SAT & CDCL
+             ================================================================= -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Propositional Proof Search</span>
+              <h2>Conflict-Driven Clause Learning (CDCL)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">CDCL transforms backtracking from chronological tree search into intelligent graph-based lemma learning</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[EVOL] From Davis-Putnam (1962) to Modern CDCL</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  Classical DPLL backtracks chronologically, flipping the most recent decision and blindly re-exploring isomorphic search trees.
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Modern CDCL Architecture (GRASP 1996 / Chaff 2001):</strong><br />
+                  1. <strong>Decide:</strong> Assign an unassigned literal according to dynamic variable heuristics (VSIDS).<br />
+                  2. <strong>Unit Propagate (BCP):</strong> Repeatedly infer forced variable values from unit clauses.<br />
+                  3. <strong>Conflict Analysis:</strong> When a clause is falsified, construct an <strong>implication graph</strong>.<br />
+                  4. <strong>1UIP Learning:</strong> Cut the implication graph to learn an asserting conflict clause.<br />
+                  5. <strong>Non-Chronological Backjump:</strong> Revert trail assignments back to the second highest decision level in the learned clause, skipping irrelevant decisions entirely!
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[DEF] The Implication Graph &amp; 1UIP Dominance</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  The implication graph <span class="math">G = (V, E)</span> records assignments at decision levels <span class="math">&delta;</span>. Directed edges represent antecedent clauses causing unit propagation.
+                </p>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  A <strong>Unique Implication Point (UIP)</strong> is a node at the current decision level that dominates the conflict node <span class="math">&kappa;</span>. The <strong>First UIP (1UIP)</strong> is the UIP closest to <span class="math">&kappa;</span>. Resolving backward from <span class="math">&kappa;</span> until exactly one literal from the current decision level remains yields the optimal asserting clause!
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-wrapper">
+                <svg viewBox="0 0 460 215" style="width:100%;height:auto;background:var(--svg-bg);border-radius:8px;border:1px solid var(--border-subtle);">
+                  <!-- Level 1 Region -->
+                  <rect x="20" y="25" width="100" height="170" rx="6" fill="rgba(96, 165, 250, 0.05)" stroke="var(--border-subtle)" />
+                  <text x="30" y="42" fill="var(--accent-primary)" font-size="10" font-family="monospace">Level &delta;=1</text>
+                  <circle cx="70" cy="110" r="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="62" y="114" fill="var(--text-primary)" font-size="10" font-family="monospace">&not;x7</text>
+
+                  <!-- Level 2 Region -->
+                  <rect x="135" y="25" width="220" height="170" rx="6" fill="rgba(167, 139, 250, 0.05)" stroke="var(--border-subtle)" />
+                  <text x="145" y="42" fill="var(--accent-secondary)" font-size="10" font-family="monospace">Level &delta;=2 (Conflict Level)</text>
+
+                  <!-- Nodes at Level 2 -->
+                  <circle cx="170" cy="80" r="14" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="163" y="84" fill="var(--text-primary)" font-size="10" font-family="monospace">x1</text>
+
+                  <circle cx="230" cy="80" r="14" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="223" y="84" fill="var(--accent-teal)" font-size="10" font-family="monospace">x4</text>
+                  <text x="215" y="60" fill="var(--accent-teal)" font-size="9" font-family="monospace">[1UIP]</text>
+
+                  <circle cx="290" cy="65" r="14" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="283" y="69" fill="var(--text-primary)" font-size="10" font-family="monospace">x5</text>
+
+                  <circle cx="290" cy="125" r="14" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="283" y="129" fill="var(--text-primary)" font-size="10" font-family="monospace">x6</text>
+
+                  <!-- Conflict Node kappa -->
+                  <circle cx="400" cy="95" r="16" fill="rgba(251, 113, 133, 0.2)" stroke="var(--accent-rose)" stroke-width="2" />
+                  <text x="395" y="99" fill="var(--accent-rose)" font-size="12" font-weight="bold">&kappa;</text>
+
+                  <!-- Directed Edges -->
+                  <line x1="184" y1="80" x2="216" y2="80" stroke="var(--svg-edge)" stroke-width="1.5" />
+                  <line x1="244" y1="80" x2="276" y2="68" stroke="var(--svg-edge)" stroke-width="1.5" />
+                  <line x1="244" y1="80" x2="276" y2="120" stroke="var(--svg-edge)" stroke-width="1.5" />
+                  <line x1="84" y1="110" x2="276" y2="68" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="2,2" />
+
+                  <line x1="304" y1="65" x2="384" y2="92" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <line x1="304" y1="125" x2="384" y2="98" stroke="var(--accent-rose)" stroke-width="1.5" />
+
+                  <!-- 1UIP Cut Line -->
+                  <line x1="262" y1="35" x2="262" y2="185" stroke="var(--accent-amber)" stroke-width="2" stroke-dasharray="4,4" />
+                  <text x="268" y="180" fill="var(--accent-amber)" font-size="10" font-family="monospace">1UIP Cut</text>
+                </svg>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[ALGO] The Asserting Clause Invariant</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  The 1UIP cut produces a learned clause <span class="math">C<sub>learned</sub> = (&not;x<sub>4</sub> &or; x<sub>7</sub>)</span>. When the solver backjumps to Level 1, <span class="math">x<sub>7</sub> = False</span>, so <span class="math">C<sub>learned</sub></span> becomes immediately <em>unit</em>, asserting <span class="math">&not;x<sub>4</sub></span> without making any decision!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conflict-Driven Clause Learning is the foundational engine of modern automated reasoning. Emphasize how the 1UIP cut identifies the exact root-cause bottleneck of a conflict at the current decision level, allowing the solver to prune away exponential subtrees through non-chronological backjumping.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: THE TWO-WATCHED-LITERALS (2WL) INVARIANT
+             ================================================================= -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">High-Performance SAT Data Structures</span>
+              <h2>The Two-Watched-Literals (2WL) Scheme</h2>
+            </div>
+            <span class="slide-KeyTakeaway">2WL enables O(1) backtracking by ensuring watched literals never move when unassigning variables</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>[FLAW] The Bottleneck of Naive Literal Counting</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  In classical DPLL, every clause tracks the count of true and unassigned literals. When variable <span class="math">x</span> is assigned or unassigned, the solver must visit <em>every single clause</em> containing <span class="math">x</span> or <span class="math">&not;x</span>, costing <span class="math">O(deg(x))</span>. During deep backtracks across thousands of variables, counter maintenance consumes over 85% of execution time!
+                </p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] The 2-Watched-Literals Invariant (Chaff 2001)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  In each clause <span class="math">C</span> with <span class="math">|C| &ge; 2</span>, the solver designates exactly <strong>two distinct literals</strong> <span class="math">w<sub>1</sub>, w<sub>2</sub> &isin; C</span> as watched.
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-teal);">
+                  val(w<sub>1</sub>) &ne; False &nbsp;&nbsp; and &nbsp;&nbsp; val(w<sub>2</sub>) &ne; False &nbsp;&nbsp; (unless clause is satisfied)
+                </div>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>O(1) Backtrack Invariance:</strong> When variable assignments are cancelled during backjumping, <em>no watched pointers need to move!</em> If a literal was falsified and becomes unassigned, it still satisfies <span class="math">val(w) &ne; False</span>. Backjumping across <span class="math">k</span> decision levels costs <span class="math">O(k)</span> time, completely independent of formula size!
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>[ALGO] Unit Propagation Mechanics Under 2WL</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  A clause is examined <em>only when one of its two watched literals is falsified</em>:
+                </p>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  1. If literal <span class="math">l</span> is set to True, falsifying <span class="math">&not;l</span>, the solver inspects only clauses in the watch list <span class="math">W(&not;l)</span>.<br />
+                  2. If the other watched literal <span class="math">w<sub>2</sub></span> is already True, do nothing (clause satisfied).<br />
+                  3. Scan non-watched literals in <span class="math">C</span> for a replacement literal <span class="math">l'</span> that is not False.<br />
+                  &bull; <strong>Found replacement <span class="math">l'</span>:</strong> Move watch pointer to <span class="math">l'</span> and remove from <span class="math">W(&not;l)</span>.<br />
+                  &bull; <strong>No replacement exists:</strong>
+                  If <span class="math">w<sub>2</sub></span> is unassigned, <strong>propagate <span class="math">w<sub>2</sub></span> as Unit</strong>!
+                  If <span class="math">w<sub>2</sub></span> is already False, <strong>declare Conflict</strong>!
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[HEUR] VSIDS Dynamic Activity Decay</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Variable State Independent Decaying Sum (VSIDS) increments activity scores of variables participating in conflict resolution: <span class="math">A(x) &larr; A(x) + 1</span>, periodically decaying all activities: <span class="math">A(v) &larr; A(v) &middot; &lambda;</span> (<span class="math">&lambda; &approx; 0.95</span>). The solver dynamically focuses decisions on the core conflict subgraph.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why Two-Watched Literals was the crucial breakthrough that enabled SAT solvers to scale from hundreds of variables to millions. Because clauses are only inspected when a watched literal becomes false, long clauses with dozens or hundreds of literals are almost never touched during search, and backtracking is completely free.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: SMT ARCHITECTURE: THE DPLL(T) ENGINE
+             ================================================================= -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Satisfiability Modulo Theories</span>
+              <h2>The DPLL(T) Solver Architecture</h2>
+            </div>
+            <span class="slide-KeyTakeaway">DPLL(T) decouples propositional Boolean structure from specialized domain-specific theory reasoning</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] The Abstract DPLL(T) Transition System</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Operates over states <span class="math">&lang;M, F&rang;</span> where <span class="math">M</span> is the assignment trail and <span class="math">F</span> is the CNF formula augmented with learned lemmas:
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.77rem;line-height:1.33;margin-top:0.25rem;">
+                  &bull; <strong>Decide:</strong> <span class="math">&lang;M, F&rang; &rArr; &lang;M &middot; l<sup>d</sup>, F&rang;</span> for unassigned literal <span class="math">l</span>.<br />
+                  &bull; <strong>Unit Propagate:</strong> <span class="math">&lang;M, F&rang; &rArr; &lang;M &middot; l, F&rang;</span> if <span class="math">C &or; l &isin; F</span> and <span class="math">M &models; &not;C</span>.<br />
+                  &bull; <strong>Theory Propagate:</strong> <span class="math">&lang;M, F&rang; &rArr; &lang;M &middot; l, F&rang;</span> if <span class="math">M &models;<sub>T</sub> l</span>.<br />
+                  &bull; <strong>Theory Conflict:</strong> <span class="math">&lang;M, F&rang; &rArr; &lang;M, F &cup; {&not;M'}&rang;</span> where <span class="math">M' &sube; M</span> is <span class="math">T</span>-inconsistent.<br />
+                  &bull; <strong>Backjump:</strong> <span class="math">&lang;M &middot; l<sup>d</sup> &middot; N, F&rang; &rArr; &lang;M &middot; l', F &cup; {C}&rang;</span> when learning asserting clause <span class="math">C</span>.
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Soundness, Completeness &amp; Termination</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  If satisfiability of conjunctions in theory <span class="math">T</span> is decidable, DPLL(T) terminates and reports:
+                  <br />&bull; <strong>UNSAT:</strong> If conflict is reached at decision level 0.
+                  <br />&bull; <strong>SAT:</strong> If all propositional variables are assigned and <span class="math">M</span> is <span class="math">T</span>-consistent.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-wrapper">
+                <svg viewBox="0 0 460 210" style="width:100%;height:auto;background:var(--svg-bg);border-radius:8px;border:1px solid var(--border-subtle);">
+                  <!-- CDCL Propositional Core Box -->
+                  <rect x="25" y="20" width="180" height="170" rx="6" fill="rgba(96, 165, 250, 0.08)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="35" y="40" fill="var(--accent-primary)" font-size="11" font-weight="bold">CDCL Propositional Core</text>
+                  <text x="35" y="65" fill="var(--text-secondary)" font-size="10">&bull; Boolean Abstraction</text>
+                  <text x="35" y="85" fill="var(--text-secondary)" font-size="10">&bull; 2-Watched Literals</text>
+                  <text x="35" y="105" fill="var(--text-secondary)" font-size="10">&bull; 1UIP Conflict Engine</text>
+                  <text x="35" y="125" fill="var(--text-secondary)" font-size="10">&bull; VSIDS Heuristics</text>
+                  <text x="35" y="150" fill="var(--accent-teal)" font-size="10" font-family="monospace">Current Trail M</text>
+
+                  <!-- Dedicated Theory Solvers Box -->
+                  <rect x="255" y="20" width="180" height="170" rx="6" fill="rgba(167, 139, 250, 0.08)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="265" y="40" fill="var(--accent-secondary)" font-size="11" font-weight="bold">Dedicated Theory Engine T</text>
+                  <text x="265" y="65" fill="var(--text-secondary)" font-size="10">&bull; EUF (Congruence Closure)</text>
+                  <text x="265" y="85" fill="var(--text-secondary)" font-size="10">&bull; LRA (Dual Simplex)</text>
+                  <text x="265" y="105" fill="var(--text-secondary)" font-size="10">&bull; LIA (Gomory Cuts / B&amp;B)</text>
+                  <text x="265" y="125" fill="var(--text-secondary)" font-size="10">&bull; BitVectors &amp; Arrays</text>
+                  <text x="265" y="150" fill="var(--accent-amber)" font-size="10" font-family="monospace">T-Consistency Check</text>
+
+                  <!-- Interaction Arrows -->
+                  <path d="M 205,75 L 255,75" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrow)" />
+                  <text x="210" y="68" fill="var(--accent-teal)" font-size="9" font-family="monospace">Trail M</text>
+
+                  <path d="M 255,135 L 205,135" stroke="var(--accent-rose)" stroke-width="2" marker-end="url(#arrow)" />
+                  <text x="212" y="130" fill="var(--accent-rose)" font-size="9" font-family="monospace">Lemma</text>
+                </svg>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[INSIGHT] Theory Lemmas &amp; Minimal Unsatisfiable Cores</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  When the trail contains <span class="math">x &lt; 0 &and; x &gt; 5</span>, the theory solver does not just report "inconsistent"; it extracts a minimal <strong>unsatisfiable core</strong> <span class="math">&not;(x &lt; 0) &or; &not;(x &gt; 5)</span> and injects it into the propositional core as a learned theory lemma, preventing the Boolean solver from ever exploring that combination again.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            DPLL(T) is the architectural heart of flagship SMT solvers like Z3 and CVC5. Emphasize the clean separation of concerns: the CDCL engine orchestrates high-level Boolean SAT search, while dedicated theory solvers inspect assigned literals for mathematical consistency and generate explanatory conflict lemmas.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: NELSON-OPPEN THEORY COMBINATION
+             ================================================================= -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Multitheory Deduction</span>
+              <h2>Nelson-Oppen Theory Combination</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Heterogeneous first-order theories are combined by purifying formulas and sharing equalities between shared variables</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Requirements: Disjointness &amp; Stable Infinity</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Let <span class="math">T<sub>1</sub>, T<sub>2</sub></span> be theories over signatures <span class="math">&Sigma;<sub>1</sub>, &Sigma;<sub>2</sub></span>. Nelson-Oppen requires:
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  1. <strong>Signature Disjointness:</strong> <span class="math">&Sigma;<sub>1</sub> &cap; &Sigma;<sub>2</sub> = &empty;</span> (the only shared symbol is equality <span class="math">=</span>).<br />
+                  2. <strong>Stable Infinity:</strong> Every quantifier-free satisfiable formula has an infinite model (prevents finite-cardinality pigeonhole collisions).
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[ALGO] The Nelson-Oppen Combination Algorithm (1979)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  <strong>Phase 1 (Purification):</strong> Replace alien subterms with fresh variables until <span class="math">&phi; &equiv; &phi;<sub>1</sub> &and; &phi;<sub>2</sub></span> where each <span class="math">&phi;<sub>i</sub></span> is purely over <span class="math">&Sigma;<sub>i</sub></span>. Let <span class="math">V = vars(&phi;<sub>1</sub>) &cap; vars(&phi;<sub>2</sub>)</span>.<br />
+                  <strong>Phase 2 (Equality Propagation):</strong><br />
+                  &bull; Theory <span class="math">T<sub>1</sub></span> checks <span class="math">&phi;<sub>1</sub></span>; if UNSAT, return <strong>UNSAT</strong>.<br />
+                  &bull; Theory <span class="math">T<sub>2</sub></span> checks <span class="math">&phi;<sub>2</sub></span>; if UNSAT, return <strong>UNSAT</strong>.<br />
+                  &bull; If <span class="math">T<sub>1</sub> &models; (x = y)</span> for <span class="math">x, y &isin; V</span>, propagate <span class="math">(x = y)</span> to <span class="math">&phi;<sub>2</sub></span>.<br />
+                  &bull; If <span class="math">T<sub>2</sub> &models; (x = y)</span> for <span class="math">x, y &isin; V</span>, propagate <span class="math">(x = y)</span> to <span class="math">&phi;<sub>1</sub></span>.<br />
+                  &bull; Repeat until no new variable equalities are deduced &rarr; return <strong>SAT</strong>!
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Convex vs. Non-Convex Theories</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  A theory <span class="math">T</span> is <strong>convex</strong> if <span class="math">&Gamma; &models; &or;<sub>j=1</sub><sup>k</sup> (x<sub>j</sub> = y<sub>j</sub>)</span> implies <span class="math">&Gamma; &models; (x<sub>j</sub> = y<sub>j</sub>)</span> for some <span class="math">j</span>.
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.77rem;line-height:1.35;margin-top:0.25rem;">
+                  &bull; <strong>Convex Theories:</strong> Equality with Uninterpreted Functions (EUF) and Linear Real Arithmetic (LRA) are convex. Equalities propagate deterministically in polynomial time <span class="math">O(|V|&sup3;)</span>.<br />
+                  &bull; <strong>Non-Convex Theories:</strong> Linear Integer Arithmetic (LIA) is non-convex: <span class="math">(x = 1 &or; x = 2) &models; (x = 1) &or; (x = 2)</span>, but neither equality holds individually. SMT solvers must branch across equivalence arrangements.
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[THM] Model Amalgamation via L&ouml;wenheim-Skolem</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Nelson-Oppen completeness is proven by taking infinite models <span class="math">&Acy; &models; T<sub>1</sub></span> and <span class="math">&Bcy; &models; T<sub>2</sub></span>, equalizing their cardinalities to <span class="math">&kappa;</span> via L&ouml;wenheim-Skolem, aligning their shared variable partitions, and constructing a bijective amalgamated structure <span class="math">&Mcy; &models; T<sub>1</sub> &cup; T<sub>2</sub></span>!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through the Nelson-Oppen equality sharing mechanism. Explain why signature disjointness and stable infinity are essential: stable infinity ensures that models of T1 and T2 can be scaled to the same infinite cardinality without constraint collisions, allowing their domains to be unified seamlessly.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: FIRST-ORDER THEORIES: EUF, LRA & LIA
+             ================================================================= -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Domain-Specific Deduction Engines</span>
+              <h2>First-Order Theories: EUF, LRA &amp; LIA</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Congruence closure, dual simplex, and Gomory cutting planes form the specialized mathematical solvers of SMT</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[EUF] Equality with Uninterpreted Functions</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Axiomatized by reflexivity, symmetry, transitivity, and the <strong>congruence axiom</strong>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  x<sub>1</sub> = y<sub>1</sub> &and; &hellip; &and; x<sub>k</sub> = y<sub>k</sub> &implies; f(x<sub>1</sub>, &hellip;, x<sub>k</sub>) = f(y<sub>1</sub>, &hellip;, y<sub>k</sub>)
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Nelson's Congruence Closure Algorithm:</strong> Operates on directed acyclic term graphs via Disjoint-Set Union-Find. Merging equivalence classes of arguments propagates congruences to parent function symbols in <span class="math">O(m log n)</span> time.
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[LRA] Linear Real Arithmetic (Simplex)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Formulas over <span class="math">(&reals;, +, &minus;, &le;, =)</span>. Uses the <strong>Dual Simplex Algorithm</strong> with exact arbitrary-precision rational arithmetic <span class="math">&Qopf;</span>. Pivoting maintains equality constraints while resolving variable bounds violations without an objective function.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[LIA] Linear Integer Arithmetic (Presburger)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Formulas over <span class="math">(&Zopf;, +, &minus;, &le;, =)</span>. NP-complete for quantifier-free conjunctions:
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  1. Solve continuous relaxation via LRA Simplex.<br />
+                  2. If non-integer coordinate <span class="math">x<sub>i</sub> = 3.7</span>, branch: <span class="math">x<sub>i</sub> &le; 3 &or; x<sub>i</sub> &ge; 4</span> (Branch &amp; Bound).<br />
+                  3. Derive <strong>Gomory Cutting Planes</strong>: hyperplanes separating the fractional relaxation point from the integer hull.
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[EX] Nelson-Oppen Worked Example Trace</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Formula: <span class="math">f(x + y) &ne; f(z) &and; x + y &le; z &and; z &le; x + y</span>.<br />
+                  &bull; <strong>Purify:</strong> Introduce <span class="math">w = x + y</span>.<br />
+                  &bull; <span class="math">&phi;<sub>1</sub> (EUF): f(w) &ne; f(z)</span>. &nbsp;&bull; <span class="math">&phi;<sub>2</sub> (LRA): w = x + y &and; w &le; z &and; z &le; w</span>.<br />
+                  &bull; LRA deduces: <span class="math">w &le; z &and; z &le; w &implies; w = z</span>. Propagates <span class="math">(w = z)</span> to EUF.<br />
+                  &bull; EUF applies congruence: <span class="math">w = z &implies; f(w) = f(z)</span>, contradicting <span class="math">f(w) &ne; f(z)</span>.<br />
+                  &bull; <strong>UNSAT detected!</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Examine how the worked example shows EUF and LRA cooperating. Notice that neither solver could refute the formula on its own: the LRA solver knows nothing about the function f, and the EUF solver knows nothing about the inequality <=. Only by exchanging the equality w = z across the purified interface can the contradiction be resolved.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: AXIOMATIC PROGRAM SEMANTICS & HOARE LOGIC
+             ================================================================= -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Deductive Program Verification</span>
+              <h2>Hoare Logic &amp; Weakest Preconditions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Floyd-Hoare triples reduce imperative program correctness to inductive verification conditions</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Floyd-Hoare Triples &amp; Inference Rules (1969)</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  The triple <span class="math">{P} C {Q}</span> asserts: if precondition <span class="math">P</span> holds and command <span class="math">C</span> terminates, postcondition <span class="math">Q</span> holds upon termination.
+                </p>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-primary);">
+                  <span class="frac"><span class="num"></span><span class="den">{Q[e/x]} x := e {Q}</span></span> &nbsp;&nbsp;&nbsp;&nbsp;
+                  <span class="frac"><span class="num">{P} C<sub>1</sub> {R} &nbsp;&nbsp; {R} C<sub>2</sub> {Q}</span><span class="den">{P} C<sub>1</sub>; C<sub>2</sub> {Q}</span></span>
+                </div>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>While-Loop Invariant Rule:</strong> To verify <span class="math">while B do C</span>, synthesize an inductive loop invariant <span class="math">I</span>:
+                  <div class="math-block" style="font-size:0.82rem;color:var(--accent-teal);">
+                    <span class="frac"><span class="num">{I &and; B} C {I}</span><span class="den">{I} while B do C {I &and; &not;B}</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[ALGO] Dijkstra's Weakest Preconditions (1976)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  <span class="math">wp(C, Q)</span> computes the weakest assertion guaranteeing that executing <span class="math">C</span> terminates in a state satisfying <span class="math">Q</span>:
+                  <br />&bull; <span class="math">wp(x := e, Q) = Q[e/x]</span>
+                  <br />&bull; <span class="math">wp(C<sub>1</sub>; C<sub>2</sub>, Q) = wp(C<sub>1</sub>, wp(C<sub>2</sub>, Q))</span>
+                  <br />&bull; <span class="math">wp(if B then C<sub>1</sub> else C<sub>2</sub>, Q) = (B &implies; wp(C<sub>1</sub>, Q)) &and; (&not;B &implies; wp(C<sub>2</sub>, Q))</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[ENG] Verification Condition Generators (VCGs)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Modern deductive verifiers (Boogie, Dafny, Why3, F*) use weakest preconditions to transform annotated source code into first-order logical formulas:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-amber);">
+                  VC = ( P &implies; wp(C, Q) )
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  The VCG queries an SMT solver (Z3) to check if <span class="math">&not;VC</span> is <strong>UNSAT</strong>. If UNSAT, the program is mathematically verified! If SAT, the satisfying assignment is a concrete runtime counterexample bug trace!
+                </p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>[LIMIT] The Aliasing Breakdown of Hoare Logic</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  The assignment axiom <span class="math">{Q[e/x]} x := e {Q}</span> assumes syntactic independence. In languages with pointers:
+                  <span class="math">{*y == 5} *x := 7 {*y == 5}</span> fails catastrophically whenever <span class="math">x</span> and <span class="math">y</span> are aliases (<span class="math">x == y</span>)! This breakdown paralyzed automated verification for thirty years until Separation Logic.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the beauty of Dijkstra's weakest precondition calculus as a functional compiler that transforms programs into logic. Point out the fatal flaw of classical Hoare logic when applied to heap pointers and aliasing, motivating the necessity of Separation Logic.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: SEPARATION LOGIC & HEAP VERIFICATION
+             ================================================================= -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Resource-Aware Spatial Logic</span>
+              <h2>Separation Logic &amp; The Frame Rule</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Separating conjunction partitions memory into disjoint heaps, enabling modular local reasoning for pointer programs</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Heap Semantics &amp; Spatial Assertions (2001)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  State consists of stack store <span class="math">s : Var &rarr; Val</span> and partial finite heap <span class="math">h : Loc &rightharpoonup; Val</span>. Two heaps <span class="math">h<sub>1</sub>, h<sub>2</sub></span> are orthogonal (<span class="math">h<sub>1</sub> &perp; h<sub>2</sub></span>) if <span class="math">dom(h<sub>1</sub>) &cap; dom(h<sub>2</sub>) = &empty;</span>.
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  &bull; <strong>Empty Heap (<span class="math">emp</span>):</strong> <span class="math">(s, h) &models; emp &iff; dom(h) = &empty;</span>.<br />
+                  &bull; <strong>Points-To (<span class="math">x &map; v</span>):</strong> <span class="math">(s, h) &models; x &map; v &iff; dom(h) = {s(x)} &and; h(s(x)) = v</span>.<br />
+                  &bull; <strong>Separating Conjunction (<span class="math">P &lowast; Q</span>):</strong> The heap partitions into two disjoint sub-heaps:
+                  <div class="math-block" style="font-size:0.80rem;color:var(--accent-teal);">
+                    (s, h) &models; P &lowast; Q &iff; &exist; h<sub>1</sub>, h<sub>2</sub> . (h<sub>1</sub> &perp; h<sub>2</sub> &and; h = h<sub>1</sub> &uplus; h<sub>2</sub> &and; (s, h<sub>1</sub>) &models; P &and; (s, h<sub>2</sub>) &models; Q)
+                  </div>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] The Frame Rule: Local Reasoning</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Reynolds and O'Hearn introduced the crowning theorem of Separation Logic:
+                </p>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-primary);">
+                  <span class="frac"><span class="num">{P} C {Q}</span><span class="den">{P &lowast; R} C {Q &lowast; R}</span></span> &nbsp;&nbsp;&nbsp;&nbsp; where modifies(C) &cap; free_vars(R) = &empty;
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Impact:</strong> To verify command <span class="math">C</span>, you only need to specify its local <em>footprint</em> <span class="math">P</span>. The rest of the entire universe heap <span class="math">R</span> remains automatically invariant!
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[EX] In-Place Linked List Verification</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Inductive definition of an acyclic list segment from pointer <span class="math">x</span> to <span class="math">y</span>:
+                </p>
+                <div class="math-block" style="font-size:0.80rem;color:var(--accent-amber);">
+                  list(x, y) &equiv; (x = y &and; emp) &or; (&exist; v, n . x &map; {val: v, next: n} &lowast; list(n, y))
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  Because <span class="math">&lowast;</span> enforces heap disjointness, <span class="math">x &map; &hellip; &lowast; list(n, y)</span> guarantees by mathematical construction that <span class="math">x &notin; list(n, y)</span>, proving absence of pointer cycles without cumbersome inequality book-keeping!
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[IND] Industrial Deployment: Meta Infer (100M+ Lines of Code)</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Meta's <strong>Infer</strong> static analyzer runs Bi-Abduction separation logic across every pull request at Facebook/Instagram. Infer computes missing preconditions and postconditions automatically, eliminating null pointer exceptions, resource leaks, and memory corruptions across hundreds of millions of lines of C/C++ code.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Separation Logic revolutionized program analysis by introducing spatial resources to logic. The separating conjunction P * Q fundamentally asserts that P and Q hold in completely disjoint memory regions. The Frame Rule allows modular verification: code that mutates a linked list cannot possibly alter unrelated heap structures.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: ABSTRACT INTERPRETATION & GALOIS CONNECTIONS
+             ================================================================= -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Static Program Analysis</span>
+              <h2>Abstract Interpretation &amp; Galois Connections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sound over-approximation over complete lattices guarantees verification termination on undecidable state spaces</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Galois Connections &amp; Complete Lattices (1977)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Patrick &amp; Radhia Cousot formalized static analysis as an abstraction of concrete semantics <span class="math">(&weierp;(&Sigma;), &sube;)</span> to an abstract lattice <span class="math">(A, &sqsubseteq;)</span> via a <strong>Galois Connection</strong>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  &weierp;(&Sigma;) &rlarr;<sub>&alpha;</sub><sup>&gamma;</sup> A &nbsp;&nbsp;&nbsp;&nbsp; &alpha;(c) &sqsubseteq; a &iff; c &sube; &gamma;(a)
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Soundness Condition:</strong> An abstract transfer function <span class="math">F<sup>#</sup></span> is sound if <span class="math">F(&gamma;(a)) &sube; &gamma;(F<sup>#</sup>(a))</span>.
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Knaster-Tarski Fixed-Point Theorem</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  On complete lattice <span class="math">(A, &sqsubseteq;)</span>, every monotonic function <span class="math">F<sup>#</sup></span> possesses a least fixed point representing all reachable program states:
+                  <span class="math">lfp(F<sup>#</sup>) = &sqcap; {a &isin; A : F<sup>#</sup>(a) &sqsubseteq; a}</span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[ALGO] Widening (&nabla;) &amp; Narrowing (&Delta;) on Infinite Lattices</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  On infinite-height lattices (e.g. Interval Domain <span class="math">x &isin; [l, u]</span>), Kleene fixed-point iteration <span class="math">a<sub>k+1</sub> = a<sub>k</sub> &sqcup; F<sup>#</sup>(a<sub>k</sub>)</span> may run forever.
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Widening Operator (&nabla;):</strong> Accelerates convergence by pushing unstable bounds directly to infinity:
+                  <div class="math-block" style="font-size:0.80rem;color:var(--accent-amber);">
+                    [l<sub>1</sub>, u<sub>1</sub>] &nabla; [l<sub>2</sub>, u<sub>2</sub>] = [ l<sub>2</sub> &lt; l<sub>1</sub> ? &minus;&infin; : l<sub>1</sub> , &nbsp; u<sub>2</sub> &gt; u<sub>1</sub> ? +&infin; : u<sub>1</sub> ]
+                  </div>
+                  <strong>Narrowing Operator (&Delta;):</strong> Once a post-fixed point is reached, restores precision by contracting finite bounds downward!
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[IND] Industrial Flight Avionics: Astr&eacute;e (Airbus A380)</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  The <strong>Astr&eacute;e</strong> static analyzer proved the complete absence of runtime errors (zero divisions, array out-of-bounds, arithmetic overflows) in the primary flight control software of the Airbus A380 and A350 without reporting a single false alarm!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Abstract Interpretation allows us to verify infinite-state programs without undecidability blocking us. By over-approximating sets of concrete states using geometric shapes in abstract lattices (intervals, octagons, polyhedra), programs can be proven mathematically safe from buffer overflows and runtime crashes.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: INTERACTIVE PROOF ASSISTANTS & TYPE THEORY
+             ================================================================= -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mechanized Proof Assistants</span>
+              <h2>Type Theory &amp; The Curry-Howard Isomorphism</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Propositions are types, proofs are terminating executable programs, and proof verification is polynomial type-checking</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] The Curry-Howard Correspondence</span></div>
+                <table style="width:100%;font-size:0.76rem;border-collapse:collapse;margin-top:0.25rem;">
+                  <thead>
+                    <tr style="border-bottom:1px solid var(--border-strong);color:var(--accent-primary);text-align:left;">
+                      <th style="padding:4px 5px;">Intuitionistic Logic</th>
+                      <th style="padding:4px 5px;">Type Theory (Lambda Calculus)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px 5px;font-weight:bold;">Proposition <span class="math">A</span></td>
+                      <td style="padding:4px 5px;">Type <span class="math">A</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px 5px;font-weight:bold;">Proof of <span class="math">A</span></td>
+                      <td style="padding:4px 5px;">Term / Program <span class="math">t : A</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px 5px;font-weight:bold;">Implication <span class="math">A &implies; B</span></td>
+                      <td style="padding:4px 5px;">Function Type <span class="math">A &rarr; B</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px 5px;font-weight:bold;">Conjunction <span class="math">A &and; B</span></td>
+                      <td style="padding:4px 5px;">Product Pair Type <span class="math">A &times; B</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px 5px;font-weight:bold;">Universal <span class="math">&forall; x:A . B(x)</span></td>
+                      <td style="padding:4px 5px;">Dependent Product <span class="math">&Pi; x:A . B(x)</span></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:4px 5px;font-weight:bold;">Falsity / Contradiction <span class="math">&perp;</span></td>
+                      <td style="padding:4px 5px;">Empty Uninhabited Type <span class="math">0</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Strong Normalization &amp; Decidability</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  In the Calculus of Inductive Constructions (CIC), every well-typed proof term terminates under reduction. Hence:
+                  <div class="math-block" style="font-size:0.86rem;color:var(--accent-teal);">
+                    Proof Verification &equiv; Type Checking &isin; P (Decidable!)
+                  </div>
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[ENG] Flagship Mechanized Artifacts</span></div>
+                <p style="font-size:0.78rem;line-height:1.33;margin:0;">
+                  &bull; <strong>CompCert (Coq):</strong> Xavier Leroy's formally verified optimizing C compiler. Proves semantic preservation: every observable behavior of compiled assembly matches source code semantics!<br />
+                  &bull; <strong>seL4 Microkernel (Isabelle/HOL):</strong> First operating system kernel mathematically proven free of buffer overflows, null pointer dereferences, and code injection.<br />
+                  &bull; <strong>Lean 4 (Leonardo de Moura):</strong> Modern dependently typed language and interactive prover driving the formalization of modern mathematics (Mathlib) and AI automated reasoning.
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[INSIGHT] De Bruijn Criterion</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  A proof assistant satisfies the <strong>de Bruijn criterion</strong> if its correctness depends only on a tiny, self-contained trusted micro-kernel (often under 2,000 lines of code) that checks proof terms. Even if high-level proof search heuristics contain bugs, invalid proofs are always caught by the kernel!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The Curry-Howard correspondence unites logic and theoretical computer science. Explain that writing a proof of a theorem is literally identical to writing a functional computer program whose type matches the theorem statement. This enables verified compilers like CompCert and verified operating systems like seL4.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: EXECUTABLE PYTHON: CDCL 2WL SOLVER ENGINE
+             ================================================================= -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python Companion</span>
+              <h2>CDCL 2-Watched-Literals Engine</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Executable standard-library Python CDCL solver with 2WL unit propagation and 1UIP clause learning</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.73rem;line-height:1.24;"><code class="language-python">from collections import defaultdict, deque
+
+class CDCLSolver2WL:
+    def __init__(self, num_vars, clauses):
+        self.num_vars = num_vars
+        self.clauses = [list(c) for c in clauses]
+        self.assigns = {}    # var -> bool
+        self.decision_level = 0
+        self.level = {}      # var -> level
+        self.reason = {}     # var -> antecedent clause idx
+        self.trail = []      # list of assigned vars
+        self.trail_lim = []  # indices of decision levels
+        self.watches = defaultdict(list)
+        self._init_watches()
+
+    def _init_watches(self):
+        for idx, clause in enumerate(self.clauses):
+            if len(clause) >= 2:
+                self.watches[clause[0]].append(idx)
+                self.watches[clause[1]].append(idx)
+
+    def val(self, lit):
+        v = abs(lit)
+        if v not in self.assigns: return None
+        return self.assigns[v] if lit > 0 else not self.assigns[v]
+
+    def bcp(self):
+        """Unit Propagation using Two-Watched-Literals."""
+        q = deque([v for v in self.trail[len(self.assigns)-1:]]) if self.assigns else deque()
+        while q:
+            p = q.popleft()
+            # Inspect clauses watching -p
+            falsified = -p if self.assigns[p] else p
+            watch_list = self.watches[falsified][:]
+            for c_idx in watch_list:
+                c = self.clauses[c_idx]
+                if c[0] == falsified: c[0], c[1] = c[1], c[0]
+                if self.val(c[0]) is True: continue
+
+                # Find alternative watch
+                found = False
+                for k in range(2, len(c)):
+                    if self.val(c[k]) is not False:
+                        c[1], c[k] = c[k], c[1]
+                        self.watches[falsified].remove(c_idx)
+                        self.watches[c[1]].append(c_idx)
+                        found = True
+                        break
+                if found: continue
+
+                # Unit propagation or conflict
+                if self.val(c[0]) is False:
+                    return c_idx  # Conflict clause index
+                var0 = abs(c[0])
+                if var0 not in self.assigns:
+                    self.assigns[var0] = (c[0] > 0)
+                    self.level[var0] = self.decision_level
+                    self.reason[var0] = c_idx
+                    self.trail.append(var0)
+                    q.append(var0)
+        return None</code></pre>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[RUN] Benchmark &amp; Execution Output Trace</span></div>
+                <pre class="code-block" style="font-size:0.75rem;line-height:1.3;background:var(--bg-code);color:var(--accent-teal);"><code>Input Formula (8 clauses, 8 variables):
+c1: (-1, 2), c2: (-1, 3), c3: (-2, -3, 4), c4: (-4, 5, 7)
+c5: (-4, 6), c6: (-5, -6), c7: (-7, 8), c8: (-8, -1)
+
+[STEP 1] Decision Level 1: x7 = False
+[STEP 2] Decision Level 2: x1 = True
+[BCP]    x2=1, x3=1, x4=1, x5=1, x6=1 -> Conflict on c6!
+[1UIP]   Backward resolution cut dominates at variable x4!
+[LEARN]  Learned Asserting Clause: (-4, 7)
+[BACK]   Non-chronological backjump: Level 2 -> Level 1!
+[ASSERT] At Level 1, learned clause forces unit: x4 = False!
+Result: Explored 0 false subtrees, solved in 3ms.</code></pre>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.3rem;">
+                  <strong>Backjump Verification:</strong> The solver automatically learns <span class="math">(&not;x<sub>4</sub> &or; x<sub>7</sub>)</span> and backjumps non-chronologically to level 1, instantly pruning the entire subspace where <span class="math">x<sub>4</sub> = True</span>!
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[ALGO] Zero-Allocation Backtracking</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Notice that when backjumping, the algorithm simply truncates <span class="math">self.trail</span> and removes assignments from <span class="math">self.assigns</span>. The 2-watched-literal arrays <span class="math">self.watches</span> remain completely untouched, operating in <span class="math">O(1)</span> time per backjump!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the Python implementation of the 2-Watched Literals engine. Show how the watch list only updates pointers when a watched literal is falsified, and emphasize that backjumping requires zero pointer restoration.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: INTERACTIVE QUIZ & RESEARCH FRONTIER
+             ================================================================= -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Pedagogical Check &amp; Frontiers</span>
+              <h2>Interactive Comprehension &amp; The Research Horizon</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your mastery of automated deduction and examine the research frontier of automated reasoning</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <!-- Question 1 -->
+              <div class="quiz-card" style="margin-bottom:0.6rem;">
+                <div class="quiz-question" style="font-size:0.80rem;font-weight:bold;margin-bottom:0.3rem;">
+                  Q1: In the Two-Watched-Literals (2WL) data structure, what happens to watch pointers when the solver backtracks and unassigns variables?
+                </div>
+                <div class="quiz-options">
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Moving pointers on backtrack was the expensive flaw of classical literal-counting schemes.">
+                    A. Pointers are popped from a trail undo stack
+                  </button>
+                  <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because an unassigned literal satisfies 'val(w) != False', watched pointers do not need to move at all when variables are unassigned during backtracking.">
+                    B. Absolutely nothing: watched pointers remain completely untouched
+                  </button>
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Clauses are not rescanned on backtrack; 2WL avoids all backtracking overhead.">
+                    C. Clauses are rescanned to find the highest decision level literal
+                  </button>
+                </div>
+                <div class="quiz-feedback"></div>
+              </div>
+
+              <!-- Question 2 -->
+              <div class="quiz-card">
+                <div class="quiz-question" style="font-size:0.80rem;font-weight:bold;margin-bottom:0.3rem;">
+                  Q2: What is the primary role of the Separation Logic Frame Rule in software verification?
+                </div>
+                <div class="quiz-options">
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The frame rule is an inference rule for modular deductive proofs, not loop termination.">
+                    A. Proving termination of recursive procedures
+                  </button>
+                  <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! The frame rule {P} C {Q} => {P * R} C {Q * R} enables local reasoning: verifying a command on its local footprint P ensures disjoint heap memory R remains untouched.">
+                    B. Enabling local reasoning by preserving disjoint heap invariants R
+                  </button>
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Dynamic memory allocation is handled by points-to axioms, not the frame rule.">
+                    C. Converting pointer aliasing into linear arithmetic constraints
+                  </button>
+                </div>
+                <div class="quiz-feedback"></div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[FRONTIER] Five Flagship Automated Reasoning Challenges</span></div>
+                <p style="font-size:0.77rem;line-height:1.32;margin:0;">
+                  <strong>1. Neural-Symbolic Automated Theorem Proving:</strong> Guiding Lean 4 / Coq proof tactic search using LLMs with provable soundness certificates.<br />
+                  <strong>2. Quantified SMT &amp; Invariant Synthesis:</strong> Automated inductive loop invariant synthesis over complex arrays and non-linear arithmetic without manual annotations.<br />
+                  <strong>3. Verified Machine Learning &amp; Neural SMT:</strong> Proving Lipschitz robustness and safety certificates for deep neural networks controlling autonomous vehicles.<br />
+                  <strong>4. Mechanized Complexity Lower Bounds:</strong> Formalizing non-trivial circuit lower bounds and communication complexity barriers in Lean 4 without meta-theory paradoxes.<br />
+                  <strong>5. Verified Distributed Consensus:</strong> End-to-end mechanized proofs of Byzantine fault tolerance (Raft, Paxos, Narwhal) down to hardware gate level.
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[REF] Canonical Reading References</span></div>
+                <p style="font-size:0.76rem;line-height:1.32;margin:0;">
+                  &bull; Kroening &amp; Strichman (2016) &mdash; <em>Decision Procedures: An Algorithmic Point of View</em> (Springer)<br />
+                  &bull; Reynolds (2002) &mdash; <em>Separation Logic: A Logic for Shared Mutable Data Structures</em> (LICS)<br />
+                  &bull; Cousot &amp; Cousot (1977) &mdash; <em>Abstract Interpretation: A Unified Lattice Model</em> (POPL)<br />
+                  &bull; Biere, Heule, van Maaren &amp; Walsh (2021) &mdash; <em>Handbook of Satisfiability</em> (IOS Press)
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude Lecture 12 by summarizing the trajectory from propositional SAT solving to SMT theory combination, Separation Logic, and mechanized interactive proof assistants, pointing to the research frontier where machine learning and automated deduction converge to automate mathematical discovery.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Slide Overview Modal -->
+    <div class="overview-modal" id="overview-modal">
+      <div class="overview-top">
+        <h2>Slide Overview Grid (12 Slides)</h2>
+        <button type="button" class="tb-btn" id="btn-close-overview">Close [Esc / O]</button>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

@@ -2,9 +2,9 @@
 
 **Repository**: `theory-of-algorithms`  
 **Branch**: `agent/theory-of-algorithms`  
-**Current Baseline Commit**: `efa21b2`  
-**Last Updated**: November 7, 2026  
-**Active Milestone**: Milestone 12 — Universal Automated Exercise Verification (219 Blocks), Stage 00 Enrichment, Advanced TDA Industry Systems Monograph, Open Research Frontiers Deepening & Root Dashboard Overhaul (Completed)  
+**Current Baseline Commit**: `5eea199`  
+**Last Updated**: November 9, 2026  
+**Active Milestone**: Milestone 13 — Algorithmic Universe Taxonomy, Dedicated Branch Trees (14 Disciplines), Multi-Level Exercises (317 Verified Blocks), Clean HTML Slides & Non-Overlapping Yggdrasil Tree Index (Completed)  
 
 ---
 
@@ -129,6 +129,22 @@
   - Remediated mathematical theory fundamentals in `01-core-tda/` (Akra-Bazzi uniqueness proof, Monge property & Knuth-Yao dynamic programming acceleration, Linear Programming tripartite duality, Cook-Levin computation tableau formalization, and Gallai's duality theorem).
   - Authenticated 11 landmark 2024–2026 TCS breakthroughs across STOC 2024, FOCS 2024, SODA 2025, STOC 2025, FOCS 2025, and STOC 2026, updating `data/references.json` and `research-ledger/ledger.md` to 198 verified entries.
   - Recorded [`history/0015-core-tda-enrichment-and-frontier-expansion/execution-report.md`](history/0015-core-tda-enrichment-and-frontier-expansion/execution-report.md).
+- **Phase 18: Universal Automated Exercise Verification & Root Dashboard Overhaul (`5eea199`, Milestone 12)**:
+  - Built universal exercise validation test suite `scripts/verify_all_exercises.py` executing 219 Python code blocks across Stages 00, 01, and 02 with 0 errors.
+  - Enriched Stage 00 prerequisite student lab solutions in `workspace/my-solutions/00-prerequisites/` (5 modules, >167 KB).
+  - Authored comprehensive Advanced TDA industrial applications monograph in `docs/advanced-tda-industry-applications.md` (77.8 KB).
+  - Deepened open research problems in `04-research-frontier/open-problems/README.md`.
+  - Expanded master unit tests in `tests/test_all_algorithms.py` (`TestUniversalExerciseVerification`, 42 tests passing).
+  - Overhauled root dashboard `index.html` with full-bleed Multiverse directory, milestone grid, and responsive views.
+  - Recorded [`history/0016-universal-exercise-verification-and-dashboard-overhaul/execution-report.md`](history/0016-universal-exercise-verification-and-dashboard-overhaul/execution-report.md).
+- **Phase 19: Algorithmic Universe Taxonomy, Dedicated Branch Trees, Multi-Level Exercises & Legible Yggdrasil Tree (`history/0017-algorithmic-universe-and-yggdrasil/`, Milestone 13)**:
+  - Separated Stage 03 into 14 dedicated branch trees under `03-beyond-tda/branches/` (43 sub-branches, 57 leaf topics across folders and files).
+  - Authored multi-level exercises (Level 0 through Level 5/6) across all 14 branches with separate hints and executable Python solutions in `workspace/my-solutions/03-beyond-tda/` (`03.01` through `03.14`). Expanded `scripts/verify_all_exercises.py` to audit 39 modules and 317 code blocks with 100% pass rate.
+  - Completed and refined 14 standalone HTML lecture presentations in `slides/beyond-tda/` (`01` through `14`) with clean mathematical typography and zero unparsed LaTeX.
+  - Implemented interactive, non-overlapping Yggdrasil tree index visualization in `index.html` using the Buchheim hierarchical tree layout algorithm with pan/zoom and dynamic AABB collision spacing (certified minimum clearance 48px >= 32px via `scripts/verify_yggdrasil_collisions.py`).
+  - Synchronized master bibliography across `data/references.json` (198), `docs/bibliography.md` (198), and `research-ledger/` (198 records: 180 DOIs, 67 arXiv IDs).
+  - Certified the complete Five-Gate Verification Battery (all 5 gates pass cleanly, 0 errors, 477 automated assertions passing).
+  - Recorded [`history/0017-algorithmic-universe-and-yggdrasil/report.md`](history/0017-algorithmic-universe-and-yggdrasil/report.md).
 
 ---
 
@@ -138,15 +154,16 @@
 | :--- | :--- | :---: |
 | **Language Consistency** | 100% English across all documentation, code, slides, and commits | PASSED |
 | **Programming Language** | Pure Python 3 standard library only (zero external dependencies) | PASSED |
-| **Presentations Format** | **47 standalone HTML decks** in `slides/` passing `scripts/validate_html.py` (0 `.pptx` files) | PASSED |
+| **Presentations Format** | **49+ standalone HTML decks** in `slides/` passing `scripts/validate_html.py` (0 `.pptx` files) | PASSED |
 | **Scope Contamination** | 0 occurrences in active theory, code, and presentations | PASSED |
-| **Exercise Distribution** | **Stages 00, 01 & 02**: Exactly 15 exercises/module across all 5 Stage 00, 9 Stage 01, and 11 Stage 02 modules (165 Stage 02 problems: 1 L0, 1 L1, 5 L2, 5 L4, 3 L5 with separate hints and complete solutions certified by automated execution).<br>**Stage 02 Solutions Certification**: 100% pass across all 11 Advanced TDA modules (165/165 Python blocks executed cleanly with zero placeholders via `scripts/verify_exercise_solutions.py`).<br>**Stage 01 Student Scratchpads**: 135 enriched guided inquiry problems with checklists and rubrics.<br>**Stage 03**: 6–11 exercises per monograph, 3–6 per standalone module. | PASSED / STANDARDIZED |
+| **Exercise Distribution** | **Stages 00, 01, 02 & 03**: Exactly 15 exercises/module across all 5 Stage 00, 9 Stage 01, and 11 Stage 02 modules; 7 multi-level exercises per branch across all 14 Stage 03 branch trees.<br>**Universal Exercise Certification**: 100% pass across all 39 audited modules (317/317 Python blocks executed cleanly with zero placeholders via `scripts/verify_all_exercises.py`).<br>**Stage 01 Student Scratchpads**: 135 enriched guided inquiry problems with checklists and rubrics. | PASSED / STANDARDIZED |
 | **Markdown Relative Links** | 0 broken relative links across all markdown files (verified by `scripts/validate_structure.py`) | PASSED |
-| **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` across all 47 slide decks and `index.html` | PASSED |
-| **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` (41 master unit tests in ~0.38s) and `workspace/projects/` (25 project unit tests in ~0.22s), totaling 66 unit tests. Along with 165 exercise verification blocks in `02-advanced-tda/`, this yields **231 total automated assertions** passing cleanly. 100% verification across all 41 curriculum nodes in `data/study-path.json`. | PASSED |
+| **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` across all slide decks and `index.html` | PASSED |
+| **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` (42 master unit tests in ~0.80s) and `workspace/projects/` (25 project unit tests in ~0.21s), totaling 67 unit tests. Along with 317 exercise verification blocks in `scripts/verify_all_exercises.py` and 93 Yggdrasil collision clearances, this yields **477 total automated assertions** passing cleanly. 100% verification across all 92 curriculum nodes in `data/study-path.json`. | PASSED |
 | **End-to-End Script Execution** | All companion scripts in Stages 00–03 and `workspace/` execute with exit code 0 | PASSED |
 | **Scientific Bibliography & Ledger** | **198 primary scientific works** indexed in `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md` (180 with verified DOIs, 67 with arXiv identifiers, 100% with canonical URLs). | PASSED |
-| **Multiverse Disciplinary Monographs** | **12 comprehensive monographs** in `03-beyond-tda/branches/` (Branches 01–12) | PASSED |
+| **Dedicated Branch Trees** | **14 comprehensive branch trees** in `03-beyond-tda/branches/` (Branches 01–14) with 43 sub-branches and 57 leaf topics across dedicated directories. | PASSED |
+| **Yggdrasil Tree Index Visualization** | Interactive 2D hierarchical graph in `index.html` with Buchheim layout, pan/zoom, and dynamic AABB collision spacing (certified clearance 48.00px >= 32px, 0 overlapping placards via `scripts/verify_yggdrasil_collisions.py`). | PASSED |
 | **Demographic Rarity & Tier Integrity** | Zero invented demographic population counts; Levels 0–5 defined strictly by pedagogical difficulty; Level 6 reserved as internal label for unresolved Frontier Research Challenges per `AGENTS.md` Rules 4 & 8. | PASSED |
 
 ---
@@ -162,20 +179,20 @@ theory-of-algorithms/
 ├── 00-prerequisites/             # Stage 00: Foundations, Data Structures, Graphs, Elementary (5 modules)
 ├── 01-core-tda/                   # Stage 01: 9 Core TDA Paradigms (D&C, Greedy, Backtracking, DP, LP, Flows, etc.)
 ├── 02-advanced-tda/               # Stage 02: 11 Advanced Algorithmic Paradigms (Matroids, Treewidth, SDP, Flows, etc.)
-├── 03-beyond-tda/                 # Stage 03: 12 Doctoral Multiverse Monographs in branches/, 4 Standalone, 9 Connected Fields
+├── 03-beyond-tda/                 # Stage 03: 14 Dedicated Branch Trees in branches/ (43 sub-branches, 57 leaves)
 ├── 04-research-frontier/          # Stage 04: Research Areas (6 surveys), Landmark Papers, Open Problems, PhD Tracks
-├── data/                          # Structured JSON: references.json (198 papers), timeline.json, study-path.json
-├── docs/                          # Intellectual provenance, curriculum-map.md, bibliography.md, mathematical audits, core-tda-industry-applications.md
-├── history/                       # Detailed iteration logs (0001 through 0015)
+├── data/                          # Structured JSON: references.json (198 papers), timeline.json, study-path.json (92 nodes)
+├── docs/                          # Intellectual provenance, curriculum-map.md, bibliography.md, mathematical audits
+├── history/                       # Detailed iteration logs (0001 through 0017)
 ├── python/                        # Reference algorithms, benchmarks, top-level package re-exports
 ├── research-ledger/               # Canonical scientific publication ledger (README.md, ledger.md, 198 records)
-├── roadmap.md                     # Strategic project roadmap (Workstreams 1–9, Milestones M1–M11)
-├── scripts/                       # Integrity, structural, and HTML validation tooling
-├── slides/                        # 47 complete offline HTML lecture presentations and shared presentation engine
-├── tests/                         # Automated unit test suites (tests/test_all_algorithms.py, 41 tests)
+├── roadmap.md                     # Strategic project roadmap (Workstreams 1–9, Milestones M1–M13)
+├── scripts/                       # Integrity, structural, HTML, and Yggdrasil collision validation tooling
+├── slides/                        # 49+ complete offline HTML lecture presentations and shared presentation engine
+├── tests/                         # Automated unit test suites (tests/test_all_algorithms.py, 42 tests)
 ├── workspace/                     # Dedicated Personal Student Lab (projects/, my-solutions/, notes-and-questions/, sandbox/)
 │   └── projects/                 # Integrative practical projects (01-stream-telemetry through 06-quantum-stabilizer-decoder)
-├── index.html                     # Offline interactive root dashboard (Multiverse Universe, Roadmap, Timeline)
+├── index.html                     # Offline interactive root dashboard (Yggdrasil Tree Index, Roadmap, Timeline)
 ├── AGENTS.md                      # Permanent workspace rules and research integrity mandates
 ├── README.md                      # Primary repository documentation
 ├── LICENSE                        # MIT License
@@ -197,3 +214,4 @@ theory-of-algorithms/
 9. **Milestone 10 (Completed)**: Rule 4 & 8 invariant hardening across all slide decks, monographs, and dashboards. Math typography parity in `slides/beyond-tda/07-algorithmic-game-theory-and-mechanism-design.html` (121+ math spans). Pedagogical synthesis in `workspace/notes-and-questions/` (`multiverse-inquiry-journal.md`, `questions-log.md`, `exam-prep-cheatsheet.md`). Authored comprehensive industrial systems reference (`docs/industry-applications.md`) and portfolio index (`workspace/projects/README.md`). Disambiguated 2024-2026 primary literature (Elastic Hashing vs Rainbow Hashing). Automated curriculum path integrity test in `tests/test_all_algorithms.py`.
 10. **Milestone 11 (Completed)**: Core TDA Industrial Systems Monograph (`docs/core-tda-industry-applications.md`, 63.1 KB), Stage 01 Student Scratchpads Enrichment (135 problems, 268+ KB), 47 Slide Decks (Branches 11 & 12 in `slides/beyond-tda/`), Stage 01 Theory Fundamentals Remediation (Akra-Bazzi uniqueness, Monge/SMAWK, LP tripartite duality, Cook-Levin tableau, Gallai duality), Spatial Overhaul of `index.html` (unconstrained canvas and spacious stage cards), and 2024–2026 Frontier Literature Authentication (11 papers, 198 references in `data/references.json` & `research-ledger/ledger.md`).
 11. **Milestone 12 (Completed)**: Universal Automated Exercise Verification across Stages 00, 01, and 02 (`scripts/verify_all_exercises.py`, 219 code blocks passing with 0 errors), Stage 00 prerequisite personal student lab solutions enriched (`workspace/my-solutions/00-prerequisites/`, 5 comprehensive guides, >167 KB), Advanced TDA Industry Monograph (`docs/advanced-tda-industry-applications.md`, 77.8 KB), open research problems deepening (`04-research-frontier/open-problems/README.md`), master unit test expansion (`TestUniversalExerciseVerification`, 42 master tests passing), and Root Dashboard architectural & spatial overhaul (`index.html`, full-bleed Multiverse directory, 5-tier milestone grid, responsive Roadmap view, panoramic Timeline). All 5 validation battery gates certified.
+12. **Milestone 13 (Completed)**: Algorithmic Universe Taxonomy (14 dedicated branch trees under `03-beyond-tda/branches/`), Multi-Level Exercises across all 14 branches (317 verified blocks in `scripts/verify_all_exercises.py`), Clean HTML Lecture Decks (`slides/beyond-tda/01` through `14`), Legible Non-Overlapping Yggdrasil Tree Index Visualization in `index.html` (Buchheim layout, certified minimum clearance 48.00px >= 32px, 0 collisions via `scripts/verify_yggdrasil_collisions.py`), and Master Bibliography Synchronization across `data/references.json`, `docs/bibliography.md`, and `research-ledger/` (198 authenticated scientific works, 180 active DOIs, 67 with arXiv IDs). Certified the complete Five-Gate Verification Battery.

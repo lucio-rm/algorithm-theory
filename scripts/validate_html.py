@@ -1,19 +1,36 @@
 #!/usr/bin/env python3
-"""
+r"""
 HTML and Presentation Validation Script for theory-of-algorithms.
 Verifies:
 - index.html and all slides/*.html are valid HTML
 - Local references to slides.css and slides.js exist
 - data/timeline.json and data/study-path.json are valid and populated
 - No broken local asset references or online-only CDN dependencies
+- Pristine mathematical typography: zero unparsed LaTeX delimiters ($...$, $$...$$, \text{, \frac{, \sum_)
+- Interactive quiz card completeness (data-correct="true" and non-empty data-explanation)
+- Slide presentation structure and toolbar slide-counter consistency
 """
 
 import sys
 import json
+import re
 import pathlib
 import html.parser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+# Forbidden unparsed LaTeX delimiters outside pre/code/script/style blocks
+LATEX_PATTERNS = [
+    (re.compile(r"\$\$"), "Display math delimiter ($$)"),
+    (re.compile(r"(?<!\\)\$(?!\$)[^\$\n]+?\$"), "Inline math delimiter ($...$)"),
+    (re.compile(r"\\text\{"), r"LaTeX \text{} command"),
+    (re.compile(r"\\frac\{"), r"LaTeX \frac{}{} command"),
+    (re.compile(r"\\sum[_\s]"), r"LaTeX \sum command"),
+    (re.compile(r"\\int[_\s]"), r"LaTeX \int command"),
+    (re.compile(r"\\mathbb\{"), r"LaTeX \mathbb{} command"),
+    (re.compile(r"\\mathcal\{"), r"LaTeX \mathcal{} command"),
+    (re.compile(r"\\(?:[a-zA-Z]+|[\(\)\[\]\{\}])"), "Unparsed LaTeX command or delimiter"),
+]
 
 class SimpleTagValidator(html.parser.HTMLParser):
     def __init__(self, filename):
@@ -61,6 +78,63 @@ def validate_data_files():
 
     return errors
 
+def validate_latex_typography(html_file, content):
+    """Asserts that no raw unparsed LaTeX delimiters exist in rendered text outside code blocks."""
+    errors = []
+    # Strip <pre>, <code>, <script>, <style> blocks, and HTML comments before checking
+    clean_text = re.sub(r"<(pre|code|script|style)[^>]*>.*?</\1>", "", content, flags=re.DOTALL)
+    clean_text = re.sub(r"<!--.*?-->", "", clean_text, flags=re.DOTALL)
+
+    for pattern, description in LATEX_PATTERNS:
+        matches = list(pattern.finditer(clean_text))
+        if matches:
+            rel_path = html_file.relative_to(ROOT)
+            snippet = clean_text[max(0, matches[0].start() - 15):min(len(clean_text), matches[0].end() + 25)]
+            errors.append(
+                f"Unparsed LaTeX in {rel_path}: found {len(matches)} occurrence(s) of {description}. "
+                f"Snippet: {snippet.strip()!r}"
+            )
+    return errors
+
+def validate_quiz_cards(html_file, content):
+    """Asserts that all .quiz-card elements have valid option attributes and explanations."""
+    errors = []
+    rel_path = html_file.relative_to(ROOT)
+    cards = re.findall(r"<div\s+class=[\"\']quiz-card[\"\'][^>]*>(.*?)</div>\s*</div>", content, flags=re.DOTALL)
+
+    for idx, card in enumerate(cards, 1):
+        correct_opts = re.findall(r"data-correct=[\"\'](true|false)[\"\']", card)
+        if "true" not in correct_opts:
+            errors.append(f"Malformed quiz card #{idx} in {rel_path}: lacks an option with data-correct=\"true\"")
+        expls = re.findall(r"data-explanation=[\"\']([^\"\']*)[\"\']", card)
+        if not expls or any(not exp.strip() for exp in expls):
+            errors.append(f"Malformed quiz card #{idx} in {rel_path}: has missing or empty data-explanation")
+
+    return errors
+
+def validate_slide_structure(html_file, content):
+    """Verifies slide section count and toolbar slide counter consistency."""
+    errors = []
+    if html_file.name == "template.html" or "slides" not in html_file.parts:
+        return errors
+
+    rel_path = html_file.relative_to(ROOT)
+    sections = len(re.findall(r"<section\s+class=[\"\']slide", content))
+    if sections == 0:
+        errors.append(f"No slide sections found in presentation {rel_path}")
+        return errors
+
+    counter_match = re.search(r"id=[\"\']slide-counter[\"\'][^>]*>(\d+)\s*/\s*(\d+)<", content)
+    if counter_match:
+        declared_total = int(counter_match.group(2))
+        if sections != declared_total:
+            errors.append(
+                f"Slide counter mismatch in {rel_path}: contains {sections} <section class=\"slide\"> elements "
+                f"but toolbar declares {declared_total} total slides"
+            )
+
+    return errors
+
 def validate_html_files():
     errors = []
     html_files = list(ROOT.rglob("*.html"))
@@ -68,6 +142,10 @@ def validate_html_files():
         errors.append("No HTML files found in repository")
 
     for html_file in html_files:
+        # Skip git directory
+        if ".git" in html_file.parts or ".agents" in html_file.parts:
+            continue
+
         try:
             content = html_file.read_text(encoding="utf-8")
         except Exception as e:
@@ -85,6 +163,15 @@ def validate_html_files():
             asset_path = (html_file.parent / asset).resolve()
             if not asset_path.exists():
                 errors.append(f"Missing local asset in {html_file.relative_to(ROOT)}: {asset} (expected at {asset_path})")
+
+        # Check mathematical typography parity (zero raw LaTeX)
+        errors.extend(validate_latex_typography(html_file, content))
+
+        # Check interactive quizzes
+        errors.extend(validate_quiz_cards(html_file, content))
+
+        # Check slide structure and counter consistency
+        errors.extend(validate_slide_structure(html_file, content))
 
     return errors
 

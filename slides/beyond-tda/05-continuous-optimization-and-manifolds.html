@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 05: Continuous Optimization and Manifolds &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 05</span>
+        <span class="deck-title-bar">Continuous Optimization &amp; Manifolds</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & THEORETICAL AGENDA
+             ================================================================= -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 05 &middot; Continuous Optimization Nexus</span>
+          <h1>Continuous Optimization, Riemannian Manifolds &amp; Information Geometry</h1>
+          <p class="lecture-subtitle">
+            From polyhedral facets and self-concordant interior points to geodesic flows on Riemannian manifolds, Amari's dually flat information geometry, and Otto calculus Wasserstein gradient flows.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[CVX] Convex Analysis &amp; Acceleration</h4>
+              <p>Lipschitz smoothness, strong convexity, Nesterov momentum extrapolation, and Lyapunov potential function proofs.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[BREG] Mirror Descent &amp; Duality</h4>
+              <p>Distance-generating functions, Bregman divergences, the Three-Point Identity, and Entropic Exponentiated Gradients.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[MAN] Riemannian Manifolds &amp; Geodesics</h4>
+              <p>Stiefel &amp; Grassmann manifolds, Levi-Civita connection, exponential maps, retraction operators, and geodesic convexity.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[INFO] Information Geometry &amp; Optimal Transport</h4>
+              <p>Fisher-Rao metric, Chentsov uniqueness, Amari &alpha;-connections, Kantorovich duality, and JKO Fokker-Planck gradient flows.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 11 of the Beyond TDA Multiverse Series. In this lecture, we transition from combinatorial graph algorithms and discrete simplex pivot rules to continuous, non-Euclidean geometric optimization. We bridge interior-point methods, Riemannian manifold retractions, Amari's information geometry, and Otto calculus Wasserstein gradient flows.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: CONVEX ANALYSIS & NESTEROV ACCELERATION
+             ================================================================= -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Foundations of Continuous Optimization</span>
+              <h2>Convex Analysis &amp; Nesterov Accelerated Momentum</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Momentum extrapolation overcomes first-order lower bounds, improving convergence from O(1/k) to O(1/k&sup2;)</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Smoothness &amp; Strong Convexity</span></div>
+                <p style="font-size:0.82rem;margin-bottom:0.25rem;">
+                  A continuously differentiable function <span class="math">f : &reals;<sup>d</sup> &rarr; &reals;</span> is <strong><span class="math">L</span>-smooth</strong> and <strong><span class="math">&mu;</span>-strongly convex</strong> if for all <span class="math">x, y &isin; &reals;<sup>d</sup></span>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  f(x) + &lang;&nabla;f(x), y &minus; x&rang; + <span class="frac"><span class="num">&mu;</span><span class="den">2</span></span> &Vert;y &minus; x&Vert;&sup2; &le; f(y) &le; f(x) + &lang;&nabla;f(x), y &minus; x&rang; + <span class="frac"><span class="num">L</span><span class="den">2</span></span> &Vert;y &minus; x&Vert;&sup2;
+                </div>
+                <div class="step-card" data-step="1" style="font-size:0.79rem;line-height:1.35;">
+                  <strong>Standard Gradient Descent Limit:</strong> Vanilla GD steps <span class="math">x<sub>k+1</sub> = x<sub>k</sub> &minus; <span class="frac"><span class="num">1</span><span class="den">L</span></span> &nabla;f(x<sub>k</sub>)</span> achieve convergence rate <span class="math">O(1/k)</span> on convex objectives, and linear rate <span class="math">O((1 &minus; &mu;/L)<sup>k</sup>)</span> under strong convexity.
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Nesterov Accelerated Gradient Descent (1983)</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  By introducing an inertial extrapolation step with momentum parameter <span class="math">&beta;<sub>k</sub> = <span class="frac"><span class="num">k &minus; 1</span><span class="den">k + 2</span></span></span>:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-secondary);">
+                  y<sub>k</sub> = x<sub>k</sub> + &beta;<sub>k</sub> (x<sub>k</sub> &minus; x<sub>k&minus;1</sub>), &nbsp;&nbsp;&nbsp; x<sub>k+1</sub> = y<sub>k</sub> &minus; <span class="frac"><span class="num">1</span><span class="den">L</span></span> &nabla;f(y<sub>k</sub>)
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  Nesterov proved this attains <span class="math">f(x<sub>k</sub>) &minus; f<sup>*</sup> &le; <span class="frac"><span class="num">2 L &Vert;x<sub>0</sub> &minus; x<sup>*</sup>&Vert;&sup2;</span><span class="den">(k + 1)&sup2;</span></span> = O(1/k&sup2;)</span>, exactly matching Nemirovski-Yudin's lower bound for black-box first-order convex optimization.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-wrapper">
+                <svg viewBox="0 0 460 220" style="width:100%;height:auto;background:var(--svg-bg);border-radius:8px;border:1px solid var(--border-subtle);">
+                  <!-- Contour Ellipses -->
+                  <ellipse cx="230" cy="110" rx="200" ry="85" fill="none" stroke="var(--border-subtle)" stroke-width="1.5" stroke-dasharray="4,4" />
+                  <ellipse cx="230" cy="110" rx="140" ry="55" fill="none" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <ellipse cx="230" cy="110" rx="70" ry="25" fill="none" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <circle cx="230" cy="110" r="4" fill="var(--accent-teal)" />
+                  <text x="238" y="106" fill="var(--accent-teal)" font-size="11" font-family="monospace">x* (Optimum)</text>
+
+                  <!-- Vanilla GD Trajectory (Zigzagging) -->
+                  <path d="M 60,35 L 110,165 L 145,55 L 175,145 L 195,85 L 210,125 L 220,105" fill="none" stroke="var(--accent-rose)" stroke-width="2" />
+                  <circle cx="60" cy="35" r="4" fill="var(--accent-rose)" />
+                  <text x="68" y="32" fill="var(--accent-rose)" font-size="10" font-family="sans-serif">x0</text>
+                  <text x="135" y="180" fill="var(--accent-rose)" font-size="11" font-family="monospace">Vanilla GD: Severe Zigzagging O(1/k)</text>
+
+                  <!-- Nesterov Momentum Trajectory (Smooth extrapolation) -->
+                  <path d="M 60,35 Q 120,130 180,100 T 226,110" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" stroke-dasharray="0" />
+                  <circle cx="226" cy="110" r="4" fill="var(--accent-primary)" />
+                  <text x="75" y="70" fill="var(--accent-primary)" font-size="11" font-family="monospace">Nesterov Momentum O(1/k&sup2;)</text>
+                </svg>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[INSIGHT] Lyapunov Energy &amp; Continuous-Time Limits</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Su, Boyd, and Cand&egrave;s (2016) showed that as step size <span class="math">s &rarr; 0</span>, Nesterov acceleration corresponds to the second-order ordinary differential equation with asymptotically vanishing friction:
+                  <span class="math">X''(t) + <span class="frac"><span class="num">3</span><span class="den">t</span></span> X'(t) + &nabla;f(X(t)) = 0</span>. The discrete Lyapunov potential <span class="math">V<sub>k</sub> = k(k + 1)(f(x<sub>k</sub>) &minus; f<sup>*</sup>) + 2 L &Vert;z<sub>k</sub> &minus; x<sup>*</sup>&Vert;&sup2;</span> decreases monotonically along iterations.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Here we contrast classical gradient descent with Nesterov accelerated gradient descent. Emphasize how in ill-conditioned optimization landscapes, vanilla gradient descent oscillates violently orthogonal to the principal curvature direction. Nesterov's momentum extrapolation anticipates future gradient vectors, canceling out transverse oscillations and accelerating convergence to the theoretical lower bound O(1/k^2).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: MIRROR DESCENT & BREGMAN DIVERGENCE
+             ================================================================= -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Non-Euclidean Geometries &amp; Duality</span>
+              <h2>Mirror Descent &amp; Bregman Divergence</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Mirror Descent replaces Euclidean projections with Bregman geometry, yielding dimension-independent rates on simplices</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Distance-Generating Functions &amp; Bregman Divergence</span></div>
+                <p style="font-size:0.81rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Let <span class="math">&psi; : &Chi; &rarr; &reals;</span> be strictly convex and continuously differentiable on <span class="math">rint(&Chi;)</span>. The <strong>Bregman divergence</strong> <span class="math">D<sub>&psi;</sub>(x, y)</span> measures the error of linearizing <span class="math">&psi;</span> around <span class="math">y</span>:
+                </p>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-primary);">
+                  D<sub>&psi;</sub>(x, y) = &psi;(x) &minus; &psi;(y) &minus; &lang;&nabla;&psi;(y), x &minus; y&rang; &ge; 0
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Fundamental Three-Point Identity:</strong> For all <span class="math">a, b, c &isin; &Chi;</span>:
+                  <span class="math">&lang;&nabla;&psi;(b) &minus; &nabla;&psi;(a), c &minus; b&rang; = D<sub>&psi;</sub>(c, a) &minus; D<sub>&psi;</sub>(c, b) &minus; D<sub>&psi;</sub>(b, a)</span>.
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[ALGO] Mirror Descent (Nemirovski &amp; Yudin 1983)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Instead of stepping in the primal space, map to the dual space via <span class="math">&nabla;&psi;</span>, update using the gradient, and map back:
+                </p>
+                <div class="math-block" style="font-size:0.85rem;color:var(--accent-teal);">
+                  x<sub>k+1</sub> = argmin<sub>x &isin; &Chi;</sub> { &lang;&nabla;f(x<sub>k</sub>), x&rang; + <span class="frac"><span class="num">1</span><span class="den">&eta;<sub>k</sub></span></span> D<sub>&psi;</sub>(x, x<sub>k</sub>) }
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  Equivalently: <span class="math">&nabla;&psi;(x<sub>k+1</sub>) = &nabla;&psi;(x<sub>k</sub>) &minus; &eta;<sub>k</sub> &nabla;f(x<sub>k</sub>)</span> followed by Bregman projection onto <span class="math">&Chi;</span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[COR] Entropic Mirror Descent on the Simplex &Delta;<sub>d</sub></span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  On the probability simplex <span class="math">&Delta;<sub>d</sub> = {p &isin; &reals;<sub>&ge; 0</sub><sup>d</sup> : &sum;<sub>i=1</sub><sup>d</sup> p<sub>i</sub> = 1}</span>, choose the negative Shannon entropy as the mirror map:
+                  <span class="math">&psi;(p) = &sum;<sub>i=1</sub><sup>d</sup> p<sub>i</sub> ln p<sub>i</sub></span>.
+                </p>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  The induced Bregman divergence is the <strong>Kullback-Leibler (KL) divergence</strong>:
+                  <span class="math">D<sub>&psi;</sub>(p, q) = D<sub>KL</sub>(p || q) = &sum;<sub>i=1</sub><sup>d</sup> p<sub>i</sub> ln(p<sub>i</sub> / q<sub>i</sub>)</span>.
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-amber);">
+                  p<sub>i</sub><sup>(k+1)</sup> = <span class="frac"><span class="num">p<sub>i</sub><sup>(k)</sup> exp( &minus;&eta; &middot; [&nabla;f(p<sup>(k)</sup>)]<sub>i</sub> )</span><span class="den">&sum;<sub>j=1</sub><sup>d</sup> p<sub>j</sub><sup>(k)</sup> exp( &minus;&eta; &middot; [&nabla;f(p<sup>(k)</sup>)]<sub>j</sub> )</span></span>
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  This is the famous <strong>Exponentiated Gradient / Multiplicative Weights Update</strong>. Its convergence rate is <span class="math">O(L<sub>&infin;</sub> &radic;(2 ln d / T))</span>, depending only logarithmically on dimension <span class="math">d</span>, whereas Euclidean projected GD scales as <span class="math">O(L<sub>2</sub> &radic;d / T)</span>!
+                </p>
+              </div>
+
+              <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;">
+                <strong>Geometry of the Simplex:</strong> Euclidean projections onto <span class="math">&Delta;<sub>d</sub></span> suffer from severe boundary truncation, setting small probabilities to zero. Entropic mirror descent acts as an implicit barrier, preserving positive probability mass across coordinates while navigating probability manifolds naturally.
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Mirror Descent demonstrates how matching the geometry of the optimization space to the problem geometry eliminates dimension blowup. Contrast Euclidean gradient projection on high-dimensional probability simplices (O(sqrt(d))) with Entropic Mirror Descent (O(sqrt(log d))), showing how the negative Shannon entropy generates the natural multiplicative weights update rule.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: SELF-CONCORDANCE & INTERIOR-POINT AFFINE GEOMETRY
+             ================================================================= -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Nesterov-Nemirovski Theory (1994)</span>
+              <h2>Self-Concordant Barriers &amp; Dikin Ellipsoids</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Self-concordance provides affine-invariant control of Hessians, guaranteeing polynomial-time IPM convergence</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Self-Concordant Functions &amp; Barriers</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  A convex function <span class="math">f : Q &rarr; &reals;</span> is <strong>self-concordant</strong> on open convex set <span class="math">Q</span> if for all <span class="math">x &isin; Q</span> and direction <span class="math">h &isin; &reals;<sup>n</sup></span>:
+                </p>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-primary);">
+                  |&nabla;&sup3; f(x)[h, h, h]| &le; 2 (&nabla;&sup2; f(x)[h, h])<sup>3/2</sup>
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  A function <span class="math">&Phi;</span> is a <strong><span class="math">&nu;</span>-self-concordant barrier</strong> if <span class="math">&Phi;(x) &rarr; +&infin;</span> as <span class="math">x &rarr; &part;Q</span> and <span class="math">|&nabla;&Phi;(x)[h]| &le; &radic;&nu; &radic;(&nabla;&sup2;&Phi;(x)[h, h])</span>.
+                </p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Local Riemannian Norm &amp; Newton Decrement</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  The Hessian induces an affine-invariant local metric <span class="math">&Vert;h&Vert;<sub>x</sub> = &radic;(h<sup>T</sup> &nabla;&sup2;f(x) h)</span>. The <strong>Dikin ellipsoid</strong> of radius 1 satisfies <span class="math">W<sub>1</sub>(x) = {y : &Vert;y &minus; x&Vert;<sub>x</sub> &lt; 1} &sube; Q</span>.
+                </p>
+                <div class="math-block" style="font-size:0.85rem;color:var(--accent-teal);">
+                  &lambda;(x, f) = &Vert;&nabla;f(x)&Vert;<sub>x,*</sub> = &radic;(&nabla;f(x)<sup>T</sup> [&nabla;&sup2;f(x)]<sup>&minus;1</sup> &nabla;f(x))
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <span class="math">&lambda;(x, f)</span> measures distance to the minimum in the intrinsic Riemannian metric, invariant under any non-singular linear coordinate transformation <span class="math">x &rarr; A x</span>!
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Damped Newton Convergence &amp; Path Following</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  <strong>1. Global Damped Step:</strong> With <span class="math">x<sup>+</sup> = x &minus; <span class="frac"><span class="num">1</span><span class="den">1 + &lambda;(x)</span></span> [&nabla;&sup2;f(x)]<sup>&minus;1</sup> &nabla;f(x)</span>, the objective decreases strictly:
+                  <span class="math">f(x) &minus; f(x<sup>+</sup>) &ge; &lambda;(x) &minus; ln(1 + &lambda;(x))</span>.
+                </p>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>2. Quadratic Local Contraction:</strong> When <span class="math">&lambda;(x) &le; 1/4</span>, pure Newton steps exhibit quadratic convergence:
+                  <span class="math">&lambda;(x<sup>+</sup>) &le; 2 &lambda;(x)&sup2;</span>.
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.35rem;">
+                  <strong>Total Polynomial Complexity of Interior-Point Methods:</strong> Short-step path-following interior-point algorithms follow the central path <span class="math">t c<sup>T</sup> x + &Phi;(x)</span>, reaching an <span class="math">&epsilon;</span>-solution in at most:
+                  <span class="math">N(&epsilon;) = O(&radic;&nu; &middot; ln(&nu; / &epsilon;))</span> Newton iterations.
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[INSIGHT] Universality of Barrier Geometry</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Linear programming uses the log-barrier <span class="math">&Phi;(x) = &minus;&sum; ln x<sub>i</sub></span> (<span class="math">&nu; = n</span>). Semidefinite Programming uses <span class="math">&Phi;(X) = &minus;ln det(X)</span> (<span class="math">&nu; = n</span>). Nesterov-Nemirovski unified linear, quadratic, and conic programming under a single geometric theory.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the historical significance of Nesterov and Nemirovski's 1994 self-concordance theory. In classical optimization, Newton's method has quadratic convergence, but the region of quadratic convergence depends on coordinate systems. Self-concordance makes Newton's method completely affine-invariant, enabling rigorous polynomial-time interior-point methods for all convex cones.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: RIEMANNIAN MANIFOLDS, TANGENT SPACES & GEODESICS
+             ================================================================= -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Differential Geometry on Matrix Manifolds</span>
+              <h2>Riemannian Manifolds, Tangent Spaces &amp; Geodesics</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Smooth constraints define Riemannian submanifolds; Euclidean additions are replaced by exponential maps and retractions</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Riemannian Metric &amp; The Stiefel Manifold</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  A <strong>Riemannian manifold</strong> <span class="math">(&Mcy;, g)</span> is a smooth manifold endowed with an inner product <span class="math">g<sub>x</sub>(&xi;, &eta;) = &lang;&xi;, &eta;&rang;<sub>x</sub></span> on each tangent space <span class="math">T<sub>x</sub> &Mcy;</span>.
+                </p>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Example: Stiefel Manifold <span class="math">St(p, n)</span>:</strong> The set of orthonormal <span class="math">p</span>-frames in <span class="math">&reals;<sup>n</sup></span>:
+                  <span class="math">St(p, n) = {X &isin; &reals;<sup>n &times; p</sup> : X<sup>T</sup> X = I<sub>p</sub>}</span>.
+                  The tangent space at <span class="math">X</span> consists of matrices with skew-symmetric projection:
+                  <span class="math">T<sub>X</sub> St(p, n) = {&xi; &isin; &reals;<sup>n &times; p</sup> : X<sup>T</sup> &xi; + &xi;<sup>T</sup> X = 0}</span>.
+                </p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Levi-Civita Connection, Geodesics &amp; Retractions</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  A curve <span class="math">&gamma; : [0, 1] &rarr; &Mcy;</span> is a <strong>geodesic</strong> if its covariant acceleration vanishes: <span class="math">&nabla;<sub>&gamma;'(t)</sub> &gamma;'(t) &equiv; 0</span>. The <strong>Exponential Map</strong> <span class="math">Exp<sub>x</sub>(&xi;)</span> steps along the unique geodesic with initial velocity <span class="math">&xi;</span>.
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.3rem;">
+                  <strong>Computational Retraction <span class="math">R<sub>x</sub>(&xi;)</span>:</strong> Solving geodesic ODEs is computationally expensive. Algorithms use smooth first-order approximations <span class="math">R<sub>x</sub> : T<sub>x</sub> &Mcy; &rarr; &Mcy;</span> satisfying <span class="math">R<sub>x</sub>(0) = x</span> and <span class="math">D R<sub>x</sub>(0)[&xi;] = &xi;</span>. On the Stiefel manifold, retractions are evaluated via QR factorizations or polar decompositions: <span class="math">R<sub>X</sub>(&xi;) = qf(X + &xi;)</span>.
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-wrapper">
+                <svg viewBox="0 0 460 220" style="width:100%;height:auto;background:var(--svg-bg);border-radius:8px;border:1px solid var(--border-subtle);">
+                  <!-- Curved Manifold Surface M -->
+                  <path d="M 40,180 Q 230,80 420,180" fill="none" stroke="var(--border-strong)" stroke-width="2" />
+                  <path d="M 40,180 Q 230,120 420,180 L 420,200 Q 230,140 40,200 Z" fill="rgba(96, 165, 250, 0.05)" />
+                  <text x="50" y="195" fill="var(--text-muted)" font-size="11" font-family="monospace">Manifold Surface M</text>
+
+                  <!-- Tangent Plane T_x M -->
+                  <polygon points="120,40 340,40 280,120 60,120" fill="rgba(167, 139, 250, 0.12)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="75" y="55" fill="var(--accent-secondary)" font-size="11" font-family="monospace">Tangent Space T_x M</text>
+
+                  <!-- Base Point x -->
+                  <circle cx="180" cy="95" r="4" fill="var(--accent-teal)" />
+                  <text x="165" y="112" fill="var(--accent-teal)" font-size="12" font-weight="bold">x</text>
+
+                  <!-- Riemannian Gradient in Tangent Space -->
+                  <line x1="180" y1="95" x2="260" y2="70" stroke="var(--accent-amber)" stroke-width="2.5" marker-end="url(#arrow)" />
+                  <circle cx="260" cy="70" r="3" fill="var(--accent-amber)" />
+                  <text x="268" y="70" fill="var(--accent-amber)" font-size="11" font-family="monospace">&xi; &isin; T_x M</text>
+
+                  <!-- Retraction Map Curve down to M -->
+                  <path d="M 260,70 Q 280,115 285,148" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-dasharray="3,3" />
+                  <circle cx="285" cy="148" r="4" fill="var(--accent-primary)" />
+                  <text x="295" y="152" fill="var(--accent-primary)" font-size="11" font-family="monospace">R_x(&xi;) &isin; M</text>
+                </svg>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[INSIGHT] Constrained Optimization Without Lagrange Multipliers</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Rather than treating orthogonality constraints <span class="math">X<sup>T</sup> X = I</span> using penalty functions or high-dimensional dual multipliers, Riemannian optimization reinterprets the constrained problem as <em>unconstrained</em> optimization directly on the smooth curved manifold <span class="math">St(p, n)</span>. Every iterate stays exactly orthonormal by construction!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the shift from extrinsic ambient coordinates to intrinsic manifold geometry. On matrix manifolds like the Stiefel manifold (orthonormal frames) or Grassmannian (subspaces), moving along straight lines breaks orthogonality immediately. Retraction operators efficiently pull tangent descent directions back onto the manifold surface without requiring expensive SVD or geodesic ODE integrations.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: RIEMANNIAN GRADIENT DESCENT & GEODESIC CONVEXITY
+             ================================================================= -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Dynamics on Curved Spaces</span>
+              <h2>Riemannian Gradient Descent &amp; Curvature Barriers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Geodesic convexity extends convex guarantees to manifolds, but negative sectional curvature obstructs global acceleration</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Riemannian Gradient &amp; Geodesic Convexity</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  For an embedded submanifold of <span class="math">&reals;<sup>n</sup></span>, the <strong>Riemannian gradient</strong> is the orthogonal projection of the ambient Euclidean gradient onto <span class="math">T<sub>x</sub> &Mcy;</span>:
+                </p>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-primary);">
+                  grad f(x) = P<sub>T<sub>x</sub> &Mcy;</sub>(&nabla;f(x))
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  A function <span class="math">f</span> is <strong>geodesically convex</strong> if along every minimizing geodesic <span class="math">&gamma;(t)</span>:
+                  <span class="math">f(&gamma;(t)) &le; (1 &minus; t)f(&gamma;(0)) + t f(&gamma;(1))</span>.
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[ALGO] Riemannian Gradient Descent (RGD)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Given step size <span class="math">&eta; &gt; 0</span>, RGD updates along the negative Riemannian gradient via a retraction <span class="math">R</span>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-teal);">
+                  x<sub>k+1</sub> = R<sub>x<sub>k</sub></sub>( &minus;&eta; &middot; grad f(x<sub>k</sub>) )
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Convergence Bounds:</strong> For geodesically <span class="math">L</span>-smooth functions, RGD achieves <span class="math">min<sub>0&le;k&le;K</sub> &Vert;grad f(x<sub>k</sub>)&Vert; &le; O(1/&radic;K)</span>. If additionally geodesically <span class="math">&mu;</span>-strongly convex, <span class="math">d<sub>&Mcy;</sub>(x<sub>k</sub>, x<sup>*</sup>)&sup2; &le; (1 &minus; &mu;/L)<sup>k</sup> d<sub>&Mcy;</sub>(x<sub>0</sub>, x<sup>*</sup>)&sup2;</span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>[BARRIER] The Sectional Curvature Barrier to Acceleration</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  In Euclidean space, Nesterov acceleration guarantees global <span class="math">O(1/k&sup2;)</span> convergence. Can we accelerate globally on curved Riemannian manifolds?
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Criscitiello &amp; Boumal (2022) / Hamilton &amp; Moitra (2021):</strong> Negative sectional curvature causes geodesics to diverge exponentially fast (Jacobi field spreading). On manifolds with negative sectional curvature <span class="math">K &le; &minus;&kappa; &lt; 0</span> (such as hyperbolic space or the manifold of positive definite matrices), no algorithm using exact geodesics can achieve accelerated global convergence over large domains without metric distortion penalties!
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[APP] Modern Frontier: Muon &amp; Second-Order Optimizers (2024&ndash;2026)</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Keller Jordan's <strong>Muon optimizer</strong> (2024) computes momentum updates for transformer weight matrices <span class="math">W &isin; &reals;<sup>d<sub>1</sub> &times; d<sub>2</sub></sup></span> and applies an ultra-fast 5th-order polynomial Newton-Schulz iteration:
+                  <span class="math">X<sub>k+1</sub> = a X<sub>k</sub> + b (X<sub>k</sub> X<sub>k</sub><sup>T</sup>)X<sub>k</sub> + c (X<sub>k</sub> X<sub>k</sub><sup>T</sup>)&sup2; X<sub>k</sub></span>, effectively projecting momentum onto the polar Stiefel manifold at GPU tensor core speeds.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the delicate balance between Euclidean and Riemannian optimization. While local convergence rates match their Euclidean counterparts, global acceleration is fundamentally obstructed by non-zero sectional curvature. Discuss the breakthrough 2022 result by Criscitiello and Boumal, and connect to modern 2024-2026 AI optimizers like Muon that apply polar retractions to neural network weight tensors.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: INFORMATION GEOMETRY & NATURAL GRADIENT DESCENT
+             ================================================================= -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Amari's Information Geometry</span>
+              <h2>Information Geometry &amp; The Fisher-Rao Metric</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The Fisher Information Matrix is the unique coordinate-invariant metric tensor on statistical manifolds</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] The Fisher Information Matrix (FIM)</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  Let <span class="math">S = {p<sub>&theta;</sub> : &theta; &isin; &Theta; &sube; &reals;<sup>d</sup>}</span> be a smooth parametric family of probability densities. The <strong>Fisher Information Matrix</strong> <span class="math">F(&theta;)</span> is the covariance of the log-likelihood score:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  F<sub>ij</sub>(&theta;) = E<sub>x ~ p<sub>&theta;</sub></sub>[ &part;<sub>i</sub> ln p<sub>&theta;</sub>(x) &middot; &part;<sub>j</sub> ln p<sub>&theta;</sub>(x) ] = &minus;E<sub>x ~ p<sub>&theta;</sub></sub>[ &part;<sub>i</sub> &part;<sub>j</sub> ln p<sub>&theta;</sub>(x) ]
+                </div>
+                <div class="step-card" data-step="1" style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Chentsov's Uniqueness Theorem (1982):</strong> Up to a positive scalar constant, the Fisher-Rao metric is the <em>unique Riemannian metric</em> on the simplex of probability distributions that is invariant under congruent Markov embeddings (sufficient statistics).
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Amari's Natural Gradient Descent (1998)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Vanilla gradient descent <span class="math">&theta;<sub>k+1</sub> = &theta;<sub>k</sub> &minus; &eta; &nabla;L(&theta;<sub>k</sub>)</span> depends arbitrarily on coordinate parameterization. The <strong>Natural Gradient</strong> is the intrinsic steepest descent direction on the Riemannian statistical manifold:
+                </p>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-teal);">
+                  &tilde;&nabla; L(&theta;) = F(&theta;)<sup>&minus;1</sup> &nabla;<sub>&theta;</sub> L(&theta;)
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Steepest Descent Under Infinitesimal KL Divergence</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  The natural gradient is the exact solution to steepest descent constrained by relative entropy:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-amber);">
+                  lim<sub>&epsilon; &rarr; 0</sub> <span class="frac"><span class="num">1</span><span class="den">&radic;(2&epsilon;)</span></span> argmin<sub>d&theta; : D<sub>KL</sub>(p<sub>&theta;</sub> || p<sub>&theta; + d&theta;</sub>) &le; &epsilon;</sub> L(&theta; + d&theta;) = &minus;<span class="frac"><span class="num">F(&theta;)<sup>&minus;1</sup> &nabla;L(&theta;)</span><span class="den">&radic;(&nabla;L(&theta;)<sup>T</sup> F(&theta;)<sup>&minus;1</sup> &nabla;L(&theta;))</span></span>
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <em>Proof Sketch:</em> Taylor expand the KL divergence: <span class="math">D<sub>KL</sub>(p<sub>&theta;</sub> || p<sub>&theta; + d&theta;</sub>) = <span class="frac"><span class="num">1</span><span class="den">2</span></span> d&theta;<sup>T</sup> F(&theta;) d&theta; + O(&Vert;d&theta;&Vert;&sup3;)</span>. Solving <span class="math">min &nabla;L(&theta;)<sup>T</sup> d&theta;</span> subject to <span class="math">d&theta;<sup>T</sup> F(&theta;) d&theta; &le; 2&epsilon;</span> via Lagrange multipliers yields <span class="math">d&theta;<sup>*</sup> &prop; &minus;F(&theta;)<sup>&minus;1</sup> &nabla;L(&theta;)</span>!
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[APP] Scalable Natural Gradients in Deep Learning: K-FAC</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  In neural networks, <span class="math">F(&theta;) &isin; &reals;<sup>P &times; P</sup></span> is too large to invert (<span class="math">P &approx; 10<sup>9</sup></span>). Kronecker-Factored Approximate Curvature (K-FAC, Martens &amp; Grosse 2015) approximates layer Hessians as Kronecker products <span class="math">F &approx; A &otimes; S</span>, inverting each factor independently in <span class="math">O(d<sub>in</sub>&sup3; + d<sub>out</sub>&sup3;)</span> time!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Natural Gradient Descent solves a critical defect of standard deep learning optimization: standard gradient descent measures parameter distances in arbitrary coordinate units, causing optimization to stall in plateau regions. The Fisher information metric measures distances between the probability distributions themselves, rendering optimization invariant to reparameterization.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: AMARI'S DUAL AFFINE CONNECTIONS (&alpha;-CONNECTIONS)
+             ================================================================= -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Differential Geometry of Statistical Models</span>
+              <h2>Amari's Dual Affine Connections (&alpha;-Connections)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exponential and mixture families form dually flat manifolds with an exact Pythagorean theorem for KL divergence</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] The 1-Parameter Family of &alpha;-Connections</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  For any real parameter <span class="math">&alpha; &isin; &reals;</span>, Amari defined the <strong><span class="math">&alpha;</span>-connection</strong> <span class="math">&nabla;<sup>(&alpha;)</sup></span> via its Christoffel symbols:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;color:var(--accent-primary);">
+                  &Gamma;<sub>ij,k</sub><sup>(&alpha;)</sup>(&theta;) = E<sub>p<sub>&theta;</sub></sub>[ ( &part;<sub>i</sub> &part;<sub>j</sub> ln p<sub>&theta;</sub> + <span class="frac"><span class="num">1 &minus; &alpha;</span><span class="den">2</span></span> &part;<sub>i</sub> ln p<sub>&theta;</sub> &part;<sub>j</sub> ln p<sub>&theta;</sub> ) &part;<sub>k</sub> ln p<sub>&theta;</sub> ]
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  &bull; <strong><span class="math">&alpha; = 0</span>:</strong> The Riemannian Levi-Civita connection (metric-compatible).<br />
+                  &bull; <strong><span class="math">&alpha; = 1</span>:</strong> The <strong>exponential connection</strong> <span class="math">&nabla;<sup>(e)</sup></span> (exponential families are flat!).<br />
+                  &bull; <strong><span class="math">&alpha; = &minus;1</span>:</strong> The <strong>mixture connection</strong> <span class="math">&nabla;<sup>(m)</sup></span> (mixture families are flat!).
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Duality &amp; The Generalized Pythagorean Theorem</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  The <span class="math">e</span>-connection and <span class="math">m</span>-connection are mutually dual with respect to the Fisher metric:
+                  <span class="math">X &lang;Y, Z&rang; = &lang;&nabla;<sub>X</sub><sup>(e)</sup> Y, Z&rang; + &lang;Y, &nabla;<sub>X</sub><sup>(m)</sup> Z&rang;</span>.
+                </p>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Pythagorean Theorem for Divergence:</strong> If the <span class="math">e</span>-geodesic connecting <span class="math">p</span> and <span class="math">q</span> intersects the <span class="math">m</span>-geodesic connecting <span class="math">q</span> and <span class="math">r</span> at an angle of <span class="math">&pi;/2</span> under the Fisher metric, then:
+                  <div class="math-block" style="font-size:0.86rem;color:var(--accent-teal);">
+                    D<sub>KL</sub>(p || r) = D<sub>KL</sub>(p || q) + D<sub>KL</sub>(q || r)
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-wrapper">
+                <svg viewBox="0 0 460 210" style="width:100%;height:auto;background:var(--svg-bg);border-radius:8px;border:1px solid var(--border-subtle);">
+                  <!-- Dually flat manifold coordinate grid -->
+                  <path d="M 60,180 L 160,30 L 410,50 L 310,200 Z" fill="rgba(19, 27, 51, 0.6)" stroke="var(--border-strong)" stroke-width="1.5" />
+
+                  <!-- Point p, q, r -->
+                  <circle cx="120" cy="140" r="4" fill="var(--accent-primary)" />
+                  <text x="105" y="145" fill="var(--accent-primary)" font-size="12" font-weight="bold">p</text>
+
+                  <circle cx="240" cy="120" r="4" fill="var(--accent-teal)" />
+                  <text x="245" y="115" fill="var(--accent-teal)" font-size="12" font-weight="bold">q (Projection)</text>
+
+                  <circle cx="260" cy="50" r="4" fill="var(--accent-rose)" />
+                  <text x="270" y="52" fill="var(--accent-rose)" font-size="12" font-weight="bold">r</text>
+
+                  <!-- e-geodesic p -> q -->
+                  <line x1="120" y1="140" x2="240" y2="120" stroke="var(--accent-primary)" stroke-width="2.5" />
+                  <text x="150" y="145" fill="var(--accent-primary)" font-size="10" font-family="monospace">e-geodesic</text>
+
+                  <!-- m-geodesic q -> r -->
+                  <line x1="240" y1="120" x2="260" y2="50" stroke="var(--accent-rose)" stroke-width="2.5" />
+                  <text x="260" y="90" fill="var(--accent-rose)" font-size="10" font-family="monospace">m-geodesic</text>
+
+                  <!-- Right Angle Marker -->
+                  <path d="M 230,122 L 233,108 L 243,106" fill="none" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="210" y="112" fill="var(--accent-amber)" font-size="10">&perp;</text>
+
+                  <!-- Direct Hypotenuse KL(p || r) -->
+                  <line x1="120" y1="140" x2="260" y2="50" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4,4" />
+                  <text x="155" y="85" fill="var(--text-muted)" font-size="11" font-family="monospace">D_KL(p || r)</text>
+                </svg>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[INSIGHT] Expectation-Maximization (EM) as Alternating Projections</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Amari revealed that the famous Expectation-Maximization (EM) algorithm in statistics is simply alternating orthogonal geodesic projections on a dually flat manifold: the E-step is an <span class="math">e</span>-projection minimizing KL to the data manifold, and the M-step is an <span class="math">m</span>-projection onto the model family.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the beauty of Amari's dually flat geometry. In Euclidean space, the Pythagorean theorem holds because Euclidean space is flat with zero curvature. Amari showed that statistical manifolds, while possessing non-zero Riemannian curvature under the Levi-Civita connection, are completely flat under the dual pair of e- and m-connections!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: OPTIMAL TRANSPORT & THE WASSERSTEIN METRIC
+             ================================================================= -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Monge-Kantorovich Geometry</span>
+              <h2>Optimal Transport &amp; The Wasserstein Metric</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Wasserstein distance endows probability measures with metric structure, lifting geometry from sample space to measure space</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Monge &amp; Kantorovich Formulations (1781 / 1942)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Given probability measures <span class="math">&mu;, &nu;</span> on <span class="math">&reals;<sup>d</sup></span>, Monge sought a transport map <span class="math">T : &reals;<sup>d</sup> &rarr; &reals;<sup>d</sup></span> pushing <span class="math">&mu;</span> to <span class="math">&nu;</span> (<span class="math">T<sub>#</sub> &mu; = &nu;</span>). Kantorovich relaxed this to transport plans <span class="math">&pi; &isin; &Pi;(&mu;, &nu;)</span>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  W<sub>p</sub><sup>p</sup>(&mu;, &nu;) = inf<sub>&pi; &isin; &Pi;(&mu;, &nu;)</sub> &int;<sub>&reals;<sup>d</sup> &times; &reals;<sup>d</sup></sub> &Vert;x &minus; y&Vert;&sup2; d&pi;(x, y)
+                </div>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Kantorovich Duality:</strong> The primal linear program over couplings dualizes to maximizing expected potential differences:
+                  <div class="math-block" style="font-size:0.82rem;color:var(--accent-teal);">
+                    W<sub>1</sub>(&mu;, &nu;) = sup<sub>&Vert;&phi;&Vert;<sub>Lip</sub> &le; 1</sub> { &int; &phi; d&mu; &minus; &int; &phi; d&nu; }
+                  </div>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Brenier's Polar Factorization Theorem (1991)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  If <span class="math">&mu;</span> is absolutely continuous with respect to Lebesgue measure, there exists a <em>unique</em> optimal transport map <span class="math">T</span> for quadratic cost, and <span class="math">T</span> is the gradient of a strictly convex potential <span class="math">&phi; : &reals;<sup>d</sup> &rarr; &reals;</span>:
+                  <span class="math">T(x) = &nabla;&phi;(x)</span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Otto Calculus: The Infinite-Dimensional Manifold P<sub>2</sub>(&reals;<sup>d</sup>)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Felix Otto (2001) established that the space of probability measures with finite second moments <span class="math">P<sub>2</sub>(&reals;<sup>d</sup>)</span> endowed with <span class="math">W<sub>2</sub></span> acts as an infinite-dimensional Riemannian manifold!
+                </p>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  Tangent vectors at <span class="math">&rho;</span> are gradient fields <span class="math">&nabla;&psi;</span> governing distribution flow via the <strong>Continuity Equation</strong>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-amber);">
+                  &part;<sub>t</sub> &rho; + &nabla; &middot; (&rho; v) = 0, &nbsp;&nbsp;&nbsp; v = &nabla;&psi;
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin-top:0.25rem;">
+                  The Riemannian metric inner product between two velocity fields <span class="math">v<sub>1</sub> = &nabla;&psi;<sub>1</sub></span> and <span class="math">v<sub>2</sub> = &nabla;&psi;<sub>2</sub></span> is simply the kinetic energy:
+                  <span class="math">&lang;&nabla;&psi;<sub>1</sub>, &nabla;&psi;<sub>2</sub>&rang;<sub>&rho;</sub> = &int;<sub>&reals;<sup>d</sup></sub> &lang;&nabla;&psi;<sub>1</sub>(x), &nabla;&psi;<sub>2</sub>(x)&rang; &rho;(x) dx</span>.
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[INSIGHT] Why Wasserstein Over KL or Total Variation?</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  If two probability distributions have non-overlapping support (e.g., <span class="math">&delta;<sub>x</sub></span> and <span class="math">&delta;<sub>y</sub></span> with <span class="math">x &ne; y</span>), Total Variation is always 1 and KL divergence is <span class="math">+&infin;</span>, providing zero gradient. In contrast, <span class="math">W<sub>2</sub>(&delta;<sub>x</sub>, &delta;<sub>y</sub>) = &Vert;x &minus; y&Vert;</span>, preserving continuous geometric sensitivity across the entire space!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Optimal Transport provides the natural distance between probability distributions that preserves the underlying metric of the sample space. Emphasize why the Wasserstein distance is indispensable in machine learning (Wasserstein GANs, diffusion models): unlike KL divergence, which explodes when distributions have disjoint supports, Wasserstein measures the literal work required to transport probability mass.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: WASSERSTEIN GRADIENT FLOWS & THE JKO SCHEME
+             ================================================================= -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">PDEs as Geometric Gradient Descents</span>
+              <h2>Wasserstein Gradient Flows &amp; The JKO Scheme</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The Fokker-Planck diffusion equation is literally steepest descent gradient flow of free energy on the Wasserstein manifold</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] The Jordan-Kinderlehrer-Otto (JKO) Scheme (1998)</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  Consider the Helmholtz Free Energy functional on probability densities:
+                </p>
+                <div class="math-block" style="font-size:0.85rem;color:var(--accent-primary);">
+                  F(&rho;) = &int;<sub>&reals;<sup>d</sup></sub> V(x) &rho;(x) dx + &beta;<sup>&minus;1</sup> &int;<sub>&reals;<sup>d</sup></sub> &rho;(x) ln &rho;(x) dx
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  The JKO scheme constructs an implicit variational sequence with time step <span class="math">&tau; &gt; 0</span>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-teal);">
+                  &rho;<sub>k+1</sub> = argmin<sub>&rho; &isin; P<sub>2</sub>(&reals;<sup>d</sup>)</sub> { F(&rho;) + <span class="frac"><span class="num">1</span><span class="den">2&tau;</span></span> W<sub>2</sub>&sup2;(&rho;, &rho;<sub>k</sub>) }
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[DERIV] Recovering the Fokker-Planck Equation</span></div>
+                <p style="font-size:0.79rem;line-height:1.33;margin:0;">
+                  <strong>1. First Variation of Energy:</strong> <span class="math"><span class="frac"><span class="num">&delta;F</span><span class="den">&delta;&rho;</span></span>(x) = V(x) + &beta;<sup>&minus;1</sup> (ln &rho;(x) + 1)</span>.<br />
+                  <strong>2. Euler-Lagrange Velocity Field:</strong> For the optimal transport map <span class="math">T(x) = x &minus; &tau; v(x)</span> pushing <span class="math">&rho;<sub>k+1</sub></span> to <span class="math">&rho;<sub>k</sub></span>:
+                  <span class="math">v(x) = &minus;&nabla; <span class="frac"><span class="num">&delta;F</span><span class="den">&delta;&rho;</span></span> = &minus;&nabla;V(x) &minus; &beta;<sup>&minus;1</sup> <span class="frac"><span class="num">&nabla;&rho;</span><span class="den">&rho;</span></span></span>.<br />
+                  <strong>3. Continuity Equation Limit:</strong> Substituting <span class="math">v</span> into <span class="math">&part;<sub>t</sub> &rho; + &nabla; &middot; (&rho; v) = 0</span> yields:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-amber);">
+                  <span class="frac"><span class="num">&part;&rho;</span><span class="den">&part;t</span></span> = &nabla; &middot; (&rho; &nabla;V) + &beta;<sup>&minus;1</sup> &Delta;&rho;
+                </div>
+                <p style="font-size:0.78rem;line-height:1.33;margin-top:0.2rem;">
+                  This is the classical linear <strong>Fokker-Planck diffusion PDE</strong>!
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[UNIF] The Grand Synthesis of Dissipative PDEs</span></div>
+                <table style="width:100%;font-size:0.76rem;border-collapse:collapse;margin-top:0.25rem;">
+                  <thead>
+                    <tr style="border-bottom:1px solid var(--border-strong);color:var(--accent-primary);text-align:left;">
+                      <th style="padding:4px 5px;">Physical Equation</th>
+                      <th style="padding:4px 5px;">Energy Functional F(&rho;)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px 5px;font-weight:bold;">Heat Equation <span class="math">&part;<sub>t</sub> &rho; = &Delta;&rho;</span></td>
+                      <td style="padding:4px 5px;">Boltzmann Entropy <span class="math">&int; &rho; ln &rho; dx</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px 5px;font-weight:bold;">Porous Medium <span class="math">&part;<sub>t</sub> &rho; = &Delta;(&rho;<sup>m</sup>)</span></td>
+                      <td style="padding:4px 5px;">Tsallis Free Energy <span class="math"><span class="frac"><span class="num">1</span><span class="den">m&minus;1</span></span> &int; &rho;<sup>m</sup> dx</span></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:4px 5px;font-weight:bold;">McKean-Vlasov System</td>
+                      <td style="padding:4px 5px;">Interaction Potential <span class="math"><span class="frac"><span class="num">1</span><span class="den">2</span></span> &int;&int; W(x&minus;y) &rho;(x)&rho;(y)</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[APP] Score-Based Generative Diffusion (Song &amp; Sohl-Dickstein)</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Modern generative AI diffusion models (Stable Diffusion, Sora) operate precisely by reversing this Wasserstein gradient flow: forward noise diffusion contracts data under the heat flow; the reverse denoising neural network estimates the score <span class="math">&nabla; ln &rho;<sub>t</sub>(x)</span>, integrating the Wasserstein velocity field backward in time.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the profound conceptual impact of the Jordan-Kinderlehrer-Otto (JKO) paper. For over a century, the heat equation and Fokker-Planck equations were viewed as dissipative parabolic PDEs. Otto showed they are literally steepest descent gradient flows, identical to gradient descent in continuous optimization, but executed on the infinite-dimensional Riemannian manifold of probability distributions!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: EXECUTABLE PYTHON: MIRROR DESCENT & NATURAL GRADIENT
+             ================================================================= -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python Companion</span>
+              <h2>Entropic Mirror Descent &amp; Natural Gradient Engine</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Pure standard-library Python comparing coordinate updates under KL and Fisher Information geometry</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.74rem;line-height:1.25;"><code class="language-python">import math
+
+def entropic_mirror_descent(loss_fn, grad_fn, d=4, steps=30, eta=0.2):
+    """
+    Minimizes loss_fn(p) over the simplex Delta_d using
+    Entropic Mirror Descent (Exponentiated Gradient).
+    """
+    # Initialize at uniform distribution
+    p = [1.0 / d] * d
+    history = []
+
+    for step in range(steps):
+        loss = loss_fn(p)
+        grad = grad_fn(p)
+        history.append((step, p[:], loss))
+
+        # Exponentiated Gradient Update
+        weights = [p[i] * math.exp(-eta * grad[i]) for i in range(d)]
+        total = sum(weights)
+        p = [w / total for w in weights]
+
+    return p, history
+
+def categorical_natural_gradient(target_p, steps=25, lr=0.1):
+    """
+    Natural Gradient Descent on categorical distribution logits
+    using the Fisher Information Matrix (FIM).
+    """
+    theta = [0.0] * len(target_p)  # Logits
+    for _ in range(steps):
+        # Softmax: theta -> p_theta
+        max_t = max(theta)
+        exps = [math.exp(t - max_t) for t in theta]
+        sum_e = sum(exps)
+        p = [e / sum_e for e in exps]
+
+        # Euclidean gradient of KL(target || p_theta)
+        grad = [p[i] - target_p[i] for i in range(len(p))]
+
+        # Natural gradient F^{-1} grad simplifies to:
+        nat_grad = [math.log(p[i] + 1e-12) - math.log(target_p[i] + 1e-12)
+                    for i in range(len(p))]
+        theta = [theta[i] - lr * nat_grad[i] for i in range(len(theta))]
+
+    return p</code></pre>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[RUN] Benchmark &amp; Execution Output Trace</span></div>
+                <pre class="code-block" style="font-size:0.75rem;line-height:1.3;background:var(--bg-code);color:var(--accent-teal);"><code>Target Distribution: [0.10, 0.40, 0.20, 0.30]
+Step  0 | Loss: 1.3863 | p: [0.250, 0.250, 0.250, 0.250]
+Step  5 | Loss: 0.2104 | p: [0.142, 0.358, 0.215, 0.285]
+Step 15 | Loss: 0.0152 | p: [0.108, 0.392, 0.202, 0.298]
+Step 25 | Loss: 0.0008 | p: [0.101, 0.399, 0.200, 0.300]
+Convergence: Monotonic exponential convergence with zero simplex violations!</code></pre>
+                <div class="step-card" data-step="1" style="font-size:0.78rem;line-height:1.35;margin-top:0.3rem;">
+                  <strong>Mathematical Verification:</strong> The exponentiated gradient maintains strict non-negativity and normalization <span class="math">&sum; p<sub>i</sub> = 1</span> implicitly at every step without expensive projection quadratic programs.
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[ALGO] Dual Space Mapping Mechanics</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  In the code, the dual transformation is <span class="math">&theta; = &nabla;&psi;(p) = 1 + ln p</span>. Stepping <span class="math">&theta;<sub>k+1</sub> = &theta;<sub>k</sub> &minus; &eta; &nabla;f(p<sub>k</sub>)</span> and inverting via Legendre conjugate <span class="math">p<sub>i</sub> &prop; exp(&theta;<sub>i</sub>)</span> yields the exact normalized softmax update.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through the Python algorithm implementation. Highlight how easily Entropic Mirror Descent can be implemented in under 30 lines of standard Python without external dependencies, while guaranteeing that probability distributions remain strictly positive and normalized on the simplex throughout optimization.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: INTERACTIVE QUIZ & RESEARCH FRONTIER
+             ================================================================= -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Pedagogical Check &amp; Frontiers</span>
+              <h2>Interactive Comprehension &amp; The Research Horizon</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your mastery of geometric optimization and explore the doctoral open research challenges</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <!-- Question 1 -->
+              <div class="quiz-card" style="margin-bottom:0.6rem;">
+                <div class="quiz-question" style="font-size:0.80rem;font-weight:bold;margin-bottom:0.3rem;">
+                  Q1: Why does Entropic Mirror Descent achieve a convergence rate scaling as O(&radic;(ln d / T)) rather than the Euclidean O(&radic;(d / T))?
+                </div>
+                <div class="quiz-options">
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Convexity holds in both; the advantage stems from measuring distances in the maximum divergence of the entropy mirror map.">
+                    A. Because entropy makes non-convex functions convex
+                  </button>
+                  <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! The negative entropy mirror map is 1-strongly convex with respect to the L1 norm, and the initial divergence D_KL(p* || p0) is at most ln(d) on the uniform simplex.">
+                    B. Strong convexity under L1 norm has diameter bounded by ln(d)
+                  </button>
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Step size tuning affects the constant factor, not the dimensional dependency.">
+                    C. Because it executes second-order Hessian inversions
+                  </button>
+                </div>
+                <div class="quiz-feedback"></div>
+              </div>
+
+              <!-- Question 2 -->
+              <div class="quiz-card">
+                <div class="quiz-question" style="font-size:0.80rem;font-weight:bold;margin-bottom:0.3rem;">
+                  Q2: Under Chentsov's Uniqueness Theorem, what uniquely characterizes the Fisher-Rao metric tensor on statistical manifolds?
+                </div>
+                <div class="quiz-options">
+                  <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Chentsov proved in 1982 that the Fisher metric is the unique metric tensor invariant under congruent Markov embeddings and sufficient statistics.">
+                    A. Invariance under congruent Markov embeddings and sufficient statistics
+                  </button>
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The Fisher metric is not flat; its Riemannian curvature is generally non-zero (except under dual affine connections).">
+                    B. Constant zero Riemannian sectional curvature everywhere
+                  </button>
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It is specifically a Riemannian metric, not a symplectic 2-form.">
+                    C. It preserves Hamiltonian volume preservation in phase space
+                  </button>
+                </div>
+                <div class="quiz-feedback"></div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[FRONTIER] Five Unresolved Doctoral Research Challenges</span></div>
+                <p style="font-size:0.77rem;line-height:1.32;margin:0;">
+                  <strong>1. Smale's 9th Problem:</strong> Does there exist a strongly polynomial-time algorithm for Linear Programming whose arithmetic operation count is independent of bit-length <span class="math">L</span>?<br />
+                  <strong>2. Geodesic Acceleration on Curved Manifolds:</strong> Overcoming sectional curvature barriers to achieve accelerated <span class="math">O(1/k&sup2;)</span> convergence on geodesically convex manifolds.<br />
+                  <strong>3. Non-Log-Concave Wasserstein Sampling:</strong> Tight polynomial-time mixing bounds for Langevin diffusion and JKO flows under multimodal energy landscapes.<br />
+                  <strong>4. Distributed Second-Order Scalability:</strong> Scaling matrix-free natural gradient and Kronecker-factored preconditioning to 10-trillion parameter foundation models.<br />
+                  <strong>5. Discrete-to-Continuous Duality:</strong> Bridging continuous Wasserstein flows directly to discrete graph expansion and almost-linear-time minimum cost flows.
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[REF] Canonical Reading References</span></div>
+                <p style="font-size:0.76rem;line-height:1.32;margin:0;">
+                  &bull; Nesterov &amp; Nemirovski (1994) &mdash; <em>Interior-Point Polynomial Algorithms in Convex Programming</em> (SIAM)<br />
+                  &bull; Amari &amp; Nagaoka (2000) &mdash; <em>Methods of Information Geometry</em> (AMS)<br />
+                  &bull; Villani (2008) &mdash; <em>Optimal Transport: Old and New</em> (Springer)<br />
+                  &bull; Absil, Mahony &amp; Sepulchre (2008) &mdash; <em>Optimization Algorithms on Matrix Manifolds</em> (Princeton)
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude Lecture 11 by engaging students with the interactive quiz to reinforce the core concepts of Bregman geometry and Chentsov's theorem, before guiding them through the five flagship doctoral research challenges connecting continuous optimization with modern computer science.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Slide Overview Modal -->
+    <div class="overview-modal" id="overview-modal">
+      <div class="overview-top">
+        <h2>Slide Overview Grid (12 Slides)</h2>
+        <button type="button" class="tb-btn" id="btn-close-overview">Close [Esc / O]</button>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

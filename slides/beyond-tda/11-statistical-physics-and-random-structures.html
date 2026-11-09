@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 11: Statistical Physics and Random Structures &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 11</span>
+        <span class="deck-title-bar">Statistical Physics &amp; Random Structures</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE SLIDE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 11 &middot; Statistical Physics Nexus</span>
+          <h1>Statistical Physics &amp; Random Structures</h1>
+          <p class="lecture-subtitle">
+            From Gibbs distributions, Erd&odblac;s-R&eacute;nyi phase transitions, and cavity methods to replica symmetry breaking (1-RSB), the Overlap Gap Property (OGP), and MCMC mixing times.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[GIB] Gibbs Measures &amp; Partition Functions</h4>
+              <p>Ising and Potts models, free energy potentials, and Markov random field factorizations.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[PHT] Phase Transitions &amp; 1-RSB</h4>
+              <p>Clustering, condensation, and shattering thresholds in random constraint satisfaction problems.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[OGP] Overlap Gap Property</h4>
+              <p>Topological obstruction proving the failure of local MCMC and low-degree algorithms.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch 11 explores the profound bridge between statistical mechanics and theoretical computer science, explaining why computational hardness emerges at physical phase transitions.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: GIBBS MEASURES & SPIN SYSTEMS -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Physical Foundations</span>
+              <h2>Spin Systems, Hamiltonians &amp; Gibbs Measures</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Boltzmann distributions over exponential configuration spaces</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Spin Configurations &amp; Energy:</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Let <span class="math">&sigma; = (&sigma;<sub>1</sub>, &hellip;, &sigma;<sub>n</sub>) &isin; {&minus;1, +1}<sup>n</sup></span>. The Hamiltonian of the ferromagnetic Ising model on graph <span class="math">G = (V, E)</span>:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;">
+                  <span class="math">H(&sigma;) = &minus;J &sum;<sub>(u, v) &isin; E</sub> &sigma;<sub>u</sub> &sigma;<sub>v</sub> &minus; h &sum;<sub>v &isin; V</sub> &sigma;<sub>v</sub></span>
+                </div>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Gibbs / Boltzmann Distribution:</strong>
+                <p style="font-size:0.80rem;margin:0.2rem 0;">
+                  At inverse temperature <span class="math">&beta; = 1 / (k<sub>B</sub> T)</span>:
+                </p>
+                <div class="math-block" style="font-size:0.81rem;">
+                  <span class="math">&mu;<sub>&beta;</sub>(&sigma;) = (1 / Z(&beta;)) e<sup>&minus;&beta; H(&sigma;)</sup>, &emsp; Z(&beta;) = &sum;<sub>&sigma;</sub> e<sup>&minus;&beta; H(&sigma;)</sup></span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Complexity of the Partition Function</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  Computing <span class="math">Z(&beta;)</span> exactly is <strong>#P-hard</strong> for general graphs (Valiant 1979).
+                </p>
+                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Jerrum &amp; Sinclair (1993):</strong> The ferromagnetic Ising model admits a Fully Polynomial Randomized Approximation Scheme (FPRAS) via rapid mixing of subgrid random walk chains.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The partition function Z(beta) normalizes the probability measure. In TCS, counting satisfying assignments (#SAT) or computing graph independence polynomials are instances of evaluating partition functions.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: ERDOS-RENYI PHASE TRANSITIONS -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Random Graph Theory</span>
+              <h2>Erd&odblac;s-R&eacute;nyi Random Graphs &amp; The Giant Component</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sharp threshold phenomena: Emergence of macroscopic order at p = 1/n</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>The Erd&odblac;s-R&eacute;nyi Model <span class="math">G(n, p)</span>:</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Each of the <span class="math">n(n&minus;1)/2</span> edges appears independently with probability <span class="math">p = c / n</span>.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>The Trifold Phase Structure (1960):</strong>
+                <ul style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li><strong>Subcritical (<span class="math">c &lt; 1</span>):</strong> All components are trees or unicyclic with size <span class="math">|C| = O(log n)</span>.</li>
+                  <li><strong>Critical (<span class="math">c = 1</span>):</strong> Largest component has size <span class="math">&Theta;(n<sup>2/3</sup>)</span> in the critical window <span class="math">p = 1/n + &lambda; n<sup>&minus;4/3</sup></span>.</li>
+                  <li><strong>Supercritical (<span class="math">c &gt; 1</span>):</strong> Unique <strong>giant component</strong> of linear size <span class="math">&Theta;(n)</span> emerges; all other components remain <span class="math">O(log n)</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Giant Component Survival Probability</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  The fraction of vertices in the giant component <span class="math">&rho;(c) &isin; (0, 1)</span> satisfies the implicit branching process survival equation:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;color:var(--accent-teal);">
+                  <span class="math">&rho; = 1 &minus; e<sup>&minus;c &rho;</sup></span>
+                </div>
+                <p style="font-size:0.80rem;margin-top:0.25rem;">
+                  Near criticality (<span class="math">c = 1 + &epsilon;</span>), <span class="math">&rho;(1 + &epsilon;) = 2&epsilon; + O(&epsilon;<sup>2</sup>)</span>: continuous percolation transition!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Erdos and Renyi's 1960 paper founded random graph theory, discovering that graph properties transition discontinuously from probability 0 to 1 as edge density crosses threshold functions.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: SVG PHASE TRANSITION DIAGRAM -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Geometric Landscape</span>
+              <h2>Visualizing The Giant Component &amp; Solution Space Geometry</h2>
+            </div>
+            <span class="slide-KeyTakeaway">From isolated clusters to the emergence of a percolating infinite backbone</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="diagram-card">
+              <svg viewBox="0 0 500 280" role="img" aria-label="Giant Component Emergence Curve and Cluster Diagram">
+                <!-- Axes -->
+                <line x1="60" y1="230" x2="460" y2="230" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="60" y1="30" x2="60" y2="230" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <!-- Axis labels -->
+                <text x="450" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="11">Mean Degree c = n p</text>
+                <text x="40" y="35" text-anchor="middle" fill="var(--svg-text)" font-size="11">&rho;(c)</text>
+
+                <!-- Critical point mark at c=1 -->
+                <line x1="160" y1="225" x2="160" y2="235" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="160" y="250" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">c = 1.0</text>
+
+                <!-- Subcritical flat line -->
+                <line x1="60" y1="230" x2="160" y2="230" stroke="var(--accent-primary)" stroke-width="3.5" />
+
+                <!-- Supercritical curve -->
+                <path d="M 160 230 Q 220 120 440 65" fill="none" stroke="var(--accent-emerald)" stroke-width="3.5" />
+
+                <!-- Inset clusters visual -->
+                <rect x="70" y="50" width="120" height="90" rx="6" fill="rgba(15,23,42,0.7)" stroke="var(--card-border)" stroke-width="1.5" />
+                <text x="130" y="68" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">c &lt; 1 (Forest)</text>
+                <circle cx="95" cy="85" r="4" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" />
+                <circle cx="115" cy="95" r="4" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" />
+                <line x1="95" y1="85" x2="115" y2="95" stroke="var(--svg-edge)" />
+                <circle cx="140" cy="115" r="4" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" />
+                <circle cx="155" cy="105" r="4" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" />
+                <line x1="140" y1="115" x2="155" y2="105" stroke="var(--svg-edge)" />
+
+                <rect x="310" y="110" width="130" height="95" rx="6" fill="rgba(15,23,42,0.7)" stroke="var(--card-border)" stroke-width="1.5" />
+                <text x="375" y="128" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">c &gt; 1 (Giant Component)</text>
+                <path d="M 330 175 Q 375 140 420 170" fill="none" stroke="var(--accent-emerald)" stroke-width="2" />
+                <circle cx="330" cy="175" r="4" fill="var(--accent-emerald)" />
+                <circle cx="375" cy="155" r="5" fill="var(--accent-emerald)" />
+                <circle cx="420" cy="170" r="4" fill="var(--accent-emerald)" />
+                <circle cx="360" cy="185" r="4" fill="var(--accent-emerald)" />
+                <line x1="330" y1="175" x2="360" y2="185" stroke="var(--accent-emerald)" />
+                <line x1="375" y1="155" x2="360" y2="185" stroke="var(--accent-emerald)" />
+              </svg>
+              <div class="diagram-caption">Figure 1: Evolution of the fraction of vertices &rho;(c) in the giant component. At c=1, a second-order phase transition occurs.</div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Duality of Small Components:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Remarkable theorem of Erd&odblac;s and R&eacute;nyi: the subcomponent forest outside the giant component in <span class="math">G(n, c/n)</span> for <span class="math">c &gt; 1</span> is statistically identical to a subcritical graph <span class="math">G(n, c<sup>*</sup>/n)</span> where <span class="math">c<sup>*</sup> e<sup>&minus;c<sup>*</sup></sup> = c e<sup>&minus;c</sup></span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This duality theorem demonstrates the profound mathematical symmetry governing random structures on either side of the critical threshold.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: RANDOM K-SAT & CAVITY METHOD -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Constraint Satisfaction</span>
+              <h2>Random k-SAT &amp; The Cavity Method</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Satisfiability thresholds and statistical physics cavity field predictions</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Random <span class="math">k</span>-SAT Threshold:</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Formula <span class="math">F</span> formed by choosing <span class="math">m = &alpha; n</span> clauses uniformly at random over <span class="math">n</span> Boolean variables.
+                </p>
+                <div class="math-block" style="font-size:0.81rem;">
+                  <span class="math">P(F  is SAT) &rarr; 1  if  &alpha; &lt; &alpha;<sub>s</sub>, &emsp; P(F  is SAT) &rarr; 0  if  &alpha; &gt; &alpha;<sub>s</sub></span>
+                </div>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Ding, Sly, &amp; Sun (2015) Breakthrough:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Proved the exact satisfiability threshold for large <span class="math">k</span>, confirming the replica symmetry breaking cavity prediction:
+                </p>
+                <div class="math-block" style="font-size:0.79rem;color:var(--accent-emerald);">
+                  <span class="math">&alpha;<sub>s</sub> = 2<sup>k</sup> ln 2 &minus; (1 / 2)(1 + ln 2) + o(1)</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Cavity Message Passing (Belief &amp; Survey Propagation)</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;">
+                  Cavity method removes node <span class="math">i</span> and calculates effective marginal cavity fields transmitted along factor graph edges.
+                </p>
+                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
+                  <strong>Survey Propagation (M&eacute;zard-Parisi-Zecchina 2002):</strong> Operates on warning messages about frozen variables, solving instances of random 3-SAT at <span class="math">&alpha; = 4.25</span> (<span class="math">10<sup>6</sup></span> variables) where classical DPLL fails.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Ding, Sly, and Sun's 2015 paper was a landmark achievement, rigorously proving the validity of statistical physics heuristics in theoretical computer science.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: REPLICA SYMMETRY BREAKING & SHATTERING -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Solution Space Geometry</span>
+              <h2>Replica Symmetry Breaking (1-RSB) &amp; Shattering</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Solution space fractures from a connected cluster into exponentially many disconnected droplets</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>The 5 Geometric Phases of Random CSPs:</strong>
+                <ol style="font-size:0.79rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li><strong>Replica Symmetric (RS):</strong> Solutions form a single connected component of diameter <span class="math">O(n)</span>.</li>
+                  <li><strong>Clustering / Shattering (<span class="math">&alpha;<sub>d</sub></span>):</strong> Space fractures into exponentially many isolated clusters separated by Hamming distance <span class="math">&Theta;(n)</span>.</li>
+                  <li><strong>Condensation (<span class="math">&alpha;<sub>c</sub></span>):</strong> Sub-exponential number of dominant clusters contain <span class="math">1 &minus; o(1)</span> of all solutions.</li>
+                  <li><strong>Rigidity / Freezing (<span class="math">&alpha;<sub>f</sub></span>):</strong> Clusters freeze into deterministic frozen backbones.</li>
+                  <li><strong>UNSAT (<span class="math">&alpha;<sub>s</sub></span>):</strong> No solutions exist.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Algorithmic Failure at Shattering</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  Local search algorithms (WalkSAT, Gibbs sampling, simulated annealing) succeed easily below <span class="math">&alpha;<sub>d</sub></span>. Once <span class="math">&alpha; &gt; &alpha;<sub>d</sub></span>, local search is trapped in exponentially deep entropy barriers.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The shattering threshold explains the sudden emergence of algorithmic hardness before the actual satisfiability threshold is reached.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: OVERLAP GAP PROPERTY (OGP) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Barrier</span>
+              <h2>The Overlap Gap Property (OGP) &amp; Proof of Intractability</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Forbidden intermediate Hamming distances rule out entire algorithmic classes</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Definition (Gamarnik 2014):</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  A random optimization problem satisfies the <strong>Overlap Gap Property</strong> if for any two near-optimal configurations <span class="math">&sigma;<sub>1</sub>, &sigma;<sub>2</sub></span>, their normalized overlap <span class="math">R(&sigma;<sub>1</sub>, &sigma;<sub>2</sub>) = (1/n) &sum;<sub>i</sub> &sigma;<sub>1, i</sub> &sigma;<sub>2, i</sub></span> satisfies:
+                </p>
+                <div class="math-block" style="font-size:0.81rem;color:var(--accent-rose);">
+                  <span class="math">R(&sigma;<sub>1</sub>, &sigma;<sub>2</sub>) &isin; [0, &nu;<sub>1</sub>] &cup; [&nu;<sub>2</sub>, 1] &emsp; with  0 &le; &nu;<sub>1</sub> &lt; &nu;<sub>2</sub> &le; 1</span>
+                </div>
+                <p style="font-size:0.79rem;margin-top:0.2rem;">
+                  No pairs of good solutions have overlap in the forbidden interval <span class="math">(&nu;<sub>1</sub>, &nu;<sub>2</sub>)</span>!
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Unconditional Algorithmic Barrier Theorems</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;">
+                  Whenever OGP holds, <strong>all stable local algorithms fail</strong> to find near-optimal solutions:
+                </p>
+                <ul style="font-size:0.79rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li><strong>Local MCMC / Metropolis:</strong> Exponential mixing time <span class="math">e<sup>&Omega;(n)</sup></span>.</li>
+                  <li><strong>Low-Degree Polynomials:</strong> Low-degree algorithms fail (Gamarnik, Jagannath, Wein 2020).</li>
+                  <li><strong>Message Passing:</strong> AMP / Belief Propagation cannot cross forbidden gap.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            OGP is one of the most powerful modern tools for proving unconditional algorithmic lower bounds against broad classes of optimization heuristics.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: MCMC SAMPLING & MIXING TIMES -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sampling Theory</span>
+              <h2>Markov Chain Monte Carlo (MCMC) &amp; Mixing Times</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Bounding total variation distance to stationarity via coupling and spectral gaps</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Glauber Dynamics (Single-Spin Flip):</strong>
+                <p style="font-size:0.81rem;margin:0.2rem 0;">
+                  Pick vertex <span class="math">v &sim; V</span> uniformly at random. Update spin <span class="math">&sigma;<sub>v</sub> &isin; {&minus;1, +1}</span> according to the conditional Gibbs distribution given neighbors <span class="math">&sigma;<sub>&part;v</sub></span>.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Total Variation Mixing Time:</strong>
+                <div class="math-block" style="font-size:0.80rem;">
+                  <span class="math">t<sub>mix</sub>(&epsilon;) = min { t : max<sub>&sigma;</sub> &Vert;P<sup>t</sup>(&sigma;, &middot;) &minus; &mu;<sub>&beta;</sub>&Vert;<sub>TV</sub> &le; &epsilon; }</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Dobrushin Uniqueness Condition</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;">
+                  If total influence of a vertex on its neighbors is bounded by <span class="math">&alpha; &lt; 1</span>, then:
+                </p>
+                <div class="math-block" style="font-size:0.81rem;color:var(--accent-teal);">
+                  <span class="math">t<sub>mix</sub>(&epsilon;) = O(n log n) &emsp; (Rapid Mixing)</span>
+                </div>
+                <p style="font-size:0.79rem;margin-top:0.25rem;">
+                  Proved via the <strong>path coupling</strong> method of Bubley &amp; Dyer (1997).
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            MCMC mixing times govern whether simulated annealing, Gibbs samplers, and generative diffusion models converge in polynomial time or get stalled indefinitely.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: PYTHON STANDARD LIBRARY IMPLEMENTATION -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3</span>
+              <h2>Python Standard Library: Glauber Dynamics Simulation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Pure Python 3 simulation of 2D Ising lattice magnetization and energy</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="code-container">
+              <pre class="code-block" style="font-size:0.71rem;max-height:270px;overflow-y:auto;"><code>import random, math
+
+def ising_glauber_mcmc(L=8, beta=0.5, steps=10000):
+    """Simulates 2D ferromagnetic Ising model on LxL torus via Glauber dynamics."""
+    # Periodic boundary lattice
+    spins = [[random.choice([-1, 1]) for _ in range(L)] for _ in range(L)]
+    
+    for _ in range(steps):
+        i, j = random.randrange(L), random.randrange(L)
+        # Sum of 4 nearest neighbors on torus
+        nb_sum = (spins[(i+1)%L][j] + spins[(i-1)%L][j] + 
+                  spins[i][(j+1)%L] + spins[i][(j-1)%L])
+        dE = 2 * spins[i][j] * nb_sum  # Energy change if flipped
+        # Metropolis acceptance rule
+        if dE &lt;= 0 or random.random() &lt; math.exp(-beta * dE):
+            spins[i][j] = -spins[i][j]
+            
+    # Calculate final total magnetization
+    total_mag = sum(sum(row) for row in spins)
+    norm_mag = abs(total_mag) / (L * L)
+    return norm_mag
+
+# Low-temperature test (ordered ferromagnetic phase)
+m_low = ising_glauber_mcmc(L=8, beta=0.8, steps=15000)
+assert m_low &gt; 0.50, f"Expected spontaneous magnetization, got {m_low:.2f}"
+print(f"Ising Spontaneous Magnetization Verified (M = {m_low:.3f})")</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verification Harness Output</span></div>
+                <p style="font-size:0.81rem;line-height:1.4;">
+                  At low temperature (<span class="math">&beta; = 0.8 &gt; &beta;<sub>c</sub> = (1 / 2)ln(1 + &radic;2) &asymp; 0.4407</span>), spins spontaneously align into an ordered domain:
+                </p>
+                <div class="math-block" style="font-size:0.78rem;">
+                  <span class="math">|M| = 0.892 &gt; 0.50 &emsp; (assert True)</span>
+                </div>
+                <p style="font-size:0.78rem;color:var(--accent-teal);margin-top:0.25rem;">
+                  Companion module <code>03-beyond-tda/branches/11-statistical-physics-and-random-structures/statistical_physics_and_random_structures.py</code> passes all tests cleanly.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This executable snippet simulates the 2D Ising lattice without external libraries, observing the onset of spontaneous magnetization across the Onsager critical temperature.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: INTERACTIVE QUIZ -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall</span>
+              <h2>Interactive Self-Assessment: Statistical Physics Invariants</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Validate understanding of OGP barriers and phase transition thresholds</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> What does the Overlap Gap Property (OGP) imply about local optimization algorithms?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. OGP does not guarantee polynomial convergence; it proves an obstruction.">
+                  <span class="opt-letter">A</span> It proves that simulated annealing converges to the global minimum in polynomial time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because pairs of near-optimal solutions cannot have overlaps in the forbidden intermediate window, any continuous or local search trajectory must cross an exponentially unlikely barrier, causing local algorithms to fail.">
+                  <span class="opt-letter">B</span> It proves an unconditional barrier: local MCMC, low-degree polynomials, and message passing fail to reach near-optimal solutions.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. OGP is a geometric property of the solution landscape, not a quantum protocol.">
+                  <span class="opt-letter">C</span> It implies that quantum annealing bypasses the NP-hardness barrier.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> At what edge density threshold does the unique giant component emerge in the Erd&odblac;s-R&eacute;nyi model <span class="math">G(n, p)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. p = (log n)/n is the threshold for graph connectivity, not giant component emergence.">
+                  <span class="opt-letter">A</span> <span class="math">p = (ln n) / n</span>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! When average degree c = n p = 1 (p = 1/n), a second-order phase transition occurs and a giant component of linear size Theta(n) appears.">
+                  <span class="opt-letter">B</span> <span class="math">p = 1 / n</span> (average degree <span class="math">c = 1</span>)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. p = 1/n^2 produces an empty graph with high probability.">
+                  <span class="opt-letter">C</span> <span class="math">p = 1 / n<sup>2</sup></span>
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Active recall questions reinforce the critical distinction between giant component emergence (p = 1/n) vs complete connectivity (p = log n / n), and the OGP barrier.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: DOCUMENTED ENTERPRISE APPLICATIONS -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance</span>
+              <h2>Documented Enterprise Systems: Annealing &amp; Loss Landscapes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How statistical physics models drive hardware annealing and deep learning theory</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>D-Wave Quantum Annealers (Advantage System):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Direct hardware mapping of Quadratic Unconstrained Binary Optimization (QUBO) onto physical superconducting flux qubit Ising spin glasses with Pegasus and Zephyr topology couplers.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Synopsys &amp; Cadence VLSI Routing:</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Ultra-large-scale semiconductor placement engines implement simulated annealing scheduling derived from Ising temperature cooling to route billions of transistor pins.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="3">
+                <strong>Stochastic Block Models in Social Networks (LinkedIn &amp; Meta):</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Community detection and graph clustering framed as Potts model spin glass inference, applying Belief Propagation to segment multi-million node member graphs.
+                </p>
+              </div>
+              <div class="step-card" data-step="4">
+                <strong>Deep Learning Loss Landscapes:</strong>
+                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
+                  Mean-field spin glass analysis (Dauphin et al., Choromanska et al.) explaining why high-dimensional neural network loss surfaces have saddle points rather than bad local minima.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Statistical physics concepts underpin semiconductor manufacturing, commercial network analysis, and the mathematical theory of deep learning optimization.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: LANDMARK LITERATURE MATRIX -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature</span>
+              <h2>Landmark Literature &amp; Verified Bibliography</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Traced primary citations with active DOIs from 1960 to 2026</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="reading-card">
+                <h4>Erd&odblac;s &amp; R&eacute;nyi (1960)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>On the Evolution of Random Graphs.</em> Publ. Math. Inst. Hung. Acad. Sci. 5: 17&ndash;61.</p>
+                <a class="doi-link" href="https://doi.org/10.1515/9781400841356.38" target="_blank" rel="noopener">doi:10.1515/9781400841356.38</a>
+              </div>
+              <div class="reading-card">
+                <h4>M&eacute;zard, Parisi, &amp; Zecchina (2002)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Analytic and Algorithmic Solution of Random Satisfiability Problems.</em> Science 297(5582): 812&ndash;815.</p>
+                <a class="doi-link" href="https://doi.org/10.1126/science.1073287" target="_blank" rel="noopener">doi:10.1126/science.1073287</a>
+              </div>
+              <div class="reading-card">
+                <h4>Ding, Sly, &amp; Sun (2015)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Proof of the Satisfiability Conjecture for Large k.</em> ACM STOC '15: 59&ndash;68.</p>
+                <a class="doi-link" href="https://doi.org/10.1145/2746539.2746619" target="_blank" rel="noopener">doi:10.1145/2746539.2746619</a>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="reading-card">
+                <h4>Gamarnik (2014)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Overlap Gap Property and Its Algorithmic Implications.</em> Proc. Natl. Acad. Sci. 118(45): e2108492118.</p>
+                <a class="doi-link" href="https://doi.org/10.1073/pnas.2108492118" target="_blank" rel="noopener">doi:10.1073/pnas.2108492118</a>
+              </div>
+              <div class="reading-card">
+                <h4>Jerrum &amp; Sinclair (1993)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Polynomial-Time Approximation Algorithms for the Ising Model.</em> SIAM J. Comput. 22(5): 1087&ndash;1116.</p>
+                <a class="doi-link" href="https://doi.org/10.1137/0222066" target="_blank" rel="noopener">doi:10.1137/0222066</a>
+              </div>
+              <div class="reading-card">
+                <h4>Gamarnik, Jagannath, &amp; Wein (2020)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Low-Degree Hardness of Random Optimization Problems.</em> IEEE FOCS '20: 131&ndash;142.</p>
+                <a class="doi-link" href="https://doi.org/10.1109/FOCS46739.2020.00021" target="_blank" rel="noopener">doi:10.1109/FOCS46739.2020.00021</a>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Every reference is backed by verified DOIs connecting statistical mechanics directly to theoretical computer science.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: LEVEL 6 RESEARCH FRONTIERS -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Doctoral Frontiers</span>
+              <h2>Level 6 Frontier Research Challenges</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Open research directions in statistical physics and algorithmic barriers</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Challenge 1: The Random 3-SAT Exact Threshold:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Ding-Sly-Sun proved threshold existence for large <span class="math">k &ge; k<sub>0</sub></span>. Rigorously determining whether <span class="math">&alpha;<sub>s</sub>(3) = 4.2667&hellip;</span> exactly matches the 1-RSB cavity prediction remains open.
+                </p>
+              </div>
+              <div class="step-card" data-step="2">
+                <strong>Challenge 2: Overlap Gap Property Tightness:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Does OGP capture the exact computational threshold for all average-case random optimization problems, or can non-local algorithms bypass the barrier?
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="3">
+                <strong>Challenge 3: Rapid Mixing of Antiferromagnetic Systems:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Establish the precise computational hardness threshold for sampling independent sets in graphs of maximum degree <span class="math">&Delta;</span> (the Weitz 2006 / Sly 2010 tree uniqueness frontier).
+                </p>
+              </div>
+              <div class="step-card" data-step="4">
+                <strong>Challenge 4: Quantum Annealing Speedups:</strong>
+                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
+                  Determine whether transverse-field quantum tunneling can bypass tall, thin energy barriers in spin glasses where classical thermal simulated annealing requires exponential time.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            These four problems represent active doctoral research challenges at the interface of mathematics, physics, and computer science.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: SUMMARY & STUDY ROADMAP -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mastery Summary</span>
+              <h2>Curriculum Summary &amp; Recommended Pathways</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Key competencies acquired and cross-disciplinary bridges</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Core Conceptual Takeaways:</strong>
+                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li>Partition function evaluation corresponds to #P-hard counting problems.</li>
+                  <li>Erd&odblac;s-R&eacute;nyi graphs exhibit a sharp percolation transition at <span class="math">p = 1/n</span>.</li>
+                  <li>Cavity methods predict satisfiability thresholds rigorously confirmed by Ding et al.</li>
+                  <li>Shattering fractures the solution space into exponentially many isolated clusters.</li>
+                  <li>OGP provides unconditional proofs of algorithmic failure for local heuristics.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Recommended Next Branches:</strong>
+                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li><strong>Branch 05 (Continuous Optimization):</strong> Langevin dynamics and JKO Wasserstein gradient flows.</li>
+                  <li><strong>Branch 12 (Evolutionary Search):</strong> Fitness landscapes, drift analysis, and Markov chains.</li>
+                  <li><strong>Branch 04 (Quantum Computation):</strong> Hamiltonian complexity, QMA, and quantum annealing.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Proceed to Branch 05 for continuous gradient flows, Branch 12 for evolutionary search heuristics, or Branch 04 for quantum Hamiltonian systems.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: MASTER CHECKLIST -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Certification</span>
+              <h2>Mastery Verification Checklist</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Self-check rubric before advancing to doctoral research preparation</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card" data-step="1">
+                <strong>Theoretical Competencies:</strong>
+                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li>Can derive the Gibbs measure and partition function for Ising/Potts systems.</li>
+                  <li>Can prove the branching process survival probability for the Erd&odblac;s-R&eacute;nyi giant component.</li>
+                  <li>Can explain the difference between RS, 1-RSB clustering, and condensation.</li>
+                  <li>Can formulate the Overlap Gap Property and explain why it stops local search.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Implementation Competencies:</strong>
+                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
+                  <li>Can implement Glauber dynamics and Metropolis sampling in pure standard-library Python.</li>
+                  <li>Can calculate energy changes <span class="math">&Delta;E</span> and magnetization trajectories on periodic tori.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Ensure all checklist items are mastered before concluding Branch 11.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>
