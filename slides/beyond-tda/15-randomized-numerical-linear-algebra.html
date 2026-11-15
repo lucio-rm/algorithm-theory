@@ -17,7 +17,7 @@
       <div class="toolbar-controls">
         <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
         <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
-        <span class="slide-counter" id="slide-counter">1 / 5</span>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
         <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
         <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
         <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
@@ -34,167 +34,850 @@
     <main class="deck-viewport">
       <div class="slide-deck">
 
-        <!-- SLIDE 1: TITLE -->
+        <!-- SLIDE 1: TITLE & CLASSIFICATION -->
         <section class="slide title-slide active" id="slide-1">
-          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 15 &middot; Randomized Linear Algebra</span>
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 15 &middot; Disciplinary Code 03.15 &middot; Algorithmic Intensive Neighbor</span>
           <h1>Randomized Numerical Linear Algebra (RandNLA)</h1>
           <p class="lecture-subtitle">
-            From oblivious subspace embeddings and Fast Johnson-Lindenstrauss to Halko-Martinsson-Tropp randomized SVD and Laplacian graph sparsifiers.
+            Breaking the classical <span class="math">&Theta;(m n<sup>2</sup>)</span> matrix factorization wall via oblivious subspace embeddings, CountSketch in input-sparsity time, Halko-Martinsson-Tropp randomized SVD, and spectral graph sparsification.
           </p>
           <div class="title-meta-grid">
             <div class="meta-card">
-              <h4>[SKETCH] Oblivious Embeddings</h4>
-              <p>Count-Sketch, SRHT, and Gaussian random projections preserving Euclidean geometry.</p>
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Core TDA <code>01.07</code> (Randomized Algorithms) and Stage 02 <code>02.04</code> (Streaming &amp; Linear Sketches).</p>
             </div>
             <div class="meta-card">
-              <h4>[SVD] Low-Rank Approximation</h4>
-              <p>Randomized range finders, power iteration acceleration, and leverage score sampling.</p>
+              <h4>[OSE] Oblivious Sketching</h4>
+              <p>Johnson-Lindenstrauss projections, SRHT, and CountSketch preserving Euclidean geometry in <span class="math">O(nnz(A))</span> time.</p>
             </div>
             <div class="meta-card">
-              <h4>[GRAPH] Spectral Sparsification</h4>
-              <p>Effective electrical resistance sampling and nearly-linear time SDD solvers.</p>
+              <h4>[SVD] Low-Rank Factorizations</h4>
+              <p>Two-stage randomized range finding, power iteration gap amplification, and leverage-score CUR sampling.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[GRAPH] Spectral Sparsifiers</h4>
+              <p>Electrical effective resistance sampling yielding <span class="math">O(n log n / &epsilon;<sup>2</sup>)</span> Laplacian sparsifiers.</p>
             </div>
           </div>
           <aside class="notes">
-            Branch 15 brings randomized algorithm design into continuous numerical linear algebra, bypassing cubic matrix factorizations.
+            Welcome to Branch 15: Randomized Numerical Linear Algebra. Classical matrix algorithms optimize for worst-case deterministic exactness and suffer cubic scaling and fill-in. RandNLA introduces controlled randomness as a computational lens to achieve provable (1 +/- eps) approximations in input-sparsity time.
           </aside>
         </section>
 
-        <!-- SLIDE 2: SUBSPACE EMBEDDINGS -->
+        <!-- SLIDE 2: INTUITION & COMPUTATIONAL BOTTLENECK -->
         <section class="slide" id="slide-2">
           <div class="slide-header">
-            <div class="title-unit">
-              <span class="kicker">Core Theory &middot; Section 1</span>
-              <h2>Oblivious Subspace Embeddings (OSE)</h2>
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Intuition &amp; Bottleneck</span>
+              <h2>The Classical Matrix Factorization Wall vs. Linear Sketching</h2>
             </div>
-            <span class="slide-KeyTakeaway">Preserving column space norms with high probability</span>
+            <span class="slide-KeyTakeaway">Trading machine-precision exactness for <span class="math">(1 &plusmn; &epsilon;)</span> approximations in <span class="math">O(nnz(A))</span> time</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card active" data-step="1">
-                <strong>Subspace Embedding Guarantee:</strong>
-                <p>For any fixed d-dimensional subspace V in R^n and sketch matrix S in R^{k x n}:</p>
-                <p><code>(1 - &epsilon;) ||Ax||_2^2 &le; ||SAx||_2^2 &le; (1 + &epsilon;) ||Ax||_2^2</code></p>
-                <p>holds for all x with target sketch dimension k = O(d / &epsilon;^2).</p>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why Classical NLA Breaks at Web Scale</span></div>
+                <ul>
+                  <li><strong>Cubic Cost:</strong> Exact SVD or least-squares <span class="math">min<sub>x</sub> &#x2225;A x &minus; b&#x2225;<sub>2</sub></span> on <span class="math">A &isin; &#x211D;<sup>m &times; n</sup></span> (<span class="math">m &ge; n</span>) costs <span class="math">&Theta;(m n<sup>2</sup>)</span> flops. At <span class="math">m = 10<sup>7</sup>, n = 10<sup>4</sup></span>, that is <span class="math">10<sup>15</sup></span> operations.</li>
+                  <li><strong>Sparsity Destruction:</strong> Householder reflections and Givens rotations immediately create dense fill-in even when <span class="math">nnz(A) &ll; m n</span>.</li>
+                  <li><strong>I/O Pass Bottleneck:</strong> Deterministic Lanczos needs <span class="math">O(k)</span> sequential matrix passes over slow disk or distributed memory.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Core Insight: Random Metric-Preserving Lenses</h3>
+                <p>
+                  Instead of inspecting every coordinate deterministically, multiply <span class="math">A</span> by a thin oblivious random matrix <span class="math">S &isin; &#x211D;<sup>k &times; m</sup></span> (<span class="math">k &ll; m</span>) generated without looking at <span class="math">A</span>, or probe its range with <span class="math">Y = A &Omega;</span>.
+                </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Fast Transforms:</strong>
-                <ul>
-                  <li><strong>Gaussian Projection:</strong> Dense O(n d k) operations.</li>
-                  <li><strong>SRHT (Fast JL):</strong> Walsh-Hadamard transform in O(n d log k) time.</li>
-                  <li><strong>Count-Sketch:</strong> Input-sparsity time O(nnz(A)) via hash buckets.</li>
-                </ul>
+              <div class="invariant-box">
+                <div class="box-title"><span>Three Pillars of RandNLA</span></div>
+                <ol>
+                  <li><strong>Oblivious Subspace Embedding:</strong> Compressed matrix <span class="math">S A</span> preserves the <span class="math">&#x2113;<sub>2</sub></span> norm of every vector in <span class="math">range(A)</span> simultaneously within <span class="math">(1 &plusmn; &epsilon;)</span>.</li>
+                  <li><strong>Two-Stage Range Finding:</strong> Orthonormalizing <span class="math">Q = orth(A &Omega;)</span> captures top-<span class="math">k</span> singular directions so SVD reduces to a tiny <span class="math">(k + p) &times; n</span> matrix <span class="math">B = Q<sup>T</sup> A</span>.</li>
+                  <li><strong>Importance Sampling:</strong> Sampling rows/columns or graph edges by statistical leverage scores or effective resistances prevents missing heavy spikes.</li>
+                </ol>
+              </div>
+              <div class="insight-box fragment">
+                <div class="box-title"><span>Complexity Paradigm Shift</span></div>
+                <p>
+                  Regression and rank-<span class="math">k</span> approximation collapse from <span class="math">&Theta;(m n<sup>2</sup>)</span> down to input-sparsity time <span class="math">O(nnz(A) + poly(k / &epsilon;))</span> in 1&ndash;2 streaming passes.
+                </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Subspace embeddings compress tall-and-thin matrices while strictly bounding norm distortion.
+            Emphasize the fundamental algorithmic trade-off: deterministic exactness costs Theta(mn^2) and destroys sparsity; oblivious randomized sketching preserves all subspace geometry up to (1 +/- eps) in O(nnz(A)) time.
           </aside>
         </section>
 
-        <!-- SLIDE 3: RANDOMIZED SVD -->
+        <!-- SLIDE 3: FORMAL DEFINITIONS & MATHEMATICAL FOUNDATIONS -->
         <section class="slide" id="slide-3">
           <div class="slide-header">
-            <div class="title-unit">
-              <span class="kicker">Algorithm &middot; Section 2</span>
-              <h2>The Halko-Martinsson-Tropp Randomized SVD</h2>
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &amp; E &middot; Mathematical Foundations</span>
+              <h2>Spectral Norms, Subspace Embeddings &amp; Concentration</h2>
             </div>
-            <span class="slide-KeyTakeaway">Two-stage low-rank decomposition with power iteration</span>
+            <span class="slide-KeyTakeaway">Eckart-Young optimality sets the benchmark; JL and Hanson-Wright concentrate quadratic forms</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card active" data-step="1">
-                <strong>Two-Stage Decomposition Pipeline:</strong>
-                <ol>
-                  <li>Draw Gaussian test matrix &Omega; in R^{n x (k+p)}.</li>
-                  <li>Compute sample matrix Y = (A A^T)^q A &Omega;.</li>
-                  <li>Orthonormalize Q = qr(Y).</li>
-                  <li>Project B = Q^T A in R^{(k+p) x n}.</li>
-                  <li>Compute small SVD B = U_B &Sigma; V^T; set U = Q U_B.</li>
+              <div class="card">
+                <h3>Matrix Norms &amp; Eckart-Young-Mirsky</h3>
+                <p>
+                  For <span class="math">A = U &Sigma; V<sup>T</sup> = &sum;<sub>i</sub> &sigma;<sub>i</sub> u<sub>i</sub> v<sub>i</sub><sup>T</sup></span> with <span class="math">&sigma;<sub>1</sub> &ge; &sigma;<sub>2</sub> &ge; &hellip; &ge; 0</span>:
+                </p>
+                <div class="math-block">
+                  <span class="math">&#x2225;A&#x2225;<sub>2</sub> = &sigma;<sub>1</sub>, &emsp; &#x2225;A&#x2225;<sub>F</sub> = &radic;(&sum;<sub>i</sub> &sigma;<sub>i</sub><sup>2</sup>)</span>
+                </div>
+                <p>
+                  Truncated SVD <span class="math">A<sub>k</sub> = &sum;<sub>i=1</sub><sup>k</sup> &sigma;<sub>i</sub> u<sub>i</sub> v<sub>i</sub><sup>T</sup></span> minimizes approximation error over all rank-<span class="math">k</span> matrices:
+                </p>
+                <div class="math-block">
+                  <span class="math">&#x2225;A &minus; A<sub>k</sub>&#x2225;<sub>F</sub> = &radic;(&sum;<sub>j=k+1</sub><sup>min(m,n)</sup> &sigma;<sub>j</sub><sup>2</sup>), &emsp; &#x2225;A &minus; A<sub>k</sub>&#x2225;<sub>2</sub> = &sigma;<sub>k+1</sub></span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Definition: (<span class="math">&epsilon;, &delta;, d</span>)-Oblivious Subspace Embedding (OSE)</span></div>
+                <p>
+                  A distribution <span class="math">D</span> over matrices <span class="math">S &isin; &#x211D;<sup>k &times; m</sup></span> is an <span class="math">(&epsilon;, &delta;, d)</span>-OSE if for any fixed <span class="math">d</span>-dimensional subspace <span class="math">W &sub; &#x211D;<sup>m</sup></span>:
+                </p>
+                <div class="math-block">
+                  <span class="math">P<sub>S ~ D</sub>( &forall; x &isin; W, (1 &minus; &epsilon;)&#x2225;x&#x2225;<sub>2</sub> &le; &#x2225;S x&#x2225;<sub>2</sub> &le; (1 + &epsilon;)&#x2225;x&#x2225;<sub>2</sub> ) &ge; 1 &minus; &delta;</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Johnson-Lindenstrauss &amp; Hanson-Wright</h3>
+                <p>
+                  <strong>JL Lemma (1984):</strong> <span class="math">N</span> points in <span class="math">&#x211D;<sup>d</sup></span> embed into <span class="math">k = O(&epsilon;<sup>&minus;2</sup> ln N)</span> dimensions preserving pairwise squared distances within <span class="math">(1 &plusmn; &epsilon;)</span>.
+                </p>
+                <p style="margin-top:0.35rem;">
+                  <strong>Hanson-Wright:</strong> Sub-Gaussian quadratic forms <span class="math">X<sup>T</sup> M X</span> concentrate exponentially with tails controlled by <span class="math">&#x2225;M&#x2225;<sub>F</sub></span> and <span class="math">&#x2225;M&#x2225;<sub>2</sub></span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Clarify the difference between finite-set Johnson-Lindenstrauss (which preserves N discrete points) and an Oblivious Subspace Embedding (which preserves infinitely many vectors in an entire d-dimensional subspace via an epsilon-net argument over the unit sphere).
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: WORKED NUMERICAL TRACE -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &amp; C &middot; Worked Example</span>
+              <h2>Step-by-Step Numerical Trace: Randomized SVD on a <span class="math">4 &times; 3</span> Matrix</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact rank-1 recovery in one random probe without computing full <span class="math">4 &times; 3</span> SVD</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Input Matrix &amp; Test Probe</h3>
+                <p>Target rank <span class="math">k = 1</span>, oversampling <span class="math">p = 1</span> (<span class="math">&ell; = 2</span>):</p>
+                <div class="math-block" style="font-size:0.9rem;">
+                  <span class="math">A = [[2,4,2], [1,2,1], [4,8,4], [2,4,2]]</span><br />
+                  <span class="math">&Omega; = [[1,0], [0,1], [1,1]]<sup>T</sup></span> (<span class="math">3 &times; 2</span>)
+                </div>
+                <p>
+                  Every row of <span class="math">A</span> scales <span class="math">(1, 2, 1)</span>, so <span class="math">rank(A) = 1</span>.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Exact Reconstruction Check</span></div>
+                <p>
+                  <span class="math">A<sub>1</sub> = &sigma;<sub>1</sub> u<sub>1</sub> v<sub>1</sub><sup>T</sup> = 5&radic;6 &middot; (0.4, 0.2, 0.8, 0.4)<sup>T</sup> &middot; (1/&radic;6)(1, 2, 1) = A</span>.
+                  Reconstruction error: <span class="math">&#x2225;A &minus; A<sub>1</sub>&#x2225;<sub>F</sub> = 0</span>.
+                </p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Stage</th>
+                    <th>Operation</th>
+                    <th>Resulting Matrix / Vector</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Sample Range</strong></td>
+                    <td><span class="math">Y = A &Omega;</span></td>
+                    <td>Columns <span class="math">(4, 2, 8, 4)<sup>T</sup></span> and <span class="math">(6, 3, 12, 6)<sup>T</sup></span> (<span class="math">4 &times; 2</span>)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. QR Basis</strong></td>
+                    <td><span class="math">q<sub>1</sub> = v<sub>1</sub> / &#x2225;v<sub>1</sub>&#x2225;<sub>2</sub></span></td>
+                    <td><span class="math">&#x2225;(4,2,8,4)&#x2225;<sub>2</sub> = &radic;100 = 10 &rArr; q<sub>1</sub> = (0.4, 0.2, 0.8, 0.4)<sup>T</sup></span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Project</strong></td>
+                    <td><span class="math">B = q<sub>1</sub><sup>T</sup> A</span></td>
+                    <td><span class="math">B = (5, 10, 5)</span> (<span class="math">1 &times; 3</span> compressed matrix)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Small SVD</strong></td>
+                    <td><span class="math">B = u&#x0303;<sub>1</sub> &sigma;<sub>1</sub> v<sub>1</sub><sup>T</sup></span></td>
+                    <td><span class="math">&sigma;<sub>1</sub> = &radic;(25+100+25) = 5&radic;6 &approx; 12.247</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>5. Lift</strong></td>
+                    <td class="cell-optimal"><span class="math">u<sub>1</sub> = Q u&#x0303;<sub>1</sub></span></td>
+                    <td class="cell-optimal"><span class="math">u<sub>1</sub> = q<sub>1</sub>, &ensp; v<sub>1</sub> = (1/&radic;6)(1, 2, 1)<sup>T</sup></span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the 4x3 hand calculation carefully: column 2 of Y is 1.5 times column 1, so QR yields a 1D orthonormal basis q_1. Projecting A onto q_1 turns a 4x3 matrix into a 1x3 row vector B whose SVD is trivial.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: CUSTOM INLINE SVG DIAGRAM 1 -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Architecture &middot; Diagram 1</span>
+              <h2>Two-Stage Randomized SVD &amp; Subspace Power Iteration</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Stage 1 compresses row dimension <span class="math">m &rarr; &ell;</span>; Stage 2 solves deterministic SVD on tiny <span class="math">B</span></span>
+          </div>
+          <div class="slide-body">
+            <div class="diagram-card">
+              <svg viewBox="0 0 720 310" role="img" aria-label="Two-stage Halko-Martinsson-Tropp randomized SVD dataflow diagram">
+                <defs>
+                  <marker id="arr-b15-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary)" />
+                  </marker>
+                  <marker id="arr-t15-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-teal)" />
+                  </marker>
+                  <marker id="arr-a15-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-amber)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="708" height="298" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Stage 1 container -->
+                <rect x="20" y="20" width="380" height="270" rx="10" fill="rgba(96, 165, 250, 0.08)" stroke="var(--accent-primary)" stroke-width="1.5" stroke-dasharray="5 3" />
+                <text x="210" y="42" text-anchor="middle" fill="var(--accent-primary)" font-size="13" font-weight="bold">STAGE 1: Randomized Range Finder (q Power Passes)</text>
+
+                <!-- Input A -->
+                <rect x="36" y="62" width="110" height="72" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="91" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="14" font-weight="bold">Matrix A</text>
+                <text x="91" y="114" text-anchor="middle" fill="var(--text-secondary)" font-size="12">m &times; n</text>
+
+                <!-- Random Omega -->
+                <rect x="36" y="168" width="110" height="62" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="91" y="194" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">Test &Omega;</text>
+                <text x="91" y="214" text-anchor="middle" fill="var(--accent-amber)" font-size="12">n &times; &#x2113; (&ell;=k+p)</text>
+
+                <!-- Power Iteration loop -->
+                <rect x="184" y="88" width="198" height="92" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="283" y="112" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">Y = A &Omega;, Q = qr(Y)</text>
+                <text x="283" y="134" text-anchor="middle" fill="var(--accent-teal)" font-size="12">Repeat q times (stably):</text>
+                <text x="283" y="154" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Q = qr(A<tspan baseline-shift="super" font-size="10">T</tspan>Q) &rarr; Q = qr(A Q)</text>
+                <text x="283" y="172" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Output Q: m &times; &#x2113;</text>
+
+                <!-- Arrows inside Stage 1 -->
+                <line x1="146" y1="98" x2="180" y2="115" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-b15-1)" />
+                <line x1="146" y1="196" x2="180" y2="156" stroke="var(--accent-amber)" stroke-width="2" marker-end="url(#arr-a15-1)" />
+
+                <!-- Invariant badge -->
+                <rect x="184" y="202" width="198" height="68" rx="8" fill="rgba(45, 212, 191, 0.10)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="283" y="226" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="bold">Re-orthogonalized Invariant</text>
+                <text x="283" y="246" text-anchor="middle" fill="var(--svg-text)" font-size="12">Q<tspan baseline-shift="super" font-size="10">T</tspan>Q = I<tspan baseline-shift="sub" font-size="10">&ell;</tspan>, &kappa;(Q) = 1.0</text>
+                <text x="283" y="262" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Span amplifies &sigma;<tspan baseline-shift="sub" font-size="10">i</tspan><tspan baseline-shift="super" font-size="10">2q+1</tspan></text>
+
+                <!-- Stage 2 container -->
+                <rect x="424" y="20" width="276" height="270" rx="10" fill="rgba(52, 211, 153, 0.08)" stroke="var(--accent-emerald)" stroke-width="1.5" stroke-dasharray="5 3" />
+                <text x="562" y="42" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">STAGE 2: Small Matrix SVD</text>
+
+                <!-- B = Q^T A -->
+                <rect x="444" y="68" width="236" height="58" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="562" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">3. Project: B = Q<tspan baseline-shift="super" font-size="10">T</tspan> A</text>
+                <text x="562" y="114" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Tiny dimensions: &#x2113; &times; n (&ell; &ll; m)</text>
+
+                <!-- Dense SVD of B -->
+                <rect x="444" y="144" width="236" height="58" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="562" y="168" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">4. Dense SVD: B = U&#x0303; &Sigma; V<tspan baseline-shift="super" font-size="10">T</tspan></text>
+                <text x="562" y="190" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Cost: O(&ell;<tspan baseline-shift="super" font-size="10">2</tspan> n), negligible vs m n<tspan baseline-shift="super" font-size="10">2</tspan></text>
+
+                <!-- Lift U = Q U_tilde -->
+                <rect x="444" y="220" width="236" height="54" rx="8" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="562" y="244" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">5. Lift: U = Q U&#x0303;[:, :k]</text>
+                <text x="562" y="264" text-anchor="middle" fill="var(--svg-text)" font-size="12">Output A<tspan baseline-shift="sub" font-size="10">k</tspan> = U &Sigma;[:k] V<tspan baseline-shift="super" font-size="10">T</tspan>[:k]</text>
+
+                <!-- Stage 1 -> Stage 2 and internal arrows -->
+                <line x1="382" y1="112" x2="440" y2="98" stroke="var(--accent-teal)" stroke-width="2.5" marker-end="url(#arr-t15-1)" />
+                <line x1="562" y1="126" x2="562" y2="140" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-b15-1)" />
+                <line x1="562" y1="202" x2="562" y2="216" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-b15-1)" />
+              </svg>
+              <div class="diagram-caption">Figure 15.1: Architecture of the Halko-Martinsson-Tropp randomized SVD. Orthogonalization after every matrix product prevents floating-point cancellation of small singular directions during power iteration.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out why QR re-orthogonalization happens inside every step of the power iteration loop: without it, floating-point rounding crushes all singular values below u_1 * sigma_1^(2q+1) into machine epsilon noise.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: ALGORITHM CONSTRUCTION & PYTHON WALKTHROUGH -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Pure Python 3 Implementation</span>
+              <h2>Algorithm Construction: Randomized SVD &amp; CountSketch</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero external dependencies: pure standard-library <code>math</code> and <code>random</code></span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.78rem;max-height:360px;overflow-y:auto;"><code>class CountSketch:
+    def __init__(self, input_dim: int, sketch_size: int, seed=None):
+        self.d, self.k = input_dim, sketch_size
+        rng = random.Random(seed)
+        self.h = [rng.randint(0, self.k - 1) for _ in range(self.d)]
+        self.s = [rng.choice([-1.0, 1.0]) for _ in range(self.d)]
+
+    def sketch_vector(self, x):
+        sketch = [0.0] * self.k
+        for j, val in enumerate(x):
+            if val != 0.0:
+                sketch[self.h[j]] += self.s[j] * val
+        return sketch
+
+# Inside RandomizedSVD.decompose(A) [Halko-Martinsson-Tropp 2011]:
+Omega = [[self.rng.gauss(0.0, 1.0) for _ in range(l)] for _ in range(n)]
+Q, _ = qr_decomposition(matrix_multiply(A, Omega))
+A_T = transpose(A)
+for _ in range(self.q):  # Invariant: Q^T Q = I_l, range(Q) tracks (A A^T)^t A Omega
+    Q, _ = qr_decomposition(matrix_multiply(A_T, Q))
+    Q, _ = qr_decomposition(matrix_multiply(A, Q))
+B = matrix_multiply(transpose(Q), A)
+evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Loop &amp; Structural Invariants</span></div>
+                <ul>
+                  <li><strong>CountSketch Complexity:</strong> Processes only nonzero entries <span class="math">val &ne; 0</span> in <span class="math">O(nnz(A))</span> without materializing <span class="math">S &isin; &#x211D;<sup>k &times; d</sup></span>.</li>
+                  <li><strong>QR Reorthogonalization:</strong> Modified Gram-Schmidt runs twice ("twice is enough") so <span class="math">&#x2225;Q<sup>T</sup> Q &minus; I<sub>&ell;</sub>&#x2225;<sub>2</sub> &le; 10<sup>&minus;14</sup></span>.</li>
+                  <li><strong>Small Gram SVD:</strong> Forming <span class="math">M = B B<sup>T</sup> &isin; &#x211D;<sup>&ell; &times; &ell;</sup></span> and running Jacobi rotations extracts top-<span class="math">k</span> singular pairs in <span class="math">O(&ell;<sup>2</sup> n + &ell;<sup>3</sup>)</span>.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Verified Module Path</h3>
+                <p>
+                  Executed in <code>03-beyond-tda/branches/randomized_nla.py</code>: verifies JL distortion, CountSketch, SRHT butterfly transform, and rank-3 SVD relative error <span class="math">&lt; 10<sup>&minus;4</sup></span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This snippet reflects the actual pure Python 3 module in 03-beyond-tda/branches/randomized_nla.py. Notice how CountSketch avoids allocating a dense projection matrix and how Jacobi rotations compute the small SVD without NumPy.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: CORE THEOREMS & STEP-BY-STEP PROOF -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Rigorous Proof</span>
+              <h2>Theorem: Halko-Martinsson-Tropp Expected Frobenius Error</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Gaussian independence + Wishart pseudoinverse expectation bound <span class="math">&#x2225;A &minus; QQ<sup>T</sup>A&#x2225;<sub>F</sub></span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 7.1 (Halko, Martinsson, Tropp 2011)</span></div>
+                <p>
+                  Let <span class="math">A &isin; &#x211D;<sup>m &times; n</sup></span> have singular values <span class="math">&sigma;<sub>1</sub> &ge; &sigma;<sub>2</sub> &ge; &hellip;</span> and let <span class="math">&ell; = k + p</span> with oversampling <span class="math">p &ge; 2</span>. For standard Gaussian <span class="math">&Omega; &isin; &#x211D;<sup>n &times; &ell;</sup></span> and <span class="math">Q = orth(A &Omega;)</span>:
+                </p>
+                <div class="math-block">
+                  <span class="math">E[&#x2225;A &minus; Q Q<sup>T</sup> A&#x2225;<sub>F</sub>] &le; (1 + k / (p &minus; 1))<sup>1/2</sup> &#x2225;A &minus; A<sub>k</sub>&#x2225;<sub>F</sub></span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Proof Setup: Spectral Partition</h3>
+                <p>
+                  Split <span class="math">A = U<sub>1</sub> &Sigma;<sub>1</sub> V<sub>1</sub><sup>T</sup> + U<sub>2</sub> &Sigma;<sub>2</sub> V<sub>2</sub><sup>T</sup></span> into top-<span class="math">k</span> and tail subspaces. Define <span class="math">&Omega;<sub>1</sub> = V<sub>1</sub><sup>T</sup> &Omega; &isin; &#x211D;<sup>k &times; &ell;</sup></span> and <span class="math">&Omega;<sub>2</sub> = V<sub>2</sub><sup>T</sup> &Omega; &isin; &#x211D;<sup>(n&minus;k) &times; &ell;</sup></span>. By rotational invariance of Gaussians and <span class="math">V<sub>1</sub> &perp; V<sub>2</sub></span>, <span class="math">&Omega;<sub>1</sub>, &Omega;<sub>2</sub></span> are independent standard Gaussians.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Step-by-Step Derivation</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.88rem;">
+                  <li><strong>Oblique Right-Multiplication:</strong> Since <span class="math">&ell; &ge; k</span>, <span class="math">&Omega;<sub>1</sub></span> has full row rank <span class="math">k</span> almost surely. Right-multiplying <span class="math">Y = A &Omega;</span> by <span class="math">&Omega;<sub>1</sub><sup>+</sup></span> leaves <span class="math">range(Y)</span> unchanged:
+                    <span class="math">Y &Omega;<sub>1</sub><sup>+</sup> = U<sub>1</sub> &Sigma;<sub>1</sub> + U<sub>2</sub> &Sigma;<sub>2</sub> &Omega;<sub>2</sub> &Omega;<sub>1</sub><sup>+</sup></span>.
+                  </li>
+                  <li><strong>Deterministic Projection Bound:</strong> Comparing <span class="math">Q Q<sup>T</sup> A</span> against the oblique projector onto <span class="math">range(Y &Omega;<sub>1</sub><sup>+</sup>)</span> yields:
+                    <span class="math">&#x2225;A &minus; Q Q<sup>T</sup> A&#x2225;<sub>F</sub><sup>2</sup> &le; &#x2225;&Sigma;<sub>2</sub>&#x2225;<sub>F</sub><sup>2</sup> + &#x2225;&Sigma;<sub>2</sub> &Omega;<sub>2</sub> &Omega;<sub>1</sub><sup>+</sup>&#x2225;<sub>F</sub><sup>2</sup></span>.
+                  </li>
+                  <li class="fragment"><strong>Conditioning on <span class="math">&Omega;<sub>1</sub></span>:</strong> Taking expectation over independent <span class="math">&Omega;<sub>2</sub></span> gives <span class="math">E<sub>&Omega;<sub>2</sub></sub>[&#x2225;&Sigma;<sub>2</sub> &Omega;<sub>2</sub> &Omega;<sub>1</sub><sup>+</sup>&#x2225;<sub>F</sub><sup>2</sup>] = &#x2225;&Sigma;<sub>2</sub>&#x2225;<sub>F</sub><sup>2</sup> &middot; &#x2225;&Omega;<sub>1</sub><sup>+</sup>&#x2225;<sub>F</sub><sup>2</sup></span>.</li>
+                  <li class="fragment"><strong>Inverse-Wishart Expectation:</strong> Since <span class="math">&Omega;<sub>1</sub> &isin; &#x211D;<sup>k &times; (k+p)</sup></span> is standard Gaussian, <span class="math">E[&#x2225;&Omega;<sub>1</sub><sup>+</sup>&#x2225;<sub>F</sub><sup>2</sup>] = Tr(E[(&Omega;<sub>1</sub> &Omega;<sub>1</sub><sup>T</sup>)<sup>&minus;1</sup>]) = k / (p &minus; 1)</span>. Jensen's inequality on <span class="math">&radic;(&middot;)</span> finishes the proof.</li>
                 </ol>
               </div>
             </div>
-            <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Theoretical Error Guarantee:</strong>
-                <p>Expected spectral norm approximation error satisfies:</p>
-                <p><code>E ||A - Q Q^T A||_2 &le; (1 + sqrt(k / (p - 1))) &sigma;_{k+1}(A)</code></p>
-                <p>matching the Eckart-Young optimal lower bound within minor constants.</p>
+          </div>
+          <aside class="notes">
+            Notice how clean the proof is: rotational invariance splits Omega into two independent Gaussian blocks, the pseudoinverse cancels the dominant singular block U_1 Sigma_1, and Wishart matrix theory evaluates E[||Omega_1^+||_F^2] = k/(p-1). With p = k + 1, expected error is already within sqrt(2) of Eckart-Young optimal!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: CUSTOM INLINE SVG DIAGRAM 2 -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Geometry &middot; Diagram 2</span>
+              <h2>Subspace Embedding Geometry &amp; Power-Iteration Gap Amplification</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why OSE preserves entire cones and power iteration creates spectral separation</span>
+          </div>
+          <div class="slide-body">
+            <div class="diagram-card">
+              <svg viewBox="0 0 720 310" role="img" aria-label="Oblivious Subspace Embedding metric cone and power iteration spectral decay chart">
+                <defs>
+                  <marker id="arr-e15-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="708" height="298" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Left Panel: OSE Geometry -->
+                <rect x="20" y="20" width="328" height="270" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="184" y="44" text-anchor="middle" fill="var(--accent-primary)" font-size="13" font-weight="bold">Oblivious Subspace Embedding (W &sub; &#x211D;<tspan baseline-shift="super" font-size="10">m</tspan>)</text>
+
+                <!-- High-dim subspace plane -->
+                <polygon points="46,185 110,105 186,125 122,205" fill="rgba(96, 165, 250, 0.16)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="112" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">d-dim W = range(A)</text>
+                <line x1="116" y1="158" x2="152" y2="132" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <circle cx="152" cy="132" r="4" fill="var(--accent-amber)" />
+                <text x="108" y="176" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">x &isin; W</text>
+
+                <!-- Arrow S -->
+                <line x1="184" y1="154" x2="234" y2="154" stroke="var(--accent-emerald)" stroke-width="2.5" marker-end="url(#arr-e15-2)" />
+                <text x="209" y="142" text-anchor="middle" fill="var(--accent-emerald)" font-size="12" font-weight="bold">S &isin; &#x211D;<tspan baseline-shift="super" font-size="10">k&times;m</tspan></text>
+
+                <!-- Compressed circle (1 +/- eps) -->
+                <circle cx="284" cy="154" r="42" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <circle cx="284" cy="154" r="28" fill="none" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="284" y1="154" x2="314" y2="136" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <circle cx="314" cy="136" r="4" fill="var(--accent-amber)" />
+                <text x="284" y="218" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">(1&minus;&epsilon;)&#x2225;x&#x2225; &le; &#x2225;Sx&#x2225; &le; (1+&epsilon;)&#x2225;x&#x2225;</text>
+                <text x="284" y="242" text-anchor="middle" fill="var(--text-secondary)" font-size="12">All x &isin; W via &epsilon;-net</text>
+                <text x="284" y="264" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="bold">k = O(d / &epsilon;<tspan baseline-shift="super" font-size="10">2</tspan>) or O(d<tspan baseline-shift="super" font-size="10">2</tspan>/&epsilon;<tspan baseline-shift="super" font-size="10">2</tspan>)</text>
+
+                <!-- Right Panel: Power Iteration Decay -->
+                <rect x="366" y="20" width="334" height="270" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="533" y="44" text-anchor="middle" fill="var(--accent-teal)" font-size="13" font-weight="bold">Spectral Decay Amplification (q = 0 vs q = 2)</text>
+
+                <!-- Axes -->
+                <line x1="406" y1="236" x2="674" y2="236" stroke="var(--border-strong)" stroke-width="2" />
+                <line x1="406" y1="74" x2="406" y2="236" stroke="var(--border-strong)" stroke-width="2" />
+                <text x="540" y="262" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Singular Index i (Cutoff k at Dashed Line)</text>
+                <text x="386" y="156" text-anchor="middle" fill="var(--text-secondary)" font-size="12" transform="rotate(-90 386 156)">Normalized Value</text>
+
+                <!-- Cutoff k vertical line -->
+                <line x1="510" y1="78" x2="510" y2="236" stroke="var(--accent-amber)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="518" y="92" fill="var(--accent-amber)" font-size="12" font-weight="bold">Rank k</text>
+
+                <!-- q=0 slow decay curve (rose) -->
+                <path d="M 412 88 Q 510 132 664 166" fill="none" stroke="var(--accent-rose)" stroke-width="2.5" stroke-dasharray="6 4" />
+                <text x="598" y="138" fill="var(--accent-rose)" font-size="12" font-weight="bold">q = 0: &sigma;<tspan baseline-shift="sub" font-size="10">i</tspan> (flat tail)</text>
+
+                <!-- q=2 sharp decay curve (emerald) -->
+                <path d="M 412 88 Q 486 102 510 198 T 664 231" fill="none" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="592" y="214" fill="var(--accent-emerald)" font-size="12" font-weight="bold">q = 2: &sigma;<tspan baseline-shift="sub" font-size="10">i</tspan><tspan baseline-shift="super" font-size="10">5</tspan> (gap!)</text>
+              </svg>
+              <div class="diagram-caption">Figure 15.2: Left: An OSE maps every unit vector in <span class="math">W</span> into a thin spherical shell of radius <span class="math">[1&minus;&epsilon;, 1+&epsilon;]</span>. Right: Power iteration transforms <span class="math">&sigma;<sub>i</sub> &rarr; &sigma;<sub>i</sub><sup>2q+1</sup></span>, suppressing tail leakage exponentially.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Use this dual visualization to contrast geometric metric preservation (left) with spectral amplification (right). Notice how for q=0, tail singular values leak substantial energy into Y, whereas q=2 shrinks a 0.7 ratio to 0.7^5 = 0.168.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY DERIVATIONS & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity &amp; Barriers</span>
+              <h2>Asymptotic Complexity &amp; Information-Theoretic Lower Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Input-sparsity upper bounds match distributed <span class="math">&Omega;(s d k)</span> communication barriers</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm / Transform</th>
+                    <th>Computational Model</th>
+                    <th>Sketch Size / Passes</th>
+                    <th>Total Runtime</th>
+                    <th>Structural Trade-off</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Classical Full SVD</strong></td>
+                    <td>Deterministic QR / Golub-Kahan</td>
+                    <td>Exact <span class="math">n</span> / <span class="math">O(n)</span></td>
+                    <td><span class="math">&Theta;(m n<sup>2</sup>)</span></td>
+                    <td>Destroys sparsity; prohibitive for <span class="math">n &ge; 10<sup>4</sup></span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gaussian JL / OSE</strong></td>
+                    <td>Dense Matrix Multiplication</td>
+                    <td><span class="math">k = O(d / &epsilon;<sup>2</sup>)</span> / 1 pass</td>
+                    <td><span class="math">&Theta;(m n k)</span></td>
+                    <td>Optimal dimension, dense sketch cost</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SRHT (Fast JL)</strong></td>
+                    <td>Walsh-Hadamard Butterfly</td>
+                    <td><span class="math">O((d + log m)&epsilon;<sup>&minus;2</sup>)</span></td>
+                    <td><span class="math">O(m n log k)</span></td>
+                    <td>Exploits FFT-like fast orthogonal transform</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>CountSketch (Clarkson-Woodruff)</strong></td>
+                    <td class="cell-optimal">Sparse Hashing / Streaming</td>
+                    <td class="cell-optimal"><span class="math">O(d<sup>2</sup> / &epsilon;<sup>2</sup>)</span> / 1 pass</td>
+                    <td class="cell-optimal"><span class="math">O(nnz(A) + d<sup>3</sup> / &epsilon;<sup>2</sup>)</span></td>
+                    <td class="cell-optimal">Input-sparsity linear time; slight dim blowup</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Randomized SVD (HMT)</strong></td>
+                    <td>Two-Stage Power Range Finder</td>
+                    <td><span class="math">&ell; = k + p</span> / <span class="math">2q + 2</span> passes</td>
+                    <td><span class="math">O(q &middot; nnz(A) k + (m+n)k<sup>2</sup>)</span></td>
+                    <td>Matches Eckart-Young within <span class="math">(1 + &epsilon;)</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Distributed Communication Lower Bound (Woodruff et al. 2014)</span></div>
+                <p>
+                  When <span class="math">A = &sum;<sub>i=1</sub><sup>s</sup> A<sub>i</sub></span> is partitioned across <span class="math">s</span> servers in the coordinator model, returning a <span class="math">(1 + &epsilon;)</span> rank-<span class="math">k</span> projection requires <span class="math">&Omega;(s &middot; d &middot; k)</span> bits via reduction from Set Disjointness / Indexing. Linear sketches send <span class="math">S A<sub>i</sub></span> in <span class="math">O(s d k / &epsilon;)</span> words, matching optimality!
+                </p>
+              </div>
+              <div class="card">
+                <h3>Spectral Graph Sparsification Complexity</h3>
+                <p>
+                  Spielman &amp; Srivastava (2011) prove that sampling <span class="math">O(n log n / &epsilon;<sup>2</sup>)</span> edges with probabilities <span class="math">p<sub>e</sub> &propto; w<sub>e</sub> R<sub>eff</sub>(e)</span> produces an <span class="math">&epsilon;</span>-spectral sparsifier <span class="math">H</span> satisfying <span class="math">(1&minus;&epsilon;) x<sup>T</sup> L<sub>G</sub> x &le; x<sup>T</sup> L<sub>H</sub> x &le; (1+&epsilon;) x<sup>T</sup> L<sub>G</sub> x</span> for all <span class="math">x &isin; &#x211D;<sup>V</sup></span>.
+                </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            The randomized SVD is universally deployed in large-scale machine learning and genomics.
+            Compare CountSketch (input-sparsity time O(nnz(A)) with quadratic sketch size d^2/eps^2) against SRHT (logarithmic factor O(mn log k) with near-linear sketch size d/eps^2). In practice, hybrid CountSketch followed by SRHT achieves the best of both worlds.
           </aside>
         </section>
 
-        <!-- SLIDE 4: GRAPH SPARSIFICATION -->
-        <section class="slide" id="slide-4">
+        <!-- SLIDE 10: COUNTEREXAMPLES & FAILURE MODES -->
+        <section class="slide" id="slide-10">
           <div class="slide-header">
-            <div class="title-unit">
-              <span class="kicker">Graph Foundations &middot; Section 3</span>
-              <h2>Spectral Graph Sparsification</h2>
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Counterexamples &amp; Pathologies</span>
+              <h2>Failure Modes: Flat Spectra, High Coherence &amp; Conditioning</h2>
             </div>
-            <span class="slide-KeyTakeaway">Effective resistance and Laplacian solvers</span>
+            <span class="slide-KeyTakeaway">Where naive random sampling breaks and how power iteration or leverage scores repair it</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card active" data-step="1">
-                <strong>Spectral Sparsification Guarantee:</strong>
-                <p>A subgraph H is an &epsilon;-spectral sparsifier of graph G if:</p>
-                <p><code>(1 - &epsilon;) x^T L_G x &le; x^T L_H x &le; (1 + &epsilon;) x^T L_G x</code></p>
-                <p>for every vector x, preserving all cut values and Laplacian eigenvalues.</p>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: Slow / Flat Spectral Decay (<span class="math">q = 0</span>)</span></div>
+                <p>
+                  If <span class="math">A</span> is a spiked identity or Wigner matrix where <span class="math">&sigma;<sub>1</sub> &approx; &sigma;<sub>2</sub> &approx; &hellip; &approx; &sigma;<sub>n</sub> = 1</span>, a single Gaussian sketch <span class="math">Y = A &Omega;</span> captures substantial noise from all <span class="math">n &minus; k</span> tail singular vectors. The spectral error degrades as <span class="math">(1 + &radic;(k/p) + &radic;(n/p)) &sigma;<sub>k+1</sub></span>.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Subspace power iterations <span class="math">(A A<sup>T</sup>)<sup>q</sup> A &Omega;</span> drive the tail factor down exponentially as <span class="math">(&sigma;<sub>k+1</sub> / &sigma;<sub>k</sub>)<sup>2q</sup></span>.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: High-Coherence Spike Matrix</span></div>
+                <p>
+                  Consider <span class="math">A = e<sub>1</sub> e<sub>1</sub><sup>T</sup> &isin; &#x211D;<sup>n &times; n</sup></span> (1 in entry <span class="math">(1,1)</span>, zero elsewhere). Uniformly sampling <span class="math">k</span> columns misses column 1 with probability <span class="math">1 &minus; k/n &rarr; 1</span>, incurring 100% error!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Sample proportionally to statistical <strong>leverage scores</strong> <span class="math">&ell;<sub>j</sub> = &#x2225;(V<sub>k</sub>)<sub>j,:</sub>&#x2225;<sub>2</sub><sup>2</sup></span> (or apply SRHT pre-mixing <span class="math">H D</span> to flatten coherence).
+                </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Spielman-Srivastava Theorem (2011):</strong>
-                <p>Sampling O(n log n / &epsilon;^2) edges with probability proportional to electrical effective resistance:</p>
-                <p><code>p_e = w_e R_eff(e)</code></p>
-                <p>yields an &epsilon;-spectral sparsifier with high probability.</p>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 3: Unorthogonalized Power Iteration Overflow</span></div>
+                <p>
+                  Computing <span class="math">(A A<sup>T</sup>)<sup>q</sup> A &Omega;</span> naively before QR causes singular components separated by ratio <span class="math">&sigma;<sub>1</sub> / &sigma;<sub>k</sub> &gt; 10<sup>4</sup></span> to exceed IEEE-754 double precision (<span class="math">10<sup>16</sup></span>) after just <span class="math">q = 2</span> steps, collapsing smaller directions to floating-point roundoff.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Re-orthogonalize via thin QR after every <span class="math">A</span> and <span class="math">A<sup>T</sup></span> multiply.
+                </p>
+              </div>
+              <div class="insight-box fragment">
+                <div class="box-title"><span>Leverage Score Normalization Invariant</span></div>
+                <p>
+                  For any rank-<span class="math">k</span> orthonormal right basis <span class="math">V<sub>k</sub> &isin; &#x211D;<sup>n &times; k</sup></span>, the column leverage scores satisfy <span class="math">&sum;<sub>j=1</sub><sup>n</sup> &ell;<sub>j</sub> = &#x2225;V<sub>k</sub>&#x2225;<sub>F</sub><sup>2</sup> = Tr(V<sub>k</sub><sup>T</sup> V<sub>k</sub>) = k</span>, giving valid importance probabilities <span class="math">p<sub>j</sub> = &ell;<sub>j</sub> / k</span>.
+                </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Effective resistances measure electrical flow connectivity between node pairs.
+            These three failure modes explain nearly every practical pitfall in randomized numerical linear algebra: flat spectra need power iterations, high coherence needs leverage scores or Hadamard mixing, and power iterations need QR between every multiply.
           </aside>
         </section>
 
-        <!-- SLIDE 5: SUMMARY -->
-        <section class="slide" id="slide-5">
+        <!-- SLIDE 11: DOCUMENTED INDUSTRIAL APPLICATIONS & ROLES -->
+        <section class="slide" id="slide-11">
           <div class="slide-header">
-            <div class="title-unit">
-              <span class="kicker">Conclusion &middot; Section 4</span>
-              <h2>Curriculum Summary &amp; Next Pathways</h2>
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance &amp; Engineering Practice</span>
+              <h2>Documented Production Systems &amp; Engineering Roles</h2>
             </div>
-            <span class="slide-KeyTakeaway">Key competencies in randomized linear algebra</span>
+            <span class="slide-KeyTakeaway">How open-source ML frameworks and distributed clusters deploy RandNLA in production</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card active" data-step="1">
-                <strong>Core Takeaways:</strong>
+              <div class="card">
+                <h3>1. scikit-learn <code>randomized_svd</code> &amp; PCA</h3>
+                <p>
+                  Python's flagship ML library implements the Halko-Martinsson-Tropp algorithm (with power iteration and LU/QR stabilization) inside <code>sklearn.utils.extmath.randomized_svd</code> and <code>PCA(svd_solver='randomized')</code> for web-scale topic modeling and embeddings.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. Meta (Facebook) <code>fbpca</code></h3>
+                <p>
+                  Released by Facebook Research to compute fast randomized SVD/PCA and matrix interpolative decompositions on massive social graph and dense embedding matrices far exceeding single-machine exact SVD limits.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. Apache Spark MLlib Distributed SVD</h3>
+                <p>
+                  Scales tall-and-skinny <code>RowMatrix.computeSVD</code> across distributed cluster partitions via randomized range finding and Krylov iterations, avoiding dense shuffle bottlenecks across worker nodes.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Target Engineering Roles &amp; Portfolio Signals</span></div>
                 <ul>
-                  <li>Oblivious subspace embeddings reduce dimension while preserving norms.</li>
-                  <li>Count-Sketch achieves input-sparsity time O(nnz(A)).</li>
-                  <li>Randomized SVD achieves near-optimal low-rank factorizations in linear time.</li>
-                  <li>Spectral sparsification enables nearly-linear time SDD solvers.</li>
+                  <li><strong>Roles:</strong> Numerical Computing Scientist, ML Infrastructure Engineer, High-Dimensional Search &amp; Retrieval Engineer.</li>
+                  <li><strong>Portfolio Skills:</strong> Sketching-based preconditioners (Blendenpik/LSRN), memory-bounded streaming SVD, and Laplacian solvers.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            All three listed systems (scikit-learn randomized_svd, Facebook fbpca, and Spark MLlib distributed matrix decompositions) are documented production implementations directly utilizing the Halko-Martinsson-Tropp framework.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: VERIFIED LITERATURE & LEVEL 5-6 FRONTIER -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature &amp; Level 5&ndash;6 Frontiers</span>
+              <h2>Verified Bibliography &amp; Research Frontier (through 2026)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Peer-reviewed DOIs grounding every RandNLA theorem and active frontier barrier</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card" style="font-size:0.84rem;">
+                <h3>Landmark Papers (Verified DOIs)</h3>
+                <ul style="font-size:0.82rem;gap:0.32rem;">
+                  <li><strong>Johnson &amp; Lindenstrauss (1984):</strong> <em>Extensions of Lipschitz mappings into a Hilbert space.</em> Contemp. Math. 26. <a href="https://doi.org/10.1090/conm/026/737400" target="_blank" rel="noopener">doi:10.1090/conm/026/737400</a></li>
+                  <li><strong>Drineas, Mahoney, Muthukrishnan (2008):</strong> <em>Relative-Error CUR Matrix Decompositions.</em> SIMAX 30(2). <a href="https://doi.org/10.1137/07070471X" target="_blank" rel="noopener">doi:10.1137/07070471X</a></li>
+                  <li><strong>Ailon &amp; Chazelle (2009):</strong> <em>The Fast Johnson-Lindenstrauss Transform and ANN.</em> SICOMP 39(1). <a href="https://doi.org/10.1137/060673096" target="_blank" rel="noopener">doi:10.1137/060673096</a></li>
+                  <li><strong>Halko, Martinsson, Tropp (2011):</strong> <em>Finding Structure with Randomness.</em> SIAM Rev. 53(2). <a href="https://doi.org/10.1137/090771806" target="_blank" rel="noopener">doi:10.1137/090771806</a></li>
+                  <li><strong>Spielman &amp; Srivastava (2011):</strong> <em>Graph Sparsification by Effective Resistances.</em> SICOMP 40(6). <a href="https://doi.org/10.1137/080734029" target="_blank" rel="noopener">doi:10.1137/080734029</a></li>
+                  <li><strong>Clarkson &amp; Woodruff (2013):</strong> <em>Low-Rank Approx. and Regression in Input Sparsity Time.</em> STOC. <a href="https://doi.org/10.1145/2488608.2488609" target="_blank" rel="noopener">doi:10.1145/2488608.2488609</a></li>
                 </ul>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Connected Disciplines:</strong>
-                <ul>
-                  <li><strong>Branch 05 (Continuous Optimization):</strong> Preconditioning and first-order methods.</li>
-                  <li><strong>Branch 19 (Operations Research):</strong> Interior-point primal-dual systems.</li>
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 5 &amp; Level 6 Frontier Challenges</span></div>
+                <ul style="font-size:0.86rem;">
+                  <li><strong>Level 5 &mdash; Input-Sparsity Regression:</strong> Proving <span class="math">&#x2225;A x&#x0303; &minus; b&#x2225;<sub>2</sub> &le; ((1+&epsilon;)/(1&minus;&epsilon;)) &#x2225;A x<sup>*</sup> &minus; b&#x2225;<sub>2</sub></span> via OSE on <span class="math">span(A, b)</span> in <span class="math">O(nnz(A) + d<sup>3</sup>/&epsilon;<sup>2</sup>)</span>.</li>
+                  <li><strong>Level 6 &mdash; Distributed Communication Barrier:</strong> Proving the <span class="math">&Omega;(s &middot; d &middot; k)</span> bit lower bound in the coordinator model and closing <span class="math">1/&epsilon;</span> gaps.</li>
+                  <li><strong>Nearly-Linear Laplacian &amp; Kernel Frontiers:</strong> Musco-Musco (2017) recursive Nystr&ouml;m (<a href="https://doi.org/10.48550/arXiv.1605.07583" target="_blank" rel="noopener">arXiv:1605.07583</a>) and Dong-Lee-Peng (FOCS 2021) sketching Laplacian solvers in <span class="math">O(m log<sup>O(1)</sup> n)</span>.</li>
                 </ul>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Randomized linear algebra provides the foundational scaling engine for modern high-dimensional computing.
+            Every citation above resolves to its peer-reviewed journal or conference DOI. Students tackling Level 5-6 exercises should connect CountSketch OSE bounds directly to distributed sketch-and-merge protocols.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE QUIZ PART I -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Assessment Part I</span>
+              <h2>Interactive Self-Assessment: Sketching &amp; Randomized SVD</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test comprehension of input-sparsity complexity and Halko-Martinsson-Tropp bounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Why does the Clarkson-Woodruff CountSketch compute <span class="math">S A</span> for sparse <span class="math">A &isin; &#x211D;<sup>n &times; d</sup></span> in <span class="math">O(nnz(A))</span> time instead of <span class="math">&Theta;(k n d)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Fast Walsh-Hadamard transforms take O(n d log k) time on dense vectors, not O(nnz(A)) input-sparsity time.">
+                  <span class="opt-letter">A</span> It evaluates Fast Walsh-Hadamard butterfly transforms over zero-padded columns.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Every column of the CountSketch matrix S has exactly one nonzero entry (+1 or -1) at hashed row h(j), so each nonzero of A updates one sketch bucket in O(1) time.">
+                  <span class="opt-letter">B</span> Each column of <span class="math">S</span> has exactly one nonzero signed entry <span class="math">s(j) &isin; {&minus;1, +1}</span> at hash bucket <span class="math">h(j)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. CountSketch does not discard columns or sort singular values prior to sketching.">
+                  <span class="opt-letter">C</span> It sorts rows by norm and drops all rows below median norm.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Gaussian matrices are completely dense and require O(k * nnz(A)) or Theta(k n d) operations.">
+                  <span class="opt-letter">D</span> It uses independent dense Gaussian entries with zero variance.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> In Halko-Martinsson-Tropp (2011) with target rank <span class="math">k</span> and oversampling <span class="math">p &ge; 2</span>, what happens to the expected Frobenius error bound as <span class="math">p</span> increases?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Increasing oversampling p shrinks the factor sqrt(1 + k / (p - 1)), bringing the error closer to Eckart-Young optimal ||A - A_k||_F.">
+                  <span class="opt-letter">A</span> The error bound grows linearly with <span class="math">p</span> due to random Gaussian noise.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. p = 0 or p = 1 allows the Wishart inverse expectation E[||Omega_1^+||_F^2] to diverge; p >= 2 ensures finite expectation.">
+                  <span class="opt-letter">B</span> Oversampling <span class="math">p = 0</span> already guarantees zero approximation error for all matrices.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! The multiplicative factor is sqrt(1 + k / (p - 1)), which converges smoothly toward 1 as oversampling p grows relative to k.">
+                  <span class="opt-letter">C</span> The factor <span class="math">(1 + k / (p &minus; 1))<sup>1/2</sup></span> approaches <span class="math">1</span>, matching Eckart-Young optimality.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Stage 2 truncates the final rank back to k using the top k singular triplets of B = Q^T A.">
+                  <span class="opt-letter">D</span> The output rank permanently increases to <span class="math">k + p</span> and cannot be truncated.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Ensure learners connect the single-nonzero-per-column hash structure of CountSketch directly to O(nnz(A)) runtime, and understand why oversampling p >= 2 tames the inverse-Wishart tail.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: INTERACTIVE QUIZ PART II -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Assessment Part II</span>
+              <h2>Interactive Self-Assessment: Failure Modes &amp; Graph Sparsification</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Diagnose coherence pathologies, numerical instability, and Laplacian resistance sampling</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> Why does uniform column sampling fail on <span class="math">A = e<sub>1</sub> e<sub>1</sub><sup>T</sup> &isin; &#x211D;<sup>n &times; n</sup></span>, and what fixes it?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Increasing target rank k to k+5 under uniform sampling still misses column 1 with probability 1 - (k+5)/n.">
+                  <span class="opt-letter">A</span> Uniform sampling only fails if <span class="math">p = 0</span>; setting <span class="math">p = 5</span> solves it.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Uniform sampling misses the sole nonzero column with probability 1 - k/n. Sampling by leverage scores l_j = ||(V_k)_{j,:}||_2^2 assigns probability 1 to column 1.">
+                  <span class="opt-letter">B</span> Column 1 concentrates all spectral energy (coherence 1); sampling by statistical leverage scores <span class="math">&ell;<sub>j</sub></span> guarantees capturing it.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Power iterations on A without pre-mixing or leverage sampling do not change the support of uniform column sampling.">
+                  <span class="opt-letter">C</span> Applying <span class="math">(A A<sup>T</sup>)<sup>q</sup></span> spreads the nonzero entry uniformly across all <span class="math">n</span> columns.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. A = e_1 e_1^T has exact rank 1, so low rank is not the problem.">
+                  <span class="opt-letter">D</span> The matrix has full rank <span class="math">n</span>, making rank-1 approximation impossible.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q4:</strong> In Spielman-Srivastava spectral graph sparsification, what quantity determines an edge's sampling probability <span class="math">p<sub>e</sub></span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Uniform edge sampling drops critical bridge edges that hold sparse cuts together.">
+                  <span class="opt-letter">A</span> Uniform probability <span class="math">1 / |E|</span> across all edges.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Inverse vertex degree alone ignores whether an edge is a crucial bridge or inside a dense clique.">
+                  <span class="opt-letter">B</span> Purely the edge weight <span class="math">w<sub>e</sub></span> without topological structure.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Sampling proportional to w_e * R_eff(e) (where R_eff(e) is electrical effective resistance) yields an epsilon-spectral sparsifier with O(n log n / eps^2) edges.">
+                  <span class="opt-letter">C</span> Edge weight times electrical effective resistance <span class="math">w<sub>e</sub> R<sub>eff</sub>(e)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shortest-path hop distance does not equal electrical effective resistance in general graphs.">
+                  <span class="opt-letter">D</span> Breadth-first search hop distance from the root vertex.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Leverage scores for matrices and effective resistances for graph Laplacians are mathematically twin concepts: both measure the diagonal of an orthogonal projection matrix!
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: MASTERY SUMMARY & WORKSPACE POINTERS -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mastery Summary &amp; Pathways</span>
+              <h2>Summary, Workspace Pointers &amp; Connected Branches</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Complete mastery loop from theoretical monograph to runnable Python and exercises</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Core Takeaways Acquired</span></div>
+                <ul>
+                  <li><strong>Oblivious Subspace Embeddings:</strong> Preserve <span class="math">&#x2113;<sub>2</sub></span> geometry of <span class="math">d</span>-dim subspaces in <span class="math">O(nnz(A))</span> time via CountSketch and <span class="math">O(mn log k)</span> via SRHT.</li>
+                  <li><strong>Randomized SVD:</strong> Two-stage range finding + re-orthogonalized power iterations achieves <span class="math">(1 + &epsilon;)</span> Eckart-Young accuracy.</li>
+                  <li><strong>Leverage &amp; Resistance:</strong> Importance sampling cures high-coherence matrices and creates <span class="math">O(n log n / &epsilon;<sup>2</sup>)</span> spectral graph sparsifiers.</li>
+                  <li><strong>Communication Optimality:</strong> Linear sketch-and-merge matches the <span class="math">&Omega;(s d k)</span> distributed coordinator barrier.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace &amp; Verification Files</h3>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/15-randomized-numerical-linear-algebra.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/randomized_nla.py</code></li>
+                  <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/15-randomized-numerical-linear-algebra/exercises/</code></li>
+                  <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.15-randomized-numerical-linear-algebra.md</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Recommended Multiverse Next Steps</h3>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Branch 05 (Continuous Optimization):</strong> Preconditioning and stochastic gradient flows.</li>
+                  <li><strong>Branch 19 (Operations Research):</strong> Laplacian solvers inside almost-linear-time Max-Flow.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Congratulations on completing Branch 15: Randomized Numerical Linear Algebra. Run python3 03-beyond-tda/branches/randomized_nla.py to verify every algorithm locally before solving the Level 0-6 exercises.
           </aside>
         </section>
 

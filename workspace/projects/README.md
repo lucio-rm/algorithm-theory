@@ -3,7 +3,7 @@
 **Repository**: `theory-of-algorithms`  
 **Authority**: Governed by AGENTS.md Rules 3, 4, 9, 10 & integrative-project-design Protocol  
 **Language Standard**: Pure Python 3 standard library only (zero external third-party dependencies)  
-**Last Updated**: November 7, 2026  
+**Last Updated**: November 15, 2026  
 
 ---
 
@@ -11,12 +11,12 @@
 
 The Theory of Algorithms curriculum maintains an uncompromising commitment: **every major mathematical abstraction must connect to verified, production-grade systems reality.** 
 
-In compliance with AGENTS.md Rules 9 and 10, the practical project suite in `workspace/projects/` provides six production-grade capstone implementations. Each project bridges theoretical computer science paradigms with real-world infrastructure systems deployed at scale by major global technology organizations.
+In compliance with AGENTS.md Rules 9 and 10, the practical project suite in `workspace/projects/` provides eight production-grade capstone implementations. Each project bridges theoretical computer science paradigms with real-world infrastructure systems deployed at scale by major global technology organizations.
 
 All capstones are designed according to four strict engineering criteria:
 1. **Zero External Dependencies**: Built 100% with the standard Python 3 library (`math`, `random`, `collections`, `heapq`, `fractions`, `unittest`, `time`), requiring no external installations (`pip`).
-2. **Verified Mathematical Guarantees**: Every engine guarantees and certifies its theoretical bounds (e.g., $1.6\%$ cardinality error in HyperLogLog, $1 - 1/e$ competitive ratio in budget pacing, Raft safety invariants under network partitions, exact rational Farkas certificates in SMT, Cheeger conductance bounds $\phi \le \sqrt{2\lambda_2}$, and Steane $[[7,1,3]]$ error correction).
-3. **Rigorous Automated Unit Testing**: Accompanied by self-contained unit tests passing cleanly via `python3 -m unittest` and unified into the master test suite `tests/test_all_algorithms.py`.
+2. **Verified Mathematical Guarantees**: Every engine guarantees and certifies its theoretical bounds (e.g., $1.6\%$ cardinality error in HyperLogLog, $1 - 1/e$ competitive ratio in budget pacing, Raft safety invariants under network partitions, exact rational Farkas certificates in SMT, Cheeger conductance bounds $\phi \le \sqrt{2\lambda_2}$, Steane $[[7,1,3]]$ error correction, $(1+\varepsilon)$ OSE/Eckart–Young low-rank bounds in RandNLA, and $O(m^{3/2} \log m)$ AGM-optimal join execution with zero materialized intermediates).
+3. **Rigorous Automated Unit Testing**: Accompanied by self-contained unit tests passing cleanly via `python3 -m unittest` and unified into the master suite `workspace/projects/test_all_projects.py`.
 4. **Empirical Benchmarking Harnesses**: Includes reproducible performance benchmark scripts evaluating throughput, memory footprint, and scaling behavior against documented production SLAs.
 
 ---
@@ -31,6 +31,8 @@ All capstones are designed according to four strict engineering criteria:
 | **04** | [`04-smt-solver/`](04-smt-solver/) | SMT DPLL(T), CDCL Propositional SAT (2WL, 1UIP), Exact Rational Simplex (Bland's Rule, Farkas Certificates) | Microsoft Z3 Theorem Prover, AWS Automated Reasoning Group (Zelkova), Airbus Astrée | Exact rational arithmetic (`fractions.Fraction`), refutation certificate generation, $T$-conflict learning | Formal Verification Engineer |
 | **05** | [`05-spectral-graph-partitioner/`](05-spectral-graph-partitioner/) | Spectral Graph Theory, Fiedler Vector, Cheeger Sweep Cuts, Courant-Fischer Min-Max, Cyclic Jacobi, Goemans-Williamson SDP | Cadence Innovus / Synopsys IC Compiler II (VLSI), METIS, Google Maps CRP | Machine-precision orthogonality ($<10^{-12}$), Cheeger certified conductance $\phi(S^*) \le \sqrt{2\lambda_2}$, Goemans-Williamson ratio $\ge 0.87856$ | Scientific Computing & EDA Engineer |
 | **06** | [`06-quantum-error-correction/`](06-quantum-error-correction/) | Gottesman Stabilizer Formalism, Symplectic Geometry over $\mathbb{F}_2$, Steane $[[7,1,3]]$, Shor $[[9,1,3]]$, Kitaev Toric Code, MWPM & Union-Find | Google Quantum AI (Willow / Sycamore), IBM Quantum (Heron / Gross Code), Riverlane Deltaflow QEC | $100\%$ single-qubit error correction on Steane/Shor codes, Toric code homology preservation, $O(N \alpha(N))$ Union-Find vs. $O(N^3)$ MWPM | Quantum Systems Software Engineer |
+| **07** | [`07-randnla-sketch-engine/`](07-randnla-sketch-engine/) | Clarkson–Woodruff CountSketch ($O(\mathrm{nnz}(A))$), Subsampled Randomized Hadamard Transform (FWHT), Blendenpik/LSRN Sketch-and-Precondition CG, Halko–Martinsson–Tropp Randomized SVD | Scikit-learn `randomized_svd`, Apache Spark MLlib, Meta `fbpca`, RandBLAS / RandLAPACK | Exact input-sparsity embedding, $\le 1.04\times$ Sketch-and-Solve residual, machine-precision Preconditioned OLS, Eckart–Young certified rank-$k$ SVD ($q=2$) | Numerical Linear Algebra & ML Systems Engineer |
+| **08** | [`08-wcoj-triangle-query-engine/`](08-wcoj-triangle-query-engine/) | Veldhuizen Leapfrog Triejoin (`leapfrog_init`/`next`/`seek`), Sorted Prefix Tries, Atserias–Grohe–Marx (AGM) Fractional Edge Cover LP, Galloping Intersection | LogicBlox, TU Munich Umbra, Graphflow / Kùzu Graph DB, Free Join | $0$ intermediate tuples materialized vs. $\Omega(m^2)$ binary hash blowup ($168{,}460$ on lollipop $k=400$), $O(m^{3/2} \log m)$ AGM-optimal scaling | Database Query Engine & Graph Systems Engineer |
 
 ---
 
@@ -98,12 +100,39 @@ All capstones are designed according to four strict engineering criteria:
 
 ---
 
+### Project 07: Randomized Numerical Linear Algebra (RandNLA) Sketching Engine
+- **Location**: [`07-randnla-sketch-engine/`](07-randnla-sketch-engine/)
+- **Core Algorithms**: `CountSketchEmbedder`, `SRHTEmbedder` (in-place Fast Walsh–Hadamard Transform), `solve_sketched_ols`, `solve_sketch_and_precondition_ols`, `randomized_svd` (Halko–Martinsson–Tropp subspace iteration).
+- **System Problem Solved**: Eliminates $O(md^2)$ exact dense QR bottlenecks in overdetermined regression and large-scale PCA/SVD via CountSketch input-sparsity embeddings, SRHT structured orthogonal mixing, Blendenpik/LSRN right-preconditioned Conjugate Gradient, and power-iterated range finders verified against exact Householder QR and Cyclic Jacobi Eckart–Young bounds.
+- **Execution**:
+  ```bash
+  python3 workspace/projects/07-randnla-sketch-engine/project.py
+  python3 workspace/projects/test_all_projects.py -v
+  ```
+
+---
+
+### Project 08: Worst-Case Optimal Join (WCOJ) Triangle & Cyclic Query Engine
+- **Location**: [`08-wcoj-triangle-query-engine/`](08-wcoj-triangle-query-engine/)
+- **Core Algorithms**: `SortedRelationTrie`, `TrieIterator` (galloping + binary search `seek`), `leapfrog_init` / `leapfrog_next` / `leapfrog_seek`, `LeapfrogTrieJoin`, `compute_agm_bound`.
+- **System Problem Solved**: Eliminates the $\Omega(m^2)$ intermediate tuple blowup suffered by pairwise Binary Hash Joins on cyclic queries (triangles, 4-cycles, adversarial stars, lollipop graphs, symmetric 3-hub graphs) by intersecting sorted prefix tries attribute-at-a-time with $0$ materialized intermediates and $O(m^{3/2} \log m)$ AGM-optimal work.
+- **Execution**:
+  ```bash
+  python3 workspace/projects/08-wcoj-triangle-query-engine/project.py
+  python3 workspace/projects/test_all_projects.py -v
+  ```
+
+---
+
 ## 4. Verification & Continuous Integration Suite
 
 All projects are verified as part of the repository's continuous integration battery:
 
 ```bash
-# Run all practical project unit tests simultaneously
+# Run the master practical project test suite (Projects 01–08)
+python3 workspace/projects/test_all_projects.py -v
+
+# Alternative unittest discovery entrypoint across all capstones
 python3 -m unittest discover -s workspace/projects -p "test_*.py" -v
 
 # Run the master unified algorithm test suite
