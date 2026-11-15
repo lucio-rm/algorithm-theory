@@ -3,8 +3,8 @@
 **Repository**: `theory-of-algorithms`  
 **Branch**: `agent/theory-of-algorithms`  
 **Current Baseline Commit**: `5eea199`  
-**Last Updated**: November 9, 2026  
-**Active Milestone**: Milestone 13 — Algorithmic Universe Taxonomy, Dedicated Branch Trees (14 Disciplines), Multi-Level Exercises (317 Verified Blocks), Clean HTML Slides & Non-Overlapping Yggdrasil Tree Index (Completed)  
+**Last Updated**: November 14, 2026
+**Active Milestone**: Milestone 14 — Algorithmic Universe Expansion (19 Branches, 112 Nodes, 137 Typed Relationships), Stages A–K Monographs, Python Companions, Level 5/6 Research Dossiers, and Yggdrasil 2.0 Multi-Scale Architecture (Completed)
 
 ---
 
@@ -148,22 +148,42 @@
 
 ---
 
+- **Phase 20: Algorithmic Universe Expansion & Yggdrasil 2.0 Multi-Scale Architecture (`history/0018-algorithmic-universe-and-yggdrasil-2/`, Milestone 14)**:
+  - Expanded Stage 03 Beyond TDA into **19 comprehensive branch trees** with 5 newly integrated major disciplines:
+    * Branch 15: Randomized Numerical Linear Algebra (Sketching, Oblivious Subspace Embeddings, Fast JL, CountSketch, Relative-Error Low-Rank Approximation)
+    * Branch 16: Database Theory & Worst-Case Optimal Joins (AGM Bound, Leapfrog Triejoin, NPRR Multiway Joins, Structural Decompositions & Fractional Treewidth)
+    * Branch 17: Algorithmic Robotics & Motion Planning (C-Space Topology, PRM*, RRT*, Kinodynamic Constraints, Asymptotic Optimality)
+    * Branch 18: Computational Biology & Genomics (de Bruijn Graphs, FM-Index, Variation Graphs, Pangenome Indexing, Sequence Alignment)
+    * Branch 19: Algorithmic Operations Research & Combinatorial Optimization (Submodular Function Minimization, Continuous Greedy on Multilinear Relaxation, Interior-Point Methods)
+  - Authored comprehensive 16-point pedagogical staircase monographs (Stages A–K) across all 5 branches in `03-beyond-tda/branches/15` through `19`.
+  - Built pure Python companion modules: `randomized_nla.py`, `worst_case_optimal_joins.py`, `robotics_motion_planning.py`, `computational_genomics.py`, and `submodular_optimization.py` / `combinatorial_optimization.py`.
+  - Authored multi-level exercises with separate hints and executable Python solutions in `workspace/my-solutions/03-beyond-tda/` (`03.15` through `03.19`).
+  - Expanded universal exercise verification (`scripts/verify_all_exercises.py`) to 44 modules, auditing 352/352 code blocks with 100% pass rate.
+  - Built and audited 5 standalone HTML lecture presentations (`slides/beyond-tda/15` through `19`), achieving 66 standalone presentations repository-wide.
+  - Authored Level 5/6 Research Dossiers featuring genuine open problems, theoretical barriers (e.g. Algebrization, Matrix Multiplication exponent bounds), and concrete research pathways.
+  - Implemented the Yggdrasil 2.0 Multi-Scale Tree Architecture in `index.html` with Buchheim hierarchical tree layout, 112 curriculum nodes, 137 typed directed relationships (`SPECIALIZES_IN`, `PREREQUISITE_OF`, `HISTORICALLY_DERIVED_FROM`, `SHARES_MATHEMATICS_WITH`, `APPLIES_TO`, `INTERACTS_WITH`, `UNLOCKS`, `GENERALIZES`), dynamic depth zooming, and certified collision clearance (48.00px >= 32px threshold).
+  - Synchronized master bibliography to 217 primary scientific works across `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md`.
+  - Expanded master unit tests in `tests/test_all_algorithms.py` to 47 tests (along with 25 project unit tests, totaling 72 tests passing).
+  - Recorded [`history/0018-algorithmic-universe-and-yggdrasil-2/report.md`](history/0018-algorithmic-universe-and-yggdrasil-2/report.md).
+
+---
+
 ## 2. Validation Metrics & Verification Results
 
 | Metric | Current Repository Reality | Status |
 | :--- | :--- | :---: |
 | **Language Consistency** | 100% English across all documentation, code, slides, and commits | PASSED |
 | **Programming Language** | Pure Python 3 standard library only (zero external dependencies) | PASSED |
-| **Presentations Format** | **49+ standalone HTML decks** in `slides/` passing `scripts/validate_html.py` (0 `.pptx` files) | PASSED |
+| **Presentations Format** | **66 standalone HTML decks** in `slides/` passing `scripts/validate_html.py` (0 `.pptx` files) | PASSED |
 | **Scope Contamination** | 0 occurrences in active theory, code, and presentations | PASSED |
-| **Exercise Distribution** | **Stages 00, 01, 02 & 03**: Exactly 15 exercises/module across all 5 Stage 00, 9 Stage 01, and 11 Stage 02 modules; 7 multi-level exercises per branch across all 14 Stage 03 branch trees.<br>**Universal Exercise Certification**: 100% pass across all 39 audited modules (317/317 Python blocks executed cleanly with zero placeholders via `scripts/verify_all_exercises.py`).<br>**Stage 01 Student Scratchpads**: 135 enriched guided inquiry problems with checklists and rubrics. | PASSED / STANDARDIZED |
+| **Exercise Distribution** | **Stages 00, 01, 02 & 03**: Exactly 15 exercises/module across all 5 Stage 00, 9 Stage 01, and 11 Stage 02 modules; 7 multi-level exercises per branch across all 19 Stage 03 branch trees.<br>**Universal Exercise Certification**: 100% pass across all 44 audited modules (352/352 Python blocks executed cleanly with zero placeholders via `scripts/verify_all_exercises.py`).<br>**Stage 01 Student Scratchpads**: 135 enriched guided inquiry problems with checklists and rubrics. | PASSED / STANDARDIZED |
 | **Markdown Relative Links** | 0 broken relative links across all markdown files (verified by `scripts/validate_structure.py`) | PASSED |
 | **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` across all slide decks and `index.html` | PASSED |
-| **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` (42 master unit tests in ~0.80s) and `workspace/projects/` (25 project unit tests in ~0.21s), totaling 67 unit tests. Along with 317 exercise verification blocks in `scripts/verify_all_exercises.py` and 93 Yggdrasil collision clearances, this yields **477 total automated assertions** passing cleanly. 100% verification across all 92 curriculum nodes in `data/study-path.json`. | PASSED |
+| **Python Syntax & Unit Tests** | 100% pass rate in `tests/test_all_algorithms.py` (47 master unit tests in ~1.42s) and `workspace/projects/` (25 project unit tests in ~0.22s), totaling **72 unit tests**. Along with 352 exercise verification blocks in `scripts/verify_all_exercises.py` and collision clearances, this yields **537 total automated assertions** passing cleanly. 100% verification across all 112 curriculum nodes in `data/study-path.json`. | PASSED |
 | **End-to-End Script Execution** | All companion scripts in Stages 00–03 and `workspace/` execute with exit code 0 | PASSED |
-| **Scientific Bibliography & Ledger** | **198 primary scientific works** indexed in `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md` (180 with verified DOIs, 67 with arXiv identifiers, 100% with canonical URLs). | PASSED |
-| **Dedicated Branch Trees** | **14 comprehensive branch trees** in `03-beyond-tda/branches/` (Branches 01–14) with 43 sub-branches and 57 leaf topics across dedicated directories. | PASSED |
-| **Yggdrasil Tree Index Visualization** | Interactive 2D hierarchical graph in `index.html` with Buchheim layout, pan/zoom, and dynamic AABB collision spacing (certified clearance 48.00px >= 32px, 0 overlapping placards via `scripts/verify_yggdrasil_collisions.py`). | PASSED |
+| **Scientific Bibliography & Ledger** | **217 primary scientific works** indexed in `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md` (199 with verified DOIs, 75 with arXiv identifiers, 100% with canonical URLs). | PASSED |
+| **Dedicated Branch Trees** | **19 comprehensive branch trees** in `03-beyond-tda/branches/` (Branches 01–19) with 58 sub-branches across dedicated directories. | PASSED |
+| **Yggdrasil Tree Index Visualization** | Interactive 2D hierarchical graph in `index.html` with Buchheim layout, pan/zoom, dynamic depth navigation, and dynamic AABB collision spacing (certified clearance 48.00px >= 32px, 0 overlapping placards via `scripts/verify_yggdrasil_collisions.py`). | PASSED |
 | **Demographic Rarity & Tier Integrity** | Zero invented demographic population counts; Levels 0–5 defined strictly by pedagogical difficulty; Level 6 reserved as internal label for unresolved Frontier Research Challenges per `AGENTS.md` Rules 4 & 8. | PASSED |
 
 ---
@@ -179,17 +199,17 @@ theory-of-algorithms/
 ├── 00-prerequisites/             # Stage 00: Foundations, Data Structures, Graphs, Elementary (5 modules)
 ├── 01-core-tda/                   # Stage 01: 9 Core TDA Paradigms (D&C, Greedy, Backtracking, DP, LP, Flows, etc.)
 ├── 02-advanced-tda/               # Stage 02: 11 Advanced Algorithmic Paradigms (Matroids, Treewidth, SDP, Flows, etc.)
-├── 03-beyond-tda/                 # Stage 03: 14 Dedicated Branch Trees in branches/ (43 sub-branches, 57 leaves)
+├── 03-beyond-tda/                 # Stage 03: 19 Dedicated Branch Trees in branches/ (58 sub-branches)
 ├── 04-research-frontier/          # Stage 04: Research Areas (6 surveys), Landmark Papers, Open Problems, PhD Tracks
-├── data/                          # Structured JSON: references.json (198 papers), timeline.json, study-path.json (92 nodes)
+├── data/                          # Structured JSON: references.json (217 papers), timeline.json, study-path.json (112 nodes, 137 edges)
 ├── docs/                          # Intellectual provenance, curriculum-map.md, bibliography.md, mathematical audits
 ├── history/                       # Detailed iteration logs (0001 through 0017)
 ├── python/                        # Reference algorithms, benchmarks, top-level package re-exports
-├── research-ledger/               # Canonical scientific publication ledger (README.md, ledger.md, 198 records)
+├── research-ledger/               # Canonical scientific publication ledger (README.md, ledger.md, 217 records)
 ├── roadmap.md                     # Strategic project roadmap (Workstreams 1–9, Milestones M1–M13)
 ├── scripts/                       # Integrity, structural, HTML, and Yggdrasil collision validation tooling
-├── slides/                        # 49+ complete offline HTML lecture presentations and shared presentation engine
-├── tests/                         # Automated unit test suites (tests/test_all_algorithms.py, 42 tests)
+├── slides/                        # 66 standalone offline HTML lecture presentations and shared presentation engine
+├── tests/                         # Automated unit test suites (tests/test_all_algorithms.py, 47 tests)
 ├── workspace/                     # Dedicated Personal Student Lab (projects/, my-solutions/, notes-and-questions/, sandbox/)
 │   └── projects/                 # Integrative practical projects (01-stream-telemetry through 06-quantum-stabilizer-decoder)
 ├── index.html                     # Offline interactive root dashboard (Yggdrasil Tree Index, Roadmap, Timeline)
@@ -215,3 +235,4 @@ theory-of-algorithms/
 10. **Milestone 11 (Completed)**: Core TDA Industrial Systems Monograph (`docs/core-tda-industry-applications.md`, 63.1 KB), Stage 01 Student Scratchpads Enrichment (135 problems, 268+ KB), 47 Slide Decks (Branches 11 & 12 in `slides/beyond-tda/`), Stage 01 Theory Fundamentals Remediation (Akra-Bazzi uniqueness, Monge/SMAWK, LP tripartite duality, Cook-Levin tableau, Gallai duality), Spatial Overhaul of `index.html` (unconstrained canvas and spacious stage cards), and 2024–2026 Frontier Literature Authentication (11 papers, 198 references in `data/references.json` & `research-ledger/ledger.md`).
 11. **Milestone 12 (Completed)**: Universal Automated Exercise Verification across Stages 00, 01, and 02 (`scripts/verify_all_exercises.py`, 219 code blocks passing with 0 errors), Stage 00 prerequisite personal student lab solutions enriched (`workspace/my-solutions/00-prerequisites/`, 5 comprehensive guides, >167 KB), Advanced TDA Industry Monograph (`docs/advanced-tda-industry-applications.md`, 77.8 KB), open research problems deepening (`04-research-frontier/open-problems/README.md`), master unit test expansion (`TestUniversalExerciseVerification`, 42 master tests passing), and Root Dashboard architectural & spatial overhaul (`index.html`, full-bleed Multiverse directory, 5-tier milestone grid, responsive Roadmap view, panoramic Timeline). All 5 validation battery gates certified.
 12. **Milestone 13 (Completed)**: Algorithmic Universe Taxonomy (14 dedicated branch trees under `03-beyond-tda/branches/`), Multi-Level Exercises across all 14 branches (317 verified blocks in `scripts/verify_all_exercises.py`), Clean HTML Lecture Decks (`slides/beyond-tda/01` through `14`), Legible Non-Overlapping Yggdrasil Tree Index Visualization in `index.html` (Buchheim layout, certified minimum clearance 48.00px >= 32px, 0 collisions via `scripts/verify_yggdrasil_collisions.py`), and Master Bibliography Synchronization across `data/references.json`, `docs/bibliography.md`, and `research-ledger/` (198 authenticated scientific works, 180 active DOIs, 67 with arXiv IDs). Certified the complete Five-Gate Verification Battery.
+13. **Milestone 14 (Completed)**: Algorithmic Universe Expansion (19 Branches, 112 Nodes, 137 Typed Relationships in `data/study-path.json`), Stages A–K Monographs across Branches 15–19, 5 Pure Python Companions (`randomized_nla.py`, `worst_case_optimal_joins.py`, `robotics_motion_planning.py`, `computational_genomics.py`, `submodular_optimization.py`), Multi-Level Exercises across all 19 branches (352 verified code blocks across 44 modules in `scripts/verify_all_exercises.py`), 5 HTML Slide Decks (66 standalone presentations total), Level 5/6 Research Dossiers with barrier analysis, and Yggdrasil 2.0 Multi-Scale Architecture in `index.html` with dynamic AABB collision clearance (48.00px >= 32px). Synchronized master bibliography to 217 primary scientific works across `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md`. All 6 automated verification battery gates certified.

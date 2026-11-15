@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 16: Database Theory and Worst-Case Optimal Joins &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 16</span>
+        <span class="deck-title-bar">Database Theory &amp; WCOJ</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 5</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 16 &middot; Database Theory</span>
+          <h1>Database Theory &amp; Worst-Case Optimal Joins</h1>
+          <p class="lecture-subtitle">
+            From the Atserias-Grohe-Marx (AGM) inequality and Leapfrog Triejoin to fractional hypertree decompositions and factorized databases.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[AGM] The AGM Bound</h4>
+              <p>Information-theoretic output size bounds via fractional hypergraph edge covers.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[LFTJ] Leapfrog Triejoin</h4>
+              <p>Worst-case optimal multi-attribute join execution without intermediate state blowup.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[TREES] Treewidth &amp; Decompositions</h4>
+              <p>Yannakakis linear-time acyclic query evaluation and factorized representations.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch 16 exposes the fundamental bottleneck of binary joins and introduces worst-case optimal algorithms.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: THE AGM BOUND -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Core Theory &middot; Section 1</span>
+              <h2>The Atserias-Grohe-Marx (AGM) Inequality</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Fractional edge covers bound relational query output size</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Theorem (Atserias, Grohe, Marx 2008):</strong>
+                <p>For any natural join query Q over hypergraph H = (V, E) and fractional edge cover x:</p>
+                <p><code>|Q(D)| &le; &prod;_{e in E} |R_e|^{x_e}</code></p>
+                <p>where &sum;_{e: v in e} x_e &ge; 1 for all vertices v in V.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>The Triangle Query Example:</strong>
+                <p>For Q(A, B, C) = R(A, B) &bowtie; S(B, C) &bowtie; T(C, A) with |R|=|S|=|T|=N:</p>
+                <ul>
+                  <li>Optimal edge cover weights: x_R = x_S = x_T = 1/2.</li>
+                  <li>AGM Bound: N^{1/2} &middot; N^{1/2} &middot; N^{1/2} = N^{3/2}.</li>
+                  <li>Classical binary join (R &bowtie; S) &bowtie; T produces up to N^2 intermediate tuples!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Binary joins suffer from intermediate explosion; WCOJ evaluates the query in O(N^{3/2}) time.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: LEAPFROG TRIEJOIN -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Algorithm &middot; Section 2</span>
+              <h2>Leapfrog Triejoin (Veldhuizen 2014)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Multiway intersection via exponential leaping on tries</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Trie-Based Variable Intersections:</strong>
+                <p>All relations are organized into sorted prefix tries with a consistent global attribute order A_1 &prec; A_2 &prec; ... &prec; A_k.</p>
+                <p>For variable A_i, Leapfrog Triejoin maintains sorted iterators for all relations containing A_i.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Leapfrog Search Protocol:</strong>
+                <ol>
+                  <li>Sort iterators by current key.</li>
+                  <li>Take the iterator with the minimum key.</li>
+                  <li>Seek forward to the maximum observed key using exponential binary search.</li>
+                  <li>When all iterators match, bind A_i and descend into child tries.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Leapfrog Triejoin matches the AGM bound up to logarithmic factors without auxiliary memory allocations.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: ACYCLIC JOINS & TREES -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Decompositions &middot; Section 3</span>
+              <h2>Acyclic Joins &amp; Yannakakis Algorithm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Linear time evaluation for tree-structured queries</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Alpha-Acyclicity &amp; Join Trees:</strong>
+                <p>A query hypergraph is acyclic iff it admits a join tree satisfying the running intersection property.</p>
+                <p>Every acyclic query has fractional hypertree width fhtw(H) = 1.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>The Two-Pass Yannakakis Reducer (1981):</strong>
+                <ul>
+                  <li><strong>Bottom-Up Semi-Joins:</strong> Filter dangling parent records from leaves to root.</li>
+                  <li><strong>Top-Down Assembly:</strong> Output all surviving tuples without backtracking.</li>
+                  <li>Runtime: O(|D| + |Q(D)|), strictly linear in input plus output size.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Acyclic queries bypass exponential combinatorial search completely.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUMMARY -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Conclusion &middot; Section 4</span>
+              <h2>Curriculum Summary &amp; Next Pathways</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Key competencies in relational database theory</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Core Takeaways:</strong>
+                <ul>
+                  <li>The AGM bound determines tight information-theoretic join output bounds.</li>
+                  <li>Leapfrog Triejoin eliminates intermediate state explosion.</li>
+                  <li>Yannakakis semi-joins solve acyclic queries in linear time.</li>
+                  <li>Factorized representations compress relational results exponentially.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Connected Disciplines:</strong>
+                <ul>
+                  <li><strong>Branch 02 (Advanced TDA):</strong> Parameterized complexity and hypertree treewidth.</li>
+                  <li><strong>Branch 03 (Distributed Systems):</strong> Distributed join execution in modern cloud databases.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Worst-case optimal joins represent one of the most important database theory breakthroughs in decades.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

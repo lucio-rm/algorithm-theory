@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 18: Computational Biology and Genomics &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 18</span>
+        <span class="deck-title-bar">Computational Biology &amp; Genomics</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 5</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 18 &middot; Computational Genomics</span>
+          <h1>Computational Biology &amp; High-Throughput Genomics</h1>
+          <p class="lecture-subtitle">
+            From de Bruijn graph sequence assembly and Burrows-Wheeler FM-indexing to affine-gap sequence alignment and pangenome variation graphs.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ASSEMBLY] De Bruijn Graphs</h4>
+              <p>Eulerian path formulations replacing NP-hard Overlap-Layout-Consensus in linear time.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[INDEX] FM-Index Search</h4>
+              <p>Burrows-Wheeler Transform backward search in empirical entropy-bounded space.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[PANGENOME] Variation Graphs</h4>
+              <p>Bidirected graphs representing genetic diversity without linear reference bias.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch 18 bridges discrete string algorithms, graph theory, and probabilistic models for biological data.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: DE BRUIJN GRAPHS -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Core Theory &middot; Section 1</span>
+              <h2>Genome Assembly via De Bruijn Graphs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Eulerian paths transform intractable assembly into linear time</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>De Bruijn Graph Definition:</strong>
+                <p>For k-mer length k and sequencing reads R:</p>
+                <ul>
+                  <li>Vertices are unique (k-1)-mers.</li>
+                  <li>Directed edges are observed k-mers linking prefix (k-1)-mer to suffix (k-1)-mer.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Pevzner-Tang-Waterman Paradigm (2001):</strong>
+                <p>Genome reconstruction corresponds to discovering an Eulerian path visiting every edge.</p>
+                <p>Solved in linear time O(|V| + |E|) via Hierholzer's algorithm, avoiding NP-hard Hamiltonian paths.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            De Bruijn graphs revolutionized modern short-read genome assembly.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: FM-INDEX -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Indexing &middot; Section 2</span>
+              <h2>The Burrows-Wheeler Transform &amp; FM-Index</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Backward search in entropy-bounded compressed text</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>The FM-Index (Ferragina &amp; Manzini 2000):</strong>
+                <p>Constructs BWT from suffix array SA: BWT[i] = T[SA[i] - 1].</p>
+                <p>LF-Mapping matches the i-th occurrence of character c in BWT to the first column F.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>O(|Pattern|) Backward Search:</strong>
+                <p>Matches pattern P of length m in exactly m iterations:</p>
+                <p><code>start = C[P[i]] + Occ(P[i], start - 1) + 1</code></p>
+                <p><code>end = C[P[i]] + Occ(P[i], end)</code></p>
+                <p>Occupies O(n H_k(T)) bits, compressing 3 GB human genome to under 1.5 GB.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            BWA-MEM and Bowtie2 rely on the FM-index for ultra-fast genomic read mapping.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: VARIATION GRAPHS -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Pangenomics &middot; Section 3</span>
+              <h2>Pangenomics &amp; Variation Graphs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Bidirected graphs representing structural human diversity</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>The Reference Bias Problem:</strong>
+                <p>Linear reference genomes fail to capture large-scale structural variants, inversions, and insertions present in diverse populations.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Variation Graph Toolkit (vg, Garrison et al. 2018):</strong>
+                <p>Bidirected graphs G = (V, E) where nodes store sequence segments and individual genomes are paths.</p>
+                <p>Indexed via Generalized Compressed Suffix Arrays (GCSA2) for variation-aware read mapping.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Pangenomics replaces the single linear reference with a topological variation map.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUMMARY -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Conclusion &middot; Section 4</span>
+              <h2>Curriculum Summary &amp; Next Pathways</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Key competencies in computational genomics</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Core Takeaways:</strong>
+                <ul>
+                  <li>De Bruijn graphs reformulate sequence assembly into linear Eulerian walks.</li>
+                  <li>FM-index enables backward search in compressed space.</li>
+                  <li>SETH conditional lower bound proves quadratic hardness for edit distance.</li>
+                  <li>Variation graphs eliminate reference bias in population genetics.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Connected Disciplines:</strong>
+                <ul>
+                  <li><strong>Branch 08 (Information Theory):</strong> Entropy coding and Burrows-Wheeler compression.</li>
+                  <li><strong>Stage 01 (Dynamic Programming):</strong> Pairwise sequence alignment and HMM decoding.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Computational genomics demonstrates how pure theoretical CS transforms biological discovery.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

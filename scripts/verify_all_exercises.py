@@ -61,7 +61,7 @@ STAGE_CONFIGS = {
     "03": {
         "name": "Stage 03 (Beyond TDA — Multiverse Branches)",
         "dir": ROOT / "03-beyond-tda" / "branches",
-        "expected_blocks": 98,
+        "expected_blocks": 133,
     },
 }
 

@@ -36,21 +36,22 @@ print(f"[2/5] Stages breakdown: {stages_count}")
 assert stages_count.get('00-prerequisites', 0) == 5, "Stage 00 should have 5 nodes"
 assert stages_count.get('01-core-tda', 0) == 9, "Stage 01 should have 9 nodes"
 assert stages_count.get('02-advanced-tda', 0) == 11, "Stage 02 should have 11 nodes"
-assert stages_count.get('03-beyond-tda', 0) == 57, "Stage 03 should have 57 nodes (14 branches + 43 subbranches)"
+assert stages_count.get('03-beyond-tda', 0) == 77, "Stage 03 should have 77 nodes (19 branches + 58 subbranches)"
 assert stages_count.get('04-research-frontier', 0) == 10, "Stage 04 should have 10 nodes"
 
-# Check 14 disciplines and 43 sub-branches
+# Check 19 disciplines and 58 sub-branches
 discipline_ids = [
     '03-econ', '03-agt', '03-distrib', '03-quantum', '03-opt', '03-verif',
     '03-algebra', '03-info', '03-geom', '03-log', '03-phys', '03-evolutionary',
-    '03-cogsci', '03-computability'
+    '03-cogsci', '03-computability',
+    '03-rnla', '03-dbtheory', '03-robotics', '03-compbio', '03-or'
 ]
 for d_id in discipline_ids:
     assert d_id in nodes, f"Discipline {d_id} missing from study-path.json"
 
 sub_branch_nodes = [n for n in nodes.values() if n.get('parentBranchId')]
 print(f"[3/5] Verified {len(discipline_ids)} primary disciplines and {len(sub_branch_nodes)} sub-branches")
-assert len(sub_branch_nodes) == 43, f"Expected 43 sub-branches, got {len(sub_branch_nodes)}"
+assert len(sub_branch_nodes) == 58, f"Expected 58 sub-branches, got {len(sub_branch_nodes)}"
 
 # Re-simulate the exact Buchheim-Jünger-Leipert layout as implemented in index.html
 class LayoutNode:
@@ -228,7 +229,9 @@ stage03_parents = {
     '03-quantum': '01-dyc', '03-opt': '01-lp', '03-verif': '01-bt',
     '03-algebra': '01-dyc', '03-info': '01-greedy', '03-geom': '01-dyc',
     '03-log': '01-np', '03-phys': '01-rand', '03-evolutionary': '01-rand',
-    '03-cogsci': '01-dp', '03-computability': '00-math'
+    '03-cogsci': '01-dp', '03-computability': '00-math',
+    '03-rnla': '01-rand', '03-dbtheory': '01-dyc', '03-robotics': '01-bt',
+    '03-compbio': '01-dp', '03-or': '01-lp'
 }
 for sid, pid in stage03_parents.items():
     d = nodes[sid]

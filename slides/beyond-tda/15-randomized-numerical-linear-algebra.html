@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 15: Randomized Numerical Linear Algebra &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 15</span>
+        <span class="deck-title-bar">Randomized Numerical Linear Algebra</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 5</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 15 &middot; Randomized Linear Algebra</span>
+          <h1>Randomized Numerical Linear Algebra (RandNLA)</h1>
+          <p class="lecture-subtitle">
+            From oblivious subspace embeddings and Fast Johnson-Lindenstrauss to Halko-Martinsson-Tropp randomized SVD and Laplacian graph sparsifiers.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[SKETCH] Oblivious Embeddings</h4>
+              <p>Count-Sketch, SRHT, and Gaussian random projections preserving Euclidean geometry.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[SVD] Low-Rank Approximation</h4>
+              <p>Randomized range finders, power iteration acceleration, and leverage score sampling.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[GRAPH] Spectral Sparsification</h4>
+              <p>Effective electrical resistance sampling and nearly-linear time SDD solvers.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch 15 brings randomized algorithm design into continuous numerical linear algebra, bypassing cubic matrix factorizations.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: SUBSPACE EMBEDDINGS -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Core Theory &middot; Section 1</span>
+              <h2>Oblivious Subspace Embeddings (OSE)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Preserving column space norms with high probability</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Subspace Embedding Guarantee:</strong>
+                <p>For any fixed d-dimensional subspace V in R^n and sketch matrix S in R^{k x n}:</p>
+                <p><code>(1 - &epsilon;) ||Ax||_2^2 &le; ||SAx||_2^2 &le; (1 + &epsilon;) ||Ax||_2^2</code></p>
+                <p>holds for all x with target sketch dimension k = O(d / &epsilon;^2).</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Fast Transforms:</strong>
+                <ul>
+                  <li><strong>Gaussian Projection:</strong> Dense O(n d k) operations.</li>
+                  <li><strong>SRHT (Fast JL):</strong> Walsh-Hadamard transform in O(n d log k) time.</li>
+                  <li><strong>Count-Sketch:</strong> Input-sparsity time O(nnz(A)) via hash buckets.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Subspace embeddings compress tall-and-thin matrices while strictly bounding norm distortion.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: RANDOMIZED SVD -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Algorithm &middot; Section 2</span>
+              <h2>The Halko-Martinsson-Tropp Randomized SVD</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Two-stage low-rank decomposition with power iteration</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Two-Stage Decomposition Pipeline:</strong>
+                <ol>
+                  <li>Draw Gaussian test matrix &Omega; in R^{n x (k+p)}.</li>
+                  <li>Compute sample matrix Y = (A A^T)^q A &Omega;.</li>
+                  <li>Orthonormalize Q = qr(Y).</li>
+                  <li>Project B = Q^T A in R^{(k+p) x n}.</li>
+                  <li>Compute small SVD B = U_B &Sigma; V^T; set U = Q U_B.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Theoretical Error Guarantee:</strong>
+                <p>Expected spectral norm approximation error satisfies:</p>
+                <p><code>E ||A - Q Q^T A||_2 &le; (1 + sqrt(k / (p - 1))) &sigma;_{k+1}(A)</code></p>
+                <p>matching the Eckart-Young optimal lower bound within minor constants.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The randomized SVD is universally deployed in large-scale machine learning and genomics.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: GRAPH SPARSIFICATION -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Graph Foundations &middot; Section 3</span>
+              <h2>Spectral Graph Sparsification</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Effective resistance and Laplacian solvers</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Spectral Sparsification Guarantee:</strong>
+                <p>A subgraph H is an &epsilon;-spectral sparsifier of graph G if:</p>
+                <p><code>(1 - &epsilon;) x^T L_G x &le; x^T L_H x &le; (1 + &epsilon;) x^T L_G x</code></p>
+                <p>for every vector x, preserving all cut values and Laplacian eigenvalues.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Spielman-Srivastava Theorem (2011):</strong>
+                <p>Sampling O(n log n / &epsilon;^2) edges with probability proportional to electrical effective resistance:</p>
+                <p><code>p_e = w_e R_eff(e)</code></p>
+                <p>yields an &epsilon;-spectral sparsifier with high probability.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Effective resistances measure electrical flow connectivity between node pairs.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUMMARY -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Conclusion &middot; Section 4</span>
+              <h2>Curriculum Summary &amp; Next Pathways</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Key competencies in randomized linear algebra</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Core Takeaways:</strong>
+                <ul>
+                  <li>Oblivious subspace embeddings reduce dimension while preserving norms.</li>
+                  <li>Count-Sketch achieves input-sparsity time O(nnz(A)).</li>
+                  <li>Randomized SVD achieves near-optimal low-rank factorizations in linear time.</li>
+                  <li>Spectral sparsification enables nearly-linear time SDD solvers.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Connected Disciplines:</strong>
+                <ul>
+                  <li><strong>Branch 05 (Continuous Optimization):</strong> Preconditioning and first-order methods.</li>
+                  <li><strong>Branch 19 (Operations Research):</strong> Interior-point primal-dual systems.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Randomized linear algebra provides the foundational scaling engine for modern high-dimensional computing.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

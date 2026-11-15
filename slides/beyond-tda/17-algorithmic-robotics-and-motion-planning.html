@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 17: Algorithmic Robotics and Motion Planning &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 17</span>
+        <span class="deck-title-bar">Robotics &amp; Motion Planning</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 5</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 17 &middot; Algorithmic Robotics</span>
+          <h1>Algorithmic Robotics &amp; Motion Planning</h1>
+          <p class="lecture-subtitle">
+            From Configuration Space geometry and Canny's algebraic roadmaps to sampling-based planners (PRM, RRT, RRT*) and kinodynamic trajectory optimization.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[C-SPACE] Configuration Space</h4>
+              <p>Minkowski sum obstacle expansions and PSPACE-completeness of physical pathfinding.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[SAMPLING] Sampling Planners</h4>
+              <p>Probabilistic Roadmaps, Rapidly-exploring Random Trees, and asymptotic optimality via RRT*.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[KINO] Kinodynamics &amp; Control</h4>
+              <p>Differential flatness, non-holonomic constraints, and direct transcription optimization.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch 17 investigates continuous physical movement through obstacle-cluttered topological manifolds.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: C-SPACE & MINKOWSKI -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Core Theory &middot; Section 1</span>
+              <h2>The Configuration Space (C-Space)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Point-robot navigation via Minkowski difference</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>C-Space Formulation:</strong>
+                <p>The configuration space C represents all possible robot poses q.</p>
+                <p>The obstacle region is C_obs = {q in C : A(q) intersects W_obs}.</p>
+                <p>The free space is C_free = C \ C_obs.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Minkowski Sum Obstacle Expansion:</strong>
+                <p>For translating robot A and obstacle B in R^d:</p>
+                <p><code>C_obs(B) = B &oplus; (-A) = {b - a : b in B, a in A}</code></p>
+                <p>Path planning for body A reduces to point-particle pathfinding in C_free.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Minkowski difference inflates obstacles by the geometry of the moving robot.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: SAMPLING-BASED PLANNERS -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Sampling &middot; Section 2</span>
+              <h2>Sampling-Based Planners: PRM &amp; RRT</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Probabilistic completeness in high-dimensional manifolds</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Probabilistic Roadmaps (PRM):</strong>
+                <p>Multi-query planner: uniformly samples points in C_free, connects k-nearest neighbors via local collision checks, and queries paths via Dijkstra.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Rapidly-exploring Random Trees (RRT):</strong>
+                <p>Single-query planner: grows tree from q_start towards random samples q_rand.</p>
+                <p>Biased toward largest Voronoi regions of unexplored configuration space.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Sampling-based planners avoid explicit cell decomposition in high dimensions.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: ASYMPTOTIC OPTIMALITY -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Optimality &middot; Section 3</span>
+              <h2>Asymptotically Optimal Planning (RRT*)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Almost-sure convergence to the optimal trajectory</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Karaman &amp; Frazzoli Theorem (2011):</strong>
+                <p>Standard RRT and PRM converge to suboptimal paths with probability 1.</p>
+                <p>RRT* achieves asymptotic optimality almost surely by local tree rewiring.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>The RRT* Connection Radius:</strong>
+                <p>Choosing connection radius r_n proportional to (log n / n)^{1/d} guarantees almost-sure convergence:</p>
+                <p><code>P(lim_{n &rarr; &infin;} cost(T_n^*) = cost^*) = 1</code></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            RRT* rewires parent connections in the near neighborhood of each new sample.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUMMARY -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Conclusion &middot; Section 4</span>
+              <h2>Curriculum Summary &amp; Next Pathways</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Key competencies in algorithmic robotics</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Core Takeaways:</strong>
+                <ul>
+                  <li>C-space transforms geometric bodies into point particles via Minkowski sums.</li>
+                  <li>Motion planning is PSPACE-complete in generalized configurations.</li>
+                  <li>RRT* provides asymptotic optimality through near-neighbor rewiring.</li>
+                  <li>Kinodynamic constraints bind differential state equations to geometric paths.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Connected Disciplines:</strong>
+                <ul>
+                  <li><strong>Branch 09 (Computational Geometry &amp; TDA):</strong> Voronoi diagrams and topology.</li>
+                  <li><strong>Branch 13 (Reinforcement Learning):</strong> Neural policy trajectory execution.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Algorithmic robotics combines pure topology and geometry with physical systems.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

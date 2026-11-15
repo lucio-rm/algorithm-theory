@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 19: Operations Research and Combinatorial Optimization &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 19</span>
+        <span class="deck-title-bar">Operations Research &amp; Optimization</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 5</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 19 &middot; Operations Research</span>
+          <h1>Operations Research &amp; Combinatorial Optimization</h1>
+          <p class="lecture-subtitle">
+            From submodular diminishing returns and the Lovász extension to continuous greedy multilinear relaxations and primal-dual interior point methods.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[SUBMODULAR] Lov&aacute;sz Extension</h4>
+              <p>Discrete convexity: minimizing submodular set functions via continuous convex optimization.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[GREEDY] Continuous Greedy</h4>
+              <p>Optimal (1 - 1/e) multilinear relaxation integration and pipage rounding on matroids.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[IPM] Interior Point Methods</h4>
+              <p>Path-following central path algorithms and almost-linear-time minimum cost network flow.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Branch 19 studies the continuous-discrete frontier in optimization and operations research.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: SUBMODULARITY & LOVASZ -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Core Theory &middot; Section 1</span>
+              <h2>Submodular Functions &amp; The Lov&aacute;sz Extension</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Discrete diminishing returns match continuous convexity</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Submodular Function Definition:</strong>
+                <p>For all subsets S, T in V:</p>
+                <p><code>f(S &cap; T) + f(S &cup; T) &le; f(S) + f(T)</code></p>
+                <p>Diminishing returns: adding an element to a larger set yields smaller marginal gain.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>The Lov&aacute;sz Equivalence Theorem (1983):</strong>
+                <p>A set function f is submodular if and only if its Lov&aacute;sz extension f^L(x) is convex on [0, 1]^n.</p>
+                <p>Consequently, discrete submodular minimization is solvable in polynomial time via convex optimization.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The Lovász extension interpolates discrete set values into a piecewise-linear convex function.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: CONTINUOUS GREEDY -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Maximization &middot; Section 2</span>
+              <h2>Continuous Greedy on Multilinear Relaxations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Optimal (1 - 1/e) approximation under matroid constraints</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>The Multilinear Extension:</strong>
+                <p>For continuous vector x in [0, 1]^n:</p>
+                <p><code>F(x) = E_{R ~ x}[f(R)] = &sum;_{S &sube; V} f(S) &prod;_{i &isin; S} x_i &prod;_{j &notin; S} (1 - x_j)</code></p>
+                <p>Concave along non-negative directions.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>C&abreve;linescu et al. Paradigm (2011):</strong>
+                <ul>
+                  <li>Integrate dx/dt = argmax_{v in P(M)} &lang;v, &nabla;F(x)&rang; from t=0 to 1.</li>
+                  <li>Achieves F(x) &ge; (1 - 1/e) OPT in continuous space.</li>
+                  <li>Pipage rounding yields an exact integral independent set in the matroid.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Continuous greedy matches Feige's NP-hardness barrier for submodular maximization.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: INTERIOR POINT METHODS -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Linear Programming &middot; Section 3</span>
+              <h2>Interior Point Methods &amp; Modern Flows</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Traversing the central path via logarithmic barriers</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>The Central Path &amp; Barrier Problem:</strong>
+                <p>min c^T x - &mu; &sum; ln(x_i) subject to Ax = b.</p>
+                <p>As barrier parameter &mu; &rarr; 0, solutions trace the central path to the optimal LP vertex.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Almost-Linear-Time Flow Breakthrough:</strong>
+                <p>Chen et al. (FOCS 2022 / STOC 2025) proved that min-cost flow can be solved in:</p>
+                <p><code>O(m^{1 + o(1)})</code></p>
+                <p>operations by maintaining dynamic low-rank updates along IPM central paths.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Modern interior point methods provide near-optimal worst-case bounds across network optimization.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUMMARY -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="title-unit">
+              <span class="kicker">Conclusion &middot; Section 4</span>
+              <h2>Curriculum Summary &amp; Next Pathways</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Key competencies in operations research</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="step-card active" data-step="1">
+                <strong>Core Takeaways:</strong>
+                <ul>
+                  <li>Submodularity formalizes diminishing returns in discrete systems.</li>
+                  <li>The Lov&aacute;sz extension equates discrete minimization with convex analysis.</li>
+                  <li>Continuous greedy achieves the optimal (1 - 1/e) barrier on matroids.</li>
+                  <li>Primal-dual IPMs enable almost-linear-time minimum cost flows.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="step-card" data-step="2">
+                <strong>Connected Disciplines:</strong>
+                <ul>
+                  <li><strong>Stage 01 (Linear Programming &amp; Flows):</strong> Polyhedral duality and min-cost flow.</li>
+                  <li><strong>Stage 02 (Matroids &amp; Submodularity):</strong> Matroid intersection and greedoids.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Operations research provides the industrial mathematics powering global supply chain networks.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>
