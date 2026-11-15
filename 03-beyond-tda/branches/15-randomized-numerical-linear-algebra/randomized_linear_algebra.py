@@ -405,5 +405,8 @@ try:
     )
     CountSketch = CountSketchClass
     RandomizedSVD = RandomizedSVDClass
-except Exception as e:
-    pass
+except ImportError as e:
+    import logging
+    logging.getLogger(__name__).debug("Companion randomized_nla module could not be imported: %s", e)
+    CountSketch = None  # type: ignore[assignment]
+    RandomizedSVD = None  # type: ignore[assignment]

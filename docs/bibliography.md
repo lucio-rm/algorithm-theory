@@ -1951,9 +1951,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, Florian Speelman
 - **Year**: 2014
 - **Venue / Publisher**: *Proceedings of the 46th Annual ACM Symposium on Theory of Computing (STOC 2014), pp. 859-868*
-- **DOI**: [`10.1145/2591796.2591866`](https://doi.org/10.1145/2591796.2591866)
+- **DOI**: [`10.1145/2591796.2591874`](https://doi.org/10.1145/2591796.2591874)
 - **arXiv**: [`arXiv:1210.4849`](https://arxiv.org/abs/1210.4849)
-- **Official Link**: [https://doi.org/10.1145/2591796.2591866](https://doi.org/10.1145/2591796.2591866)
+- **Official Link**: [https://doi.org/10.1145/2591796.2591874](https://doi.org/10.1145/2591796.2591874)
 - **Publication Type**: `Paper` | **Category**: `Space-Bounded Computation`
 - **Repository Module**: [`04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md`](../04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md)
 - **Summary & Theoretical Significance**: Defines Catalytic Space and proves TC^1 subseteq CLOGSPACE, showing that large auxiliary scratchpad tape with dirty data can be recycled reversibly.
@@ -2005,9 +2005,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Nima Anari, Shayan Oveis Gharan, Cynthia Vinzant
 - **Year**: 2019
 - **Venue / Publisher**: *Proceedings of the 51st Annual ACM Symposium on Theory of Computing (STOC 2019), pp. 85-96*
-- **DOI**: [`10.1145/3313276.3316353`](https://doi.org/10.1145/3313276.3316353)
+- **DOI**: [`10.1145/3313276.3316385`](https://doi.org/10.1145/3313276.3316385)
 - **arXiv**: [`arXiv:1811.01816`](https://arxiv.org/abs/1811.01816)
-- **Official Link**: [https://doi.org/10.1145/3313276.3316353](https://doi.org/10.1145/3313276.3316353)
+- **Official Link**: [https://doi.org/10.1145/3313276.3316385](https://doi.org/10.1145/3313276.3316385)
 - **Publication Type**: `Paper` | **Category**: `High-Dimensional Expanders & Matroids`
 - **Repository Module**: [`04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md`](../04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md)
 - **Summary & Theoretical Significance**: Settles Mason's 1972 conjecture using completely log-concave polynomials and proves random walks on matroid bases mix in polynomial time.
@@ -2071,9 +2071,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, Sushant Sachdeva
 - **Year**: 2022
 - **Venue / Publisher**: *Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2022), pp. 612-623*
-- **DOI**: [`10.1109/FOCS54479.2022.00064`](https://doi.org/10.1109/FOCS54479.2022.00064)
+- **DOI**: [`10.1109/FOCS54457.2022.00064`](https://doi.org/10.1109/FOCS54457.2022.00064)
 - **arXiv**: [`arXiv:2203.00674`](https://arxiv.org/abs/2203.00674)
-- **Official Link**: [https://doi.org/10.1109/FOCS54479.2022.00064](https://doi.org/10.1109/FOCS54479.2022.00064)
+- **Official Link**: [https://doi.org/10.1109/FOCS54457.2022.00064](https://doi.org/10.1109/FOCS54457.2022.00064)
 - **Publication Type**: `Paper` | **Category**: `Continuous Graph Algorithms`
 - **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#1-chen-kyng-liu-peng-probst-gutenberg--sachdeva-focs-2022`](../04-research-frontier/research-papers/paper-reading-notes.md#1-chen-kyng-liu-peng-probst-gutenberg--sachdeva-focs-2022)
 - **Summary & Theoretical Significance**: Resolves the 66-year network flow problem, solving exact min-cost flow and max flow in m^{1+o(1)} almost-linear time via l_1-IPMs and dynamic min-ratio cycles.
@@ -2114,9 +2114,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Anthony Leverrier, Gilles Zémor
 - **Year**: 2022
 - **Venue / Publisher**: *Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2022), pp. 382-393*
-- **DOI**: [`10.1109/FOCS54479.2022.00043`](https://doi.org/10.1109/FOCS54479.2022.00043)
+- **DOI**: [`10.1109/FOCS54457.2022.00117`](https://doi.org/10.1109/FOCS54457.2022.00117)
 - **arXiv**: [`arXiv:2202.13641`](https://arxiv.org/abs/2202.13641)
-- **Official Link**: [https://doi.org/10.1109/FOCS54479.2022.00043](https://doi.org/10.1109/FOCS54479.2022.00043)
+- **Official Link**: [https://doi.org/10.1109/FOCS54457.2022.00117](https://doi.org/10.1109/FOCS54457.2022.00117)
 - **Publication Type**: `Paper` | **Category**: `Quantum Information & Coding Theory`
 - **Repository Module**: [`04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md`](../04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md)
 - **Summary & Theoretical Significance**: Introduces Quantum Tanner Codes and provides linear-time decoders correcting a constant fraction of adversarial errors in good quantum LDPC codes.
@@ -2180,9 +2180,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Martín Farach-Colton, Andrew Krapivin, William Kuszmaul
 - **Year**: 2024
 - **Venue / Publisher**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 820-831*
-- **DOI**: [`10.1109/FOCS60901.2024.00082`](https://doi.org/10.1109/FOCS60901.2024.00082)
+- **DOI**: [`10.1109/FOCS61266.2024.00045`](https://doi.org/10.1109/FOCS61266.2024.00045)
 - **arXiv**: [`arXiv:2501.02305`](https://arxiv.org/abs/2501.02305)
-- **Official Link**: [https://doi.org/10.1109/FOCS60901.2024.00082](https://doi.org/10.1109/FOCS60901.2024.00082)
+- **Official Link**: [https://doi.org/10.1109/FOCS61266.2024.00045](https://doi.org/10.1109/FOCS61266.2024.00045)
 - **Publication Type**: `Paper` | **Category**: `Data Structures & Hash Tables`
 - **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#6-bender-farach-colton-kuszmaul-kuszmaul--liu-focs-2024`](../04-research-frontier/research-papers/paper-reading-notes.md#6-bender-farach-colton-kuszmaul-kuszmaul--liu-focs-2024)
 - **Summary & Theoretical Significance**: Disproves Yao's 1985 Uniform Probing Conjecture via Elastic Hashing: achieves O(1) expected lookup and O(log(1/delta)) amortized insertion without moving elements.
@@ -2223,9 +2223,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Jeremy T. Fineman
 - **Year**: 2024
 - **Venue / Publisher**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 583-594*
-- **DOI**: [`10.1145/3618260.3649743`](https://doi.org/10.1145/3618260.3649743)
+- **DOI**: [`10.1145/3618260.3649614`](https://doi.org/10.1145/3618260.3649614)
 - **arXiv**: [`arXiv:2311.02520`](https://arxiv.org/abs/2311.02520)
-- **Official Link**: [https://doi.org/10.1145/3618260.3649743](https://doi.org/10.1145/3618260.3649743)
+- **Official Link**: [https://doi.org/10.1145/3618260.3649614](https://doi.org/10.1145/3618260.3649614)
 - **Publication Type**: `Paper` | **Category**: `Strongly Polynomial Graph Algorithms`
 - **Repository Module**: [`04-research-frontier/research-papers/paper-reading-notes.md#2-fineman-stoc-2024`](../04-research-frontier/research-papers/paper-reading-notes.md#2-fineman-stoc-2024)
 - **Summary & Theoretical Significance**: Breaks Bellman-Ford's 66-year O(mn) wall for real edge weights in the comparison-addition model, achieving strongly polynomial O(mn^{8/9}) time.
@@ -2245,9 +2245,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Monika Henzinger, Jason Li, Satish Rao, Di Wang
 - **Year**: 2024
 - **Venue / Publisher**: *Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2024), pp. 2933-2946*
-- **DOI**: [`10.1137/1.9781611977912.105`](https://doi.org/10.1137/1.9781611977912.105)
+- **DOI**: [`10.1137/1.9781611977912.111`](https://doi.org/10.1137/1.9781611977912.111)
 - **arXiv**: [`arXiv:2311.02526`](https://arxiv.org/abs/2311.02526)
-- **Official Link**: [https://doi.org/10.1137/1.9781611977912.105](https://doi.org/10.1137/1.9781611977912.105)
+- **Official Link**: [https://doi.org/10.1137/1.9781611977912.111](https://doi.org/10.1137/1.9781611977912.111)
 - **Publication Type**: `Paper` | **Category**: `Deterministic Graph Algorithms`
 - **Repository Module**: [`04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md`](../04-research-frontier/research-areas/modern-graph-and-flow-algorithms.md)
 - **Summary & Theoretical Significance**: Derandomizes Karger's 1996 min-cut algorithm, achieving the first deterministic near-linear time O(m^{1+o(1)}) global minimum cut algorithm.
@@ -2256,9 +2256,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Shuichi Hirahara, Naoto Ohsaka
 - **Year**: 2024
 - **Venue / Publisher**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 1109-1120*
-- **DOI**: [`10.1145/3618260.3649646`](https://doi.org/10.1145/3618260.3649646)
+- **DOI**: [`10.1145/3618260.3649667`](https://doi.org/10.1145/3618260.3649667)
 - **arXiv**: [`arXiv:2401.00474`](https://arxiv.org/abs/2401.00474)
-- **Official Link**: [https://doi.org/10.1145/3618260.3649646](https://doi.org/10.1145/3618260.3649646)
+- **Official Link**: [https://doi.org/10.1145/3618260.3649667](https://doi.org/10.1145/3618260.3649667)
 - **Publication Type**: `Paper` | **Category**: `Hardness of Approximation & PCPs`
 - **Repository Module**: [`04-research-frontier/phd-pathways/README.md`](../04-research-frontier/phd-pathways/README.md)
 - **Summary & Theoretical Significance**: Proves the Reconfiguration Inapproximability Hypothesis (RIH) and establishes the PCRP theorem characterizing PSPACE, settling longstanding open problems on Maxmin 3-SAT and Maxmin Clique reconfiguration.
@@ -2331,9 +2331,9 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: Josh Alman, Ran Duan, Virginia Vassilevska Williams, Yinzhan Xu, Zixuan Xu, Renfei Zhou
 - **Year**: 2025
 - **Venue / Publisher**: *Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025) (Preprint: April 2024)*
-- **DOI**: [`10.1137/1.9781611978322.8`](https://doi.org/10.1137/1.9781611978322.8)
+- **DOI**: [`10.1137/1.9781611978322.63`](https://doi.org/10.1137/1.9781611978322.63)
 - **arXiv**: [`arXiv:2404.16349`](https://arxiv.org/abs/2404.16349)
-- **Official Link**: [https://arxiv.org/abs/2404.16349](https://arxiv.org/abs/2404.16349)
+- **Official Link**: [https://doi.org/10.1137/1.9781611978322.63](https://doi.org/10.1137/1.9781611978322.63)
 - **Publication Type**: `Paper` | **Category**: `Algebraic Complexity & Matrix Multiplication`
 - **Repository Module**: [`04-research-frontier/open-problems/README.md`](../04-research-frontier/open-problems/README.md)
 - **Summary & Theoretical Significance**: Sets current world record for the exponent of matrix multiplication: omega < 2.37155, improving laser method tensor powerings via asymmetric blocks.
@@ -2466,7 +2466,7 @@ This master bibliography catalogues **217 authoritative works** in theoretical c
 - **Authors**: R. Ryan Williams
 - **Year**: 2025
 - **Venue / Publisher**: *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) (Preprint: Nov 2024)*
-- **DOI**: [`10.1145/3704810.3706038`](https://doi.org/10.1145/3704810.3706038)
+- **DOI**: [`10.1145/3717823.3718225`](https://doi.org/10.1145/3717823.3718225)
 - **arXiv**: [`arXiv:2502.17779`](https://arxiv.org/abs/2502.17779)
 - **Official Link**: [https://arxiv.org/abs/2502.17779](https://arxiv.org/abs/2502.17779)
 - **Publication Type**: `Paper` | **Category**: `Space-Bounded Computation`

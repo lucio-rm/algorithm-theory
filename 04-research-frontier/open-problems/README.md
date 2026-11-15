@@ -14,6 +14,8 @@ A critical milestone in transitioning from graduate coursework to independent do
 2. **Notorious Impossibility Barriers**: Where classical proof paradigms are mathematically proven to fail (Relativization, Natural Proofs, Algebrization, Laser Method barriers, and the $\Omega(\sqrt{n})$ IPM Self-Concordance barrier).
 3. **Recently Resolved Landmark Breakthroughs (2020–2026)**: Where historical bottlenecks were dismantled by introducing completely novel mathematical machinery.
 
+For exhaustive, doctoral-level dossiers on 10 flagship frontier challenges following the 14-point specification, see **[`level-6-frontier-dossiers.md`](level-6-frontier-dossiers.md)**.
+
 ```mermaid
 flowchart TD
     subgraph OpenLandscape["TCS Open Problem Landscape"]
@@ -111,7 +113,7 @@ flowchart TD
   - Khot, Minzer, and Safra (FOCS 2018 Best Paper) proved the **2-to-2 Games Conjecture with Imperfect Completeness** (distinguishing value $\ge 1/2$ from $\le \epsilon$ is $\text{NP}$-hard) via Grassmann graph hypercontractivity.
   - This unconditionally proved Minimum Vertex Cover is $\text{NP}$-hard to approximate within $\sqrt{2} \approx 1.414$ without assuming UGC.
 - **Landmark 2024 Breakthrough on Reconfiguration (`[hirahara2024probabilistically]`)**:
-  - **Shuichi Hirahara and Naoto Ohsaka (STOC 2024, DOI:10.1145/3618260.3649646)** proved the **Reconfiguration Inapproximability Hypothesis (RIH)**, settling the $\text{PSPACE}$ analogue of the PCP Theorem.
+  - **Shuichi Hirahara and Naoto Ohsaka (STOC 2024, DOI:10.1145/3618260.3649667)** proved the **Reconfiguration Inapproximability Hypothesis (RIH)**, settling the $\text{PSPACE}$ analogue of the PCP Theorem.
   - *Prior Barrier*: Combinatorial reconfiguration (Ito et al. 2011; Ohsaka 2023) tracks whether two satisfying states can reach each other via valid intermediate configurations. Bounding the approximation hardness of intermediate states across exponential-length transition graphs seemed impervious to classical local PCP verifiers.
   - *Machinery*: Developed **Probabilistically Checkable Reconfiguration Proofs (PCRP)**, where a verifier reads $O(1)$ bits to certify validity across exponential paths. This proved Maxmin 3-SAT Reconfiguration and Maxmin Clique Reconfiguration are $\text{PSPACE}$-hard to approximate within factor $(1 - \varepsilon)$.
 - **Frontier Remaining Open**: Closing the gap from $1/2$ to $1 - \epsilon$ for full 1-to-1 UGC; determining exact optimal inapproximability ratios for $\text{PSPACE}$ reconfiguration (matching the $7/8$ threshold of Håstad).

@@ -442,11 +442,8 @@ def verify_solution():
             break
     assert found
 
-    # 3. Verify that k = 5 (no simple 5-path exists beyond 4-5-1-2-3 of length 5; check k = 6)
-    # Max simple path in this graph: 4 - 0 - 1 - 5 is 4, 4 - 0 - 1 - 2 - 5 is 5, 4 - 0 - 1 - 2 - 3 is 5.
-    # For k = 6, no Hamiltonian path exists because 3 has degree 1 and 4, 5 have degree 2 on triangles:
-    # wait: 4 - 0 - 1 - 5 - 2 - 3 IS a Hamiltonian path of length 6!
-    # Let's test a star graph K_{1, 5} which has max simple path of 3 vertices (no 4-path):
+    # 3. Negative instance verification:
+    # On a star graph K_{1, 5}, any simple path visits at most 3 vertices, so no 4-path exists.
     adj_star = {0: [1, 2, 3, 4, 5], 1: [0], 2: [0], 3: [0], 4: [0], 5: [0]}
     for _ in range(50):
         colors = [rng.randrange(k) for _ in range(n)]

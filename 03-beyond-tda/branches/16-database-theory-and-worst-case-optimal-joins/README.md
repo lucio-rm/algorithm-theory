@@ -5,7 +5,11 @@
 **Classification**: Central Algorithmic Discipline  
 **Divergence Origin**: Core TDA Topic `01.03` (Divide and Conquer & Sorting), `01.05` (Linear Programming & Polyhedral Duality), and `02.09` (Parameterized Algorithms & Treewidth)  
 **Companion Implementation**: [`worst_case_optimal_joins.py`](worst_case_optimal_joins.py)  
-**Verification Suite**: `tests/test_all_algorithms.py::TestStage03BeyondTDA::test_worst_case_optimal_joins`
+**Verification Suite**: `tests/test_all_algorithms.py::TestStage03BeyondTDA::test_worst_case_optimal_joins`  
+**Sub-Branches**:
+- [16.1 Worst-Case Optimal Joins & The AGM Bound](01-worst-case-optimal-joins-and-agm/README.md)
+- [16.2 Structural Decompositions & Fractional Hypertree Width](02-structural-decompositions-and-treewidth/README.md)
+- [16.3 Factorized Databases & Dynamic Query Evaluation](03-factorized-databases-and-dynamic-joins/README.md)
 
 ---
 

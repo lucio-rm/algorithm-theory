@@ -5,6 +5,7 @@
 
 ---
 
+<a id="solution-1"></a>
 ### Solution 1: Balanced Delimiters and `multitop(n)` Stack Primitive
 
 1. **`DynamicStack.multitop(self, n: int) -> list[T]`**:
@@ -46,6 +47,7 @@ def is_balanced(text: str) -> bool:
 
 ---
 
+<a id="solution-2"></a>
 ### Solution 2: Separate Chaining vs. Open Addressing Collision & Tombstone Trace
 
 1. **Final State After Insertions**:
@@ -79,6 +81,7 @@ def is_balanced(text: str) -> bool:
 
 ---
 
+<a id="solution-3"></a>
 ### Solution 3: Single-Pass $k$-th from End and Internal Iterator Reductions
 
 1. **Two-Pointer Single-Pass `kth_from_end`**:
@@ -106,6 +109,7 @@ def is_balanced(text: str) -> bool:
 
 ---
 
+<a id="solution-4"></a>
 ### Solution 4: Non-Destructive Stack Ordering Check and Deduplicated Stack Merge
 
 1. **Non-Destructive `is_ascending_stack`**:
@@ -154,6 +158,7 @@ def is_balanced(text: str) -> bool:
 
 ---
 
+<a id="solution-5"></a>
 ### Solution 5: Dictionary Symmetric Difference and $O(n)$ Two-Sum
 
 1. **Symmetric Difference**:
@@ -189,6 +194,7 @@ def has_two_sum(arr: list[int], target: int) -> bool:
 
 ---
 
+<a id="solution-6"></a>
 ### Solution 6: Sorting a Stack Using Only One Auxiliary Stack
 
 ```python
@@ -225,6 +231,7 @@ def sort_stack_ascending(s: DynamicStack[int]) -> None:
 
 ---
 
+<a id="solution-7"></a>
 ### Solution 7: `MaxStack` in Worst-Case $O(1)$ and `MinQueue` in Amortized $O(1)$
 
 1. **`MaxStack[T]`**:
@@ -244,6 +251,7 @@ def sort_stack_ascending(s: DynamicStack[int]) -> None:
 
 ---
 
+<a id="solution-8"></a>
 ### Solution 8: Binary Tree Bends (`Quiebres`), Inorder Successor Property, and Bounded-Depth Range Search
 
 1. **Proof that Inorder Predecessor/Successor of a 2-Child Node Has At Most One Child**:
@@ -297,6 +305,7 @@ def sort_stack_ascending(s: DynamicStack[int]) -> None:
 
 ---
 
+<a id="solution-9"></a>
 ### Solution 9: AVL Rotations Trace and B-Tree Proactive Node Splitting
 
 1. **AVL Tree Trace**:
@@ -319,6 +328,7 @@ def sort_stack_ascending(s: DynamicStack[int]) -> None:
 
 ---
 
+<a id="solution-10"></a>
 ### Solution 10: $O(n)$ Binary Tree Reconstruction from Traversals and Balanced BST Insertion Order
 
 1. **Hand Reconstruction (`Preorder: E U R M A O N D V S Z T`, `Inorder: M R A U O Z S V D N E T`)**:
@@ -369,6 +379,7 @@ def sort_stack_ascending(s: DynamicStack[int]) -> None:
 
 ---
 
+<a id="solution-11"></a>
 ### Solution 11: Heap Comparators, FIFO/LIFO Simulation, and Top-$K$ Subset Selection
 
 1. **Queue and Stack via Priority Queue**:
@@ -387,6 +398,7 @@ def sort_stack_ascending(s: DynamicStack[int]) -> None:
 
 ---
 
+<a id="solution-12"></a>
 ### Solution 12: $K$-Way Sorted Array Merge and Greedy Heap Element Combination
 
 1. **$K$-Way Sorted Array Merge in $O(n \log k)$**:
@@ -438,6 +450,7 @@ def combine_above_threshold(arr: list[int], k_threshold: int) -> Optional[list[i
 
 ---
 
+<a id="solution-13"></a>
 ### Solution 13: Streaming Median ADT via Dual Heaps
 
 ```python
@@ -476,6 +489,7 @@ class StreamingMedian:
 
 ---
 
+<a id="solution-14"></a>
 ### Solution 14: Dictionary with $O(1)$ Global `add_all(m)` Offset
 
 ```python
@@ -514,6 +528,7 @@ class OffsetDictionary(Generic[K]):
 
 ---
 
+<a id="solution-15"></a>
 ### Solution 15: Union-Find Rank Invariants and Path Compression Analysis
 
 1. **Strict Rank Monotonicity ($\text{rank}[x] < \text{rank}[\text{parent}[x]]$ for $x \ne \text{parent}[x]$)**:
@@ -526,7 +541,7 @@ class OffsetDictionary(Generic[K]):
 2. **Subtree Size Lower Bound ($\ge 2^{\text{rank}[x]}$)**:
    We prove by induction on the number of operations that any root $r$ of rank $k$ has at least $2^k$ nodes in its tree:
    - **Base Case ($k = 0$)**: A newly created singleton set has $1 = 2^0$ node.
-   - **Inductive Step**: A root's rank increases to $k+1$ only when two distinct roots $r_1, r_2$ both of rank $k$ are merged by `union`. By the inductive hypothesis, their disjoint trees contain at least $2^k$ and $2^k$ nodes respectively, so the merged tree has at least $2^k + 2^k = 2^{k+1}$ nodes. Path compression only re-parents nodes to the root of the *same* tree, so it never changes the set of descendants of a root! When a node $x$ ceases to be a root, its rank is frozen forever, and any future path compression on a node inside $x$'s subtree only moves nodes to ancestors of $x$—Wait: to state the subtree bound precisely for non-roots under path compression, define $S(x)$ as the set of nodes that were descendants of $x$ at the moment $x$ ceased to be a root; $|S(x)| \ge 2^{\text{rank}[x]}$, and for any two distinct nodes $x, y$ of the **same** rank $r$, neither can ever be an ancestor of the other (by Part 1, since ancestors have strictly larger rank!), so their frozen descendant sets $S(x)$ and $S(y)$ are **pairwise disjoint**!
+   - **Inductive Step**: A root's rank increases to $k+1$ only when two distinct roots $r_1, r_2$ both of rank $k$ are merged by `union`. By the inductive hypothesis, their disjoint trees contain at least $2^k$ and $2^k$ nodes respectively, so the merged tree has at least $2^k + 2^k = 2^{k+1}$ nodes. Path compression only re-parents nodes to the root of the *same* tree, so it never changes the set of descendants of a root! When a node $x$ ceases to be a root, its rank is frozen forever, and any future path compression on a node inside $x$'s subtree only moves nodes to ancestors of $x$. To state the subtree bound precisely for non-roots under path compression, define $S(x)$ as the set of nodes that were descendants of $x$ at the moment $x$ ceased to be a root; $|S(x)| \ge 2^{\text{rank}[x]}$, and for any two distinct nodes $x, y$ of the **same** rank $r$, neither can ever be an ancestor of the other (by Part 1, since ancestors have strictly larger rank!), so their frozen descendant sets $S(x)$ and $S(y)$ are **pairwise disjoint**!
 
 3. **Maximum Rank and Node Count Bound**:
    Because all nodes of a fixed rank $r$ have pairwise disjoint descendant sets $S(x)$ each of size $|S(x)| \ge 2^r$ within the $n$-element universe:

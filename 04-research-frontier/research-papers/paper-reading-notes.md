@@ -27,7 +27,7 @@ For each of the 8 flagship papers analyzed below, we follow a standardized 7-par
 
 - **Authors**: Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, and Sushant Sachdeva
 - **Venue**: *63rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2022)*, pp. 612–623
-- **Identifiers**: `DOI:10.1109/FOCS54479.2022.00064` | `arXiv:2203.00674`
+- **Identifiers**: `DOI:10.1109/FOCS54457.2022.00064` | `arXiv:2203.00674`
 - **Award**: FOCS 2022 Best Paper Award
 - **Keywords**: Minimum-cost flow, $\ell_1$-interior point methods, dynamic min-ratio cycles, $\ell_1$-expander decomposition, electrical flows.
 
@@ -98,7 +98,7 @@ Every augmenting cycle costs $m^{o(1)}$ dynamic maintenance time, and the potent
 
 - **Author**: Jeremy T. Fineman
 - **Venue**: *56th Annual ACM Symposium on Theory of Computing (STOC 2024)*, pp. 583–594
-- **Identifiers**: `DOI:10.1145/3618260.3649743` | `arXiv:2311.13524`
+- **Identifiers**: `DOI:10.1145/3618260.3649614` | `arXiv:2311.13524`
 - **Keywords**: Negative-weight SSSP, Bellman-Ford barrier, strongly polynomial, comparison-addition model, fractional hop reduction.
 
 ### 2.1 Problem Formalization
@@ -212,7 +212,7 @@ For all sparse graphs where $m = O(n)$, the runtime is $O(n \log^{2/3} n)$, shat
 
 - **Authors**: James Cook and Ian Mertz
 - **Venue**: *56th Annual ACM Symposium on Theory of Computing (STOC 2024)*, pp. 783–794
-- **Identifiers**: `DOI:10.1145/3618260.3649662` | `arXiv:2310.10897`
+- **Identifiers**: `DOI:10.1145/3618260.3649664` | `arXiv:2310.10897`
 - **Award**: STOC 2024 Best Paper Award
 - **Keywords**: Space complexity, Tree Evaluation Problem, catalytic computation, register arithmetic, branching programs.
 
@@ -321,7 +321,7 @@ This radically compresses deterministic time: any algorithm running in $10^{12}$
 
 - **Authors**: Michael A. Bender, Martin Farach-Colton, Andrew Kuszmaul, William Kuszmaul, Bradley C. Kuszmaul, Jerry Li, and Zhiyu Liu
 - **Venue**: *65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024)*, pp. 820–831
-- **Identifiers**: `DOI:10.1109/FOCS60901.2024.00082` | `arXiv:2501.02305`
+- **Identifiers**: `DOI:10.1109/FOCS61266.2024.00045` | `arXiv:2501.02305`
 - **Keywords**: Open addressing, hash tables, uniform probing, Robin Hood hashing, Elastic Hashing, amortized analysis.
 
 ### 6.1 Problem Formalization

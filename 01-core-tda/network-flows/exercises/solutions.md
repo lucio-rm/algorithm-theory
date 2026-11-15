@@ -275,10 +275,9 @@ Construct a 6-layer directed network $\mathcal{N}$:
    To ensure each applicant is selected at most once, add arc $(A_i, A'_i)$ with capacity 1.
 4. **Layer 3 (Municipal Districts)**: Vertices $D_1, \dots, D_d$.
    If applicant $i$ lives in district $D_b$, add arc $(A'_i, D_b)$ with capacity 1.
-5. **Layer 4 (Expertise Areas)**: Vertices $E_1, \dots, E_e$.
-   If district $D_b$ connects to applicants with expertise $E_c$, wait: an applicant has both a district and an expertise!
-   **Refinement**: Each applicant $i$ has fixed party $P(i)$, district $D(i)$, and expertise $E(i)$.
-   Construct path:
+5. **Layer 4 (Expertise and District Constraints)**:
+   Because each applicant $i$ simultaneously belongs to party $P(i)$, resides in district $D(i)$, and holds expertise $E(i)$, we structure the network as:
+   **Refinement**: Construct directed unit-capacity paths for each applicant $i$:
    $$s \to P(i) \to A_i \to A'_i$$
    From $A'_i$, add arc to a joint node $(D(i), E(i))$ or use circulation demands.
    Standard representation:

@@ -222,7 +222,7 @@ Discretizing continuum physics (Poisson, Stokes, Maxwell, Navier–Stokes) produ
   - **Xu–Zikatanov Identity (XZ Identity)** (Xu & Zikatanov, 2017): Establishes the **exact** characterization of two-grid and multilevel subspace-correction convergence rates in terms of stable decompositions in the $A$-energy norm, certifying $O(1)$ mesh-independent condition numbers for SPD M-matrices and smooth coefficient elliptic problems.
 - **Open Problems**:
   - **Grid-Independent Multigrid for Highly Indefinite High-Frequency Wave PDEs (Helmholtz & Maxwell)**: Because the Helmholtz operator $-\Delta - k^2$ exhibits severe sign-indefiniteness and oscillatory pollution errors at high wavenumber $k$, designing scalable $O(N)$ AMG/preconditioners robust at large $k$ without complex-shifted approximations or domain-decomposition scaling bottlenecks remains open.
-  - **Optimal Communication-Avoiding Preconditioning on Heterogeneous Exascale GPUs**:Co-designing algebraic coarsening against deep NUMA/NVLink hierarchies where coarse-level synchronization dominates latency.
+  - **Optimal Communication-Avoiding Preconditioning on Heterogeneous Exascale GPUs**: Co-designing algebraic coarsening against deep NUMA/NVLink hierarchies where coarse-level synchronization dominates latency.
 
 #### (D) Verified Literature Registry
 1. Barnes, J., & Hut, P. (1986). *A hierarchical $O(N \log N)$ force-calculation algorithm*. Nature, 324, 446–449. DOI: `10.1038/324446a0`.

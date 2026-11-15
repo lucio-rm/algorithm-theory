@@ -1,249 +1,281 @@
-# Branch 17: Algorithmic Robotics & Motion Planning
+# Branch 17 — Algorithmic Robotics and Motion Planning
 
-**Disciplinary Code**: `03.17`  
-**Parent Stage**: Stage 03 (Beyond Theory of Algorithms & The Multiverse)  
-**Classification**: Algorithmic Intensive Neighbor  
-**Divergence Origin**: Core TDA Topic `01.07` (Randomized Algorithms) and Stage 02 `02.08` (Computational Geometry & Topological Data Analysis)  
-**Companion Implementation**: [`robotics_motion_planning.py`](robotics_motion_planning.py)  
-**Verification Suite**: `tests/test_all_algorithms.py::TestStage03BeyondTDA::test_robotics_motion_planning`
+> **Position in Curriculum**: Stage 03 (Beyond Core TDA) — Branch 17  
+> **Directory Mirror**: [`17-algorithmic-robotics-and-motion-planning/README.md`](17-algorithmic-robotics-and-motion-planning/README.md)  
+> **Primary Companion Module**: [`robotics_motion_planning.py`](robotics_motion_planning.py) (plus mirror inside branch folder)  
+> **Exercise Suite**: [`problems.md`](17-algorithmic-robotics-and-motion-planning/exercises/problems.md) | [`hints.md`](17-algorithmic-robotics-and-motion-planning/exercises/hints.md) | [`solutions.md`](17-algorithmic-robotics-and-motion-planning/exercises/solutions.md)  
+> **Solution Workspace**: [`03.17-algorithmic-robotics-and-motion-planning.md`](../../workspace/my-solutions/03-beyond-tda/03.17-algorithmic-robotics-and-motion-planning.md)  
+> **Sub-Branches**: [01 Configuration Spaces & Exact Planning](17-algorithmic-robotics-and-motion-planning/01-configuration-spaces-and-exact-planning/README.md) | [02 Sampling-Based Motion Planning](17-algorithmic-robotics-and-motion-planning/02-sampling-based-motion-planning/README.md) | [03 Kinodynamic Planning & Trajectory Optimization](17-algorithmic-robotics-and-motion-planning/03-kinodynamic-planning-and-trajectory-optimization/README.md)
 
 ---
 
-## 1. Stage A — Intuition & The Computational Bottleneck
+## Stage A — Plain-Language Intuition: The Geometry of Physical Agency
 
-### 1.1 The Curse of Dimensionality in Physical Space
-In classical computer science, pathfinding on discrete graphs (such as road networks or grids) is solved via Dijkstra's algorithm in $O(|E| + |V| \log |V|)$ or A* heuristic search. However, a physical robotic system (such as an autonomous vehicle, a 7-degree-of-freedom surgical arm, or a humanoid biped) does not live on a discrete graph. It operates in a continuous, high-dimensional **Configuration Space ($\mathcal{C}$-space)**.
+In classical computer science, shortest-path algorithms operate on discrete graphs where states and edges are predefined: Dijkstra's algorithm finds an optimal route on a road network in $O(|E| + |V| \log |V|)$ time. A physical robot, however, does not inhabit a discrete graph. An autonomous aerial drone, a multi-jointed surgical manipulator, or a self-driving vehicle operates in a continuous physical world governed by geometry, kinematics, and differential constraints.
 
-The fundamental dilemma of motion planning is that:
-1. The robot is an articulated geometric body with $k$ degrees of freedom ($\mathcal{C} \subset \mathbb{R}^k$ or a smooth Lie manifold $\text{SE}(3) \times \mathbb{R}^p$).
-2. Obstacles exist in physical workspace $\mathcal{W} \subset \mathbb{R}^3$, but the robot must plan in $\mathcal{C}$-space, where obstacles become complicated, high-degree non-linear semi-algebraic varieties ($\mathcal{C}_{\text{obs}}$).
-3. **Exact motion planning is PSPACE-hard** (Reif, 1979). Constructing the explicit boundary of $\mathcal{C}_{\text{obs}}$ via Cylindrical Algebraic Decomposition (CAD) requires time $(n \cdot d)^{O(k)}$ (Canny, 1988), which becomes computationally impossible for $k \ge 5$.
+The fundamental dilemma of robotic motion planning arises from the dichotomy between workspace and configuration space:
+1. **Physical Workspace ($\mathcal{W} \subset \mathbb{R}^2$ or $\mathbb{R}^3$)**: The physical environment where obstacles exist as simple geometric solids (boxes, spheres, polygons).
+2. **Configuration Space ($\mathcal{C}$-Space)**: The abstract topological manifold of all possible poses of the robot. For a rigid body translating and rotating in 3D, $\mathcal{C} = \mathrm{SE}(3) \cong \mathbb{R}^3 \times \mathrm{SO}(3)$ (6 dimensions). For an articulated industrial arm with $k$ revolute joints, $\mathcal{C} = \mathbb{T}^k = S^1 \times \dots \times S^1$ (the $k$-dimensional torus).
 
-### 1.2 The Core Algorithmic Idea: Sampling-Based Motion Planning
-Rather than attempting to calculate the astronomical algebraic boundaries of $\mathcal{C}_{\text{obs}}$, **sampling-based algorithms** (PRM, RRT, RRT*) probe the space using a black-box collision checker:
-1. **Implicit Space Representation**: The algorithm treats $\mathcal{C}$ as a continuous measure space, generating random sample points $q_{\text{rand}} \in \mathcal{C}$ and checking feasibility with ray-casting or GJK distance queries.
-2. **Voronoi Bias (RRT)**: Uniform sampling naturally pulls the tree expansion towards the largest unexplored regions (the largest Voronoi cells of the tree vertices).
-3. **Asymptotic Optimality (RRT*)**: By locally rewiring tree connections inside a shrinking ball $r_n = \gamma (\frac{\log n}{n})^{1/d}$, RRT* guarantees almost-sure convergence to the globally optimal shortest trajectory.
+In configuration space, even simple convex workspace obstacles transform into astronomically complex, non-linear semi-algebraic geometric manifolds ($\mathcal{C}_{\text{obs}}$). **Exact motion planning is PSPACE-hard** (Reif 1979). Calculating the explicit boundaries of $\mathcal{C}_{\text{obs}}$ requires Cylindrical Algebraic Decomposition (CAD) taking $(nd)^{O(k)}$ time (Canny 1988), which is computationally intractable for $k \ge 5$ degrees of freedom.
 
-```mermaid
-flowchart TD
-    Init["Start State q_start in C_free"] --> Sample["1. Sample Random State q_rand in C"]
-    Sample --> Nearest["2. Nearest Neighbor: q_near = argmin ||v - q_rand||"]
-    Nearest --> Steer["3. Bounded Step: q_new = steer(q_near, q_rand, eta)"]
-    Steer --> CollCheck{"4. Collision Check (q_near, q_new)?"}
-    CollCheck -- Collision --> Sample
-    CollCheck -- Free --> NearNeighbors["5. Find Near Neighbors within r_n"]
-    NearNeighbors --> ChooseParent["6. Choose Best Parent (Min Cost-to-Come)"]
-    ChooseParent --> AddNode["7. Add q_new to Tree"]
-    AddNode --> Rewire["8. Rewire Neighbors through q_new"]
-    Rewire --> GoalCheck{"Goal Reached?"}
-    GoalCheck -- No --> Sample
-    GoalCheck -- Yes --> Optimize["Continue Sampling (RRT* Cost Reduction)"]
+To escape this exponential curse of dimensionality, modern algorithmic robotics replaces explicit geometric construction with **sampling-based motion planning** (PRM, RRT, RRT*). Instead of calculating algebraic boundaries, algorithms probe $\mathcal{C}_{\text{free}}$ using an implicit black-box collision checker. By exploiting random sampling and geometric rewiring, **RRT\*** achieves almost-sure asymptotic convergence to the globally optimal collision-free trajectory without ever constructing the explicit obstacle manifold.
+
+### Curriculum Map of Branch 17 Sub-Branches
+| Sub-Branch | Core Mathematical Object | Flagship Guarantee | Companion Code Target |
+| :--- | :--- | :--- | :--- |
+| [01 Configuration Spaces & Exact Planning](17-algorithmic-robotics-and-motion-planning/01-configuration-spaces-and-exact-planning/README.md) | Minkowski difference $\mathcal{B} \oplus (-\mathcal{A})$, Canny roadmap | PSPACE-hardness, $(nd)^{O(k)}$ single-exponential exact planning | `minkowski_sum_2d`, `ExactCellDecomposition` |
+| [02 Sampling-Based Motion Planning](17-algorithmic-robotics-and-motion-planning/02-sampling-based-motion-planning/README.md) | Voronoi bias, shrinking ball $r_n$, RRT* rewiring | Probabilistic completeness, almost-sure asymptotic optimality | `RRT`, `RRTStar`, `KDTree` |
+| [03 Kinodynamic Planning & Trajectory Optimization](17-algorithmic-robotics-and-motion-planning/03-kinodynamic-planning-and-trajectory-optimization/README.md) | Pfaffian non-holonomic constraints, Dubins curves, CHOMP/TrajOpt | Two-point boundary value solutions, smooth collision-free trajectories | `DubinsAirplane`, `TrajectoryOptimizer` |
+
+---
+
+## Stage B — Historical Genesis & Intellectual Lineage
+
+Algorithmic motion planning developed across four distinct theoretical epochs:
+
+- **1979–1983 (The PSPACE-Hardness Barrier)**: John H. Reif (FOCS 1979) proved that the general Generalized Mover's Problem (moving an articulated linkage through 3D obstacles) is PSPACE-hard. Jacob T. Schwartz and Micha Sharir (1983) initiated the rigorous mathematical formulation of the "Piano Movers' Problem" using classical algebraic topology and Collins' cylindrical algebraic decomposition, proving decidability in doubly exponential time $2^{2^{O(k)}}$.
+- **1987–1988 (Single-Exponential Exact Planning)**: John Canny (FOCS 1987; MIT Press 1988) achieved a landmark breakthrough by constructing a 1-dimensional connected algebraic roadmap through semi-algebraic obstacle boundaries, reducing the time complexity to single-exponential $(nd)^{O(k)}$. Canny's roadmap established the theoretical lower-upper envelope for exact planning.
+- **1996–2001 (The Sampling Revolution)**: Lydia Kavraki, Petr Švestka, Jean-Claude Latombe, and Mark Overmars (1996) introduced **Probabilistic Roadmaps (PRM)** for multi-query planning. Steven M. LaValle and James J. Kuffner Jr. (2000, 2001) invented **Rapidly-exploring Random Trees (RRT)**, proving that uniform sampling in $\mathcal{C}$-space induces a powerful **Voronoi bias** that rapidly expands trees into unexplored regions without precomputing roadmaps.
+- **2011–2016 (Asymptotic Optimality & Kinodynamics)**: Sertac Karaman and Emilio Frazzoli (IJRR 2011) proved a shocking negative result: standard RRT converges to a strictly suboptimal path with probability 1. They introduced **RRT\*** and **PRM\***, proving that by connecting new samples to neighbors within a logarithmic shrinking ball $r_n = \gamma (\frac{\log n}{n})^{1/d}$ and rewiring local trees, the path cost converges almost surely to the true optimum $c^*$.
+- **2016–2026 (Optimization, Learning & Certifiable Safety)**: Modern robotics integrates continuous trajectory optimization (CHOMP, TrajOpt by Schulman et al.) with sampling planners, alongside neural motion planning (MPNet) combined with formal Hamilton-Jacobi reachability safety filters.
+
+---
+
+## Stage C — Concrete Motivating Problems & Worked Numerical Traces
+
+### Worked Trace 1: Exact Minkowski Difference in 2D
+Let workspace obstacle $\mathcal{B}$ be a convex square with vertices $(2, 2), (4, 2), (4, 4), (2, 4)$.  
+Let robot $\mathcal{A}$ be a convex triangle centered at the origin with vertices $(-1, -0.5), (1, -0.5), (0, 1)$.  
+To compute the $\mathcal{C}$-space obstacle $\mathcal{C}_{\text{obs}} = \mathcal{B} \oplus (-\mathcal{A})$:
+1. Invert the robot polygon: $-\mathcal{A} = \{-a : a \in \mathcal{A}\}$ has vertices $(1, 0.5), (-1, 0.5), (0, -1)$.
+2. Take the Minkowski sum of $\mathcal{B}$ and $-\mathcal{A}$ by sorting external normal vectors:
+   - Adding $(1, 0.5)$ to $\mathcal{B}$ shifts the square right by $1$ and up by $0.5$.
+   - Adding $(-1, 0.5)$ shifts it left by $1$ and up by $0.5$.
+   - Adding $(0, -1)$ shifts it down by $1$.
+3. The resulting convex polygon $\mathcal{C}_{\text{obs}}$ has 6 vertices:
+   $$(1, 1), (5, 1), (5, 4.5), (4, 5), (2, 5), (1, 4.5).$$
+4. A point robot at $(x, y)$ collides with square $\mathcal{B}$ if and only if $(x, y) \in \mathcal{C}_{\text{obs}}$. Planning for an extended triangle is now reduced to exact point-robot pathfinding!
+
+---
+
+### Worked Trace 2: RRT* Exact Metric Steering and Rewiring Step
+Consider a 2D configuration space $\mathcal{C} = [0, 10] \times [0, 10]$ with step size $\eta = 2.0$.  
+Existing tree vertices and cost-to-come:
+- $q_0 = (1.0, 1.0)$, $c(q_0) = 0.0$ (Root)
+- $q_1 = (3.0, 1.0)$, $c(q_1) = 2.0$ (Parent: $q_0$)
+- $q_2 = (3.0, 3.0)$, $c(q_2) = 4.0$ (Parent: $q_1$)
+
+Now a new random sample $q_{\text{rand}} = (2.5, 2.5)$ is drawn.
+1. **Nearest Neighbor**:
+   - $\text{dist}(q_0, q_{\text{rand}}) = \sqrt{1.5^2 + 1.5^2} = \sqrt{4.5} \approx 2.121$
+   - $\text{dist}(q_1, q_{\text{rand}}) = \sqrt{(-0.5)^2 + 1.5^2} = \sqrt{2.5} \approx 1.581$
+   - $\text{dist}(q_2, q_{\text{rand}}) = \sqrt{(-0.5)^2 + (-0.5)^2} = \sqrt{0.5} \approx 0.707$
+   Nearest is $q_2$ with distance $0.707 \le \eta = 2.0$. Thus $q_{\text{new}} = q_{\text{rand}} = (2.5, 2.5)$.
+2. **Choose Best Parent (within connection radius $r_n = 3.0$)**:
+   Neighbors within $r_n = 3.0$ are $\{q_0, q_1, q_2\}$. Check cost-to-come to $q_{\text{new}}$:
+   - Via $q_0$: $c(q_0) + \text{dist}(q_0, q_{\text{new}}) = 0.0 + 2.121 = 2.121$
+   - Via $q_1$: $c(q_1) + \text{dist}(q_1, q_{\text{new}}) = 2.0 + 1.581 = 3.581$
+   - Via $q_2$: $c(q_2) + \text{dist}(q_2, q_{\text{new}}) = 4.0 + 0.707 = 4.707$
+   Minimum cost parent is $q_0$! Set parent of $q_{\text{new}}$ to $q_0$ with cost $c(q_{\text{new}}) = 2.121$.
+3. **Rewire Neighbors**:
+   Check if connecting neighbors through $q_{\text{new}}$ lowers their existing cost:
+   - Check $q_1$: $c(q_{\text{new}}) + \text{dist}(q_{\text{new}}, q_1) = 2.121 + 1.581 = 3.702 > c(q_1) = 2.0$ $\implies$ No change.
+   - Check $q_2$: $c(q_{\text{new}}) + \text{dist}(q_{\text{new}}, q_2) = 2.121 + 0.707 = 2.828 < c(q_2) = 4.0$ $\implies$ **REWIRE**!
+   Update parent of $q_2$ from $q_1$ to $q_{\text{new}}$, reducing $c(q_2)$ from $4.000$ to $2.828$ (an exact $29.3\%$ cost reduction!).
+
+---
+
+### Worked Trace 3: Dubins Non-Holonomic Path Selection
+Consider a car-like vehicle with minimum turning radius $\rho = 1.0$.  
+Initial state: $(x, y, \theta)_0 = (0, 0, 0)$. Target state: $(x, y, \theta)_1 = (0, 3, 0)$.  
+Because $\dot{y} = v \sin \theta$ and $\theta = 0$, the vehicle cannot translate directly along the $y$-axis.  
+Dubins proved the optimal path belongs to $\{LSL, RSR, LSR, RSL, LRL, RLR\}$.
+1. Evaluate candidate **LSL** (Left turn, Straight segment, Left turn):
+   - Left turn center 1: $C_{L1} = (0, 1)$. Left turn center 2: $C_{L2} = (0, 2)$.
+   - Distance between centers: $\|C_{L2} - C_{L1}\| = 1.0 < 2\rho = 2.0$. Centers overlap; outer tangent fails!
+2. Evaluate candidate **LSR** (Left turn, Straight, Right turn):
+   - $C_{L1} = (0, 1)$, $C_{R2} = (0, 4)$.
+   - Center distance $D = 3.0 \ge 2\rho = 2.0$. Valid!
+   - Tangent angle $\alpha = \arcsin(2\rho / D) = \arcsin(2/3) \approx 0.7297\,\text{rad}$.
+   - Arc lengths: left turn $t_1 = \pi/2 + \alpha$, straight length $s = \sqrt{D^2 - 4\rho^2} = \sqrt{9 - 4} = \sqrt{5} \approx 2.236$, right turn $t_2 = \pi/2 + \alpha$.
+   - Total Dubins length: $\mathcal{L} = \rho(t_1 + t_2) + s = 2(\pi/2 + 0.7297) + 2.236 = \pi + 1.4594 + 2.236 \approx 6.837$.
+
+---
+
+## Stage D — Algorithmic Architecture & Pipeline Diagrams
+
+```
+                    SAMPLING-BASED MOTION PLANNING ARCHITECTURE
+                    
+  Continuous C-Space ────────► Uniform Random Sampler q_rand ∈ C
+                                          │
+                                          ▼
+                               Nearest Neighbor in Tree (k-d Tree)
+                                 q_near = argmin ||v - q_rand||
+                                          │
+                                          ▼
+                                Steer Function (Step η or BVP)
+                                 q_new = steer(q_near, q_rand)
+                                          │
+                                          ▼
+                             Collision Checker (GJK / BVH)
+                                  is_free(q_near, q_new)
+                                     /             \
+                               [Collision]       [Free]
+                                   │                │
+                                 Drop               ▼
+                                          Find Near Neighbors in Ball
+                                           X_near = {v : ||v - q_new|| ≤ r_n}
+                                                    │
+                                                    ▼
+                                          Choose Best Parent:
+                                           argmin_{v ∈ X_near} (cost[v] + dist(v, q_new))
+                                                    │
+                                                    ▼
+                                          Add q_new & Rewire X_near:
+                                           if cost[q_new] + dist(q_new, u) < cost[u]:
+                                               parent[u] = q_new
 ```
 
 ---
 
-## 2. Stage B — Small Worked Numerical Example
+## Stage E — Necessary Mathematical Foundations
 
-Consider a point robot in a 2D configuration space $\mathcal{C} = [0, 10] \times [0, 10]$ with step size $\eta = 2.0$.
-Start configuration: $q_{\text{start}} = (1, 1)$.
-Goal configuration: $q_{\text{goal}} = (9, 9)$.
-Circular obstacle centered at $c = (5, 5)$ with radius $r = 2.0$.
+### 1. Lie Groups and Rigid Body Kinematics
+The configuration space of a rigid body in 3D is the Special Euclidean Group $\mathrm{SE}(3)$:
+$$\mathrm{SE}(3) = \left\{ T = \begin{pmatrix} R & p \\ 0 & 1 \end{pmatrix} : R \in \mathrm{SO}(3),\, p \in \mathbb{R}^3 \right\}.$$
+$\mathrm{SO}(3)$ is the group of $3 \times 3$ orthogonal matrices with $\det(R) = 1$. It is non-Euclidean, topologically homeomorphic to the real projective space $\mathbb{RP}^3$, and parameterized without singularities by unit quaternions:
+$$S^3 = \big\{ \mathbf{q} = (w, x, y, z) \in \mathbb{R}^4 : w^2 + x^2 + y^2 + z^2 = 1 \big\}, \quad \mathbf{q} \sim -\mathbf{q}.$$
+The Riemannian geodesic distance between two rotations $R_1, R_2$ is $d(R_1, R_2) = \|\log(R_1^T R_2)\|_F = 2 \arccos |\langle \mathbf{q}_1, \mathbf{q}_2 \rangle|$.
 
-### Iteration 1: Random Sample $q_{\text{rand}} = (7, 1)$
-1. Nearest neighbor in tree $\{q_{\text{start}}\}$ is $q_{\text{near}} = (1, 1)$.
-2. Vector from $q_{\text{near}}$ to $q_{\text{rand}}$: $v = (7 - 1, 1 - 1) = (6, 0)$.
-3. Distance $d = \|v\|_2 = 6.0 > \eta = 2.0$.
-4. Steer step: $q_{\text{new}} = (1, 1) + 2.0 \cdot (1, 0) = (3, 1)$.
-5. Collision check for segment $(1, 1) \to (3, 1)$: distance to center $(5, 5)$ along this segment is $\ge \sqrt{(5-3)^2 + (5-1)^2} = \sqrt{4 + 16} = \sqrt{20} \approx 4.47 > r = 2.0$. Collision-free!
-6. Add $q_{\text{new}} = (3, 1)$ to tree with parent $(1, 1)$ and cost $c = 2.0$.
-
-### Iteration 2: Random Sample $q_{\text{rand}} = (3, 5)$
-1. Compare distances from $q_{\text{rand}} = (3, 5)$:
-   - To $(1, 1)$: $\sqrt{(3-1)^2 + (5-1)^2} = \sqrt{4 + 16} = \sqrt{20} \approx 4.47$.
-   - To $(3, 1)$: $\sqrt{(3-3)^2 + (5-1)^2} = \sqrt{16} = 4.0$.
-   Nearest is $q_{\text{near}} = (3, 1)$.
-2. Vector $v = (3 - 3, 5 - 1) = (0, 4)$, distance $4.0 > \eta = 2.0$.
-3. Steer step: $q_{\text{new}} = (3, 1) + 2.0 \cdot (0, 1) = (3, 3)$.
-4. Collision check for segment $(3, 1) \to (3, 3)$:
-   Distance from center $(5, 5)$ to $(3, 3)$ is $\sqrt{(5-3)^2 + (5-3)^2} = \sqrt{8} \approx 2.828 > r = 2.0$. Collision-free!
-5. Add $q_{\text{new}} = (3, 3)$ with parent $(3, 1)$ and cost $c = 2.0 + 2.0 = 4.0$.
-
-### Iteration 3: Rewiring Step (RRT*)
-Suppose a later sample $q_{\text{new}} = (2.5, 2.5)$ is added directly connected to $(1, 1)$ with cost $\text{dist}((1, 1), (2.5, 2.5)) = \sqrt{1.5^2 + 1.5^2} = \sqrt{4.5} \approx 2.12$.
-Neighbor $(3, 3)$ currently has cost $4.0$ via $(3, 1)$.
-Check cost through $(2.5, 2.5)$:
-$$c((2.5, 2.5)) + \text{dist}((2.5, 2.5), (3, 3)) = 2.12 + \sqrt{0.5^2 + 0.5^2} = 2.12 + 0.707 = 2.827 < 4.0$$
-Since $2.827 < 4.0$ and segment is collision-free, **rewire** $(3, 3)$'s parent to $(2.5, 2.5)$! The tree path cost drops from $4.0$ to $2.827$.
+### 2. Differential Constraints & Pfaffian Systems
+A robotic system with generalized coordinates $q \in \mathcal{C}$ subject to $m$ non-holonomic velocity constraints satisfies:
+$$A(q) \dot{q} = 0, \quad \text{where } A(q) \in \mathbb{R}^{m \times d}.$$
+- **Holonomic**: The constraints are integrable to position constraints $F(q) = 0$, restricting motion to a lower-dimensional submanifold of $\mathcal{C}$.
+- **Non-Holonomic**: The constraints are completely non-integrable. By **Chow's Theorem** (Frobenius theorem), if the Lie bracket generated by the control vector fields spans the entire tangent space $T_q \mathcal{C}$ at every point, the system remains fully controllable—any two configurations in $\mathcal{C}_{\text{free}}$ can be connected despite velocity constraints!
 
 ---
 
-## 3. Stage C — Visual Walkthrough & State Trace
+## Stage F — Formal Problem Formulations & Symbol Definitions
 
-```
-========================================================================================
-CONFIGURATION SPACE RRT* EXPLORATION & REWIRING TRACE
-========================================================================================
-
-(10,10) ┌────────────────────────────────────────────────────────┐
-        │                                                        │
-        │                                          [Goal: (9,9)] │
-        │                                                        │
-        │                        ████████                        │
-        │                      ██ Circular ██                    │
-        │                      ██ Obstacle ██                    │
-        │                        ████████                        │
-        │                                                        │
-        │                  (3,3)                                 │
-        │                   ▲                                    │
-        │                   │ (Rewired: 2.83)                    │
-        │             (2.5, 2.5)                                 │
-        │              ▲                                         │
-        │             ╱                                          │
-        │  (1,1) ────┴──────────► (3,1)                          │
-  (0,0) └────────────────────────────────────────────────────────┘
-```
+| Symbol | Mathematical Definition |
+| :--- | :--- |
+| $\mathcal{C}$ | Configuration space: smooth $d$-dimensional Riemannian manifold. |
+| $\mathcal{W}$ | Physical workspace ($\mathbb{R}^2$ or $\mathbb{R}^3$). |
+| $\mathcal{A}(q) \subset \mathcal{W}$ | Compact subset occupied by the robot at configuration $q$. |
+| $\mathcal{O} = \bigcup_{i=1}^m \mathcal{O}_i$ | Obstacle region in workspace. |
+| $\mathcal{C}_{\text{obs}} = \{q \in \mathcal{C} : \mathcal{A}(q) \cap \mathcal{O} \ne \emptyset\}$ | Configuration space obstacle manifold. |
+| $\mathcal{C}_{\text{free}} = \mathcal{C} \setminus \mathcal{C}_{\text{obs}}$ | Open, collision-free configuration manifold. |
+| $q_{\text{start}}, q_{\text{goal}} \in \mathcal{C}_{\text{free}}$ | Initial and destination configurations. |
+| $\sigma: [0, 1] \to \mathcal{C}_{\text{free}}$ | Continuous collision-free trajectory with $\sigma(0) = q_{\text{start}}$ and $\sigma(1) = q_{\text{goal}}$. |
+| $c(\sigma) = \int_0^1 \|\dot{\sigma}(t)\| \, dt$ | Cost functional (arc length or energy). |
+| $r_n = \gamma \left(\frac{\log n}{n}\right)^{1/d}$ | RRT* connection ball radius after $n$ samples. |
 
 ---
 
-## 4. Stage D — Necessary Mathematical Foundations
+## Stage G — Complete Mathematical Theorems & Step-by-Step Proofs
 
-### 4.1 Topology of Configuration Spaces
-Let a robot $\mathcal{A}$ be a compact rigid or articulated body in workspace $\mathcal{W} \subset \mathbb{R}^3$.
-A **configuration** $q$ is a minimal specification of the position of every point on $\mathcal{A}$.
-The configuration space $\mathcal{C}$ is a smooth, compact differentiable manifold, generally non-Euclidean:
-$$\mathcal{C} = \mathbb{R}^3 \times \text{SO}(3) \cong \text{SE}(3) \quad (\text{for a 3D rigid body})$$
-$$\mathcal{C} = \mathbb{T}^k = S^1 \times \dots \times S^1 \quad (\text{for a $k$-revolute joint arm})$$
-Given obstacles $\mathcal{O}_1, \dots, \mathcal{O}_m \subset \mathcal{W}$, the **configuration obstacle space** is:
-$$\mathcal{C}_{\text{obs}} = \{ q \in \mathcal{C} : \mathcal{A}(q) \cap \left( \bigcup_{i=1}^m \mathcal{O}_i \right) \ne \emptyset \}$$
-The open set of collision-free configurations is $\mathcal{C}_{\text{free}} = \mathcal{C} \setminus \mathcal{C}_{\text{obs}}$.
+### Theorem 1 (PSPACE-Hardness of the Generalized Mover's Problem; Reif 1979)
+Exact motion planning for an articulated robot with an arbitrary number of degrees of freedom amidst 3D polyhedral obstacles is PSPACE-complete.
 
-### 4.2 Measure Theory & Probabilistic Completeness
-A planning algorithm is **probabilistically complete** if for any robustly solvable problem instance (where there exists a collision-free path with clearance $\delta > 0$):
-$$\lim_{n \to \infty} \mathbb{P}(\text{Algorithm finds a path after $n$ iterations}) = 1$$
-It is **asymptotically optimal** if the cost of the returned path $c(\sigma_n)$ satisfies:
-$$\mathbb{P}\left( \lim_{n \to \infty} c(\sigma_n) = c^* \right) = 1$$
+**Step-by-Step Proof Sketch**:
+1. *Membership in PSPACE*: By Canny's algebraic roadmap algorithm (1988), the connectivity of semi-algebraic sets defined by $m$ polynomial inequalities of maximum degree $d$ in $k$ variables can be determined in $(md)^{O(k)}$ time, which resides in $\mathrm{PSPACE}$ since $k$ is bounded by input size and polynomial-space existential quantifier elimination applies.
+2. *Hardness via Reduction from Quantified Boolean Formulas (QBF)*:
+   Given a closed QBF formula $\Phi = Q_1 x_1 Q_2 x_2 \dots Q_k x_k \, \psi(x_1, \dots, x_k)$, construct an articulated robot consisting of sliding linkage bars.
+   - For each existential quantifier $\exists x_i$, create a two-way choice tunnel where the robot can route a key linkage into position $x_i = 1$ or $x_i = 0$.
+   - For each universal quantifier $\forall x_j$, construct a mechanical gating loop requiring the robot to traverse both branches sequentially to unlock a master gate.
+   - For the CNF formula $\psi$, build a series of mechanical interlocking puzzle gates where passage requires at least one literal linkage in each clause to be set to True.
+3. The robot can reach the goal if and only if the formula $\Phi$ evaluates to True. Because QBF is PSPACE-complete, exact generalized motion planning is PSPACE-complete. $\blacksquare$
 
 ---
 
-## 5. Stage E — Formal Problem Model
+### Theorem 2 (Karaman & Frazzoli Asymptotic Optimality of RRT*)
+Let $\sigma^*$ be a robustly optimal trajectory with clearance $\delta > 0$ and cost $c^*$. If the connection radius satisfies
+$$r_n \ge \gamma^* \left(\frac{\log n}{n}\right)^{1/d}, \quad \text{where } \gamma^* > 2 \left(1 + \frac{1}{d}\right)^{1/d} \left(\frac{\mu(\mathcal{C}_{\text{free}})}{\zeta_d}\right)^{1/d},$$
+then the cost $c_n$ of the path computed by RRT* converges almost surely to $c^*$:
+$$\mathbb{P}\left(\lim_{n \to \infty} c_n = c^*\right) = 1.$$
 
-### 5.1 Basic Path Planning Problem
-Given configuration space $\mathcal{C}$, obstacle region $\mathcal{C}_{\text{obs}}$, start configuration $q_{\text{start}} \in \mathcal{C}_{\text{free}}$, and goal region $\mathcal{X}_{\text{goal}} \subset \mathcal{C}_{\text{free}}$:
-Find a continuous curve $\sigma: [0, 1] \to \mathcal{C}_{\text{free}}$ such that:
-$$\sigma(0) = q_{\text{start}}, \quad \sigma(1) \in \mathcal{X}_{\text{goal}}$$
-minimizing path length $\mathcal{L}(\sigma) = \int_0^1 \|\dot{\sigma}(t)\|_2 \, dt$.
-
----
-
-## 6. Stage F — Algorithmic Construction & Loop Invariants
-
-### 6.1 Algorithm: Optimal Rapidly-exploring Random Tree (RRT*)
-```python
-def rrt_star(q_start, q_goal, max_iter, eta, gamma):
-    """
-    Preconditions:
-      - q_start, q_goal in C_free
-      - eta > 0 (step size), gamma > gamma* (connection constant)
-    Postconditions:
-      - Returns path sigma from q_start to q_goal
-      - Cost converges almost surely to optimal path cost c* as max_iter -> inf.
-    """
-    V = {q_start}; E = {}
-    cost[q_start] = 0.0
-
-    for n in range(1, max_iter + 1):
-        q_rand = sample_state(p_goal=0.05)
-        q_near = nearest_neighbor(V, q_rand)
-        q_new = steer(q_near, q_rand, eta)
-
-        if not is_collision_free_segment(q_near, q_new):
-            continue
-
-        r_n = min(eta, gamma * (math.log(n) / n)**(1/d))
-        X_near = near_neighbors(V, q_new, r_n)
-
-        # 1. Choose Best Parent
-        q_min = q_near
-        c_min = cost[q_near] + dist(q_near, q_new)
-        for q in X_near:
-            if cost[q] + dist(q, q_new) < c_min:
-                if is_collision_free_segment(q, q_new):
-                    q_min = q
-                    c_min = cost[q] + dist(q, q_new)
-
-        V.add(q_new)
-        E.add((q_min, q_new))
-        cost[q_new] = c_min
-
-        # 2. Rewire Tree Invariant:
-        # For every neighbor q in X_near, if reaching q via q_new improves cost,
-        # rewire parent of q to q_new and update downstream subtree costs.
-        for q in X_near:
-            if cost[q_new] + dist(q_new, q) < cost[q]:
-                if is_collision_free_segment(q_new, q):
-                    parent_of[q] = q_new
-                    cost[q] = cost[q_new] + dist(q_new, q)
-                    propagate_cost_reduction(q)
-```
+**Step-by-Step Proof**:
+1. *Inscribed Ball Sequence*: Given clearance $\delta > 0$, construct a finite sequence of $m_n = \lceil c^* / (\alpha r_n) \rceil$ overlapping open Euclidean balls $B_1, B_2, \dots, B_{m_n}$ centered at points $p_i$ along $\sigma^*$, each with radius $\beta r_n$ ($\beta \in (0, 1/4)$).
+2. *Poisson Sampling Probability*: Let $E_{n, i}$ be the event that at least one vertex of the random tree lands inside ball $B_i$ by iteration $n$. Because samples are drawn uniformly, the probability of missing ball $B_i$ across $n$ independent trials is:
+   $$\mathbb{P}(E_{n, i}^c) = \left(1 - \frac{\mu(B_i)}{\mu(\mathcal{C}_{\text{free}})}\right)^n \le \exp\left(-n \frac{\zeta_d (\beta r_n)^d}{\mu(\mathcal{C}_{\text{free}})}\right) = \exp\left(-\beta^d \zeta_d \frac{\gamma^d \log n}{\mu(\mathcal{C}_{\text{free}})}\right) = n^{-\kappa},$$
+   where $\kappa = \frac{\beta^d \zeta_d \gamma^d}{\mu(\mathcal{C}_{\text{free}})}$.
+3. *Union Bound and Borel-Cantelli*: By choosing $\gamma > \gamma^*$, we ensure $\kappa > 1 + 1/d$. Union-bounding across all $m_n = O(n^{1/d})$ balls:
+   $$\mathbb{P}\left(\bigcup_{i=1}^{m_n} E_{n, i}^c\right) \le m_n n^{-\kappa} = O(n^{1/d - \kappa}).$$
+   Since $\kappa - 1/d > 1$, the sum $\sum_{n=1}^\infty n^{-( \kappa - 1/d )} < \infty$ converges. By the First Borel-Cantelli Lemma, with probability 1 there exists an iteration $N_0$ such that all balls $B_i$ contain at least one tree node for all $n \ge N_0$.
+4. *Inductive Rewiring*: For two consecutive balls $B_i$ and $B_{i+1}$, the distance between any node $u \in B_i$ and $v \in B_{i+1}$ is at most $2\beta r_n + \|p_{i+1} - p_i\| \le (2\beta + \alpha) r_n \le r_n$. Since this distance is strictly within connection radius $r_n$, the RRT* rewiring step evaluates edge $(u, v)$.
+5. *Cost Telescoping*: The total length of the piecewise linear path through the sampled nodes is bounded by $\sum \|v_i - v_{i-1}\| \le (1 + 2\beta) c^*$. Taking $n \to \infty$ forces $r_n \to 0$ and $\beta \to 0$, establishing $\lim_{n \to \infty} c_n = c^*$ almost surely. $\blacksquare$
 
 ---
 
-## 7. Stage G — Step-by-Step Rigorous Proofs
+### Theorem 3 (Asymptotic Suboptimality of Standard RRT)
+Standard RRT (without rewiring) converges to a strictly suboptimal trajectory with probability 1:
+$$\mathbb{P}\left(\lim_{n \to \infty} c_{\text{RRT}, n} > c^*\right) = 1.$$
 
-### Theorem 7.1 (Karaman & Frazzoli 2011 Asymptotic Optimality of RRT*)
-Let $d$ be the dimension of $\mathcal{C}$-space, and let the neighborhood radius satisfy:
-$$r_n \ge \gamma^* \left( \frac{\log n}{n} \right)^{1/d}, \quad \text{where } \gamma^* > 2 \left( 1 + \frac{1}{d} \right)^{1/d} \left( \frac{\mu(\mathcal{C}_{\text{free}})}{\zeta_d} \right)^{1/d}$$
-where $\zeta_d$ is the volume of the unit ball in $\mathbb{R}^d$. Then the path cost $c_n$ computed by RRT* satisfies:
-$$\mathbb{P}\left( \lim_{n \to \infty} c_n = c^* \right) = 1$$
-
-*Proof Outline.*
-1. **Optimal Path Regularity**: Since $\mathcal{C}_{\text{free}}$ is open and robustly feasible, there exists an optimal path $\sigma^*$ with clearance $\delta > 0$ and bounded curvature.
-2. **Covering with Inscribed Balls**: Construct a sequence of $m_n$ overlapping balls $B_1, \dots, B_{m_n}$ along $\sigma^*$ of radius $\beta r_n$ ($\beta \in (0, 1/2)$).
-3. **Probability of Sampling in All Balls**: By Borel-Cantelli lemma and Poisson point process properties, for $\gamma > \gamma^*$, with probability 1 there exists a large enough $n$ such that at least one vertex is sampled in each ball $B_i$.
-4. **Inductive Connection via Rewiring**: For two consecutive balls $B_i$ and $B_{i+1}$, the distance between their sampled nodes is at most $2\beta r_n + \text{spacing} \le r_n$. Because $r_n$ is within the connection radius, the rewiring step evaluates the edge between them.
-5. **Cost Telescoping**: The triangle inequality ensures that the piecewise linear path connecting nodes in $B_1, \dots, B_{m_n}$ has length at most $(1 + O(\beta)) c^*$. Taking $\beta \to 0$ as $n \to \infty$ establishes almost sure convergence to $c^*$. $\blacksquare$
+**Proof**: In standard RRT, once a node $q_{\text{new}}$ is connected to $q_{\text{near}}$, that parent-child edge is permanently fixed. With positive probability, early iterations create suboptimal path deviations that bypass obstacles through long, tortuous detours. Because the tree never deletes or modifies edges, the probability that a subsequent straight-line shortcut replaces an existing tree path is zero. The path cost remains permanently bounded away from $c^*$. $\blacksquare$
 
 ---
 
-## 8. Stage H — Complexity Derivations
+## Stage H — Complexity Derivations & Asymptotic Bounds
 
-| Planner | Query Mode | Time per Iteration | Completeness | Optimality Guarantee |
-|---|---|---|---|---|
-| **PRM** | Multi-query | $O(k \cdot T_{\text{col}} + \log N)$ | Probabilistic | Suboptimal |
-| **PRM\*** | Multi-query | $O(\log N \cdot T_{\text{col}})$ | Probabilistic | Asymptotically Optimal |
-| **RRT** | Single-query | $O(\log N + T_{\text{col}})$ | Probabilistic | Suboptimal (w.p. 1) |
-| **RRT\*** | Single-query | $O(\log N \cdot T_{\text{col}})$ | Probabilistic | Asymptotically Optimal |
-| **Canny CAD** | Exact | $(n \cdot d)^{O(k)}$ | Complete | Exact Shortest Path |
-
----
-
-## 9. Stage I — Limitations & Pathological Counterexamples
-
-### 9.1 The Narrow Passage Problem
-When a collision-free path must traverse a narrow passage (e.g. a small doorway of width $\varepsilon \ll 1$), the volume of the passage in configuration space scales as $\varepsilon^{k}$. The probability of hitting the passage with uniform sampling drops exponentially: $\mathbb{P}(\text{sample in passage}) = O(\varepsilon^k)$. Standard RRT and PRM spend millions of iterations exploring outer open regions before finding a passage. Solutions include Gaussian sampling, medial axis sampling, and bridge tests.
-
-### 9.2 Non-Holonomic & Kinodynamic Barriers
-Car-like vehicles with Ackermann steering or quadrotors have non-integrable velocity constraints (Pfaffian constraints $\omega^T \dot{q} = 0$). Straight line steering fails because the robot cannot translate sideways. Steer functions must solve a two-point boundary value problem (BVP) using Dubins curves or Reeds-Shepp paths.
+| Planning Algorithm | Space Complexity | Time per Iteration | Completeness | Optimality |
+| :--- | :--- | :--- | :--- | :--- |
+| **Canny's Exact Roadmap** | $(nd)^{O(k)}$ | Offline Roadmap | Complete | Exact Shortest Path |
+| **Probabilistic Roadmap (PRM)** | $O(N \cdot k_{\text{near}})$ | $O(\log N + k_{\text{near}} T_{\text{col}})$ | Probabilistically Complete | Suboptimal |
+| **PRM\*** | $O(N \log N)$ | $O(\log N \cdot T_{\text{col}})$ | Probabilistically Complete | Asymptotically Optimal |
+| **Rapidly-exploring Random Tree (RRT)** | $O(N)$ | $O(\log N + T_{\text{col}})$ | Probabilistically Complete | Suboptimal (w.p. 1) |
+| **RRT\*** | $O(N)$ | $O(\log N \cdot T_{\text{col}})$ | Probabilistically Complete | Asymptotically Optimal |
+| **Informed RRT\*** | $O(N)$ | $O(\log N \cdot T_{\text{col}})$ | Probabilistically Complete | Asymptotically Optimal (Faster Rate) |
 
 ---
 
-## 10. Stage J — Advanced Theory & Modern Research Papers (through 2026)
+## Stage I — Counterexamples, Pathologies & Failure Modes
 
-1. **Foundations**:
-   - Kavraki, Švestka, Latombe, Overmars (*IEEE TRA 1996*): Probabilistic Roadmaps (PRM).
-   - LaValle & Kuffner (*IJRR 2001*): Rapidly-exploring Random Trees (RRT).
-   - Karaman & Frazzoli (*IJRR 2011*): RRT* and PRM* asymptotic optimality.
-2. **Neural-Accelerated Motion Planning (2020–2026)**:
-   - Ichter, Harrison, Pavone: Learned sampling distributions via conditional variational autoencoders (CVAEs).
-   - Motion Planning Networks (MPNet): Neural trajectory generation with provable collision checking guarantees.
+1. **The Narrow Passage Trap**: If an environment requires traversing a passage of width $\varepsilon$ in dimension $d$, the volume of the passage scales as $\mu(\text{Passage}) = O(\varepsilon^{d-1})$. The probability of a uniform sample hitting the passage drops exponentially, causing standard RRT to spend $O((1/\varepsilon)^{d-1})$ iterations expanding outside.
+2. **The Local Minimum Potential Field Trap**: Naive artificial potential field algorithms ($\nabla U = \nabla U_{\text{att}} + \nabla U_{\text{rep}}$) get permanently trapped in U-shaped concave obstacles where attractive and repulsive forces cancel ($\nabla U = 0$). RRT avoids this because its Voronoi bias pulls tree nodes outward into the largest unoccupied regions.
+3. **Non-Holonomic Manifold Non-Equivalence**: Using standard Euclidean metric $\|q_1 - q_2\|_2$ to choose nearest neighbors for a non-holonomic vehicle (e.g. Dubins car) fails catastrophically: a state directly to the left ($\Delta y = 0.1, \Delta x = 0$) has tiny Euclidean distance, but requires a full loop of length $2\pi \rho$ to reach!
 
 ---
 
-## 11. Stage K — Independent Mastery: Multi-Level Exercises
+## Stage J — Companion Implementation Walkthrough
 
-Refer to:
+The module [`robotics_motion_planning.py`](robotics_motion_planning.py) provides a pure Python standard-library implementation:
+- **`RRT` & `RRTStar`**: Full implementations of tree expansion, $k$-d nearest neighbor queries, bounded metric steering, and local ball rewiring with cost propagation.
+- **`DubinsAirplane` / `DubinsCar`**: Analytical computation of the 6 canonical Dubins trajectory primitives (LSL, RSR, LSR, RSL, LRL, RLR) for non-holonomic steering.
+- **`ExactCellDecomposition`**: 2D polygon Minkowski sum computation and exact visibility graph pathfinding.
+
+---
+
+## Stage K — Independent Mastery: Multi-Level Exercises
+
+Refer to the complete exercises suite:
 - Problem Statements: [`17-algorithmic-robotics-and-motion-planning/exercises/problems.md`](17-algorithmic-robotics-and-motion-planning/exercises/problems.md)
 - Progressive Hints: [`17-algorithmic-robotics-and-motion-planning/exercises/hints.md`](17-algorithmic-robotics-and-motion-planning/exercises/hints.md)
 - Complete Verified Solutions: [`17-algorithmic-robotics-and-motion-planning/exercises/solutions.md`](17-algorithmic-robotics-and-motion-planning/exercises/solutions.md)
 - Student Workspace: [`workspace/my-solutions/03-beyond-tda/03.17-algorithmic-robotics-and-motion-planning.md`](../../workspace/my-solutions/03-beyond-tda/03.17-algorithmic-robotics-and-motion-planning.md)
+
+---
+
+## Stage L — Cross-Paradigm Connections to Core TDA
+
+1. **Greedy & A\* Heuristics**: Informed RRT\* uses the current best path cost $c_{\text{best}}$ to restrict sampling to the prolate hyperspheroid $\{x \in \mathcal{C} : \|x - q_{\text{start}}\| + \|x - q_{\text{goal}}\| \le c_{\text{best}}\}$, acting as a continuous analogue of A\* admissible heuristic pruning.
+2. **Computational Geometry & Voronoi Diagrams**: RRT's exploration rate is mathematically identical to expanding the boundary of the Voronoi diagram of tree vertices, pulling the search tree toward large unoccupied Voronoi cells.
+3. **Continuous Optimization**: Trajectory optimization algorithms (CHOMP, TrajOpt) formulate collision avoidance as a continuous non-linear program, using sequential quadratic programming (SQP) and signed distance fields (SDF).
+
+---
+
+## Stage M — Research Frontier & Open Problems (through November 2026)
+
+1. **The Kinodynamic Canny-Reif Barrier**: While kinematic motion planning with static obstacles is single-exponential $(nd)^{O(k)}$, kinodynamic planning under acceleration bounds and velocity constraints remains open: whether kinodynamic planning in 3D is in PSPACE or strictly NEXPTIME remains an active open challenge.
+2. **Certifiable Neural Motion Planning**: Neural policies (CVAEs, MPNet) generate paths in milliseconds but cannot provide hard collision-avoidance guarantees. Frontier research explores combining neural trajectory generators with online Hamilton-Jacobi reachability analysis and Control Barrier Functions (CBFs) to guarantee 100% collision-free certification.
+
+---
+
+## Stage N — Verified Primary Bibliography
+
+1. **Reif, J. H.** (1979). *Complexity of the mover's problem and generalizations*. In Proc. 20th IEEE Annual Symposium on Foundations of Computer Science (FOCS 1979), 421–427. DOI: `10.1109/SFCS.1979.10`.
+2. **Canny, J.** (1988). *The Complexity of Robot Motion Planning*. MIT Press, Cambridge, MA. ISBN: `9780262031363`.
+3. **Kavraki, L. E., Švestka, P., Latombe, J.-C., & Overmars, M. H.** (1996). *Probabilistic roadmaps for path planning in high-dimensional configuration spaces*. IEEE Transactions on Robotics and Automation, 12(4), 566–580. DOI: `10.1109/70.508439`.
+4. **LaValle, S. M., & Kuffner, J. J.** (2001). *Randomized kinodynamic planning*. International Journal of Robotics Research, 20(5), 378–400. DOI: `10.1177/02783640122067453`.
+5. **Karaman, S., & Frazzoli, E.** (2011). *Sampling-based algorithms for optimal motion planning*. International Journal of Robotics Research, 30(7), 846–894. DOI: `10.1177/0278364911406761`.

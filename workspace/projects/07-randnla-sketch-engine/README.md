@@ -1,7 +1,7 @@
 # Practical Project 07: Randomized Numerical Linear Algebra (RandNLA) Sketching Engine
 
 **Identifier**: `07-randnla-sketch-engine`  
-**Branch Alignment**: [Branch 15: Randomized Numerical Linear Algebra (`03.15`)](../../03-beyond-tda/branches/15-randomized-numerical-linear-algebra.md) + [Stage 02 Streaming & Linear Sketches (`02.08`)](../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)  
+**Branch Alignment**: [Branch 15: Randomized Numerical Linear Algebra (`03.15`)](../../../03-beyond-tda/branches/15-randomized-numerical-linear-algebra.md) + [Stage 02 Streaming & Linear Sketches (`02.08`)](../../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)  
 **Standard**: AGENTS.md Rules 3, 4, 6, 9, 10 & `integrative-project-design` Protocol  
 **Language**: Pure Python 3 standard library only (zero external dependencies)
 

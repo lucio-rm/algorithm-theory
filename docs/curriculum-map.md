@@ -118,3 +118,10 @@ Investigates the active theoretical computer science frontier up to **November 3
 | **`04-research-frontier/research-papers/`** | Annotated paper guides and reading notes for landmark classical and contemporary papers (1936–2026), synchronized with [`docs/bibliography.md`](bibliography.md) and [`data/references.json`](../data/references.json). |
 | **`04-research-frontier/open-problems/`** | Structured catalogue of genuine open problems, major conjectures ($\text{P vs. NP}$, $\text{VP vs. VNP}$, Unique Games Conjecture, Dynamic Optimality of Splay Trees, Deterministic Polynomial Identity Testing, Matrix Multiplication exponent $\omega=2$, Strongly Polynomial Linear Programming), conditional vs. unconditional lower-bound gaps, and newly emerging 2025–2026 research questions. |
 | **`04-research-frontier/phd-pathways/`** | Realistic PhD preparation roadmaps across major specializations (Graph & Continuous Optimization, Complexity & Fine-Grained Theory, Randomized/Streaming/Sublinear Algorithms, Algorithmic Game Theory & Economics, Quantum & Lattice Cryptography). |
+
+---
+
+## 3. Algorithmic Universe Architecture & Global Coverage
+
+- **Algorithmic Universe Coverage Matrix**: [`../research-ledger/mission-14-coverage-matrix.md`](../research-ledger/mission-14-coverage-matrix.md) — Exhaustive 36-domain mapping including algorithmic neighbors (Branches 01–19) and research frontiers.
+- **Yggdrasil 2.0 Architectural Specification**: [`yggdrasil-2-architecture.md`](yggdrasil-2-architecture.md) — Comprehensive design specification for the interactive curriculum tree, Buchheim hierarchy, multimodal projections, and mobile responsiveness.

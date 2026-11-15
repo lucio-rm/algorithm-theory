@@ -1,246 +1,319 @@
-# Branch 18: Computational Biology & Genomics
+# Branch 18 — Computational Biology and Genomics
 
-**Disciplinary Code**: `03.18`  
-**Parent Stage**: Stage 03 (Beyond Theory of Algorithms & The Multiverse)  
-**Classification**: Application Domain  
-**Divergence Origin**: Core TDA Topic `01.04` (Dynamic Programming & Sequence Alignment), `01.07` (Randomized Algorithms), and Stage 02 `02.05` (Fine-Grained Complexity)  
-**Companion Implementation**: [`computational_genomics.py`](computational_genomics.py)  
-**Verification Suite**: `tests/test_all_algorithms.py::TestStage03BeyondTDA::test_computational_genomics`
+> **Position in Curriculum**: Stage 03 (Beyond Core TDA) — Branch 18  
+> **Directory Mirror**: [`18-computational-biology-and-genomics/README.md`](18-computational-biology-and-genomics/README.md)  
+> **Primary Companion Module**: [`computational_genomics.py`](computational_genomics.py) (plus mirror inside branch folder)  
+> **Exercise Suite**: [`problems.md`](18-computational-biology-and-genomics/exercises/problems.md) | [`hints.md`](18-computational-biology-and-genomics/exercises/hints.md) | [`solutions.md`](18-computational-biology-and-genomics/exercises/solutions.md)  
+> **Solution Workspace**: [`03.18-computational-biology-and-genomics.md`](../../workspace/my-solutions/03-beyond-tda/03.18-computational-biology-and-genomics.md)  
+> **Sub-Branches**: [01 Sequence Alignment & Hidden Markov Models](18-computational-biology-and-genomics/01-sequence-alignment-and-hidden-markov-models/README.md) | [02 Compressed Text Indexing & FM-Index](18-computational-biology-and-genomics/02-compressed-text-indexing-and-fm-index/README.md) | [03 Genome Assembly & Pangenome Graphs](18-computational-biology-and-genomics/03-genome-assembly-and-pangenome-graphs/README.md)
 
 ---
 
-## 1. Stage A — Intuition & The Computational Bottleneck
+## Stage A — Plain-Language Intuition: Decoding the Digital Archive of Life
 
-### 1.1 The High-Throughput Sequencing Revolution
-Over the past two decades, next-generation sequencing (NGS) and third-generation long-read sequencing (Pacific Biosciences, Oxford Nanopore) have transformed biology from a descriptive science into a petabyte-scale data science. A modern sequencing run produces billions of short DNA reads (each $100–300$ base pairs) or millions of long reads ($10^4–10^6$ base pairs) sampled uniformly with noise from an unknown donor genome of length $3 \times 10^9$ (human) or larger.
+Deoxyribonucleic acid (DNA) is nature's digital storage medium: a macromolecular polymer composed of four nucleotide bases—Adenine ($A$), Cytosine ($C$), Guanine ($G$), and Thymine ($T$). The human genome comprises approximately $3.1 \times 10^9$ base pairs distributed across 23 pairs of chromosomes.
 
-The two central computational problems in computational genomics are:
-1. **De Novo Sequence Assembly**: Given an unordered multiset of millions of short fragments, reconstruct the continuous chromosomes of the organism from scratch without a template.
-2. **High-Throughput Read Alignment (Mapping)**: Given billions of query reads $P$ and a reference genome $T$ of length $3 \times 10^9$, locate the exact or approximate starting position of every read in $T$.
+Over the past two decades, high-throughput sequencing technologies (Illumina short reads, Pacific Biosciences and Oxford Nanopore long reads) transformed molecular biology into a massive big-data science. However, current physical sequencing hardware cannot read an entire chromosome end-to-end; instead, it shears DNA into billions of tiny fragments ("reads") of length $100–300$ base pairs (or millions of noisy long reads of length $10^4–10^6$ base pairs).
 
-### 1.2 The Bottlenecks: Hamiltonian Hardness & Quadratic Alignment Barriers
-Classical computer science paradigms fail when confronted with sequencing scale:
-- **Assembly Bottleneck**: The classical Overlap-Layout-Consensus (OLC) approach models reads as vertices in an overlap graph. Reconstructing the genome corresponds to finding a path visiting every read exactly once—a **Hamiltonian Path**, which is strictly **NP-hard**.
-- **Alignment Bottleneck**: Exact pairwise alignment via Needleman-Wunsch or Smith-Waterman dynamic programming takes $\Theta(|P| \cdot |T|)$ operations. Aligning $10^9$ reads of length 150 against a 3-gigabase genome requires $150 \times 3 \cdot 10^9 \times 10^9 \approx 4.5 \times 10^{20}$ operations—centuries of supercomputer compute time. Furthermore, Backurs and Indyk (STOC 2015) proved that under the Strong Exponential Time Hypothesis (SETH), exact edit distance cannot be solved in $O(n^{2-\varepsilon})$ time.
+Two monumental computational challenges immediately arise:
+1. **De Novo Genome Assembly**: Given billions of unordered, noisy short fragments, reconstruct the complete continuous chromosome sequence from scratch without an existing template.
+2. **High-Throughput Read Alignment (Mapping)**: Given billions of query reads $P$ and a reference genome $T$ of $3$ billion characters, determine the exact or approximate starting coordinate of each read within $T$.
 
-### 1.3 The Algorithmic Breakthroughs
-Two theoretical breakthroughs solved these bottlenecks:
-1. **De Bruijn Graph Reformulation (Idury-Waterman 1995, Pevzner et al. 2001)**: By breaking reads into overlapping $k$-mers, $(k-1)$-mers become vertices and $k$-mers become directed edges. The NP-hard Hamiltonian vertex traversal transforms into an **Eulerian edge traversal**, solvable in strictly linear time $O(|V| + |E|)$ via Hierholzer's algorithm!
-2. **The Burrows-Wheeler Transform & FM-Index (Ferragina & Manzini 2000)**: Reversible string compression combined with rank/select data structures enables exact backward search in $O(|P|)$ time—completely independent of the 3-billion-character reference genome size!
+Classical computer science approaches fail catastrophically when confronted with genomic scale:
+- The classical **Overlap-Layout-Consensus (OLC)** assembly paradigm models reads as vertices in an overlap graph. Reconstructing the genome corresponds to finding a path that visits every read vertex exactly once—a **Hamiltonian Path**, which is strictly **NP-hard**.
+- The classical **Needleman-Wunsch / Smith-Waterman** dynamic programming alignment takes $\Theta(|P| \cdot |T|)$ operations per read. Aligning $10^9$ reads of length 150 against a 3-gigabase genome requires $\approx 4.5 \times 10^{20}$ operations—centuries of supercomputing compute time. Furthermore, Backurs & Indyk (STOC 2015) proved that under the Strong Exponential Time Hypothesis (SETH), exact edit distance cannot be solved in subquadratic $O(n^{2-\varepsilon})$ time.
 
-```mermaid
-flowchart TD
-    Reads["Raw Sequencing Reads"] --> Kmers["1. Extract k-mers"]
-    Kmers --> DBG["2. De Bruijn Graph: (k-1)-mer vertices, k-mer edges"]
-    DBG --> Hierholzer["3. Hierholzer's Eulerian Path: Linear Time O(|V| + |E|)"]
-    Hierholzer --> Assembly["Assembled Chromosome Sequence"]
+Modern computational genomics overcomes both barriers through elegant algorithmic revolutions:
+1. **The De Bruijn Graph Transformation (Pevzner et al. 2001)**: Decomposing reads into $(k-1)$-mer vertices and $k$-mer directed edges transforms the NP-hard Hamiltonian vertex traversal into a linear-time **Eulerian edge traversal** solvable via Hierholzer's algorithm in $O(|V| + |E|)$ time.
+2. **The Burrows-Wheeler Transform & FM-Index (Ferragina & Manzini 2000)**: Reversible string permutation combined with rank/select dictionaries enables exact backward pattern matching in $O(|P|)$ time—completely independent of the 3-billion-base-pair reference genome size!
 
-    Assembly --> BWT["4. Burrows-Wheeler Transform & Suffix Array"]
-    BWT --> FM["5. FM-Index (C array + Occ table)"]
-    Query["Query Read P (|P| = 150 bp)"] --> BackwardSearch["6. Backward Search: O(|P|) time"]
-    FM --> BackwardSearch
-    BackwardSearch --> Matches["Exact Genomic Coordinates in Reference"]
+### Curriculum Map of Branch 18 Sub-Branches
+| Sub-Branch | Core Mathematical Object | Flagship Guarantee | Companion Code Target |
+| :--- | :--- | :--- | :--- |
+| [01 Sequence Alignment & Hidden Markov Models](18-computational-biology-and-genomics/01-sequence-alignment-and-hidden-markov-models/README.md) | Gotoh 3-state DP, Profile HMMs, Viterbi / Forward-Backward | $O(mn)$ affine alignment, SETH $n^{2-o(1)}$ hardness, optimal probabilistic path | `GotohAlignment`, `ProfileHMM` |
+| [02 Compressed Text Indexing & FM-Index](18-computational-biology-and-genomics/02-compressed-text-indexing-and-fm-index/README.md) | Burrows-Wheeler Transform, Suffix Array, LF-mapping, Occ tables | $O(m)$ exact search in $n H_k(T) + o(n)$ space without decompression | `FMIndex`, `SuffixArray` |
+| [03 Genome Assembly & Pangenome Graphs](18-computational-biology-and-genomics/03-genome-assembly-and-pangenome-graphs/README.md) | De Bruijn multigraphs, Eulerian paths, Bidirected Variation Graphs | Linear-time assembly $O(|V| + |E|)$, reference-bias-free pangenomics | `DeBruijnAssembler`, `VariationGraph` |
+
+---
+
+## Stage B — Historical Genesis & Intellectual Lineage
+
+The theoretical lineage of computational genomics spans half a century of discrete algorithm design:
+
+- **1970–1982 (Dynamic Programming Foundations)**: Saul Needleman and Christian Wunsch (1970) introduced the first $O(mn)$ dynamic programming algorithm for global sequence alignment. Temple Smith and Michael Waterman (1981) modified the recurrence to find optimal local alignments. Osamu Gotoh (1982) reduced the complexity of affine gap penalty alignment from $O(mn^2)$ down to $O(mn)$ using three interdependent dynamic programming matrices.
+- **1989–1995 (The Overlap Paradigm and Combinatorial Hardness)**: Gene Myers and Phil Green formalized the Overlap-Layout-Consensus (OLC) pipeline for Sanger sequencing. In 1995, Ramana M. Idury and Michael S. Waterman published the revolutionary conceptual leap of using De Bruijn graphs for sequencing by hybridization, demonstrating that edge-centric graph models evade Hamiltonian hardness.
+- **2000–2001 (The Eulerian Assembly Revolution)**: Pavel Pevzner, Haixu Tang, and Michael Waterman (PNAS 2001) demonstrated that De Bruijn graphs could successfully assemble real repeat-rich bacterial and eukaryotic genomes from short reads, laying the algorithmic foundation for modern assemblers (Velvet, SPAdes, MEGAHIT).
+- **2000–2009 (The Compressed Indexing Era)**: Michael Burrows and David Wheeler (1994) invented the BWT for block-sorting data compression. Paolo Ferragina and Giovanni Manzini (FOCS 2000; JACM 2005) introduced the **FM-Index**, showing that the BWT acts as an opportunistic full-text index supporting exact pattern matching in $O(m)$ time within empirical entropy space. Heng Li and Richard Durbin (Bioinformatics 2009) built BWA, scaling the FM-Index to whole-genome human resequencing.
+- **2015–2026 (Fine-Grained Barriers & The Pangenomics Era)**: Arturs Backurs and Piotr Indyk (STOC 2015) proved that exact quadratic alignment cannot be improved to $O(n^{2-\varepsilon})$ unless the Strong Exponential Time Hypothesis (SETH) fails. Concurrently, Erik Garrison et al. (Nature Biotechnology 2018) pioneered **Variation Graphs (vg)**, replacing single linear reference genomes with bidirected pangenome graphs representing genetic diversity across entire populations.
+
+---
+
+## Stage C — Concrete Motivating Problems & Worked Numerical Traces
+
+### Worked Trace 1: Gotoh Affine Gap Alignment ($3 \times 3$ Exact Matrices)
+Let sequence $X = \text{"AC"}$ and $Y = \text{"AGC"}$.  
+Scores: Match $= +2$, Mismatch $= -1$, Gap open $\alpha = 2$, Gap extend $\beta = 1$.  
+The affine penalty for a gap of length $k$ is $g(k) = \alpha + k\beta = 2 + k$.  
+Gotoh's algorithm maintains three matrices:
+- $M[i, j]$: Optimal score given that $X[i-1]$ aligns with $Y[j-1]$.
+- $I_x[i, j]$: Optimal score given that $X[i-1]$ aligns with a gap in $Y$.
+- $I_y[i, j]$: Optimal score given that $Y[j-1]$ aligns with a gap in $X$.
+
+Initialization:
+- $M[0, 0] = 0$, $I_x[0, 0] = I_y[0, 0] = -\infty$.
+- $I_x[i, 0] = -(\alpha + i\beta) = -(2 + i)$; $I_y[0, j] = -(\alpha + j\beta) = -(2 + j)$.
+- For $j = 1$: $I_y[0, 1] = -3$; for $j = 2$: $I_y[0, 2] = -4$; for $j = 3$: $I_y[0, 3] = -5$.
+
+Compute Row 1 ($X[0] = \text{'A'}$):
+- Column 1 ($Y[0] = \text{'A'}$, Match $+2$):
+  $$M[1, 1] = M[0, 0] + 2 = 0 + 2 = 2.$$
+  $$I_x[1, 1] = \max(M[0, 1] - (\alpha+\beta), I_x[0, 1] - \beta) = \max(-3-3, -\infty) = -6.$$
+  $$I_y[1, 1] = \max(M[1, 0] - 3, I_y[1, 0] - 1) = \max(-3-3, -\infty) = -6.$$
+- Column 2 ($Y[1] = \text{'G'}$, Mismatch $-1$):
+  $$I_y[1, 2] = \max(M[1, 1] - 3, I_y[1, 1] - 1) = \max(2 - 3, -6 - 1) = -1.$$
+  $$M[1, 2] = \max(M[0, 1], I_x[0, 1], I_y[0, 1]) - 1 = -3 - 1 = -4.$$
+- Column 3 ($Y[2] = \text{'C'}$, Mismatch $-1$):
+  $$I_y[1, 3] = \max(M[1, 2] - 3, I_y[1, 2] - 1) = \max(-4 - 3, -1 - 1) = -2.$$
+
+Compute Row 2 ($X[1] = \text{'C'}$):
+- Column 3 ($Y[2] = \text{'C'}$, Match $+2$):
+  $$M[2, 3] = \max(M[1, 2], I_x[1, 2], I_y[1, 2]) + 2 = \max(-4, -\infty, -1) + 2 = -1 + 2 = 1.$$
+Optimal alignment score is $M[2, 3] = 1$, corresponding to alignment:
+```
+A - C
+A G C
+```
+Cost: Match $(+2)$ + Gap open/extend of length 1 $(-(2+1) = -3)$ + Match $(+2) = +1$.
+
+---
+
+### Worked Trace 2: Burrows-Wheeler Transform & Exact LF-Mapping
+Let text $T = \text{"BANANA"}$ with terminal sentinel $\$ < \text{'A'}$: $T = \text{"BANANA\$"}$ ($n = 7$).
+
+1. **All Cyclic Rotations (Lexicographically Sorted)**:
+   - Index 0: `"$BANANA"` (Starts at $T[6]$, ends with $T[5] = \text{'A'}$)
+   - Index 1: `"A$BANAN"` (Starts at $T[5]$, ends with $T[4] = \text{'N'}$)
+   - Index 2: `"ANA$BAN"` (Starts at $T[3]$, ends with $T[2] = \text{'N'}$)
+   - Index 3: `"ANANA$B"` (Starts at $T[1]$, ends with $T[0] = \text{'B'}$)
+   - Index 4: `"BANANA$"` (Starts at $T[0]$, ends with $T[6] = \text{'\$'}$)
+   - Index 5: `"NA$BANA"` (Starts at $T[4]$, ends with $T[3] = \text{'A'}$)
+   - Index 6: `"NANA$BA"` (Starts at $T[2]$, ends with $T[1] = \text{'A'}$)
+
+2. **Suffix Array ($SA$) and BWT String ($L$)**:
+   $$SA = [6, 5, 3, 1, 0, 4, 2]$$
+   $$\text{BWT}(T) = L = \text{"ANNB\$AA"}$$
+
+3. **Prefix Frequency Table ($C$)**:
+   - $C[\$] = 0$
+   - $C[\text{'A'}] = 1$ (1 occurrence of $\$ < \text{'A'}$)
+   - $C[\text{'B'}] = 4$ (1 of $\$$, 3 of $\text{'A'}$)
+   - $C[\text{'N'}] = 5$ (1 of $\$$, 3 of $\text{'A'}$, 1 of $\text{'B'}$)
+
+4. **Backward Search for Pattern $P = \text{"ANA"}$**:
+   - Start with full interval: $[sp_0, ep_0) = [0, 7)$.
+   - Match last char $P[2] = \text{'A'}$:
+     $$sp_1 = C[\text{'A'}] + \operatorname{Occ}(\text{'A'}, 0) = 1 + 0 = 1.$$
+     $$ep_1 = C[\text{'A'}] + \operatorname{Occ}(\text{'A'}, 7) = 1 + 3 = 4.$$
+     Interval: $[1, 4)$.
+   - Match char $P[1] = \text{'N'}$:
+     $$sp_2 = C[\text{'N'}] + \operatorname{Occ}(\text{'N'}, 1) = 5 + 0 = 5.$$
+     $$ep_2 = C[\text{'N'}] + \operatorname{Occ}(\text{'N'}, 4) = 5 + 2 = 7.$$
+     Interval: $[5, 7)$.
+   - Match char $P[0] = \text{'A'}$:
+     $$sp_3 = C[\text{'A'}] + \operatorname{Occ}(\text{'A'}, 5) = 1 + 1 = 2.$$
+     $$ep_3 = C[\text{'A'}] + \operatorname{Occ}(\text{'A'}, 7) = 1 + 3 = 4.$$
+     Final Interval: $[2, 4)$.
+   - Count: $ep_3 - sp_3 = 4 - 2 = 2$ occurrences!
+   - Coordinates: $SA[2] = 3$, $SA[3] = 1$. Matches in $T$ occur at indices $1$ (`"ANANA"`) and $3$ (`"ANA"`).
+
+---
+
+### Worked Trace 3: De Bruijn Assembly of Repeat-Containing Sequence
+Consider reconstructing a sequence from 3-mers:
+$$\mathcal{M} = \{\text{"ATG"}, \text{"TGC"}, \text{"GCA"}, \text{"CAT"}, \text{"ATG"}, \text{"TGA"}\}.$$
+1. Form directed edges between 2-mer prefix and suffix:
+   - $\text{"ATG"} \implies \text{"AT"} \to \text{"TG"}$
+   - $\text{"TGC"} \implies \text{"TG"} \to \text{"GC"}$
+   - $\text{"GCA"} \implies \text{"GC"} \to \text{"CA"}$
+   - $\text{"CAT"} \implies \text{"CA"} \to \text{"AT"}$
+   - $\text{"ATG"} \implies \text{"AT"} \to \text{"TG"}$
+   - $\text{"TGA"} \implies \text{"TG"} \to \text{"GA"}$
+2. Degree Balance:
+   - $\text{"AT"}$: $\text{in}=1, \text{out}=2 \implies \Delta = +1$ (Start vertex!)
+   - $\text{"TG"}$: $\text{in}=2, \text{out}=2 \implies \Delta = 0$
+   - $\text{"GC"}$: $\text{in}=1, \text{out}=1 \implies \Delta = 0$
+   - $\text{"CA"}$: $\text{in}=1, \text{out}=1 \implies \Delta = 0$
+   - $\text{"GA"}$: $\text{in}=1, \text{out}=0 \implies \Delta = -1$ (End vertex!)
+3. Hierholzer's Traversal:
+   - Forward trail: $\text{"AT"} \to \text{"TG"} \to \text{"GA"}$.
+   - Branch at $\text{"TG"}$: traverse cycle $\text{"TG"} \to \text{"GC"} \to \text{"CA"} \to \text{"AT"} \to \text{"TG"}$.
+   - Splice cycle into path:
+     $$\text{"AT"} \to \text{"TG"} \to \text{"GC"} \to \text{"CA"} \to \text{"AT"} \to \text{"TG"} \to \text{"GA"}.$$
+4. Reconstructed Sequence:
+   $$\text{"A"} + \text{"T"} + \text{"G"} + \text{"C"} + \text{"A"} + \text{"T"} + \text{"G"} + \text{"A"} = \text{"ATGCATGA"}.$$
+   Length is 8 base pairs, containing exactly the 6 given 3-mers in $O(|V| + |E|)$ time!
+
+---
+
+## Stage D — Algorithmic Architecture & Pipeline Diagrams
+
+```
+                       HIGH-THROUGHPUT GENOMIC ALIGNMENT PIPELINE
+                       
+        Reference Genome T (3 x 10^9 bp)
+                     │
+                     ▼
+          Suffix Array Construction (SA-IS in O(n) time)
+                     │
+                     ▼
+         Burrows-Wheeler Transform L = BWT(T)
+                     │
+                     ▼
+         FM-Index: Compressed Wavelet Matrix + Occ Tables
+         (Space: ~3.2 GB RAM, fits on consumer laptop)
+                     │
+  Query Read P ──────┼─────────────────────────┐
+                     ▼                         ▼
+            Exact Backward Search      Inexact Seed-and-Extend
+              O(|P|) table lookups     MEMs (Maximal Exact Matches)
+                     │                         │
+                     ▼                         ▼
+            Candidate Positions SA[sp..ep)  Smith-Waterman / Gotoh DP
+                     │                         │
+                     └────────────►◄───────────┘
+                                   │
+                                   ▼
+                       SAM / BAM Aligned Output
 ```
 
 ---
 
-## 2. Stage B — Small Worked Numerical Example
+## Stage E — Necessary Mathematical Foundations
 
-Consider assembling a sequence from 3-mers:
-Input 3-mers: $\{\text{"ATG"}, \text{"TGC"}, \text{"GCA"}, \text{"CAA"}, \text{"AAT"}, \text{"ATG"}, \text{"TGG"}, \text{"GGC"}, \text{"GCA"}, \text{"CAT"}\}$.
+### 1. Suffix Arrays and the LCP Array
+For text $T \in \Sigma^n$ terminated by $\$$, the **Suffix Array** $SA[0 \dots n-1]$ is a permutation of $\{0, \dots, n-1\}$ such that:
+$$T[SA[0] \dots n-1] < T[SA[1] \dots n-1] < \dots < T[SA[n-1] \dots n-1].$$
+The **Longest Common Prefix ($LCP$) Array** stores $LCP[i] = \operatorname{lcp}(T[SA[i-1] \dots n-1], T[SA[i] \dots n-1])$. By Kasai's algorithm (2001), the LCP array can be constructed from $SA$ in strictly linear $O(n)$ time.
 
-### Step 1: Decompose into $(k-1)$-mer Vertices and Edges
-Window $k = 3 \implies (k-1) = 2$.
-- $\text{"ATG"} \implies \text{"AT"} \to \text{"TG"}$
-- $\text{"TGC"} \implies \text{"TG"} \to \text{"GC"}$
-- $\text{"GCA"} \implies \text{"GC"} \to \text{"CA"}$
-- $\text{"CAA"} \implies \text{"CA"} \to \text{"AA"}$
-- $\text{"AAT"} \implies \text{"AA"} \to \text{"AT"}$
-- $\text{"ATG"} \implies \text{"AT"} \to \text{"TG"}$
-- $\text{"TGG"} \implies \text{"TG"} \to \text{"GG"}$
-- $\text{"GGC"} \implies \text{"GG"} \to \text{"GC"}$
-- $\text{"GCA"} \implies \text{"GC"} \to \text{"CA"}$
-- $\text{"CAT"} \implies \text{"CA"} \to \text{"AT"}$
+### 2. Empirical Entropy and Wavelet Trees
+For string $T \in \Sigma^n$, the $k$-th order empirical entropy $H_k(T)$ measures the average information per character conditioned on $k$-character historical contexts. The FM-Index achieves space:
+$$|FM(T)| = n H_k(T) + o(n \log |\Sigma|) \text{ bits},$$
+storing the BWT via a **Wavelet Tree** that answers $\operatorname{Rank}_c(BWT, i)$ queries in $O(\log |\Sigma|)$ time without explicitly decompressing the genome.
 
-### Step 2: Compute Degree Imbalances
-- $\text{"AT"}$: $\text{in} = 2, \text{out} = 2 \implies \Delta = 0$
-- $\text{"TG"}$: $\text{in} = 2, \text{out} = 2 \implies \Delta = 0$
-- $\text{"GC"}$: $\text{in} = 2, \text{out} = 2 \implies \Delta = 0$
-- $\text{"CA"}$: $\text{in} = 2, \text{out} = 2 \implies \Delta = 0$
-- $\text{"AA"}$: $\text{in} = 1, \text{out} = 1 \implies \Delta = 0$
-- $\text{"GG"}$: $\text{in} = 1, \text{out} = 1 \implies \Delta = 0$
-Every vertex has $\text{in} = \text{out}$, so the graph admits an Eulerian circuit!
-
-### Step 3: Hierholzer's Traversal
-Start at $\text{"AT"}$:
-Path: $\text{"AT"} \to \text{"TG"} \to \text{"GC"} \to \text{"CA"} \to \text{"AA"} \to \text{"AT"} \to \text{"TG"} \to \text{"GG"} \to \text{"GC"} \to \text{"CA"} \to \text{"AT"}$.
-
-### Step 4: Sequence Reconstruction
-1. Start label: $\text{"AT"}$.
-2. Append last characters:
-   $\text{"G"} \to \text{"C"} \to \text{"A"} \to \text{"A"} \to \text{"T"} \to \text{"G"} \to \text{"G"} \to \text{"C"} \to \text{"A"} \to \text{"T"}$.
-Result: **$\text{"ATGCAATGGCA"}$** (reconstructed in linear time with zero backtrack search!).
+### 3. Profile Hidden Markov Models (HMMs)
+A Profile HMM represents a multiple sequence alignment using three types of hidden states:
+- **Match States ($M_k$)**: Character emission probabilities $e_{M_k}(c)$ for conserved columns.
+- **Insertion States ($I_k$)**: Background emission probabilities for inserted bases.
+- **Deletion States ($D_k$)**: Silent states (no emission) modeling deletions.
+The **Viterbi Algorithm** calculates the most probable sequence of hidden states $\pi^*$ for a query sequence in $O(N \cdot K)$ time using dynamic programming.
 
 ---
 
-## 3. Stage C — Visual Walkthrough & State Trace
+## Stage F — Formal Problem Formulations & Symbol Definitions
 
-```
-========================================================================================
-FM-INDEX BACKWARD SEARCH TRACE: QUERY P = "ACGT"
-========================================================================================
-
-Reference Text T = "ACGTACGTTAGCTAACGT$"   (Length n = 19)
-
-Initialization: [sp, ep) = [0, 19)
-
-Step 1: Character P[3] = 'T'
-  sp = C['T'] + Occ['T'][0]  = 14 + 0 = 14
-  ep = C['T'] + Occ['T'][19] = 14 + 5 = 19
-  Suffix Array Interval: [14, 19)  (Matches: 5 suffixes starting with 'T')
-
-Step 2: Character P[2] = 'G'
-  sp = C['G'] + Occ['G'][14] = 10 + 1 = 11
-  ep = C['G'] + Occ['G'][19] = 10 + 4 = 14
-  Suffix Array Interval: [11, 14)  (Matches: 3 suffixes starting with 'GT')
-
-Step 3: Character P[1] = 'C'
-  sp = C['C'] + Occ['C'][11] = 6 + 0 = 6
-  ep = C['C'] + Occ['C'][14] = 6 + 3 = 9
-  Suffix Array Interval: [6, 9)    (Matches: 3 suffixes starting with 'CGT')
-
-Step 4: Character P[0] = 'A'
-  sp = C['A'] + Occ['A'][6]  = 1 + 0 = 1
-  ep = C['A'] + Occ['A'][9]  = 1 + 3 = 4
-  Final Suffix Array Interval: [1, 4)
-
-Number of Occurrences: ep - sp = 4 - 1 = 3 matches!
-Coordinates from Suffix Array: SA[1] = 0, SA[2] = 4, SA[3] = 14.
-Total time: Exactly 4 table lookups!
-========================================================================================
-```
+| Symbol | Mathematical Definition |
+| :--- | :--- |
+| $\Sigma = \{A, C, G, T\}$ | DNA alphabet of nucleotide bases. |
+| $T \in \Sigma^n \$$ | Reference genome string terminated with sentinel $\$$ ($n \approx 3.1 \times 10^9$). |
+| $P \in \Sigma^m$ | Query read sequence ($m \approx 100 - 300$ for short reads, $10^4$ for long reads). |
+| $SA \in \{0, \dots, n-1\}^n$ | Suffix array of text $T$. |
+| $L = \text{BWT}(T) \in \Sigma^n$ | Burrows-Wheeler Transform string: $L[i] = T[(SA[i] - 1) \bmod n]$. |
+| $C[c]$ | Total count of characters in $T$ that are lexicographically strictly smaller than $c$. |
+| $\operatorname{Occ}(c, i)$ | Total occurrences of character $c$ in the prefix $L[0 \dots i-1]$. |
+| $LF(i) = C[L[i]] + \operatorname{Occ}(L[i], i)$ | Last-to-First column mapping mapping index in $L$ to its index in first column $F$. |
 
 ---
 
-## 4. Stage D — Necessary Mathematical Foundations
+## Stage G — Complete Mathematical Theorems & Step-by-Step Proofs
 
-### 4.1 De Bruijn Graphs on Finite Alphabets
-Let $\Sigma$ be a finite alphabet (e.g. DNA alphabet $\Sigma = \{A, C, G, T\}$).
-A De Bruijn graph $B(k, \Sigma)$ is a directed graph where:
-- Vertices are words $w \in \Sigma^{k-1}$.
-- Directed edges are words $e \in \Sigma^k$, directed from prefix $e[0:k-1]$ to suffix $e[1:k]$.
-$B(k, \Sigma)$ is Eulerian because every vertex has indegree $|\Sigma|$ and outdegree $|\Sigma|$.
+### Theorem 1 (The Last-to-First Column Mapping Invariant; Ferragina & Manzini 2000)
+Let $F$ be the first column and $L = \text{BWT}(T)$ be the last column of the sorted matrix of cyclic rotations of $T$. If $L[i] = c$ is the $k$-th occurrence of character $c$ in column $L$, then the corresponding suffix in column $F$ appears at index:
+$$j = LF(i) = C[c] + k - 1 = C[c] + \operatorname{Occ}(c, i).$$
+Furthermore, $SA[LF(i)] = (SA[i] - 1) \bmod n$.
 
-### 4.2 Empirical Entropy of Strings
-Let $T \in \Sigma^n$ with character frequencies $n_c$. The **zero-order empirical entropy** is:
-$$H_0(T) = \sum_{c \in \Sigma} \frac{n_c}{n} \log_2 \frac{n}{n_c}$$
-For context of length $k$, the **$k$-th order empirical entropy** $H_k(T)$ conditions on preceding $k$-character prefixes:
-$$H_k(T) = \frac{1}{n} \sum_{w \in \Sigma^k} |w_T| H_0(w_T) \le H_0(T)$$
-The Burrows-Wheeler Transform partitions the text into locally homogeneous contexts, achieving compression bounded by $n H_k(T) + o(n)$ without explicit Markov modeling.
+**Step-by-Step Proof**:
+1. *Row Equivalence*: Row $i$ in the rotation matrix represents cyclic rotation $T[SA[i] \dots n-1] \circ T[0 \dots SA[i]-1]$. The first character is $F[i] = T[SA[i]]$, and the last character is $L[i] = T[(SA[i] - 1) \bmod n]$.
+2. *Predecessor Suffix*: Prepending $L[i]$ to the suffix starting at $SA[i]$ forms the suffix starting at $(SA[i] - 1) \bmod n$.
+3. *Order Preservation of Identical Characters*: Consider all rows whose first character in $F$ is $c$. They appear in sorted lexicographical order of their remaining suffixes. Because $L$ contains the immediate predecessor characters, rows that have $L[i] = c$ will, when shifted by prepending $c$, maintain their relative lexicographical order!
+4. *Rank Mapping*: Therefore, the $k$-th occurrence of character $c$ in column $L$ must map to the $k$-th occurrence of character $c$ in column $F$.
+5. In column $F$, all occurrences of $c$ are grouped contiguously starting at index $C[c]$. Thus, the $k$-th occurrence is located at index $C[c] + (k - 1) = C[c] + \operatorname{Occ}(c, i)$. $\blacksquare$
 
 ---
 
-## 5. Stage E — Formal Problem Model
+### Theorem 2 (Backurs & Indyk SETH Hardness of Edit Distance; STOC 2015)
+Assuming the Strong Exponential Time Hypothesis (SETH), there is no algorithm that computes the exact edit distance between two strings of length $n$ in $O(n^{2-\varepsilon})$ time for any constant $\varepsilon > 0$.
 
-### 5.1 De Novo Eulerian Assembly Problem
-Given a multiset of $k$-mers $\mathcal{M} \subset \Sigma^k$:
-Find a minimal-length string $S$ whose multiset of $k$-mers equals $\mathcal{M}$.
-Equivalently: Find an Eulerian path in the De Bruijn graph $G(\mathcal{M}) = (V, E)$.
-
-### 5.2 Compressed Exact Pattern Matching
-Given text $T \in \Sigma^n$ and query pattern $P \in \Sigma^m$:
-Preprocess $T$ into compressed representation $\mathcal{I}(T)$ in $O(n H_k(T)) + o(n)$ space such that:
-- $\text{Count}(P)$: Returns $|\{ i : T[i : i+m] = P \}|$ in $O(m)$ time.
-- $\text{Locate}(P)$: Returns $\{ i : T[i : i+m] = P \}$ in $O(m + \text{occ})$ time.
-
----
-
-## 6. Stage F — Algorithmic Construction & Loop Invariants
-
-### 6.1 Algorithm: Hierholzer's Eulerian Path Solver
-```python
-def find_eulerian_path(adj, in_deg, out_deg):
-    """
-    Preconditions:
-      - adj is an adjacency list representing a directed multi-graph
-      - At most one node has out_deg - in_deg == 1 (start_node)
-      - At most one node has in_deg - out_deg == 1 (end_node)
-    Postconditions:
-      - Returns path sequence of vertices visiting every edge exactly once.
-    """
-    start = find_start_node(in_deg, out_deg)
-    stack = [start]
-    path = []
-
-    # Loop Invariant:
-    # 'stack' maintains the current active exploration trail.
-    # 'path' contains the suffix of the Eulerian path from the end node.
-    while stack:
-        u = stack[-1]
-        if adj[u]:
-            v = adj[u].pop()
-            stack.append(v)
-        else:
-            path.append(stack.pop())
-
-    return path[::-1]
-```
+**Step-by-Step Proof Outline**:
+1. Under SETH, CNF-SAT on $N$ variables and $M$ clauses cannot be solved in $(2 - \delta)^N$ time for any $\delta > 0$.
+2. Split the $N$ variables into two sets of size $N/2$, generating two sets $A$ and $B$ of $2^{N/2}$ partial truth assignments.
+3. This is equivalent to the **Orthogonal Vectors (OV)** problem: given sets $A, B \subseteq \{0, 1\}^d$ of size $N_0 = 2^{N/2}$, find $a \in A, b \in B$ with $\langle a, b \rangle = 0$. By Williams (2005), SETH implies OV cannot be solved in $O(N_0^{2-\varepsilon})$ time.
+4. Backurs & Indyk constructed string gadgets representing vector coordinates:
+   - For each vector $a \in A$, construct gadget string $\operatorname{gad}(a)$.
+   - For each vector $b \in B$, construct gadget string $\operatorname{gad}(b)$.
+   - Concatenate gadgets separated by synchronization delimiter sequences.
+5. The edit distance between the concatenated strings achieves a target threshold $\tau$ if and only if there exists an orthogonal pair $a \in A, b \in B$.
+6. If edit distance could be computed in $O(n^{2-\varepsilon})$ time, OV would be solvable in $O(N_0^{2-\varepsilon})$ time, which would solve CNF-SAT in $(2 - \delta)^N$ time, violating SETH. $\blacksquare$
 
 ---
 
-## 7. Stage G — Step-by-Step Rigorous Proofs
+## Stage H — Complexity Derivations & Asymptotic Bounds
 
-### Theorem 7.1 (Correctness of Hierholzer's Algorithm on De Bruijn Graphs)
-Let $G = (V, E)$ be a finite directed graph where every vertex has in-degree equal to out-degree, except possibly a start vertex with $\text{out} - \text{in} = 1$ and an end vertex with $\text{in} - \text{out} = 1$. If $G$ is weakly connected among non-isolated vertices, Hierholzer's algorithm terminates in $\Theta(|V| + |E|)$ time and outputs a valid Eulerian path.
-
-*Proof.*
-1. **Termination**: In each while-loop step, either an edge is popped from `adj[u]` or a vertex is popped from `stack`. Since each edge is popped at most once and each edge traversal adds one vertex to `stack`, the total number of iterations is at most $2|E| + 1$. Thus the algorithm terminates in $O(|V| + |E|)$ time.
-2. **Cycle Decomposition**: Suppose the algorithm gets stuck at vertex $w$ with no remaining outgoing edges. Since every vertex except the end vertex has $\text{in} = \text{out}$, the number of times $w$ has been entered equals the number of times it has been exited, unless $w = \text{end}$. Thus `stack` can only backtrack when it reaches $\text{end}$ or when all edges incident to $w$ have been exhausted.
-3. **Connectivity & Splicing**: When `u = stack[-1]` has no outgoing edges, all cycles passing through $u$ have been fully explored and pushed to `path`. Popping $u$ and adding it to `path` splices closed sub-cycles seamlessly into the main Eulerian trail.
-4. **Edge Completeness**: If there were an unused edge $e = (x, y)$ after termination, weak connectivity implies there is a vertex $z$ on the Eulerian path with an unused edge, contradicting the termination condition that `adj[z]` was empty when $z$ was popped.
-Thus every edge is visited exactly once. $\blacksquare$
+| Problem / Algorithm | Input Sizes | Classical Method | Breakthrough Paradigm | Asymptotic Bound |
+| :--- | :--- | :--- | :--- | :--- |
+| **Global Alignment** | $|X| = n, |Y| = m$ | Needleman-Wunsch | Gotoh Affine DP | $O(nm)$ time, $O(\min(n, m))$ space |
+| **Edit Distance** | $|X| = |Y| = n$ | Dynamic Programming | SETH Conditional Lower Bound | $\Omega(n^{2-o(1)})$ conditional bound |
+| **Exact Read Mapping** | Text $n$, Query $m$ | Suffix Trees | FM-Index (BWT + Wavelet) | $O(m)$ time, $O(n H_k)$ space |
+| **De Novo Assembly** | $M$ reads of length $L$ | Overlap Graph (OLC) | De Bruijn Eulerian Path | $O(M \cdot L)$ linear time |
+| **Pangenome Mapping** | Graph $(V, E)$, Query $m$ | Multiple Linear Alignments | Variation Graph Index (vg) | $O(m \log |V|)$ sublinear |
 
 ---
 
-## 8. Stage H — Complexity Derivations
+## Stage I — Counterexamples, Pathologies & Failure Modes
 
-| Algorithmic Stage | Classical Approach | Paradigm Shift | Asymptotic Complexity |
-|---|---|---|---|
-| **Assembly** | Overlap-Layout-Consensus (OLC) | De Bruijn Eulerian Path | $O(|V| + |E|) = O(n)$ (Linear!) |
-| **Exact Search** | Suffix Tree (Ukkonen) | FM-Index (BWT + Wavelet) | $O(m)$ query, $O(n H_k)$ space |
-| **Pangenome Graph** | Linear FASTA Reference | Bidirected Variation Graph | $O(m \log |V|)$ alignment |
-| **Global Alignment** | Needleman-Wunsch DP | BWA-MEM Seed-and-Extend | $O(n)$ empirical vs $O(n^2)$ worst-case |
+1. **The Repeat Ambiguity Trap**: When a repetitive element (e.g. human ALU repeat of 300 bp) appears $R$ times in the genome, the De Bruijn graph creates a single $(k-1)$-mer hub with in-degree $R$ and out-degree $R$. Unless a read is strictly longer than the repeat length, Eulerian path traversals cannot resolve which entry connects to which exit, forcing the assembler to break the sequence into disjoint contigs.
+2. **Sequencing Error Tip & Bubble Bloat**: A single substitution error creates $k$ spurious $k$-mers, creating short dead-end branches ("tips") or parallel duplicate paths ("bubbles") in the De Bruijn graph. Robust assemblers must pop bubbles and prune tips using read coverage thresholds.
 
 ---
 
-## 9. Stage I — Limitations & Pathological Counterexamples
+## Stage J — Companion Implementation Walkthrough
 
-### 9.1 The Repeat Resolution Barrier
-When a genome contains repeated sequences longer than $k$ (e.g. ALU elements of length $\approx 300$ bp or ribosomal RNA clusters of length $\approx 5000$ bp), the De Bruijn graph contains identical $(k-1)$-mer vertices with multiple in-edges and out-edges, creating ambiguous Eulerian branching. Short reads cannot distinguish between alternative traversals through the repeat, causing the assembler to fragment chromosomes into disjoint **contigs**. Resolution requires long reads (PacBio/Nanopore) spanning the entire repeat.
-
-### 9.2 Sequencing Errors and Chimeric Bubble Bloat
-A single substitution error in a read of length $L$ creates $k$ erroneous $k$-mers, spawning dead-end branches (tips) and alternative bubble paths in the De Bruijn graph. Error correction (coverage thresholding, bubble popping, tip clipping) must be performed prior to Eulerian path finding.
-
----
-
-## 10. Stage J — Advanced Theory & Modern Research Papers (through 2026)
-
-1. **Foundational De Bruijn Assembly**:
-   - Pevzner, Tang, Waterman (*PNAS 2001*): An Eulerian path approach to DNA fragment assembly.
-2. **Compressed Full-Text Indexing**:
-   - Ferragina & Manzini (*FOCS 2000 / JACM 2005*): Opportunistic data structures and the FM-Index.
-   - Li & Durbin (*Bioinformatics 2009*): BWA-backtrack and BWA-MEM algorithms.
-3. **Pangenomics & Variation Graphs (2018–2026)**:
-   - Garrison et al. (*Nature Biotechnology 2018*): Variation graph toolkit (vg) improving read mapping by eliminating reference bias.
-4. **Conditional Lower Bounds**:
-   - Backurs & Indyk (*STOC 2015*): Proved that exact quadratic edit distance cannot be improved to $O(n^{2-\varepsilon})$ under SETH.
+The companion module [`computational_genomics.py`](computational_genomics.py) implements:
+- **`FMIndex`**: Complete Suffix Array construction, BWT permutation, $C$ array, and $O(m)$ backward search with exact occurrence localization.
+- **`DeBruijnAssembler`**: $k$-mer decomposition, multi-graph construction, in/out degree imbalance auditing, and Hierholzer's cycle splicing for linear-time chromosome reconstruction.
+- **`GotohAlignment`**: 3-matrix affine gap dynamic programming with path backtracing.
 
 ---
 
-## 11. Stage K — Independent Mastery: Multi-Level Exercises
+## Stage K — Independent Mastery: Multi-Level Exercises
 
-Refer to:
+Refer to the complete exercises suite:
 - Problem Statements: [`18-computational-biology-and-genomics/exercises/problems.md`](18-computational-biology-and-genomics/exercises/problems.md)
 - Progressive Hints: [`18-computational-biology-and-genomics/exercises/hints.md`](18-computational-biology-and-genomics/exercises/hints.md)
 - Complete Verified Solutions: [`18-computational-biology-and-genomics/exercises/solutions.md`](18-computational-biology-and-genomics/exercises/solutions.md)
 - Student Workspace: [`workspace/my-solutions/03-beyond-tda/03.18-computational-biology-and-genomics.md`](../../workspace/my-solutions/03-beyond-tda/03.18-computational-biology-and-genomics.md)
+
+---
+
+## Stage L — Cross-Paradigm Connections to Core TDA
+
+1. **Dynamic Programming**: Needleman-Wunsch and Gotoh are foundational canonical examples of 2D grid dynamic programming, mirroring Shortest Paths in DAGs.
+2. **Graph Theory**: Eulerian circuit algorithms (Hierholzer) convert an NP-hard Hamiltonian path problem into a linear-time graph traversal.
+3. **Fine-Grained Complexity**: Backurs & Indyk's SETH reduction links string edit distance directly to 3-SAT and Orthogonal Vectors.
+
+---
+
+## Stage M — Research Frontier & Open Problems (through November 2026)
+
+1. **Subquadratic Approximations of Edit Distance**: While exact edit distance is $\Omega(n^2)$ under SETH, designing constant-factor $(1+\varepsilon)$ approximations running in truly subquadratic $O(n^{2-\delta})$ time remains a major active open question.
+2. **Pangenome Graph Indexing Scaling**: The Human Pangenome Reference Consortium (HPRC) indexes hundreds of phased human genomes into a single variation graph. Compressing and querying gigabyte-scale bidirected graphs without exponential path indexing explosion remains at the research frontier.
+
+---
+
+## Stage N — Verified Primary Bibliography
+
+1. **Needleman, S. B., & Wunsch, C. D.** (1970). *A general method applicable to the search for similarities in the amino acid sequence of two proteins*. Journal of Molecular Biology, 48(3), 443–453. DOI: `10.1016/0022-2836(70)90057-4`.
+2. **Smith, T. F., & Waterman, M. S.** (1981). *Identification of common molecular subsequences*. Journal of Molecular Biology, 147(1), 195–197. DOI: `10.1016/0022-2836(81)90087-5`.
+3. **Pevzner, P. A., Tang, H., & Waterman, M. S.** (2001). *An Eulerian path approach to DNA fragment assembly*. Proceedings of the National Academy of Sciences, 98(17), 9748–9753. DOI: `10.1073/pnas.171285098`.
+4. **Ferragina, P., & Manzini, G.** (2000). *Opportunistic data structures with applications*. In Proc. 41st IEEE Annual Symposium on Foundations of Computer Science (FOCS 2000), 390–398. DOI: `10.1109/SFCS.2000.892127`.
+5. **Backurs, A., & Indyk, P.** (2015). *Edit distance cannot be computed in strongly subquadratic time (unless SETH is false)*. In Proc. 47th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2015), 51–58. DOI: `10.1145/2746539.2746612`.
+6. **Garrison, E. et al.** (2018). *Variation graph toolkit improves read mapping by heeding human pangenome variation*. Nature Biotechnology, 36(9), 875–879. DOI: `10.1038/nbt.4227`.

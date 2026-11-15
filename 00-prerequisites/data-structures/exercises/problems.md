@@ -6,6 +6,7 @@
 
 ---
 
+<a id="problem-1"></a>
 ### Problem 1: Balanced Delimiters and `multitop(n)` Stack Primitive
 - **Difficulty**: `Level 0`
 - **Learning Objectives**: Distinguish ADT client functions from internal data-structure primitives and apply LIFO invariants to nested delimiter matching (AyED Guide 1.1 & 1.19).
@@ -22,6 +23,7 @@ In part 1, because `multitop` is a *primitive* of `DynamicStack`, it has direct 
 
 ---
 
+<a id="problem-2"></a>
 ### Problem 2: Separate Chaining vs. Open Addressing Collision & Tombstone Trace
 - **Difficulty**: `Level 1`
 - **Learning Objectives**: Trace collision resolution under Separate Chaining and Linear Probing with `EMPTY`/`OCCUPIED`/`DELETED` tombstones, and analyze pathological hash functions (AyED Guide 4.8).
@@ -41,6 +43,7 @@ When `Zucchini (25)` is inserted into the Open Addressing table, slot $25$ (`Zeb
 
 ---
 
+<a id="problem-3"></a>
 ### Problem 3: Single-Pass $k$-th from End and Internal Iterator Reductions
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Use two-pointer lead-lag traversal on singly linked lists and write closures for internal iterators (AyED Guide 1.5 & 1.13).
@@ -57,6 +60,7 @@ For part 1, advance a `fast` pointer $k$ steps ahead of `slow`, then advance bot
 
 ---
 
+<a id="problem-4"></a>
 ### Problem 4: Non-Destructive Stack Ordering Check and Deduplicated Stack Merge
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Preserve input state using auxiliary LIFO reversals and merge ordered stacks in linear time (AyED Guide 1.6 & 1.16).
@@ -73,6 +77,7 @@ In part 1, pop elements from `s` into an auxiliary stack `aux` while checking th
 
 ---
 
+<a id="problem-5"></a>
 ### Problem 5: Dictionary Symmetric Difference and $O(n)$ Two-Sum
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Achieve $O(n)$ expected complexity by replacing nested $O(n^2)$ searches with hash table lookups (AyED Guide 4.11 & 4.14).
@@ -89,6 +94,7 @@ In part 2, as you iterate through $x = A[i]$, check whether the complement $K - 
 
 ---
 
+<a id="problem-6"></a>
 ### Problem 6: Sorting a Stack Using Only One Auxiliary Stack
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Formulate an Insertion-Sort invariant across two LIFO stacks (AyED Guide 1.11).
@@ -105,6 +111,7 @@ Maintain the invariant that the auxiliary stack `aux` is always sorted. When you
 
 ---
 
+<a id="problem-7"></a>
 ### Problem 7: `MaxStack` in Worst-Case $O(1)$ and `MinQueue` in Amortized $O(1)$
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Augment sequential ADTs with prefix-extrema tracking to answer aggregate queries in $O(1)$ time (AyED Guide 1.14).
@@ -121,6 +128,7 @@ In a stack, because elements leave in strict reverse order of arrival, the maxim
 
 ---
 
+<a id="problem-8"></a>
 ### Problem 8: Binary Tree Bends (`Quiebres`), Inorder Successor Property, and Bounded-Depth Range Search
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Prove structural properties of binary trees and combine depth pruning with BST key-order pruning (AyED Guide 5.9, 5.15, 5.17).
@@ -143,6 +151,7 @@ For part 1, where is the inorder successor $s$ of a node $u$ with two children l
 
 ---
 
+<a id="problem-9"></a>
 ### Problem 9: AVL Rotations Trace and B-Tree Proactive Node Splitting
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Execute single (LL, RR) and double (LR, RL) AVL rotations by hand and trace B-tree splits (AyED Guide 5.7 & 5.8).
@@ -161,6 +170,7 @@ In part 1, inserting `71` keeps the tree balanced; inserting `27` makes node `50
 
 ---
 
+<a id="problem-10"></a>
 ### Problem 10: $O(n)$ Binary Tree Reconstruction from Traversals and Balanced BST Insertion Order
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Reconstruct trees from preorder + inorder traversals in $\Theta(n)$ time using hash-map index lookup and order array insertions to guarantee a balanced BST (AyED Guide 5.12, 5.13, 5.14).
@@ -178,6 +188,7 @@ In `preorder`, the first element is always the root of the current subtree. Its 
 
 ---
 
+<a id="problem-11"></a>
 ### Problem 11: Heap Comparators, FIFO/LIFO Simulation, and Top-$K$ Subset Selection
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Master binary heap invariants, Floyd's $O(n)$ re-heapification, and compare $O(n + k \log n)$ vs. $O(n \log k)$ Top-$K$ selection (AyED Guide 6.1, 6.6, 6.8, 6.12).
@@ -198,6 +209,7 @@ Approach A takes $\Theta(n + k \log n)$ time and $\Theta(n)$ space (or $O(1)$ au
 
 ---
 
+<a id="problem-12"></a>
 ### Problem 12: $K$-Way Sorted Array Merge and Greedy Heap Element Combination
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Design $O(n \log k)$ multi-way merging and dynamic priority-queue simulation algorithms (AyED Guide 6.10 & 6.13).
@@ -218,6 +230,7 @@ In part 1, store 3-tuples `(value, array_index, element_index)` in the Min-Heap.
 
 ---
 
+<a id="problem-13"></a>
 ### Problem 13: Streaming Median ADT via Dual Heaps
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Maintain order-statistic invariants dynamically across a Max-Heap and a Min-Heap (AyED Guide 6.11).
@@ -237,6 +250,7 @@ Maintain: (1) **Order Invariant**: every element in $H_{\text{low}}$ is $\le$ ev
 
 ---
 
+<a id="problem-14"></a>
 ### Problem 14: Dictionary with $O(1)$ Global `add_all(m)` Offset
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Eliminate $O(n)$ global update loops via lazy global offset invariants (AyED Guide 4.13).
@@ -259,6 +273,7 @@ Maintain a single integer variable `global_offset = 0`. When `add_all(m)` is cal
 
 ---
 
+<a id="problem-15"></a>
 ### Problem 15: Union-Find Rank Invariants and Path Compression Analysis
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Prove the fundamental rank-size exponential lemma and rank-monotonicity invariants of Disjoint-Set forests.

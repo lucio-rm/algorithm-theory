@@ -352,9 +352,13 @@ done
 
 ---
 
-## 9. Master Bibliography and Citation
+## 9. Master Bibliography, Coverage Matrix & Architecture
 
 The repository contains an authoritative master bibliography cataloguing 141 landmark works across the history of computer science in [`docs/bibliography.md`](docs/bibliography.md) and machine-readable [`data/references.json`](data/references.json).
+
+For full architectural blueprints and scope analysis:
+- **Algorithmic Universe Coverage Matrix**: [`research-ledger/mission-14-coverage-matrix.md`](research-ledger/mission-14-coverage-matrix.md) — 36-domain taxonomy spanning core TCS, intensive neighbors (Branches 01–19), and research frontiers.
+- **Yggdrasil 2.0 Architectural Specification**: [`docs/yggdrasil-2-architecture.md`](docs/yggdrasil-2-architecture.md) — High-performance DAG visualization, projection views, and dynamic telemetry layout.
 
 If you use this repository for your studies, teaching, or research, please cite it as follows:
 

@@ -407,7 +407,7 @@ The verified pure Python standard-library module [`randomized_nla.py`](randomize
 5. **Woodruff, D. P. (2014)**. *Sketching as a Tool for Numerical Linear Algebra*. Foundations and Trends in Theoretical Computer Science, 10(1–2):1–157. DOI: `10.1561/0400000060` | arXiv: `1411.4357`.
 6. **Spielman, D. A., & Teng, S.-H. (2014 / STOC 2004)**. *Nearly-Linear Time Algorithms for Graph Laplacians*. SIAM Journal on Computing, 43(3):845–873. DOI: `10.1137/090771430` | arXiv: `cs/0607105`.
 7. **Larsen, K. G., & Nelson, J. (2017)**. *Optimality of the Johnson-Lindenstrauss Lemma*. FOCS 2017, pp. 633–638. DOI: `10.1109/FOCS.2017.64` | arXiv: `1609.02094`.
-8. **Alman, J., Duan, R., Vassilevska Williams, V., Xu, Y., Xu, Z., & Zhou, R. (2025)**. *More Asymmetry Yields Faster Matrix Multiplication*. SODA 2025 (bounds $\omega < 2.37155$). DOI: `10.1137/1.9781611978322.8` | arXiv: `2404.16349`.
+8. **Alman, J., Duan, R., Vassilevska Williams, V., Xu, Y., Xu, Z., & Zhou, R. (2025)**. *More Asymmetry Yields Faster Matrix Multiplication*. SODA 2025 (bounds $\omega < 2.37155$). DOI: `10.1137/1.9781611978322.63` | arXiv: `2404.16349`.
 
 ---
 

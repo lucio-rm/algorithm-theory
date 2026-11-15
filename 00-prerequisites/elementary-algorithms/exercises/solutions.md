@@ -5,6 +5,7 @@
 
 ---
 
+<a id="solution-1"></a>
 ### Solution 1: The Magic Index Problem
 
 1. **Algorithm**:
@@ -37,6 +38,7 @@
 
 ---
 
+<a id="solution-2"></a>
 ### Solution 2: First Zero in a Monotone Binary Array
 
 1. **Algorithm**:
@@ -72,6 +74,7 @@
 
 ---
 
+<a id="solution-3"></a>
 ### Solution 3: Integer Square Root via Bisection
 
 1. **Algorithm**:
@@ -105,6 +108,7 @@
 
 ---
 
+<a id="solution-4"></a>
 ### Solution 4: Element Out of Place in Almost-Sorted Array
 
 ```python
@@ -144,6 +148,7 @@ def find_misplaced_element(A: Sequence[int]) -> int:
 
 ---
 
+<a id="solution-5"></a>
 ### Solution 5: Linear-Time Sorting of Calendar Dates
 
 1. **Algorithm**:
@@ -172,6 +177,7 @@ def find_misplaced_element(A: Sequence[int]) -> int:
 
 ---
 
+<a id="solution-6"></a>
 ### Solution 6: Unimodal Array Peak Location
 
 1. **Algorithm**:
@@ -199,6 +205,7 @@ def find_misplaced_element(A: Sequence[int]) -> int:
 
 ---
 
+<a id="solution-7"></a>
 ### Solution 7: Scientific Notation Numbers Sorting
 
 1. **Mathematical Ranking**:
@@ -228,6 +235,7 @@ def find_misplaced_element(A: Sequence[int]) -> int:
 
 ---
 
+<a id="solution-8"></a>
 ### Solution 8: Categorizing Movies by Genre with Few Classes
 
 ```python
@@ -255,6 +263,7 @@ def sort_movies_by_genre(movies: List[Any], get_genre: Callable[[Any], str]):
 
 ---
 
+<a id="solution-9"></a>
 ### Solution 9: Majority Element via Divide and Conquer
 
 ```python
@@ -300,6 +309,7 @@ def majority_element_dc(A: Sequence[Any]) -> Optional[Any]:
 
 ---
 
+<a id="solution-10"></a>
 ### Solution 10: Optimizing Divide-and-Conquer Recurrences
 
 We are given the recurrence:
@@ -329,6 +339,7 @@ $$
 
 ---
 
+<a id="solution-11"></a>
 ### Solution 11: Constant-Time Interval Frequency Queries
 
 ```python
@@ -364,6 +375,7 @@ class RangeFrequencyQuery:
 
 ---
 
+<a id="solution-12"></a>
 ### Solution 12: The Nuts and Bolts Matching Problem
 
 ```python
@@ -413,6 +425,7 @@ def match_nuts_and_bolts(
 
 ---
 
+<a id="solution-13"></a>
 ### Solution 13: Sorting $n$ Presorted Elements with $f(n)$ Unsorted Appended
 
 1. **Case $f(n) = O(1)$**:
@@ -428,6 +441,7 @@ def match_nuts_and_bolts(
 
 ---
 
+<a id="solution-14"></a>
 ### Solution 14: In-Place Interleaving Array Permutation
 
 1. **Algorithm**:
@@ -443,6 +457,7 @@ def match_nuts_and_bolts(
 
 ---
 
+<a id="solution-15"></a>
 ### Solution 15: Optimal Group Testing & Information Lower Bound
 
 1. **Information-Theoretic Proof**:

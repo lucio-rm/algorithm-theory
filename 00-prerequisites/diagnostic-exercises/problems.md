@@ -6,6 +6,7 @@
 
 ---
 
+<a id="problem-1"></a>
 ### Problem 1: Master Theorem and Asymptotic Growth Hierarchy
 - **Difficulty**: `Level 0`
 - **Domain**: Mathematical Foundations (Module 00.1) & Elementary Algorithms (Module 00.4)
@@ -28,6 +29,7 @@ Simplify exponents: $4^{\log_2 n} = (2^2)^{\log_2 n} = (2^{\log_2 n})^2 = n^2$. 
 
 ---
 
+<a id="problem-2"></a>
 ### Problem 2: BFS Shortest Paths vs. DFS Traversal Invariants
 - **Difficulty**: `Level 0`
 - **Domain**: Graph Foundations (Module 00.3)
@@ -45,6 +47,7 @@ For BFS, consider the moment the first of the two endpoints is enqueued. For DFS
 
 ---
 
+<a id="problem-3"></a>
 ### Problem 3: Monotone Predicate Binary Search on Continuous Domain
 - **Difficulty**: `Level 1`
 - **Domain**: Elementary Algorithms (Module 00.4)
@@ -63,6 +66,7 @@ The search interval must handle both $C \ge 1$ (where $\sqrt[3]{C} \le C$) and $
 
 ---
 
+<a id="problem-4"></a>
 ### Problem 4: Amortized Analysis of Dynamic Array with Asymmetric Thresholds
 - **Difficulty**: `Level 1`
 - **Domain**: Core Data Structures (Module 00.2) & Mathematical Foundations (Module 00.1)
@@ -84,6 +88,7 @@ The ideal potential is zero when the array is balanced (e.g. at $n = C/2$). Defi
 
 ---
 
+<a id="problem-5"></a>
 ### Problem 5: Internal vs. External Iterator Semantics for Linked Lists
 - **Difficulty**: `Level 2`
 - **Domain**: Core Data Structures (Module 00.2)
@@ -102,6 +107,7 @@ The external iterator must maintain pointers to both the current node and its pr
 
 ---
 
+<a id="problem-6"></a>
 ### Problem 6: Topological Sort & Critical Path Task Scheduling
 - **Difficulty**: `Level 2`
 - **Domain**: Graph Foundations (Module 00.3) & Mathematical Foundations (Module 00.1)
@@ -121,6 +127,7 @@ Let $ECT[v] = d(v) + \max_{(u, v) \in E} ECT[u]$ with $\max \emptyset = 0$. Sinc
 
 ---
 
+<a id="problem-7"></a>
 ### Problem 7: Multi-Key Stable Sorting via Radix Sort
 - **Difficulty**: `Level 2`
 - **Domain**: Elementary Algorithms (Module 00.4)
@@ -140,6 +147,7 @@ To sort descending using an ascending Counting Sort, invert the key ($10 - \text
 
 ---
 
+<a id="problem-8"></a>
 ### Problem 8: AVL Tree Height-Balance Invariant & Rotation Trace
 - **Difficulty**: `Level 3`
 - **Domain**: Core Data Structures (Module 00.2)
@@ -164,6 +172,7 @@ Inserting 10 causes an LL imbalance at 40 (balance factor $+2$). A single right 
 
 ---
 
+<a id="problem-9"></a>
 ### Problem 9: Condensation DAG & Reachability in Tarjan's SCC
 - **Difficulty**: `Level 3`
 - **Domain**: Graph Foundations (Module 00.3)
@@ -182,6 +191,7 @@ If $G^{\text{SCC}}$ contained a cycle, all SCCs along the cycle could reach each
 
 ---
 
+<a id="problem-10"></a>
 ### Problem 10: Floyd's Linear-Time Heapify Proof
 - **Difficulty**: `Level 3`
 - **Domain**: Core Data Structures (Module 00.2) & Mathematical Foundations (Module 00.1)
@@ -202,6 +212,7 @@ There are at most $\lceil n / 2^{h+1} \rceil$ nodes at height $h$. The cost to s
 
 ---
 
+<a id="problem-11"></a>
 ### Problem 11: Exchange Argument for Minimum Spanning Trees
 - **Difficulty**: `Level 4`
 - **Domain**: Graph Foundations (Module 00.3) & Mathematical Foundations (Module 00.1)
@@ -221,6 +232,7 @@ The Cycle Property states that the *heaviest* edge in a cycle is excluded from e
 
 ---
 
+<a id="problem-12"></a>
 ### Problem 12: Bellman-Ford Negative Cycle Extraction
 - **Difficulty**: `Level 4`
 - **Domain**: Graph Foundations (Module 00.3)
@@ -238,6 +250,7 @@ Trace back parent pointers from $v$ for $|V|$ steps. By the Pigeonhole Principle
 
 ---
 
+<a id="problem-13"></a>
 ### Problem 13: Hopcroft-Tarjan Articulation Point Criterion Proof
 - **Difficulty**: `Level 4`
 - **Domain**: Graph Foundations (Module 00.3) & Mathematical Foundations (Module 00.1)
@@ -255,6 +268,7 @@ If $\text{lowlink}[v] \ge \text{discovery}[u]$, no back edge from any descendant
 
 ---
 
+<a id="problem-14"></a>
 ### Problem 14: Information-Theoretic Lower Bound for Ternary Search
 - **Difficulty**: `Level 5`
 - **Domain**: Elementary Algorithms (Module 00.4) & Mathematical Foundations (Module 00.1)
@@ -273,6 +287,7 @@ A ternary search divides the range into 3 parts, requiring 2 comparisons per ste
 
 ---
 
+<a id="problem-15"></a>
 ### Problem 15: Cumulative Synthesis: Dual-Heap Running Median & Graph Bottleneck Paths
 - **Difficulty**: `Level 5`
 - **Domain**: Core Data Structures (Module 00.2), Graph Foundations (Module 00.3), & Elementary Algorithms (Module 00.4)

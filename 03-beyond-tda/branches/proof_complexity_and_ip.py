@@ -545,18 +545,15 @@ class ResolutionProver:
         For each pigeon i in 1..k, resolve active clause for pigeon i (which contains
         P_{i,k}) with active clause for pigeon k+1 (which contains P_{k+1,k}) and
         hole-exclusion clauses (~P_{i,k} v ~P_{k+1,k}).
-        Wait: in pure Resolution without subsumption shortcuts:
+        In pure Resolution:
         Resolving C_i = (D_i v P_{i,k}) with (~P_{i,k} v ~P_{k+1,k}) on pivot P_{i,k}
         yields (D_i v ~P_{k+1,k}).
         Then resolving (D_i v ~P_{k+1,k}) with C_{k+1} = (D_{k+1} v P_{k+1,k}) on
         pivot P_{k+1,k} yields the reduced pigeon clause C'_i = (D_i v D_{k+1})
-        over holes {1, ..., k-1}!
-        Wait: since D_i and D_{k+1} only contain positive literals for holes 1..k-1,
-        how do we avoid increasing pigeon index sets unless we eliminate each
-        occurrence of P_{k+1,j}?
-        Let's use general breadth-first / level-saturated Davis-Putnam resolution
-        with tautology pruning and subsumption to construct a clean, minimal, exact
-        Resolution refutation DAG for PHP_n^{n+1} (n = 1, 2, 3)!
+        over holes {1, ..., k-1}.
+        The implementation uses level-saturated Davis-Putnam resolution with
+        tautology pruning and subsumption to construct a minimal, exact
+        Resolution refutation DAG for PHP_n^{n+1} (n = 1, 2, 3).
         """
         num_vars, axioms = cls.generate_php_formula(n_holes)
         steps, analysis = cls.construct_resolution_refutation(num_vars, axioms)

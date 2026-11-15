@@ -44,7 +44,7 @@ High-dimensional vectors arising in text corpora, genomics, or kernel feature ma
 ### B. Count-Sketch Variance & Input-Sparsity OSE (Clarkson–Woodruff 2013)
 1. Writing $\delta_{ij} = \mathbf{1}[h(i)=h(j)]$, expand $\langle Su, Sv \rangle = \langle u, v \rangle + \sum_{i \neq j} \delta_{ij} s(i) s(j) u_i v_j$. Pairwise independence gives $\mathbb{E}[s(i)s(j)] = 0$, proving unbiasedness $\mathbb{E}[\langle Su, Sv \rangle] = \langle u, v \rangle$.
 2. Squaring the error $Z = \langle Su, Sv \rangle - \langle u, v \rangle$ under $4$-wise sign independence kills every cross term except $\{p,q\} = \{i,j\}$:
-   $$\operatorname{Var}(\langle Su, Sv \rangle) = \sum_{i \neq j} \mathbb{E}[\delta_{ij}](u_i^2 v_j^2 + u_i v_j u_j v_i) \le \frac{1}{k}\big(\|u\|_2^2 \|v\|_2^2 + \langle u, v \rangle^2\big) \le \frac{2}{k}\|u\|_2^2 \|v\|_2^2.$$
+   $$\operatorname{Var}(\langle Su, Sv \rangle) = \sum_{i \neq j} \mathbb{E}[\delta_{ij}] (u_i^2 v_j^2 + u_i v_j u_j v_i) \le \frac{1}{k}\big(\|u\|_2^2 \|v\|_2^2 + \langle u, v \rangle^2\big) \le \frac{2}{k}\|u\|_2^2 \|v\|_2^2.$$
 3. Applying this across all $r^2$ orthonormal basis pairs $(u_a, u_b)$ of $U \in \mathbb{R}^{n \times r}$ yields $\mathbb{E}[\|U^T S^T S U - I_r\|_F^2] \le \frac{2r^2}{k}$; setting $k = \frac{2r^2}{\varepsilon^2 \delta}$ and applying Markov's inequality establishes $(1\pm\varepsilon)$ OSE with probability $\ge 1 - \delta$ in $O(\text{nnz}(A))$ time.
 
 ---

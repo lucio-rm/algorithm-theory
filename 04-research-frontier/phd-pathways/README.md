@@ -23,6 +23,10 @@ flowchart LR
     R --> S["Phase 6:\nActionable Starter\nResearch Questions"]
 ```
 
+### 1.1 Core Research Deliverables (Levels 5 & 6)
+- **Level 5 Doctoral Assignments**: See [`level-5-doctoral-thesis-assignments.md`](level-5-doctoral-thesis-assignments.md) for 10 comprehensive doctoral thesis assignments across Tracks 1–7 following the 15-point specification.
+- **Level 6 Frontier Dossiers**: See [`../open-problems/level-6-frontier-dossiers.md`](../open-problems/level-6-frontier-dossiers.md) for 10 exhaustive research dossiers investigating unresolved scientific questions following the 14-point specification.
+
 ---
 
 ## Track 1: Modern Graph & Continuous Algorithms

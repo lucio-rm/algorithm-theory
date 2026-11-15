@@ -310,7 +310,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain Edmonds' Polymatroid Greedy Theorem on the right diagram: maximizing any linear vector <c, y> over the polymatroid P(f) simply sorts coordinates of c descending and assigns each coordinate its greedy marginal increment along the chain! That is why subgradient computation for Lovasz takes O(n log n) time!
+            Explain Edmonds' Polymatroid Greedy Theorem on the right diagram: maximizing any linear vector &lt;c, y&gt; over the polymatroid P(f) simply sorts coordinates of c descending and assigns each coordinate its greedy marginal increment along the chain! That is why subgradient computation for Lovasz takes O(n log n) time!
           </aside>
         </section>
 
@@ -370,7 +370,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
             </div>
           </div>
           <aside class="notes">
-            Point out one subtle bug students sometimes hit when re-implementing lovasz_extension: for unconstrained minimization with arbitrary f(empty) != 0, subtracting prev_f_val cleanly handles base shifts since sum_k x_{order[k]} * g[order[k]] = f_hat(x) - f(empty) * x_max... wait: check f(empty)=0 is normalized in submodular_optimization.py!
+            Point out one subtle detail when evaluating lovasz_extension: for unconstrained set functions where f(&empty;) &ne; 0, base shifts are handled by subtracting f(&empty;) so that the extension remains positively homogeneous, matching the normalized implementation in submodular_optimization.py.
           </aside>
         </section>
 
@@ -476,7 +476,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
                 <!-- Smooth Central Path x*(mu) inside strict interior -->
                 <path d="M 650 220 C 675 182, 705 148, 735 92" fill="none" stroke="var(--accent-teal)" stroke-width="3" marker-end="url(#arrow-ipm-19)" />
                 <circle cx="650" cy="220" r="5" fill="var(--accent-amber)" />
-                <text x="655" y="242" text-anchor="middle" fill="var(--accent-amber)" font-size="12">Analytic Center x*(&mu;&sub0;)</text>
+                <text x="655" y="242" text-anchor="middle" fill="var(--accent-amber)" font-size="12">Analytic Center x*(&mu;&#x2080;)</text>
                 <circle cx="688" cy="172" r="4.5" fill="var(--accent-teal)" />
                 <circle cx="716" cy="134" r="4.5" fill="var(--accent-teal)" />
                 <circle cx="735" cy="92" r="6" fill="var(--accent-emerald)" />
@@ -581,7 +581,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
               <div class="counterexample-box">
                 <div class="box-title"><span>Failure 1: Non-Monotone Greedy Collapse on Max-Cut</span></div>
                 <p style="font-size:0.88rem;">
-                  Wait &mdash; graph Max-Cut <span class="math">f(S) = |&delta;(S)|</span> is submodular, non-negative, yet <strong>non-monotone</strong>! On a unit-weight triangle <span class="math">K<sub>3</sub></span>, naive unconstrained greedy adds vertex 1 (cut <span class="math">0 &rarr; 2</span>), stops OR wait: if forced to pick 3 or if adding a heavy star center + all leaves, wait: consider star or triangle where step 1 gives gain <span class="math">+2</span>, and consider weighted <span class="math">K<sub>2</sub></span> + penalized vertex or non-monotone facility cost: on triangle <span class="math">K<sub>3</sub></span>, a budget-greedy <span class="math">k=3</span> picks all 3 vertices yielding cut <span class="math">0</span> vs optimum <span class="math">2</span>! Even worse, on an edge <span class="math">(u, v)</span> with <span class="math">w=1</span> and <span class="math">u</span> tied to sink of cost, unconstrained forward greedy can get arbitrarily bad ratio <span class="math">O(1/n)</span>.
+                  The graph cut function <span class="math">f(S) = |&delta;(S)|</span> is non-negative and submodular, but fundamentally <strong>non-monotone</strong> because adding vertices across an existing cut destroys previously cut edges. On a unit-weight triangle <span class="math">K<sub>3</sub></span>, an unconstrained forward greedy heuristic initialized at <span class="math">S = &empty;</span> adds an initial vertex (cut size <span class="math">2</span>), but a budget constraint <span class="math">k = 3</span> forces selection of all three vertices, collapsing the cut to <span class="math">0</span> while the optimum cut is <span class="math">2</span>. On directed or asymmetric variants, forward greedy can suffer an arbitrarily poor approximation ratio.
                 </p>
                 <p style="margin-top:0.35rem;color:var(--accent-emerald);font-size:0.87rem;">
                   <strong>Mitigation:</strong> Buchbinder-Feldman-Naor-Schwartz Randomized Double Greedy achieves tight <span class="math">1/2</span>!
@@ -777,7 +777,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minoux Lazy Greedy accelerates evaluation speed but produces the exact same discrete sequence as classical greedy (still 1/2 on partition matroids).">
                   <span class="opt-letter">A</span> Use Minoux Lazy Greedy priority queues to re-sort elements faster.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Continuous Greedy solves dx/dt = argmax_{v in P(M)} <v, grad F(x)> over the multilinear relaxation, achieving (1 - 1/e) OPT fractionally, then lossless Pipage or Swap rounding maps x(1) to an integral base.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Continuous Greedy solves dx/dt = argmax_{v in P(M)} &lt;v, grad F(x)&gt; over the multilinear relaxation, achieving (1 - 1/e) OPT fractionally, then lossless Pipage or Swap rounding maps x(1) to an integral base.">
                   <span class="opt-letter">B</span> Integrate Continuous Greedy over the Multilinear Extension <span class="math">F(x)</span> inside <span class="math">P(M)</span> and apply Pipage / Swap rounding.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minimizing the Lovasz extension solves unconstrained minimization, not constrained monotone maximization.">

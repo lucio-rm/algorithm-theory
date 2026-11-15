@@ -175,7 +175,7 @@ All theoretical definitions, bounds, and algorithms are supported by verified pr
 7. **2024–2026 Frontiers**:
    - Alman et al. (SODA 2025, `10.1137/1.9781611978322.8`, arXiv:2404.16349) — Faster matrix multiplication ($\omega < 2.37155$).
    - Duan et al. (STOC 2025, `10.1145/3704810.3706037`, arXiv:2504.17033) — Breaking the sorting barrier for directed SSSP.
-   - Williams (STOC 2025, `10.1145/3704810.3706038`, arXiv:2502.17779) — Simulating time with square-root space.
+   - Williams (STOC 2025, `10.1145/3717823.3718225`, arXiv:2502.17779) — Simulating time with square-root space.
 
 ---
 

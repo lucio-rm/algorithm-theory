@@ -5,6 +5,7 @@
 
 ---
 
+<a id="solution-1"></a>
 ### Solution 1: Quantifier Negation and Asymptotic Counterexamples
 
 1. **Formal Quantifier Negation**:
@@ -27,6 +28,7 @@
 
 ---
 
+<a id="solution-2"></a>
 ### Solution 2: Master Theorem Classification Drill
 
 1. $T_A(n) = 9 T_A(n/3) + n^2$:
@@ -56,6 +58,7 @@
 
 ---
 
+<a id="solution-3"></a>
 ### Solution 3: Contraposition and Graph Degree Parity
 
 1. **Proof by Contraposition**:
@@ -75,6 +78,7 @@
 
 ---
 
+<a id="solution-4"></a>
 ### Solution 4: Beating Strassen's Matrix Multiplication
 
 We are given $T(n) = A \cdot T(n/4) + \Theta(n^2)$ and want $T(n) = o(n^{\log_2 7})$.
@@ -89,6 +93,7 @@ We are given $T(n) = A \cdot T(n/4) + \Theta(n^2)$ and want $T(n) = o(n^{\log_2 
 
 ---
 
+<a id="solution-5"></a>
 ### Solution 5: Inductive Strengthening in Substitution Proofs
 
 1. **Master Theorem**: With $a = 4, b = 2$, $c_{\text{crit}} = \log_2 4 = 2$. Since $f(n) = n = O(n^{2 - 1})$, Case 1 applies and $T(n) = \Theta(n^2)$.
@@ -117,6 +122,7 @@ We are given $T(n) = A \cdot T(n/4) + \Theta(n^2)$ and want $T(n) = o(n^{\log_2 
 
 ---
 
+<a id="solution-6"></a>
 ### Solution 6: Loop Invariant for Binary Exponentiation
 
 **Loop Invariant $\mathcal{I}$**: At the start of each iteration of the `while` loop, $\text{exp} \in \mathbb{Z}_{\ge 0}$ and:
@@ -142,6 +148,7 @@ $$
 
 ---
 
+<a id="solution-7"></a>
 ### Solution 7: Structural Induction on Binary Trees and Recurrence Height Bounds
 
 **Proof by Structural Induction on Full Binary Trees $T$**:
@@ -170,6 +177,7 @@ $$
 
 ---
 
+<a id="solution-8"></a>
 ### Solution 8: Amortized Analysis of a Two-Stack Queue and Multi-Pop Stack
 
 1. **Multi-Pop Stack**:
@@ -195,6 +203,7 @@ $$
 
 ---
 
+<a id="solution-9"></a>
 ### Solution 9: Logarithmic Gaps and Change-of-Variables Recurrences
 
 1. **$T_1(n) = 2 T_1(n/2) + \frac{n}{\log_2 n}$**:
@@ -226,6 +235,7 @@ $$
 
 ---
 
+<a id="solution-10"></a>
 ### Solution 10: Indicator Random Variables — Hat-Check and Coupon Collector
 
 1. **Fixed Points of a Random Permutation**:
@@ -250,6 +260,7 @@ $$
 
 ---
 
+<a id="solution-11"></a>
 ### Solution 11: Amortized Dynamic Table Expansion and Contraction without Thrashing
 
 1. **Thrashing Counterexample**:
@@ -281,6 +292,7 @@ $$
 
 ---
 
+<a id="solution-12"></a>
 ### Solution 12: Akra-Bazzi Method and Unbalanced Quicksort Partitions
 
 1. **Akra-Bazzi on $T(x) = 3 T(x/3) + 4 T(x/4) + x^2 \log_2 x$**:
@@ -313,6 +325,7 @@ $$
 
 ---
 
+<a id="solution-13"></a>
 ### Solution 13: Probability Amplification via Multiplicative Chernoff Bounds
 
 1. **Formulation**:
@@ -336,6 +349,7 @@ $$
 
 ---
 
+<a id="solution-14"></a>
 ### Solution 14: Positive Semidefinite Matrices and the Graph Laplacian Quadratic Form
 
 1. **Quadratic Form Identity**:
@@ -361,6 +375,7 @@ $$
 
 ---
 
+<a id="solution-15"></a>
 ### Solution 15: Max-Load Balls-into-Bins Concentration Bound
 
 1. **Single-Bin Tail Bound**:

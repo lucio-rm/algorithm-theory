@@ -216,29 +216,29 @@
 | 163 | `[reingold2008undirected]` | **[Undirected Connectivity in Log-Space](#reingold2008undirected)** | Omer Reingold | 2008 | Journal of the ACM | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/1391289.1391291) |
 | 164 | `[oliveto2011simplified]` | **[Simplified Drift Analysis for Proving Lower Bounds in Evolutionary Computation](#oliveto2011simplified)** | Pietro S. Oliveto, Carsten Witt | 2011 | Algorithmica | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1007/s00453-010-9387-z) |
 | 165 | `[doerr2012multiplicative]` | **[Multiplicative Drift Analysis](#doerr2012multiplicative)** | Benjamin Doerr et al. | 2012 | Algorithmica | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1007/s00453-011-9536-x) |
-| 166 | `[buhrman2014catalytic]` | **[Catalytic Computing](#buhrman2014catalytic)** | Harry Buhrman et al. | 2014 | Proceedings of the 46th Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/2591796.2591866) · [arXiv](https://arxiv.org/abs/1210.4849) |
+| 166 | `[buhrman2014catalytic]` | **[Catalytic Computing](#buhrman2014catalytic)** | Harry Buhrman et al. | 2014 | Proceedings of the 46th Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/2591796.2591874) · [arXiv](https://arxiv.org/abs/1210.4849) |
 | 167 | `[williams2014nonuniform]` | **[Non-Uniform ACC Circuit Lower Bounds via Algorithmic Methods](#williams2014nonuniform)** | Ryan Williams | 2014 | Journal of the ACM | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/2556647) |
 | 168 | `[berry2015simulating]` | **[Simulating Hamiltonian Dynamics with a Truncated Taylor Series](#berry2015simulating)** | Dominic W. Berry et al. | 2015 | Proceedings of the 47th Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/2746539.2746600) · [arXiv](https://arxiv.org/abs/1412.4687) |
 | 169 | `[cohen2016geometric]` | **[Geometric Median in Nearly Linear Time](#cohen2016geometric)** | Michael B. Cohen et al. | 2016 | Proceedings of the 48th Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/2897518.2897647) · [arXiv](https://arxiv.org/abs/1606.05261) |
 | 170 | `[khot2018pseudorandom]` | **[Pseudorandom Graphs in the Grassmann Graph and the 2-to-2 Games Conjecture](#khot2018pseudorandom)** | Subhash Khot et al. | 2018 | Proceedings of the 59th Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Open Conjecture / Barrier` | [DOI](https://doi.org/10.1109/FOCS.2018.00009) · [arXiv](https://arxiv.org/abs/1801.04605) |
-| 171 | `[anari2019logconcave]` | **[Log-Concave Polynomials and Matroid Base Counting](#anari2019logconcave)** | Nima Anari et al. | 2019 | Proceedings of the 51st Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3313276.3316353) · [arXiv](https://arxiv.org/abs/1811.01816) |
+| 171 | `[anari2019logconcave]` | **[Log-Concave Polynomials and Matroid Base Counting](#anari2019logconcave)** | Nima Anari et al. | 2019 | Proceedings of the 51st Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3313276.3316385) · [arXiv](https://arxiv.org/abs/1811.01816) |
 | 172 | `[burgisser2019no]` | **[No Occurrence Obstructions in Geometric Complexity Theory for BIP and VP vs VNP](#burgisser2019no)** | Peter Bürgisser et al. | 2019 | Journal of the American Mathematical Society | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1090/jams/911) · [arXiv](https://arxiv.org/abs/1604.06431) |
 | 173 | `[gilyen2019quantum]` | **[Quantum Singular Value Transformation and Beyond: Perspectives on Quantum Algorithms](#gilyen2019quantum)** | András Gilyén et al. | 2019 | Proceedings of the 51st Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3313276.3316366) · [arXiv](https://arxiv.org/abs/1806.01838) |
 | 174 | `[huang2019induced]` | **[Induced Subgraphs of Hypercubes and a Proof of the Sensitivity Conjecture](#huang2019induced)** | Hao Huang | 2019 | Annals of Mathematics | `Peer-Reviewed` | `Open Conjecture / Barrier` | [DOI](https://doi.org/10.4007/annals.2019.190.3.6) · [arXiv](https://arxiv.org/abs/1907.00847) |
 | 175 | `[liu2020oneway]` | **[On One-Way Functions and Kolmogorov Complexity](#liu2020oneway)** | Yanyi Liu, Rafael Pass | 2020 | Proceedings of the 61st Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS46700.2020.00119) · [arXiv](https://arxiv.org/abs/2009.09509) |
 | 176 | `[bernstein2022negative]` | **[Negative-Weight Single-Source Shortest Paths in Near-Linear Time](#bernstein2022negative)** | Aaron Bernstein et al. | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS54479.2022.00063) · [arXiv](https://arxiv.org/abs/2203.03456) |
-| 177 | `[chen2022almost]` | **[Maximum Flow and Minimum-Cost Flow in Almost-Linear Time](#chen2022almost)** | Li Chen et al. | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS54479.2022.00064) · [arXiv](https://arxiv.org/abs/2203.00674) |
+| 177 | `[chen2022almost]` | **[Maximum Flow and Minimum-Cost Flow in Almost-Linear Time](#chen2022almost)** | Li Chen et al. | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS54457.2022.00064) · [arXiv](https://arxiv.org/abs/2203.00674) |
 | 178 | `[dinur2022locally]` | **[Locally Testable Codes with Constant Rate, Distance, and Locality](#dinur2022locally)** | Irit Dinur et al. | 2022 | Proceedings of the 54th Annual ACM Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3519935.3520024) · [arXiv](https://arxiv.org/abs/2111.04808) |
 | 179 | `[duan2022fast]` | **[Fast Matrix Multiplication via Asymmetric Hashing](#duan2022fast)** | Ran Duan et al. | 2022 | Proceedings of the 64th Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS57990.2023.00062) · [arXiv](https://arxiv.org/abs/2210.10173) |
 | 180 | `[hirahara-2022-worst-average]` | **[Non-trivial Worst-Case to Average-Case Reductions for NP](#hirahara-2022-worst-average)** | Shuichi Hirahara | 2022 | Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3519935.3520027) |
-| 181 | `[leverrier2022efficient]` | **[Efficient Decoding of Quantum LDPC Codes](#leverrier2022efficient)** | Anthony Leverrier, Gilles Zémor | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS54479.2022.00043) · [arXiv](https://arxiv.org/abs/2202.13641) |
+| 181 | `[leverrier2022efficient]` | **[Efficient Decoding of Quantum LDPC Codes](#leverrier2022efficient)** | Anthony Leverrier, Gilles Zémor | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS54457.2022.00117) · [arXiv](https://arxiv.org/abs/2202.13641) |
 | 182 | `[panteleev2022asymptotically]` | **[Asymptotically Good Quantum LDPC Codes](#panteleev2022asymptotically)** | Pavel Panteleev, Gleb Kalachev | 2022 | IEEE Transactions on Information Theory | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3519935.3520017) · [arXiv](https://arxiv.org/abs/2111.03654) |
 | 183 | `[yamakawa2022verifiable]` | **[Verifiable Quantum Advantage Without Structure](#yamakawa2022verifiable)** | Takashi Yamakawa, Mark Zhandry | 2022 | Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS54479.2022.00015) · [arXiv](https://arxiv.org/abs/2204.02063) |
-| 184 | `[bender2024optimal]` | **[Optimal Bounds for Open Addressing Without Reordering](#bender2024optimal)** | Martín Farach-Colton, Andrew Krapivin, William Kuszmaul | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS60901.2024.00082) · [arXiv](https://arxiv.org/abs/2501.02305) |
+| 184 | `[bender2024optimal]` | **[Optimal Bounds for Open Addressing Without Reordering](#bender2024optimal)** | Martín Farach-Colton, Andrew Krapivin, William Kuszmaul | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS61266.2024.00045) · [arXiv](https://arxiv.org/abs/2501.02305) |
 | 185 | `[cook2024catalytic]` | **[Tree Evaluation is in Space O(log n * log log n)](#cook2024catalytic)** | James Cook, Ian Mertz | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024) / SICOMP | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649664) · [ECCC](https://eccc.weizmann.ac.il/report/2023/174/) |
-| 186 | `[fineman2024single]` | **[Single-Source Shortest Paths with Negative Real Weights in O(mn^{8/9}) Time](#fineman2024single)** | Jeremy T. Fineman | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649743) · [arXiv](https://arxiv.org/abs/2311.02520) |
+| 186 | `[fineman2024single]` | **[Single-Source Shortest Paths with Negative Real Weights in O(mn^{8/9}) Time](#fineman2024single)** | Jeremy T. Fineman | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649614) · [arXiv](https://arxiv.org/abs/2311.02520) |
 | 187 | `[haeupler2024universally]` | **[Universally Optimal Shortest Paths and Dijkstra's Algorithm](#haeupler2024universally)** | Bernhard Haeupler et al. | 2024 | Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1109/FOCS60901.2024.00084) · [arXiv](https://arxiv.org/abs/2311.11793) |
-| 188 | `[henzinger2024deterministic]` | **[Deterministic Min-Cut in Near-Linear Time](#henzinger2024deterministic)** | Monika Henzinger et al. | 2024 | Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1137/1.9781611977912.105) · [arXiv](https://arxiv.org/abs/2311.02526) |
+| 188 | `[henzinger2024deterministic]` | **[Deterministic Min-Cut in Near-Linear Time](#henzinger2024deterministic)** | Monika Henzinger et al. | 2024 | Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1137/1.9781611977912.111) · [arXiv](https://arxiv.org/abs/2311.02526) |
 | 189 | `[williams2024new]` | **[New Bounds for Matrix Multiplication: from Alpha to Omega](#williams2024new)** | Virginia Vassilevska Williams et al. | 2024 | Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1137/1.9781611977912.134) · [arXiv](https://arxiv.org/abs/2311.05853) |
 | 190 | `[alman2025more]` | **[More Asymmetry Yields Faster Matrix Multiplication](#alman2025more)** | Josh Alman et al. | 2025 | Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms | `Preprint` | `Recent Theoretical Breakthrough` | [arXiv](https://arxiv.org/abs/2404.16349) |
 | 191 | `[duan2025breaking]` | **[Breaking the Sorting Barrier for Directed Single-Source Shortest Paths](#duan2025breaking)** | Ran Duan, Jiayi Mao, Xiao Mao, Xinkai Shu, Longhui Yin | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025 Best Paper) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2504.17033) |
@@ -264,7 +264,7 @@
 | 211 | `[huang2025faster]` | **[Faster single-source shortest paths with negative real weights via proper hop distance](#huang2025faster)** | Yufan Huang, Peter Jin, Kent Quanrud | 2025 | Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2407.04872) |
 | 212 | `[li2025shortcutting]` | **[Shortcutting for Negative-Weight Shortest Path](#li2025shortcutting)** | George Z. Li, Jason Li, Satish Rao, Junkai Zhang | 2025 | Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC 2026) | `Preprint` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2511.12714) |
 | 213 | `[vladu2025breaking]` | **[Breaking the Barrier of Self-Concordant Barriers: Faster Interior Point Methods for M-Matrices](#vladu2025breaking)** | Adrian Vladu | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2504.20619) |
-| 214 | `[hirahara2024probabilistically]` | **[Probabilistically Checkable Reconfiguration Proofs and Inapproximability of Reconfiguration Problems](#hirahara2024probabilistically)** | Shuichi Hirahara, Naoto Ohsaka | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649662) · [arXiv](https://arxiv.org/abs/2401.00474) |
+| 214 | `[hirahara2024probabilistically]` | **[Probabilistically Checkable Reconfiguration Proofs and Inapproximability of Reconfiguration Problems](#hirahara2024probabilistically)** | Shuichi Hirahara, Naoto Ohsaka | 2024 | Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024) | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/3618260.3649667) · [arXiv](https://arxiv.org/abs/2401.00474) |
 | 215 | `[fischer2025new]` | **[New Applications of 3SUM-Counting in Fine-Grained Complexity and Pattern Matching](#fischer2025new)** | Nick Fischer, Ce Jin, Yinzhan Xu | 2025 | Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2410.20764) |
 | 216 | `[golowich2025asymptotically]` | **[Asymptotically Good Quantum Codes with Transversal Non-Clifford Gates](#golowich2025asymptotically)** | Louis Golowich, Venkatesan Guruswami | 2025 | Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) | `Peer-Reviewed` | `Proven Theorem` | [arXiv](https://arxiv.org/abs/2408.09254) |
 | 217 | `[aaronson2009algebrization]` | **[Algebrization: A New Barrier in Complexity Theory](#aaronson2009algebrization)** | Scott Aaronson, Avi Wigderson | 2009 | ACM Transactions on Computation Theory | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/10.1145/1490270.1490272) |
@@ -2360,9 +2360,9 @@
 - **Full Authors**: Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, Florian Speelman
 - **Year**: 2014
 - **Archival Venue**: *Proceedings of the 46th Annual ACM Symposium on Theory of Computing (STOC 2014), pp. 859-868*
-- **Digital Object Identifier (DOI)**: [`10.1145/2591796.2591866`](https://doi.org/10.1145/2591796.2591866)
+- **Digital Object Identifier (DOI)**: [`10.1145/2591796.2591874`](https://doi.org/10.1145/2591796.2591874)
 - **arXiv Record**: [`arXiv:1210.4849`](https://arxiv.org/abs/1210.4849)
-- **Canonical URL**: [https://doi.org/10.1145/2591796.2591866](https://doi.org/10.1145/2591796.2591866)
+- **Canonical URL**: [https://doi.org/10.1145/2591796.2591874](https://doi.org/10.1145/2591796.2591874)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `Space-Bounded Computation`
@@ -2434,9 +2434,9 @@
 - **Full Authors**: Nima Anari, Shayan Oveis Gharan, Cynthia Vinzant
 - **Year**: 2019
 - **Archival Venue**: *Proceedings of the 51st Annual ACM Symposium on Theory of Computing (STOC 2019), pp. 85-96*
-- **Digital Object Identifier (DOI)**: [`10.1145/3313276.3316353`](https://doi.org/10.1145/3313276.3316353)
+- **Digital Object Identifier (DOI)**: [`10.1145/3313276.3316385`](https://doi.org/10.1145/3313276.3316385)
 - **arXiv Record**: [`arXiv:1811.01816`](https://arxiv.org/abs/1811.01816)
-- **Canonical URL**: [https://doi.org/10.1145/3313276.3316353](https://doi.org/10.1145/3313276.3316353)
+- **Canonical URL**: [https://doi.org/10.1145/3313276.3316385](https://doi.org/10.1145/3313276.3316385)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `High-Dimensional Expanders & Matroids`
@@ -2524,9 +2524,9 @@
 - **Full Authors**: Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, Sushant Sachdeva
 - **Year**: 2022
 - **Archival Venue**: *Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2022), pp. 612-623*
-- **Digital Object Identifier (DOI)**: [`10.1109/FOCS54479.2022.00064`](https://doi.org/10.1109/FOCS54479.2022.00064)
+- **Digital Object Identifier (DOI)**: [`10.1109/FOCS54457.2022.00064`](https://doi.org/10.1109/FOCS54457.2022.00064)
 - **arXiv Record**: [`arXiv:2203.00674`](https://arxiv.org/abs/2203.00674)
-- **Canonical URL**: [https://doi.org/10.1109/FOCS54479.2022.00064](https://doi.org/10.1109/FOCS54479.2022.00064)
+- **Canonical URL**: [https://doi.org/10.1109/FOCS54457.2022.00064](https://doi.org/10.1109/FOCS54457.2022.00064)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `Continuous Graph Algorithms`
@@ -2583,9 +2583,9 @@
 - **Full Authors**: Anthony Leverrier, Gilles Zémor
 - **Year**: 2022
 - **Archival Venue**: *Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2022), pp. 382-393*
-- **Digital Object Identifier (DOI)**: [`10.1109/FOCS54479.2022.00043`](https://doi.org/10.1109/FOCS54479.2022.00043)
+- **Digital Object Identifier (DOI)**: [`10.1109/FOCS54457.2022.00117`](https://doi.org/10.1109/FOCS54457.2022.00117)
 - **arXiv Record**: [`arXiv:2202.13641`](https://arxiv.org/abs/2202.13641)
-- **Canonical URL**: [https://doi.org/10.1109/FOCS54479.2022.00043](https://doi.org/10.1109/FOCS54479.2022.00043)
+- **Canonical URL**: [https://doi.org/10.1109/FOCS54457.2022.00117](https://doi.org/10.1109/FOCS54457.2022.00117)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `Quantum Information & Coding Theory`
@@ -2628,9 +2628,9 @@
 - **Full Authors**: Martín Farach-Colton, Andrew Krapivin, William Kuszmaul
 - **Year**: 2024
 - **Archival Venue**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 820-831*
-- **Digital Object Identifier (DOI)**: [`10.1109/FOCS60901.2024.00082`](https://doi.org/10.1109/FOCS60901.2024.00082)
+- **Digital Object Identifier (DOI)**: [`10.1109/FOCS61266.2024.00045`](https://doi.org/10.1109/FOCS61266.2024.00045)
 - **arXiv Record**: [`arXiv:2501.02305`](https://arxiv.org/abs/2501.02305)
-- **Canonical URL**: [https://doi.org/10.1109/FOCS60901.2024.00082](https://doi.org/10.1109/FOCS60901.2024.00082)
+- **Canonical URL**: [https://doi.org/10.1109/FOCS61266.2024.00045](https://doi.org/10.1109/FOCS61266.2024.00045)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `Data Structures & Hash Tables`
@@ -2658,9 +2658,9 @@
 - **Full Authors**: Jeremy T. Fineman
 - **Year**: 2024
 - **Archival Venue**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 583-594*
-- **Digital Object Identifier (DOI)**: [`10.1145/3618260.3649743`](https://doi.org/10.1145/3618260.3649743)
+- **Digital Object Identifier (DOI)**: [`10.1145/3618260.3649614`](https://doi.org/10.1145/3618260.3649614)
 - **arXiv Record**: [`arXiv:2311.02520`](https://arxiv.org/abs/2311.02520)
-- **Canonical URL**: [https://doi.org/10.1145/3618260.3649743](https://doi.org/10.1145/3618260.3649743)
+- **Canonical URL**: [https://doi.org/10.1145/3618260.3649614](https://doi.org/10.1145/3618260.3649614)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `Strongly Polynomial Graph Algorithms`
@@ -2688,9 +2688,9 @@
 - **Full Authors**: Monika Henzinger, Jason Li, Satish Rao, Di Wang
 - **Year**: 2024
 - **Archival Venue**: *Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2024), pp. 2933-2946*
-- **Digital Object Identifier (DOI)**: [`10.1137/1.9781611977912.105`](https://doi.org/10.1137/1.9781611977912.105)
+- **Digital Object Identifier (DOI)**: [`10.1137/1.9781611977912.111`](https://doi.org/10.1137/1.9781611977912.111)
 - **arXiv Record**: [`arXiv:2311.02526`](https://arxiv.org/abs/2311.02526)
-- **Canonical URL**: [https://doi.org/10.1137/1.9781611977912.105](https://doi.org/10.1137/1.9781611977912.105)
+- **Canonical URL**: [https://doi.org/10.1137/1.9781611977912.111](https://doi.org/10.1137/1.9781611977912.111)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `Deterministic Graph Algorithms`
@@ -2718,9 +2718,9 @@
 - **Full Authors**: Josh Alman, Ran Duan, Virginia Vassilevska Williams, Yinzhan Xu, Zixuan Xu, Renfei Zhou
 - **Year**: 2025
 - **Archival Venue**: *Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025) (Preprint: April 2024)*
-- **Digital Object Identifier (DOI)**: [`10.1137/1.9781611978322.8`](https://doi.org/10.1137/1.9781611978322.8)
+- **Digital Object Identifier (DOI)**: [`10.1137/1.9781611978322.63`](https://doi.org/10.1137/1.9781611978322.63)
 - **arXiv Record**: [`arXiv:2404.16349`](https://arxiv.org/abs/2404.16349)
-- **Canonical URL**: [https://arxiv.org/abs/2404.16349](https://arxiv.org/abs/2404.16349)
+- **Canonical URL**: [https://doi.org/10.1137/1.9781611978322.63](https://doi.org/10.1137/1.9781611978322.63)
 - **Publication Type**: `Preprint`
 - **Theoretical Epistemology**: `Recent Theoretical Breakthrough`
 - **Subject Category**: `Algebraic Complexity & Matrix Multiplication`
@@ -2748,7 +2748,7 @@
 - **Full Authors**: Ryan Williams
 - **Year**: 2025
 - **Archival Venue**: *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025) (Preprint: Nov 2024)*
-- **Digital Object Identifier (DOI)**: [`10.1145/3704810.3706038`](https://doi.org/10.1145/3704810.3706038)
+- **Digital Object Identifier (DOI)**: [`10.1145/3717823.3718225`](https://doi.org/10.1145/3717823.3718225)
 - **arXiv Record**: [`arXiv:2411.02555`](https://arxiv.org/abs/2411.02555)
 - **Canonical URL**: [https://arxiv.org/abs/2411.02555](https://arxiv.org/abs/2411.02555)
 - **Publication Type**: `Preprint`
@@ -3086,9 +3086,9 @@
 - **Full Authors**: Shuichi Hirahara, Naoto Ohsaka
 - **Year**: 2024
 - **Archival Venue**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), pp. 1109-1120*
-- **Digital Object Identifier (DOI)**: [`10.1145/3618260.3649646`](https://doi.org/10.1145/3618260.3649646)
+- **Digital Object Identifier (DOI)**: [`10.1145/3618260.3649667`](https://doi.org/10.1145/3618260.3649667)
 - **arXiv Record**: [`arXiv:2401.00474`](https://arxiv.org/abs/2401.00474)
-- **Canonical URL**: [https://doi.org/10.1145/3618260.3649646](https://doi.org/10.1145/3618260.3649646)
+- **Canonical URL**: [https://doi.org/10.1145/3618260.3649667](https://doi.org/10.1145/3618260.3649667)
 - **Publication Type**: `Peer-Reviewed`
 - **Theoretical Epistemology**: `Proven Theorem`
 - **Subject Category**: `Hardness of Approximation & PCPs`

@@ -1344,6 +1344,74 @@ class TestPracticalProjects(unittest.TestCase):
         self.assertTrue(ok_uf)
         self.assertTrue(toric.is_logical_identity(res_uf))
 
+    def test_randnla_sketch_engine(self):
+        rnla_path = ROOT / "workspace" / "projects" / "07-randnla-sketch-engine" / "project.py"
+        if not rnla_path.exists():
+            self.skipTest("07-randnla-sketch-engine/project.py missing")
+        rnla_mod = _load_mod("mod_project_07_randnla", rnla_path)
+
+        # 1. Count-Sketch inner product estimation
+        u = [float((i % 7) - 3) * 0.5 for i in range(120)]
+        v = [float(((i * 3) % 5) - 2) * 0.4 for i in range(120)]
+        exact_dot = rnla_mod.dot(u, v)
+        estimates = [
+            rnla_mod.CountSketchEmbedder(120, 48, seed=s).estimate_inner_product(u, v)
+            for s in range(1, 121)
+        ]
+        mean_est = sum(estimates) / len(estimates)
+        self.assertLess(abs(mean_est - exact_dot), 1.5)
+
+        # 2. Fast Walsh-Hadamard Transform Parseval norm preservation
+        x = [math.sin(0.3 * i + 0.1) for i in range(64)]
+        norm_sq_x = rnla_mod.dot(x, x)
+        y = rnla_mod.SRHTEmbedder.fwht_inplace(x[:])
+        norm_sq_y = rnla_mod.dot(y, y)
+        self.assertAlmostEqual(norm_sq_y, 64.0 * norm_sq_x, places=9)
+
+        # 3. Sketched OLS residual bound
+        A, b, _ = rnla_mod._generate_overdetermined_ols_instance(m=600, d=8, noise_std=0.05, seed=11)
+        exact_ols = rnla_mod.solve_exact_ols_qr(A, b)
+        cs_ols = rnla_mod.solve_sketched_ols(A, b, sketch_dim=140, method="countsketch", seed=42)
+        self.assertLessEqual(cs_ols.residual_norm, 1.15 * exact_ols.residual_norm)
+
+        # 4. Randomized SVD Eckart-Young bound
+        spiked = rnla_mod._generate_spiked_matrix(m=48, n=32, rank=4, tail_decay=0.35, seed=23)
+        exact_spec, exact_frob = rnla_mod.eckart_young_errors(spiked, 4)
+        rsvd = rnla_mod.randomized_svd(spiked, target_rank=4, oversampling=6, power_iterations=2, seed=7)
+        self.assertLessEqual(rsvd.spectral_error(spiked), 1.02 * exact_spec + 1e-9)
+
+    def test_wcoj_triangle_query_engine(self):
+        wcoj_path = ROOT / "workspace" / "projects" / "08-wcoj-triangle-query-engine" / "project.py"
+        if not wcoj_path.exists():
+            self.skipTest("08-wcoj-triangle-query-engine/project.py missing")
+        wcoj_mod = _load_mod("mod_project_08_wcoj", wcoj_path)
+
+        # 1. Directed K4 triangle query: 24 triangles, 0 intermediates in WCOJ
+        k4_edges = [(u, v) for u in range(4) for v in range(4) if u != v]
+        w_res, w_m = wcoj_mod.triangle_query_wcoj(k4_edges, k4_edges, k4_edges)
+        b_res, _ = wcoj_mod.triangle_query_binary_hash(k4_edges, k4_edges, k4_edges)
+        self.assertEqual(len(w_res), 24)
+        self.assertEqual(set(w_res), set(b_res))
+        self.assertEqual(w_m.intermediate_tuples_materialized, 0)
+
+        # 2. Adversarial star graph zero-intermediate guarantee vs binary join blowup
+        star_edges = wcoj_mod.build_adversarial_star_graph(num_leaves=80)
+        w_star, wm_star = wcoj_mod.triangle_query_wcoj(star_edges, star_edges, star_edges)
+        b_star, bm_star = wcoj_mod.triangle_query_binary_hash(star_edges, star_edges, star_edges)
+        self.assertEqual(w_star, [])
+        self.assertEqual(wm_star.intermediate_tuples_materialized, 0)
+        self.assertGreaterEqual(bm_star.intermediate_tuples_materialized, 80 * 80)
+
+        # 3. AGM fractional edge cover LP bound calculation
+        agm, cover = wcoj_mod.compute_agm_bound(
+            ["A", "B", "C"],
+            [("R", ["A", "B"], 100), ("S", ["B", "C"], 400), ("T", ["A", "C"], 900)],
+        )
+        self.assertAlmostEqual(agm, 6000.0, places=4)
+        self.assertAlmostEqual(cover["R"], 0.5, places=4)
+        self.assertAlmostEqual(cover["S"], 0.5, places=4)
+        self.assertAlmostEqual(cover["T"], 0.5, places=4)
+
 class TestStage04ResearchFrontier(unittest.TestCase):
     def test_frontier_paper_replications(self):
         rep_path = ROOT / "04-research-frontier" / "frontier_replications.py"

@@ -6,6 +6,7 @@
 
 ---
 
+<a id="problem-1"></a>
 ### Problem 1: The Magic Index Problem
 - **Difficulty**: `Level 0`
 - **Learning Objectives**: Formulate binary search invariants over monotone integer differences.
@@ -25,6 +26,7 @@ Consider the difference $g(i) = A[i] - i$. If $A[i] > i$, then $g(i) > 0$. Since
 
 ---
 
+<a id="problem-2"></a>
 ### Problem 2: First Zero in a Monotone Binary Array
 - **Difficulty**: `Level 1`
 - **Learning Objectives**: Apply binary search on monotone bit strings and formulate recurrence relations.
@@ -42,6 +44,7 @@ Define predicate $P(i) = (A[i] == 0)$. This predicate is monotone non-decreasing
 
 ---
 
+<a id="problem-3"></a>
 ### Problem 3: Integer Square Root via Bisection
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Search the solution space using binary search on monotone numerical predicates.
@@ -59,6 +62,7 @@ The search space is $[0, n]$. The predicate $k^2 \le n$ is monotonically non-inc
 
 ---
 
+<a id="problem-4"></a>
 ### Problem 4: Element Out of Place in Almost-Sorted Array
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Exploit localized invariants in divide-and-conquer binary search.
@@ -76,6 +80,7 @@ Compare $A[mid]$ with $A[0]$ and $A[n-1]$, or check whether the left half $[0 \d
 
 ---
 
+<a id="problem-5"></a>
 ### Problem 5: Linear-Time Sorting of Calendar Dates
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Apply Radix Sort / Counting Sort to structured compound keys.
@@ -93,6 +98,7 @@ Dates have 3 hierarchical components: Day (1-31), Month (1-12), Year (1900-2099)
 
 ---
 
+<a id="problem-6"></a>
 ### Problem 6: Unimodal Array Peak Location
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Prove gradient-based divide-and-conquer bisection.
@@ -110,6 +116,7 @@ Inspect $A[mid]$ and $A[mid + 1]$. If $A[mid] < A[mid+1]$, the peak must lie str
 
 ---
 
+<a id="problem-7"></a>
 ### Problem 7: Scientific Notation Numbers Sorting
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Decompose composite numerical representations and apply Radix Sort.
@@ -128,6 +135,7 @@ Compare two scientific numbers: $a_1.b_1 \times 10^{c_1}$ vs $a_2.b_2 \times 10^
 
 ---
 
+<a id="problem-8"></a>
 ### Problem 8: Categorizing Movies by Genre with Few Classes
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Apply Counting Sort / Dutch National Flag partitioning when the alphabet size $K \ll n$.
@@ -145,6 +153,7 @@ Make a first pass over the array to collect all distinct genres and assign each 
 
 ---
 
+<a id="problem-9"></a>
 ### Problem 9: Majority Element via Divide and Conquer
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Design a divide-and-conquer recurrence and verify candidates without hash tables.
@@ -163,6 +172,7 @@ Divide $A$ into halves $A_L$ and $A_R$. If a majority element exists in $A$, it 
 
 ---
 
+<a id="problem-10"></a>
 ### Problem 10: Optimizing Divide-and-Conquer Recurrences
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Manipulate Master Theorem parameters to beat benchmark asymptotic complexities.
@@ -183,6 +193,7 @@ The critical exponent is $\log_4 A$. For the complexity to be $O(n^{\log_4 A})$ 
 
 ---
 
+<a id="problem-11"></a>
 ### Problem 11: Constant-Time Interval Frequency Queries
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Combine Counting Sort histograms with prefix sums for $O(1)$ range queries.
@@ -204,6 +215,7 @@ The cumulative count array $C$ from Counting Sort satisfies $C[x] = |\{i : A[i] 
 
 ---
 
+<a id="problem-12"></a>
 ### Problem 12: The Nuts and Bolts Matching Problem
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Adapt Quicksort partitioning to bipartite comparison models.
@@ -224,6 +236,7 @@ Pick a random bolt $B$ as a pivot. Partition all nuts into three sets: smaller t
 
 ---
 
+<a id="problem-13"></a>
 ### Problem 13: Sorting $n$ Presorted Elements with $f(n)$ Unsorted Appended
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Choose adaptive sorting strategies based on perturbation functions.
@@ -245,6 +258,7 @@ Strategy B: Insert each of the $f(n)$ elements into the sorted array one-by-one 
 
 ---
 
+<a id="problem-14"></a>
 ### Problem 14: In-Place Interleaving Array Permutation
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Develop in-place divide-and-conquer array block permutations without auxiliary memory.
@@ -269,6 +283,7 @@ Divide the left half into $C_{\text{left}}, C_{\text{right}}$ and the right half
 
 ---
 
+<a id="problem-15"></a>
 ### Problem 15: Optimal Group Testing & Information Lower Bound
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Apply decision tree information theory to combinatorial group testing.

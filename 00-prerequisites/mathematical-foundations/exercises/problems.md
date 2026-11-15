@@ -6,6 +6,7 @@
 
 ---
 
+<a id="problem-1"></a>
 ### Problem 1: Quantifier Negation and Asymptotic Counterexamples
 - **Difficulty**: `Level 0`
 - **Learning Objectives**: Apply De Morgan's laws to nested quantifiers and negate the formal definition of Big-$O$.
@@ -29,6 +30,7 @@ For part 2, given arbitrary $c > 0$ and $n_0 \in \mathbb{N}$, use the fact that 
 
 ---
 
+<a id="problem-2"></a>
 ### Problem 2: Master Theorem Classification Drill
 - **Difficulty**: `Level 1`
 - **Learning Objectives**: Apply the three cases of the Master Theorem (and its logarithmic extension) to standard divide-and-conquer recurrences.
@@ -48,6 +50,7 @@ Compute $\log_b a$ for each: $\log_3 9 = 2$, $\log_2 8 = 3$, $\log_2 5 \approx 2
 
 ---
 
+<a id="problem-3"></a>
 ### Problem 3: Contraposition and Graph Degree Parity
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Construct direct and contrapositive proofs on discrete structures.
@@ -64,6 +67,7 @@ For part 2, what is the set of possible degrees $\{0, 1, \dots, n-1\}$ in a simp
 
 ---
 
+<a id="problem-4"></a>
 ### Problem 4: Beating Strassen's Matrix Multiplication
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Use the Master Theorem to determine parameter thresholds when designing divide-and-conquer algorithms (adapted from FIUBA AyED Guide 2.15).
@@ -85,6 +89,7 @@ Compare the critical exponent $\log_4 A$ with Strassen's exponent $\log_2 7$. Re
 
 ---
 
+<a id="problem-5"></a>
 ### Problem 5: Inductive Strengthening in Substitution Proofs
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Diagnose why naive substitution fails when proving tight bounds on recurrences and fix the proof by subtracting lower-order terms.
@@ -103,6 +108,7 @@ Substitute the inductive hypothesis $T(\lfloor n/2 \rfloor) \le c (n/2)^2 - d(n/
 
 ---
 
+<a id="problem-6"></a>
 ### Problem 6: Loop Invariant for Binary Exponentiation
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Formulate and prove a 3-part Loop Invariant (Initialization, Maintenance, Termination) for a logarithmic-time iterative algorithm.
@@ -133,6 +139,7 @@ Track the quantity $\text{result} \cdot \text{base}^{\text{exp}}$ before and aft
 
 ---
 
+<a id="problem-7"></a>
 ### Problem 7: Structural Induction on Binary Trees and Recurrence Height Bounds
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Prove structural identities on arbitrary rooted binary trees via structural induction.
@@ -157,6 +164,7 @@ Every node in $L$ and $R$ has its depth increased by $1$. Therefore $E(T) = E(L)
 
 ---
 
+<a id="problem-8"></a>
 ### Problem 8: Amortized Analysis of a Two-Stack Queue and Multi-Pop Stack
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Design potential functions $\Phi(D_i)$ to prove $O(1)$ amortized bounds when individual operations take $\Theta(n)$ worst-case time.
@@ -180,6 +188,7 @@ Set $\Phi(S_{\text{in}}, S_{\text{out}}) = 2 |S_{\text{in}}|$. Verify that $\Phi
 
 ---
 
+<a id="problem-9"></a>
 ### Problem 9: Logarithmic Gaps and Change-of-Variables Recurrences
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Solve recurrences that fall into the logarithmic gap between Master Theorem cases or have variable-exponent arguments like $T(\sqrt{n})$.
@@ -202,6 +211,7 @@ For (3), substitute $m = \log_2 n$ (so $n = 2^m$ and $\sqrt{n} = 2^{m/2}$) and d
 
 ---
 
+<a id="problem-10"></a>
 ### Problem 10: Indicator Random Variables — Hat-Check and Coupon Collector
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Use indicator random variables and geometric distributions to analyze classical randomized processes.
@@ -222,6 +232,7 @@ For Coupon Collector, decompose $T = \sum_{k=1}^n T_k$, where $T_k$ is the numbe
 
 ---
 
+<a id="problem-11"></a>
 ### Problem 11: Amortized Dynamic Table Expansion and Contraction without Thrashing
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Diagnose pathological thrashing in dynamic arrays and prove $O(1)$ amortized bounds for combined insertion and deletion using a piecewise potential function.
@@ -247,6 +258,7 @@ For part 2, verify all transitions: (a) insertion when $\alpha < 1/2$, (b) inser
 
 ---
 
+<a id="problem-12"></a>
 ### Problem 12: Akra-Bazzi Method and Unbalanced Quicksort Partitions
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Apply the Akra-Bazzi theorem and recursion-tree depth bounds to unbalanced divide-and-conquer recurrences.
@@ -274,6 +286,7 @@ For part 2, substitute the ansatz $T(n) \approx A n \log_2 n$ into $T(n) = T(\al
 
 ---
 
+<a id="problem-13"></a>
 ### Problem 13: Probability Amplification via Multiplicative Chernoff Bounds
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Prove that repeating a biased Monte Carlo algorithm $O(\log(1/\delta))$ times and taking the majority vote amplifies success probability to $1 - \delta$.
@@ -299,6 +312,7 @@ Let $X_i = \mathbb{I}\{\text{run } i \text{ is correct}\}$. Then $\mu = \mathbb{
 
 ---
 
+<a id="problem-14"></a>
 ### Problem 14: Positive Semidefinite Matrices and the Graph Laplacian Quadratic Form
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Prove the fundamental spectral identity of the Graph Laplacian $L = D - A$ and characterize the multiplicity of its zero eigenvalue.
@@ -324,6 +338,7 @@ For part 3, notice that $Lx = 0 \implies x^\top L x = 0 \implies \sum_{\{i,j\}\i
 
 ---
 
+<a id="problem-15"></a>
 ### Problem 15: Max-Load Balls-into-Bins Concentration Bound
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Combine union bounds and multiplicative Chernoff / binomial tail bounds to prove the classic $\Theta\left(\frac{\log n}{\log \log n}\right)$ maximum load of random hashing.

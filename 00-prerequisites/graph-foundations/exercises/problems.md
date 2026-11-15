@@ -6,6 +6,7 @@
 
 ---
 
+<a id="problem-1"></a>
 ### Problem 1: Handshaking Parity & Representation Space
 - **Difficulty**: `Level 0`
 - **Learning Objectives**: Apply the Handshaking Lemma, count degrees, and analyze space-time trade-offs between adjacency matrices and adjacency lists.
@@ -29,6 +30,7 @@ In the Adjacency Matrix, $|V|^2 = (2 \times 10^6)^2 = 4 \times 10^{12}$ bytes. C
 
 ---
 
+<a id="problem-2"></a>
 ### Problem 2: BFS Level Traversal & Exact Distance Filtering
 - **Difficulty**: `Level 1`
 - **Learning Objectives**: Execute BFS step-by-step and implement distance filtering.
@@ -46,6 +48,7 @@ BFS explores vertices in order of increasing distance. Can you stop early once t
 
 ---
 
+<a id="problem-3"></a>
 ### Problem 3: Two-Bus Student Assignment (Bipartite 2-Coloring)
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Model mutual animosity as an undirected graph and apply 2-coloring to detect bipartiteness or certify odd cycles.
@@ -64,6 +67,7 @@ This is the graph 2-coloring problem. The graph may be disconnected; ensure you 
 
 ---
 
+<a id="problem-4"></a>
 ### Problem 4: Deadlock Cycle Extraction in Microservices
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Detect and reconstruct a simple directed cycle using DFS edge classification.
@@ -82,6 +86,7 @@ Use 3-color DFS (`UNVISITED`, `VISITING`, `VISITED`). When a neighbor in state `
 
 ---
 
+<a id="problem-5"></a>
 ### Problem 5: Curriculum Semester Planning via Topological Generations
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Compute parallel topological generations (longest path in DAG) using Kahn's algorithm.
@@ -101,6 +106,7 @@ Modify Kahn's algorithm: process vertices level-by-level (like a BFS batch) rath
 
 ---
 
+<a id="problem-6"></a>
 ### Problem 6: Alien Dictionary Alphabet Ordering
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Deduce lexicographical precedence constraints and perform topological sorting.
@@ -119,6 +125,7 @@ Compare adjacent words $w_i$ and $w_{i+1}$. Find the first character where they 
 
 ---
 
+<a id="problem-7"></a>
 ### Problem 7: Network Diameter & Six Degrees of Separation
 - **Difficulty**: `Level 2`
 - **Learning Objectives**: Compute all-pairs unweighted shortest paths and evaluate network diameter.
@@ -140,6 +147,7 @@ Run BFS from every vertex $u \in V$. Each BFS takes $O(V + E)$ time.
 
 ---
 
+<a id="problem-8"></a>
 ### Problem 8: Shortest Path with $K=2$ Quantum Leaps (Multi-Layer Graph)
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Construct a layered state-space graph to solve constrained shortest path problems.
@@ -159,6 +167,7 @@ Define state $(u, k)$ where $u \in V$ is the current city and $k \in \{0, 1, 2\}
 
 ---
 
+<a id="problem-9"></a>
 ### Problem 9: Minimum Spanning Tree with Mandatory Edges
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Modify Kruskal's algorithm and apply the Cut and Cycle properties to satisfy hard constraints.
@@ -178,6 +187,7 @@ Initialize Kruskal's Union-Find structure by pre-unifying the endpoints of all e
 
 ---
 
+<a id="problem-10"></a>
 ### Problem 10: Archipelago Shortest Waypoint Path
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Compose shortest path queries and handle intermediate waypoints.
@@ -196,6 +206,7 @@ The optimal route from $I$ to $F$ via $K$ is the concatenation of the shortest p
 
 ---
 
+<a id="problem-11"></a>
 ### Problem 11: Mother Vertex in Linear Time $O(V + E)$
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Exploit DFS finishing times and the Condensation DAG to locate a global source vertex.
@@ -214,6 +225,7 @@ Consider the vertex $v^*$ that finishes **last** in a full DFS traversal of $G$.
 
 ---
 
+<a id="problem-12"></a>
 ### Problem 12: Arbitrage Detection in Foreign Exchange
 - **Difficulty**: `Level 4`
 - **Learning Objectives**: Transform a multiplicative optimization problem into an additive shortest path problem with negative cycles.
@@ -236,6 +248,7 @@ Taking the logarithm: $\prod R > 1 \iff \sum \log R > 0 \iff \sum (-\log R) < 0$
 
 ---
 
+<a id="problem-13"></a>
 ### Problem 13: Keystone Species in Ecosystem Food Webs
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Detect articulation points and bridges in ecological interaction networks.
@@ -253,6 +266,7 @@ Use the Hopcroft-Tarjan low-link criteria for articulation points and bridges. C
 
 ---
 
+<a id="problem-14"></a>
 ### Problem 14: Minimum Edge Reversals to Reach Destination
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Apply 0-1 BFS / Dijkstra on dual-weight auxiliary graphs.
@@ -271,6 +285,7 @@ For every original edge $(u, v) \in E$, create edge $u \to v$ with weight 0 and 
 
 ---
 
+<a id="problem-15"></a>
 ### Problem 15: Shortest Paths with Weights $\{1, 2\}$ in $O(V + E)$ Time
 - **Difficulty**: `Level 5`
 - **Learning Objectives**: Specialize Dijkstra / BFS for small integer edge weights (Dial's algorithm).

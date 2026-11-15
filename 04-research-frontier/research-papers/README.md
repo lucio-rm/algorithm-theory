@@ -498,7 +498,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Authors**: Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, and Florian Speelman
 - **Year**: 2014
 - **Venue**: *Proceedings of the 46th Annual ACM Symposium on Theory of Computing (STOC 2014)*, pp. 859–868
-- **DOI / Identifier**: `DOI:10.1145/2591796.2591866`
+- **DOI / Identifier**: `DOI:10.1145/2591796.2591874`
 - **Publication Status**: `Peer-Reviewed Conference`
 - **Research Area**: Space-Bounded Computation & Reversible Computing
 - **Main Contribution**: Formulates the **Catalytic Space** model, proving that a Turing machine equipped with $O(\log n)$ clean working space and a large $n^{O(1)}$-sized catalytic tape containing arbitrary data can compute all of $\text{TC}^1$ (logarithmic depth threshold circuits), provided the catalytic tape is restored to its exact initial state upon completion.
@@ -554,7 +554,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Authors**: Nima Anari, Shayan Oveis Gharan, and Cynthia Vinzant
 - **Year**: 2019
 - **Venue**: *Proceedings of the 51st Annual ACM Symposium on Theory of Computing (STOC 2019)*, pp. 85–96
-- **DOI / Identifier**: `DOI:10.1145/3313276.3316353`
+- **DOI / Identifier**: `DOI:10.1145/3313276.3316385`
 - **Publication Status**: `Peer-Reviewed Conference`
 - **Research Area**: High-Dimensional Expanders & Matroid Theory
 - **Main Contribution**: Solves Mason's 1972 conjecture by proving that the generating polynomials of matroid independent sets are completely log-concave, establishing that the natural exchange walk on bases of any matroid mixes in polynomial time via local-to-global spectral expansion.
@@ -606,7 +606,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Authors**: Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, and Sushant Sachdeva
 - **Year**: 2022
 - **Venue**: *Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2022)*, pp. 612–623
-- **DOI / Identifier**: `DOI:10.1109/FOCS54479.2022.00064`
+- **DOI / Identifier**: `DOI:10.1109/FOCS54457.2022.00064`
 - **Publication Status**: `Peer-Reviewed Conference`
 - **Research Area**: Combinatorial Optimization, Interior Point Methods & Dynamic Graphs
 - **Main Contribution**: Solves exact Maximum Flow and Minimum-Cost Flow in **almost-linear time** $O(m^{1+o(1)} \log U)$, smashing the $\Omega(m \sqrt{n})$ and $O(m^{4/3})$ barriers via $\ell_1$-norm Interior Point Methods, dynamic min-ratio cycle data structures, and $\ell_1$-expander decompositions (2022 FOCS Best Paper Award).
@@ -632,7 +632,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Authors**: Monika Henzinger, Jason Li, Satish Rao, and Di Wang
 - **Year**: 2024
 - **Venue**: *Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2024)*, pp. 2933–2946
-- **DOI / Identifier**: `DOI:10.1137/1.9781611977912.105`
+- **DOI / Identifier**: `DOI:10.1137/1.9781611977912.111`
 - **Publication Status**: `Peer-Reviewed Conference`
 - **Research Area**: Deterministic Graph Algorithms & Network Cuts
 - **Main Contribution**: Achieves the first **deterministic near-linear time algorithm** for computing the global minimum cut in weighted undirected graphs in $O(m^{1+o(1)})$ time, completely derandomizing Karger's 1996 randomized algorithm via deterministic expander decompositions and non-crossing cut packings.
@@ -645,7 +645,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Authors**: Jeremy T. Fineman
 - **Year**: 2024
 - **Venue**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024)*, pp. 583–594
-- **DOI / Identifier**: `DOI:10.1145/3618260.3649743`
+- **DOI / Identifier**: `DOI:10.1145/3618260.3649614`
 - **Publication Status**: `Peer-Reviewed Conference`
 - **Research Area**: Combinatorial Optimization & Strongly Polynomial Graph Algorithms
 - **Main Contribution**: Breaks Bellman-Ford's 66-year-old $O(mn)$ bound for Single-Source Shortest Paths with **arbitrary real weights** in the comparison-addition model, achieving strongly polynomial $\tilde{O}(mn^{8/9})$ time via fractional hop-reduction, eliminating the dependence on weight bit-length $W$.
@@ -658,7 +658,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Authors**: James Cook and Ian Mertz
 - **Year**: 2024
 - **Venue**: *Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024)*, pp. 783–794
-- **DOI / Identifier**: `DOI:10.1145/3618260.3649662`
+- **DOI / Identifier**: `DOI:10.1145/3618260.3649664`
 - **Publication Status**: `Peer-Reviewed Conference`
 - **Research Area**: Space Complexity & Catalytic Computing
 - **Main Contribution**: Disproves the Cook-McKenzie-Wehr-Braverman-Santhanam conjecture on the Tree Evaluation Problem (TreeEval), proving that height-$h$ trees over alphabet $[k]$ can be evaluated in $O(h \log k)$ space with catalytic registers, placing TreeEval in catalytic logspace and establishing sublinear-space simulations (2024 STOC Best Paper Award).
@@ -710,7 +710,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Authors**: Michael A. Bender, Martin Farach-Colton, Andrew Kuszmaul, William Kuszmaul, and Bradley C. Kuszmaul (with Jerry Li and Zhiyu Liu)
 - **Year**: 2024
 - **Venue**: *Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024)*, pp. 820–831
-- **DOI / Identifier**: `DOI:10.1109/FOCS60901.2024.00082`
+- **DOI / Identifier**: `DOI:10.1109/FOCS61266.2024.00045`
 - **Publication Status**: `Peer-Reviewed Conference`
 - **Research Area**: Data Structures & Hash Tables
 - **Main Contribution**: Disproves Yao's 1985 Uniform Probing Conjecture by introducing **Elastic Hashing**, an open-addressing hash table that does not move or reorder existing elements and achieves $O(1)$ expected retrieval and $O(\log \delta^{-1})$ worst-case insertion time at fullness $1 - \delta$, beating uniform probing's $\Omega(\delta^{-1})$ worst-case bound.
@@ -762,23 +762,23 @@ The 52 landmark papers are organized chronologically and by research subdomain b
 | **[33]** | Daskalakis, Goldberg & Papadimitriou | 2009 | Algorithmic Game Theory | PPAD-Completeness of Nash Equilibrium | `DOI:10.1137/070699652` |
 | **[34]** | Valiant (Holographic Algorithms) | 2008 | Counting Complexity | Matchgates & Pfaffian Cancellations | `DOI:10.1137/070682575` |
 | **[35]** | Williams (NEXP not in ACC0) | 2014 | Circuit Lower Bounds | Algorithmic Method & Fast SAT Solvers | `DOI:10.1145/2556647` |
-| **[36]** | Buhrman et al. (Catalytic Computing) | 2014 | Space Complexity | Reversible Scratchpad Arithmetic | `DOI:10.1145/2591796.2591866` |
+| **[36]** | Buhrman et al. (Catalytic Computing) | 2014 | Space Complexity | Reversible Scratchpad Arithmetic | `DOI:10.1145/2591796.2591874` |
 | **[37]** | Backurs & Indyk (Edit Distance SETH) | 2015 | Fine-Grained Complexity | Orthogonal Vectors to String Alignments | `DOI:10.1145/2746539.2746612` |
 | **[38]** | Cohen et al. (Geometric Median) | 2016 | Continuous Optimization | Stochastic Interior Point Methods | `DOI:10.1145/2897518.2897647` |
 | **[39]** | Bürgisser, Ikenmeyer & Panova (GCT) | 2019 | Algebraic Complexity | Plethysm & Non-Occurrence Barriers | `DOI:10.1090/jams/911` |
-| **[40]** | Anari et al. (Log-Concave Matroids) | 2019 | High-Dimensional Expanders | Completely Log-Concave Polynomials | `DOI:10.1145/3313276.3316353` |
+| **[40]** | Anari et al. (Log-Concave Matroids) | 2019 | High-Dimensional Expanders | Completely Log-Concave Polynomials | `DOI:10.1145/3313276.3316385` |
 | **[41]** | Liu & Pass (OWFs & Kolmogorov) | 2020 | Meta-Complexity | $K^t$ Hardness & Cryptographic Foundations | `DOI:10.1109/FOCS46700.2020.00119` |
 | **[42]** | Panteleev & Kalachev (Quantum LDPC) | 2021 | Quantum Coding Theory | Lifted Product Codes & Linear Distance | `DOI:10.1109/TIT.2022.3190140` |
 | **[43]** | Dinur et al. (Locally Testable Codes) | 2022 | Coding Theory & HDX | Left-Right Cayley Complexes | `DOI:10.1145/3519935.3520024` |
-| **[44]** | Chen et al. (Almost-Linear Min-Cost Flow) | 2022 | Continuous Graph Algorithms | $\ell_1$-IPMs & Dynamic Min-Ratio Cycles | `DOI:10.1109/FOCS54479.2022.00064` |
+| **[44]** | Chen et al. (Almost-Linear Min-Cost Flow) | 2022 | Continuous Graph Algorithms | $\ell_1$-IPMs & Dynamic Min-Ratio Cycles | `DOI:10.1109/FOCS54457.2022.00064` |
 | **[45]** | Bernstein et al. (Negative SSSP) | 2022 | Graph Algorithms | Low-Diameter Decompositions & Price Scales | `DOI:10.1109/FOCS54479.2022.00063` |
-| **[46]** | Henzinger et al. (Deterministic Min-Cut) | 2024 | Deterministic Optimization | Expander Decompositions & Non-Crossing Cuts | `DOI:10.1137/1.9781611977912.105` |
-| **[47]** | Fineman (Real-Weight Negative SSSP) | 2024 | Strongly Polynomial Graphs | Fractional Hop-Reduction & Cycles | `DOI:10.1145/3618260.3649743` |
-| **[48]** | Cook & Mertz (Tree Evaluation) | 2024 | Space-Bounded Complexity | Catalytic Register Polynomial State | `DOI:10.1145/3618260.3649662` |
+| **[46]** | Henzinger et al. (Deterministic Min-Cut) | 2024 | Deterministic Optimization | Expander Decompositions & Non-Crossing Cuts | `DOI:10.1137/1.9781611977912.111` |
+| **[47]** | Fineman (Real-Weight Negative SSSP) | 2024 | Strongly Polynomial Graphs | Fractional Hop-Reduction & Cycles | `DOI:10.1145/3618260.3649614` |
+| **[48]** | Cook & Mertz (Tree Evaluation) | 2024 | Space-Bounded Complexity | Catalytic Register Polynomial State | `DOI:10.1145/3618260.3649664` |
 | **[49]** | Haeupler et al. (Universal Dijkstra) | 2024 | Data Structures & Ordering | Instance-Optimal Comparison Sorting | `DOI:10.1109/FOCS60901.2024.00084` |
 | **[50]** | Ryan Williams (Time in Root Space) | 2025 | Space-Bounded Complexity | Catalytic DAG Simulation $\text{SPACE}[\sqrt{t \log t}]$ | `arXiv:2411.02555` |
 | **[51]** | Duan et al. (Breaking Dijkstra Barrier) | 2025 | Deterministic Graph Algorithms | Out-of-Order Boundary Relaxations | `arXiv:2411.05590` |
-| **[52]** | Bender et al. (Elastic Hashing) | 2024 | Data Structures | Non-Reordering Elastic Open Addressing | `DOI:10.1109/FOCS60901.2024.00082` |
+| **[52]** | Bender et al. (Elastic Hashing) | 2024 | Data Structures | Non-Reordering Elastic Open Addressing | `DOI:10.1109/FOCS61266.2024.00045` |
 
 ---
 
@@ -793,4 +793,12 @@ See the dedicated technical companion **[`paper-reading-notes.md`](paper-reading
 6. **Bender et al. (FOCS 2024)**: Optimal Non-Reordering Hash Tables via Elastic Hashing.
 7. **Goemans & Williamson (1995)**: Semidefinite Programming and 0.878 Max-Cut.
 8. **Spielman & Teng (STOC 2004)**: Nearly-Linear SDD Laplacian Solvers.
+
+---
+
+## 4. Doctoral Preparation & Frontier Research Dossiers (Levels 5 & 6)
+
+For doctoral-level thesis assignments and frontier open problems grounded in this primary literature:
+- **Level 5 Doctoral Assignments**: See [`../phd-pathways/level-5-doctoral-thesis-assignments.md`](../phd-pathways/level-5-doctoral-thesis-assignments.md) for 10 comprehensive doctoral thesis assignments across Tracks 1–7.
+- **Level 6 Frontier Dossiers**: See [`../open-problems/level-6-frontier-dossiers.md`](../open-problems/level-6-frontier-dossiers.md) for 10 exhaustive research dossiers investigating unresolved scientific questions following the 14-point specification.
 

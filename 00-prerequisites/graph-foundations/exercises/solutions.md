@@ -5,6 +5,7 @@
 
 ---
 
+<a id="solution-1"></a>
 ### Solution 1: Handshaking Parity & Representation Space
 
 1. **Proof of Even Number of Odd-Degree Vertices**:
@@ -40,6 +41,7 @@
 
 ---
 
+<a id="solution-2"></a>
 ### Solution 2: BFS Level Traversal & Exact Distance Filtering
 
 ```python
@@ -81,6 +83,7 @@ def vertices_at_distance_n(graph, v: Any, n: int) -> List[Any]:
 
 ---
 
+<a id="solution-3"></a>
 ### Solution 3: Two-Bus Student Assignment (Bipartite 2-Coloring)
 
 ```python
@@ -148,6 +151,7 @@ def assign_buses(
 
 ---
 
+<a id="solution-4"></a>
 ### Solution 4: Deadlock Cycle Extraction in Microservices
 
 ```python
@@ -191,6 +195,7 @@ def find_deadlock_cycle(graph) -> List[Any]:
 
 ---
 
+<a id="solution-5"></a>
 ### Solution 5: Curriculum Semester Planning via Topological Generations
 
 ```python
@@ -228,6 +233,7 @@ def curriculum_plan(graph) -> List[List[Any]]:
 
 ---
 
+<a id="solution-6"></a>
 ### Solution 6: Alien Dictionary Alphabet Ordering
 
 ```python
@@ -283,6 +289,7 @@ def alien_order(words: List[str]) -> List[str]:
 
 ---
 
+<a id="solution-7"></a>
 ### Solution 7: Network Diameter & Six Degrees of Separation
 
 ```python
@@ -322,6 +329,7 @@ def graph_diameter(graph) -> float:
 
 ---
 
+<a id="solution-8"></a>
 ### Solution 8: Shortest Path with $K=2$ Quantum Leaps (Multi-Layer Graph)
 
 1. **Graph Layering Construction**:
@@ -374,6 +382,7 @@ def delorean_shortest_path(graph, s: Any, t: Any, max_leaps: int = 2) -> float:
 
 ---
 
+<a id="solution-9"></a>
 ### Solution 9: Minimum Spanning Tree with Mandatory Edges
 
 ```python
@@ -450,6 +459,7 @@ def constrained_mst(
 
 ---
 
+<a id="solution-10"></a>
 ### Solution 10: Archipelago Shortest Waypoint Path
 
 ```python
@@ -508,6 +518,7 @@ def waypoint_shortest_path(
 
 ---
 
+<a id="solution-11"></a>
 ### Solution 11: Mother Vertex in Linear Time $O(V + E)$
 
 1. **Algorithm**:
@@ -565,6 +576,7 @@ def find_mother_vertex(graph) -> Optional[Any]:
 
 ---
 
+<a id="solution-12"></a>
 ### Solution 12: Arbitrage Detection in Foreign Exchange
 
 1. **Mathematical Transformation**:
@@ -585,6 +597,7 @@ def find_mother_vertex(graph) -> Optional[Any]:
 
 ---
 
+<a id="solution-13"></a>
 ### Solution 13: Keystone Species in Ecosystem Food Webs
 
 ```python
@@ -638,6 +651,7 @@ def find_keystone_species(graph) -> Tuple[Set[Any], List[Tuple[Any, Any]]]:
 
 ---
 
+<a id="solution-14"></a>
 ### Solution 14: Minimum Edge Reversals to Reach Destination
 
 1. **Auxiliary Graph Modeling**:
@@ -688,6 +702,7 @@ def min_edge_reversals(graph, s: Any, t: Any) -> float:
 
 ---
 
+<a id="solution-15"></a>
 ### Solution 15: Shortest Paths with Weights $\{1, 2\}$ in $O(V + E)$ Time
 
 #### Method 1: Intermediate Dummy Vertices

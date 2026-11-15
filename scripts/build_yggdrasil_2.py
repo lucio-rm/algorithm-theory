@@ -2,197 +2,133 @@
 """
 build_yggdrasil_2.py
 Constructs the full index.html with Yggdrasil 2.0 Multi-Scale Architecture.
+Intact legacy Roadmap (View B) and Timeline (View A) templates are imported
+directly from scripts/legacy_templates.py, completely eliminating circular self-scraping.
 """
 
+import ast
 import json
 import pathlib
 import sys
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+from legacy_templates import LEGACY_CSS, LEGACY_HTML, LEGACY_JS
+from verify_all_exercises import BLOCK_RE
 
 # 1. Load canonical data
 sp_path = ROOT / "data" / "study-path.json"
 tl_path = ROOT / "data" / "timeline.json"
-orig_index_path = ROOT / "index.html"
 
 study_path_raw = sp_path.read_text(encoding="utf-8")
 timeline_raw = tl_path.read_text(encoding="utf-8")
-orig_index_text = orig_index_path.read_text(encoding="utf-8")
 
 sp_data = json.loads(study_path_raw)
 tl_data = json.loads(timeline_raw)
 
-# Extract Roadmap and Timeline HTML and JS from existing index.html
-m_rm_html = re.search(r'(<!-- ==================== VIEW B: THE STUDY ROADMAP ==================== -->.*?)(?=<!-- ==================== VIEW 4: TOPIC INSPECTOR|<!-- ==================== VIEW A: THE ALGORITHMIC TIMELINE|<aside id=[\"\']topic-inspector-drawer[\"\'])', orig_index_text, re.DOTALL)
-roadmap_html = m_rm_html.group(1) if m_rm_html else ""
-
-m_tl_html = re.search(r'(<!-- ==================== VIEW A: THE ALGORITHMIC TIMELINE ==================== -->.*?)(?=<aside id=[\"\']multiverse-dossier[\"\'])', orig_index_text, re.DOTALL)
-timeline_html = m_tl_html.group(1) if m_tl_html else ""
-
-m_rm_tl_js = re.search(r'(function getNodeById\(id\) \{.*?)(?=/\* ==========================================================================\s+YGGDRASIL TREE HIERARCHICAL LAYOUT)', orig_index_text, re.DOTALL)
-roadmap_timeline_js = m_rm_tl_js.group(1) if m_rm_tl_js else ""
-
-print("Extracted Roadmap & Timeline components.")
+print("Loaded canonical study-path.json and timeline.json.")
 
 # Verified 137 Typed Relationships across 8 types loaded directly from canonical data
 RELATIONSHIPS = sp_data.get("relationships", [])
 
-# 14 Disciplines
-DISCIPLINES = [
-    {
-        "id": "03-econ", "code": "03.01", "name": "Economics & Market Design", "color": "#f59e0b", "icon": "[ECON]",
-        "rootPillar": "01-lp", "monographPath": "03-beyond-tda/branches/01-economics-and-market-design/README.md",
-        "pythonPath": "03-beyond-tda/branches/01-economics-and-market-design/market_design.py",
-        "slidesPath": "slides/beyond-tda/01-economics-and-market-design.html",
-        "description": "General equilibrium models (Arrow-Debreu), fair division (EF1, EFX), and principal-agent contract theory under moral hazard.",
-        "subBranches": ["03-econ-01-general-equilibrium-and-markets", "03-econ-02-fair-division-and-social-choice", "03-econ-03-algorithmic-contract-theory"]
-    },
-    {
-        "id": "03-agt", "code": "03.02", "name": "Algorithmic Game Theory & Mechanism Design", "color": "#eab308", "icon": "[AGT]",
-        "rootPillar": "01-lp", "monographPath": "03-beyond-tda/branches/02-algorithmic-game-theory/README.md",
-        "pythonPath": "03-beyond-tda/branches/02-algorithmic-game-theory/game_theory_algorithms.py",
-        "slidesPath": "slides/beyond-tda/02-algorithmic-game-theory.html",
-        "description": "PPAD-completeness of Nash equilibria, Price of Anarchy in selfish routing, and truthful VCG auction mechanisms.",
-        "subBranches": ["03-agt-01-strategic-games-and-equilibria", "03-agt-02-complexity-of-equilibria", "03-agt-03-price-of-anarchy-and-congestion", "03-agt-04-mechanism-design-and-auctions"]
-    },
-    {
-        "id": "03-distrib", "code": "03.03", "name": "Distributed Systems & Consensus", "color": "#f97316", "icon": "[DIST]",
-        "rootPillar": "01-flows", "monographPath": "03-beyond-tda/branches/03-distributed-systems/README.md",
-        "pythonPath": "03-beyond-tda/branches/03-distributed-systems/distributed_consensus.py",
-        "slidesPath": "slides/beyond-tda/03-distributed-systems.html",
-        "description": "FLP impossibility, Paxos and Raft State Machine Replication, PBFT consensus, and self-stabilizing networks.",
-        "subBranches": ["03-distrib-01-classical-consensus-and-smr", "03-distrib-02-byzantine-agreement-and-blockchains", "03-distrib-03-self-stabilization-and-p2p"]
-    },
-    {
-        "id": "03-quantum", "code": "03.04", "name": "Quantum Computation & Info", "color": "#a855f7", "icon": "[QTM]",
-        "rootPillar": "01-dyc", "monographPath": "03-beyond-tda/branches/04-quantum-computation/README.md",
-        "pythonPath": "03-beyond-tda/branches/04-quantum-computation/quantum_algorithms.py",
-        "slidesPath": "slides/beyond-tda/04-quantum-computation.html",
-        "description": "Quantum circuit model, Shor polynomial factoring, Grover quadratic search, CSS quantum error correction, and QMA.",
-        "subBranches": ["03-quantum-01-quantum-circuits-and-algorithms", "03-quantum-02-quantum-information-and-error-correction", "03-quantum-03-hamiltonian-complexity-and-qma"]
-    },
-    {
-        "id": "03-opt", "code": "03.05", "name": "Continuous Optimization & Manifolds", "color": "#fbbf24", "icon": "[OPT]",
-        "rootPillar": "01-lp", "monographPath": "03-beyond-tda/branches/05-continuous-optimization/README.md",
-        "pythonPath": "03-beyond-tda/branches/05-continuous-optimization/continuous_optimization.py",
-        "slidesPath": "slides/beyond-tda/05-continuous-optimization.html",
-        "description": "First-order gradient descent, Nesterov acceleration, Riemannian manifold optimization, and Wasserstein optimal transport.",
-        "subBranches": ["03-opt-01-first-order-and-interior-point", "03-opt-02-riemannian-and-information-geometry", "03-opt-03-optimal-transport-and-wasserstein"]
-    },
-    {
-        "id": "03-verif", "code": "03.06", "name": "Formal Verification & Program Logics", "color": "#3b82f6", "icon": "[VERIF]",
-        "rootPillar": "01-bt", "monographPath": "03-beyond-tda/branches/06-formal-verification/README.md",
-        "pythonPath": "03-beyond-tda/branches/06-formal-verification/verification_algorithms.py",
-        "slidesPath": "slides/beyond-tda/06-formal-verification.html",
-        "description": "CDCL SAT solving, SMT theories (DPLL(T)), abstract interpretation, model checking (LTL/CTL), and separation logic.",
-        "subBranches": ["03-verif-01-sat-smt-and-decision-procedures", "03-verif-02-abstract-interpretation-and-model-checking", "03-verif-03-program-logics-and-type-theory"]
-    },
-    {
-        "id": "03-algebra", "code": "03.07", "name": "Algebra, Number Theory & Cryptography", "color": "#6366f1", "icon": "[ALG]",
-        "rootPillar": "01-dyc", "monographPath": "03-beyond-tda/branches/07-algebraic-algorithms/README.md",
-        "pythonPath": "03-beyond-tda/branches/07-algebraic-algorithms/algebraic_algorithms.py",
-        "slidesPath": "slides/beyond-tda/07-algebraic-algorithms.html",
-        "description": "Berlekamp polynomial factorization, Lenstra-Lenstra-Lovasz (LLL) lattice basis reduction, and Learning With Errors (LWE).",
-        "subBranches": ["03-algebra-01-symbolic-computation-and-polynomials", "03-algebra-02-computational-number-theory-and-lattices", "03-algebra-03-advanced-cryptographic-primitives"]
-    },
-    {
-        "id": "03-info", "code": "03.08", "name": "Information Theory & Coding", "color": "#14b8a6", "icon": "[INF]",
-        "rootPillar": "01-greedy", "monographPath": "03-beyond-tda/branches/08-information-theory/README.md",
-        "pythonPath": "03-beyond-tda/branches/08-information-theory/information_theory.py",
-        "slidesPath": "slides/beyond-tda/08-information-theory.html",
-        "description": "Shannon entropy, Huffman coding, channel capacity, LDPC belief propagation, polar codes, and Kolmogorov complexity.",
-        "subBranches": ["03-info-01-shannon-entropy-and-source-coding", "03-info-02-channel-coding-and-capacity", "03-info-03-algorithmic-information-and-kolmogorov"]
-    },
-    {
-        "id": "03-geom", "code": "03.09", "name": "Computational Geometry & TDA", "color": "#84cc16", "icon": "[GEOM]",
-        "rootPillar": "01-dyc", "monographPath": "03-beyond-tda/branches/09-computational-geometry/README.md",
-        "pythonPath": "03-beyond-tda/branches/09-computational-geometry/computational_geometry.py",
-        "slidesPath": "slides/beyond-tda/09-computational-geometry.html",
-        "description": "Convex hulls, Voronoi/Delaunay triangulations, Vietoris-Rips filtration, and persistent homology persistence diagrams.",
-        "subBranches": ["03-geom-01-discrete-and-computational-geometry", "03-geom-02-topological-data-analysis-and-persistence", "03-geom-03-geometric-deep-learning-and-sheaves"]
-    },
-    {
-        "id": "03-log", "code": "03.10", "name": "Proof Complexity & Verifiable Computation", "color": "#ec4899", "icon": "[LOG]",
-        "rootPillar": "01-np", "monographPath": "03-beyond-tda/branches/10-proof-complexity/README.md",
-        "pythonPath": "03-beyond-tda/branches/10-proof-complexity/proof_complexity.py",
-        "slidesPath": "slides/beyond-tda/10-proof-complexity.html",
-        "description": "Propositional resolution width lower bounds, Cutting Planes, Nullstellensatz, and non-interactive zero-knowledge SNARKs.",
-        "subBranches": ["03-log-01-propositional-proof-systems", "03-log-02-algebraic-and-geometric-proofs", "03-log-03-interactive-proofs-and-snarks"]
-    },
-    {
-        "id": "03-phys", "code": "03.11", "name": "Statistical Physics & Random Structures", "color": "#06b6d4", "icon": "[PHYS]",
-        "rootPillar": "01-rand", "monographPath": "03-beyond-tda/branches/11-statistical-physics/README.md",
-        "pythonPath": "03-beyond-tda/branches/11-statistical-physics/statistical_physics.py",
-        "slidesPath": "slides/beyond-tda/11-statistical-physics.html",
-        "description": "Ising models, Glauber dynamics rapid mixing, coupling from the past, cavity method, and random graph phase transitions.",
-        "subBranches": ["03-phys-01-spin-systems-and-gibbs-sampling", "03-phys-02-phase-transitions-and-percolation", "03-phys-03-disordered-systems-and-spin-glasses"]
-    },
-    {
-        "id": "03-evolutionary", "code": "03.12", "name": "Evolutionary & Nature-Inspired Search", "color": "#10b981", "icon": "[EVO]",
-        "rootPillar": "01-rand", "monographPath": "03-beyond-tda/branches/12-evolutionary-algorithms/README.md",
-        "pythonPath": "03-beyond-tda/branches/12-evolutionary-algorithms/evolutionary_algorithms.py",
-        "slidesPath": "slides/beyond-tda/12-evolutionary-algorithms.html",
-        "description": "Theoretical runtime analysis of randomized search heuristics, drift analysis, CMA-ES, and multi-objective Pareto optimization.",
-        "subBranches": ["03-evolutionary-01-randomized-search-heuristics", "03-evolutionary-02-estimation-of-distribution-algorithms", "03-evolutionary-03-multi-objective-and-continuous-search"]
-    },
-    {
-        "id": "03-cogsci", "code": "03.13", "name": "Cognitive Science & Reinforcement Learning", "color": "#f43f5e", "icon": "[COG]",
-        "rootPillar": "01-dp", "monographPath": "03-beyond-tda/branches/13-cognitive-science/README.md",
-        "pythonPath": "03-beyond-tda/branches/13-cognitive-science/cognitive_algorithms.py",
-        "slidesPath": "slides/beyond-tda/13-cognitive-science.html",
-        "description": "Markov Decision Processes, temporal difference learning, policy gradient, deep Q-learning, and rational Bayesian inference.",
-        "subBranches": ["03-cogsci-01-reinforcement-learning-foundations", "03-cogsci-02-bayesian-cognitive-models", "03-cogsci-03-neural-algorithmic-reasoning"]
-    },
-    {
-        "id": "03-computability", "code": "03.14", "name": "Computability Theory & Mathematical Logic", "color": "#38bdf8", "icon": "[COMP]",
-        "rootPillar": "00-math", "monographPath": "03-beyond-tda/branches/14-computability-theory/README.md",
-        "pythonPath": "03-beyond-tda/branches/14-computability-theory/computability_algorithms.py",
-        "slidesPath": "slides/beyond-tda/14-computability-theory.html",
-        "description": "Turing degrees, Post problem, arithmetical hierarchy, Godel incompleteness, oracle computation, and model theory.",
-        "subBranches": ["03-computability-01-turing-degrees-and-oracles", "03-computability-02-arithmetical-and-analytical-hierarchies", "03-computability-03-algorithmic-randomness-and-kolmogorov"]
-    },
-    {
-        "id": "03-rnla", "code": "03.15", "name": "Randomized Numerical Linear Algebra (RandNLA)", "color": "#0ea5e9", "icon": "[NLA]",
-        "rootPillar": "01-rand", "monographPath": "03-beyond-tda/branches/15-randomized-numerical-linear-algebra/README.md",
-        "pythonPath": "03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py",
-        "slidesPath": "slides/beyond-tda/15-randomized-numerical-linear-algebra.html",
-        "description": "Johnson-Lindenstrauss projections, CountSketch, Fast Hadamard Transform (SRHT), Randomized SVD, and input-sparsity time regression.",
-        "subBranches": ["03-rnla-01-linear-sketching-and-jl", "03-rnla-02-randomized-svd-and-cur", "03-rnla-03-fast-laplacian-solvers"]
-    },
-    {
-        "id": "03-dbtheory", "code": "03.16", "name": "Database Theory & Worst-Case Optimal Joins", "color": "#14b8a6", "icon": "[DB]",
-        "rootPillar": "01-lp", "monographPath": "03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/README.md",
-        "pythonPath": "03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py",
-        "slidesPath": "slides/beyond-tda/16-database-theory-and-worst-case-optimal-joins.html",
-        "description": "Atserias-Grohe-Marx (AGM) bound, Leapfrog Triejoin, hypertree decompositions, Yannakakis semi-joins, and factorized databases.",
-        "subBranches": ["03-dbtheory-01-worst-case-optimal-joins-and-agm", "03-dbtheory-02-structural-decompositions-and-treewidth", "03-dbtheory-03-factorized-databases-and-dynamic-joins"]
-    },
-    {
-        "id": "03-robotics", "code": "03.17", "name": "Algorithmic Robotics & Motion Planning", "color": "#f97316", "icon": "[ROB]",
-        "rootPillar": "01-bt", "monographPath": "03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/README.md",
-        "pythonPath": "03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/robotics_motion_planning.py",
-        "slidesPath": "slides/beyond-tda/17-algorithmic-robotics-and-motion-planning.html",
-        "description": "Configuration spaces, exact cell decomposition, sampling-based planning (PRM*, RRT*), and kinodynamic trajectory optimization.",
-        "subBranches": ["03-robotics-01-configuration-spaces-and-exact-planning", "03-robotics-02-sampling-based-motion-planning", "03-robotics-03-kinodynamic-planning-and-trajectory-optimization"]
-    },
-    {
-        "id": "03-compbio", "code": "03.18", "name": "Computational Biology & Genomics", "color": "#10b981", "icon": "[BIO]",
-        "rootPillar": "01-dp", "monographPath": "03-beyond-tda/branches/18-computational-biology-and-genomics/README.md",
-        "pythonPath": "03-beyond-tda/branches/18-computational-biology-and-genomics/computational_genomics.py",
-        "slidesPath": "slides/beyond-tda/18-computational-biology-and-genomics.html",
-        "description": "Burrows-Wheeler Transform, FM-index string matching, de Bruijn Eulerian genome assembly, and phylogenetic maximum likelihood.",
-        "subBranches": ["03-compbio-01-sequence-alignment-and-fm-index", "03-compbio-02-debruijn-graphs-and-assembly", "03-compbio-03-phylogenetics-and-coalescent-trees"]
-    },
-    {
-        "id": "03-or", "code": "03.19", "name": "Operations Research & Combinatorial Optimization", "color": "#eab308", "icon": "[OR]",
-        "rootPillar": "01-greedy", "monographPath": "03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/README.md",
-        "pythonPath": "03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/submodular_optimization.py",
-        "slidesPath": "slides/beyond-tda/19-operations-research-and-combinatorial-optimization.html",
-        "description": "Continuous Greedy algorithm on multilinear extensions, pipage rounding, branch-and-cut polyhedral cuts, and robust optimization.",
-        "subBranches": ["03-or-01-continuous-and-discrete-submodularity", "03-or-02-polyhedral-combinatorics-and-branch-and-cut", "03-or-03-stochastic-programming-and-robust-opt"]
+# Dynamic 19 Disciplines derived from study-path.json
+BRANCH_STYLE_METADATA = {
+    "03-econ": {"color": "#f59e0b", "icon": "[ECON]", "rootPillar": "01-lp"},
+    "03-agt": {"color": "#10b981", "icon": "[AGT]", "rootPillar": "01-lp"},
+    "03-distrib": {"color": "#38bdf8", "icon": "[DIST]", "rootPillar": "01-flows"},
+    "03-quantum": {"color": "#c084fc", "icon": "[QNTM]", "rootPillar": "01-dyc"},
+    "03-opt": {"color": "#ec4899", "icon": "[OPT]", "rootPillar": "01-lp"},
+    "03-verif": {"color": "#06b6d4", "icon": "[VERIF]", "rootPillar": "01-bt"},
+    "03-algebra": {"color": "#84cc16", "icon": "[ALG]", "rootPillar": "01-dyc"},
+    "03-info": {"color": "#eab308", "icon": "[INFO]", "rootPillar": "01-rand"},
+    "03-geom": {"color": "#14b8a6", "icon": "[GEOM]", "rootPillar": "01-dyc"},
+    "03-log": {"color": "#6366f1", "icon": "[LOG]", "rootPillar": "01-np"},
+    "03-phys": {"color": "#f43f5e", "icon": "[PHYS]", "rootPillar": "01-rand"},
+    "03-evolutionary": {"color": "#8b5cf6", "icon": "[EVO]", "rootPillar": "01-greedy"},
+    "03-cogsci": {"color": "#0ea5e9", "icon": "[COG]", "rootPillar": "01-dp"},
+    "03-computability": {"color": "#d946ef", "icon": "[COMP]", "rootPillar": "01-np"},
+    "03-rnla": {"color": "#0284c7", "icon": "[RNLA]", "rootPillar": "01-rand"},
+    "03-dbtheory": {"color": "#d97706", "icon": "[DB]", "rootPillar": "01-dyc"},
+    "03-robotics": {"color": "#059669", "icon": "[ROBO]", "rootPillar": "01-bt"},
+    "03-compbio": {"color": "#db2777", "icon": "[BIO]", "rootPillar": "01-dp"},
+    "03-or": {"color": "#7c3aed", "icon": "[OR]", "rootPillar": "01-lp"},
+}
+
+DISCIPLINES = []
+for n in sp_data.get("nodes", []):
+    if n.get("stage") == "03-beyond-tda" and n.get("subBranches"):
+        meta = BRANCH_STYLE_METADATA.get(n["id"], {
+            "color": "#6366f1",
+            "icon": "[EXP]",
+            "rootPillar": n.get("prerequisites", ["00-math"])[0]
+        })
+        DISCIPLINES.append({
+            "id": n["id"],
+            "code": n["code"],
+            "name": n["title"],
+            "color": meta["color"],
+            "icon": meta["icon"],
+            "rootPillar": meta["rootPillar"],
+            "monographPath": n.get("resources", {}).get("readme", ""),
+            "pythonPath": n.get("resources", {}).get("python", ""),
+            "slidesPath": n.get("resources", {}).get("slides", ""),
+            "description": n.get("whyLearnFirst", ""),
+            "subBranches": n.get("subBranches", [])
+        })
+
+assert len(DISCIPLINES) == 19, f"Expected 19 disciplines, got {len(DISCIPLINES)}"
+assert sum(len(d["subBranches"]) for d in DISCIPLINES) == 58, "Expected 58 sub-branches"
+print(f"Loaded {len(DISCIPLINES)} disciplines and 58 sub-branches dynamically from data/study-path.json.")
+
+def compute_dynamic_metrics(sp_data):
+    total_nodes = len(sp_data.get("nodes", []))
+
+    total_solutions = sum(
+        len(BLOCK_RE.findall(f.read_text(encoding="utf-8")))
+        for f in ROOT.glob("**/solutions.md")
+    )
+
+    stage3_roots = [n for n in sp_data.get("nodes", []) if n.get("stage") == "03-beyond-tda" and n.get("subBranches")]
+    total_branches = len(stage3_roots)
+    total_sub_branches = sum(len(n.get("subBranches", [])) for n in stage3_roots)
+
+    slide_files = [p for p in (ROOT / "slides").rglob("*.html") if "shared" not in p.parts and p.name != "index.html"]
+    total_slides = len(slide_files)
+
+    rels = sp_data.get("relationships", [])
+    total_rels = len(rels)
+    rel_types = len(set(r.get("type") for r in rels))
+
+    def count_tests(d):
+        cnt = 0
+        for py_file in (ROOT / d).rglob("*.py"):
+            try:
+                tree = ast.parse(py_file.read_text(encoding="utf-8"))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+                        cnt += 1
+            except Exception:
+                pass
+        return cnt
+
+    tests_core = count_tests("tests")
+    tests_proj = count_tests("workspace/projects")
+    total_tests = tests_core + tests_proj
+
+    return {
+        "total_nodes": total_nodes,
+        "total_solutions": total_solutions,
+        "total_branches": total_branches,
+        "total_sub_branches": total_sub_branches,
+        "total_slides": total_slides,
+        "total_rels": total_rels,
+        "rel_types": rel_types,
+        "tests_core": tests_core,
+        "tests_proj": tests_proj,
+        "total_tests": total_tests
     }
-]
 
 # Classification helper
 def get_classification(node_id):
@@ -286,33 +222,7 @@ HTML_TEMPLATE_MID = r"""  </style>
     </div>
   </nav>
 
-  <!-- Stats Ribbon -->
-  <section class="stats-ribbon">
-    <div class="stat-card">
-      <span class="stat-value">5 Stages (00 → 04)</span>
-      <span class="stat-label">Foundations to Frontier</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">219 Verified Solutions</span>
-      <span class="stat-label">Stages 00, 01, 02 · 100% Passing Python</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">19 Multiverse Branches</span>
-      <span class="stat-label">60 Disciplinary Milestone Tiers</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">47 HTML Slide Decks</span>
-      <span class="stat-label">100% Offline Interactive Presentations</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">8 Knowledge Relations</span>
-      <span class="stat-label">137 Verified Cross-Paradigm Connections</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">42 Master Tests</span>
-      <span class="stat-label">42/42 Unit Tests Certified</span>
-    </div>
-  </section>
+<!-- STATS_RIBBON_PLACEHOLDER -->
 
   <!-- Main Dashboard Container -->
   <main class="dashboard-container">
@@ -345,7 +255,7 @@ HTML_TEMPLATE_MID = r"""  </style>
       </div>
 
       <div class="macro-canvas-wrap">
-        <svg id="macro-universe-svg" class="macro-svg" viewBox="0 0 1800 1050" preserveAspectRatio="xMidYMid meet">
+        <svg id="macro-universe-svg" class="macro-svg" viewBox="0 0 2200 1160" preserveAspectRatio="xMidYMid meet">
           <defs>
             <filter id="glow-gold" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="6" result="blur" />
@@ -478,7 +388,7 @@ HTML_TEMPLATE_MID = r"""  </style>
 
       <div class="connections-workspace">
         <div class="connections-canvas-wrap">
-          <svg id="connections-svg" class="connections-svg" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid meet">
+          <svg id="connections-svg" class="connections-svg" viewBox="0 0 2800 2000" preserveAspectRatio="xMidYMid meet">
             <defs>
               <!-- Arrow markers for each relationship type -->
               <marker id="arrow-SPECIALIZES_IN" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
@@ -1358,6 +1268,24 @@ CSS_CONTENT = r"""
       .path-explanation-panel { width: 100%; height: 320px; }
       .search-input { width: 180px; }
     }
+
+    @media (max-width: 768px) {
+      html, body { overflow-x: hidden; max-width: 100%; }
+      .top-nav { padding: 0.6rem 1rem; flex-wrap: wrap; }
+      .nav-links { flex-wrap: wrap; gap: 0.3rem; }
+      .view-switcher { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .branch-jump-select { max-width: 100%; }
+      .branch-grid { grid-template-columns: 1fr; }
+      .stats-ribbon { grid-template-columns: 1fr 1fr; padding: 0.5rem 1rem; }
+      .breadcrumb-bar { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      .breadcrumb-actions { width: 100%; justify-content: space-between; }
+      .search-input { width: 100%; max-width: 200px; }
+      .connections-workspace { flex-direction: column; }
+      .path-explanation-panel { width: 100% !important; max-width: 100% !important; height: auto !important; }
+      .connections-layout { flex-direction: column; }
+      .canvas-hud { flex-wrap: wrap; gap: 0.25rem; }
+      .slide-drawer { width: 100% !important; max-width: 100% !important; }
+    }
 """
 
 def generate_master_index():
@@ -1398,12 +1326,33 @@ def generate_master_index():
     let panStartY = 0;
 
     /* Theme Management (WCAG AA Compliant) */
+    function getSvgThemePalette() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      return {
+        isLight,
+        cardBg: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(8, 12, 22, 0.92)',
+        cardBgSelected: isLight ? 'rgba(241, 245, 249, 0.98)' : 'rgba(15, 23, 42, 0.98)',
+        textPrimary: isLight ? '#0f172a' : '#f8fafc',
+        textMuted: isLight ? '#64748b' : '#94a3b8',
+        gridLine: isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.03)',
+        nodeBg: isLight ? '#ffffff' : '#141e33',
+        nodeBorder: isLight ? '#cbd5e1' : '#243452'
+      };
+    }
+
     function toggleTheme() {
       const html = document.documentElement;
       const current = html.getAttribute('data-theme') || 'dark';
       const next = current === 'dark' ? 'light' : 'dark';
       html.setAttribute('data-theme', next);
       try { localStorage.setItem('tda-theme', next); } catch (e) {}
+
+      // Re-render active view to update SVG elements with new theme palette
+      if (currentMainView === 'overview') renderUniverseOverview();
+      else if (currentMainView === 'explorer') renderBranchExplorer();
+      else if (currentMainView === 'connections') renderKnowledgeConnections();
+      else if (currentMainView === 'roadmap' && typeof renderRoadmap === 'function') renderRoadmap();
+      else if (currentMainView === 'timeline' && typeof renderTimeline === 'function') renderTimeline();
     }
 
     /* Drawer Management */
@@ -1829,70 +1778,72 @@ def generate_master_index():
       const nodesG = document.getElementById('macro-nodes');
       if (!svg || !gridG || !conduitsG || !nodesG) return;
 
+      svg.setAttribute('viewBox', '0 0 2200 1160');
       gridG.innerHTML = '';
       conduitsG.innerHTML = '';
       nodesG.innerHTML = '';
 
-      // Grid background lines
-      for (let y of [70, 230, 400, 570, 680, 790, 950]) {
+      const palette = getSvgThemePalette();
+
+      // Grid background lines across 2200px width
+      for (let y of [70, 230, 400, 570, 680, 790, 960]) {
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', '40');
         line.setAttribute('y1', String(y));
-        line.setAttribute('x2', '1760');
+        line.setAttribute('x2', '2160');
         line.setAttribute('y2', String(y));
-        line.setAttribute('stroke', 'rgba(255, 255, 255, 0.03)');
+        line.setAttribute('stroke', palette.gridLine);
         line.setAttribute('stroke-dasharray', '4 8');
         gridG.appendChild(line);
       }
 
       // Macro Nodes definition
       const macroNodes = [];
-      const macroEdges = [];
 
-      // Stage 00 (Axiomatic Roots): 5 nodes
+      // Stage 00 (Axiomatic Roots): 5 nodes (w=280)
       const s00 = ['00-math', '00-ds', '00-graphs', '00-sorting', '00-diag'];
       s00.forEach((id, idx) => {
         const n = getNodeById(id);
         if (!n) return;
-        const x = 200 + idx * 350;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-00', x, y: 70, width: 250, height: 65, color: '#38bdf8' });
+        const x = 80 + idx * 420 + 140;
+        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-00', x, y: 70, width: 280, height: 65, color: '#38bdf8' });
       });
 
-      // Stage 01 (Golden Trunk): 9 core pillars
+      // Stage 01 (Golden Trunk): 9 core pillars (w=205)
       const s01 = ['01-dyc', '01-greedy', '01-bt', '01-dp', '01-lp', '01-flows', '01-np', '01-approx', '01-rand'];
       s01.forEach((id, idx) => {
         const n = getNodeById(id);
         if (!n) return;
-        const x = 120 + idx * 195;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-01', x, y: 230, width: 155, height: 68, color: '#fbbf24' });
+        const x = 60 + idx * 230 + 102.5;
+        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-01', x, y: 230, width: 205, height: 68, color: '#fbbf24' });
       });
 
-      // Stage 02 (Advanced Boughs): 11 pillars
+      // Stage 02 (Advanced Boughs): 11 pillars (w=175)
       const s02 = ['02-matroids', '02-fpt', '02-sdp-sos', '02-cutting-planes', '02-flows-ipm', '02-online', '02-dynamic-graphs', '02-streaming', '02-sublinear', '02-embeddings', '02-fine-grained'];
       s02.forEach((id, idx) => {
         const n = getNodeById(id);
         if (!n) return;
-        const x = 90 + idx * 162;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-02', x, y: 400, width: 125, height: 68, color: '#a855f7' });
+        const x = 50 + idx * 190 + 87.5;
+        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-02', x, y: 400, width: 175, height: 68, color: '#a855f7' });
       });
 
-      // Stage 03 (Multiverse Hubs): 19 disciplines
+      // Stage 03 (Multiverse Hubs): 19 disciplines (w=270)
       DISCIPLINES.forEach((d, idx) => {
         let row, col, x, y;
         if (idx < 7) {
           row = 0;
           col = idx;
-          x = 140 + col * 253;
+          x = 70 + col * 300 + 135;
           y = 570;
         } else if (idx < 13) {
           row = 1;
           col = idx - 7;
-          x = 200 + col * 280;
+          x = 180 + col * 320 + 135;
           y = 680;
         } else {
           row = 2;
           col = idx - 13;
-          x = 200 + col * 280;
+          x = 180 + col * 320 + 135;
           y = 790;
         }
         macroNodes.push({
@@ -1902,7 +1853,7 @@ def generate_master_index():
           stage: 'stage-03',
           x,
           y,
-          width: 215,
+          width: 270,
           height: 70,
           color: d.color,
           isBranchHub: true,
@@ -1911,13 +1862,13 @@ def generate_master_index():
         });
       });
 
-      // Stage 04 (Doctoral Canopy): 8 frontier clusters
-      const s04 = ['04-flows-sssp', '04-space', '04-hdx', '04-ds-online', '04-barriers', '04-quantum', '04-open-problems', '04-phd-pathways'];
+      // Stage 04 (Doctoral Canopy): all 10 frontier clusters (w=195)
+      const s04 = ['04-flows-sssp', '04-space', '04-hdx', '04-ds-online', '04-barriers', '04-quantum', '04-evolutionary', '04-open-problems', '04-phd-pathways', '04-research-papers'];
       s04.forEach((id, idx) => {
         const n = getNodeById(id);
         if (!n) return;
-        const x = 130 + idx * 220;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-04', x, y: 950, width: 180, height: 60, color: '#f43f5e' });
+        const x = 60 + idx * 210 + 97.5;
+        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-04', x, y: 960, width: 195, height: 60, color: '#f43f5e' });
       });
 
       const macroNodeMap = {};
@@ -1942,7 +1893,9 @@ def generate_master_index():
         ['02-flows-ipm', '04-flows-sssp'], ['03-computability', '04-space'],
         ['03-quantum', '04-hdx'], ['02-online', '04-ds-online'],
         ['03-log', '04-barriers'], ['03-quantum', '04-quantum'],
-        ['04-barriers', '04-open-problems'], ['04-open-problems', '04-phd-pathways']
+        ['03-evolutionary', '04-evolutionary'],
+        ['04-barriers', '04-open-problems'], ['04-open-problems', '04-phd-pathways'],
+        ['04-phd-pathways', '04-research-papers']
       ];
 
       macroConnections.forEach(([srcId, tgtId]) => {
@@ -1998,7 +1951,7 @@ def generate_master_index():
         rect.setAttribute('height', String(node.height));
         rect.setAttribute('rx', '8');
         rect.setAttribute('ry', '8');
-        rect.setAttribute('fill', isSelected ? 'rgba(15, 23, 42, 0.98)' : 'rgba(8, 12, 22, 0.92)');
+        rect.setAttribute('fill', isSelected ? palette.cardBgSelected : palette.cardBg);
         rect.setAttribute('stroke', matchesSearch ? '#38bdf8' : (isSelected ? '#fbbf24' : node.color));
         rect.setAttribute('stroke-width', isSelected || matchesSearch ? '2.8' : '1.6');
         if (isSelected) rect.setAttribute('filter', 'url(#glow-gold)');
@@ -2014,25 +1967,27 @@ def generate_master_index():
         tCode.textContent = node.code;
         g.appendChild(tCode);
 
-        // Title label
+        // Title label with safe character truncation
         const tTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         tTitle.setAttribute('x', String(-node.width / 2 + 12));
         tTitle.setAttribute('y', String(-node.height / 2 + 38));
-        tTitle.setAttribute('fill', '#f8fafc');
+        tTitle.setAttribute('fill', palette.textPrimary);
         tTitle.setAttribute('font-size', '13px');
         tTitle.setAttribute('font-weight', '600');
-        const maxChars = Math.floor((node.width - 24) / 7.6);
-        tTitle.textContent = node.title.length > maxChars ? node.title.slice(0, maxChars - 1) + '…' : node.title;
+        const maxTitleChars = Math.floor((node.width - 24) / 7.8);
+        tTitle.textContent = node.title.length > maxTitleChars ? node.title.slice(0, maxTitleChars - 1) + '…' : node.title;
         g.appendChild(tTitle);
 
-        // Badge or classification
+        // Badge or classification with safe truncation to eliminate clipping
         const tBadge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         tBadge.setAttribute('x', String(-node.width / 2 + 12));
         tBadge.setAttribute('y', String(-node.height / 2 + 56));
-        tBadge.setAttribute('fill', node.isBranchHub ? '#fbbf24' : '#94a3b8');
+        tBadge.setAttribute('fill', node.isBranchHub ? '#fbbf24' : palette.textMuted);
         tBadge.setAttribute('font-size', '10.5px');
         tBadge.setAttribute('font-weight', node.isBranchHub ? '700' : '500');
-        tBadge.textContent = node.badge || getClassification(node.id);
+        const maxBadgeChars = Math.floor((node.width - 24) / 6.8);
+        const badgeRaw = node.badge || getClassification(node.id);
+        tBadge.textContent = badgeRaw.length > maxBadgeChars ? badgeRaw.slice(0, maxBadgeChars - 1) + '…' : badgeRaw;
         g.appendChild(tBadge);
 
         const svgTitle = document.createElementNS('http://www.w3.org/2000/svg', 'title');
@@ -2175,10 +2130,10 @@ def generate_master_index():
         maxY = Math.max(maxY, n.y + n.height / 2);
       });
 
-      const padX = 120;
-      const padY = 80;
-      const subW = Math.max(1200, maxX - minX + padX * 2);
-      const subH = Math.max(650, maxY - minY + padY * 2);
+      const padX = 140;
+      const padY = 90;
+      const subW = Math.max(1600, maxX - minX + padX * 2);
+      const subH = Math.max(700, maxY - minY + padY * 2);
       const midX = (minX + maxX) / 2;
 
       // Render Subtree SVG
@@ -2193,6 +2148,8 @@ def generate_master_index():
       conduitsG.innerHTML = '';
       nodesG.innerHTML = '';
 
+      const palette = getSvgThemePalette();
+
       // Grid backdrop
       for (let y of [90, 270, 460]) {
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -2200,7 +2157,7 @@ def generate_master_index():
         line.setAttribute('y1', String(y));
         line.setAttribute('x2', String(midX + subW / 2));
         line.setAttribute('y2', String(y));
-        line.setAttribute('stroke', 'rgba(255, 255, 255, 0.03)');
+        line.setAttribute('stroke', palette.gridLine);
         line.setAttribute('stroke-dasharray', '4 8');
         gridG.appendChild(line);
       }
@@ -2254,7 +2211,7 @@ def generate_master_index():
         rect.setAttribute('height', String(node.height));
         rect.setAttribute('rx', '10');
         rect.setAttribute('ry', '10');
-        rect.setAttribute('fill', isSelected ? 'rgba(15, 23, 42, 0.98)' : 'rgba(8, 12, 22, 0.94)');
+        rect.setAttribute('fill', isSelected ? palette.cardBgSelected : palette.cardBg);
         rect.setAttribute('stroke', isSelected ? '#fbbf24' : color);
         rect.setAttribute('stroke-width', isSelected ? '3' : '1.8');
         if (isSelected) rect.setAttribute('filter', 'url(#exp-glow-gold)');
@@ -2274,7 +2231,7 @@ def generate_master_index():
         const tTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         tTitle.setAttribute('x', String(-node.width / 2 + 14));
         tTitle.setAttribute('y', String(-node.height / 2 + 46));
-        tTitle.setAttribute('fill', '#f8fafc');
+        tTitle.setAttribute('fill', palette.textPrimary);
         tTitle.setAttribute('font-size', '14px');
         tTitle.setAttribute('font-weight', '600');
         const maxChars = Math.floor((node.width - 28) / 7.8);
@@ -2285,20 +2242,62 @@ def generate_master_index():
         const tMeta = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         tMeta.setAttribute('x', String(-node.width / 2 + 14));
         tMeta.setAttribute('y', String(-node.height / 2 + 68));
-        tMeta.setAttribute('fill', '#94a3b8');
+        tMeta.setAttribute('fill', palette.textMuted);
         tMeta.setAttribute('font-size', '11px');
-        tMeta.textContent = getClassification(node.id);
+        const maxMetaChars = Math.floor((node.width - 28) / 6.8);
+        const metaRaw = getClassification(node.id);
+        tMeta.textContent = metaRaw.length > maxMetaChars ? metaRaw.slice(0, maxMetaChars - 1) + '…' : metaRaw;
         g.appendChild(tMeta);
 
         nodesG.appendChild(g);
       });
 
+      // Attach Canvas Pan and Wheel Zoom Handlers
+      const wrap = document.getElementById('explorer-canvas-wrap');
+      if (wrap) {
+        wrap.onwheel = (e) => {
+          e.preventDefault();
+          const factor = e.deltaY > 0 ? 1.12 : 0.88;
+          zoomExplorer(factor);
+        };
+
+        let isPointerDown = false;
+        let startClientX = 0, startClientY = 0;
+        let startVbX = 0, startVbY = 0;
+
+        wrap.onpointerdown = (e) => {
+          if (e.target.closest('.canvas-hud') || e.target.closest('.canvas-minimap')) return;
+          isPointerDown = true;
+          startClientX = e.clientX;
+          startClientY = e.clientY;
+          const vb = svg.viewBox.baseVal;
+          startVbX = vb.x;
+          startVbY = vb.y;
+          wrap.setPointerCapture(e.pointerId);
+        };
+
+        wrap.onpointermove = (e) => {
+          if (!isPointerDown) return;
+          const dx = e.clientX - startClientX;
+          const dy = e.clientY - startClientY;
+          const vb = svg.viewBox.baseVal;
+          const scale = vb.width / (wrap.clientWidth || 1000);
+          vb.x = startVbX - dx * scale;
+          vb.y = startVbY - dy * scale;
+        };
+
+        wrap.onpointerup = wrap.onpointercancel = (e) => {
+          isPointerDown = false;
+          try { wrap.releasePointerCapture(e.pointerId); } catch(err) {}
+        };
+      }
+
       // Update Minimap
-      updateExplorerMinimap(subW, subH, midX);
+      updateExplorerMinimap(subW, subH, midX, subtreeNodes);
     }
 
     /* Minimap Update */
-    function updateExplorerMinimap(subW, subH, midX) {
+    function updateExplorerMinimap(subW, subH, midX, subtreeNodes = []) {
       const minimapSvg = document.getElementById('minimap-svg');
       const box = document.getElementById('minimap-viewport-box');
       if (!minimapSvg || !box) return;
@@ -2309,12 +2308,40 @@ def generate_master_index():
       const branch = DISCIPLINE_MAP[activeBranchId] || DISCIPLINES[0];
       const circlesG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 
-      // Draw simplified minimap dots
-      circlesG.innerHTML = `
-        <circle cx="${midX}" cy="90" r="14" fill="#fbbf24" />
-        <circle cx="${midX}" cy="270" r="18" fill="${branch.color}" />
-      `;
+      if (subtreeNodes && subtreeNodes.length > 0) {
+        subtreeNodes.forEach(node => {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', String(node.x));
+          c.setAttribute('cy', String(node.y));
+          c.setAttribute('r', node.depth === 0 ? '14' : (node.depth === 1 ? '16' : '10'));
+          c.setAttribute('fill', node.depth === 0 ? '#fbbf24' : (node.depth === 1 ? branch.color : '#38bdf8'));
+          circlesG.appendChild(c);
+        });
+      } else {
+        circlesG.innerHTML = `
+          <circle cx="${midX}" cy="90" r="14" fill="#fbbf24" />
+          <circle cx="${midX}" cy="270" r="18" fill="${branch.color}" />
+        `;
+      }
       minimapSvg.appendChild(circlesG);
+
+      const minimapEl = document.getElementById('explorer-minimap');
+      if (minimapEl && !minimapEl._hasClickListener) {
+        minimapEl._hasClickListener = true;
+        minimapEl.onclick = (e) => {
+          const rect = minimapEl.getBoundingClientRect();
+          const clickXRatio = (e.clientX - rect.left) / rect.width;
+          const clickYRatio = (e.clientY - rect.top) / rect.height;
+          const svg = document.getElementById('explorer-svg');
+          if (svg) {
+            const vb = svg.viewBox.baseVal;
+            const targetX = (midX - subW / 2) + clickXRatio * subW;
+            const targetY = clickYRatio * subH;
+            vb.x = targetX - vb.width / 2;
+            vb.y = targetY - vb.height / 2;
+          }
+        };
+      }
 
       box.style.left = '10%';
       box.style.top = '10%';
@@ -2395,7 +2422,7 @@ def generate_master_index():
           html += `
             <button class="rel-filter-btn ${isActive ? 'active' : ''}" style="--rel-color:${color};" onclick="toggleRelationshipType('${type}')">
               <span class="rel-dot" style="--rel-color:${color};"></span>
-              <span>${type} (${count})</span>
+              ${type} (${count})
             </button>
           `;
         });
@@ -2409,56 +2436,83 @@ def generate_master_index():
       const nodesG = document.getElementById('conn-nodes');
       if (!svg || !gridG || !edgesG || !nodesG) return;
 
+      svg.setAttribute('viewBox', '0 0 2800 2000');
       gridG.innerHTML = '';
       edgesG.innerHTML = '';
       nodesG.innerHTML = '';
 
-      // Stage columns
-      const stageColumns = {
-        '00-prerequisites': { x: 180, label: 'Stage 00 · Foundations' },
-        '01-core-tda': { x: 540, label: 'Stage 01 · Core TDA' },
-        '02-advanced-tda': { x: 920, label: 'Stage 02 · Advanced TDA' },
-        '03-beyond-tda': { x: 1300, label: 'Stage 03 & 04 · Multiverse & Frontier' },
-        '04-research-frontier': { x: 1300, label: 'Stage 03 & 04 · Multiverse & Frontier' }
-      };
+      const palette = getSvgThemePalette();
 
-      // Collect unique nodes present in relationships
-      const activeEdges = RELATIONSHIPS_DATA.filter(r => activeRelationshipTypes.has(r.type));
-      const activeNodeIds = new Set();
-      activeEdges.forEach(e => {
-        activeNodeIds.add(e.source);
-        activeNodeIds.add(e.target);
+      // Collect all 112 nodes from STUDY_PATH_DATA
+      const allNodes = STUDY_PATH_DATA.nodes;
+      const s00 = allNodes.filter(n => n.stage === '00-prerequisites');
+      const s01 = allNodes.filter(n => n.stage === '01-core-tda');
+      const s02 = allNodes.filter(n => n.stage === '02-advanced-tda');
+      const s03_hubs = allNodes.filter(n => n.stage === '03-beyond-tda' && n.subBranches && n.subBranches.length > 0);
+      const s03_subs = allNodes.filter(n => n.stage === '03-beyond-tda' && (!n.subBranches || n.subBranches.length === 0));
+      const s03_subs_1 = s03_subs.slice(0, 29);
+      const s03_subs_2 = s03_subs.slice(29);
+      const s04 = allNodes.filter(n => n.stage === '04-research-frontier');
+
+      // 7 columns definition
+      const columns = [
+        { label: 'Stage 00 · Foundations (5)', x: 180, nodes: s00 },
+        { label: 'Stage 01 · Core TDA (9)', x: 540, nodes: s01 },
+        { label: 'Stage 02 · Advanced TDA (11)', x: 900, nodes: s02 },
+        { label: 'Stage 03 · Multiverse Hubs (19)', x: 1280, nodes: s03_hubs },
+        { label: 'Stage 03 · Sub-Branches 1..29 (29)', x: 1680, nodes: s03_subs_1 },
+        { label: 'Stage 03 · Sub-Branches 30..58 (29)', x: 2080, nodes: s03_subs_2 },
+        { label: 'Stage 04 · Doctoral Frontier (10)', x: 2480, nodes: s04 }
+      ];
+
+      // Draw Column Header Labels & Guideline
+      columns.forEach(col => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', String(col.x));
+        line.setAttribute('y1', '60');
+        line.setAttribute('x2', String(col.x));
+        line.setAttribute('y2', '1940');
+        line.setAttribute('stroke', palette.gridLine);
+        line.setAttribute('stroke-dasharray', '4 8');
+        gridG.appendChild(line);
+
+        const colLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        colLabel.setAttribute('x', String(col.x));
+        colLabel.setAttribute('y', '45');
+        colLabel.setAttribute('text-anchor', 'middle');
+        colLabel.setAttribute('fill', palette.textMuted);
+        colLabel.setAttribute('font-size', '12px');
+        colLabel.setAttribute('font-weight', '600');
+        colLabel.textContent = col.label;
+        gridG.appendChild(colLabel);
       });
 
-      // Position nodes by stage
+      // Position each node inside its column
       const nodePositions = {};
-      const stageBuckets = { '00-prerequisites': [], '01-core-tda': [], '02-advanced-tda': [], '03-beyond-tda': [], '04-research-frontier': [] };
+      const cardW = 180;
+      const cardH = 40;
+      const startY = 80;
+      const availableH = 1860;
 
-      activeNodeIds.forEach(id => {
-        const n = getNodeById(id);
-        if (n && stageBuckets[n.stage]) {
-          stageBuckets[n.stage].push(n);
-        }
-      });
-
-      const maxColNodes = Math.max(1, ...Object.values(stageBuckets).map(arr => arr.length));
-      const requiredH = Math.max(800, 100 + maxColNodes * 56);
-      svg.setAttribute('viewBox', `0 0 1600 ${requiredH}`);
-
-      Object.entries(stageBuckets).forEach(([stage, nodes]) => {
-        const col = stageColumns[stage];
-        const dy = (requiredH - 120) / (nodes.length + 1);
-        nodes.forEach((n, idx) => {
+      columns.forEach(col => {
+        const count = col.nodes.length;
+        const dy = availableH / (count + 1);
+        col.nodes.forEach((n, idx) => {
           nodePositions[n.id] = {
             id: n.id,
             title: n.title,
             code: n.code,
             x: col.x,
-            y: 60 + (idx + 1) * dy,
+            y: startY + (idx + 1) * dy,
+            width: cardW,
+            height: cardH,
             stage: n.stage
           };
         });
       });
+
+      // Filter active relationships
+      const activeEdges = RELATIONSHIPS_DATA.filter(r => activeRelationshipTypes.has(r.type));
 
       // Draw Edges
       activeEdges.forEach(edge => {
@@ -2467,15 +2521,42 @@ def generate_master_index():
         if (!u || !v) return;
 
         const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const startX = u.x + 90;
-        const startY = u.y;
-        const endX = v.x - 90;
-        const endY = v.y;
-        const dx = endX - startX;
-        const cp1X = startX + dx * 0.5;
-        const cp1Y = startY;
-        const cp2X = endX - dx * 0.5;
-        const cp2Y = endY;
+        let startX, startY, endX, endY, cp1X, cp1Y, cp2X, cp2Y;
+
+        if (Math.abs(u.x - v.x) < 50) {
+          // Intra-column edge: loop gracefully to the right
+          startX = u.x + cardW / 2;
+          startY = u.y;
+          endX = v.x + cardW / 2;
+          endY = v.y;
+          const loopOffset = 80;
+          cp1X = startX + loopOffset;
+          cp1Y = startY + (endY - startY) * 0.25;
+          cp2X = endX + loopOffset;
+          cp2Y = endY - (endY - startY) * 0.25;
+        } else if (u.x < v.x) {
+          // Left to right
+          startX = u.x + cardW / 2;
+          startY = u.y;
+          endX = v.x - cardW / 2;
+          endY = v.y;
+          const dx = endX - startX;
+          cp1X = startX + dx * 0.5;
+          cp1Y = startY;
+          cp2X = endX - dx * 0.5;
+          cp2Y = endY;
+        } else {
+          // Right to left
+          startX = u.x - cardW / 2;
+          startY = u.y;
+          endX = v.x + cardW / 2;
+          endY = v.y;
+          const dx = startX - endX;
+          cp1X = startX - dx * 0.5;
+          cp1Y = startY;
+          cp2X = endX + dx * 0.5;
+          cp2Y = endY;
+        }
 
         pathEl.setAttribute('d', `M ${startX} ${startY} C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${endX} ${endY}`);
         pathEl.setAttribute('stroke', REL_COLORS[edge.type] || '#38bdf8');
@@ -2492,7 +2573,7 @@ def generate_master_index():
         edgesG.appendChild(pathEl);
       });
 
-      // Draw Nodes
+      // Draw Nodes (all 112 nodes!)
       Object.values(nodePositions).forEach(node => {
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
@@ -2504,30 +2585,39 @@ def generate_master_index():
         };
 
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', '-85');
-        rect.setAttribute('y', '-22');
-        rect.setAttribute('width', '170');
-        rect.setAttribute('height', '44');
+        rect.setAttribute('x', String(-cardW / 2));
+        rect.setAttribute('y', String(-cardH / 2));
+        rect.setAttribute('width', String(cardW));
+        rect.setAttribute('height', String(cardH));
         rect.setAttribute('rx', '6');
         rect.setAttribute('ry', '6');
-        rect.setAttribute('fill', '#141e33');
+        rect.setAttribute('fill', palette.nodeBg);
         rect.setAttribute('stroke', getNodeColor(getNodeById(node.id)));
         rect.setAttribute('stroke-width', '1.6');
         g.appendChild(rect);
 
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         text.setAttribute('x', '0');
-        text.setAttribute('y', '4');
+        text.setAttribute('y', '3');
         text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('fill', '#f8fafc');
-        text.setAttribute('font-size', '11.5px');
+        text.setAttribute('fill', palette.textPrimary);
+        text.setAttribute('font-size', '11px');
         text.setAttribute('font-weight', '600');
-        const maxChars = 20;
+        const maxChars = Math.floor((cardW - 16) / 6.8);
         text.textContent = node.title.length > maxChars ? node.title.slice(0, maxChars - 1) + '…' : node.title;
         g.appendChild(text);
 
+        const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        titleEl.textContent = `${node.code || node.id}: ${node.title}`;
+        g.appendChild(titleEl);
+
         nodesG.appendChild(g);
       });
+
+      // Populate default rationale panel with activeEdges[0]
+      if (activeEdges.length > 0) {
+        showPathExplanation(activeEdges[0]);
+      }
     }
 
     function showPathExplanation(edge) {
@@ -2705,19 +2795,48 @@ def generate_master_index():
     })();
 """
 
-    # Combine everything
+    metrics = compute_dynamic_metrics(sp_data)
+    stats_ribbon_html = f"""  <!-- Stats Ribbon -->
+  <section class="stats-ribbon">
+    <div class="stat-card">
+      <span class="stat-value">{metrics['total_nodes']} Curriculum Nodes</span>
+      <span class="stat-label">5 Stages (00 → 04) · Foundations to Frontier</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{metrics['total_solutions']} Verified Solutions</span>
+      <span class="stat-label">Stages 00 → 03 · 100% Passing Python</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{metrics['total_branches']} Multiverse Branches</span>
+      <span class="stat-label">{metrics['total_sub_branches']} Specialized Sub-Branches</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{metrics['total_slides']} HTML Slide Decks</span>
+      <span class="stat-label">100% Offline Interactive Presentations</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{metrics['total_rels']} Cross-Paradigm Edges</span>
+      <span class="stat-label">{metrics['rel_types']} Knowledge Relation Types</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{metrics['total_tests']} Master Test Methods</span>
+      <span class="stat-label">{metrics['tests_core']} Core + {metrics['tests_proj']} Projects Unit Tests</span>
+    </div>
+  </section>"""
+
+    # Combine everything modularly without self-scraping
     full_html = (
         HTML_TEMPLATE_START +
-        css_content +
-        HTML_TEMPLATE_MID +
-        roadmap_html +
-        timeline_html +
+        css_content + "\n" +
+        LEGACY_CSS + "\n" +
+        HTML_TEMPLATE_MID.replace("<!-- STATS_RIBBON_PLACEHOLDER -->", stats_ribbon_html) + "\n" +
+        LEGACY_HTML + "\n" +
         HTML_DRAWER_AND_FOOTER +
         f'\n  <script id="embedded-timeline-data" type="application/json">{embedded_timeline}</script>\n' +
         f'  <script id="embedded-study-path-data" type="application/json">{embedded_study_path}</script>\n' +
         f'  <script id="embedded-relationships-data" type="application/json">{embedded_relationships}</script>\n' +
         '  <script>\n' +
-        roadmap_timeline_js + '\n' +
+        LEGACY_JS + '\n' +
         js_content + '\n' +
         '  </script>\n</body>\n</html>'
     )

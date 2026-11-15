@@ -5,6 +5,7 @@
 
 ---
 
+<a id="solution-1"></a>
 ### Solution 1: Master Theorem and Asymptotic Growth Hierarchy
 
 1. **Asymptotic Growth Ordering**:
@@ -43,6 +44,7 @@
 
 ---
 
+<a id="solution-2"></a>
 ### Solution 2: BFS Shortest Paths vs. DFS Traversal Invariants
 
 1. **BFS Distance Invariant Proof**:
@@ -67,6 +69,7 @@
 
 ---
 
+<a id="solution-3"></a>
 ### Solution 3: Monotone Predicate Binary Search on Continuous Domain
 
 1. **Initial Search Interval**:
@@ -107,6 +110,7 @@ def cube_root(C: float, epsilon: float = 1e-9) -> float:
 
 ---
 
+<a id="solution-4"></a>
 ### Solution 4: Amortized Analysis of Dynamic Array with Asymmetric Thresholds
 
 1. **Potential Function**:
@@ -144,6 +148,7 @@ def cube_root(C: float, epsilon: float = 1e-9) -> float:
 
 ---
 
+<a id="solution-5"></a>
 ### Solution 5: Internal vs. External Iterator Semantics for Linked Lists
 
 ```python
@@ -259,6 +264,7 @@ assert total_even_sum == 12
 
 ---
 
+<a id="solution-6"></a>
 ### Solution 6: Topological Sort & Critical Path Task Scheduling
 
 ```python
@@ -297,6 +303,7 @@ def earliest_completion_time(
 
 ---
 
+<a id="solution-7"></a>
 ### Solution 7: Multi-Key Stable Sorting via Radix Sort
 
 ```python
@@ -329,6 +336,7 @@ def sort_students(students: List[dict]) -> List[dict]:
 
 ---
 
+<a id="solution-8"></a>
 ### Solution 8: AVL Tree Height-Balance Invariant & Rotation Trace
 
 1. **AVL Invariant**: For every node $x$, the height difference between its left and right subtrees (the balance factor $\text{BF}(x) = h(\text{left}) - h(\text{right})$) satisfies $\text{BF}(x) \in \{-1, 0, 1\}$.
@@ -354,6 +362,7 @@ def sort_students(students: List[dict]) -> List[dict]:
 
 ---
 
+<a id="solution-9"></a>
 ### Solution 9: Condensation DAG & Reachability in Tarjan's SCC
 
 1. **Proof that $G^{\text{SCC}}$ is Acyclic**:
@@ -370,6 +379,7 @@ def sort_students(students: List[dict]) -> List[dict]:
 
 ---
 
+<a id="solution-10"></a>
 ### Solution 10: Floyd's Linear-Time Heapify Proof
 
 1. **Evaluation of Summation**:
@@ -397,6 +407,7 @@ def sort_students(students: List[dict]) -> List[dict]:
 
 ---
 
+<a id="solution-11"></a>
 ### Solution 11: Exchange Argument for Minimum Spanning Trees
 
 **Claim**: The statement is **FALSE**.
@@ -424,6 +435,7 @@ def sort_students(students: List[dict]) -> List[dict]:
 
 ---
 
+<a id="solution-12"></a>
 ### Solution 12: Bellman-Ford Negative Cycle Extraction
 
 ```python
@@ -476,6 +488,7 @@ def extract_negative_cycle(graph) -> Optional[List[Any]]:
 
 ---
 
+<a id="solution-13"></a>
 ### Solution 13: Hopcroft-Tarjan Articulation Point Criterion Proof
 
 1. **Proof of Non-Root Criterion**:
@@ -492,6 +505,7 @@ def extract_negative_cycle(graph) -> Optional[List[Any]]:
 
 ---
 
+<a id="solution-14"></a>
 ### Solution 14: Information-Theoretic Lower Bound for Ternary Search
 
 1. **Decision Tree Model**:
@@ -515,6 +529,7 @@ def extract_negative_cycle(graph) -> Optional[List[Any]]:
 
 ---
 
+<a id="solution-15"></a>
 ### Solution 15: Cumulative Synthesis: Dual-Heap Running Median & Graph Bottleneck Paths
 
 ```python
