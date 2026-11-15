@@ -24,7 +24,7 @@ sp_data = json.loads(study_path_raw)
 tl_data = json.loads(timeline_raw)
 
 # Extract Roadmap and Timeline HTML and JS from existing index.html
-m_rm_html = re.search(r'(<!-- ==================== VIEW B: THE STUDY ROADMAP ==================== -->.*?)(?=<!-- ==================== VIEW A: THE ALGORITHMIC TIMELINE ==================== -->)', orig_index_text, re.DOTALL)
+m_rm_html = re.search(r'(<!-- ==================== VIEW B: THE STUDY ROADMAP ==================== -->.*?)(?=<!-- ==================== VIEW 4: TOPIC INSPECTOR|<!-- ==================== VIEW A: THE ALGORITHMIC TIMELINE|<aside id=[\"\']topic-inspector-drawer[\"\'])', orig_index_text, re.DOTALL)
 roadmap_html = m_rm_html.group(1) if m_rm_html else ""
 
 m_tl_html = re.search(r'(<!-- ==================== VIEW A: THE ALGORITHMIC TIMELINE ==================== -->.*?)(?=<aside id=[\"\']multiverse-dossier[\"\'])', orig_index_text, re.DOTALL)
@@ -35,93 +35,8 @@ roadmap_timeline_js = m_rm_tl_js.group(1) if m_rm_tl_js else ""
 
 print("Extracted Roadmap & Timeline components.")
 
-# Verified 69 Typed Relationships across 8 types
-RELATIONSHIPS = [
-    # SPECIALIZES_IN
-    {"id": "rel-01", "source": "02-matroids", "target": "01-greedy", "type": "SPECIALIZES_IN", "rationale": "Matroid theory characterizes the exact algebraic boundary where greedy algorithms yield provably optimal solutions."},
-    {"id": "rel-02", "source": "02-cutting-planes", "target": "01-lp", "type": "SPECIALIZES_IN", "rationale": "Chvátal-Gomory cutting planes specialize polyhedral LP relaxation by iteratively eliminating non-integral vertices."},
-    {"id": "rel-03", "source": "02-flows-ipm", "target": "01-flows", "type": "SPECIALIZES_IN", "rationale": "Interior-point methods specialize continuous convex barrier formulations to optimize electrical and network flow potentials."},
-    {"id": "rel-04", "source": "03-econ-03-algorithmic-contract-theory", "target": "03-econ", "type": "SPECIALIZES_IN", "rationale": "Principal-agent contract design specializes general market design under information asymmetry and moral hazard."},
-    {"id": "rel-05", "source": "03-agt-04-mechanism-design-and-auctions", "target": "03-agt", "type": "SPECIALIZES_IN", "rationale": "Truthful auction mechanism design specializes game theory for private valuation environments."},
-    {"id": "rel-06", "source": "03-distrib-02-byzantine-agreement-and-blockchains", "target": "03-distrib", "type": "SPECIALIZES_IN", "rationale": "BFT consensus specializes distributed fault tolerance against arbitrary adversarial corruption."},
-    {"id": "rel-07", "source": "03-quantum-01-quantum-circuits-and-algorithms", "target": "03-quantum", "type": "SPECIALIZES_IN", "rationale": "Shor and Grover algorithms specialize quantum unitary state evolution for period finding and unstructured database search."},
-    {"id": "rel-08", "source": "03-opt-02-riemannian-and-information-geometry", "target": "03-opt", "type": "SPECIALIZES_IN", "rationale": "Optimization on Riemannian manifolds specializes continuous gradient methods to curved non-Euclidean state spaces."},
-    {"id": "rel-09", "source": "03-verif-03-program-logics-and-type-theory", "target": "03-verif", "type": "SPECIALIZES_IN", "rationale": "Separation logic specializes Hoare logic for modular reasoning over shared heap memory."},
-    {"id": "rel-10", "source": "03-algebra-03-advanced-cryptographic-primitives", "target": "03-algebra", "type": "SPECIALIZES_IN", "rationale": "Lattice-based and post-quantum cryptography specialize algebraic number theory and ring structures."},
-    {"id": "rel-11", "source": "03-info-02-channel-coding-and-capacity", "target": "03-info", "type": "SPECIALIZES_IN", "rationale": "Channel capacity bounds specialize Shannon entropy to reliable communication over noisy physical channels."},
-    {"id": "rel-12", "source": "03-geom-02-topological-data-analysis-and-persistence", "target": "03-geom", "type": "SPECIALIZES_IN", "rationale": "Persistent homology specializes computational geometry by extracting multi-scale algebraic topological invariants."},
-
-    # PREREQUISITE_OF
-    {"id": "rel-13", "source": "00-math", "target": "00-graphs", "type": "PREREQUISITE_OF", "rationale": "Combinatorics, sets, relations, and proof methods form the axiomatic basis of graph theory."},
-    {"id": "rel-14", "source": "00-ds", "target": "01-greedy", "type": "PREREQUISITE_OF", "rationale": "Priority queues, heaps, and disjoint-set union-find are required for Kruskal and Prim algorithms."},
-    {"id": "rel-15", "source": "00-graphs", "target": "01-flows", "type": "PREREQUISITE_OF", "rationale": "Residual networks, augmenting paths, and cuts rely directly on graph representations."},
-    {"id": "rel-16", "source": "00-sorting", "target": "01-dyc", "type": "PREREQUISITE_OF", "rationale": "Divide-and-conquer recurrences are introduced and analyzed through merge sort and quicksort."},
-    {"id": "rel-17", "source": "01-lp", "target": "02-sdp-sos", "type": "PREREQUISITE_OF", "rationale": "Semidefinite programming and Sum-of-Squares hierarchies extend linear programming duality to positive semidefinite matrices."},
-    {"id": "rel-18", "source": "01-lp", "target": "03-econ", "type": "PREREQUISITE_OF", "rationale": "Walrasian equilibrium prices and market clearing conditions are derived from linear programming duality and convex separation."},
-    {"id": "rel-19", "source": "01-np", "target": "02-fpt", "type": "PREREQUISITE_OF", "rationale": "Fixed-parameter tractability provides exact algorithmic frameworks to solve NP-hard problems parameterized by structural invariants."},
-    {"id": "rel-20", "source": "01-rand", "target": "02-streaming", "type": "PREREQUISITE_OF", "rationale": "Chernoff-Hoeffding concentration bounds and hash families are essential for sketching data streams."},
-    {"id": "rel-21", "source": "01-flows", "target": "03-distrib", "type": "PREREQUISITE_OF", "rationale": "Network topology and max-flow min-cut duality underpin distributed communication capacity and fault-tolerant routing."},
-    {"id": "rel-22", "source": "01-dyc", "target": "03-quantum", "type": "PREREQUISITE_OF", "rationale": "Quantum Fourier Transform and phase estimation follow recursive divide-and-conquer butterfly decompositions."},
-
-    # HISTORICALLY_DERIVED_FROM
-    {"id": "rel-23", "source": "01-dyc", "target": "00-sorting", "type": "HISTORICALLY_DERIVED_FROM", "rationale": "Divide-and-conquer formal paradigm was crystallized by von Neumann 1945 EDVAC Merge Sort analysis."},
-    {"id": "rel-24", "source": "01-lp", "target": "00-math", "type": "HISTORICALLY_DERIVED_FROM", "rationale": "Linear programming originated in Kantorovich 1939 production planning and Dantzig 1947 Simplex algorithm."},
-    {"id": "rel-25", "source": "03-computability", "target": "00-math", "type": "HISTORICALLY_DERIVED_FROM", "rationale": "Computability theory was founded by Alan Turing and Alonzo Church in 1936 to resolve Hilbert Entscheidungsproblem."},
-    {"id": "rel-26", "source": "03-quantum", "target": "03-computability", "type": "HISTORICALLY_DERIVED_FROM", "rationale": "Feynman and Deutsch proposed quantum computers in the 1980s to simulate quantum physics beyond classical Turing bounds."},
-    {"id": "rel-27", "source": "03-info", "target": "01-rand", "type": "HISTORICALLY_DERIVED_FROM", "rationale": "Claude Shannon founded information theory in 1948 by introducing entropy as probabilistic uncertainty."},
-    {"id": "rel-28", "source": "03-agt", "target": "03-econ", "type": "HISTORICALLY_DERIVED_FROM", "rationale": "Algorithmic Game Theory emerged in the late 1990s as theoretical computer scientists analyzed Internet routing and auctions using Nash equilibria."},
-    {"id": "rel-29", "source": "02-fine-grained", "target": "01-np", "type": "HISTORICALLY_DERIVED_FROM", "rationale": "Fine-grained complexity arose from the inability to prove P != NP, introducing conditional lower bounds based on SETH, 3SUM, and APSP."},
-    {"id": "rel-30", "source": "03-phys", "target": "01-rand", "type": "HISTORICALLY_DERIVED_FROM", "rationale": "Markov Chain Monte Carlo and Gibbs sampling were derived from statistical mechanics models of spin glasses and Ising lattices."},
-
-    # SHARES_MATHEMATICS_WITH
-    {"id": "rel-31", "source": "01-flows", "target": "01-lp", "type": "SHARES_MATHEMATICS_WITH", "rationale": "Network flow is a totally unimodular linear program whose dual corresponds to minimum cut."},
-    {"id": "rel-32", "source": "02-flows-ipm", "target": "03-opt", "type": "SHARES_MATHEMATICS_WITH", "rationale": "Almost-linear flow algorithms use interior-point log barriers and Laplacian system solvers on Riemannian energy surfaces."},
-    {"id": "rel-33", "source": "02-embeddings", "target": "03-geom", "type": "SHARES_MATHEMATICS_WITH", "rationale": "Metric embeddings (Bourgain, JL lemma) share high-dimensional convex geometry and metric space distortion bounds."},
-    {"id": "rel-34", "source": "03-quantum", "target": "03-algebra", "type": "SHARES_MATHEMATICS_WITH", "rationale": "Quantum computation uses tensor products, unitary matrices, and representation theory of finite abelian groups."},
-    {"id": "rel-35", "source": "03-phys", "target": "03-evolutionary", "type": "SHARES_MATHEMATICS_WITH", "rationale": "Simulated annealing and population dynamics share Boltzmann-Gibbs probability distributions and energy landscapes."},
-    {"id": "rel-36", "source": "03-verif", "target": "03-log", "type": "SHARES_MATHEMATICS_WITH", "rationale": "Automated theorem proving and SMT solvers share Boolean satisfiability (SAT), resolution, and propositional proof complexity."},
-    {"id": "rel-37", "source": "03-info", "target": "02-streaming", "type": "SHARES_MATHEMATICS_WITH", "rationale": "Streaming space lower bounds are proven using Shannon mutual information and communication complexity."},
-    {"id": "rel-38", "source": "04-hdx", "target": "03-geom", "type": "SHARES_MATHEMATICS_WITH", "rationale": "High-dimensional expanders share simplicial complex topology, Hodge theory, and spectral graph expansion."},
-
-    # APPLIES_TO
-    {"id": "rel-39", "source": "01-flows", "target": "03-econ", "type": "APPLIES_TO", "rationale": "Bipartite matching and max-flow compute maximum weight matchings in kidney exchange and student admissions."},
-    {"id": "rel-40", "source": "02-online", "target": "03-agt", "type": "APPLIES_TO", "rationale": "No-regret online learning algorithms converge to coarse correlated equilibria in repeated matrix games."},
-    {"id": "rel-41", "source": "02-streaming", "target": "03-distrib", "type": "APPLIES_TO", "rationale": "Count-Min sketch and HyperLogLog estimate telemetry cardinality in massive distributed edge nodes."},
-    {"id": "rel-42", "source": "01-approx", "target": "03-geom", "type": "APPLIES_TO", "rationale": "Geometric approximation schemes (PTAS) solve Euclidean Traveling Salesperson and facility location problems."},
-    {"id": "rel-43", "source": "03-verif", "target": "03-distrib", "type": "APPLIES_TO", "rationale": "Model checking and TLA+ formal verification prove safety and liveness invariants of Paxos and Raft protocols."},
-    {"id": "rel-44", "source": "03-algebra", "target": "03-distrib", "type": "APPLIES_TO", "rationale": "Threshold signatures, secret sharing, and verifiable random functions secure distributed consensus."},
-    {"id": "rel-45", "source": "03-opt", "target": "03-cogsci", "type": "APPLIES_TO", "rationale": "First-order convex and non-convex gradient descent underpins policy gradient and deep reinforcement learning."},
-    {"id": "rel-46", "source": "02-matroids", "target": "03-info", "type": "APPLIES_TO", "rationale": "Matroid intersection computes optimal network coding and multi-source independent message capacities."},
-
-    # INTERACTS_WITH
-    {"id": "rel-47", "source": "01-np", "target": "03-log", "type": "INTERACTS_WITH", "rationale": "NP vs coNP and polynomial hierarchy collapse conjectures directly govern proof complexity lower bounds."},
-    {"id": "rel-48", "source": "03-quantum", "target": "03-algebra", "type": "INTERACTS_WITH", "rationale": "Shor polynomial-time factoring quantum algorithm breaks RSA and discrete log classical cryptography."},
-    {"id": "rel-49", "source": "03-distrib", "target": "03-agt", "type": "INTERACTS_WITH", "rationale": "Incentive-compatible consensus bridges Byzantine fault tolerance with rational game-theoretic miners."},
-    {"id": "rel-50", "source": "02-fine-grained", "target": "03-geom", "type": "INTERACTS_WITH", "rationale": "3SUM conjecture proves quadratic lower bounds for planar affine degeneracy and segment intersection."},
-    {"id": "rel-51", "source": "02-fpt", "target": "01-approx", "type": "INTERACTS_WITH", "rationale": "Parameterized approximation algorithms explore whether FPT algorithms can achieve approximation ratios impossible in polynomial time."},
-    {"id": "rel-52", "source": "03-cogsci", "target": "03-agt", "type": "INTERACTS_WITH", "rationale": "Multi-agent reinforcement learning explores equilibrium emergence in decentralized competitive environments."},
-    {"id": "rel-53", "source": "04-barriers", "target": "03-computability", "type": "INTERACTS_WITH", "rationale": "Relativization, natural proofs, and algebrization barriers circumscribe proof techniques separating complexity classes."},
-
-    # UNLOCKS
-    {"id": "rel-54", "source": "00-math", "target": "01-rand", "type": "UNLOCKS", "rationale": "Probability theory, Markov/Chebyshev inequalities unlock randomized algorithm analysis."},
-    {"id": "rel-55", "source": "01-np", "target": "01-approx", "type": "UNLOCKS", "rationale": "NP-completeness unlocks the discipline of polynomial-time approximation algorithms for intractable problems."},
-    {"id": "rel-56", "source": "01-flows", "target": "02-flows-ipm", "type": "UNLOCKS", "rationale": "Classical Ford-Fulkerson and push-relabel unlock interior point and Laplacian solvers for almost-linear-time max flow."},
-    {"id": "rel-57", "source": "01-greedy", "target": "02-matroids", "type": "UNLOCKS", "rationale": "Greedy choice property unlocks matroid greedy, matroid intersection, and submodular optimization."},
-    {"id": "rel-58", "source": "01-rand", "target": "02-sublinear", "type": "UNLOCKS", "rationale": "Random sampling and property testing unlock sublinear-time decision algorithms."},
-    {"id": "rel-59", "source": "02-flows-ipm", "target": "04-flows-sssp", "type": "UNLOCKS", "rationale": "Almost-linear flow techniques directly unlock the FOCS 2022 / STOC 2025 negative weight SSSP breakthroughs."},
-    {"id": "rel-60", "source": "02-online", "target": "04-ds-online", "type": "UNLOCKS", "rationale": "Online competitive analysis unlocks modern learning-augmented and dynamic data structure frontiers."},
-    {"id": "rel-61", "source": "03-computability", "target": "04-space", "type": "UNLOCKS", "rationale": "Turing machine space bounds and Savitch theorem unlock L vs NL and log-space barrier frontiers."},
-
-    # GENERALIZES
-    {"id": "rel-62", "source": "02-sdp-sos", "target": "01-lp", "type": "GENERALIZES", "rationale": "Semidefinite programming optimizes linear functions over the spectrahedron cone, generalizing polyhedral linear programs."},
-    {"id": "rel-63", "source": "02-matroids", "target": "01-greedy", "type": "GENERALIZES", "rationale": "Matroid independence systems formalize the exact necessary and sufficient structure for greedy optimality."},
-    {"id": "rel-64", "source": "03-opt", "target": "01-lp", "type": "GENERALIZES", "rationale": "Continuous non-linear and convex optimization generalizes linear programming to arbitrary convex domains."},
-    {"id": "rel-65", "source": "03-quantum", "target": "03-computability", "type": "GENERALIZES", "rationale": "Quantum Turing machines and circuit models generalize classical probabilistic computation with complex amplitudes."},
-    {"id": "rel-66", "source": "02-fpt", "target": "01-np", "type": "GENERALIZES", "rationale": "Parameterized complexity generalizes NP-completeness into the W[1]-hierarchy and fine-grained kernelization."},
-    {"id": "rel-67", "source": "03-econ", "target": "01-flows", "type": "GENERALIZES", "rationale": "Market equilibrium with linear utilities and Arrow-Debreu exchange generalizes maximum flow and circulation."},
-    {"id": "rel-68", "source": "03-info", "target": "00-sorting", "type": "GENERALIZES", "rationale": "Shannon information-theoretic entropy generalizes comparison tree lower bounds log2(n!) to arbitrary message alphabets."},
-    {"id": "rel-69", "source": "04-hdx", "target": "00-graphs", "type": "GENERALIZES", "rationale": "High-dimensional expanders generalize 1-dimensional graph spectral expansion to k-dimensional simplicial complexes."}
-]
+# Verified 137 Typed Relationships across 8 types loaded directly from canonical data
+RELATIONSHIPS = sp_data.get("relationships", [])
 
 # 14 Disciplines
 DISCIPLINES = [
@@ -236,16 +151,59 @@ DISCIPLINES = [
         "slidesPath": "slides/beyond-tda/14-computability-theory.html",
         "description": "Turing degrees, Post problem, arithmetical hierarchy, Godel incompleteness, oracle computation, and model theory.",
         "subBranches": ["03-computability-01-turing-degrees-and-oracles", "03-computability-02-arithmetical-and-analytical-hierarchies", "03-computability-03-algorithmic-randomness-and-kolmogorov"]
+    },
+    {
+        "id": "03-rnla", "code": "03.15", "name": "Randomized Numerical Linear Algebra (RandNLA)", "color": "#0ea5e9", "icon": "[NLA]",
+        "rootPillar": "01-rand", "monographPath": "03-beyond-tda/branches/15-randomized-numerical-linear-algebra/README.md",
+        "pythonPath": "03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py",
+        "slidesPath": "slides/beyond-tda/15-randomized-numerical-linear-algebra.html",
+        "description": "Johnson-Lindenstrauss projections, CountSketch, Fast Hadamard Transform (SRHT), Randomized SVD, and input-sparsity time regression.",
+        "subBranches": ["03-rnla-01-linear-sketching-and-jl", "03-rnla-02-randomized-svd-and-cur", "03-rnla-03-fast-laplacian-solvers"]
+    },
+    {
+        "id": "03-dbtheory", "code": "03.16", "name": "Database Theory & Worst-Case Optimal Joins", "color": "#14b8a6", "icon": "[DB]",
+        "rootPillar": "01-lp", "monographPath": "03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/README.md",
+        "pythonPath": "03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py",
+        "slidesPath": "slides/beyond-tda/16-database-theory-and-worst-case-optimal-joins.html",
+        "description": "Atserias-Grohe-Marx (AGM) bound, Leapfrog Triejoin, hypertree decompositions, Yannakakis semi-joins, and factorized databases.",
+        "subBranches": ["03-dbtheory-01-worst-case-optimal-joins-and-agm", "03-dbtheory-02-structural-decompositions-and-treewidth", "03-dbtheory-03-factorized-databases-and-dynamic-joins"]
+    },
+    {
+        "id": "03-robotics", "code": "03.17", "name": "Algorithmic Robotics & Motion Planning", "color": "#f97316", "icon": "[ROB]",
+        "rootPillar": "01-bt", "monographPath": "03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/README.md",
+        "pythonPath": "03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/robotics_motion_planning.py",
+        "slidesPath": "slides/beyond-tda/17-algorithmic-robotics-and-motion-planning.html",
+        "description": "Configuration spaces, exact cell decomposition, sampling-based planning (PRM*, RRT*), and kinodynamic trajectory optimization.",
+        "subBranches": ["03-robotics-01-configuration-spaces-and-exact-planning", "03-robotics-02-sampling-based-motion-planning", "03-robotics-03-kinodynamic-planning-and-trajectory-optimization"]
+    },
+    {
+        "id": "03-compbio", "code": "03.18", "name": "Computational Biology & Genomics", "color": "#10b981", "icon": "[BIO]",
+        "rootPillar": "01-dp", "monographPath": "03-beyond-tda/branches/18-computational-biology-and-genomics/README.md",
+        "pythonPath": "03-beyond-tda/branches/18-computational-biology-and-genomics/computational_genomics.py",
+        "slidesPath": "slides/beyond-tda/18-computational-biology-and-genomics.html",
+        "description": "Burrows-Wheeler Transform, FM-index string matching, de Bruijn Eulerian genome assembly, and phylogenetic maximum likelihood.",
+        "subBranches": ["03-compbio-01-sequence-alignment-and-fm-index", "03-compbio-02-debruijn-graphs-and-assembly", "03-compbio-03-phylogenetics-and-coalescent-trees"]
+    },
+    {
+        "id": "03-or", "code": "03.19", "name": "Operations Research & Combinatorial Optimization", "color": "#eab308", "icon": "[OR]",
+        "rootPillar": "01-greedy", "monographPath": "03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/README.md",
+        "pythonPath": "03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/submodular_optimization.py",
+        "slidesPath": "slides/beyond-tda/19-operations-research-and-combinatorial-optimization.html",
+        "description": "Continuous Greedy algorithm on multilinear extensions, pipage rounding, branch-and-cut polyhedral cuts, and robust optimization.",
+        "subBranches": ["03-or-01-continuous-and-discrete-submodularity", "03-or-02-polyhedral-combinatorics-and-branch-and-cut", "03-or-03-stochastic-programming-and-robust-opt"]
     }
 ]
 
 # Classification helper
 def get_classification(node_id):
+    node = next((x for x in sp_data["nodes"] if x["id"] == node_id), None)
+    if node and node.get("knowledgeClassification"):
+        return node["knowledgeClassification"]
     if node_id.startswith("00-") or node_id in ("03-computability", "03-info"):
         return "Mathematical Foundation"
-    elif node_id.startswith("01-") or node_id.startswith("02-") or node_id in ("03-geom", "03-opt", "03-algebra", "03-or"):
+    elif node_id.startswith("01-") or node_id.startswith("02-") or node_id in ("03-geom", "03-opt", "03-algebra", "03-or", "03-dbtheory"):
         return "Central Algorithmic Discipline"
-    elif node_id in ("03-econ", "03-cogsci", "03-robotics", "03-bio", "03-db"):
+    elif node_id in ("03-econ", "03-cogsci", "03-robotics", "03-bio", "03-compbio"):
         return "Application Domain"
     else:
         return "Algorithmic Intensive Neighbor"
@@ -339,7 +297,7 @@ HTML_TEMPLATE_MID = r"""  </style>
       <span class="stat-label">Stages 00, 01, 02 · 100% Passing Python</span>
     </div>
     <div class="stat-card">
-      <span class="stat-value">14 Multiverse Branches</span>
+      <span class="stat-value">19 Multiverse Branches</span>
       <span class="stat-label">60 Disciplinary Milestone Tiers</span>
     </div>
     <div class="stat-card">
@@ -348,7 +306,7 @@ HTML_TEMPLATE_MID = r"""  </style>
     </div>
     <div class="stat-card">
       <span class="stat-value">8 Knowledge Relations</span>
-      <span class="stat-label">69 Verified Cross-Paradigm Connections</span>
+      <span class="stat-label">137 Verified Cross-Paradigm Connections</span>
     </div>
     <div class="stat-card">
       <span class="stat-value">42 Master Tests</span>
@@ -365,7 +323,7 @@ HTML_TEMPLATE_MID = r"""  </style>
         <h2>◈ View 1: Yggdrasil Universe Overview (Macro-Cosmos)</h2>
         <p>
           Immediate screen-space legibility at 100% desktop zoom (1920x1080) without manual zoom.
-          The complete 5-stage intellectual hierarchy spans from <strong>Axiomatic Subterranean Roots</strong> (Stage 00) through the <strong>Sacred Golden Trunk</strong> (Stage 01 Core TDA) and <strong>The Great Boughs</strong> (Stage 02 Advanced TDA) into <strong>14 Specialized Disciplinary Multiverse Branches</strong> (Stage 03) and <strong>The Research Canopy</strong> (Stage 04 Doctoral Frontiers).
+          The complete 5-stage intellectual hierarchy spans from <strong>Axiomatic Subterranean Roots</strong> (Stage 00) through the <strong>Sacred Golden Trunk</strong> (Stage 01 Core TDA) and <strong>The Great Boughs</strong> (Stage 02 Advanced TDA) into <strong>19 Specialized Disciplinary Multiverse Branches</strong> (Stage 03) and <strong>The Research Canopy</strong> (Stage 04 Doctoral Frontiers).
           Sub-branches are collapsed into their respective discipline cards with live badge counters. Click any branch card to drill down into the <strong>Branch Explorer</strong> or click any node to open the <strong>Topic Inspector</strong>.
         </p>
 
@@ -375,7 +333,7 @@ HTML_TEMPLATE_MID = r"""  </style>
             <button class="tier-btn" data-tier="stage-00" onclick="filterOverviewTier('stage-00')">[STAGE 0] Axiomatic Roots</button>
             <button class="tier-btn" data-tier="stage-01" onclick="filterOverviewTier('stage-01')">[STAGE 1] Golden Trunk</button>
             <button class="tier-btn" data-tier="stage-02" onclick="filterOverviewTier('stage-02')">[STAGE 2] Advanced Boughs</button>
-            <button class="tier-btn" data-tier="stage-03" onclick="filterOverviewTier('stage-03')">[STAGE 3] 14 Disciplines</button>
+            <button class="tier-btn" data-tier="stage-03" onclick="filterOverviewTier('stage-03')">[STAGE 3] 19 Disciplines</button>
             <button class="tier-btn" data-tier="stage-04" onclick="filterOverviewTier('stage-04')">[STAGE 4] Doctoral Canopy</button>
           </div>
           <div style="display:flex;gap:0.5rem;align-items:center;">
@@ -387,7 +345,7 @@ HTML_TEMPLATE_MID = r"""  </style>
       </div>
 
       <div class="macro-canvas-wrap">
-        <svg id="macro-universe-svg" class="macro-svg" viewBox="0 0 1800 950" preserveAspectRatio="xMidYMid meet">
+        <svg id="macro-universe-svg" class="macro-svg" viewBox="0 0 1800 1050" preserveAspectRatio="xMidYMid meet">
           <defs>
             <filter id="glow-gold" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="6" result="blur" />
@@ -418,12 +376,12 @@ HTML_TEMPLATE_MID = r"""  </style>
       <div class="branch-directory-wrap">
         <div class="branch-directory-header">
           <div>
-            <h3>◈ The 14 Disciplinary Multiverse Branches — Comprehensive Architecture</h3>
+            <h3>◈ The 19 Disciplinary Multiverse Branches — Comprehensive Architecture</h3>
             <p style="font-size:0.84rem;color:var(--text-muted);margin-top:0.2rem;">
               Select any branch to drill down into its dedicated Buchheim hierarchical subtree in the Branch Explorer.
             </p>
           </div>
-          <span class="directory-counter-pill" id="branch-count-pill" style="font-size:0.8rem;font-weight:700;color:var(--accent-primary);background:var(--bg-card);border:1px solid var(--border-color);padding:0.3rem 0.7rem;border-radius:6px;">14 Active Disciplines</span>
+          <span class="directory-counter-pill" id="branch-count-pill" style="font-size:0.8rem;font-weight:700;color:var(--accent-primary);background:var(--bg-card);border:1px solid var(--border-color);padding:0.3rem 0.7rem;border-radius:6px;">19 Active Disciplines</span>
         </div>
         <div class="branch-grid" id="overview-branch-grid">
           <!-- Dynamically populated -->
@@ -1481,7 +1439,16 @@ def generate_master_index():
 
     /* Node & Classification Helpers */
     function getNodeById(id) {
-      return STUDY_PATH_DATA.nodes.find(n => n.id === id);
+      if (!id) return null;
+      let found = STUDY_PATH_DATA.nodes.find(n => n.id === id);
+      if (found) return found;
+      const parts = id.split('-');
+      if (parts.length >= 3) {
+        const prefix = parts.slice(0, 3).join('-');
+        found = STUDY_PATH_DATA.nodes.find(n => n.id.startsWith(prefix));
+        if (found) return found;
+      }
+      return null;
     }
 
     function getNodeColor(node) {
@@ -1504,10 +1471,10 @@ def generate_master_index():
       if (nodeId.startsWith('00-') || nodeId === '03-computability' || nodeId === '03-info') {
         return 'Mathematical Foundation';
       }
-      if (nodeId.startsWith('01-') || nodeId.startsWith('02-') || nodeId === '03-geom' || nodeId === '03-opt' || nodeId === '03-algebra') {
+      if (nodeId.startsWith('01-') || nodeId.startsWith('02-') || nodeId === '03-geom' || nodeId === '03-opt' || nodeId === '03-algebra' || nodeId === '03-or' || nodeId === '03-dbtheory') {
         return 'Central Algorithmic Discipline';
       }
-      if (nodeId === '03-econ' || nodeId === '03-cogsci') {
+      if (nodeId === '03-econ' || nodeId === '03-cogsci' || nodeId === '03-compbio' || nodeId === '03-robotics') {
         return 'Application Domain';
       }
       return 'Algorithmic Intensive Neighbor';
@@ -1867,7 +1834,7 @@ def generate_master_index():
       nodesG.innerHTML = '';
 
       // Grid background lines
-      for (let y of [70, 250, 450, 680, 870]) {
+      for (let y of [70, 230, 400, 570, 680, 790, 950]) {
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', '40');
         line.setAttribute('y1', String(y));
@@ -1888,7 +1855,7 @@ def generate_master_index():
         const n = getNodeById(id);
         if (!n) return;
         const x = 200 + idx * 350;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-00', x, y: 70, width: 260, height: 65, color: '#38bdf8' });
+        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-00', x, y: 70, width: 250, height: 65, color: '#38bdf8' });
       });
 
       // Stage 01 (Golden Trunk): 9 core pillars
@@ -1897,7 +1864,7 @@ def generate_master_index():
         const n = getNodeById(id);
         if (!n) return;
         const x = 120 + idx * 195;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-01', x, y: 250, width: 165, height: 68, color: '#fbbf24' });
+        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-01', x, y: 230, width: 155, height: 68, color: '#fbbf24' });
       });
 
       // Stage 02 (Advanced Boughs): 11 pillars
@@ -1906,15 +1873,28 @@ def generate_master_index():
         const n = getNodeById(id);
         if (!n) return;
         const x = 90 + idx * 162;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-02', x, y: 450, width: 145, height: 68, color: '#a855f7' });
+        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-02', x, y: 400, width: 125, height: 68, color: '#a855f7' });
       });
 
-      // Stage 03 (Multiverse Hubs): 14 disciplines
+      // Stage 03 (Multiverse Hubs): 19 disciplines
       DISCIPLINES.forEach((d, idx) => {
-        const row = idx < 7 ? 0 : 1;
-        const col = idx < 7 ? idx : idx - 7;
-        const x = 130 + col * 255;
-        const y = row === 0 ? 650 : 755;
+        let row, col, x, y;
+        if (idx < 7) {
+          row = 0;
+          col = idx;
+          x = 140 + col * 253;
+          y = 570;
+        } else if (idx < 13) {
+          row = 1;
+          col = idx - 7;
+          x = 200 + col * 280;
+          y = 680;
+        } else {
+          row = 2;
+          col = idx - 13;
+          x = 200 + col * 280;
+          y = 790;
+        }
         macroNodes.push({
           id: d.id,
           code: d.code,
@@ -1922,8 +1902,8 @@ def generate_master_index():
           stage: 'stage-03',
           x,
           y,
-          width: 235,
-          height: 72,
+          width: 215,
+          height: 70,
           color: d.color,
           isBranchHub: true,
           badge: `✦ ${d.subBranches.length} sub-branches · Drill Down ☊`,
@@ -1936,8 +1916,8 @@ def generate_master_index():
       s04.forEach((id, idx) => {
         const n = getNodeById(id);
         if (!n) return;
-        const x = 120 + idx * 220;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-04', x, y: 885, width: 195, height: 60, color: '#f43f5e' });
+        const x = 130 + idx * 220;
+        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-04', x, y: 950, width: 180, height: 60, color: '#f43f5e' });
       });
 
       const macroNodeMap = {};
@@ -1957,6 +1937,8 @@ def generate_master_index():
         ['01-dyc', '03-algebra'], ['01-greedy', '03-info'], ['01-dyc', '03-geom'],
         ['01-np', '03-log'], ['01-rand', '03-phys'], ['01-rand', '03-evolutionary'],
         ['01-dp', '03-cogsci'], ['00-math', '03-computability'],
+        ['01-rand', '03-rnla'], ['01-lp', '03-dbtheory'], ['01-bt', '03-robotics'],
+        ['01-dp', '03-compbio'], ['01-greedy', '03-or'],
         ['02-flows-ipm', '04-flows-sssp'], ['03-computability', '04-space'],
         ['03-quantum', '04-hdx'], ['02-online', '04-ds-online'],
         ['03-log', '04-barriers'], ['03-quantum', '04-quantum'],
@@ -2075,7 +2057,7 @@ def generate_master_index():
           const sbNode = getNodeById(sbId);
           if (sbNode) {
             subListHtml += `
-              <div class="branch-sub-item" onclick="event.stopPropagation(); selectedNodeId='${sbId}'; openTopicInspector('${sbId}');">
+              <div class="branch-sub-item" onclick="event.stopPropagation(); selectedNodeId='${sbNode.id}'; openTopicInspector('${sbNode.id}');">
                 <span style="color:${d.color};font-weight:700;">${sbNode.code}</span>
                 <span>${sbNode.title}</span>
               </div>
@@ -2459,9 +2441,13 @@ def generate_master_index():
         }
       });
 
+      const maxColNodes = Math.max(1, ...Object.values(stageBuckets).map(arr => arr.length));
+      const requiredH = Math.max(800, 100 + maxColNodes * 56);
+      svg.setAttribute('viewBox', `0 0 1600 ${requiredH}`);
+
       Object.entries(stageBuckets).forEach(([stage, nodes]) => {
         const col = stageColumns[stage];
-        const dy = 740 / (nodes.length + 1);
+        const dy = (requiredH - 120) / (nodes.length + 1);
         nodes.forEach((n, idx) => {
           nodePositions[n.id] = {
             id: n.id,
