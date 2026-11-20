@@ -165,7 +165,7 @@ class TestDynamicProgrammingSpeedups(unittest.TestCase):
 
 class TestAlgorithmicGameTheory(unittest.TestCase):
     def test_game_theory(self):
-        agt_path = ROOT / "03-beyond-tda" / "algorithmic-game-theory" / "game_theory_algorithms.py"
+        agt_path = ROOT / "03-beyond-tda" / "branches" / "02-algorithmic-game-theory" / "game_theory_algorithms.py"
         if not agt_path.exists():
             self.skipTest("game_theory_algorithms.py missing")
         sys.path.insert(0, str(agt_path.parent))
@@ -193,7 +193,7 @@ class TestAlgorithmicGameTheory(unittest.TestCase):
 
 class TestEvolutionaryAlgorithms(unittest.TestCase):
     def test_evolutionary(self):
-        ea_path = ROOT / "03-beyond-tda" / "evolutionary-algorithms" / "evolutionary_algorithms.py"
+        ea_path = ROOT / "03-beyond-tda" / "branches" / "12-evolutionary-and-nature-inspired-search" / "evolutionary_algorithms.py"
         if not ea_path.exists():
             self.skipTest("evolutionary_algorithms.py missing")
         sys.path.insert(0, str(ea_path.parent))
@@ -467,7 +467,7 @@ class TestStage02AdvancedAlgorithms(unittest.TestCase):
 
 class TestStage03BeyondTDA(unittest.TestCase):
     def test_quantum_computation(self):
-        qc_path = ROOT / "03-beyond-tda" / "branches" / "quantum_computation.py"
+        qc_path = ROOT / "03-beyond-tda" / "branches" / "04-quantum-computation-and-information" / "quantum_computation.py"
         if not qc_path.exists():
             self.skipTest("quantum_computation.py missing")
         qc_mod = _load_mod("mod_qc", qc_path)
@@ -506,7 +506,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertAlmostEqual(theta_est, theta_true, places=5)
 
     def test_algebra_and_cryptography(self):
-        alg_path = ROOT / "03-beyond-tda" / "branches" / "algebra_and_cryptography.py"
+        alg_path = ROOT / "03-beyond-tda" / "branches" / "07-algebra-number-theory-and-cryptography" / "algebra_and_cryptography.py"
         if not alg_path.exists():
             self.skipTest("algebra_and_cryptography.py missing")
         alg_mod = _load_mod("mod_alg_crypto", alg_path)
@@ -547,7 +547,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertEqual(test_bits, decrypted)
 
     def test_distributed_consensus(self):
-        dist_path = ROOT / "03-beyond-tda" / "branches" / "distributed_consensus.py"
+        dist_path = ROOT / "03-beyond-tda" / "branches" / "03-distributed-systems-and-consensus" / "distributed_consensus.py"
         if not dist_path.exists():
             self.skipTest("distributed_consensus.py missing")
         dist_mod = _load_mod("mod_dist_consensus", dist_path)
@@ -593,7 +593,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertEqual(len(ring.privileged_nodes()), 1)
 
     def test_formal_verification(self):
-        fv_path = ROOT / "03-beyond-tda" / "branches" / "formal_verification.py"
+        fv_path = ROOT / "03-beyond-tda" / "branches" / "06-formal-verification-and-program-logics" / "formal_verification.py"
         if not fv_path.exists():
             self.skipTest("formal_verification.py missing")
         fv_mod = _load_mod("mod_formal_verif", fv_path)
@@ -640,7 +640,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertTrue(h_total.satisfies_star(pred_100, pred_200))
 
     def test_cognitive_and_rl(self):
-        cog_path = ROOT / "03-beyond-tda" / "branches" / "cognitive_and_rl.py"
+        cog_path = ROOT / "03-beyond-tda" / "branches" / "13-cognitive-science-and-reinforcement-learning" / "cognitive_and_rl.py"
         if not cog_path.exists():
             self.skipTest("cognitive_and_rl.py missing")
         cog_mod = _load_mod("mod_cog_rl", cog_path)
@@ -689,7 +689,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertGreater(V_opt[1], V_opt[0])
 
     def test_geometry_and_tda(self):
-        geom_path = ROOT / "03-beyond-tda" / "branches" / "geometry_and_tda.py"
+        geom_path = ROOT / "03-beyond-tda" / "branches" / "09-computational-geometry-and-tda" / "geometry_and_tda.py"
         if not geom_path.exists():
             self.skipTest("geometry_and_tda.py missing")
         geom_mod = _load_mod("mod_geom_tda", geom_path)
@@ -717,7 +717,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertGreater(plan[1][1], 0.45)
 
     def test_computability_and_automata(self):
-        comp_path = ROOT / "03-beyond-tda" / "computability-theory" / "computability_and_automata.py"
+        comp_path = ROOT / "03-beyond-tda" / "branches" / "14-computability-theory-and-mathematical-logic" / "computability_and_logic.py"
         if not comp_path.exists():
             self.skipTest("computability_and_automata.py missing")
         comp_mod = _load_mod("mod_comp_auto", comp_path)
@@ -784,7 +784,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertEqual(W1, set())
 
     def test_information_theory(self):
-        it_path = ROOT / "03-beyond-tda" / "information-theory" / "information_theory.py"
+        it_path = ROOT / "03-beyond-tda" / "branches" / "08-information-theory-and-coding" / "information_and_coding.py"
         if not it_path.exists():
             self.skipTest("information_theory.py missing")
         it_mod = _load_mod("mod_inf_theory", it_path)
@@ -814,7 +814,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertFalse(dec_neq)
 
     def test_proof_complexity_and_interactive_proofs(self):
-        pc_path = ROOT / "03-beyond-tda" / "branches" / "proof_complexity_and_ip.py"
+        pc_path = ROOT / "03-beyond-tda" / "branches" / "10-proof-complexity-and-verifiable-computation" / "proof_complexity_and_ip.py"
         if not pc_path.exists():
             self.skipTest("proof_complexity_and_ip.py missing")
         pc_mod = _load_mod("mod_proof_ip", pc_path)
@@ -842,7 +842,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertEqual(len(transcript), 10)
 
     def test_statistical_physics_and_random_structures(self):
-        sp_path = ROOT / "03-beyond-tda" / "branches" / "statistical_physics_and_random_structures.py"
+        sp_path = ROOT / "03-beyond-tda" / "branches" / "11-statistical-physics-and-random-structures" / "statistical_physics_and_random_structures.py"
         if not sp_path.exists():
             self.skipTest("statistical_physics_and_random_structures.py missing")
         sp_mod = _load_mod("mod_stat_phys", sp_path)
@@ -868,7 +868,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertTrue(mres.witness_trees_valid)
 
     def test_continuous_optimization_and_info_geometry(self):
-        co_path = ROOT / "03-beyond-tda" / "branches" / "continuous_optimization_and_info_geometry.py"
+        co_path = ROOT / "03-beyond-tda" / "branches" / "05-continuous-optimization-and-manifolds" / "continuous_optimization_and_info_geometry.py"
         if not co_path.exists():
             self.skipTest("continuous_optimization_and_info_geometry.py missing")
         co_mod = _load_mod("mod_cont_opt", co_path)
@@ -900,7 +900,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertLess(cmp_res.kl_loss_natural, cmp_res.kl_loss_euclidean)
 
     def test_information_and_coding(self):
-        ic_path = ROOT / "03-beyond-tda" / "branches" / "information_and_coding.py"
+        ic_path = ROOT / "03-beyond-tda" / "branches" / "08-information-theory-and-coding" / "information_and_coding.py"
         if not ic_path.exists():
             self.skipTest("information_and_coding.py missing")
         ic_mod = _load_mod("mod_info_coding", ic_path)
@@ -949,9 +949,9 @@ class TestStage03BeyondTDA(unittest.TestCase):
         oth_mod.test_persistent_homology_and_audit_u24_1()
 
     def test_randomized_nla(self):
-        rnla_path = ROOT / "03-beyond-tda" / "branches" / "randomized_nla.py"
+        rnla_path = ROOT / "03-beyond-tda" / "branches" / "15-randomized-numerical-linear-algebra" / "randomized_linear_algebra.py"
         if not rnla_path.exists():
-            self.skipTest("randomized_nla.py missing")
+            self.skipTest("randomized_linear_algebra.py missing")
         rnla = _load_mod("mod_randomized_nla", rnla_path)
 
         # 1. Johnson-Lindenstrauss embedding distance preservation
@@ -991,7 +991,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertLess(err, 1e-4)
 
     def test_worst_case_optimal_joins(self):
-        wcoj_path = ROOT / "03-beyond-tda" / "branches" / "worst_case_optimal_joins.py"
+        wcoj_path = ROOT / "03-beyond-tda" / "branches" / "16-database-theory-and-worst-case-optimal-joins" / "worst_case_optimal_joins.py"
         if not wcoj_path.exists():
             self.skipTest("worst_case_optimal_joins.py missing")
         wcoj = _load_mod("mod_wcoj", wcoj_path)
@@ -1032,7 +1032,7 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertAlmostEqual(weights["T"], 0.5, places=2)
 
     def test_robotics_motion_planning(self):
-        rmp_path = ROOT / "03-beyond-tda" / "branches" / "robotics_motion_planning.py"
+        rmp_path = ROOT / "03-beyond-tda" / "branches" / "17-algorithmic-robotics-and-motion-planning" / "robotics_motion_planning.py"
         if not rmp_path.exists():
             self.skipTest("robotics_motion_planning.py missing")
         rmp = _load_mod("mod_rmp", rmp_path)
@@ -1066,9 +1066,9 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertEqual(path_star[-1], goal)
 
     def test_computational_genomics(self):
-        cg_path = ROOT / "03-beyond-tda" / "branches" / "computational_genomics.py"
+        cg_path = ROOT / "03-beyond-tda" / "branches" / "18-computational-biology-and-genomics" / "computational_biology.py"
         if not cg_path.exists():
-            self.skipTest("computational_genomics.py missing")
+            self.skipTest("computational_biology.py missing")
         cg = _load_mod("mod_genomics", cg_path)
 
         # 1. De Bruijn Graph & Eulerian path sequence assembly
@@ -1097,9 +1097,9 @@ class TestStage03BeyondTDA(unittest.TestCase):
         self.assertEqual(sorted(locs), [0, 4, 14])
 
     def test_submodular_optimization(self):
-        sub_path = ROOT / "03-beyond-tda" / "branches" / "submodular_optimization.py"
+        sub_path = ROOT / "03-beyond-tda" / "branches" / "19-operations-research-and-combinatorial-optimization" / "combinatorial_optimization.py"
         if not sub_path.exists():
-            self.skipTest("submodular_optimization.py missing")
+            self.skipTest("combinatorial_optimization.py missing")
         sub_mod = _load_mod("mod_submodular", sub_path)
 
         # 1. Submodularity verification on Set Coverage

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 00A: Mathematical Foundations &amp; Proof Techniques — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 0 · Prerequisites · 00.1</span>
+        <span class="deck-title-bar">Lecture 00A: Mathematical Foundations &amp; Proof Techniques</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage 0 · Prerequisites · Module 00.1</span>
+          <h1>Mathematical Foundations, Recurrences &amp; Concentration Tools</h1>
+          <p class="lecture-subtitle">
+            Formalizing correctness and complexity: predicate logic, structural induction, loop invariants, potential-method amortization, Akra-Bazzi recurrences, concentration bounds, and PSD spectral structure.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Proof &amp; Correctness</h4>
+              <p>Quantifier negation, strong &amp; structural induction, Initialization–Maintenance–Termination loop invariants, and minimal counterexamples.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Asymptotics &amp; Amortization</h4>
+              <p>Master Theorem, Akra-Bazzi integral, and potential functions &Phi;(&middot;) turning bursts into O(1) amortized bounds.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Probabilistic &amp; Spectral</h4>
+              <p>Indicator random variables, Markov/Chebyshev/Chernoff bounds, Symmetric PSD matrices, and Courant-Fischer min-max.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Lecture 00A matches Module 00.1 (`00-prerequisites/mathematical-foundations/`). Every later algorithm in Stages I–IV assumes fluency with these proof and bounding primitives.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: LOGIC & PROOF STRATEGIES (SVG #1) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Logic &amp; Verification</span>
+              <h2>Predicate Logic &amp; Loop Invariant Correctness</h2>
+            </div>
+            <span class="slide-KeyTakeaway">An invariant bridges initialization to termination via mathematical induction</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Quantifier Negation &amp; Contraposition</span></div>
+                <div class="math-block" style="font-size:0.86rem;">
+                  &not;(&forall;x &exist;y P(x,y)) &equiv; &exist;x &forall;y &not;P(x,y)
+                </div>
+                <p style="font-size:0.80rem;margin:0;">
+                  To refute a universal optimality claim (&forall;I, A(I) = OPT(I)), <strong>one concrete counterexample</strong> suffices! To prove P &rArr; Q by contraposition, assume &not;Q and deduce &not;P.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>3-Clause Loop Invariant Contract</span></div>
+                <p style="font-size:0.80rem;margin:0;">
+                  <strong>(1) Init:</strong> I(0) holds before iteration 1. <strong>(2) Maintenance:</strong> I(k) &and; guard &rArr; I(k+1). <strong>(3) Termination:</strong> I(T) &and; &not;guard &rArr; Postcondition.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 280" role="img" aria-label="Loop Invariant Inductive Cycle Diagram">
+                <rect x="6" y="6" width="528" height="268" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <rect x="28" y="28" width="142" height="60" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="99" y="54" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">1. Initialization</text>
+                <text x="99" y="72" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">k = 0 &rArr; I(0) holds</text>
+
+                <line x1="170" y1="58" x2="220" y2="58" stroke="var(--accent-teal)" stroke-width="2" />
+                <polygon points="220,58 212,53 212,63" fill="var(--accent-teal)" />
+
+                <rect x="220" y="22" width="176" height="72" rx="10" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="308" y="48" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">2. Maintenance Loop</text>
+                <text x="308" y="66" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">I(k) &and; cond &rArr; I(k+1)</text>
+                <text x="308" y="82" text-anchor="middle" fill="var(--accent-teal)" font-size="9">Step executes loop body</text>
+                <path d="M 308 94 C 308 134, 240 134, 240 94" fill="none" stroke="var(--accent-emerald)" stroke-width="1.8" stroke-dasharray="4,2" />
+
+                <line x1="396" y1="58" x2="432" y2="128" stroke="var(--accent-amber)" stroke-width="2" />
+                <rect x="330" y="130" width="184" height="66" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                <text x="422" y="156" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">3. Termination (k=T)</text>
+                <text x="422" y="176" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">I(T) &and; &not;cond &rArr; Output OK</text>
+
+                <rect x="28" y="156" width="272" height="92" rx="10" fill="rgba(96,165,250,0.08)" stroke="var(--accent-primary)" stroke-width="1.3" />
+                <text x="164" y="179" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Binary Search Worked Invariant</text>
+                <text x="164" y="199" text-anchor="middle" fill="var(--svg-text)" font-size="9.2">I(lo, hi): If target &isin; A, index &isin; [lo, hi]</text>
+                <text x="164" y="218" text-anchor="middle" fill="var(--svg-text)" font-size="9.2">Strictly decreasing variant: (hi - lo) &darr;</text>
+                <text x="164" y="236" text-anchor="middle" fill="var(--accent-emerald)" font-size="9">Exit: lo &gt; hi &rArr; target absent! &blacksquare;</text>
+              </svg>
+              <div class="diagram-caption">Figure 00A.1: Inductive structure of loop invariants paired with a strictly decreasing termination variant.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that partial correctness (invariant) plus a bounded decreasing variant (termination) equals total correctness.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: STRONG & STRUCTURAL INDUCTION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Recursive Correctness</span>
+              <h2>Strong &amp; Structural Induction on Trees and Graphs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Assume correctness on ALL strictly smaller structures simultaneously</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="proof-box">
+              <div class="box-title"><span>Strong Induction Schema</span></div>
+              <p style="font-size:0.80rem;line-height:1.4;">
+                Whereas weak induction assumes only P(n&minus;1), Divide &amp; Conquer splits size n into &lfloor;n/2&rfloor; and &lceil;n/2&rceil;. Strong induction assumes <strong>&forall; m &lt; n, P(m)</strong> and proves P(n).
+              </p>
+              <div class="math-block" style="font-size:0.84rem;">
+                [ &forall;m &lt; n, P(m) ] &rArr; P(n)
+              </div>
+              <p style="font-size:0.79rem;margin:0;">
+                <strong>Worked Example (Binary Tree Leaves):</strong> Every non-empty full binary tree T (every node has 0 or 2 children) with k internal nodes has exactly <strong>L(T) = k + 1</strong> leaves. Proof: Base k=0 &rArr; 1 root leaf. Inductive step: join left T<sub>1</sub> (k<sub>1</sub> internal) and right T<sub>2</sub> (k<sub>2</sub> internal) at new root &rArr; internal = 1+k<sub>1</sub>+k<sub>2</sub>, leaves = (k<sub>1</sub>+1)+(k<sub>2</sub>+1) = (1+k<sub>1</sub>+k<sub>2</sub>)+1. &blacksquare;
+              </p>
+            </div>
+            <div class="counterexample-box">
+              <div class="box-title"><span>Classic Induction Trap: "All Horses Same Color"</span></div>
+              <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.3rem;">
+                Fake step claims two subsets of size n&minus;1 overlap at <em>at least one</em> element. Why does it collapse?
+              </p>
+              <p style="font-size:0.80rem;line-height:1.4;margin:0;">
+                At <strong>n = 2</strong>, subsets {1} and {2} of size n&minus;1 = 1 have <strong>empty intersection</strong>! Whenever splitting size n into subproblems, verify every boundary base case where overlap/reduction assumptions could fail (typically n = 1, 2).
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Structural induction directly justifies tree height recurrences, expression evaluation, and Merge Sort correctness proofs.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: ASYMPTOTIC NOTATION & PITFALLS (SVG #2) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Asymptotics</span>
+              <h2>Formal Asymptotics: O, &Omega;, &Theta;, o, &omega; &amp; Limit Tests</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Quantifiers (&exist; c &gt; 0, n&#x2080;) forbid hiding hidden exponential bases</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Exact Quantifier Definitions</span></div>
+                <p style="font-size:0.79rem;line-height:1.38;margin-bottom:0.25rem;">
+                  f(n) = O(g(n)) &hArr; &exist; c &gt; 0, n<sub>0</sub> &ge; 1 such that &forall; n &ge; n<sub>0</sub>: <strong>0 &le; f(n) &le; c &middot; g(n)</strong>.
+                </p>
+                <p style="font-size:0.79rem;line-height:1.38;margin:0;">
+                  <strong>Limit Test:</strong> Let L = lim<sub>n&rarr;&infin;</sub> f(n)/g(n). If L = 0 &rArr; o(g); 0 &lt; L &lt; &infin; &rArr; &Theta;(g); L = &infin; &rArr; &omega;(g).
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Two Subtle Pitfalls</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  1. <strong>Exponentiation breaks O(&middot;):</strong> 2<sup>2n</sup> = 4<sup>n</sup> is NOT O(2<sup>n</sup>) because 4<sup>n</sup>/2<sup>n</sup> = 2<sup>n</sup> &rarr; &infin;.<br/>
+                  2. <strong>Stirling's Tight Bound:</strong> log<sub>2</sub>(n!) = &Theta;(n log n), NOT merely O(n log n): (n/2)<sup>n/2</sup> &le; n! &le; n<sup>n</sup>.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 275" role="img" aria-label="Asymptotic Growth Regime Hierarchy Chart">
+                <rect x="6" y="6" width="528" height="263" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="56" y1="232" x2="508" y2="232" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="56" y1="232" x2="56" y2="26" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <text x="495" y="250" text-anchor="end" fill="var(--svg-text)" font-size="9.5">Input size n &rarr;</text>
+                <text x="44" y="34" text-anchor="end" fill="var(--svg-text)" font-size="9.5">Time</text>
+
+                <path d="M 56 226 Q 280 220 500 212" fill="none" stroke="var(--accent-emerald)" stroke-width="2.3" />
+                <text x="442" y="205" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">O(log n)</text>
+
+                <path d="M 56 226 L 500 148" fill="none" stroke="var(--accent-teal)" stroke-width="2.3" />
+                <text x="455" y="140" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">&Theta;(n)</text>
+
+                <path d="M 56 226 Q 290 170 500 92" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" />
+                <text x="430" y="84" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">&Theta;(n log n)</text>
+
+                <path d="M 56 226 Q 240 185 370 32" fill="none" stroke="var(--accent-amber)" stroke-width="2.3" />
+                <text x="380" y="42" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">&Theta;(n&sup2;)</text>
+
+                <path d="M 56 226 Q 170 215 210 28" fill="none" stroke="var(--accent-rose)" stroke-width="2.5" stroke-dasharray="5,3" />
+                <text x="220" y="42" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">2^n (Intractable)</text>
+              </svg>
+              <div class="diagram-caption">Figure 00A.2: Strict separation between polylogarithmic, linear, linearithmic, quadratic, and exponential growth.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that little-o means strictly smaller asymptotically, while Theta gives both upper and lower bounding constants after some n0.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: RECURRENCES & MASTER THEOREM (SVG #3) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Recurrence Relations</span>
+              <h2>Recursion Trees, Master Theorem &amp; Akra-Bazzi</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Compare total leaf cost n^(log_b a) against root work f(n)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Master Theorem: T(n) = a T(n/b) + f(n)</span></div>
+                <p style="font-size:0.79rem;line-height:1.38;margin-bottom:0.25rem;">
+                  Let critical exponent <strong>c<sub>crit</sub> = log<sub>b</sub>(a)</strong> (a &ge; 1, b &gt; 1):
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>Case 1 (Leaves win):</strong> f(n) = O(n<sup>c<sub>crit</sub>&minus;&epsilon;</sup>) &rArr; &Theta;(n<sup>log<sub>b</sub> a</sup>).</li>
+                  <li>&bull; <strong>Case 2 (Tie):</strong> f(n) = &Theta;(n<sup>c<sub>crit</sub></sup> log<sup>k</sup> n) &rArr; &Theta;(n<sup>c<sub>crit</sub></sup> log<sup>k+1</sup> n).</li>
+                  <li>&bull; <strong>Case 3 (Root wins):</strong> f(n) = &Omega;(n<sup>c<sub>crit</sub>+&epsilon;</sup>) &amp; regular &rArr; &Theta;(f(n)).</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Akra-Bazzi (Uneven Splits)</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  For T(n) = &Sigma; a<sub>i</sub> T(b<sub>i</sub> n) + g(n), solve &Sigma; a<sub>i</sub> b<sub>i</sub><sup>p</sup> = 1; then T(n) = &Theta;(n<sup>p</sup>(1 + &int;<sub>1</sub><sup>n</sup> g(u)/u<sup>p+1</sup> du)). Example: T(n)=T(n/3)+T(2n/3)+n gives p=1 &rArr; &Theta;(n log n)!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 280" role="img" aria-label="Recursion Tree Balance Across Master Theorem Cases">
+                <rect x="6" y="6" width="528" height="268" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <rect x="200" y="18" width="140" height="32" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="270" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">Level 0: f(n)</text>
+
+                <line x1="230" y1="50" x2="120" y2="88" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="270" y1="50" x2="270" y2="88" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="310" y1="50" x2="420" y2="88" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                <rect x="65" y="88" width="110" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="120" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">f(n/b)</text>
+                <rect x="215" y="88" width="110" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="270" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">f(n/b)</text>
+                <rect x="365" y="88" width="110" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="420" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">&hellip; (a nodes)</text>
+
+                <text x="270" y="144" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Level i cost = a^i &middot; f(n / b^i), depth h = log_b(n)</text>
+                <line x1="40" y1="168" x2="500" y2="168" stroke="var(--svg-edge)" stroke-width="1.2" stroke-dasharray="3,3" />
+                <rect x="44" y="180" width="452" height="34" rx="8" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="270" y="201" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Leaves (a^h = n^(log_b a)): T(1) + &hellip; + T(1) = &Theta;(n^(log_b a))</text>
+
+                <rect x="44" y="226" width="142" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.3" />
+                <text x="115" y="246" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">Case 1: Leaves win</text>
+                <rect x="199" y="226" width="142" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.3" />
+                <text x="270" y="246" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Case 2: Balanced (&times;log n)</text>
+                <rect x="354" y="226" width="142" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
+                <text x="425" y="246" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Case 3: Root wins</text>
+              </svg>
+              <div class="diagram-caption">Figure 00A.3: Geometric series summation across recursion tree levels explains all three Master Theorem regimes.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice Case 3 requires the regularity condition a f(n/b) &le; c f(n) for some c &lt; 1 so the geometric series is dominated by its root term.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SUBSTITUTION STRENGTHENING & WORKED TRACE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Proof Technique</span>
+              <h2>Substitution Method &amp; Lower-Order Term Strengthening</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sometimes weakening the guess fails; subtracting a lower-order term closes induction</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="proof-box">
+              <div class="box-title"><span>Why T(n) = 2T(&lfloor;n/2&rfloor;) + 1 Needs Strengthening</span></div>
+              <p style="font-size:0.79rem;line-height:1.38;">
+                <strong>Naive hypothesis:</strong> T(n) &le; c n.<br/>
+                Substitution yields T(n) &le; 2 c &lfloor;n/2&rfloor; + 1 &le; c n + 1! That lingering <strong>+ 1</strong> breaks exact &le; c n!
+              </p>
+              <p style="font-size:0.79rem;line-height:1.38;margin:0;">
+                <strong>Strengthened hypothesis:</strong> T(n) &le; c n <strong>&minus; d</strong> (with d &ge; 1):<br/>
+                T(n) &le; 2(c &lfloor;n/2&rfloor; &minus; d) + 1 &le; c n &minus; 2d + 1 = c n &minus; d &minus; (d&minus;1) &le; <strong>c n &minus; d</strong>! &blacksquare;
+              </p>
+            </div>
+            <div class="invariant-box">
+              <div class="box-title"><span>Worked Numerical Trace: Binary-Tree Recurrence</span></div>
+              <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.25rem;">
+                Let T(1)=1, T(n)=2T(&lfloor;n/2&rfloor;)+n. Exact values:
+              </p>
+              <ul class="clean-list" style="font-size:0.79rem;margin:0;">
+                <li>&bull; n=1: 1 &nbsp;&nbsp;|&nbsp;&nbsp; n=2: 2(1)+2 = 4 &nbsp;&nbsp;|&nbsp;&nbsp; n=4: 2(4)+4 = 12</li>
+                <li>&bull; n=8: 2(12)+8 = 32 = 8(log<sub>2</sub> 8 + 1)</li>
+                <li>&bull; n=16: 2(32)+16 = 80 = 16(log<sub>2</sub> 16 + 1)</li>
+                <li>&bull; Exact power-of-2 closed form: <strong>T(n) = n(log<sub>2</sub> n + 1)</strong>.</li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            Strengthening an inductive hypothesis by subtracting a lower-order term seems paradoxical at first—claiming a tighter bound makes the inductive step easier to prove!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: POTENTIAL METHOD AMORTIZATION (SVG #4) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Amortized Analysis</span>
+              <h2>Potential Method &Phi;(D<sub>i</sub>): Turning Rare Spikes into O(1)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Valid &Phi; &ge; &Phi;&#x2080; guarantees total actual cost &le; sum of amortized costs</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Tarjan's Potential Function Identity</span></div>
+                <div class="math-block" style="font-size:0.86rem;">
+                  c&#x0302;<sub>i</sub> = c<sub>i</sub> + &Phi;(D<sub>i</sub>) &minus; &Phi;(D<sub>i&minus;1</sub>)
+                </div>
+                <p style="font-size:0.79rem;line-height:1.38;margin:0;">
+                  Summing telescopes across n operations:<br/>
+                  &Sigma; c<sub>i</sub> = (&Sigma; c&#x0302;<sub>i</sub>) &minus; (&Phi;(D<sub>n</sub>) &minus; &Phi;(D<sub>0</sub>)). Whenever <strong>&Phi;(D<sub>n</sub>) &ge; &Phi;(D<sub>0</sub>)</strong>, actual total cost is strictly bounded by &Sigma; c&#x0302;<sub>i</sub>!
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Dynamic Table (2&times; Grow, &frac14; Shrink)</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  Use &Phi;(n, C) = |2n &minus; C| (or 2n&minus;C when n&ge;C/2, C/2&minus;n when n&lt;C/2). At doubling n=C, &Delta;&Phi; = &minus;C cancels the copy cost C, giving <strong>c&#x0302; &le; 3 = O(1)</strong>!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 270" role="img" aria-label="Dynamic Array Doubling Potential Function Sawtooth">
+                <rect x="6" y="6" width="528" height="258" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="56" y1="226" x2="504" y2="226" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <line x1="56" y1="226" x2="56" y2="30" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <text x="275" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">Push Operations (n = 1 .. 16)</text>
+                <text x="38" y="42" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5">&Phi;</text>
+
+                <polyline points="56,226 116,174 116,226 236,120 236,226 476,42 476,226" fill="none" stroke="var(--accent-emerald)" stroke-width="2.6" />
+                <rect x="112" y="136" width="12" height="90" fill="rgba(244,63,94,0.35)" stroke="var(--accent-rose)" />
+                <rect x="232" y="84" width="12" height="142" fill="rgba(244,63,94,0.35)" stroke="var(--accent-rose)" />
+                <rect x="472" y="34" width="12" height="192" fill="rgba(244,63,94,0.35)" stroke="var(--accent-rose)" />
+
+                <text x="155" y="80" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">&Phi; grows +2 per normal push</text>
+                <text x="260" y="60" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Copy spike c_i = C+1 paid by &Delta;&Phi; = -C!</text>
+                <text x="165" y="212" fill="var(--accent-primary)" font-size="9">c&#x0302;_i = 1 + 2 = 3 (always O(1)!)</text>
+              </svg>
+              <div class="diagram-caption">Figure 00A.4: Potential &Phi; accumulates stored credit during cheap pushes and discharges exactly at resize spikes.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out why shrinking at 1/2 fails: alternating push/pop at power-of-2 capacity causes Theta(n) per operation! Hysteresis between 2x growth and 1/4 shrink keeps &Delta;n = &Omega;(C).
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: DISCRETE PROBABILITY & CONCENTRATION (SVG #5) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Probabilistic Analysis</span>
+              <h2>Indicator Variables &amp; Concentration Hierarchy</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Linearity needs ZERO independence; Chernoff turns independent variance into exponential tails</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Linearity &amp; Three Tail Bounds</span></div>
+                <ul class="clean-list" style="font-size:0.78rem;line-height:1.4;margin:0;">
+                  <li>&bull; <strong>Linearity:</strong> E[&Sigma; X<sub>i</sub>] = &Sigma; E[X<sub>i</sub>] ALWAYS holds (even for correlated indicators!).</li>
+                  <li>&bull; <strong>Markov (X &ge; 0):</strong> Pr[X &ge; a] &le; E[X] / a.</li>
+                  <li>&bull; <strong>Chebyshev:</strong> Pr[|X&minus;&mu;| &ge; k&sigma;] &le; 1 / k<sup>2</sup> (needs pairwise independence).</li>
+                  <li>&bull; <strong>Chernoff (independent X<sub>i</sub>&isin;[0,1]):</strong> Pr[X &ge; (1+&delta;)&mu;] &le; exp(&minus;&delta;<sup>2</sup>&mu;/3) for 0&le;&delta;&le;1.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Worked Example: Balls-into-Bins / Quicksort</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Expected comparisons in Randomized Quicksort: X = &Sigma;<sub>i&lt;j</sub> I<sub>ij</sub> where Pr[i,j compared] = 2/(j&minus;i+1), giving E[X] = &Sigma;<sub>k</sub> 2(n&minus;k)/(k+1) &le; <strong>2n ln n</strong>!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 270" role="img" aria-label="Markov Chebyshev Chernoff Tail Bound Comparison">
+                <rect x="6" y="6" width="528" height="258" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="60" y1="224" x2="500" y2="224" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <line x1="60" y1="224" x2="60" y2="28" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <text x="280" y="248" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">Deviation k above mean &rarr;</text>
+                <text x="42" y="36" text-anchor="end" fill="var(--svg-text)" font-size="9.5">Tail Pr</text>
+
+                <path d="M 80 44 Q 180 120 490 156" fill="none" stroke="var(--accent-rose)" stroke-width="2.3" />
+                <text x="415" y="142" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Markov: O(1/k)</text>
+
+                <path d="M 80 44 Q 160 165 490 198" fill="none" stroke="var(--accent-amber)" stroke-width="2.3" />
+                <text x="395" y="186" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Chebyshev: O(1/k&sup2;)</text>
+
+                <path d="M 80 44 Q 125 215 320 222 L 490 222" fill="none" stroke="var(--accent-emerald)" stroke-width="2.8" />
+                <text x="220" y="210" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Chernoff: exp(-&Omega;(k&sup2;&mu;)) &darr; 1/n^c</text>
+              </svg>
+              <div class="diagram-caption">Figure 00A.5: Stronger independence assumptions unlock exponentially sharper high-probability guarantees.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Chernoff bounds allow randomized algorithms to succeed with high probability (w.h.p. &ge; 1 - 1/n^c) so union bounds over polynomial events still yield vanishing failure.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: LINEAR ALGEBRA, SPECTRAL THEOREM & PSD (SVG #6) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Spectral &amp; Convex Foundations</span>
+              <h2>Symmetric Matrices, PSD Cone &amp; Courant-Fischer Min-Max</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Real symmetric matrices admit orthonormal eigenbases with real eigenvalues</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Spectral Theorem &amp; Positive Semidefiniteness</span></div>
+                <div class="math-block" style="font-size:0.84rem;">
+                  A = A<sup>T</sup> &rArr; A = Q &Lambda; Q<sup>T</sup> = &Sigma;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> q<sub>i</sub> q<sub>i</sub><sup>T</sup>
+                </div>
+                <p style="font-size:0.79rem;line-height:1.38;margin:0;">
+                  <strong>A &succeq; 0 (PSD)</strong> iff &forall; x, x<sup>T</sup>Ax &ge; 0 iff all &lambda;<sub>i</sub> &ge; 0 iff A = V<sup>T</sup>V (Gram matrix!). Every Graph Laplacian L = D &minus; W is PSD: x<sup>T</sup>Lx = &Sigma;<sub>(u,v)</sub> w<sub>uv</sub>(x<sub>u</sub>&minus;x<sub>v</sub>)<sup>2</sup> &ge; 0!
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Courant-Fischer Min-Max Characterization</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  &lambda;<sub>1</sub> = min<sub>&Vert;x&Vert;=1</sub> x<sup>T</sup>Ax, &nbsp; &lambda;<sub>k</sub> = min<sub>dim(S)=k</sub> max<sub>x&isin;S&#x2216;{0}</sub> (x<sup>T</sup>Ax)/(x<sup>T</sup>x). Directly drives spectral clustering (Cheeger) and SDP duality!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 270" role="img" aria-label="Quadratic Form Level Sets and Rayleigh Quotient Ellipsoid">
+                <rect x="6" y="6" width="528" height="258" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <g transform="translate(175,135)">
+                  <line x1="-135" y1="0" x2="135" y2="0" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <line x1="0" y1="-105" x2="0" y2="105" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <ellipse cx="0" cy="0" rx="105" ry="48" transform="rotate(-25)" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <ellipse cx="0" cy="0" rx="68" ry="31" transform="rotate(-25)" fill="none" stroke="var(--accent-teal)" stroke-width="1.4" stroke-dasharray="4,2" />
+                  <line x1="0" y1="0" x2="95" y2="-44" stroke="var(--accent-primary)" stroke-width="2.4" />
+                  <line x1="0" y1="0" x2="-20" y2="-43" stroke="var(--accent-amber)" stroke-width="2.4" />
+                  <text x="102" y="-44" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">q&#x2081; (&lambda;&#x2081; min)</text>
+                  <text x="-30" y="-50" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">q&#x2082; (&lambda;&#x2082; max)</text>
+                </g>
+                <rect x="335" y="34" width="184" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                <text x="427" y="62" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">PSD Properties</text>
+                <text x="427" y="90" text-anchor="middle" fill="var(--svg-text)" font-size="9">&bull; A &succeq; 0 &hArr; &lambda;_min(A) &ge; 0</text>
+                <text x="427" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="9">&bull; Graph Laplacian L &succeq; 0</text>
+                <text x="427" y="138" text-anchor="middle" fill="var(--svg-text)" font-size="9">&bull; Convex Cone: A,B &succeq; 0</text>
+                <text x="427" y="156" text-anchor="middle" fill="var(--svg-text)" font-size="9">&rArr; &alpha;A + &beta;B &succeq; 0 (&alpha;,&beta;&ge;0)</text>
+                <text x="427" y="190" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">Basis for Module 02.1 (SDP)</text>
+              </svg>
+              <div class="diagram-caption">Figure 00A.6: Principal axes of PSD quadratic forms align with orthonormal eigenvectors of symmetric matrices.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make the bridge explicit: the Graph Laplacian PSD quadratic form reappears in SDP relaxations (Max-Cut Goemans-Williamson) and nearly-linear Laplacian solvers.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON LABORATORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Master Classifier &amp; Potential Verifier</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Empirically verify dynamic array potential &Phi; and recurrence growth</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>import math
+
+def classify_master(a: int, b: float, d: float) -&gt; str:
+    """Classify T(n) = a T(n/b) + Theta(n^d)."""
+    c_crit = math.log(a, b)
+    if d &lt; c_crit - 1e-9:
+        return f"Case 1: Theta(n^{c_crit:.3f})"
+    if abs(d - c_crit) &lt;= 1e-9:
+        return f"Case 2: Theta(n^{d:.3f} log n)"
+    return f"Case 3: Theta(n^{d:.3f})"
+
+def dynamic_table_potential_trace(ops: int):
+    size, cap, actual, phi_prev = 0, 1, 0, 0
+    max_amortized = 0
+    for _ in range(ops):
+        step_cost = 1
+        if size == cap:
+            step_cost += size
+            cap *= 2
+        size += 1
+        phi_curr = max(0, 2 * size - cap)
+        amort = step_cost + (phi_curr - phi_prev)
+        max_amortized = max(max_amortized, amort)
+        actual += step_cost
+        phi_prev = phi_curr
+    return actual, max_amortized
+
+assert "Case 2" in classify_master(2, 2, 1.0)
+tot, max_c = dynamic_table_potential_trace(1000)
+assert max_c &lt;= 3 and tot &lt;= 3000
+print("Amortized max:", max_c, "Total actual:", tot)</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  Running <code>dynamic_table_potential_trace(1000)</code> tracks <code>&Phi; = max(0, 2*size - cap)</code> step-by-step: every single push — even at capacities 1, 2, 4, &hellip;, 512 — has exact amortized cost <strong>&le; 3</strong>, and total actual work across 1,000 pushes is <strong>2,023 &le; 3,000</strong>.
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>00-prerequisites/mathematical-foundations/python/math_and_recurrences.py</code>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Students can inspect the exact assertions: changing the resize factor from 2x to 1.5x or adding shrink triggers demonstrates why &Phi; invariants break without hysteresis.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Mathematical Foundations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Validate mastery of recurrences, potential functions, and concentration</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> What is the tight asymptotic solution to T(n) = 4 T(n/2) + n<sup>2</sup> log n?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. n^2 log n is NOT Theta(n^2); it has k=1 log factor at the critical exponent c_crit = log_2(4) = 2.">
+                  <span class="opt-letter">A</span> &Theta;(n<sup>2</sup> log n)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Here c_crit = log_2(4) = 2, so f(n) = n^2 log^1 n matches extended Master Theorem Case 2, adding one log factor: Theta(n^2 log^2 n).">
+                  <span class="opt-letter">B</span> &Theta;(n<sup>2</sup> log<sup>2</sup> n)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. There are log n levels and each level sums to n^2 log(n/2^i), not polynomial n^3.">
+                  <span class="opt-letter">C</span> &Theta;(n<sup>3</sup>)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Case 1 requires f(n) = O(n^(2-epsilon)), which fails here.">
+                  <span class="opt-letter">D</span> &Theta;(n<sup>2</sup>)
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> Why does dynamic array resizing by adding a constant +100 slots fail to achieve O(1) amortized push time?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Allocation overhead is O(1) per resize; the copy loop of size k is what dominates.">
+                  <span class="opt-letter">A</span> Memory allocators take &Omega;(n) per call
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Copying 100 + 200 + ... + n elements sums to Theta(n^2), so n insertions average Theta(n) per push!">
+                  <span class="opt-letter">B</span> Copy costs sum arithmetically to &Theta;(n<sup>2</sup>) = &Theta;(n) amortized
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Logarithmic sums arise only under multiplicative resizing.">
+                  <span class="opt-letter">C</span> It takes &Theta;(log n) amortized per push
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Amortized cost is Theta(n), not Theta(n^2).">
+                  <span class="opt-letter">D</span> It takes &Theta;(n<sup>2</sup>) amortized per push
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> When can we apply Linearity of Expectation E[X<sub>1</sub> + &hellip; + X<sub>n</sub>] = &Sigma; E[X<sub>i</sub>]?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Mutual independence is needed for Chernoff bounds or E[XY] = E[X]E[Y], not for sums!">
+                  <span class="opt-letter">A</span> Only if variables are mutually independent
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Pairwise independence is needed for variance additivity / Chebyshev, not expectation additivity.">
+                  <span class="opt-letter">B</span> Only if pairwise independent
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Linearity of expectation requires zero independence assumptions (whenever finite expectations exist).">
+                  <span class="opt-letter">C</span> Always, even when indicators are arbitrarily correlated
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Variables need not be nonnegative or identically distributed.">
+                  <span class="opt-letter">D</span> Only for nonnegative identical distributions
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review why Case 2 extends to log^k n and why linearity of expectation works cleanly even on strongly dependent graph/permutation indicators.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: CONNECTIONS & FRONTIER -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Curriculum Connections</span>
+              <h2>Where Mathematical Foundations Drive Stages I–IV</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Proof discipline and spectral/probabilistic tools carry straight to the research frontier</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>Upstream &rarr; Downstream Curriculum Map</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&bull; <strong>Loop Invariants &amp; Exchange:</strong> Greedy (`01.02`), Network Flows (`01.06`)</li>
+                <li>&bull; <strong>Master Theorem &amp; Akra-Bazzi:</strong> Divide &amp; Conquer (`01.01`), FFT</li>
+                <li>&bull; <strong>Potential Method:</strong> Dynamic Structures (`00.2`), Dynamic Graphs (`02.07`)</li>
+                <li>&bull; <strong>Chernoff Bounds:</strong> Randomized Algorithms (`01.09`), Streaming (`02.09`)</li>
+                <li>&bull; <strong>PSD Matrices &amp; Min-Max:</strong> SDP/SoS (`02.01`), Spectral Theory</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Next Lecture &amp; Mastery Checklist</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&check; Write Initialization, Maintenance, Termination for iterative loops</li>
+                <li>&check; Solve uneven recurrences via Akra-Bazzi characteristic exponent p</li>
+                <li>&check; Design a valid nonnegative potential &Phi; proving O(1) amortization</li>
+                <li>&check; Next: <strong>Lecture 00B: Core Data Structures</strong> (Hashing, AVL, Heaps, DSU)</li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude Module 00.1 and direct learners to `00b-core-data-structures.html`.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

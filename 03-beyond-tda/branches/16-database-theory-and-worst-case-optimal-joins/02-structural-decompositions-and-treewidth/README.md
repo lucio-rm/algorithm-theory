@@ -1,6 +1,6 @@
 # Sub-Branch 16.2: Structural Decompositions and Fractional Hypertree Width
 
-> **Parent Treatise**: [Branch 16 Monograph](../../16-database-theory-and-worst-case-optimal-joins.md) | [Branch Folder](../README.md)  
+> **Parent Treatise**: [Branch 16 Monograph](../README.md)  
 > **Companion Modules**: [`worst_case_optimal_joins.py`](../worst_case_optimal_joins.py) (`TrieNode`, `RelationTrie`, `LeapfrogTrieJoin`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 3, 5) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 

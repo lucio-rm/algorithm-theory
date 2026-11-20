@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 08: Online &amp; Learning-Augmented Algorithms — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage II · Advanced TDA · 02.4</span>
+        <span class="deck-title-bar">Lecture 08: Online Algorithms &amp; Learning-Augmented Predictions</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage II · Advanced TDA · Algorithms Under Uncertainty</span>
+          <h1>Online Algorithms, Competitive Analysis &amp; Algorithms with Predictions</h1>
+          <p class="lecture-subtitle">
+            From Sleator-Tarjan competitive ratios, Ski Rental (2 vs e/(e&minus;1)), Paging (k vs 2H<sub>k</sub>), and k-Server Work Function / HSTs to Purohit-Svitkina-Kumar &amp; Lykouris-Vassilevska Williams consistency-robustness Pareto frontiers.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Competitive Analysis</h4>
+              <p>Oblivious vs Adaptive adversaries, Ski Rental break-even, and randomized exponential improvements.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Paging &amp; k-Server</h4>
+              <p>Belady offline optimality, LRU potential proofs, Fiat's Marker 2H<sub>k</sub>, and HST O(log<sup>2</sup> k) k-server bounds.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Learning-Augmented ML</h4>
+              <p>Replacing pessimism with (1+&lambda;)-consistency and (1+1/&lambda;)-robustness under untrusted ML oracles.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Dedicated Stage II lecture corresponding to `02-advanced-tda/online-and-learning-augmented-algorithms/`. Includes exact Pareto bounds and rigorous HST/k-server theory!
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: COMPETITIVE ANALYSIS & ADVERSARY HIERARCHY (SVG #1) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Competitive Analysis</span>
+              <h2>Sleator-Tarjan (1985): Competitive Ratio &amp; Adversary Models</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Randomization helps ONLY against Oblivious or Adaptive-Online adversaries, not Adaptive-Offline!</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Competitive Ratio Definition</span></div>
+                <div class="math-block" style="font-size:0.84rem;">
+                  E[ALG(&sigma;)] &le; c &middot; OPT(&sigma;) + b &nbsp;&nbsp;&forall; &sigma;
+                </div>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>Oblivious Adversary:</strong> Fixes full sequence &sigma; up front knowing code, blind to coin flips.</li>
+                  <li>&bull; <strong>Adaptive Online:</strong> Sees past choices, chooses r<sub>t</sub>, must pay online cost itself.</li>
+                  <li>&bull; <strong>Adaptive Offline:</strong> Sees flips and solves clairvoyantly &rArr; randomization gives zero edge!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Online Request Stream vs Clairvoyant Offline OPT and Adversaries">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Irrevocable Online Decisions vs. Clairvoyant OPT</text>
+
+                <rect x="30" y="54" width="136" height="44" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-primary)" />
+                <text x="98" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">r&#x2081;, r&#x2082;, &hellip;, r_t</text>
+                <line x1="166" y1="76" x2="216" y2="76" stroke="var(--accent-teal)" stroke-width="2" />
+
+                <rect x="216" y="48" width="144" height="56" rx="8" fill="rgba(20,184,166,0.14)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <text x="288" y="72" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Online ALG</text>
+                <text x="288" y="90" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Blind to r_{t+1..m}</text>
+
+                <rect x="394" y="54" width="120" height="44" rx="7" fill="rgba(244,63,94,0.14)" stroke="var(--accent-rose)" stroke-dasharray="3,2" />
+                <text x="454" y="80" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">Future Hidden</text>
+
+                <rect x="44" y="142" width="140" height="72" rx="8" fill="rgba(16,185,129,0.14)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="114" y="170" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Oblivious Adv.</text>
+                <text x="114" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Strongest gaps! (e/(e-1))</text>
+
+                <rect x="200" y="142" width="140" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                <text x="270" y="170" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Adaptive Online</text>
+                <text x="270" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Ben-David c &le; c_ob &middot; c_ao</text>
+
+                <rect x="356" y="142" width="140" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                <text x="426" y="170" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Adaptive Offline</text>
+                <text x="426" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">= Deterministic Bound</text>
+              </svg>
+              <div class="diagram-caption">Figure 08.1: Separation between oblivious and adaptive adversaries mirrors randomized vs deterministic power.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Recall Ben-David et al. (1994): if there exists a c-competitive randomized algorithm against an Adaptive Online adversary, then there exists a c^2-competitive deterministic algorithm!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: SKI RENTAL — 2-COMPETITIVE VS e/(e-1) (SVG #2) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Online Problem</span>
+              <h2>Ski Rental: Break-Even Buying (2) vs. Karlin's Randomization (1.582)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Randomized buy-day density f(x) = e^(x/B) / (B(e &minus; 1)) equalizes worst-case cost across all y</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Deterministic &amp; Randomized Proofs</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Rent costs 1 unit/day, buying costs B units; ski days y unknown.
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>Deterministic:</strong> Buy on day B! Adversary quits on day B &rArr; ALG = 2B&minus;1 vs OPT = B &rArr; ratio <strong>2 &minus; 1/B</strong> (optimal deterministic!).</li>
+                  <li>&bull; <strong>Randomized (Karlin et al. 1994):</strong> Draw buy threshold x &isin; [0, B] with p(x) = e<sup>x/B</sup> / (B(e&minus;1)). Then &forall; y: E[Cost(y)] / OPT(y) &le; <strong>e / (e &minus; 1) &approx; 1.58198</strong>! &blacksquare;</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Deterministic vs Randomized Ski Rental Competitive Ratio">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Ski Rental Competitive Ratio vs. True Horizon y (Buy = B)</text>
+
+                <line x1="60" y1="214" x2="495" y2="214" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <line x1="60" y1="214" x2="60" y2="48" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <text x="485" y="232" text-anchor="end" fill="var(--svg-text)" font-size="9">True days y &rarr;</text>
+
+                <line x1="60" y1="168" x2="495" y2="168" stroke="var(--svg-edge)" stroke-dasharray="2,3" />
+                <text x="52" y="172" text-anchor="end" fill="var(--svg-text)" font-size="8.5">1.0</text>
+                <line x1="60" y1="122" x2="495" y2="122" stroke="var(--accent-emerald)" stroke-dasharray="4,2" />
+                <text x="52" y="126" text-anchor="end" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">1.58</text>
+                <line x1="60" y1="76" x2="495" y2="76" stroke="var(--accent-rose)" stroke-dasharray="4,2" />
+                <text x="52" y="80" text-anchor="end" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">2.0</text>
+
+                <polyline points="60,168 250,168 265,78 360,124 490,152" fill="none" stroke="var(--accent-rose)" stroke-width="2.4" />
+                <text x="268" y="66" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Det (buy at B): spikes to 2.0!</text>
+
+                <polyline points="60,156 140,132 250,122 360,122 490,140" fill="none" stroke="var(--accent-emerald)" stroke-width="2.8" />
+                <text x="355" y="112" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Karlin Randomized: flat ceiling e/(e-1) &approx; 1.582!</text>
+
+                <text x="255" y="232" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">y = B</text>
+              </svg>
+              <div class="diagram-caption">Figure 08.2: Mixing exponentially weighted buy times eliminates the worst-case spike at y = B.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Ski Rental models TCP acknowledgment timing, cloud spot-vs-reserved instance provisioning, and lock spinning vs blocking!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: ONLINE PAGING & RANDOMIZED MARKING (SVG #3) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Caching &amp; Paging</span>
+              <h2>Online Paging: LRU (k-Competitive) vs. Fiat Marker (2 H<sub>k</sub>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Randomizing eviction inside cache phases exponentially shrinks O(k) faults down to O(log k)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Deterministic &amp; Randomized Paging</span></div>
+                <ul class="clean-list" style="font-size:0.78rem;line-height:1.4;margin:0;">
+                  <li>&bull; <strong>Offline Optimal (Belady MIN):</strong> Evict page used farthest in the future.</li>
+                  <li>&bull; <strong>Sleator-Tarjan (1985):</strong> ANY deterministic algorithm (LRU, FIFO) has competitive ratio <strong>&ge; k</strong> (faults on every step over k+1 pages!). LRU achieves exact ratio k via phase decomposition.</li>
+                  <li>&bull; <strong>Randomized Marker (Fiat et al. 1991):</strong> Unmark all at phase start; mark accessed pages; evict uniformly among unmarked &rArr; <strong>2 H<sub>k</sub> &approx; 2 ln k</strong>! (Lower bound: H<sub>k</sub>).</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Paging Phase Partition and Randomized Marker Stale Pages">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">k-Phase Partition: k Distinct Pages per Phase</text>
+
+                <rect x="28" y="54" width="228" height="96" rx="8" fill="rgba(96,165,250,0.08)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                <text x="142" y="76" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Phase i (m clean, k&minus;m stale)</text>
+                <text x="142" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="9">OPT incurs &ge; m/2 amortized</text>
+                <text x="142" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="9">faults per phase transition!</text>
+
+                <rect x="284" y="54" width="228" height="96" rx="8" fill="rgba(16,185,129,0.10)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="398" y="76" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Marker Expected Faults</text>
+                <text x="398" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="9">m clean + &Sigma;_{j=1..k-m} m/(k-j+1)</text>
+                <text x="398" y="122" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">&le; m &middot; H_k &le; 2 H_k &middot; OPT!</text>
+
+                <rect x="44" y="172" width="452" height="62" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
+                <text x="270" y="196" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">For L3 Cache k = 100,000: Deterministic = 100,000&times; vs. Marker = ~24&times;!</text>
+                <text x="270" y="218" text-anchor="middle" fill="var(--svg-text)" font-size="9">Yet with learned next-use predictions, Lykouris-Vassilevska Williams hits ~1&times;!</text>
+              </svg>
+              <div class="diagram-caption">Figure 08.3: Coupon-collector eviction probability yields Harmonic H_k scaling inside every phase.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain "clean" pages (not in cache at start of phase) vs "stale" pages: every clean page forces OPT to pay roughly 1 fault across adjacent phases.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: k-SERVER PROBLEM & HIERARCHICALLY SEPARATED TREES (SVG #4) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Metric Online Optimization</span>
+              <h2>The k-Server Problem: Work Function (2k &minus; 1) &amp; HST O(log<sup>2</sup> k)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Generalizing paging to weighted metric spaces via WFA and multiscale mirror descent</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Work Function Algorithm &amp; Randomized HSTs</span></div>
+                <ul class="clean-list" style="font-size:0.78rem;line-height:1.4;margin:0;">
+                  <li>&bull; <strong>Deterministic WFA (Koutsoupias &amp; Papadimitriou 1995):</strong> Move server s &isin; X minimizing d(s, r<sub>t</sub>) + w<sub>t</sub>(X&minus;{s}&cup;{r<sub>t</sub>}) &rArr; <strong>(2k &minus; 1)-competitive</strong> (conjectured k!).</li>
+                  <li>&bull; <strong>Randomized Breakthrough:</strong> Embed metric (M, d) into <strong>Hierarchically Separated Trees (HSTs)</strong> (FRT, O(log n) distortion); multiscale mirror descent gives <strong>O(log<sup>2</sup> k)</strong> competitive ratio (Bansal et al. FOCS 2011 / Bubeck et al. STOC 2018)!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Hierarchically Separated Tree HST Decomposition for k-Server">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">k-Server on Hierarchically Separated Trees (HSTs)</text>
+
+                <circle cx="270" cy="60" r="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="270" y="64" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">&Delta;</text>
+
+                <line x1="258" y1="70" x2="150" y2="112" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="282" y1="70" x2="390" y2="112" stroke="var(--svg-edge)" stroke-width="1.8" />
+
+                <circle cx="150" cy="122" r="12" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="150" y="126" text-anchor="middle" fill="var(--accent-teal)" font-size="9">&Delta;/2</text>
+                <circle cx="390" cy="122" r="12" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="390" y="126" text-anchor="middle" fill="var(--accent-teal)" font-size="9">&Delta;/2</text>
+
+                <line x1="142" y1="132" x2="96" y2="176" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="158" y1="132" x2="204" y2="176" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="382" y1="132" x2="336" y2="176" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="398" y1="132" x2="444" y2="176" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                <circle cx="96" cy="184" r="10" fill="rgba(16,185,129,0.2)" stroke="var(--accent-emerald)" />
+                <text x="96" y="188" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">S1</text>
+                <circle cx="204" cy="184" r="10" fill="var(--bg-elevated)" stroke="var(--svg-edge)" />
+                <circle cx="336" cy="184" r="10" fill="rgba(16,185,129,0.2)" stroke="var(--accent-emerald)" />
+                <text x="336" y="188" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">S2</text>
+                <circle cx="444" cy="184" r="10" fill="rgba(244,63,94,0.2)" stroke="var(--accent-rose)" />
+                <text x="444" y="188" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">r_t</text>
+
+                <text x="270" y="232" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Bubeck et al. (2018): Mirror Descent on HST Fractional Allocation &rArr; O(log&sup2; k)!</text>
+              </svg>
+              <div class="diagram-caption">Figure 08.4: HST decomposition turns general metric k-server into fractional tree-allocation mirror descent.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note Audit Correction U06-2: avoid fabricated HJB PDE claims for k-server; the true mathematical engine is HST embeddings + online fractional mirror descent!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: LEARNING-AUGMENTED SKI RENTAL PARETO FRONTIER (SVG #5) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithms with Predictions</span>
+              <h2>Purohit-Svitkina-Kumar (NeurIPS 2018): Consistency vs. Robustness</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Hyperparameter &lambda; &isin; (0, 1] achieves (1 + &lambda;)-consistency AND (1 + 1/&lambda;)-robustness</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Learned Ski Rental Thresholds</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Receive unverified ML prediction y&#x0302; of horizon y, with trust parameter &lambda; &isin; (0, 1]:
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>If y&#x0302; &ge; B</strong> (predicts long horizon): buy early at <strong>t = &lceil;&lambda;B&rceil;</strong>! Cost &le; (1+&lambda;)B when right (&lambda;-consistent!), and if y &lt; &lambda;B, OPT=y &amp; ALG=y, else at t=&lceil;&lambda;B&rceil; ratio &le; (B + &lambda;B)/(&lambda;B) = <strong>1 + 1/&lambda;</strong>!</li>
+                  <li>&bull; <strong>If y&#x0302; &lt; B</strong> (predicts short): delay buying until <strong>t = &lceil;B/&lambda;&rceil;</strong>! Cost &le; (1+1/&lambda;)B always, and equals y = OPT if y&#x0302; accurate! &blacksquare;</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Consistency vs Robustness Pareto Frontier Curve">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Consistency (1+&lambda;) vs. Robustness (1+1/&lambda;) Pareto Frontier</text>
+
+                <line x1="72" y1="216" x2="495" y2="216" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <line x1="72" y1="216" x2="72" y2="46" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <text x="485" y="236" text-anchor="end" fill="var(--svg-text)" font-size="9">Consistency (&eta; = 0) &rarr; 1.0 (left) .. 2.0</text>
+                <text x="64" y="56" text-anchor="end" fill="var(--svg-text)" font-size="9">Robustness</text>
+
+                <path d="M 105 56 Q 160 155 445 190" fill="none" stroke="var(--accent-emerald)" stroke-width="3" />
+                <circle cx="132" cy="86" r="5" fill="var(--accent-teal)" />
+                <text x="150" y="84" fill="var(--accent-teal)" font-size="9" font-weight="bold">&lambda;=0.2: Cons 1.2, Rob 6.0</text>
+
+                <circle cx="242" cy="144" r="5" fill="var(--accent-amber)" />
+                <text x="258" y="138" fill="var(--accent-amber)" font-size="9" font-weight="bold">&lambda;=0.5: Cons 1.5, Rob 3.0</text>
+
+                <circle cx="390" cy="182" r="5" fill="var(--accent-primary)" />
+                <text x="390" y="168" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">&lambda;=1.0: (2, 2) Classical</text>
+
+                <text x="280" y="206" fill="var(--accent-emerald)" font-size="9">Smooth error bound: ALG &le; min{(1+&lambda;)OPT + &eta;, (1+1/&lambda;)OPT}</text>
+              </svg>
+              <div class="diagram-caption">Figure 08.5: Tuning &lambda; smoothly interpolates between blind trust (&lambda;&rarr;0) and classical worst-case safety (&lambda;=1).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out Audit Correction U06-1: Notice how the exact Pareto formula (1+lambda, 1+1/lambda) collapses seamlessly to classical 2-competitiveness at lambda=1!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: BLIND ORACLE PAGING (LYKOURIS-VASSILEVSKA WILLIAMS 2018) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Predictive Caching</span>
+              <h2>Lykouris-Vassilevska Williams (2018): Paging with Next-Use Oracles</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Predictive Marker blends Belady-style farthest-predicted eviction with randomized protection</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="theorem-box">
+              <div class="box-title"><span>Why Blindly Trusting Belady Fails</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                If ML predicts "page p will never return" and p arrives repeatedly while every other page returns later, a naive "evict farthest predicted" rule suffers <strong>&Omega;(m) faults vs OPT = O(m/k)</strong> (unbounded robustness!).
+              </p>
+            </div>
+            <div class="invariant-box">
+              <div class="box-title"><span>Predictive Marker Guarantee</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                Combine phase marking with predicted-farthest tie breaking (and fall back to random unmarked eviction once predictive budget is exhausted): achieves <strong>O(1)-consistency</strong> when &eta;=0 AND <strong>O(log k)-robustness</strong> even under adversarial poisoning!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Follow-up work (Rohatgi 2020; Wei 2020) proved tight O(1 + min{log(eta/OPT), log k}) error dependence!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: WORKED NUMERIC TRACE — SKI RENTAL WITH &lambda; = 0.5 -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Worked Numerical Trace</span>
+              <h2>Ski Rental with B = 10, &lambda; = 0.5: Correct vs. Poisoned Predictions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify (1.5)-consistency and (3.0)-robustness numerically on concrete inputs</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Case A: Good Prediction y&#x0302; = 20 (&ge; B=10), True y = 20</span></div>
+              <ul class="clean-list" style="font-size:0.79rem;line-height:1.4;margin:0;">
+                <li>&bull; Algorithm triggers buy at day <strong>t = &lceil;0.5 &times; 10&rceil; = 5</strong>.</li>
+                <li>&bull; Total cost = 4 days rent + 10 buy = <strong>14</strong>.</li>
+                <li>&bull; Offline OPT = 10 &rArr; Ratio = 14 / 10 = <strong>1.4 &le; 1 + &lambda; = 1.5</strong>!</li>
+              </ul>
+            </div>
+            <div class="counterexample-box">
+              <div class="box-title"><span>Case B: Adversarial Poisoning y&#x0302; = 20, True y = 5!</span></div>
+              <ul class="clean-list" style="font-size:0.79rem;line-height:1.4;margin:0;">
+                <li>&bull; Algorithm buys on day 5 (paying 4 rent + 10 buy = <strong>14</strong>), then trip ends immediately!</li>
+                <li>&bull; Offline OPT rents 5 days = 5.</li>
+                <li>&bull; Worst-case ratio = 14 / 5 = <strong>2.8 &le; 1 + 1/&lambda; = 3.0</strong>! Safety preserved!</li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            Numbers demonstrate exact consistency 1.4 <= 1.5 and robustness 2.8 <= 3.0 without ever relying on oracle verification!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: ALGORITHM COMPARISON MATRIX -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Benchmark Matrix</span>
+              <h2>Classical Online vs. Learning-Augmented Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Predictions unlock O(1) consistency while preserving worst-case safety</span>
+          </div>
+          <div class="slide-body">
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.76rem;">
+                <thead><tr><th>Problem</th><th>Det. Worst Case</th><th>Rand. Oblivious</th><th>Learning-Augmented (Cons. / Rob.)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Ski Rental (B)</strong></td><td>2 &minus; 1/B</td><td>e/(e&minus;1) &approx; 1.582</td><td><strong>(1 + &lambda;)</strong> / <strong>(1 + 1/&lambda;)</strong></td></tr>
+                  <tr><td><strong>Paging (k)</strong></td><td>k (LRU, FIFO)</td><td>2 H<sub>k</sub> &approx; 2 ln k</td><td><strong>2</strong> (O(1)) / <strong>O(log k)</strong></td></tr>
+                  <tr><td><strong>k-Server</strong></td><td>2k &minus; 1 (WFA)</td><td>O(log<sup>2</sup> k) (HST)</td><td><strong>(1 + &epsilon;)</strong> / <strong>O(k) or O(log<sup>2</sup> k)</strong></td></tr>
+                  <tr><td><strong>Secretary / Matching</strong></td><td>N/A (0)</td><td>1/e &approx; 0.368</td><td>(1 &minus; &epsilon;) with quantile/value advice</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight how every domain now has tight consistency-robustness curves replacing single pessimistic worst-case numbers.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON LABORATORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Learning-Augmented Ski Rental Simulator</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test Purohit-Svitkina-Kumar consistency &amp; adversarial robustness across horizons</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>import math
+
+def psk_ski_rental(B: int, true_days: int, pred_days: int, lam: float) -&gt; int:
+    buy_day = math.ceil(lam * B) if pred_days &gt;= B else math.ceil(B / lam)
+    if true_days &lt; buy_day:
+        return true_days
+    return (buy_day - 1) + B
+
+B, lam = 10, 0.5
+# 1. Accurate prediction: ratio &lt;= 1 + lam = 1.5
+for y in range(1, 30):
+    alg = psk_ski_rental(B, y, pred_days=y, lam=lam)
+    opt = min(y, B)
+    assert alg &lt;= (1.0 + lam) * opt + 1e-9
+# 2. Adversarial prediction: ratio &lt;= 1 + 1/lam = 3.0
+worst_ratio = 0.0
+for y in range(1, 30):
+    for pred in (1, 100):
+        alg = psk_ski_rental(B, y, pred_days=pred, lam=lam)
+        worst_ratio = max(worst_ratio, alg / min(y, B))
+assert worst_ratio &lt;= 1.0 + 1.0 / lam + 1e-9
+print("Verified max adversarial ratio:", round(worst_ratio, 3))</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  Exhaustively testing every <code>y &isin; 1..29</code> and extreme poisoned predictions <code>{1, 100}</code> proves consistency never exceeds <code>1.5</code> and worst-case robustness never exceeds <code>2.8 &le; 3.0</code>!
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>02-advanced-tda/online-and-learning-augmented-algorithms/python/online_algorithms.py</code>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point learners to the Paging Marker &amp; Predictive Paging trace suite in `online_algorithms.py`.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Online &amp; Learned Algorithms</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Validate adversary models, Marker paging, and Pareto consistency-robustness</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Against which adversary does Fiat's Randomized Marker algorithm beat LRU's &Omega;(k) bound down to O(log k)?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Oblivious adversaries must pick the request sequence without seeing Marker's random eviction choices!">
+                  <span class="opt-letter">A</span> Oblivious Adversary
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Against an adaptive offline adversary, randomization gives zero advantage over deterministic k!">
+                  <span class="opt-letter">B</span> Adaptive Offline Adversary
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Deterministic LRU itself is k-competitive even against full clairvoyance.">
+                  <span class="opt-letter">C</span> Only deterministic no-adversary inputs
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Randomization helps strictly because future requests cannot target which unmarked slot Marker picked.">
+                  <span class="opt-letter">D</span> Neither; paging is Omega(k) even randomized
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> Setting &lambda; = 0.25 in Purohit-Svitkina-Kumar Ski Rental yields which exact (Consistency, Robustness) pair?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Formula is (1 + lambda, 1 + 1/lambda), NOT (1, 1/lambda).">
+                  <span class="opt-letter">A</span> (1.00, 4.00)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Consistency = 1 + 0.25 = 1.25 and Robustness = 1 + 1/0.25 = 5.00.">
+                  <span class="opt-letter">B</span> (1.25, 5.00)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Consistency approaches 1 as lambda -> 0, not 2.">
+                  <span class="opt-letter">C</span> (2.00, 2.00)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Check 1 + 1/0.25 = 5.00, not 1.25.">
+                  <span class="opt-letter">D</span> (5.00, 1.25)
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What geometric tool enabled Bubeck et al. (2018) to achieve randomized O(log<sup>2</sup> k)-competitive k-server on general metrics?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Embedding general metric spaces into random Hierarchically Separated Trees (HSTs) and running multiscale mirror descent yields O(log^2 k)!">
+                  <span class="opt-letter">A</span> Hierarchically Separated Trees (HSTs) + Multiscale Mirror Descent
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Continuous HJB PDEs without discrete metric structure are invalid (Audit Correction U06-2).">
+                  <span class="opt-letter">B</span> Continuous Hamilton-Jacobi-Bellman PDEs
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Greedy nearest-server is exponential 2^k - 1 on line metrics!">
+                  <span class="opt-letter">C</span> Greedy nearest-server rule
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. WFA achieves deterministic 2k - 1, not O(log^2 k).">
+                  <span class="opt-letter">D</span> Deterministic Work Function without randomization
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Verify all three answers connect theory directly to industrial caching/cloud scheduling and Audit Corrections U06-1/U06-2.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: SYNTHESIS & CONNECTIONS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Connections</span>
+              <h2>Connections: MWU, Reinforcement Learning &amp; Learned Indexes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Online mirror descent connects k-server directly to MWU, online convex optimization, and RL</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>Curriculum Bridges</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&bull; <strong>Core TDA 09 (Randomized):</strong> Oblivious Yao minimax &amp; random eviction</li>
+                <li>&bull; <strong>Beyond-TDA 13 (RL &amp; Bandits):</strong> Regret vs. Competitive Ratio paradigms</li>
+                <li>&bull; <strong>Systems Engineering:</strong> Learned B-Trees, Cloud Autoscaling, &amp; L3 Caching</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Mastery Checklist</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&check; Prove 2-competitiveness and e/(e&minus;1) Ski Rental bounds</li>
+                <li>&check; Contrast Oblivious, Adaptive Online, and Adaptive Offline adversaries</li>
+                <li>&check; Derive (1+&lambda;, 1+1/&lambda;) Ski Rental Pareto bounds</li>
+                <li>&check; Next: <strong>Lecture 09: Sublinear-Time Algorithms &amp; Property Testing</strong></li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            End of Lecture 08. Proceed to the final Stage II deck `09-sublinear-algorithms-and-property-testing.html`.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

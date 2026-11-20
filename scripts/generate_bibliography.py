@@ -30,12 +30,12 @@ def main():
     lines.append("**Repository**: `theory-of-algorithms`  ")
     lines.append(f"**Scope**: {total_refs} Primary Research Papers and Canonical Textbooks Across Stages 00–04  ")
     lines.append("**Synchronized With**: [`data/references.json`](../data/references.json), [`data/timeline.json`](../data/timeline.json), [`04-research-frontier/research-papers/`](../04-research-frontier/research-papers/), and [`04-research-frontier/research-areas/`](../04-research-frontier/research-areas/)  ")
-    lines.append("**Verification Cutoff Date**: November 3, 2026  \n")
+    lines.append("**Verification Cutoff Date**: November 20, 2026  \n")
     lines.append("---\n")
     lines.append("## 1. Overview and Bibliographic Standards\n")
     lines.append(f"This master bibliography catalogues **{total_refs} authoritative works** in theoretical computer science, spanning classical mathematical foundations from antiquity (c. 300 BCE) and 1936 to the frontier STOC/FOCS/SODA breakthroughs of 2022–2026. Every entry is cross-referenced in the structured JSON database [`data/references.json`](../data/references.json) and timeline [`data/timeline.json`](../data/timeline.json), adhering to four strict scientific verification standards:\n")
     lines.append("1. **Verifiable Venues & Identifiers**: Every record includes exact publication venues, active DOIs, official arXiv identifiers, and canonical publisher URLs.")
-    lines.append("2. **Strict Cutoff Compliance**: No speculative future citations or synthetic bibliographic records; all works reflect verified preprints or published archival proceedings as of November 3, 2026.")
+    lines.append("2. **Strict Cutoff Compliance**: No speculative future citations or synthetic bibliographic records; all works reflect verified preprints or published archival proceedings as of November 20, 2026.")
     lines.append("3. **Stage-Wise Organization**: References are structured chronologically and conceptually by repository stage, linking foundational textbooks directly to modern breakthroughs.")
     lines.append("4. **Bidirectional Repository Links**: Every record links to its corresponding theoretical module, proof reconstruction, or research area survey in the repository.\n")
     lines.append("---\n")
@@ -79,7 +79,8 @@ def main():
             if r.get("doi"):
                 lines.append(f"- **DOI**: [`{r['doi']}`](https://doi.org/{r['doi']})")
             if r.get("arxiv"):
-                lines.append(f"- **arXiv**: [`arXiv:{r['arxiv']}`](https://arxiv.org/abs/{r['arxiv']})")
+                arx = str(r["arxiv"]).replace("arXiv:", "").strip()
+                lines.append(f"- **arXiv**: [`arXiv:{arx}`](https://arxiv.org/abs/{arx})")
             if r.get("url"):
                 lines.append(f"- **Official Link**: [{r['url']}]({r['url']})")
             pub_type = r.get("type", "paper").title()

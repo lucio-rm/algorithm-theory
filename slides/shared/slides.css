@@ -376,7 +376,8 @@ section.slide.title-slide {
   gap: 0.2rem;
 }
 
-.slide-tag {
+.slide-tag,
+.slide-kicker {
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -384,11 +385,25 @@ section.slide.title-slide {
   color: var(--accent-teal);
 }
 
-.slide-header h2 {
+.slide-header h2,
+.slide-title {
   font-size: 1.55rem;
   font-weight: 750;
   color: var(--text-primary);
   line-height: 1.25;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-primary);
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .slide-Subtitle, .slide-KeyTakeaway {
@@ -404,7 +419,8 @@ section.slide.title-slide {
   gap: 1rem;
 }
 
-.grid-2 {
+.grid-2,
+.col-50-50 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.25rem;
@@ -473,14 +489,41 @@ section.slide li strong {
 .invariant-box,
 .counterexample-box,
 .insight-box,
-.card {
+.card,
+.step-card,
+.reading-card {
   border-radius: 8px;
   padding: 0.95rem 1.15rem;
   border: 1px solid var(--border-subtle);
 }
 
-.card {
+.card,
+.step-card,
+.reading-card {
   background: var(--bg-primary);
+}
+
+.step-card {
+  border-left: 3px solid var(--accent-teal);
+}
+
+.reading-card {
+  border-left: 3px solid var(--accent-secondary);
+}
+
+.reading-card h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.doi-link {
+  display: inline-block;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.74rem;
+  color: var(--accent-teal);
+  margin-top: 0.2rem;
 }
 
 .theorem-box {
@@ -766,6 +809,22 @@ pre.code-block code {
   gap: 0.55rem;
 }
 
+.opt-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-primary);
+  font-weight: 700;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
 .quiz-opt:hover {
   border-color: var(--accent-primary);
   background: var(--bg-tertiary);
@@ -920,7 +979,7 @@ aside.notes {
    ========================================================================== */
 
 @media (max-width: 1024px) {
-  .grid-2, .grid-3, .col-60-40, .col-40-60, .quiz-options {
+  .grid-2, .col-50-50, .grid-3, .col-60-40, .col-40-60, .quiz-options {
     grid-template-columns: 1fr;
   }
   .deck-viewport {

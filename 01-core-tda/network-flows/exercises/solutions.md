@@ -96,6 +96,68 @@ Total cut capacity:
 $$c(S, T) = c(s, a) + c(b, d) = 10 + 9 = \mathbf{19}$$
 $|f^*| = c(S, T) = 19$. The Max-Flow Min-Cut Theorem is verified. $\blacksquare$
 
+```python
+from collections import deque, defaultdict
+
+def verify_edmonds_karp_trace() -> None:
+    caps = {
+        ("s", "a"): 10, ("s", "b"): 10, ("a", "b"): 2,
+        ("a", "c"): 4, ("a", "d"): 8, ("b", "d"): 9,
+        ("c", "t"): 10, ("d", "c"): 6, ("d", "t"): 10,
+    }
+    adj: dict[str, list[str]] = defaultdict(list)
+    res: dict[tuple[str, str], int] = defaultdict(int)
+    for (u, v), c in caps.items():
+        adj[u].append(v)
+        adj[v].append(u)
+        res[(u, v)] = c
+
+    flow_val = 0
+    while True:
+        parent: dict[str, str | None] = {"s": None}
+        q = deque(["s"])
+        while q and "t" not in parent:
+            u = q.popleft()
+            for v in sorted(adj[u]):
+                if v not in parent and res[(u, v)] > 0:
+                    parent[v] = u
+                    q.append(v)
+        if "t" not in parent:
+            break
+        bottleneck = 10 ** 9
+        cur = "t"
+        while cur != "s":
+            p = parent[cur]
+            assert p is not None
+            bottleneck = min(bottleneck, res[(p, cur)])
+            cur = p
+        cur = "t"
+        while cur != "s":
+            p = parent[cur]
+            assert p is not None
+            res[(p, cur)] -= bottleneck
+            res[(cur, p)] += bottleneck
+            cur = p
+        flow_val += bottleneck
+
+    assert flow_val == 19
+    # Min-cut S via BFS in final residual network
+    S = {"s"}
+    q = deque(["s"])
+    while q:
+        u = q.popleft()
+        for v in adj[u]:
+            if v not in S and res[(u, v)] > 0:
+                S.add(v)
+                q.append(v)
+    assert S == {"s", "b"}
+    cut_cap = sum(c for (u, v), c in caps.items() if u in S and v not in S)
+    assert cut_cap == flow_val == 19
+
+if __name__ == "__main__":
+    verify_edmonds_karp_trace()
+```
+
 ---
 
 ## Level 1 — Standard Baseline Implementation & Sensitivity
@@ -164,6 +226,59 @@ This proves Menger's Theorem.
    - Set $f(e) = 0$ for all $e \in P$.
    - Append $P$ to $\mathcal{P}$.
 Total extraction time: $O(V + E)$. $\blacksquare$
+
+```python
+from collections import deque, defaultdict
+
+def verify_menger_edge_disjoint_paths() -> None:
+    edges = [
+        ("s", "a"), ("s", "b"), ("a", "c"), ("b", "c"),
+        ("a", "d"), ("b", "d"), ("c", "t"), ("d", "t"),
+    ]
+    adj: dict[str, list[str]] = defaultdict(list)
+    res: dict[tuple[str, str], int] = defaultdict(int)
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+        res[(u, v)] += 1
+    max_flow = 0
+    while True:
+        parent = {"s": None}
+        q = deque(["s"])
+        while q and "t" not in parent:
+            u = q.popleft()
+            for v in adj[u]:
+                if v not in parent and res[(u, v)] > 0:
+                    parent[v] = u
+                    q.append(v)
+        if "t" not in parent:
+            break
+        cur = "t"
+        while cur != "s":
+            p = parent[cur]
+            res[(p, cur)] -= 1
+            res[(cur, p)] += 1
+            cur = p
+        max_flow += 1
+
+    # Decompose unit flow into edge-disjoint paths
+    used_flow = {(u, v): 1 - res[(u, v)] for (u, v) in edges if res[(u, v)] < 1}
+    paths: list[list[str]] = []
+    for _ in range(max_flow):
+        path = ["s"]
+        while path[-1] != "t":
+            u = path[-1]
+            nxt = next(v for (x, v), f in used_flow.items() if x == u and f > 0)
+            used_flow[(u, nxt)] -= 1
+            path.append(nxt)
+        paths.append(path)
+    edge_sets = [{(p[i], p[i + 1]) for i in range(len(p) - 1)} for p in paths]
+    assert len(paths) == 2
+    assert edge_sets[0].isdisjoint(edge_sets[1])
+
+if __name__ == "__main__":
+    verify_menger_edge_disjoint_paths()
+```
 
 ---
 
@@ -334,6 +449,74 @@ $$\sum_{e \in \delta^+(S)} c(e) - \sum_{e \in \delta^+(S)} \ell(e) \ge \sum_{v \
 $$\iff \sum_{e \in \delta^-(S)} c(e) \ge \sum_{e \in \delta^+(S)} \ell(e) + \sum_{v \in S} d(v)$$
 This completes the proof of Hoffman's Circulation Theorem. $\blacksquare$
 
+```python
+from collections import deque, defaultdict
+
+def verify_circulation_with_lower_bounds() -> None:
+    # 3-cycle A->B->C->A with lower bounds [2, 1, 3], capacities [5, 4, 6], demands [0, 0, 0]
+    arcs = [("A", "B", 2, 5), ("B", "C", 1, 4), ("C", "A", 3, 6)]
+    demands = {"A": 0, "B": 0, "C": 0}
+    d_prime = dict(demands)
+    adj: dict[str, list[str]] = defaultdict(list)
+    res: dict[tuple[str, str], int] = defaultdict(int)
+    for u, v, lo, hi in arcs:
+        d_prime[u] += lo
+        d_prime[v] -= lo
+        adj[u].append(v)
+        adj[v].append(u)
+        res[(u, v)] += hi - lo
+
+    total_req = 0
+    for node, dv in d_prime.items():
+        if dv < 0:
+            adj["s*"].append(node)
+            adj[node].append("s*")
+            res[("s*", node)] = -dv
+            total_req += -dv
+        elif dv > 0:
+            adj[node].append("t*")
+            adj["t*"].append(node)
+            res[(node, "t*")] = dv
+
+    flow = 0
+    while True:
+        parent = {"s*": None}
+        q = deque(["s*"])
+        while q and "t*" not in parent:
+            u = q.popleft()
+            for v in adj[u]:
+                if v not in parent and res[(u, v)] > 0:
+                    parent[v] = u
+                    q.append(v)
+        if "t*" not in parent:
+            break
+        b = 10 ** 9
+        cur = "t*"
+        while cur != "s*":
+            p = parent[cur]
+            b = min(b, res[(p, cur)])
+            cur = p
+        cur = "t*"
+        while cur != "s*":
+            p = parent[cur]
+            res[(p, cur)] -= b
+            res[(cur, p)] += b
+            cur = p
+        flow += b
+    assert flow == total_req
+    # Recover circulation f(e) = lo + f'(e) and verify conservation & bounds
+    actual_f = {(u, v): lo + (hi - lo - res[(u, v)]) for u, v, lo, hi in arcs}
+    for u, v, lo, hi in arcs:
+        assert lo <= actual_f[(u, v)] <= hi
+    for node in ["A", "B", "C"]:
+        in_f = sum(val for (u, v), val in actual_f.items() if v == node)
+        out_f = sum(val for (u, v), val in actual_f.items() if u == node)
+        assert in_f - out_f == demands[node]
+
+if __name__ == "__main__":
+    verify_circulation_with_lower_bounds()
+```
+
 ---
 
 ### Solution 9: Constructive Proof of König's Theorem & Exact Bipartite Vertex Cover
@@ -373,6 +556,59 @@ Thus $|M^*| = |\text{VC}^*|$. $\blacksquare$
 Set $c(s, u) = w(u)$ for $u \in L$ and $c(v, t) = w(v)$ for $v \in R$.
 The min-cut capacity is $\sum_{u \in L_T} w(u) + \sum_{v \in R_S} w(v) = w(C^*)$, which computes the exact minimum-weight vertex cover in polynomial time.
 
+```python
+from collections import deque, defaultdict
+
+def verify_konig_bipartite_vc() -> None:
+    L = ["u1", "u2", "u3", "u4"]
+    R = ["v1", "v2", "v3", "v4"]
+    edges = [("u1", "v1"), ("u1", "v2"), ("u2", "v2"), ("u3", "v2"), ("u4", "v3"), ("u4", "v4")]
+    INF = 10 ** 6
+    adj: dict[str, list[str]] = defaultdict(list)
+    res: dict[tuple[str, str], int] = defaultdict(int)
+    for u in L:
+        adj["s"].append(u); adj[u].append("s"); res[("s", u)] = 1
+    for v in R:
+        adj[v].append("t"); adj["t"].append(v); res[(v, "t")] = 1
+    for u, v in edges:
+        adj[u].append(v); adj[v].append(u); res[(u, v)] = INF
+
+    matching_size = 0
+    while True:
+        parent = {"s": None}
+        q = deque(["s"])
+        while q and "t" not in parent:
+            x = q.popleft()
+            for y in adj[x]:
+                if y not in parent and res[(x, y)] > 0:
+                    parent[y] = x
+                    q.append(y)
+        if "t" not in parent:
+            break
+        cur = "t"
+        while cur != "s":
+            p = parent[cur]
+            res[(p, cur)] -= 1
+            res[(cur, p)] += 1
+            cur = p
+        matching_size += 1
+
+    S = {"s"}
+    q = deque(["s"])
+    while q:
+        x = q.popleft()
+        for y in adj[x]:
+            if y not in S and res[(x, y)] > 0:
+                S.add(y)
+                q.append(y)
+    vc = [u for u in L if u not in S] + [v for v in R if v in S]
+    assert len(vc) == matching_size == 3
+    assert all(u in vc or v in vc for u, v in edges)
+
+if __name__ == "__main__":
+    verify_konig_bipartite_vc()
+```
+
 ---
 
 ### Solution 10: Project Selection (Maximum Weight Closure) via Min-Cut Duality
@@ -405,6 +641,69 @@ $$c(S, T) = C - \sum_{i \in A} p_i \iff \sum_{i \in A} p_i = C - c(S, T)$$
 Because $C = \sum_{i \in P^+} p_i$ is a fixed constant, maximizing the net profit $\sum_{i \in A} p_i$ is mathematically identical to minimizing the cut capacity $c(S, T)$.
 The minimum cut in $\mathcal{N}$ yields the exact maximum-weight closure in polynomial time. $\blacksquare$
 
+```python
+from collections import deque, defaultdict
+
+def verify_project_selection_closure() -> None:
+    profits = {"p1": 10, "p2": -6, "p3": 8, "p4": -9, "p5": 4}
+    deps = [("p1", "p2"), ("p3", "p2"), ("p3", "p4"), ("p5", "p4")]
+    INF = 10 ** 6
+    adj: dict[str, list[str]] = defaultdict(list)
+    res: dict[tuple[str, str], int] = defaultdict(int)
+    C = 0
+    for p, val in profits.items():
+        if val > 0:
+            C += val
+            adj["s"].append(p); adj[p].append("s"); res[("s", p)] = val
+        elif val < 0:
+            adj[p].append("t"); adj["t"].append(p); res[(p, "t")] = -val
+    for u, v in deps:
+        adj[u].append(v); adj[v].append(u); res[(u, v)] = INF
+
+    min_cut = 0
+    while True:
+        parent = {"s": None}
+        q = deque(["s"])
+        while q and "t" not in parent:
+            x = q.popleft()
+            for y in adj[x]:
+                if y not in parent and res[(x, y)] > 0:
+                    parent[y] = x
+                    q.append(y)
+        if "t" not in parent:
+            break
+        b = INF
+        cur = "t"
+        while cur != "s":
+            p = parent[cur]
+            b = min(b, res[(p, cur)])
+            cur = p
+        cur = "t"
+        while cur != "s":
+            p = parent[cur]
+            res[(p, cur)] -= b
+            res[(cur, p)] += b
+            cur = p
+        min_cut += b
+
+    S = {"s"}
+    q = deque(["s"])
+    while q:
+        x = q.popleft()
+        for y in adj[x]:
+            if y not in S and res[(x, y)] > 0:
+                S.add(y)
+                q.append(y)
+    selected = S - {"s"}
+    assert all((u not in selected) or (v in selected) for u, v in deps)
+    net_profit = sum(profits[p] for p in selected)
+    assert selected == {"p1", "p2", "p3", "p4", "p5"}
+    assert net_profit == C - min_cut == 7
+
+if __name__ == "__main__":
+    verify_project_selection_closure()
+```
+
 ---
 
 ### Solution 11: Baseball Elimination and Certificate of Elimination
@@ -433,6 +732,63 @@ Dividing both sides by $|R|$:
 $$w_z + g_z < \frac{\sum_{i \in R} w_i + \sum_{i, j \in R, i < j} g_{ij}}{|R|}$$
 The average number of wins that teams in $R$ *must* accumulate among themselves strictly exceeds $w_z + g_z$.
 By the Pigeonhole Principle, at least one team in $R$ will achieve strictly more wins than $w_z + g_z$, proving that team $z$ cannot win first place under any circumstances. $R$ is an indisputable certificate of elimination. $\blacksquare$
+
+```python
+from collections import deque, defaultdict
+
+def verify_baseball_elimination() -> None:
+    # Classic Detroit-style elimination instance: team D (w=49, g=27 -> max 76) vs A, B, C
+    teams = ["A", "B", "C"]
+    wins = {"A": 75, "B": 71, "C": 69}
+    rem = {("A", "B"): 3, ("A", "C"): 8, ("B", "C"): 7}
+    max_z = 49 + 27  # 76
+    INF = 10 ** 6
+    adj: dict[str, list[str]] = defaultdict(list)
+    res: dict[tuple[str, str], int] = defaultdict(int)
+    g_total = sum(rem.values())
+    for (u, v), g in rem.items():
+        gn = f"{u}-{v}"
+        adj["s"].append(gn); adj[gn].append("s"); res[("s", gn)] = g
+        adj[gn].append(u); adj[u].append(gn); res[(gn, u)] = INF
+        adj[gn].append(v); adj[v].append(gn); res[(gn, v)] = INF
+    for t in teams:
+        adj[t].append("t"); adj["t"].append(t); res[(t, "t")] = max(0, max_z - wins[t])
+
+    flow = 0
+    while True:
+        parent = {"s": None}
+        q = deque(["s"])
+        while q and "t" not in parent:
+            x = q.popleft()
+            for y in adj[x]:
+                if y not in parent and res[(x, y)] > 0:
+                    parent[y] = x; q.append(y)
+        if "t" not in parent:
+            break
+        b = INF
+        cur = "t"
+        while cur != "s":
+            p = parent[cur]; b = min(b, res[(p, cur)]); cur = p
+        cur = "t"
+        while cur != "s":
+            p = parent[cur]; res[(p, cur)] -= b; res[(cur, p)] += b; cur = p
+        flow += b
+
+    assert flow < g_total
+    S = {"s"}
+    q = deque(["s"])
+    while q:
+        x = q.popleft()
+        for y in adj[x]:
+            if y not in S and res[(x, y)] > 0:
+                S.add(y); q.append(y)
+    R = [t for t in teams if t in S]
+    avg_wins = (sum(wins[t] for t in R) + sum(g for (u, v), g in rem.items() if u in R and v in R)) / len(R)
+    assert avg_wins > max_z
+
+if __name__ == "__main__":
+    verify_baseball_elimination()
+```
 
 ---
 
@@ -580,3 +936,81 @@ Number of binary search iterations:
 $$\log_2\left( \frac{m/2}{1/(n(n-1))} \right) = O(\log(m n^2)) = O(\log n)$$
 At each iteration, we run a single max-flow on a graph with $n + 2$ vertices and $m + 2n$ edges ($O(V E \log(V^2/E))$ via push-relabel).
 Total exact running time: $O(\text{MaxFlow}(n, m) \cdot \log n)$. $\blacksquare$
+
+```python
+from collections import deque, defaultdict
+
+def verify_maximum_density_subgraph() -> None:
+    # Graph: K_4 on {0,1,2,3} (density 6/4 = 1.5) + pendant 4 attached to 0
+    n = 5
+    edges = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3), (0, 4)]
+    m = len(edges)
+    deg = [0] * n
+    for u, v in edges:
+        deg[u] += 1
+        deg[v] += 1
+
+    def test_alpha(alpha: float) -> set[int] | None:
+        adj: dict[str, list[str]] = defaultdict(list)
+        res: dict[tuple[str, str], float] = defaultdict(float)
+        for v in range(n):
+            vs = str(v)
+            adj["s"].append(vs); adj[vs].append("s"); res[("s", vs)] = float(m)
+            adj[vs].append("t"); adj["t"].append(vs); res[(vs, "t")] = float(m) + 2.0 * alpha - deg[v]
+        for u, v in edges:
+            us, vs = str(u), str(v)
+            adj[us].append(vs); adj[vs].append(us)
+            res[(us, vs)] += 1.0; res[(vs, us)] += 1.0
+        cut_val = 0.0
+        while True:
+            parent = {"s": None}
+            q = deque(["s"])
+            while q and "t" not in parent:
+                x = q.popleft()
+                for y in adj[x]:
+                    if y not in parent and res[(x, y)] > 1e-9:
+                        parent[y] = x
+                        q.append(y)
+            if "t" not in parent:
+                break
+            b = 1e18
+            cur = "t"
+            while cur != "s":
+                p = parent[cur]
+                b = min(b, res[(p, cur)])
+                cur = p
+            cur = "t"
+            while cur != "s":
+                p = parent[cur]
+                res[(p, cur)] -= b
+                res[(cur, p)] += b
+                cur = p
+            cut_val += b
+        S = {"s"}
+        q = deque(["s"])
+        while q:
+            x = q.popleft()
+            for y in adj[x]:
+                if y not in S and res[(x, y)] > 1e-9:
+                    S.add(y); q.append(y)
+        sub = {int(x) for x in S if x != "s"}
+        return sub if (cut_val < m * n - 1e-7 and sub) else None
+
+    lo, hi = 0.0, m / 2.0
+    best_sub = set(range(n))
+    eps = 1.0 / (n * (n - 1))
+    while hi - lo >= eps:
+        mid = 0.5 * (lo + hi)
+        sub = test_alpha(mid)
+        if sub is not None:
+            best_sub = sub
+            lo = mid
+        else:
+            hi = mid
+    assert best_sub == {0, 1, 2, 3}
+    induced_e = sum(1 for u, v in edges if u in best_sub and v in best_sub)
+    assert abs(induced_e / len(best_sub) - 1.5) < 1e-9
+
+if __name__ == "__main__":
+    verify_maximum_density_subgraph()
+```

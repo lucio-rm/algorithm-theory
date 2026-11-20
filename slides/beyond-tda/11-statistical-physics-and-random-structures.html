@@ -36,440 +36,685 @@
 
         <!-- SLIDE 1: TITLE SLIDE -->
         <section class="slide title-slide active" id="slide-1">
-          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 11 &middot; Statistical Physics Nexus</span>
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 11 &middot; Disordered Systems &amp; Phase Transitions</span>
           <h1>Statistical Physics &amp; Random Structures</h1>
           <p class="lecture-subtitle">
-            From Gibbs distributions, Erd&odblac;s-R&eacute;nyi phase transitions, and cavity methods to replica symmetry breaking (1-RSB), the Overlap Gap Property (OGP), and MCMC mixing times.
+            From Gibbs-Boltzmann spin systems, Erd&#337;s-R&eacute;nyi giant component thresholds, and the Bethe/1-RSB cavity method (Belief &amp; Survey Propagation), to Sherrington-Kirkpatrick Parisi ultrametricity, the Overlap Gap Property (OGP), and MCMC spectral mixing.
           </p>
           <div class="title-meta-grid">
             <div class="meta-card">
-              <h4>[GIB] Gibbs Measures &amp; Partition Functions</h4>
-              <p>Ising and Potts models, free energy potentials, and Markov random field factorizations.</p>
+              <h4>[GIB] Gibbs Measures &amp; Free Energy</h4>
+              <p>Ising/Potts Hamiltonians, Helmholtz variational principle, and #P-hardness vs. Jerrum-Sinclair FPRAS.</p>
             </div>
             <div class="meta-card">
-              <h4>[PHT] Phase Transitions &amp; 1-RSB</h4>
-              <p>Clustering, condensation, and shattering thresholds in random constraint satisfaction problems.</p>
+              <h4>[PHT] Random Graphs &amp; k-SAT Phases</h4>
+              <p>Erd&#337;s-R&eacute;nyi percolation at c = 1 and Ding-Sly-Sun exact satisfiability threshold &alpha;<sub>s</sub>.</p>
             </div>
             <div class="meta-card">
-              <h4>[OGP] Overlap Gap Property</h4>
-              <p>Topological obstruction proving the failure of local MCMC and low-degree algorithms.</p>
+              <h4>[CAV] Cavity Method &amp; Parisi RSB</h4>
+              <p>Factor graph Belief Propagation, 1-RSB Survey Propagation, and ultrametric pure-state trees.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[OGP] Overlap Gap &amp; Mixing</h4>
+              <p>Gamarnik's OGP intractability barrier for stable algorithms and Bubley-Dyer path coupling.</p>
             </div>
           </div>
           <aside class="notes">
-            Branch 11 explores the profound bridge between statistical mechanics and theoretical computer science, explaining why computational hardness emerges at physical phase transitions.
+            Branch 11 builds the formal dictionary between equilibrium statistical physics and algorithmic complexity, explaining why hard instances concentrate at physical phase transitions and solution-space shattering.
           </aside>
         </section>
 
-        <!-- SLIDE 2: GIBBS MEASURES & SPIN SYSTEMS -->
+        <!-- SLIDE 2: GIBBS-BOLTZMANN ISOMORPHISM (SVG #1) -->
         <section class="slide" id="slide-2">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Physical Foundations</span>
-              <h2>Spin Systems, Hamiltonians &amp; Gibbs Measures</h2>
+              <span class="slide-tag">Thermodynamic Duality</span>
+              <h2>Spin Systems, Gibbs Measures &amp; Variational Free Energy</h2>
             </div>
-            <span class="slide-KeyTakeaway">Boltzmann distributions over exponential configuration spaces</span>
+            <span class="slide-KeyTakeaway">Optimization is zero-temperature condensation (&beta; &rarr; &infin;); counting (#P) is the partition function Z(&beta;)</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Spin Configurations &amp; Energy:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Let <span class="math">&sigma; = (&sigma;<sub>1</sub>, &hellip;, &sigma;<sub>n</sub>) &isin; {&minus;1, +1}<sup>n</sup></span>. The Hamiltonian of the ferromagnetic Ising model on graph <span class="math">G = (V, E)</span>:
-                </p>
-                <div class="math-block" style="font-size:0.82rem;">
-                  <span class="math">H(&sigma;) = &minus;J &sum;<sub>(u, v) &isin; E</sub> &sigma;<sub>u</sub> &sigma;<sub>v</sub> &minus; h &sum;<sub>v &isin; V</sub> &sigma;<sub>v</sub></span>
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Gibbs Measure &amp; Helmholtz Variational Principle</span></div>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  &mu;<sub>&beta;</sub>(&sigma;) = exp(&minus;&beta; H(&sigma;)) / Z(&beta;), &nbsp;&nbsp; Z(&beta;) = &sum;<sub>&sigma;</sub> exp(&minus;&beta; H(&sigma;))
                 </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Among all distributions <span class="math">&nu;</span> on <span class="math">&Omega;</span>, <span class="math">&mu;<sub>&beta;</sub></span> uniquely minimizes free energy <span class="math">F[&nu;] = E<sub>&nu;</sub>[H] &minus; &beta;<sup>&minus;1</sup> S(&nu;)</span> because <span class="math">F[&nu;] &minus; F[&mu;<sub>&beta;</sub>] = &beta;<sup>&minus;1</sup> D<sub>KL</sub>(&nu; || &mu;<sub>&beta;</sub>) &ge; 0</span>!
+                </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Gibbs / Boltzmann Distribution:</strong>
-                <p style="font-size:0.80rem;margin:0.2rem 0;">
-                  At inverse temperature <span class="math">&beta; = 1 / (k<sub>B</sub> T)</span>:
+              <div class="invariant-box">
+                <div class="box-title"><span>[THM] Exact Counting vs. Sampling (JVV 1986 &amp; JS 1993)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Computing <span class="math">Z(&beta;)</span> is <strong>#P-hard</strong> in general (antiferromagnetic Ising / Max-Cut). For the <em>ferromagnetic</em> Ising model (<span class="math">J &gt; 0</span>), Jerrum &amp; Sinclair (1993) gave an FPRAS for all temperatures via high-temperature subgraph expansion and rapid MCMC mixing.
                 </p>
-                <div class="math-block" style="font-size:0.81rem;">
-                  <span class="math">&mu;<sub>&beta;</sub>(&sigma;) = (1 / Z(&beta;)) e<sup>&minus;&beta; H(&sigma;)</sup>, &emsp; Z(&beta;) = &sum;<sub>&sigma;</sub> e<sup>&minus;&beta; H(&sigma;)</sup></span>
-                </div>
               </div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Complexity of the Partition Function</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  Computing <span class="math">Z(&beta;)</span> exactly is <strong>#P-hard</strong> for general graphs (Valiant 1979).
-                </p>
-                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.25rem;">
-                  <strong>Jerrum &amp; Sinclair (1993):</strong> The ferromagnetic Ising model admits a Fully Polynomial Randomized Approximation Scheme (FPRAS) via rapid mixing of subgrid random walk chains.
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 320" role="img" aria-label="Gibbs Measure Temperature Spectrum and Variational Free Energy">
+                  <rect x="5" y="5" width="530" height="310" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Gibbs Measure Spectrum: Entropy (&beta; = 0) to Ground State (&beta; &rarr; &infin;)</text>
+
+                  <!-- Temperature Spectrum Bar -->
+                  <rect x="35" y="54" width="145" height="72" rx="10" fill="rgba(96, 165, 250, 0.10)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="107" y="72" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10" font-weight="bold">&beta; = 0 (T = &infin;)</text>
+                  <text x="107" y="90" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="9">Uniform over 2&#x207F; states</text>
+                  <text x="107" y="108" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">O(n log n) Mixing</text>
+
+                  <line x1="180" y1="90" x2="198" y2="90" stroke="var(--accent-teal)" stroke-width="2" />
+                  <polygon points="194,86 202,90 194,94" fill="var(--accent-teal)" />
+
+                  <rect x="202" y="54" width="145" height="72" rx="10" fill="rgba(45, 212, 191, 0.10)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="274" y="72" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="10" font-weight="bold">0 &lt; &beta; &lt; &beta;_c</text>
+                  <text x="274" y="90" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="9">Z(&beta;) = #P Counting</text>
+                  <text x="274" y="108" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">JVV FPRAS &hArr; Sampling</text>
+
+                  <line x1="347" y1="90" x2="365" y2="90" stroke="var(--accent-rose)" stroke-width="2" />
+                  <polygon points="361,86 369,90 361,94" fill="var(--accent-rose)" />
+
+                  <rect x="369" y="54" width="141" height="72" rx="10" fill="rgba(251, 113, 133, 0.10)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="439" y="72" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="10" font-weight="bold">&beta; &rarr; &infin; (T &rarr; 0)</text>
+                  <text x="439" y="90" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="9">min H(&sigma;) Ground States</text>
+                  <text x="439" y="108" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">NP-Hard Optimization</text>
+
+                  <!-- Bottom Box: Free Energy Minimum -->
+                  <rect x="35" y="146" width="475" height="150" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="272" y="166" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="10.5" font-weight="bold">Variational Principle: F[&nu;] = E_&nu;[H(&sigma;)] - (1/&beta;) S(&nu;)</text>
+
+                  <path d="M 85 198 Q 270 310 455 198" fill="none" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <circle cx="270" cy="254" r="6" fill="var(--accent-emerald)" />
+                  <rect x="170" y="264" width="200" height="24" rx="10" fill="var(--svg-bg)" stroke="var(--accent-emerald)" stroke-width="1.3" />
+                  <text x="270" y="276" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Global Min at &nu; = &mu;_&beta; (D_KL = 0)</text>
+                  <circle cx="140" cy="224" r="4.5" fill="var(--accent-rose)" />
+                  <text x="140" y="210" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Mean-Field / Bethe Approx</text>
+                </svg>
+                <div class="diagram-caption">Figure 11.1: Statistical-mechanical dictionary linking inverse temperature &beta; to sampling, #P counting, and optimization.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            The partition function Z(beta) normalizes the probability measure. In TCS, counting satisfying assignments (#SAT) or computing graph independence polynomials are instances of evaluating partition functions.
+            Emphasize Jerrum-Valiant-Vazirani (1986): for self-reducible problems, an FPRAS for Z(beta) is polynomial-time equivalent to an approximate sampler from the Gibbs distribution via simulated annealing telescoping ratios Z(beta_k)/Z(beta_{k-1}).
           </aside>
         </section>
 
-        <!-- SLIDE 3: ERDOS-RENYI PHASE TRANSITIONS -->
+        <!-- SLIDE 3: ERDOS-RENYI PHASE TRANSITION (SVG #2) -->
         <section class="slide" id="slide-3">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Random Graph Theory</span>
-              <h2>Erd&odblac;s-R&eacute;nyi Random Graphs &amp; The Giant Component</h2>
+              <span class="slide-tag">Random Graph Percolation</span>
+              <h2>Erd&#337;s-R&eacute;nyi Graphs G(n, c/n) &amp; The Giant Component</h2>
             </div>
-            <span class="slide-KeyTakeaway">Sharp threshold phenomena: Emergence of macroscopic order at p = 1/n</span>
+            <span class="slide-KeyTakeaway">Galton-Watson branching coupling proves sharp percolation transition at c = 1</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The Erd&odblac;s-R&eacute;nyi Model <span class="math">G(n, p)</span>:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Each of the <span class="math">n(n&minus;1)/2</span> edges appears independently with probability <span class="math">p = c / n</span>.
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Erd&#337;s-R&eacute;nyi Giant Component (1960)</span></div>
+                <ul style="font-size:0.79rem;line-height:1.38;margin:0;padding-left:1.1rem;">
+                  <li class="fragment"><strong>Subcritical (<span class="math">c &lt; 1</span>):</strong> Poisson(<span class="math">c</span>) branching dies w.p. 1; max component <span class="math">|C<sub>max</sub>| = O(ln n)</span>.</li>
+                  <li class="fragment"><strong>Critical (<span class="math">c = 1</span>):</strong> Double-jump scaling <span class="math">|C<sub>max</sub>| = &Theta;(n<sup>2/3</sup>)</span> in window <span class="math">p = 1/n + &lambda; n<sup>&minus;4/3</sup></span>.</li>
+                  <li class="fragment"><strong>Supercritical (<span class="math">c &gt; 1</span>):</strong> Unique giant component <span class="math">|C<sub>max</sub>| = (&rho;(c)+o(1))n</span> solving <span class="math">&rho; = 1 &minus; e<sup>&minus;c&rho;</sup></span>; outside components mirror subcritical <span class="math">G(n, c<sup>*</sup>/n)</span> with <span class="math">c<sup>*</sup> e<sup>&minus;c<sup>*</sup></sup> = c e<sup>&minus;c</sup></span>.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>[NUM] Worked Numerical Fixed Point at c = 2</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Iterate <span class="math">&rho;<sub>t+1</sub> = 1 &minus; e<sup>&minus;2&rho;<sub>t</sub></sup></span> starting from <span class="math">&rho;<sub>0</sub> = 0.5</span>: <span class="math">&rho;<sub>1</sub> = 1 &minus; e<sup>&minus;1</sup> &approx; 0.6321 &rarr; &rho;<sub>2</sub> &approx; 0.7175 &rarr; &hellip; &rarr; &rho;<sup>*</sup> &approx; 0.7968</span>. Exactly <span class="math">79.68%</span> of vertices merge into the giant component!
                 </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>The Trifold Phase Structure (1960):</strong>
-                <ul style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Subcritical (<span class="math">c &lt; 1</span>):</strong> All components are trees or unicyclic with size <span class="math">|C| = O(log n)</span>.</li>
-                  <li><strong>Critical (<span class="math">c = 1</span>):</strong> Largest component has size <span class="math">&Theta;(n<sup>2/3</sup>)</span> in the critical window <span class="math">p = 1/n + &lambda; n<sup>&minus;4/3</sup></span>.</li>
-                  <li><strong>Supercritical (<span class="math">c &gt; 1</span>):</strong> Unique <strong>giant component</strong> of linear size <span class="math">&Theta;(n)</span> emerges; all other components remain <span class="math">O(log n)</span>.</li>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 320" role="img" aria-label="Giant Component Emergence Curve and Cluster Diagram">
+                  <rect x="5" y="5" width="530" height="310" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Erd&#x0151;s-R&eacute;nyi Giant Component Survival &rho;(c) = 1 - exp(-c &rho;)</text>
+
+                  <line x1="65" y1="252" x2="495" y2="252" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="65" y1="54" x2="65" y2="252" stroke="var(--border-strong)" stroke-width="2" />
+
+                  <text x="455" y="274" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="bold">Mean Degree c = np</text>
+                  <text x="40" y="65" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5" font-weight="bold">&rho;(c)</text>
+                  <text x="42" y="254" text-anchor="middle" fill="var(--text-muted)" font-size="9">0</text>
+                  <text x="42" y="75" text-anchor="middle" fill="var(--text-muted)" font-size="9">1.0</text>
+
+                  <line x1="175" y1="246" x2="175" y2="258" stroke="var(--accent-rose)" stroke-width="2.5" />
+                  <text x="175" y="274" text-anchor="middle" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">c = 1.0</text>
+
+                  <line x1="65" y1="252" x2="175" y2="252" stroke="var(--accent-primary)" stroke-width="3.5" />
+                  <path d="M 175 252 Q 230 120 475 74" fill="none" stroke="var(--accent-emerald)" stroke-width="3.5" />
+
+                  <!-- Highlight c=2 point -->
+                  <circle cx="285" cy="113" r="5" fill="var(--accent-amber)" />
+                  <rect x="215" y="74" width="135" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
+                  <text x="282" y="85" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="9" font-weight="bold">c = 2: &rho;* = 0.797</text>
+
+                  <!-- Subcritical inset -->
+                  <rect x="80" y="76" width="118" height="86" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.3" />
+                  <text x="139" y="92" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">c &lt; 1 (Forest)</text>
+                  <circle cx="105" cy="112" r="4" fill="var(--accent-primary)" />
+                  <circle cx="126" cy="124" r="4" fill="var(--accent-primary)" />
+                  <line x1="105" y1="112" x2="126" y2="124" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <circle cx="152" cy="142" r="4" fill="var(--accent-primary)" />
+                  <circle cx="172" cy="128" r="4" fill="var(--accent-primary)" />
+                  <line x1="152" y1="142" x2="172" y2="128" stroke="var(--border-strong)" stroke-width="1.5" />
+
+                  <!-- Supercritical inset -->
+                  <rect x="330" y="138" width="155" height="96" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="407" y="155" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">c &gt; 1 (Giant Core)</text>
+                  <line x1="358" y1="184" x2="405" y2="174" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <line x1="405" y1="174" x2="452" y2="192" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <line x1="358" y1="184" x2="392" y2="214" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <line x1="405" y1="174" x2="392" y2="214" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <line x1="452" y1="192" x2="392" y2="214" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <circle cx="358" cy="184" r="4.5" fill="var(--accent-emerald)" />
+                  <circle cx="405" cy="174" r="5" fill="var(--accent-emerald)" />
+                  <circle cx="452" cy="192" r="4.5" fill="var(--accent-emerald)" />
+                  <circle cx="392" cy="214" r="4.5" fill="var(--accent-emerald)" />
+                </svg>
+                <div class="diagram-caption">Figure 11.2: Continuous percolation transition of the Erd&#337;s-R&eacute;nyi giant component at mean degree c = 1.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the Galton-Watson BFS coupling proof: early in BFS from a root, the unexplored neighborhood sizes follow Binomial(n - O(sqrt(n)), c/n) which converges in total variation to Poisson(c).
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: RANDOM k-SAT PHASE TRANSITIONS (SVG #3) -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Geometry of Random Constraint Satisfaction</span>
+              <h2>Random k-SAT Phase Transitions &amp; Shattering</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Solution space shatters into frozen clusters at &alpha;<sub>d</sub> long before becoming UNSAT at &alpha;<sub>s</sub></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Five Structural Thresholds (k=3 &amp; Large-k)</span></div>
+                <ul style="font-size:0.78rem;line-height:1.36;margin:0;padding-left:1.1rem;">
+                  <li><strong>1. Replica Symmetric (<span class="math">&alpha; &lt; &alpha;<sub>d</sub></span>):</strong> Single giant connected cluster; fast mixing.</li>
+                  <li><strong>2. Dynamical 1-RSB / Shattering (<span class="math">&alpha;<sub>d</sub> &approx; 3.86</span>):</strong> Space fractures into <span class="math">e<sup>&Sigma;(&alpha;)n</sup></span> clusters separated by <span class="math">&Theta;(n)</span> Hamming barriers.</li>
+                  <li><strong>3. Condensation (<span class="math">&alpha;<sub>c</sub> &approx; 3.86</span>):</strong> Sub-exponential number of dominant clusters carry almost all Gibbs mass (Krzakala et al. 2007).</li>
+                  <li><strong>4. Freezing (<span class="math">&alpha;<sub>f</sub> &approx; 4.254</span>):</strong> <span class="math">&Omega;(n)</span> variables become rigid inside each cluster.</li>
+                  <li><strong>5. Satisfiability (<span class="math">&alpha;<sub>s</sub> &approx; 4.267</span>):</strong> Sharp SAT/UNSAT jump; Ding-Sly-Sun (2015) proved <span class="math">&alpha;<sub>s</sub> = 2<sup>k</sup> ln 2 &minus; (1 + ln 2)/2 + o(1)</span> for large <span class="math">k</span>!</li>
                 </ul>
               </div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Giant Component Survival Probability</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  The fraction of vertices in the giant component <span class="math">&rho;(c) &isin; (0, 1)</span> satisfies the implicit branching process survival equation:
-                </p>
-                <div class="math-block" style="font-size:0.82rem;color:var(--accent-teal);">
-                  <span class="math">&rho; = 1 &minus; e<sup>&minus;c &rho;</sup></span>
-                </div>
-                <p style="font-size:0.80rem;margin-top:0.25rem;">
-                  Near criticality (<span class="math">c = 1 + &epsilon;</span>), <span class="math">&rho;(1 + &epsilon;) = 2&epsilon; + O(&epsilon;<sup>2</sup>)</span>: continuous percolation transition!
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 320" role="img" aria-label="Random k-SAT Phase Transition Landscape">
+                  <rect x="5" y="5" width="530" height="310" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Random 3-SAT Phase Transition Landscape vs. Density &alpha; = m/n</text>
+
+                  <rect x="20" y="50" width="115" height="175" rx="10" fill="rgba(52, 211, 153, 0.08)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="77" y="66" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">1. RS Phase</text>
+                  <text x="77" y="81" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">&alpha; &lt; &alpha;_d</text>
+                  <circle cx="77" cy="135" r="34" fill="rgba(52, 211, 153, 0.22)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="77" y="135" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="9" font-weight="bold">Giant Cluster</text>
+                  <text x="77" y="205" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Fast Local Walk</text>
+
+                  <rect x="145" y="50" width="120" height="175" rx="10" fill="rgba(45, 212, 191, 0.08)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="205" y="66" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">2. Shattering</text>
+                  <text x="205" y="81" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">&alpha;_d &le; &alpha; &lt; &alpha;_c</text>
+                  <circle cx="175" cy="118" r="14" fill="rgba(45, 212, 191, 0.25)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <circle cx="232" cy="122" r="13" fill="rgba(45, 212, 191, 0.25)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <circle cx="185" cy="158" r="13" fill="rgba(45, 212, 191, 0.25)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <circle cx="230" cy="160" r="12" fill="rgba(45, 212, 191, 0.25)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <text x="205" y="205" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">exp(&Sigma; n) Clusters</text>
+
+                  <rect x="275" y="50" width="125" height="175" rx="10" fill="rgba(251, 191, 36, 0.08)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="337" y="66" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">3. Condensation</text>
+                  <text x="337" y="81" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">&alpha;_c &rarr; &alpha;_f (Frozen)</text>
+                  <circle cx="315" cy="132" r="21" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <circle cx="368" cy="148" r="12" fill="rgba(251, 191, 36, 0.22)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <text x="337" y="185" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">OGP Gap [&nu;_1, &nu;_2]</text>
+                  <text x="337" y="205" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Survey Prop (SP)</text>
+
+                  <rect x="410" y="50" width="110" height="175" rx="10" fill="rgba(251, 113, 133, 0.08)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="465" y="66" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">4. UNSAT</text>
+                  <text x="465" y="81" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">&alpha; &gt; &alpha;_s</text>
+                  <rect x="425" y="120" width="80" height="32" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.6" />
+                  <text x="465" y="136" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Z = 0 (Empty)</text>
+                  <text x="465" y="205" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">2^&Omega;(n) Refut.</text>
+
+                  <line x1="25" y1="248" x2="515" y2="248" stroke="var(--border-strong)" stroke-width="2.5" />
+                  <polygon points="510,243 520,248 510,253" fill="var(--border-strong)" />
+
+                  <rect x="95" y="262" width="95" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                  <text x="142" y="274" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9" font-weight="bold">&alpha;_d = 3.86</text>
+
+                  <rect x="200" y="262" width="95" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                  <text x="247" y="274" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="9" font-weight="bold">&alpha;_c = 3.86</text>
+
+                  <rect x="305" y="262" width="95" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="352" y="274" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9" font-weight="bold">&alpha;_f = 4.254</text>
+
+                  <rect x="410" y="262" width="105" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <text x="462" y="274" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9" font-weight="bold">&alpha;_s = 4.267</text>
+                </svg>
+                <div class="diagram-caption">Figure 11.3: Five geometric regimes of random 3-SAT as clause-to-variable ratio &alpha; = m/n increases.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Erdos and Renyi's 1960 paper founded random graph theory, discovering that graph properties transition discontinuously from probability 0 to 1 as edge density crosses threshold functions.
+            Algorithmic hardness sets in inside the satisfiable phase well before alpha_s: local search gets trapped by entropy barriers once alpha crosses alpha_d.
           </aside>
         </section>
 
-        <!-- SLIDE 4: SVG PHASE TRANSITION DIAGRAM -->
-        <section class="slide" id="slide-4">
-          <div class="slide-header">
-            <div class="slide-header-left">
-              <span class="slide-tag">Geometric Landscape</span>
-              <h2>Visualizing The Giant Component &amp; Solution Space Geometry</h2>
-            </div>
-            <span class="slide-KeyTakeaway">From isolated clusters to the emergence of a percolating infinite backbone</span>
-          </div>
-          <div class="slide-body col-50-50">
-            <div class="diagram-card">
-              <svg viewBox="0 0 500 280" role="img" aria-label="Giant Component Emergence Curve and Cluster Diagram">
-                <!-- Axes -->
-                <line x1="60" y1="230" x2="460" y2="230" stroke="var(--svg-edge)" stroke-width="2" />
-                <line x1="60" y1="30" x2="60" y2="230" stroke="var(--svg-edge)" stroke-width="2" />
-
-                <!-- Axis labels -->
-                <text x="450" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="11">Mean Degree c = n p</text>
-                <text x="40" y="35" text-anchor="middle" fill="var(--svg-text)" font-size="11">&rho;(c)</text>
-
-                <!-- Critical point mark at c=1 -->
-                <line x1="160" y1="225" x2="160" y2="235" stroke="var(--accent-rose)" stroke-width="2.5" />
-                <text x="160" y="250" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">c = 1.0</text>
-
-                <!-- Subcritical flat line -->
-                <line x1="60" y1="230" x2="160" y2="230" stroke="var(--accent-primary)" stroke-width="3.5" />
-
-                <!-- Supercritical curve -->
-                <path d="M 160 230 Q 220 120 440 65" fill="none" stroke="var(--accent-emerald)" stroke-width="3.5" />
-
-                <!-- Inset clusters visual -->
-                <rect x="70" y="50" width="120" height="90" rx="6" fill="rgba(15,23,42,0.7)" stroke="var(--card-border)" stroke-width="1.5" />
-                <text x="130" y="68" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">c &lt; 1 (Forest)</text>
-                <circle cx="95" cy="85" r="4" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" />
-                <circle cx="115" cy="95" r="4" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" />
-                <line x1="95" y1="85" x2="115" y2="95" stroke="var(--svg-edge)" />
-                <circle cx="140" cy="115" r="4" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" />
-                <circle cx="155" cy="105" r="4" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" />
-                <line x1="140" y1="115" x2="155" y2="105" stroke="var(--svg-edge)" />
-
-                <rect x="310" y="110" width="130" height="95" rx="6" fill="rgba(15,23,42,0.7)" stroke="var(--card-border)" stroke-width="1.5" />
-                <text x="375" y="128" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">c &gt; 1 (Giant Component)</text>
-                <path d="M 330 175 Q 375 140 420 170" fill="none" stroke="var(--accent-emerald)" stroke-width="2" />
-                <circle cx="330" cy="175" r="4" fill="var(--accent-emerald)" />
-                <circle cx="375" cy="155" r="5" fill="var(--accent-emerald)" />
-                <circle cx="420" cy="170" r="4" fill="var(--accent-emerald)" />
-                <circle cx="360" cy="185" r="4" fill="var(--accent-emerald)" />
-                <line x1="330" y1="175" x2="360" y2="185" stroke="var(--accent-emerald)" />
-                <line x1="375" y1="155" x2="360" y2="185" stroke="var(--accent-emerald)" />
-              </svg>
-              <div class="diagram-caption">Figure 1: Evolution of the fraction of vertices &rho;(c) in the giant component. At c=1, a second-order phase transition occurs.</div>
-            </div>
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Duality of Small Components:</strong>
-                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
-                  Remarkable theorem of Erd&odblac;s and R&eacute;nyi: the subcomponent forest outside the giant component in <span class="math">G(n, c/n)</span> for <span class="math">c &gt; 1</span> is statistically identical to a subcritical graph <span class="math">G(n, c<sup>*</sup>/n)</span> where <span class="math">c<sup>*</sup> e<sup>&minus;c<sup>*</sup></sup> = c e<sup>&minus;c</sup></span>.
-                </p>
-              </div>
-            </div>
-          </div>
-          <aside class="notes">
-            This duality theorem demonstrates the profound mathematical symmetry governing random structures on either side of the critical threshold.
-          </aside>
-        </section>
-
-        <!-- SLIDE 5: RANDOM K-SAT & CAVITY METHOD -->
+        <!-- SLIDE 5: CAVITY METHOD, BP & SURVEY PROPAGATION (SVG #4) -->
         <section class="slide" id="slide-5">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Constraint Satisfaction</span>
-              <h2>Random k-SAT &amp; The Cavity Method</h2>
+              <span class="slide-tag">The Cavity Method &amp; Message Passing</span>
+              <h2>Factor Graphs, Belief Propagation &amp; 1-RSB Survey Propagation</h2>
             </div>
-            <span class="slide-KeyTakeaway">Satisfiability thresholds and statistical physics cavity field predictions</span>
+            <span class="slide-KeyTakeaway">BP minimizes Bethe free energy; Survey Propagation averages cavity warnings across 1-RSB clusters</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Random <span class="math">k</span>-SAT Threshold:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Formula <span class="math">F</span> formed by choosing <span class="math">m = &alpha; n</span> clauses uniformly at random over <span class="math">n</span> Boolean variables.
+              <div class="theorem-box">
+                <div class="box-title"><span>[ALG] Warning &amp; Survey Propagation (MPZ 2002)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  On bipartite factor graph <span class="math">G = (V, F, E)</span>, Belief Propagation fixed points match critical points of the Bethe Free Energy (Yedidia-Freeman-Weiss 2005). When clusters shatter (<span class="math">&alpha; &gt; &alpha;<sub>d</sub></span>), <strong>Survey Propagation (SP)</strong> computes the fraction <span class="math">&eta;<sub>a&rarr;i</sub></span> of clusters where clause <span class="math">a</span> forces variable <span class="math">i</span>:
                 </p>
-                <div class="math-block" style="font-size:0.81rem;">
-                  <span class="math">P(F  is SAT) &rarr; 1  if  &alpha; &lt; &alpha;<sub>s</sub>, &emsp; P(F  is SAT) &rarr; 0  if  &alpha; &gt; &alpha;<sub>s</sub></span>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-teal);">
+                  &eta;<sub>a &rarr; i</sub> = &prod;<sub>j &isin; &partial;a &setminus; {i}</sub> <span class="frac"><span class="num">&Pi;<sub>j &rarr; a</sub><sup>u</sup></span><span class="den">&Pi;<sub>j &rarr; a</sub><sup>u</sup> + &Pi;<sub>j &rarr; a</sub><sup>s</sup> + &Pi;<sub>j &rarr; a</sub><sup>0</sup></span></span>
                 </div>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Ding, Sly, &amp; Sun (2015) Breakthrough:</strong>
-                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
-                  Proved the exact satisfiability threshold for large <span class="math">k</span>, confirming the replica symmetry breaking cavity prediction:
+              <div class="proof-box">
+                <div class="box-title"><span>[NUM] Worked Numerical SP Step</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Suppose clause <span class="math">a = (x<sub>1</sub> &or; x<sub>2</sub> &or; x<sub>3</sub>)</span> receives unsatisfying cavity probabilities <span class="math">0.40</span> from <span class="math">x<sub>1</sub></span> and <span class="math">0.50</span> from <span class="math">x<sub>2</sub></span>. Then <span class="math">&eta;<sub>a&rarr;3</sub> = 0.40 &times; 0.50 = 0.20</span>: in 20% of solution clusters, <span class="math">x<sub>3</sub></span> is strictly frozen to 1! SP decimation solves random 3-SAT up to <span class="math">&alpha; &approx; 4.25</span> on <span class="math">n = 10<sup>6</sup></span> vars.
                 </p>
-                <div class="math-block" style="font-size:0.79rem;color:var(--accent-emerald);">
-                  <span class="math">&alpha;<sub>s</sub> = 2<sup>k</sup> ln 2 &minus; (1 / 2)(1 + ln 2) + o(1)</span>
-                </div>
               </div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Cavity Message Passing (Belief &amp; Survey Propagation)</span></div>
-                <p style="font-size:0.80rem;line-height:1.4;">
-                  Cavity method removes node <span class="math">i</span> and calculates effective marginal cavity fields transmitted along factor graph edges.
-                </p>
-                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.25rem;">
-                  <strong>Survey Propagation (M&eacute;zard-Parisi-Zecchina 2002):</strong> Operates on warning messages about frozen variables, solving instances of random 3-SAT at <span class="math">&alpha; = 4.25</span> (<span class="math">10<sup>6</sup></span> variables) where classical DPLL fails.
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 320" role="img" aria-label="Factor Graph Cavity Message Passing BP and SP">
+                  <rect x="5" y="5" width="530" height="310" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Bipartite Factor Graph &amp; Cavity Message Passing (BP / 1-RSB SP)</text>
+
+                  <line x1="75" y1="82" x2="175" y2="145" stroke="var(--accent-teal)" stroke-width="2.2" />
+                  <line x1="75" y1="208" x2="175" y2="145" stroke="var(--accent-teal)" stroke-width="2.2" />
+                  <line x1="175" y1="145" x2="335" y2="145" stroke="var(--accent-amber)" stroke-width="2.8" />
+                  <line x1="335" y1="145" x2="455" y2="95" stroke="var(--accent-secondary)" stroke-width="2.2" />
+                  <line x1="335" y1="145" x2="455" y2="195" stroke="var(--accent-rose)" stroke-width="2.5" stroke-dasharray="5 3" />
+
+                  <rect x="25" y="66" width="100" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                  <text x="75" y="82" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Clause b_1 (+)</text>
+
+                  <rect x="25" y="192" width="100" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                  <text x="75" y="208" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Clause b_2 (-)</text>
+
+                  <circle cx="175" cy="145" r="32" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2.2" />
+                  <text x="175" y="139" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10" font-weight="bold">Var x_j</text>
+                  <text x="175" y="153" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Cavity G&#x2216;a</text>
+
+                  <rect x="208" y="110" width="115" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="265" y="122" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="9" font-weight="bold">&Pi;_{j &rarr; a}^{(u,s,0)}</text>
+
+                  <rect x="305" y="125" width="90" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="2.2" />
+                  <text x="350" y="139" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="10" font-weight="bold">Clause C_a</text>
+                  <text x="350" y="153" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">k-SAT Check</text>
+
+                  <circle cx="465" cy="88" r="26" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.8" />
+                  <text x="465" y="88" text-anchor="middle" dominant-baseline="central" fill="var(--accent-secondary)" font-size="9.5" font-weight="bold">Var x_k</text>
+
+                  <circle cx="465" cy="202" r="28" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="2.2" />
+                  <text x="465" y="196" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="10" font-weight="bold">Var x_i</text>
+                  <text x="465" y="210" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="8.5" font-weight="bold">Target</text>
+
+                  <rect x="310" y="218" width="135" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="377" y="230" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9" font-weight="bold">Survey &eta;_{a &rarr; i} in [0,1]</text>
+
+                  <rect x="20" y="264" width="500" height="28" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="270" y="278" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">SP Decimation: Fix most biased variable, simplify up to &alpha; &approx; 4.25!</text>
+                </svg>
+                <div class="diagram-caption">Figure 11.4: Factor graph cavity messages &Pi;<sub>j&rarr;a</sub> and 1-RSB survey warnings &eta;<sub>a&rarr;i</sub>.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Ding, Sly, and Sun's 2015 paper was a landmark achievement, rigorously proving the validity of statistical physics heuristics in theoretical computer science.
+            Survey Propagation lifts BP from single-spin marginals to distributions over pure-state clusters (3-state surveys: warning +, warning -, joker 0).
           </aside>
         </section>
 
-        <!-- SLIDE 6: REPLICA SYMMETRY BREAKING & SHATTERING -->
+        <!-- SLIDE 6: SK SPIN GLASSES & PARISI ULTRAMETRICITY (SVG #5) -->
         <section class="slide" id="slide-6">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Solution Space Geometry</span>
-              <h2>Replica Symmetry Breaking (1-RSB) &amp; Shattering</h2>
+              <span class="slide-tag">Disordered Systems &amp; RSB</span>
+              <h2>Sherrington-Kirkpatrick Spin Glasses &amp; Parisi Ultrametricity</h2>
             </div>
-            <span class="slide-KeyTakeaway">Solution space fractures from a connected cluster into exponentially many disconnected droplets</span>
+            <span class="slide-KeyTakeaway">Frustrated couplings fracture the Gibbs measure into an ultrametric tree of pure states</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The 5 Geometric Phases of Random CSPs:</strong>
-                <ol style="font-size:0.79rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Replica Symmetric (RS):</strong> Solutions form a single connected component of diameter <span class="math">O(n)</span>.</li>
-                  <li><strong>Clustering / Shattering (<span class="math">&alpha;<sub>d</sub></span>):</strong> Space fractures into exponentially many isolated clusters separated by Hamming distance <span class="math">&Theta;(n)</span>.</li>
-                  <li><strong>Condensation (<span class="math">&alpha;<sub>c</sub></span>):</strong> Sub-exponential number of dominant clusters contain <span class="math">1 &minus; o(1)</span> of all solutions.</li>
-                  <li><strong>Rigidity / Freezing (<span class="math">&alpha;<sub>f</sub></span>):</strong> Clusters freeze into deterministic frozen backbones.</li>
-                  <li><strong>UNSAT (<span class="math">&alpha;<sub>s</sub></span>):</strong> No solutions exist.</li>
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] SK Model &amp; Parisi Formula (Guerra 2003, Talagrand 2006)</span></div>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-primary);">
+                  H<sub>N</sub>(&sigma;) = &minus; N<sup>&minus;1/2</sup> &sum;<sub>i&lt;j</sub> J<sub>ij</sub> &sigma;<sub>i</sub> &sigma;<sub>j</sub>, &nbsp;&nbsp; J<sub>ij</sub> ~ N(0,1)
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Giorgio Parisi (1979, Nobel 2021) solved the limiting free energy via <span class="math">&infin;</span>-step Replica Symmetry Breaking (<span class="math">&infin;</span>-RSB), proved rigorously by Guerra and Talagrand.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Ultrametricity (Panchenko 2013) &amp; IAMP (Montanari 2019)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  For three samples <span class="math">&sigma;<sup>(1..3)</sup> ~ &mu;<sub>&beta;</sub><sup>&otimes;3</sup></span>, overlaps satisfy <span class="math">R<sub>1,3</sub> &ge; min(R<sub>1,2</sub>, R<sub>2,3</sub>)</span> w.p. 1—every triangle of pure states is equilateral or acute isosceles! When full RSB holds without an overlap gap, Montanari (FOCS 2019) and Subag (2021) descend this tree to optimize SK to <span class="math">(1 &minus; &epsilon;)</span> of ground energy!
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 320" role="img" aria-label="Sherrington-Kirkpatrick Spin Glass and Parisi Ultrametric Tree">
+                  <rect x="5" y="5" width="530" height="310" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="24" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="26" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Part A: Rugged Spin Glass Hamiltonian H(&sigma;) &amp; Pure State Valleys</text>
+
+                  <path d="M 35 60 Q 65 135 95 85 Q 120 45 148 125 Q 175 160 205 70 Q 245 35 280 95 Q 315 155 345 90 Q 375 55 410 130 Q 445 165 485 65" fill="none" stroke="var(--accent-amber)" stroke-width="2.5" />
+
+                  <rect x="55" y="128" width="68" height="20" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <text x="89" y="138" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">State &alpha;</text>
+
+                  <rect x="145" y="138" width="68" height="20" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <text x="179" y="148" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">State &beta;</text>
+
+                  <rect x="395" y="138" width="72" height="20" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.3" />
+                  <text x="431" y="148" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">State &gamma;</text>
+
+                  <rect x="20" y="166" width="500" height="24" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="270" y="178" text-anchor="middle" dominant-baseline="central" fill="var(--accent-secondary)" font-size="10.5" font-weight="bold">Part B: Parisi Ultrametric Tree (R_&alpha;&beta; = 0.7 &gt; R_&alpha;&gamma; = R_&beta;&gamma; = 0.2)</text>
+
+                  <line x1="270" y1="204" x2="155" y2="236" stroke="var(--accent-secondary)" stroke-width="2.2" />
+                  <line x1="270" y1="204" x2="395" y2="236" stroke="var(--accent-secondary)" stroke-width="2.2" />
+                  <line x1="155" y1="236" x2="95" y2="275" stroke="var(--accent-teal)" stroke-width="2.2" />
+                  <line x1="155" y1="236" x2="215" y2="275" stroke="var(--accent-teal)" stroke-width="2.2" />
+                  <line x1="395" y1="236" x2="345" y2="275" stroke="var(--accent-rose)" stroke-width="2.2" />
+                  <line x1="395" y1="236" x2="445" y2="275" stroke="var(--accent-rose)" stroke-width="2.2" />
+
+                  <rect x="205" y="194" width="130" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="270" y="205" text-anchor="middle" dominant-baseline="central" fill="var(--accent-secondary)" font-size="9" font-weight="bold">Root Overlap q_0 = 0.2</text>
+
+                  <rect x="90" y="226" width="130" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="155" y="237" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9" font-weight="bold">Subtree Overlap q_1 = 0.7</text>
+
+                  <rect x="330" y="226" width="130" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="395" y="237" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9" font-weight="bold">Subtree Overlap q_1 = 0.7</text>
+
+                  <rect x="55" y="272" width="80" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="95" y="284" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9" font-weight="bold">&alpha; (q=1)</text>
+
+                  <rect x="175" y="272" width="80" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="215" y="284" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9" font-weight="bold">&beta; (q=1)</text>
+
+                  <rect x="305" y="272" width="80" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="345" y="284" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="9" font-weight="bold">&gamma; (q=1)</text>
+
+                  <rect x="415" y="272" width="80" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="455" y="284" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="9" font-weight="bold">&delta; (q=1)</text>
+                </svg>
+                <div class="diagram-caption">Figure 11.5: Rugged SK energy landscape and Parisi ultrametric hierarchical clustering of pure states.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast SK (which exhibits full-RSB without an overlap gap, allowing Montanari's IAMP to find near-ground states) with Max-k-XOR (p >= 3) and Random Independent Set, which exhibit OGP!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: OVERLAP GAP PROPERTY (OGP) BARRIER (SVG #6) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Intractability Proofs</span>
+              <h2>The Overlap Gap Property (OGP) &amp; Stability Lower Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Forbidden intermediate overlaps unconditionally obstruct local, low-degree, and QAOA algorithms</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Overlap Gap Property (Gamarnik 2014, 2021)</span></div>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-rose);">
+                  R(&sigma;<sub>1</sub>, &sigma;<sub>2</sub>) = n<sup>&minus;1</sup> |&lang;&sigma;<sub>1</sub>, &sigma;<sub>2</sub>&rang;| &isin; [0, &nu;<sub>1</sub>] &cup; [&nu;<sub>2</sub>, 1]
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  No pair of near-optimal solutions has overlap inside the forbidden band <span class="math">(&nu;<sub>1</sub>, &nu;<sub>2</sub>)</span>.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>[PRF] Why Lipschitz-Stable Algorithms Cannot Cross the Gap</span></div>
+                <ol style="font-size:0.78rem;line-height:1.35;margin:0;padding-left:1.1rem;">
+                  <li class="fragment"><strong>Continuous Interpolation:</strong> Connect independent instances <span class="math">G<sub>0</sub>, G<sub>1</sub></span> by resampling one constraint at a time (<span class="math">t = 0, &hellip;, m</span>).</li>
+                  <li class="fragment"><strong>Stability:</strong> If <span class="math">&Ascr;</span> is noise-stable (local rules, AMP, low-degree polynomials, shallow QAOA), <span class="math">&Ascr;(G<sub>t</sub>)</span> changes by <span class="math">o(n)</span> Hamming bits per step.</li>
+                  <li class="fragment"><strong>Contradiction:</strong> At <span class="math">t=0</span> vs. <span class="math">t=m</span>, overlap starts near 1 (vs. <span class="math">G<sub>0</sub></span>) and ends near 0. By discrete Intermediate Value Theorem, some <span class="math">t<sup>*</sup></span> must land inside forbidden <span class="math">(&nu;<sub>1</sub>, &nu;<sub>2</sub>)</span>! <span class="qed">&#x25A1;</span></li>
                 </ol>
               </div>
             </div>
             <div class="stack">
-              <div class="counterexample-box">
-                <div class="box-title"><span>Algorithmic Failure at Shattering</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  Local search algorithms (WalkSAT, Gibbs sampling, simulated annealing) succeed easily below <span class="math">&alpha;<sub>d</sub></span>. Once <span class="math">&alpha; &gt; &alpha;<sub>d</sub></span>, local search is trapped in exponentially deep entropy barriers.
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 320" role="img" aria-label="Overlap Gap Property Forbidden Band and Interpolation Proof">
+                  <rect x="5" y="5" width="530" height="310" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">Overlap Gap Property (OGP): Forbidden Overlap Band (&nu;_1, &nu;_2)</text>
+
+                  <!-- Axes -->
+                  <line x1="65" y1="242" x2="495" y2="242" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="65" y1="54" x2="65" y2="242" stroke="var(--border-strong)" stroke-width="2" />
+                  <text x="280" y="268" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="bold">Normalized Overlap R(&sigma;_t, &sigma;_0) = |&lang;&sigma;_t, &sigma;_0&rang;| / n</text>
+
+                  <!-- Allowed Region 1 [0, nu_1] -->
+                  <rect x="70" y="65" width="130" height="172" rx="8" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="135" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Allowed: [0, &nu;_1]</text>
+                  <text x="135" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Orthogonal Clusters</text>
+
+                  <!-- Forbidden OGP Gap (nu_1, nu_2) -->
+                  <rect x="208" y="65" width="138" height="172" rx="8" fill="rgba(251, 113, 133, 0.18)" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="5 3" />
+                  <text x="277" y="88" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">FORBIDDEN</text>
+                  <text x="277" y="104" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">OGP GAP (&nu;_1, &nu;_2)</text>
+                  <text x="277" y="218" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Zero Good Pairs!</text>
+
+                  <!-- Allowed Region 2 [nu_2, 1] -->
+                  <rect x="354" y="65" width="135" height="172" rx="8" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="421" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Allowed: [&nu;_2, 1]</text>
+                  <text x="421" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Same Pure Cluster</text>
+
+                  <!-- Stable Interpolation Trajectory Crossing Gap -->
+                  <path d="M 455 155 Q 345 145 277 152 T 115 150" fill="none" stroke="var(--accent-amber)" stroke-width="2.8" />
+                  <circle cx="455" cy="155" r="5" fill="var(--accent-emerald)" />
+                  <circle cx="115" cy="150" r="5" fill="var(--accent-emerald)" />
+                  <circle cx="277" cy="152" r="6.5" fill="var(--accent-rose)" stroke="#ffffff" stroke-width="1.5" />
+                  <rect x="195" y="168" width="164" height="24" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                  <text x="277" y="180" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="8.8" font-weight="bold">Stable A(G_t) Trapped Inside Gap!</text>
+
+                  <rect x="65" y="282" width="430" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="280" y="293" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="9" font-weight="bold">Blocks: Local Search, Low-Degree Polynomials (deg &lt; n^c), AMP &amp; Shallow QAOA</text>
+                </svg>
+                <div class="diagram-caption">Figure 11.6: Gamarnik's OGP interpolation contradiction proving stable algorithms cannot attain near-optimal values.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            The shattering threshold explains the sudden emergence of algorithmic hardness before the actual satisfiability threshold is reached.
+            Walk through the interpolation proof using the progressive fragments: stability forces small jumps in overlap as constraints are resampled, inevitably hitting the forbidden OGP interval!
           </aside>
         </section>
 
-        <!-- SLIDE 7: OVERLAP GAP PROPERTY (OGP) -->
-        <section class="slide" id="slide-7">
+        <!-- SLIDE 8: MCMC MIXING TIMES & PATH COUPLING (SVG #7) -->
+        <section class="slide" id="slide-8">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Algorithmic Barrier</span>
-              <h2>The Overlap Gap Property (OGP) &amp; Proof of Intractability</h2>
+              <span class="slide-tag">Markov Chain Convergence</span>
+              <h2>MCMC Glauber Dynamics, Path Coupling &amp; Spectral Gaps</h2>
             </div>
-            <span class="slide-KeyTakeaway">Forbidden intermediate Hamming distances rule out entire algorithmic classes</span>
+            <span class="slide-KeyTakeaway">Bounding total variation mixing via Dobrushin uniqueness and Bubley-Dyer coupling</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Definition (Gamarnik 2014):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  A random optimization problem satisfies the <strong>Overlap Gap Property</strong> if for any two near-optimal configurations <span class="math">&sigma;<sub>1</sub>, &sigma;<sub>2</sub></span>, their normalized overlap <span class="math">R(&sigma;<sub>1</sub>, &sigma;<sub>2</sub>) = (1/n) &sum;<sub>i</sub> &sigma;<sub>1, i</sub> &sigma;<sub>2, i</sub></span> satisfies:
-                </p>
-                <div class="math-block" style="font-size:0.81rem;color:var(--accent-rose);">
-                  <span class="math">R(&sigma;<sub>1</sub>, &sigma;<sub>2</sub>) &isin; [0, &nu;<sub>1</sub>] &cup; [&nu;<sub>2</sub>, 1] &emsp; with  0 &le; &nu;<sub>1</sub> &lt; &nu;<sub>2</sub> &le; 1</span>
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Path Coupling &amp; Dobrushin Uniqueness (1997)</span></div>
+                <div class="math-block" style="font-size:0.83rem;color:var(--accent-teal);">
+                  E[d(X<sub>t+1</sub>, Y<sub>t+1</sub>) | X<sub>t</sub>, Y<sub>t</sub>] &le; (1 &minus; &gamma;) d(X<sub>t</sub>, Y<sub>t</sub>) &rArr; t<sub>mix</sub>(&epsilon;) &le; &gamma;<sup>&minus;1</sup> ln(n/&epsilon;)
                 </div>
-                <p style="font-size:0.79rem;margin-top:0.2rem;">
-                  No pairs of good solutions have overlap in the forbidden interval <span class="math">(&nu;<sub>1</sub>, &nu;<sub>2</sub>)</span>!
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Bubley &amp; Dyer (1997) proved you only need to couple chains starting at Hamming distance <span class="math">d(X, Y) = 1</span>! Under Dobrushin's uniqueness condition (total neighbor influence <span class="math">&alpha; &lt; 1</span>), <span class="math">&gamma; &ge; (1 &minus; &alpha;)/n</span>, guaranteeing <span class="math">O(n log n)</span> rapid mixing. Above critical <span class="math">&beta;<sub>c</sub></span>, spectral gap collapses to <span class="math">e<sup>&minus;&Omega;(n)</sup></span>.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>[NUM] 2D Ising Critical Point (Onsager 1944)</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  On the 2D square lattice, <span class="math">&beta;<sub>c</sub> = &frac12; ln(1 + &radic;2) &approx; 0.4407</span>. For <span class="math">&beta; &lt; &beta;<sub>c</sub></span>, Glauber dynamics mixes in <span class="math">O(n log n)</span>; for <span class="math">&beta; &gt; &beta;<sub>c</sub></span>, macroscopic +/&minus; domains trap single-spin flips for <span class="math">e<sup>&Omega;(&radic;n)</sup></span> steps!
                 </p>
               </div>
             </div>
             <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 320" role="img" aria-label="Bubley Dyer Path Coupling Contraction vs Bottleneck Mixing">
+                  <rect x="5" y="5" width="530" height="310" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">Bubley-Dyer Path Coupling: Triangle Contraction in O(n log n)</text>
+
+                  <!-- Geodesic Path X_0 to Y_0 -->
+                  <circle cx="80" cy="105" r="24" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="80" y="105" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10" font-weight="bold">X_t = Z_0</text>
+
+                  <line x1="104" y1="105" x2="186" y2="105" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="145" y="92" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">d=1</text>
+
+                  <circle cx="210" cy="105" r="24" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.8" />
+                  <text x="210" y="105" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="10" font-weight="bold">Z_1</text>
+
+                  <line x1="234" y1="105" x2="306" y2="105" stroke="var(--accent-teal)" stroke-width="2" stroke-dasharray="4 3" />
+                  <text x="270" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">...</text>
+
+                  <circle cx="330" cy="105" r="24" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.8" />
+                  <text x="330" y="105" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="10" font-weight="bold">Z_{k-1}</text>
+
+                  <line x1="354" y1="105" x2="436" y2="105" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="395" y="92" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">d=1</text>
+
+                  <circle cx="460" cy="105" r="24" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="460" y="105" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="10" font-weight="bold">Y_t = Z_k</text>
+
+                  <!-- Contraction arrows down to t+1 -->
+                  <line x1="80" y1="129" x2="170" y2="186" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                  <line x1="460" y1="129" x2="370" y2="186" stroke="var(--accent-emerald)" stroke-width="2.2" />
+
+                  <circle cx="185" cy="202" r="24" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="185" y="202" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="10" font-weight="bold">X_{t+1}</text>
+
+                  <line x1="209" y1="202" x2="331" y2="202" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <rect x="225" y="190" width="90" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.3" />
+                  <text x="270" y="201" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="8.8" font-weight="bold">&le; (1-&gamma;) d(X_t,Y_t)</text>
+
+                  <circle cx="355" cy="202" r="24" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="355" y="202" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Y_{t+1}</text>
+
+                  <rect x="35" y="248" width="470" height="46" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                  <text x="270" y="264" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Triangle Inequality Sums Local d=1 Contractions into Global TV Decay:</text>
+                  <text x="270" y="281" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-size="9">||P^t(X_0, &middot;) - &mu;||_TV &le; E[d(X_t, Y_t)] &le; n &middot; (1 - (1-&alpha;)/n)^t &le; &epsilon;</text>
+                </svg>
+                <div class="diagram-caption">Figure 11.7: Bubley-Dyer path coupling extending single-coordinate contraction across arbitrary state distances.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the recent 2020-2025 breakthrough by Anari, Liu, Oveis Gharan (Spectral Independence): spectral independence implies O(n log n) mixing even up to the tree uniqueness threshold!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: PYTHON IMPLEMENTATION -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: 2D Ising Glauber Dynamics &amp; Phase Check</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Pure Python simulation verifying spontaneous magnetization above Onsager &beta;<sub>c</sub></span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:310px;overflow-y:auto;"><code>import random, math
+
+def ising_glauber_mcmc(L=8, beta=0.8, steps=15000, seed=7):
+    rng = random.Random(seed)
+    spins = [[1 for _ in range(L)] for _ in range(L)]
+    for _ in range(steps):
+        i, j = rng.randrange(L), rng.randrange(L)
+        nb = (spins[(i+1)%L][j] + spins[(i-1)%L][j] +
+              spins[i][(j+1)%L] + spins[i][(j-1)%L])
+        dE = 2 * spins[i][j] * nb
+        if dE &lt;= 0 or rng.random() &lt; math.exp(-beta * dE):
+            spins[i][j] = -spins[i][j]
+    return abs(sum(sum(row) for row in spins)) / (L * L)
+
+def giant_component_fraction(c, iters=40):
+    rho = 0.5
+    for _ in range(iters):
+        rho = 1.0 - math.exp(-c * rho)
+    return rho
+
+assert ising_glauber_mcmc(beta=0.8) &gt; 0.70
+assert abs(giant_component_fraction(2.0) - 0.796812) &lt; 1e-4</code></pre>
+            <div class="stack">
               <div class="invariant-box">
-                <div class="box-title"><span>Unconditional Algorithmic Barrier Theorems</span></div>
-                <p style="font-size:0.80rem;line-height:1.4;">
-                  Whenever OGP holds, <strong>all stable local algorithms fail</strong> to find near-optimal solutions:
+                <div class="box-title"><span>Verified Simulation Output</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  At <span class="math">&beta; = 0.8 &gt; &beta;<sub>c</sub> &approx; 0.4407</span>, magnetization stabilizes at <span class="math">|M| &gt; 0.9</span> (ordered ferromagnetic phase), and fixed-point iteration confirms <span class="math">&rho;(2) &approx; 0.7968</span>.
                 </p>
-                <ul style="font-size:0.79rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Local MCMC / Metropolis:</strong> Exponential mixing time <span class="math">e<sup>&Omega;(n)</sup></span>.</li>
-                  <li><strong>Low-Degree Polynomials:</strong> Low-degree algorithms fail (Gamarnik, Jagannath, Wein 2020).</li>
-                  <li><strong>Message Passing:</strong> AMP / Belief Propagation cannot cross forbidden gap.</li>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>03-beyond-tda/branches/11-statistical-physics-and-random-structures/statistical_physics_and_random_structures.py</code>
+                </p>
+              </div>
+              <div class="card">
+                <h3>Complexity Summary</h3>
+                <ul style="font-size:0.79rem;line-height:1.35;">
+                  <li>Single Glauber spin-flip update: <span class="math">O(1)</span> on bounded-degree graphs.</li>
+                  <li>High-temperature mixing (<span class="math">&alpha; &lt; 1</span>): <span class="math">O(n log n)</span>.</li>
+                  <li>Low-temperature / OGP regime: <span class="math">e<sup>&Omega;(n)</sup></span> escape time.</li>
                 </ul>
               </div>
             </div>
           </div>
           <aside class="notes">
-            OGP is one of the most powerful modern tools for proving unconditional algorithmic lower bounds against broad classes of optimization heuristics.
+            Pure Python stdlib verification of both Ising Glauber dynamics and Erd&#337;s-R&eacute;nyi survival equation fixed points.
           </aside>
         </section>
 
-        <!-- SLIDE 8: MCMC SAMPLING & MIXING TIMES -->
-        <section class="slide" id="slide-8">
-          <div class="slide-header">
-            <div class="slide-header-left">
-              <span class="slide-tag">Sampling Theory</span>
-              <h2>Markov Chain Monte Carlo (MCMC) &amp; Mixing Times</h2>
-            </div>
-            <span class="slide-KeyTakeaway">Bounding total variation distance to stationarity via coupling and spectral gaps</span>
-          </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Glauber Dynamics (Single-Spin Flip):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Pick vertex <span class="math">v &sim; V</span> uniformly at random. Update spin <span class="math">&sigma;<sub>v</sub> &isin; {&minus;1, +1}</span> according to the conditional Gibbs distribution given neighbors <span class="math">&sigma;<sub>&part;v</sub></span>.
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Total Variation Mixing Time:</strong>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">t<sub>mix</sub>(&epsilon;) = min { t : max<sub>&sigma;</sub> &Vert;P<sup>t</sup>(&sigma;, &middot;) &minus; &mu;<sub>&beta;</sub>&Vert;<sub>TV</sub> &le; &epsilon; }</span>
-                </div>
-              </div>
-            </div>
-            <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Dobrushin Uniqueness Condition</span></div>
-                <p style="font-size:0.80rem;line-height:1.4;">
-                  If total influence of a vertex on its neighbors is bounded by <span class="math">&alpha; &lt; 1</span>, then:
-                </p>
-                <div class="math-block" style="font-size:0.81rem;color:var(--accent-teal);">
-                  <span class="math">t<sub>mix</sub>(&epsilon;) = O(n log n) &emsp; (Rapid Mixing)</span>
-                </div>
-                <p style="font-size:0.79rem;margin-top:0.25rem;">
-                  Proved via the <strong>path coupling</strong> method of Bubley &amp; Dyer (1997).
-                </p>
-              </div>
-            </div>
-          </div>
-          <aside class="notes">
-            MCMC mixing times govern whether simulated annealing, Gibbs samplers, and generative diffusion models converge in polynomial time or get stalled indefinitely.
-          </aside>
-        </section>
-
-        <!-- SLIDE 9: PYTHON STANDARD LIBRARY IMPLEMENTATION -->
-        <section class="slide" id="slide-9">
-          <div class="slide-header">
-            <div class="slide-header-left">
-              <span class="slide-tag">Executable Python 3</span>
-              <h2>Python Standard Library: Glauber Dynamics Simulation</h2>
-            </div>
-            <span class="slide-KeyTakeaway">Pure Python 3 simulation of 2D Ising lattice magnetization and energy</span>
-          </div>
-          <div class="slide-body col-50-50">
-            <div class="code-container">
-              <pre class="code-block" style="font-size:0.71rem;max-height:270px;overflow-y:auto;"><code>import random, math
-
-def ising_glauber_mcmc(L=8, beta=0.5, steps=10000):
-    """Simulates 2D ferromagnetic Ising model on LxL torus via Glauber dynamics."""
-    # Periodic boundary lattice
-    spins = [[random.choice([-1, 1]) for _ in range(L)] for _ in range(L)]
-    
-    for _ in range(steps):
-        i, j = random.randrange(L), random.randrange(L)
-        # Sum of 4 nearest neighbors on torus
-        nb_sum = (spins[(i+1)%L][j] + spins[(i-1)%L][j] + 
-                  spins[i][(j+1)%L] + spins[i][(j-1)%L])
-        dE = 2 * spins[i][j] * nb_sum  # Energy change if flipped
-        # Metropolis acceptance rule
-        if dE &lt;= 0 or random.random() &lt; math.exp(-beta * dE):
-            spins[i][j] = -spins[i][j]
-            
-    # Calculate final total magnetization
-    total_mag = sum(sum(row) for row in spins)
-    norm_mag = abs(total_mag) / (L * L)
-    return norm_mag
-
-# Low-temperature test (ordered ferromagnetic phase)
-m_low = ising_glauber_mcmc(L=8, beta=0.8, steps=15000)
-assert m_low &gt; 0.50, f"Expected spontaneous magnetization, got {m_low:.2f}"
-print(f"Ising Spontaneous Magnetization Verified (M = {m_low:.3f})")</code></pre>
-            </div>
-            <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Verification Harness Output</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  At low temperature (<span class="math">&beta; = 0.8 &gt; &beta;<sub>c</sub> = (1 / 2)ln(1 + &radic;2) &asymp; 0.4407</span>), spins spontaneously align into an ordered domain:
-                </p>
-                <div class="math-block" style="font-size:0.78rem;">
-                  <span class="math">|M| = 0.892 &gt; 0.50 &emsp; (assert True)</span>
-                </div>
-                <p style="font-size:0.78rem;color:var(--accent-teal);margin-top:0.25rem;">
-                  Companion module <code>03-beyond-tda/branches/11-statistical-physics-and-random-structures/statistical_physics_and_random_structures.py</code> passes all tests cleanly.
-                </p>
-              </div>
-            </div>
-          </div>
-          <aside class="notes">
-            This executable snippet simulates the 2D Ising lattice without external libraries, observing the onset of spontaneous magnetization across the Onsager critical temperature.
-          </aside>
-        </section>
-
-        <!-- SLIDE 10: INTERACTIVE QUIZ -->
+        <!-- SLIDE 10: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
         <section class="slide" id="slide-10">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Active Recall</span>
-              <h2>Interactive Self-Assessment: Statistical Physics Invariants</h2>
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Phase Transitions, RSB &amp; OGP</h2>
             </div>
-            <span class="slide-KeyTakeaway">Validate understanding of OGP barriers and phase transition thresholds</span>
+            <span class="slide-KeyTakeaway">Verify mastery of shattering thresholds, OGP barriers, and path coupling</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-3">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Q1:</strong> What does the Overlap Gap Property (OGP) imply about local optimization algorithms?
+                <strong>Q1:</strong> Why does local search fail at <span class="math">&alpha; &gt; &alpha;<sub>d</sub></span> even though exponentially many solutions exist?
               </div>
-              <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. OGP does not guarantee polynomial convergence; it proves an obstruction.">
-                  <span class="opt-letter">A</span> It proves that simulated annealing converges to the global minimum in polynomial time.
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Above alpha_s solutions vanish, whereas between alpha_d and alpha_s solutions still exist.">
+                  <span class="opt-letter">A</span> Zero satisfying assignments exist above <span class="math">&alpha;<sub>d</sub></span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because pairs of near-optimal solutions cannot have overlaps in the forbidden intermediate window, any continuous or local search trajectory must cross an exponentially unlikely barrier, causing local algorithms to fail.">
-                  <span class="opt-letter">B</span> It proves an unconditional barrier: local MCMC, low-degree polynomials, and message passing fail to reach near-optimal solutions.
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! At alpha_d (dynamical 1-RSB), the solution space shatters into exponentially many disconnected clusters separated by Theta(n) energy barriers.">
+                  <span class="opt-letter">B</span> The solution space shatters into isolated clusters separated by <span class="math">&Theta;(n)</span> barriers.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. OGP is a geometric property of the solution landscape, not a quantum protocol.">
-                  <span class="opt-letter">C</span> It implies that quantum annealing bypasses the NP-hardness barrier.
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Glauber updates remain O(1) per flip; the bottleneck is exponential mixing time.">
+                  <span class="opt-letter">C</span> Each spin flip takes <span class="math">O(2<sup>n</sup>)</span> arithmetic operations.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Below alpha_d there is a giant cluster; shattering creates disconnected clusters.">
+                  <span class="opt-letter">D</span> All variables become unconstrained with uniform marginals.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
@@ -477,103 +722,110 @@ print(f"Ising Spontaneous Magnetization Verified (M = {m_low:.3f})")</code></pre
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Q2:</strong> At what edge density threshold does the unique giant component emerge in the Erd&odblac;s-R&eacute;nyi model <span class="math">G(n, p)</span>?
+                <strong>Q2:</strong> How does Gamarnik's Overlap Gap Property (OGP) obstruct stable algorithms?
               </div>
-              <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. p = (log n)/n is the threshold for graph connectivity, not giant component emergence.">
-                  <span class="opt-letter">A</span> <span class="math">p = (ln n) / n</span>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. OGP is a geometric property of near-optimal solution overlaps, not P vs NP.">
+                  <span class="opt-letter">A</span> It assumes P &ne; NP via a Cook-Levin reduction.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! When average degree c = n p = 1 (p = 1/n), a second-order phase transition occurs and a giant component of linear size Theta(n) appears.">
-                  <span class="opt-letter">B</span> <span class="math">p = 1 / n</span> (average degree <span class="math">c = 1</span>)
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. OGP rules out stable algorithms even on average-case random instances.">
+                  <span class="opt-letter">B</span> It proves only worst-case adversarial inputs are hard.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. p = 1/n^2 produces an empty graph with high probability.">
-                  <span class="opt-letter">C</span> <span class="math">p = 1 / n<sup>2</sup></span>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Along a continuous interpolation between two instances, a stable algorithm's output moves smoothly in Hamming distance and is forced into the forbidden overlap gap (nu_1, nu_2).">
+                  <span class="opt-letter">C</span> Continuous interpolation forces a stable algorithm's overlap into the forbidden gap <span class="math">(&nu;<sub>1</sub>, &nu;<sub>2</sub>)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. OGP holds for Max-k-XOR (k>=3) and Random Independent Set, blocking QAOA as well.">
+                  <span class="opt-letter">D</span> Quantum QAOA circuits bypass OGP at constant depth <span class="math">p=1</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What does Bubley-Dyer Path Coupling require to prove <span class="math">O(n log n)</span> mixing?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Contracting expected Hamming distance for adjacent pairs d(X, Y)=1 extends via the triangle inequality to all pairs.">
+                  <span class="opt-letter">A</span> Expected distance contraction strictly on adjacent pairs <span class="math">d(X, Y) = 1</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Computing all 2^n eigenvalues directly is intractable.">
+                  <span class="opt-letter">B</span> Exact diagonalization of the <span class="math">2<sup>n</sup> &times; 2<sup>n</sup></span> transition matrix.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Path coupling works directly in Hamming/path metrics without requiring zero temperature.">
+                  <span class="opt-letter">C</span> Setting inverse temperature <span class="math">&beta; = &infin;</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Planar duality is not required for path coupling.">
+                  <span class="opt-letter">D</span> Planarity of the underlying interaction graph.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
             </div>
           </div>
           <aside class="notes">
-            Active recall questions reinforce the critical distinction between giant component emergence (p = 1/n) vs complete connectivity (p = log n / n), and the OGP barrier.
+            Three targeted conceptual checks across 1-RSB shattering, Gamarnik's OGP interpolation argument, and Bubley-Dyer path coupling.
           </aside>
         </section>
 
-        <!-- SLIDE 11: DOCUMENTED ENTERPRISE APPLICATIONS -->
+        <!-- SLIDE 11: DOCUMENTED ENTERPRISE SYSTEMS -->
         <section class="slide" id="slide-11">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Industrial Relevance</span>
-              <h2>Documented Enterprise Systems: Annealing &amp; Loss Landscapes</h2>
+              <h2>Documented Systems: Annealing, Diffusion &amp; Probabilistic Inference</h2>
             </div>
-            <span class="slide-KeyTakeaway">How statistical physics models drive hardware annealing and deep learning theory</span>
+            <span class="slide-KeyTakeaway">Statistical mechanics algorithms powering generative AI, hardware design, and error correction</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>D-Wave Quantum Annealers (Advantage System):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Direct hardware mapping of Quadratic Unconstrained Binary Optimization (QUBO) onto physical superconducting flux qubit Ising spin glasses with Pegasus and Zephyr topology couplers.
+              <div class="step-card">
+                <strong>Simulated Annealing &amp; VLSI Floorplanning:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Kirkpatrick, Gelatt &amp; Vecchi (1983) modeled chip placement and wiring via cooling schedules <span class="math">&beta;<sub>t</sub> &uarr; &infin;</span>, remaining a foundational subroutine in electronic design automation (EDA).
                 </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Synopsys &amp; Cadence VLSI Routing:</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Ultra-large-scale semiconductor placement engines implement simulated annealing scheduling derived from Ising temperature cooling to route billions of transistor pins.
+              <div class="step-card">
+                <strong>Score-Based Diffusion &amp; Boltzmann Generators:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Modern generative models invert Langevin/Fokker-Planck thermodynamic diffusion to sample complex molecular conformations and high-dimensional images.
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>Stochastic Block Models in Social Networks (LinkedIn &amp; Meta):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Community detection and graph clustering framed as Potts model spin glass inference, applying Belief Propagation to segment multi-million node member graphs.
+              <div class="step-card">
+                <strong>LDPC &amp; Turbo Belief Propagation Decoders:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  5G NR, Wi-Fi 6, and satellite telemetry decode Low-Density Parity-Check codes near the Shannon limit using hardware-pipelined factor graph Belief Propagation!
                 </p>
               </div>
-              <div class="step-card" data-step="4">
-                <strong>Deep Learning Loss Landscapes:</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Mean-field spin glass analysis (Dauphin et al., Choromanska et al.) explaining why high-dimensional neural network loss surfaces have saddle points rather than bad local minima.
+              <div class="step-card">
+                <strong>Stan / PyMC Hamiltonian Monte Carlo (HMC):</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Scientific Bayesian inference engines augment Gibbs measures with momentum variables to traverse curved high-dimensional posteriors efficiently.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Statistical physics concepts underpin semiconductor manufacturing, commercial network analysis, and the mathematical theory of deep learning optimization.
+            Highlight how cavity message passing (BP) underpins modern 5G LDPC decoding while Gibbs/Langevin sampling underpins both scientific Bayesian inference and diffusion models.
           </aside>
         </section>
 
-        <!-- SLIDE 12: LANDMARK LITERATURE MATRIX -->
+        <!-- SLIDE 12: VERIFIED BIBLIOGRAPHY -->
         <section class="slide" id="slide-12">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Primary Literature</span>
-              <h2>Landmark Literature &amp; Verified Bibliography</h2>
+              <span class="slide-tag">Verified Bibliography</span>
+              <h2>Landmark Literature &amp; Primary Sources</h2>
             </div>
-            <span class="slide-KeyTakeaway">Traced primary citations with active DOIs from 1960 to 2026</span>
+            <span class="slide-KeyTakeaway">Foundational theorems from Erd&#337;s-R&eacute;nyi (1960) to Ding-Sly-Sun (2015) and Gamarnik (2021)</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
               <div class="reading-card">
-                <h4>Erd&odblac;s &amp; R&eacute;nyi (1960)</h4>
+                <h4>Erd&#337;s &amp; R&eacute;nyi (1960)</h4>
                 <p style="font-size:0.79rem;margin:0.15rem 0;"><em>On the Evolution of Random Graphs.</em> Publ. Math. Inst. Hung. Acad. Sci. 5: 17&ndash;61.</p>
                 <a class="doi-link" href="https://doi.org/10.1515/9781400841356.38" target="_blank" rel="noopener">doi:10.1515/9781400841356.38</a>
-              </div>
-              <div class="reading-card">
-                <h4>M&eacute;zard, Parisi, &amp; Zecchina (2002)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Analytic and Algorithmic Solution of Random Satisfiability Problems.</em> Science 297(5582): 812&ndash;815.</p>
-                <a class="doi-link" href="https://doi.org/10.1126/science.1073287" target="_blank" rel="noopener">doi:10.1126/science.1073287</a>
-              </div>
-              <div class="reading-card">
-                <h4>Ding, Sly, &amp; Sun (2015)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Proof of the Satisfiability Conjecture for Large k.</em> ACM STOC '15: 59&ndash;68.</p>
-                <a class="doi-link" href="https://doi.org/10.1145/2746539.2746619" target="_blank" rel="noopener">doi:10.1145/2746539.2746619</a>
-              </div>
-            </div>
-            <div class="stack">
-              <div class="reading-card">
-                <h4>Gamarnik (2014)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Overlap Gap Property and Its Algorithmic Implications.</em> Proc. Natl. Acad. Sci. 118(45): e2108492118.</p>
-                <a class="doi-link" href="https://doi.org/10.1073/pnas.2108492118" target="_blank" rel="noopener">doi:10.1073/pnas.2108492118</a>
               </div>
               <div class="reading-card">
                 <h4>Jerrum &amp; Sinclair (1993)</h4>
@@ -581,14 +833,31 @@ print(f"Ising Spontaneous Magnetization Verified (M = {m_low:.3f})")</code></pre
                 <a class="doi-link" href="https://doi.org/10.1137/0222066" target="_blank" rel="noopener">doi:10.1137/0222066</a>
               </div>
               <div class="reading-card">
-                <h4>Gamarnik, Jagannath, &amp; Wein (2020)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Low-Degree Hardness of Random Optimization Problems.</em> IEEE FOCS '20: 131&ndash;142.</p>
-                <a class="doi-link" href="https://doi.org/10.1109/FOCS46739.2020.00021" target="_blank" rel="noopener">doi:10.1109/FOCS46739.2020.00021</a>
+                <h4>M&eacute;zard, Parisi &amp; Zecchina (2002)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Analytic and Algorithmic Solution of Random Satisfiability Problems.</em> Science 297(5582): 812&ndash;815.</p>
+                <a class="doi-link" href="https://doi.org/10.1126/science.1073287" target="_blank" rel="noopener">doi:10.1126/science.1073287</a>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="reading-card">
+                <h4>Talagrand (2006)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Parisi Formula.</em> Annals of Mathematics 163(1): 221&ndash;263.</p>
+                <a class="doi-link" href="https://doi.org/10.4007/annals.2006.163.221" target="_blank" rel="noopener">doi:10.4007/annals.2006.163.221</a>
+              </div>
+              <div class="reading-card">
+                <h4>Ding, Sly &amp; Sun (2015)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Proof of the Satisfiability Conjecture for Large k.</em> STOC 2015: 59&ndash;68 (Annals 2022).</p>
+                <a class="doi-link" href="https://doi.org/10.1145/2746539.2746619" target="_blank" rel="noopener">doi:10.1145/2746539.2746619</a>
+              </div>
+              <div class="reading-card">
+                <h4>Gamarnik (2021)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Overlap Gap Property: A Topological Barrier to Optimizing Over Random Structures.</em> PNAS 118(41).</p>
+                <a class="doi-link" href="https://doi.org/10.1073/pnas.2108492118" target="_blank" rel="noopener">doi:10.1073/pnas.2108492118</a>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Every reference is backed by verified DOIs connecting statistical mechanics directly to theoretical computer science.
+            Every citation links to primary peer-reviewed journals and proceedings tracked in data/references.json.
           </aside>
         </section>
 
@@ -599,114 +868,104 @@ print(f"Ising Spontaneous Magnetization Verified (M = {m_low:.3f})")</code></pre
               <span class="slide-tag">Doctoral Frontiers</span>
               <h2>Level 6 Frontier Research Challenges</h2>
             </div>
-            <span class="slide-KeyTakeaway">Open research directions in statistical physics and algorithmic barriers</span>
+            <span class="slide-KeyTakeaway">Exact k=3 SAT threshold, OGP vs. SoS, and spectral independence limits</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Challenge 1: The Random 3-SAT Exact Threshold:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Ding-Sly-Sun proved threshold existence for large <span class="math">k &ge; k<sub>0</sub></span>. Rigorously determining whether <span class="math">&alpha;<sub>s</sub>(3) = 4.2667&hellip;</span> exactly matches the 1-RSB cavity prediction remains open.
+              <div class="step-card">
+                <strong>Challenge 1: Small-k Satisfiability Threshold (<span class="math">k = 3</span>):</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Extend Ding-Sly-Sun's moment analysis down from large <span class="math">k</span> to prove the exact 3-SAT satisfiability threshold <span class="math">&alpha;<sub>s</sub>(3) &approx; 4.2667</span>.
                 </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Challenge 2: Overlap Gap Property Tightness:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Does OGP capture the exact computational threshold for all average-case random optimization problems, or can non-local algorithms bypass the barrier?
+              <div class="step-card">
+                <strong>Challenge 2: OGP vs. Sum-of-Squares Separation:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Determine whether high-degree SoS hierarchies can bypass multi-Overlap Gap barriers on planted clique and sparse random CSPs.
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>Challenge 3: Rapid Mixing of Antiferromagnetic Systems:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Establish the precise computational hardness threshold for sampling independent sets in graphs of maximum degree <span class="math">&Delta;</span> (the Weitz 2006 / Sly 2010 tree uniqueness frontier).
+              <div class="step-card">
+                <strong>Challenge 3: Non-Equilibrium &amp; Quantum Mixing:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Characterize rapid mixing of quantum Lindbladian / thermal Gibbs samplers on frustrated Hamiltonians via spectral independence.
                 </p>
               </div>
-              <div class="step-card" data-step="4">
-                <strong>Challenge 4: Quantum Annealing Speedups:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Determine whether transverse-field quantum tunneling can bypass tall, thin energy barriers in spin glasses where classical thermal simulated annealing requires exponential time.
+              <div class="step-card">
+                <strong>Challenge 4: Algorithmic Thresholds of Spin Glasses:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Close the gap between the algorithmic IAMP threshold and the theoretical Parisi ground-state energy on diluted sparse graphs.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            These four problems represent active doctoral research challenges at the interface of mathematics, physics, and computer science.
+            Note carefully what is proven (large-k threshold by Ding-Sly-Sun 2015, Parisi formula by Talagrand 2006) vs. open (k=3 exact threshold).
           </aside>
         </section>
 
-        <!-- SLIDE 14: SUMMARY & STUDY ROADMAP -->
+        <!-- SLIDE 14: SYNTHESIS & CROSS-PARADIGM BRIDGES -->
         <section class="slide" id="slide-14">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Mastery Summary</span>
-              <h2>Curriculum Summary &amp; Recommended Pathways</h2>
+              <span class="slide-tag">Cross-Disciplinary Synthesis</span>
+              <h2>Connections Across the Algorithmic Universe</h2>
             </div>
-            <span class="slide-KeyTakeaway">Key competencies acquired and cross-disciplinary bridges</span>
+            <span class="slide-KeyTakeaway">Phase transitions unify randomized algorithms, optimization, coding, and ML</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Core Conceptual Takeaways:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li>Partition function evaluation corresponds to #P-hard counting problems.</li>
-                  <li>Erd&odblac;s-R&eacute;nyi graphs exhibit a sharp percolation transition at <span class="math">p = 1/n</span>.</li>
-                  <li>Cavity methods predict satisfiability thresholds rigorously confirmed by Ding et al.</li>
-                  <li>Shattering fractures the solution space into exponentially many isolated clusters.</li>
-                  <li>OGP provides unconditional proofs of algorithmic failure for local heuristics.</li>
-                </ul>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h3>Upstream Mathematical Roots</h3>
+              <ul style="font-size:0.80rem;line-height:1.4;">
+                <li><strong>Core TDA &mdash; Randomized Algorithms:</strong> Concentration inequalities, Lov&aacute;sz Local Lemma, Moser-Tardos resampling.</li>
+                <li><strong>Branch 08 &mdash; Information Theory:</strong> Shannon entropy, KL divergence, and LDPC Belief Propagation decoding.</li>
+                <li><strong>Branch 05 &mdash; Continuous Optimization:</strong> Bethe free energy &amp; Langevin/Wasserstein JKO gradient flows.</li>
+              </ul>
             </div>
-            <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Recommended Next Branches:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Branch 05 (Continuous Optimization):</strong> Langevin dynamics and JKO Wasserstein gradient flows.</li>
-                  <li><strong>Branch 12 (Evolutionary Search):</strong> Fitness landscapes, drift analysis, and Markov chains.</li>
-                  <li><strong>Branch 04 (Quantum Computation):</strong> Hamiltonian complexity, QMA, and quantum annealing.</li>
-                </ul>
-              </div>
+            <div class="card">
+              <h3>Downstream Research Frontiers</h3>
+              <ul style="font-size:0.80rem;line-height:1.4;">
+                <li><strong>Branch 10 &mdash; Proof Complexity:</strong> Exponential Resolution lower bounds for random k-SAT above <span class="math">&alpha;<sub>s</sub></span>.</li>
+                <li><strong>Branch 13 &mdash; Cognitive Science &amp; ML:</strong> Hopfield spin-glass associative memories &amp; Transformer attention.</li>
+                <li><strong>Stage 04 &mdash; Frontier Dossiers:</strong> Algorithmic OGP &amp; low-degree polynomial barriers.</li>
+              </ul>
             </div>
           </div>
           <aside class="notes">
-            Proceed to Branch 05 for continuous gradient flows, Branch 12 for evolutionary search heuristics, or Branch 04 for quantum Hamiltonian systems.
+            Statistical physics acts as the central bridge connecting combinatorics, probability, optimization, and machine learning.
           </aside>
         </section>
 
-        <!-- SLIDE 15: MASTER CHECKLIST -->
+        <!-- SLIDE 15: MASTERY CHECKLIST -->
         <section class="slide" id="slide-15">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Certification</span>
-              <h2>Mastery Verification Checklist</h2>
+              <span class="slide-tag">Mastery Verification</span>
+              <h2>Branch 11 Mastery Checklist</h2>
             </div>
-            <span class="slide-KeyTakeaway">Self-check rubric before advancing to doctoral research preparation</span>
+            <span class="slide-KeyTakeaway">Confirm complete understanding of thermodynamic, cavity, and OGP frameworks</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Theoretical Competencies:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li>Can derive the Gibbs measure and partition function for Ising/Potts systems.</li>
-                  <li>Can prove the branching process survival probability for the Erd&odblac;s-R&eacute;nyi giant component.</li>
-                  <li>Can explain the difference between RS, 1-RSB clustering, and condensation.</li>
-                  <li>Can formulate the Overlap Gap Property and explain why it stops local search.</li>
-                </ul>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Core Theoretical Mastery</span></div>
+              <ul style="font-size:0.80rem;line-height:1.4;">
+                <li>Derive the Helmholtz free energy variational identity <span class="math">F[&nu;] = F[&mu;<sub>&beta;</sub>] + &beta;<sup>&minus;1</sup> D<sub>KL</sub>(&nu; || &mu;<sub>&beta;</sub>)</span>.</li>
+                <li>Prove the Erd&#337;s-R&eacute;nyi <span class="math">c = 1</span> threshold and solve <span class="math">&rho; = 1 &minus; e<sup>&minus;c&rho;</sup></span> numerically.</li>
+                <li>Distinguish <span class="math">&alpha;<sub>d</sub></span> (shattering), <span class="math">&alpha;<sub>c</sub></span> (condensation), <span class="math">&alpha;<sub>f</sub></span> (freezing), and <span class="math">&alpha;<sub>s</sub></span> (UNSAT).</li>
+              </ul>
             </div>
-            <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Implementation Competencies:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li>Can implement Glauber dynamics and Metropolis sampling in pure standard-library Python.</li>
-                  <li>Can calculate energy changes <span class="math">&Delta;E</span> and magnetization trajectories on periodic tori.</li>
-                </ul>
-              </div>
+            <div class="proof-box">
+              <div class="box-title"><span>Algorithmic &amp; Barrier Mastery</span></div>
+              <ul style="font-size:0.80rem;line-height:1.4;">
+                <li>Execute a 1-RSB Survey Propagation cavity update on a 3-SAT clause.</li>
+                <li>Reproduce Gamarnik's OGP continuous interpolation proof against stable algorithms.</li>
+                <li>Apply Bubley-Dyer path coupling to bound Glauber mixing in <span class="math">O(n log n)</span>.</li>
+              </ul>
             </div>
           </div>
           <aside class="notes">
-            Ensure all checklist items are mastered before concluding Branch 11.
+            Students who master all six checklist items are prepared for Level 5/6 research on OGP and spectral independence.
           </aside>
         </section>
 

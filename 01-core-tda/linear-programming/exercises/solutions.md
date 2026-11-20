@@ -110,6 +110,17 @@ def pivot(table: list[list[float]], pivot_row: int, pivot_col: int):
         if r != pivot_row:
             factor = table[r][pivot_col]
             table[r] = [table[r][c] - factor * table[pivot_row][c] for c in range(len(table[0]))]
+
+if __name__ == "__main__":
+    tab = [
+        [2.0, 1.0, 1.0, 0.0, 100.0],
+        [1.0, 1.0, 0.0, 1.0, 80.0],
+        [-3.0, -2.0, 0.0, 0.0, 0.0],
+    ]
+    pivot(tab, 0, 0)
+    assert [round(x, 6) for x in tab[0]] == [1.0, 0.5, 0.5, 0.0, 50.0]
+    assert [round(x, 6) for x in tab[1]] == [0.0, 0.5, -0.5, 1.0, 30.0]
+    assert [round(x, 6) for x in tab[2]] == [0.0, -0.5, 1.5, 0.0, 150.0]
 ```
 
 ---
@@ -205,6 +216,25 @@ Check all dual constraints for $y^* = (2, 0)$:
 
 #### 4. Conclusion:
 $y^*$ is dual-infeasible because it violates the first dual constraint. By the Karush-Kuhn-Tucker / Complementary Slackness Theorem, there exists no dual-feasible vector $y^*$ satisfying complementary slackness with $x^*$. Therefore, **$x^*$ is NOT an optimal solution**.
+
+```python
+from fractions import Fraction
+
+def verify_complementary_slackness() -> None:
+    x = [Fraction(0), Fraction(4, 3), Fraction(0), Fraction(0)]
+    # Check primal feasibility
+    c1 = x[0] + 3 * x[1] + 5 * x[2] - 2 * x[3]
+    c2 = 2 * x[0] - 2 * x[1] + 3 * x[2] + 8 * x[3]
+    assert c1 == 4 and c2 < 3
+    # CS forces y2 = 0 and 3*y1 - 2*y2 = 6 -> y1 = 2
+    y = [Fraction(2), Fraction(0)]
+    assert 3 * y[0] - 2 * y[1] == 6
+    # Dual constraint 1: y1 + 2*y2 >= 7 fails!
+    assert y[0] + 2 * y[1] < 7
+
+if __name__ == "__main__":
+    verify_complementary_slackness()
+```
 
 ---
 

@@ -32,7 +32,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 01: Economics & Algorithmic Game Theory
 - **Nexus Node**: Branches off [`01.05 Linear Programming`](../../01-core-tda/linear-programming/README.md) and [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/README.md).
-- **Monograph**: [`03-beyond-tda/branches/01-economics-and-algorithmic-game-theory.md`](../../03-beyond-tda/branches/01-economics-and-algorithmic-game-theory.md).
+- **Monograph**: [`03-beyond-tda/branches/02-algorithmic-game-theory/README.md`](../../03-beyond-tda/branches/02-algorithmic-game-theory/README.md).
 - **Intellectual Motivation & Core Tension**: Classical algorithm design assumes a centralized controller commanding compliant subroutines. In economic environments, computational inputs belong to self-interested, strategic agents who manipulate their inputs to maximize private utility. The central tension is between individual rationality (Nash equilibria) and global social welfare (Pareto optimality, Price of Anarchy).
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Linear Programming Duality to Minimax*: von Neumann's Minimax Theorem for two-player zero-sum games is algebraically identical to strong duality for linear programming:
@@ -49,7 +49,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 02: Biology & Evolutionary Metaheuristics
 - **Nexus Node**: Branches off [`01.02 Greedy Algorithms`](../../01-core-tda/greedy/README.md) and [`01.09 Randomized Algorithms`](../../01-core-tda/randomized-algorithms/README.md).
-- **Monograph**: [`03-beyond-tda/branches/02-biology-and-evolutionary-metaheuristics.md`](../../03-beyond-tda/branches/02-biology-and-evolutionary-metaheuristics.md).
+- **Monograph**: [`03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/README.md`](../../03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/README.md).
 - **Intellectual Motivation & Core Tension**: Real-world combinatorial and continuous landscapes are frequently non-convex, non-differentiable, multi-modal, and rugged, rendering gradient-based and exact tree search intractable. Biological evolution provides stochastic search heuristics (selection, mutation, crossover, recombination) capable of traversing deceptive energy barriers without analytical derivatives.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Markov Chains & Drift Analysis*: Replacing deterministic invariant proofs with stochastic stopping-time bounds. For a stochastic process $(X_t)_{t \ge 0}$ over state space $\mathcal{X}$ tracking distance to optimum:
@@ -66,7 +66,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 03: Physics & Quantum Computation
 - **Nexus Node**: Branches off [`01.01 Divide and Conquer (FFT)`](../../01-core-tda/divide-and-conquer/README.md) and [`01.09 Randomized Algorithms`](../../01-core-tda/randomized-algorithms/README.md).
-- **Monograph**: [`03-beyond-tda/branches/03-physics-and-quantum-computation.md`](../../03-beyond-tda/branches/03-physics-and-quantum-computation.md).
+- **Monograph**: [`03-beyond-tda/branches/04-quantum-computation-and-information/README.md`](../../03-beyond-tda/branches/04-quantum-computation-and-information/README.md).
 - **Intellectual Motivation & Core Tension**: Classical digital computers represent states as discrete bitstrings $\{0, 1\}^n$. Quantum computing exploits linear superposition in Hilbert space $\mathbb{C}^{2^n}$, unitary interference, and quantum entanglement. The core tension is extracting useful deterministic information from exponential superposition states before measurement collapses the state vector.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Unitary Operators & Spectral Decomposition*: An algorithm is a sequence of unitary matrices $U_t \in \mathcal{U}(2^n)$ preserving the $\ell_2$ norm: $\|\psi\|_2^2 = \sum |\alpha_x|^2 = 1$.
@@ -82,7 +82,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 04: Cognitive Science & Reinforcement Learning
 - **Nexus Node**: Branches off [`01.04 Dynamic Programming`](../../01-core-tda/dynamic-programming/README.md).
-- **Monograph**: [`03-beyond-tda/branches/04-cognitive-science-and-reinforcement-learning.md`](../../03-beyond-tda/branches/04-cognitive-science-and-reinforcement-learning.md).
+- **Monograph**: [`03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/README.md`](../../03-beyond-tda/branches/13-cognitive-science-and-reinforcement-learning/README.md).
 - **Intellectual Motivation & Core Tension**: How does an embodied cognitive agent learn optimal sequential behavior in an unknown, stochastic environment through trial-and-error interactions? The core tension lies in the credit assignment problem across extended time horizons and the exploration-exploitation dilemma.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Bellman Contraction Operator*: In dynamic programming, state transitions are known. In RL, transitions are estimated from empirical experience. The Bellman optimality operator $T^*: \mathbb{R}^{|\mathcal{S}|} \to \mathbb{R}^{|\mathcal{S}|}$:
@@ -101,7 +101,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 05: Algebra, Number Theory & Cryptography
 - **Nexus Node**: Branches off [`01.01 Divide and Conquer (Euclidean Algorithm)`](../../01-core-tda/divide-and-conquer/README.md) and [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/README.md).
-- **Monograph**: [`03-beyond-tda/branches/05-algebra-number-theory-and-cryptography.md`](../../03-beyond-tda/branches/05-algebra-number-theory-and-cryptography.md).
+- **Monograph**: [`03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/README.md`](../../03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/README.md).
 - **Intellectual Motivation & Core Tension**: Algorithmic complexity often focuses on worst-case tractability. Cryptography demands the inverse: worst-case or average-case *intractability* with trapdoor invertibility. The core tension is constructing computational problems that are easy to evaluate in the forward direction but intractable to invert without private algebraic secrets.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Lattices & Basis Reduction*: A lattice $\mathcal{L}(B) = \{ \sum_{i=1}^n z_i b_i \mid z_i \in \mathbb{Z} \}$ generated by linearly independent basis vectors $B \in \mathbb{R}^{m \times n}$.
@@ -119,7 +119,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 06: Information Theory & Data Compression
 - **Nexus Node**: Branches off [`01.02 Greedy Algorithms (Huffman Codes)`](../../01-core-tda/greedy/README.md) and [`00.1 Mathematical Foundations`](../../00-prerequisites/mathematical-foundations/README.md).
-- **Monograph**: [`03-beyond-tda/branches/06-information-theory-and-data-compression.md`](../../03-beyond-tda/branches/06-information-theory-and-data-compression.md).
+- **Monograph**: [`03-beyond-tda/branches/08-information-theory-and-coding/README.md`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md).
 - **Intellectual Motivation & Core Tension**: What are the fundamental limits of data compression (source coding) and reliable communication across noisy physical media (channel coding)? The core tension is balancing mathematical optimality against decoding delay, codebook memory, and algorithmic runtime.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Shannon Entropy & The Asymptotic Equipartition Property (AEP)*:
@@ -136,7 +136,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 07: Distributed Systems & Consensus
 - **Nexus Node**: Branches off [`00.3 Graph Foundations`](../../00-prerequisites/graph-foundations/README.md) and [`01.06 Network Flows`](../../01-core-tda/network-flows/README.md).
-- **Monograph**: [`03-beyond-tda/branches/07-distributed-systems-and-consensus.md`](../../03-beyond-tda/branches/07-distributed-systems-and-consensus.md).
+- **Monograph**: [`03-beyond-tda/branches/03-distributed-systems-and-consensus/README.md`](../../03-beyond-tda/branches/03-distributed-systems-and-consensus/README.md).
 - **Intellectual Motivation & Core Tension**: Coordinated computation across independent processing nodes linked by unbuffered, asynchronous, or lossy communication channels. The fundamental tension is between safety (nothing bad happens / all nodes agree on identical state) and liveness (something good eventually happens / the system makes progress) under adversarial network partitions and malicious Byzantine node corruptions.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Partially Ordered Sets (Posets) & Topological Indistinguishability*:
@@ -156,7 +156,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 08: Computational Geometry & Topological Data Analysis
 - **Nexus Node**: Branches off [`01.01 Divide and Conquer`](../../01-core-tda/divide-and-conquer/README.md) and [`02.10 Metric Embeddings`](../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md).
-- **Monograph**: [`03-beyond-tda/branches/08-computational-geometry-and-topological-data-analysis.md`](../../03-beyond-tda/branches/08-computational-geometry-and-topological-data-analysis.md).
+- **Monograph**: [`03-beyond-tda/branches/09-computational-geometry-and-tda/README.md`](../../03-beyond-tda/branches/09-computational-geometry-and-tda/README.md).
 - **Intellectual Motivation & Core Tension**: Real-world data resides in high-dimensional Euclidean spaces but often concentrates near low-dimensional non-linear manifolds. Euclidean distances distort global structure in the presence of noise and curvature. Topological Data Analysis (TDA) seeks coordinate-free, deformation-invariant geometric signatures (connected components, loops, voids).
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Filtered Simplicial Complexes & Persistent Homology*:
@@ -176,7 +176,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 09: Proof Complexity & Interactive Proofs
 - **Nexus Node**: Branches off [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/README.md) and [`02.04 Cutting Planes`](../../02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md).
-- **Monograph**: [`03-beyond-tda/branches/09-proof-complexity-and-interactive-proofs.md`](../../03-beyond-tda/branches/09-proof-complexity-and-interactive-proofs.md).
+- **Monograph**: [`03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/README.md`](../../03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/README.md).
 - **Intellectual Motivation & Core Tension**: If $\mathbf{P} \ne \mathbf{NP}$ classifies the difficulty of finding solutions, what governs the difficulty of proving that *no solution exists*? Proof complexity investigates the minimum length of propositional proofs required to certify that an unsatisfiable formula is false. Proving super-polynomial lower bounds for all propositional proof systems is equivalent to proving $\mathbf{NP} \ne \mathbf{co\text{-}NP}$.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Cook-Reckhow Program (1979)*: A propositional proof system is a polynomial-time computable function $f: \Sigma^* \to \text{TAUT}$ whose range is the set of all tautologies. A proof system is *p-bounded* if every tautology $\tau$ has a proof of length $\le |\tau|^{O(1)}$.
@@ -195,7 +195,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 10: Statistical Physics & Random Structures
 - **Nexus Node**: Branches off [`01.09 Randomized Algorithms`](../../01-core-tda/randomized-algorithms/README.md) and [`02.02 Parameterized Algorithms`](../../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md).
-- **Monograph**: [`03-beyond-tda/branches/10-statistical-physics-and-random-structures.md`](../../03-beyond-tda/branches/10-statistical-physics-and-random-structures.md).
+- **Monograph**: [`03-beyond-tda/branches/11-statistical-physics-and-random-structures/README.md`](../../03-beyond-tda/branches/11-statistical-physics-and-random-structures/README.md).
 - **Intellectual Motivation & Core Tension**: Worst-case complexity often fails to explain why algorithms succeed on empirical instances. Statistical physics investigates typical-case complexity by modeling random constraint satisfaction problems (random $k$-SAT, random graph coloring) as disordered magnetic spin systems (spin glasses) in the thermodynamic limit ($n \to \infty$).
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Gibbs-Boltzmann Distribution & Free Energy*:
@@ -214,7 +214,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 11: Continuous Optimization & Information Geometry
 - **Nexus Node**: Branches off [`01.05 Linear Programming Duality`](../../01-core-tda/linear-programming/README.md) and [`02.03 Convex Hierarchies (SDP)`](../../02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md).
-- **Monograph**: [`03-beyond-tda/branches/11-continuous-optimization-and-information-geometry.md`](../../03-beyond-tda/branches/11-continuous-optimization-and-information-geometry.md).
+- **Monograph**: [`03-beyond-tda/branches/05-continuous-optimization-and-manifolds/README.md`](../../03-beyond-tda/branches/05-continuous-optimization-and-manifolds/README.md).
 - **Intellectual Motivation & Core Tension**: Discrete combinatorial optimization often suffers from exponential state explosion. Continuous optimization embeds combinatorial vertices into continuous convex polytopes and Riemannian manifolds, solving smooth continuous relaxations before rounding. The core tension is balancing fast per-iteration descent against geometric conditioning and ill-behaved boundaries.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Self-Concordant Barriers in Interior Point Methods (Nesterov & Nemirovski 1994)*: A convex function $F: \text{int}(K) \to \mathbb{R}$ is $\nu$-self-concordant if for all $x \in \text{int}(K)$ and directions $u \in \mathbb{R}^n$:
@@ -232,7 +232,7 @@ Each entry articulates the intellectual motivation, the core mathematical abstra
 
 ### Branch 12: Formal Verification & Automated Reasoning
 - **Nexus Node**: Branches off [`01.03 Backtracking & Branch-and-Bound`](../../01-core-tda/backtracking/README.md) and [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/README.md).
-- **Monograph**: [`03-beyond-tda/branches/12-formal-verification-and-automated-reasoning.md`](../../03-beyond-tda/branches/12-formal-verification-and-automated-reasoning.md).
+- **Monograph**: [`03-beyond-tda/branches/06-formal-verification-and-program-logics/README.md`](../../03-beyond-tda/branches/06-formal-verification-and-program-logics/README.md).
 - **Intellectual Motivation & Core Tension**: Software and hardware systems power mission-critical infrastructure where algorithmic failure is catastrophic. Empirical testing can demonstrate the presence of bugs, but never their absence (Dijkstra 1970). Formal verification seeks mathematical proofs that an algorithmic implementation strictly satisfies its functional specification across all possible executions.
 - **Key Mathematical Abstraction Bridged from Core TDA**:
   - *Floyd-Hoare Logic & Weakest Preconditions*: Programs are modeled as state transformers using Hoare triples $\{P\} C \{Q\}$. Dijkstra's Weakest Precondition calculus computes the largest set of initial states $\operatorname{wp}(C, Q)$ from which execution of command $C$ terminates in postcondition $Q$:

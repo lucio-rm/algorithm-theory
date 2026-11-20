@@ -138,6 +138,23 @@
                 <p style="font-size:0.83rem; margin-top:0.2rem;">Max value: <span class="math">V = ∑ v<sub>i</sub> ≤ n · v<sub>max</sub></span>. Table size: <span class="math">n × n v<sub>max</sub></span>. Runtime: <span class="math">O(n<sup>2</sup> v<sub>max</sub>)</span>.</p>
                 <p style="font-size:0.82rem; color:var(--accent-rose); margin-top:0.2rem;">If <span class="math">v<sub>i</sub> ≈ 2<sup>64</sup></span>, this pseudo-polynomial runtime is completely intractable!</p>
               </div>
+              <div class="diagram-card" style="padding:0.4rem;">
+                <svg viewBox="0 0 460 155" width="100%" height="130" role="img" aria-label="Knapsack FPTAS Value Scaling by K">
+                  <rect x="4" y="4" width="452" height="147" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <rect x="16" y="20" width="175" height="50" rx="8" fill="rgba(244,63,94,0.12)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="103" y="40" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Raw Values v_i &isin; [0, 2^64]</text>
+                  <text x="103" y="57" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">DP table: n &times; (n&middot;v_max)</text>
+                  <line x1="191" y1="45" x2="245" y2="45" stroke="var(--accent-teal)" stroke-width="2" />
+                  <rect x="198" y="26" width="40" height="14" rx="4" fill="var(--bg-elevated)" />
+                  <text x="218" y="36" text-anchor="middle" fill="var(--accent-teal)" font-size="8" font-weight="bold">&divide; K</text>
+                  <rect x="245" y="20" width="198" height="50" rx="8" fill="rgba(16,185,129,0.14)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="344" y="40" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Scaled v'_i = &lfloor;v_i / K&rfloor; &le; n/&epsilon;</text>
+                  <text x="344" y="57" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">DP table shrinks to O(n^2/&epsilon;)</text>
+                  <rect x="16" y="88" width="427" height="48" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
+                  <text x="229" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Rounding Loss per Item &lt; K = (&epsilon;&middot;v_max)/n</text>
+                  <text x="229" y="124" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Total error &le; n&middot;K = &epsilon;&middot;v_max &le; &epsilon;&middot;OPT &rArr; (1-&epsilon;)&middot;OPT</text>
+                </svg>
+              </div>
             </div>
 
             <div class="stack">
@@ -266,6 +283,32 @@
                   <span class="math">OPT<sub>LP</sub> ≤ OPT<sub>IP</sub></span>
                 </div>
                 <p style="font-size:0.83rem; margin-top:0.2rem;"><span class="math">OPT<sub>LP</sub></span> is solvable in polynomial time and serves as a universal lower bound!</p>
+              </div>
+              <div class="diagram-card" style="padding:0.4rem;">
+                <svg viewBox="0 0 460 155" width="100%" height="130" role="img" aria-label="Vertex Cover LP Relaxation Integrality Gap on K4">
+                  <rect x="4" y="4" width="452" height="147" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <line x1="55" y1="36" x2="145" y2="36" stroke="var(--svg-edge)" stroke-width="1.6" />
+                  <line x1="55" y1="106" x2="145" y2="106" stroke="var(--svg-edge)" stroke-width="1.6" />
+                  <line x1="55" y1="36" x2="55" y2="106" stroke="var(--svg-edge)" stroke-width="1.6" />
+                  <line x1="145" y1="36" x2="145" y2="106" stroke="var(--svg-edge)" stroke-width="1.6" />
+                  <line x1="55" y1="36" x2="145" y2="106" stroke="var(--svg-edge)" stroke-width="1.3" />
+                  <line x1="145" y1="36" x2="55" y2="106" stroke="var(--svg-edge)" stroke-width="1.3" />
+                  <circle cx="55" cy="36" r="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <text x="55" y="40" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">1/2</text>
+                  <circle cx="145" cy="36" r="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <text x="145" y="40" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">1/2</text>
+                  <circle cx="55" cy="106" r="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <text x="55" y="110" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">1/2</text>
+                  <circle cx="145" cy="106" r="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <text x="145" y="110" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">1/2</text>
+                  <text x="100" y="136" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">K&#x2084;: OPT_LP = 2.0</text>
+                  <rect x="200" y="24" width="242" height="50" rx="8" fill="rgba(96,165,250,0.12)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                  <text x="321" y="44" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Every edge: x_u + x_v = 1/2 + 1/2 = 1</text>
+                  <text x="321" y="61" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Fractional Opt on K_n: n/2</text>
+                  <rect x="200" y="88" width="242" height="48" rx="8" fill="rgba(244,63,94,0.12)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="321" y="107" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Integer Opt on K_n: n - 1 (= 3 on K&#x2084;)</text>
+                  <text x="321" y="123" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Gap = (n-1)/(n/2) &rarr; 2 as n &rarr; &infin;</text>
+                </svg>
               </div>
             </div>
 
@@ -512,6 +555,24 @@
                   <span class="math">b<sup>T</sup> y ≤ c<sup>T</sup> x ⇒ b<sup>T</sup> y ≤ OPT<sub>LP</sub> ≤ OPT<sub>IP</sub></span>
                 </div>
               </div>
+              <div class="diagram-card" style="padding:0.4rem;">
+                <svg viewBox="0 0 460 150" width="100%" height="126" role="img" aria-label="Primal-Dual Weak Duality Sandwich Inequality">
+                  <rect x="4" y="4" width="452" height="142" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <line x1="36" y1="68" x2="424" y2="68" stroke="var(--svg-edge)" stroke-width="2" />
+                  <circle cx="66" cy="68" r="8" fill="var(--accent-primary)" />
+                  <text x="66" y="46" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">b^T y</text>
+                  <text x="66" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Dual LB</text>
+                  <circle cx="164" cy="68" r="8" fill="var(--accent-teal)" />
+                  <text x="164" y="46" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">OPT_LP</text>
+                  <circle cx="268" cy="68" r="8" fill="var(--accent-emerald)" />
+                  <text x="268" y="46" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">OPT_IP</text>
+                  <circle cx="388" cy="68" r="8" fill="var(--accent-amber)" />
+                  <text x="388" y="46" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">c^T x</text>
+                  <text x="388" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">&le; &alpha;&middot;b^T y</text>
+                  <rect x="48" y="110" width="364" height="26" rx="7" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="1.2" />
+                  <text x="230" y="127" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Certificate: c^T x &le; &alpha;&middot;b^T y &le; &alpha;&middot;OPT_IP (Zero LP Solving!)</text>
+                </svg>
+              </div>
             </div>
 
             <div class="stack">
@@ -521,7 +582,7 @@
                   <li>1. Start with <span class="math">x = 0</span> (infeasible integer primal) and <span class="math">y = 0</span> (feasible continuous dual).</li>
                   <li>2. Continuously increase selected dual variables <span class="math">y<sub>i</sub></span> at a uniform rate.</li>
                   <li>3. As dual variables grow, dual constraints <span class="math">∑<sub>i</sub> a<sub>ij</sub> y<sub>i</sub> ≤ c<sub>j</sub></span> become tight (hit capacity <span class="math">c<sub>j</sub></span>).</li>
-                  <li>4. When a constraint becomes tight for variable <span class="math">j</span>, set primal variable <span class="math">x<sub>j</sub> ≥ts 1</span>.</li>
+                  <li>4. When a constraint becomes tight for variable <span class="math">j</span>, set primal variable <span class="math">x<sub>j</sub> &larr; 1</span>.</li>
                   <li>5. Stop when primal solution <span class="math">x</span> is fully feasible!</li>
                 </ol>
               </div>
@@ -600,6 +661,25 @@
                   </li>
                 </ol>
                 <p style="margin-top:0.3rem;">Therefore: <span class="math">Cost(C) ≤ 2 · OPT<sub>IP</sub></span>! Total time: <span class="math">O(V + E)</span>. <span style="float:right;">■</span></p>
+              </div>
+              <div class="diagram-card" style="padding:0.4rem;">
+                <svg viewBox="0 0 460 135" width="100%" height="115" role="img" aria-label="Dual Variable Edge Inflation Tightening Vertex Budgets">
+                  <rect x="4" y="4" width="452" height="127" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <circle cx="72" cy="68" r="22" fill="rgba(16,185,129,0.22)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="72" y="65" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">u (tight)</text>
+                  <text x="72" y="79" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">w_u = 3</text>
+                  <line x1="94" y1="68" x2="206" y2="68" stroke="var(--accent-amber)" stroke-width="3" />
+                  <rect x="122" y="44" width="56" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.2" />
+                  <text x="150" y="56" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">y_e = 3</text>
+                  <circle cx="228" cy="68" r="22" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <text x="228" y="65" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">v</text>
+                  <text x="228" y="79" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">rem = 2</text>
+                  <rect x="274" y="22" width="170" height="90" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                  <text x="359" y="44" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Dual Packing Bound:</text>
+                  <text x="359" y="64" text-anchor="middle" fill="var(--svg-text)" font-size="8.8">Each y_e pays toward</text>
+                  <text x="359" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="8.8">&le; 2 endpoints (u and v)</text>
+                  <text x="359" y="99" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">&rArr; Cost(C) &le; 2&middot;OPT_IP</text>
+                </svg>
               </div>
             </div>
           </div>

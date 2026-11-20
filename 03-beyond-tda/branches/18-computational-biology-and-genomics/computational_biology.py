@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import collections
 import math
-from typing import List, Tuple, Dict, Set, Optional
+from typing import List, Tuple, Dict, Set, Optional, Sequence
 
 
 # ---------------------------------------------------------------------------
@@ -132,16 +132,52 @@ def smith_waterman_affine(
 # 2. Burrows-Wheeler Transform & FM-Index Backward Search
 # ---------------------------------------------------------------------------
 
+def burrows_wheeler_transform(text: str, sentinel: str = "$") -> str:
+    """Computes Burrows-Wheeler Transform (BWT) of text appending sentinel if absent."""
+    if sentinel not in text:
+        text = text + sentinel
+    n = len(text)
+    rotations = sorted(text[i:] + text[:i] for i in range(n))
+    return "".join(rot[n - 1] for rot in rotations)
+
+
+def inverse_bwt(bwt: str, sentinel: str = "$") -> str:
+    """Inverts Burrows-Wheeler Transform via Last-to-First (LF) mapping in O(n) time."""
+    n = len(bwt)
+    if n == 0:
+        return ""
+    chars_sorted = sorted(bwt)
+    char_counts_L: Dict[str, int] = collections.defaultdict(int)
+    L_indexed: List[Tuple[str, int]] = []
+    for c in bwt:
+        L_indexed.append((c, char_counts_L[c]))
+        char_counts_L[c] += 1
+    char_counts_F: Dict[str, int] = collections.defaultdict(int)
+    F_to_pos: Dict[Tuple[str, int], int] = {}
+    for pos, c in enumerate(chars_sorted):
+        F_to_pos[(c, char_counts_F[c])] = pos
+        char_counts_F[c] += 1
+    orig_chars: List[str] = []
+    curr_pos = 0
+    for _ in range(n - 1):
+        char_and_rank = L_indexed[curr_pos]
+        orig_chars.append(char_and_rank[0])
+        curr_pos = F_to_pos[char_and_rank]
+    orig_chars.reverse()
+    return "".join(orig_chars)
+
+
 class FMIndex:
     """
     Full-text Minute (FM) Index using Burrows-Wheeler Transform (BWT).
     Allows exact substring counting and location queries in O(pattern_len).
     """
 
-    def __init__(self, text: str):
-        # Append sentinel character '$' (lexicographically smallest)
-        assert "$" not in text
-        self.text = text + "$"
+    def __init__(self, text: str, sentinel: str = "$"):
+        if sentinel not in text:
+            text = text + sentinel
+        self.text = text
+        self.sentinel = sentinel
         self.n = len(self.text)
 
         # 1. Build Suffix Array
@@ -210,28 +246,44 @@ class DeBruijnGraph:
     """
 
     def __init__(self, k: int):
+        if k < 2:
+            raise ValueError("k must be >= 2 for De Bruijn graphs")
         self.k = k
         self.adj: Dict[str, List[str]] = collections.defaultdict(list)
         self.in_deg: Dict[str, int] = collections.defaultdict(int)
         self.out_deg: Dict[str, int] = collections.defaultdict(int)
+        self.in_degree = self.in_deg
+        self.out_degree = self.out_deg
+        self.nodes: Set[str] = set()
 
-    def add_reads(self, reads: List[str]):
+    def add_edge(self, prefix: str, suffix: str) -> None:
+        self.adj[prefix].append(suffix)
+        self.out_deg[prefix] += 1
+        self.in_deg[suffix] += 1
+        self.nodes.add(prefix)
+        self.nodes.add(suffix)
+        if prefix not in self.in_deg:
+            self.in_deg[prefix] = self.in_deg[prefix]
+        if suffix not in self.out_deg:
+            self.out_deg[suffix] = self.out_deg[suffix]
+
+    @classmethod
+    def from_reads(cls, reads: Sequence[str], k: int) -> "DeBruijnGraph":
+        dbg = cls(k)
+        dbg.add_reads(list(reads))
+        return dbg
+
+    def add_reads(self, reads: Sequence[str]) -> None:
         for read in reads:
             for i in range(len(read) - self.k + 1):
                 kmer = read[i : i + self.k]
-                u = kmer[:-1]
-                v = kmer[1:]
-                self.adj[u].append(v)
-                self.out_deg[u] += 1
-                self.in_deg[v] += 1
-                if u not in self.in_deg:
-                    self.in_deg[u] = 0
-                if v not in self.out_deg:
-                    self.out_deg[v] = 0
+                self.add_edge(kmer[:-1], kmer[1:])
 
     def find_eulerian_path(self) -> Optional[List[str]]:
         """Finds an Eulerian path using Hierholzer's algorithm."""
         all_nodes = set(self.in_deg.keys()).union(self.out_deg.keys())
+        if not all_nodes:
+            return []
         start_node = None
         end_node = None
 
@@ -275,6 +327,10 @@ class DeBruijnGraph:
         # Stitch sequence: first (k-1)-mer + last char of each subsequent node
         seq = path[0] + "".join(node[-1] for node in path[1:])
         return seq
+
+    def reconstruct_sequence(self) -> str:
+        """Reconstructs sequence string (returning '' when empty)."""
+        return self.assemble() or ""
 
 
 # ---------------------------------------------------------------------------

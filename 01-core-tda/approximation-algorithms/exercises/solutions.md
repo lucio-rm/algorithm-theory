@@ -54,6 +54,53 @@ Tour edges: $(E, A), (A, B), (B, C), (C, D), (D, E)$.
 - Ratio check: $1.5 \cdot c(T) = 1.5 \times 5.6568 \approx 8.485$.
 The true optimal TSP tour is $A \to B \to C \to D \to E \to A$ with length $6 + 2\sqrt{2} \approx 8.8284$. Christofides finds the exact optimum. $\blacksquare$
 
+```python
+import math, itertools
+
+def verify_christofides_trace() -> None:
+    pts = {"A": (0, 0), "B": (2, 0), "C": (2, 2), "D": (0, 2), "E": (1, 1)}
+    def d(u: str, v: str) -> float:
+        return math.hypot(pts[u][0] - pts[v][0], pts[u][1] - pts[v][1])
+
+    # Kruskal MST
+    edges = sorted((d(u, v), u, v) for u, v in itertools.combinations(pts, 2))
+    parent = {u: u for u in pts}
+    def find(x: str) -> str:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    mst = []
+    for w, u, v in edges:
+        ru, rv = find(u), find(v)
+        if ru != rv:
+            parent[ru] = rv
+            mst.append((u, v, w))
+    mst_cost = sum(w for _, _, w in mst)
+    assert abs(mst_cost - 4 * math.sqrt(2)) < 1e-12
+
+    deg = {u: 0 for u in pts}
+    for u, v, _ in mst:
+        deg[u] += 1
+        deg[v] += 1
+    odd = [u for u, dg in deg.items() if dg % 2 == 1]
+    assert set(odd) == {"A", "B", "C", "D"}
+
+    # Optimal TSP by brute force
+    opt = min(
+        sum(d(perm[i], perm[(i + 1) % 5]) for i in range(5))
+        for perm in itertools.permutations(["A", "B", "C", "D", "E"])
+    )
+    tour = ["E", "A", "B", "C", "D", "E"]
+    tour_len = sum(d(tour[i], tour[i + 1]) for i in range(5))
+    assert abs(tour_len - (6.0 + 2.0 * math.sqrt(2))) < 1e-12
+    assert abs(tour_len - opt) < 1e-12
+    assert tour_len <= 1.5 * opt + 1e-12
+
+if __name__ == "__main__":
+    verify_christofides_trace()
+```
+
 ---
 
 ## Level 1 — Standard Baseline Implementation & Heuristics
@@ -90,6 +137,38 @@ Optimal makespan: $\text{OPT} = 11$.
 Ratio achieved: $\frac{12}{11} \approx 1.091$.
 Theoretical LPT bound: $\frac{4}{3} - \frac{1}{3 \times 3} = \frac{4}{3} - \frac{1}{9} = \frac{11}{9} \approx 1.222$.
 Indeed, $1.091 \le 1.222$. $\blacksquare$
+
+```python
+import heapq, itertools
+
+def verify_list_and_lpt_scheduling() -> None:
+    jobs = [7, 6, 5, 5, 4, 3, 2]
+    m = 3
+    def list_schedule(order: list[int]) -> int:
+        heap = [(0, i) for i in range(m)]
+        heapq.heapify(heap)
+        for p in order:
+            load, idx = heapq.heappop(heap)
+            heapq.heappush(heap, (load + p, idx))
+        return max(load for load, _ in heap)
+
+    c_list = list_schedule(jobs)
+    c_lpt = list_schedule(sorted(jobs, reverse=True))
+    assert c_list == 12
+    assert c_lpt == 12
+
+    # Exact OPT via exhaustive 3-way partition
+    opt = min(
+        max(sum(jobs[i] for i in range(len(jobs)) if assign[i] == k) for k in range(m))
+        for assign in itertools.product(range(m), repeat=len(jobs))
+    )
+    assert opt == 11
+    assert c_list <= (2.0 - 1.0 / m) * opt + 1e-12
+    assert c_lpt <= (4.0 / 3.0 - 1.0 / (3 * m)) * opt + 1e-12
+
+if __name__ == "__main__":
+    verify_list_and_lpt_scheduling()
+```
 
 ---
 
@@ -140,6 +219,45 @@ Perform binary search over $\{d_1, \dots, d_M\}$ using $\text{CheckRadius}$:
 The smallest distance $r^*$ for which $\text{CheckRadius}$ succeeds satisfies $r^* \le \text{OPT}$, and the returned centers have radius at most $2r^* \le 2 \cdot \text{OPT}$.
 This runs in $O(n^2 \log n)$ time. $\blacksquare$
 
+```python
+def verify_metric_k_center() -> None:
+    # 1D metric points where 2-clustering has optimal radius 1.0
+    pts = [0.0, 1.0, 2.0, 10.0, 11.0, 12.0]
+    k = 2
+    def d(i: int, j: int) -> float:
+        return abs(pts[i] - pts[j])
+
+    def check_radius(r: float) -> list[int] | None:
+        uncovered = list(range(len(pts)))
+        centers: list[int] = []
+        while uncovered:
+            u = uncovered[0]
+            centers.append(u)
+            uncovered = [v for v in uncovered if d(u, v) > 2.0 * r]
+        return centers if len(centers) <= k else None
+
+    dists = sorted({d(i, j) for i in range(len(pts)) for j in range(i + 1, len(pts))})
+    lo, hi = 0, len(dists) - 1
+    best_centers = None
+    best_r = dists[-1]
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        res = check_radius(dists[mid])
+        if res is not None:
+            best_r = dists[mid]
+            best_centers = res
+            hi = mid - 1
+        else:
+            lo = mid + 1
+    assert best_centers is not None and len(best_centers) <= k
+    achieved_radius = max(min(d(i, c) for c in best_centers) for i in range(len(pts)))
+    assert achieved_radius <= 2.0 * best_r + 1e-12
+    assert best_r <= 1.0 + 1e-12  # OPT = 1.0
+
+if __name__ == "__main__":
+    verify_metric_k_center()
+```
+
 ---
 
 ### Solution 5: Primal-Dual for Weighted Vertex Cover on Paths and Trees
@@ -171,6 +289,35 @@ Initial slacks: $s(v_1)=4, s(v_2)=3, s(v_3)=5, s(v_4)=6$. $C = \emptyset$.
 The true optimal vertex cover is $\{v_2, v_3\}$ with weight 8.
 The primal-dual algorithm found the exact optimum! $\blacksquare$
 
+```python
+def verify_primal_dual_vc() -> None:
+    w = {"v1": 4, "v2": 3, "v3": 5, "v4": 6}
+    edges = [("v1", "v2"), ("v2", "v3"), ("v3", "v4")]
+    slack = dict(w)
+    cover: set[str] = set()
+    y = {}
+    for u, v in edges:
+        if u in cover or v in cover:
+            y[(u, v)] = 0
+            continue
+        delta = min(slack[u], slack[v])
+        y[(u, v)] = delta
+        slack[u] -= delta
+        slack[v] -= delta
+        if slack[u] == 0:
+            cover.add(u)
+        if slack[v] == 0:
+            cover.add(v)
+    assert cover == {"v2", "v3"}
+    assert sum(w[v] for v in cover) == 8
+    assert sum(y.values()) == 8
+    assert all(u in cover or v in cover for u, v in edges)
+    assert sum(w[v] for v in cover) <= 2 * sum(y.values())
+
+if __name__ == "__main__":
+    verify_primal_dual_vc()
+```
+
 ---
 
 ### Solution 6: Set Cover via Dual Fitting & Harmonic Analysis
@@ -199,6 +346,40 @@ $$\sum_{e \in U} y_e \le \text{OPT}$$
 Substituting $y_e = c_e / H_n$:
 $$\frac{1}{H_n} \sum_{e \in U} c_e \le \text{OPT} \implies \sum_{e \in U} c_e \le H_n \cdot \text{OPT}$$
 Since $\text{Cost}(\text{ALG}) = \sum_{e \in U} c_e$, we have $\text{Cost}(\text{ALG}) \le H_n \cdot \text{OPT}$. $\blacksquare$
+
+```python
+def verify_greedy_set_cover_dual_fitting() -> None:
+    universe = set(range(1, 9))
+    sets = [
+        (1.0, {1, 2, 3, 4}),
+        (1.0, {5, 6, 7, 8}),
+        (1.0, {1, 3, 5, 7}),
+        (1.0, {2, 4, 6, 8}),
+        (1.01, {1, 2, 3, 4, 5, 6, 7, 8}),
+    ]
+    uncovered = set(universe)
+    price = {}
+    total_cost = 0.0
+    while uncovered:
+        best_cost, best_set, best_cov = min(
+            ((c / len(s & uncovered), c, s, s & uncovered) for c, s in sets if s & uncovered),
+            key=lambda t: t[0],
+        )[1:]
+        total_cost += best_cost
+        for e in best_cov:
+            price[e] = best_cost / len(best_cov)
+        uncovered -= best_cov
+
+    H_n = sum(1.0 / j for j in range(1, len(universe) + 1))
+    # Dual feasibility: sum_{e in S} price[e] / H_n <= c(S)
+    for c, s in sets:
+        assert sum(price[e] / H_n for e in s) <= c + 1e-12
+    dual_val = sum(price[e] / H_n for e in universe)
+    assert total_cost <= H_n * dual_val + 1e-12
+
+if __name__ == "__main__":
+    verify_greedy_set_cover_dual_fitting()
+```
 
 ---
 
@@ -259,6 +440,42 @@ Total runtime: $O(n \cdot \frac{n^2}{\epsilon}) = O(n^3 / \epsilon)$.
 
 #### 4. FPTAS vs PTAS
 The running time $O(n^3 / \epsilon)$ is polynomial in $n$ AND polynomial in $1/\epsilon$. Hence it is an **FPTAS**. A PTAS with running time $O(n^{1/\epsilon})$ is exponential in $1/\epsilon$. $\blacksquare$
+
+```python
+import math
+
+def verify_knapsack_fptas() -> None:
+    items = [(10, 60), (20, 100), (30, 120), (15, 70)]  # (weight, value)
+    cap = 50
+    eps = 0.2
+    n = len(items)
+    v_max = max(v for _, v in items)
+    theta = (eps * v_max) / n
+    scaled = [(w, math.floor(v / theta)) for w, v in items]
+    max_sv = sum(sv for _, sv in scaled)
+    INF = 10 ** 12
+    dp = [INF] * (max_sv + 1)
+    dp[0] = 0
+    pick = [set() for _ in range(max_sv + 1)]
+    for idx, (w, sv) in enumerate(scaled):
+        for val in range(max_sv, sv - 1, -1):
+            if dp[val - sv] + w < dp[val]:
+                dp[val] = dp[val - sv] + w
+                pick[val] = pick[val - sv] | {idx}
+    best_sv = max(val for val in range(max_sv + 1) if dp[val] <= cap)
+    alg_val = sum(items[i][1] for i in pick[best_sv])
+
+    # Exact optimum by subset enumeration
+    opt_val = max(
+        sum(items[i][1] for i in range(n) if (mask >> i) & 1)
+        for mask in range(1 << n)
+        if sum(items[i][0] for i in range(n) if (mask >> i) & 1) <= cap
+    )
+    assert alg_val >= (1.0 - eps) * opt_val - 1e-9
+
+if __name__ == "__main__":
+    verify_knapsack_fptas()
+```
 
 ---
 
@@ -430,3 +647,30 @@ Khot and Regev proved that under the Unique Games Conjecture, for any $\epsilon 
 - **Unconditional NP-hardness (Dinur–Safra, 2005)**: Approximating Vertex Cover within $1.3606$ is NP-hard.
 - **Conditional NP-hardness (Khot–Regev, 2008)**: Approximating Vertex Cover within $2 - \epsilon$ is NP-hard under UGC.
 Since the simple matching algorithm achieves ratio $2$, the Khot–Regev theorem establishes that the trivial maximal matching algorithm is optimal unless UGC is false. $\blacksquare$
+
+```python
+import itertools
+
+def verify_max_3sat_random_expectation() -> None:
+    # 4 variables, 6 distinct 3-literal clauses; exact expectation over all 2^4 assignments == 7/8 * m
+    clauses = [
+        ((0, True), (1, True), (2, True)),
+        ((0, False), (1, True), (3, False)),
+        ((1, False), (2, False), (3, True)),
+        ((0, True), (2, False), (3, True)),
+        ((0, False), (1, False), (2, True)),
+        ((1, True), (2, True), (3, False)),
+    ]
+    total_sat = 0
+    for assign in itertools.product([False, True], repeat=4):
+        sat = sum(
+            1 for cl in clauses
+            if any(assign[var] == pos for var, pos in cl)
+        )
+        total_sat += sat
+    expected = total_sat / 16.0
+    assert abs(expected - (7.0 / 8.0) * len(clauses)) < 1e-12
+
+if __name__ == "__main__":
+    verify_max_3sat_random_expectation()
+```

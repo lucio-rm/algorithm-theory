@@ -105,6 +105,29 @@
                   Cars, fixed-wing UAVs, and satellites cannot teleport sideways along straight Euclidean chords: differential dynamics <span class="math">x&#x0307; = f(x, u)</span> couple kinematics with admissible trajectories.
                 </p>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Curse of Dimensionality Grid vs Sampling Oracle">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Explicit Grid: O(M^k) Collapse</text>
+                  <g stroke="var(--border-strong)" stroke-width="1">
+                    <line x1="65" y1="54" x2="210" y2="54" /><line x1="65" y1="74" x2="210" y2="74" /><line x1="65" y1="94" x2="210" y2="94" /><line x1="65" y1="114" x2="210" y2="114" />
+                    <line x1="65" y1="54" x2="65" y2="114" /><line x1="101" y1="54" x2="101" y2="114" /><line x1="137" y1="54" x2="137" y2="114" /><line x1="173" y1="54" x2="173" y2="114" /><line x1="210" y1="54" x2="210" y2="114" />
+                  </g>
+                  <text x="137" y="136" text-anchor="middle" fill="var(--accent-rose)" font-size="8.8" font-weight="bold">k=7 DOFs &rArr; 100^7 = 10^14 cells!</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Sampling Oracle IsValid(q)</text>
+                  <circle cx="325" cy="74" r="4" fill="var(--accent-teal)" /><circle cx="375" cy="64" r="4" fill="var(--accent-teal)" />
+                  <circle cx="425" cy="84" r="4" fill="var(--accent-teal)" /><circle cx="475" cy="68" r="4" fill="var(--accent-emerald)" />
+                  <line x1="325" y1="74" x2="375" y2="64" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="375" y1="64" x2="425" y2="84" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="425" y1="84" x2="475" y2="68" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <circle cx="355" cy="108" r="4" fill="var(--accent-rose)" />
+                  <text x="397" y="136" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.8" font-weight="bold">Probabilistic Completeness in k &ge; 12</text>
+                </svg>
+                <div class="diagram-caption">Figure 17.0: Exponential grid explosion vs. collision-oracle sampling roadmaps.</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -152,6 +175,25 @@
                   <li><strong>Non-Holonomic Constraints:</strong> Non-integrable Pfaffian velocity constraints <span class="math">&omega;(q)<sup>T</sup> q&#x0307; = 0</span> forbid lateral tire slip even though the car can parallel-park globally.</li>
                   <li><strong>Two-Point BVP:</strong> Steering from <span class="math">x<sub>1</sub></span> to <span class="math">x<sub>2</sub></span> solves an exact optimal control two-point boundary value problem (e.g., Dubins curves for bounded-curvature forward cars).</li>
                 </ul>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Configuration Manifold Torus T^2 and Non-Holonomic Dubins Steering">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">2-Link Arm on Torus T&sup2; = S&sup1;&times;S&sup1;</text>
+                  <ellipse cx="137" cy="84" rx="72" ry="34" fill="rgba(96, 165, 250, 0.14)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <ellipse cx="137" cy="84" rx="26" ry="11" fill="var(--svg-bg)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <path d="M 85 84 Q 137 52 190 84" fill="none" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                  <text x="137" y="136" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Wrap-around angles &theta;_1, &theta;_2 mod 2&pi;</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Dubins Non-Holonomic Arcs</text>
+                  <path d="M 310 105 C 310 60, 365 60, 395 85 L 440 85 C 465 85, 480 60, 480 55" fill="none" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <circle cx="310" cy="105" r="4" fill="var(--accent-emerald)" />
+                  <circle cx="480" cy="55" r="4" fill="var(--accent-rose)" />
+                  <text x="397" y="136" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5">Bounded curvature &kappa; &le; 1/R_min</text>
+                </svg>
+                <div class="diagram-caption">Figure 17.1b: Joint-space torus manifold T&sup2; (left) vs. Dubins curvature-constrained trajectories (right).</div>
               </div>
             </div>
           </div>
@@ -310,7 +352,7 @@
               <span class="slide-tag">Stage D &middot; Algorithm &amp; Pure Python</span>
               <h2>Exact Segment Collision &amp; RRT* Shrinking-Radius Rewiring</h2>
             </div>
-            <span class="slide-KeyTakeaway">Direct excerpts from <code>03-beyond-tda/branches/robotics_motion_planning.py</code></span>
+            <span class="slide-KeyTakeaway">Direct excerpts from <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/robotics_motion_planning.py</code></span>
           </div>
           <div class="slide-body col-60-40">
             <pre class="code-block"><code>class RRTStarPlanner(RRTPlanner):
@@ -622,6 +664,26 @@
                   Wrapping joint angles <span class="math">&minus;&pi;</span> and <span class="math">+&pi;</span> linearly instead of modular shortest angular geodesic sends a robot arm spinning <span class="math">358&deg;</span> backward instead of <span class="math">2&deg;</span> across the seam!
                 </p>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Narrow Passage Epsilon^k Collapse and Bridge Test Mitigation">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="25" y="24" width="150" height="118" rx="8" fill="rgba(52, 211, 153, 0.10)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <rect x="175" y="68" width="110" height="28" fill="rgba(251, 191, 36, 0.16)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <rect x="285" y="24" width="150" height="118" rx="8" fill="rgba(52, 211, 153, 0.10)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <circle cx="230" cy="52" r="4.5" fill="var(--accent-rose)" />
+                  <circle cx="230" cy="112" r="4.5" fill="var(--accent-rose)" />
+                  <line x1="230" y1="52" x2="230" y2="112" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="3 2" />
+                  <circle cx="230" cy="82" r="5" fill="var(--accent-emerald)" stroke="#ffffff" stroke-width="1.2" />
+                  <text x="100" y="86" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Room A</text>
+                  <text x="360" y="86" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Room B</text>
+                  <text x="230" y="136" text-anchor="middle" fill="var(--accent-amber)" font-size="8.8" font-weight="bold">Bridge Test Midpoint</text>
+                  <rect x="446" y="24" width="76" height="118" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.2" />
+                  <text x="484" y="66" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">Vol = &epsilon;^k</text>
+                  <text x="484" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="8">Uniform:</text>
+                  <text x="484" y="104" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">6.4e7 tries</text>
+                </svg>
+                <div class="diagram-caption">Figure 17.3: Narrow passage volume collapse (&epsilon;^k) resolved by Bridge-Test collision-midpoint sampling.</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -847,8 +909,8 @@
               <div class="card">
                 <h3>Workspace &amp; Verification Files</h3>
                 <ul style="font-size:0.87rem;">
-                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning.md</code></li>
-                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/robotics_motion_planning.py</code></li>
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/README.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/robotics_motion_planning.py</code></li>
                   <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/exercises/</code></li>
                   <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.17-algorithmic-robotics-and-motion-planning.md</code></li>
                 </ul>
@@ -863,7 +925,7 @@
             </div>
           </div>
           <aside class="notes">
-            Run python3 03-beyond-tda/branches/robotics_motion_planning.py to benchmark RRT vs RRT* path length convergence around circular and rectangular obstacles, then attempt the Level 5-6 double-integrator metric exercise!
+            Run python3 03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/robotics_motion_planning.py to benchmark RRT vs RRT* path length convergence around circular and rectangular obstacles, then attempt the Level 5-6 double-integrator metric exercise!
           </aside>
         </section>
 

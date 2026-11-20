@@ -1,7 +1,7 @@
 # Sub-Branch 15.3 — Laplacian Systems and Spectral Graph Sparsification
 
-> **Parent Treatise**: [Branch 15 Monograph](../../15-randomized-numerical-linear-algebra.md) | [Branch Folder](../README.md)  
-> **Companion Modules**: [`randomized_nla.py`](../randomized_nla.py) (`jacobi_symmetric_eigen`, `qr_decomposition`) | [`randomized_linear_algebra.py`](../randomized_linear_algebra.py)  
+> **Parent Treatise**: [Branch 15 Monograph](../README.md)  
+> **Companion Module**: [`randomized_linear_algebra.py`](../randomized_linear_algebra.py) (`jacobi_symmetric_eigen`, `qr_decomposition`)  
 > **Stage 02 & Frontier Links**: [`dynamic-and-nearly-linear-flows`](../../../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md) | [`spectral-graph-theory-and-geometric-layouts.md`](../../../other-fields/spectral-graph-theory-and-geometric-layouts.md)
 
 ---
@@ -86,7 +86,7 @@ Consider unweighted $K_4$ ($n = 4, m = 6, w_e = 1$):
 1. **Uniform Edge Sampling on Weighted Barbell Graphs**: If a single bridge edge $e^*$ joins two dense cliques, uniform sampling drops $e^*$ with probability $1 - q/m$, disconnecting $H$ ($\lambda_2(L_H) = 0$, infinite distortion). Effective-resistance sampling sets $w_{e^*} R_{\text{eff}}(e^*) = 1$ (maximum leverage), protecting every cut bridge.
 2. **Cut Sparsifiers vs Spectral Sparsifiers**: Preserving all $\{0,1\}^n$ cuts does not prevent unbounded distortion on smooth oscillatory vectors $x \in \mathbb{R}^n$ along cycles or paths.
 3. **Conditioning & Pseudoinverse Nullspace**: Inverting $L_G$ directly fails because $L_G \mathbf{1} = 0$; numerical implementations work orthogonally on $\mathbf{1}^\perp$ or shift by rank-1 projection.
-4. **Python Implementation Walkthrough**: Use [`jacobi_symmetric_eigen`](../randomized_nla.py) and [`qr_decomposition`](../randomized_nla.py) to verify $x^T L_G x \ge 0$, inspect eigenvalue ratios $\lambda_i(L_H)/\lambda_i(L_G) \in [1-\varepsilon, 1+\varepsilon]$, and verify Foster's identity $\sum_e w_e R_{\text{eff}}(e) = n - 1$ numerically on test graphs.
+4. **Python Implementation Walkthrough**: Use [`jacobi_symmetric_eigen`](../randomized_linear_algebra.py) and [`qr_decomposition`](../randomized_linear_algebra.py) to verify $x^T L_G x \ge 0$, inspect eigenvalue ratios $\lambda_i(L_H)/\lambda_i(L_G) \in [1-\varepsilon, 1+\varepsilon]$, and verify Foster's identity $\sum_e w_e R_{\text{eff}}(e) = n - 1$ numerically on test graphs.
 
 ---
 

@@ -1,7 +1,7 @@
 # Research Ledger: Theoretical Computer Science (`research-ledger/README.md`)
 
 **Repository**: `theory-of-algorithms`  
-**Current State**: 247 Verified Primary Scientific Works  
+**Current State**: 325 Verified Primary Scientific Works  
 **Coverage**: Classical Antiquity (c. 300 BCE) through November 2026 Frontiers  
 **Canonical Data Store**: [`data/references.json`](../data/references.json)  
 **Human-Readable Bibliography**: [`docs/bibliography.md`](../docs/bibliography.md)  
@@ -36,9 +36,9 @@ To guarantee 100% scientific authenticity and prevent bibliographic hallucinatio
 
 1. **Identifier Resolution**:
    - Every modern paper must have a valid Digital Object Identifier (DOI) resolving via `https://doi.org/` or an official arXiv identifier resolving via `https://arxiv.org/abs/`.
-   - Verified DOIs: **227 of 247 entries** (100% of applicable modern published papers).
-   - Verified arXiv records: **96 entries** (38.9% of corpus).
-   - Canonical URLs: **247 of 247 entries** (100% coverage).
+   - Verified DOIs: **295 of 325 entries** (100% of applicable modern published papers).
+   - Verified arXiv records: **116 entries** (35.7% of corpus).
+   - Canonical URLs: **325 of 325 entries** (100% coverage).
 2. **Venue and Author Cross-Checking**:
    - Cross-referenced against the DBLP Computer Science Bibliography (`https://dblp.org/`) and publisher portals (ACM Digital Library, IEEE Xplore, SpringerLink, ScienceDirect, SIAM).
    - Author names, co-author lists, and publication years verified against official conference proceedings tables of contents.

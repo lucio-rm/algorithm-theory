@@ -40,7 +40,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Computability Theory & Mathematical Logic
 - **Main Contribution**: Defines the formal model of computation (the $a$-machine / Turing machine), constructs the Universal Turing Machine $U$, proves the undecidability of the Halting / Printing Problem via Cantor diagonalization over machine descriptions, and resolves Hilbert's *Entscheidungsproblem* in the negative.
 - **Main Theorem Statement**: *There exists a single Universal Turing Machine $U$ capable of simulating any Turing machine $M$ on input $w$; however, there is no Turing machine that decides for an arbitrary machine encoding $\langle M \rangle$ whether $M$ prints a given symbol (or halts), and therefore first-order predicate logic is undecidable.*
-- **Required Background**: [`00.1 Mathematical Foundations`](../../00-prerequisites/mathematical-foundations/) (First-Order Logic, Cantor Diagonalization) → [`03.03 Computability Theory`](../../03-beyond-tda/computability-theory/).
+- **Required Background**: [`00.1 Mathematical Foundations`](../../00-prerequisites/mathematical-foundations/) (First-Order Logic, Cantor Diagonalization) → [`03.03 Computability Theory`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/README.md).
 - **Related Papers**: Church (1936), Rice (1953), Hartmanis & Stearns [09].
 - **Why It Matters**: Establishes both the universal stored-program computer architecture and the absolute mathematical limits of algorithmic solvability prior to resource complexity.
 
@@ -53,7 +53,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Information Theory & Coding Theory
 - **Main Contribution**: Defines Shannon entropy $H(X) = -\sum_x p(x)\log_2 p(x)$ and mutual information $I(X; Y)$, proving the Source Coding Theorem (lossless compression limit $H(X)$) and the Noisy Channel Coding Theorem (reliable transmission at rates $R < C = \max_{p(x)} I(X; Y)$).
 - **Main Theorem Statement**: *Any discrete memoryless source $X$ requires at least $H(X)$ bits per symbol on average for uniquely decodable compression, and any discrete memoryless channel with capacity $C$ admits error-correcting codes of rate $R$ with vanishing block error probability if and only if $R < C$.*
-- **Required Background**: [`00.1 Mathematical Foundations`](../../00-prerequisites/mathematical-foundations/) (Discrete Probability) → [`01.02 Greedy (Huffman)`](../../01-core-tda/greedy/) → [`03.02 Information Theory`](../../03-beyond-tda/information-theory/).
+- **Required Background**: [`00.1 Mathematical Foundations`](../../00-prerequisites/mathematical-foundations/) (Discrete Probability) → [`01.02 Greedy (Huffman)`](../../01-core-tda/greedy/) → [`03.02 Information Theory`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md).
 - **Related Papers**: Huffman (1952), Yao [19], Alon-Matias-Szegedy [25], Panteleev & Kalachev [42].
 - **Why It Matters**: Launches information theory and supplies the fundamental lower-bound toolkit (entropy, Fano's inequality, mutual information) used across data structures, streaming, and complexity.
 
@@ -118,7 +118,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Algorithmic Game Theory, Matching & Market Design
 - **Main Contribution**: Proves that every instance of the two-sided preference matching problem admits a stable matching and computes one in $O(n^2)$ time via the Deferred Acceptance algorithm, proving proposer-optimality.
 - **Main Theorem Statement**: *For any $n$ proposers and $n$ reviewers with strict complete preference lists, the Gale-Shapley Deferred Acceptance algorithm terminates in at most $n^2 - n + 1$ proposals with a stable matching in which every proposer receives their best possible partner across all stable matchings.*
-- **Required Background**: [`00.1 Mathematical Foundations`](../../00-prerequisites/mathematical-foundations/) → [`01.02 Greedy`](../../01-core-tda/greedy/) → [`03.01 Algorithmic Game Theory`](../../03-beyond-tda/algorithmic-game-theory/).
+- **Required Background**: [`00.1 Mathematical Foundations`](../../00-prerequisites/mathematical-foundations/) → [`01.02 Greedy`](../../01-core-tda/greedy/) → [`03.01 Algorithmic Game Theory`](../../03-beyond-tda/branches/02-algorithmic-game-theory/README.md).
 - **Related Papers**: Edmonds [08], Daskalakis-Goldberg-Papadimitriou [33].
 - **Why It Matters**: Launches mechanism design without money (awarded the 2012 Nobel Prize in Economic Sciences) and serves as the canonical model of invariant-driven greedy fixed-point iteration.
 
@@ -144,7 +144,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Computational Complexity Theory
 - **Main Contribution**: Defines time-bounded complexity classes $\text{TIME}[T(n)]$ on multi-tape Turing machines and proves the Deterministic Time Hierarchy Theorem via simulation and diagonalization.
 - **Main Theorem Statement**: *If $T_2(n)$ is time-constructible and $\lim_{n \to \infty} \frac{T_1(n) \log T_1(n)}{T_2(n)} = 0$, then $\text{TIME}[T_1(n)] \subsetneq \text{TIME}[T_2(n)]$.*
-- **Required Background**: [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.03 Computability Theory`](../../03-beyond-tda/computability-theory/).
+- **Required Background**: [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.03 Computability Theory`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/README.md).
 - **Related Papers**: Turing [01], Hopcroft-Paul-Valiant [14], Williams [35], Williams [50].
 - **Why It Matters**: Gives birth to computational complexity theory (1993 Turing Award) and proves that giving a Turing machine more time strictly increases the class of decidable languages.
 
@@ -200,7 +200,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Complexity Barriers
 - **Main Contribution**: Establishes the **Relativization Barrier** by constructing explicit oracles $A$ and $B$ making $\text{P}^A = \text{NP}^A$ and $\text{P}^B \ne \text{NP}^B$.
 - **Main Theorem Statement**: *There exist recursive languages $A, B \subseteq \{0, 1\}^*$ such that $\text{P}^A = \text{NP}^A$ and $\text{P}^B \ne \text{NP}^B$.*
-- **Required Background**: [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.03 Computability Theory`](../../03-beyond-tda/computability-theory/) → [`04.5 Complexity Barriers`](../research-areas/complexity-barriers-and-circuit-lower-bounds.md).
+- **Required Background**: [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.03 Computability Theory`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/README.md) → [`04.5 Complexity Barriers`](../research-areas/complexity-barriers-and-circuit-lower-bounds.md).
 - **Related Papers**: Razborov & Rudich [22], Aaronson & Wigderson (2009), Williams [35].
 - **Why It Matters**: Proves that standard simulation and diagonalization techniques from computability theory can never resolve $\text{P vs. NP}$.
 
@@ -360,7 +360,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Data Streaming & Sketching Algorithms
 - **Main Contribution**: Launches the modern theory of streaming algorithms (2005 Gödel Prize), designing the $O(\epsilon^{-2}\log(m+n))$-space **AMS Tug-of-War Sketch** for the second frequency moment $F_2 = \sum_i f_i^2$ using 4-wise independent random signs, while proving via communication complexity that $F_k$ for $k > 2$ requires $\Omega(n^{1 - 2/k})$ space (and $F_\infty$ requires $\Omega(n)$ space).
 - **Main Theorem Statement**: *For any stream of length $m$ over universe $[n]$, $F_0, F_1, F_2$ can be $(1 \pm \epsilon)$-approximated in $O(\epsilon^{-2}(\log n + \log m))$ bits of space, whereas approximating $F_\infty = \max_i f_i$ within factor $< 2$ requires $\Omega(\min(n, m))$ space.*
-- **Required Background**: [`01.09 Randomized Algorithms`](../../01-core-tda/randomized-algorithms/) → [`02.08 Streaming Algorithms & Linear Sketches`](../../02-advanced-tda/streaming-algorithms-and-linear-sketches/) → [`03.02 Information Theory`](../../03-beyond-tda/information-theory/).
+- **Required Background**: [`01.09 Randomized Algorithms`](../../01-core-tda/randomized-algorithms/) → [`02.08 Streaming Algorithms & Linear Sketches`](../../02-advanced-tda/streaming-algorithms-and-linear-sketches/) → [`03.02 Information Theory`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md).
 - **Related Papers**: Shannon [02], Indyk (FOCS 2000, Stable Distributions).
 - **Why It Matters**: Establishes both linear sketching via $k$-wise independent hashing and the communication-complexity reduction methodology for streaming lower bounds.
 
@@ -464,7 +464,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Algorithmic Game Theory & Total Search Complexity
 - **Main Contribution**: Proves that finding a Nash equilibrium in a two-player bimatrix game (or $k$-player game) is **PPAD-complete** (2008 Kalai Prize, 2011 Gödel Prize), demonstrating that equilibrium computation is intractable even when existence is mathematically guaranteed by Brouwer's Fixed Point Theorem.
 - **Main Theorem Statement**: *The problem of computing an $\epsilon$-approximate (or exact rational) Nash equilibrium in a two-player non-zero-sum game is PPAD-complete, even when payoffs are restricted to $\{0, 1\}$.*
-- **Required Background**: [`01.05 Linear Programming`](../../01-core-tda/linear-programming/) → [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.01 Algorithmic Game Theory`](../../03-beyond-tda/algorithmic-game-theory/).
+- **Required Background**: [`01.05 Linear Programming`](../../01-core-tda/linear-programming/) → [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.01 Algorithmic Game Theory`](../../03-beyond-tda/branches/02-algorithmic-game-theory/README.md).
 - **Related Papers**: Gale & Shapley [07], Papadimitriou (1994, End of the Line).
 - **Why It Matters**: Fundamental theorem of algorithmic game theory, showing that bounded rationality and computational barriers constrain market and strategic equilibria.
 
@@ -572,7 +572,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Meta-Complexity & Cryptographic Foundations
 - **Main Contribution**: Resolves a 35-year central open question in cryptography by proving that **One-Way Functions exist if and only if mild average-case hardness holds for time-bounded Kolmogorov complexity ($K^t$)**.
 - **Main Theorem Statement**: *Infinitely-often One-Way Functions exist if and only if there exists a polynomial $t(n) > n$ such that the time-bounded Kolmogorov complexity language $K^t$ is mildly hard-on-average for polynomial-time heuristic algorithms.*
-- **Required Background**: [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.02 Information Theory`](../../03-beyond-tda/information-theory/) → [`04.5 Complexity Barriers`](../research-areas/complexity-barriers-and-circuit-lower-bounds.md).
+- **Required Background**: [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.02 Information Theory`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md) → [`04.5 Complexity Barriers`](../research-areas/complexity-barriers-and-circuit-lower-bounds.md).
 - **Related Papers**: Shannon [02], Razborov & Rudich [22], Liu & Pass (STOC 2022).
 - **Why It Matters**: Linked private-key cryptographic existence unconditionally to computational meta-complexity and the Minimum Circuit Size Problem (MCSP).
 
@@ -585,7 +585,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Quantum Information Theory & Coding Theory
 - **Main Contribution**: Resolves the 25-year-old **Good Quantum LDPC Code Conjecture** by constructing the first family of stabilizer quantum codes with constant rate $k/n \ge \Omega(1)$ and linear minimum distance $d/n \ge \Omega(1)$ using lifted products of classical expander codes (2022 STOC Best Paper Award).
 - **Main Theorem Statement**: *There exists an infinite family of stabilizer quantum error-correcting codes $[[n, k, d]]$ over qudits with weight-bounded check operators such that $k = \Theta(n)$ and $d = \Theta(n)$.*
-- **Required Background**: [`00.1 Discrete Mathematics`](../../00-prerequisites/mathematical-foundations/) → [`03.02 Information Theory`](../../03-beyond-tda/information-theory/) → [`03.07 Quantum Computation`](../../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md) → [`04.3 High-Dimensional Expanders`](../research-areas/high-dimensional-expanders-and-coding-theory.md).
+- **Required Background**: [`00.1 Discrete Mathematics`](../../00-prerequisites/mathematical-foundations/) → [`03.02 Information Theory`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md) → [`03.07 Quantum Computation`](../../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md) → [`04.3 High-Dimensional Expanders`](../research-areas/high-dimensional-expanders-and-coding-theory.md).
 - **Related Papers**: Shor (1995), Dinur et al. [43], Leverrier & Zémor (FOCS 2022).
 - **Why It Matters**: Solved the holy grail of quantum error correction, enabling constant-overhead quantum fault-tolerant architectures.
 
@@ -598,7 +598,7 @@ For step-by-step mathematical proof reconstructions of 10 flagship papers, proce
 - **Research Area**: Coding Theory & High-Dimensional Expanders
 - **Main Contribution**: Resolves the 30-year-old **$c^3$-LTC Conjecture** by constructing the first classical Locally Testable Codes (cLTCs) having constant rate $R > 0$, constant relative distance $\delta > 0$, and constant query locality $q = O(1)$ using left-right Cayley square complexes and high-dimensional expansion (2022 STOC Best Paper Award).
 - **Main Theorem Statement**: *There exist linear codes $C \subset \{0, 1\}^n$ with rate $k/n \ge \Omega(1)$, distance $d/n \ge \Omega(1)$, and a randomized test querying $O(1)$ bits that accepts codewords with probability 1 and rejects words at distance $\rho$ with probability $\ge \Omega(\rho)$.*
-- **Required Background**: [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.02 Information Theory`](../../03-beyond-tda/information-theory/) → [`04.3 High-Dimensional Expanders`](../research-areas/high-dimensional-expanders-and-coding-theory.md).
+- **Required Background**: [`01.07 Reductions & Complexity`](../../01-core-tda/reductions-and-complexity/) → [`03.02 Information Theory`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md) → [`04.3 High-Dimensional Expanders`](../research-areas/high-dimensional-expanders-and-coding-theory.md).
 - **Related Papers**: Arora et al. [26], Panteleev & Kalachev [42].
 - **Why It Matters**: Proves that global metric properties of error-correcting codes can be tested with $O(1)$ localized queries, fulfilling the ultimate ambition of PCP proof geometries.
 

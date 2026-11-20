@@ -1,7 +1,7 @@
 # Sub-Branch 15.1 — Sketching and Dimension Reduction
 
-> **Parent Treatise**: [Branch 15 Monograph](../../15-randomized-numerical-linear-algebra.md) | [Branch Folder](../README.md)  
-> **Companion Modules**: [`randomized_nla.py`](../randomized_nla.py) (`JohnsonLindenstrauss`, `CountSketch`, `SubsampledRandomizedHadamardTransform`) | [`randomized_linear_algebra.py`](../randomized_linear_algebra.py)  
+> **Parent Treatise**: [Branch 15 Monograph](../README.md)  
+> **Companion Module**: [`randomized_linear_algebra.py`](../randomized_linear_algebra.py) (`JohnsonLindenstrauss`, `CountSketch`, `SubsampledRandomizedHadamardTransform`, functional sketching primitives)  
 > **Exercises**: [`problems.md`](../exercises/problems.md) (Exercises 1–3, 6) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 
 ---
@@ -77,7 +77,7 @@ Let $d = 4$, $k = 2$, $u = (2, -1, 3, 0)^T$, $v = (1, 2, -1, 4)^T$. True inner p
 
 1. **Sampling Without Preconditioning**: Dropping SRHT rotation $H_d D$ before sampling $k$ rows loses all mass on $e_1 e_1^T$ with probability $1 - k/n$. Hoeffding's bound guarantees $\|H_d D x\|_\infty / \sqrt{d} \le \sqrt{2\ln(2d/\delta)/d}$, flattening high coherence before subsampling.
 2. **Sign Omission**: Setting $s(j) \equiv +1$ creates systematic positive bias $\sum_{i \neq j} u_i v_j / k$.
-3. **Unpadded Non-Power-of-Two Dimensions**: Applying FWHT directly when $d \neq 2^t$ corrupts orthogonality; [`SubsampledRandomizedHadamardTransform`](../randomized_nla.py) zero-pads inputs up to $2^{\lceil \log_2 d \rceil}$ before running `.fwht()`.
+3. **Unpadded Non-Power-of-Two Dimensions**: Applying FWHT directly when $d \neq 2^t$ corrupts orthogonality; [`SubsampledRandomizedHadamardTransform`](../randomized_linear_algebra.py) zero-pads inputs up to $2^{\lceil \log_2 d \rceil}$ before running `.fwht()`.
 4. **Algorithm Recipe & Non-Asymptotic Budget**:
    - Draw $S \in \mathbb{R}^{k \times n}$ via Count-Sketch (if $A$ is sparse and $r \ll n$) or SRHT (if $A$ is dense).
    - Compute $SA$ and $Sb$ in $1$ pass; solve the small $k \times r$ system $\hat{x} = \arg\min_x \|SAx - Sb\|_2$.
@@ -99,4 +99,4 @@ Let $d = 4$, $k = 2$, $u = (2, -1, 3, 0)^T$, $v = (1, 2, -1, 4)^T$. True inner p
   - [ ] Prove via Hoeffding's inequality why $\frac{1}{\sqrt{d}}H_d D x$ bounds $\|z\|_\infty$ independently of input spike location.
   - [ ] Prove the OSE regression guarantee $\|A\hat{x}-b\|_2 \le \sqrt{\frac{1+\varepsilon}{1-\varepsilon}}\|Ax^*-b\|_2$ directly from $(1-\varepsilon)\|y\|_2^2 \le \|Sy\|_2^2 \le (1+\varepsilon)\|y\|_2^2$ on $\operatorname{col}([A\;\;b])$.
   - [ ] Compute when Gaussian JL becomes cheaper than exact coordinates and when `Sketch-and-Precondition` dominates `Sketch-and-Solve` ($\varepsilon < 10^{-3}$).
-  - [ ] Run [`randomized_nla.py`](../randomized_nla.py) and verify pairwise distance bounds on $u, v$ for $d=100, k=50, \varepsilon=0.5$.
+  - [ ] Run [`randomized_linear_algebra.py`](../randomized_linear_algebra.py) and verify pairwise distance bounds on $u, v$ for $d=100, k=50, \varepsilon=0.5$.

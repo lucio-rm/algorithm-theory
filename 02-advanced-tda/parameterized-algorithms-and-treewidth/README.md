@@ -213,7 +213,7 @@ By Robertson & Seymour (Graph Minors V, 1986) and Chuzhoy & Tan (*FOCS* 2019), e
 
 - **Linear Programming ([`01-core-tda/linear-programming/`](../../01-core-tda/linear-programming/README.md) & [`02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/`](../cutting-planes-and-lift-and-project-hierarchies/README.md))**: Nemhauser–Trotter kernelization and LP-branching ($O(2.270^k)$ / $O(1.48^k)$ for Above-LP Vertex Cover, Narayanaswamy et al. 2012; Garg & Philip 2016) directly exploit extreme-point structure of polytopes.
 - **Matroid Theory ([`02-advanced-tda/matroid-and-submodular-optimization/`](../matroid-and-submodular-optimization/README.md))**: Representative sets in linear matroids (Marx 2009; Fomin et al. 2016) prune DP tables on tree decompositions from $\binom{n}{k}$ to $\binom{p+q}{p}$ states, deterministic $2^{O(k)} n$ algorithms, and **Cut & Count** (Cygan et al., *FOCS* 2011) uses the Isolation Lemma + $\mathbb{F}_2$ parity counting to reduce connectivity DP on treewidth from $w^{O(w)}$ to $c^{tw}$.
-- **Monadic Second-Order Logic & Automata ([`03-beyond-tda/computability-theory/`](../../03-beyond-tda/computability-theory/README.md))**: Courcelle's theorem compiles an $\text{MSO}_2$ formula $\varphi$ into a deterministic bottom-up tree automaton running on the Nice Tree Decomposition.
+- **Monadic Second-Order Logic & Automata ([`03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/README.md))**: Courcelle's theorem compiles an $\text{MSO}_2$ formula $\varphi$ into a deterministic bottom-up tree automaton running on the Nice Tree Decomposition.
 
 ---
 

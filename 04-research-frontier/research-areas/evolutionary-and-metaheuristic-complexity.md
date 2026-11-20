@@ -171,4 +171,4 @@ $$\mathbb{E}[T] = O\left(n \sqrt{\frac{\log n \log \log n}{\log \log \log n}}\ri
 
 1. **[`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/)**: Master Markov's and Chebyshev's inequalities, coupon collector problem ($\Theta(n \log n)$), and randomized quicksort.
 2. **[`00-prerequisites/mathematical-foundations/`](../../00-prerequisites/mathematical-foundations/)**: Review probability spaces, conditional expectations, and asymptotic notation.
-3. **[`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/)**: Study query complexity and Shannon entropy bounds.
+3. **[`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md)**: Study query complexity and Shannon entropy bounds.

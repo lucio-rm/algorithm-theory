@@ -1,6 +1,6 @@
 # Sub-Branch 16.3: Factorized Databases and Dynamic Query Evaluation
 
-> **Parent Treatise**: [Branch 16 Monograph](../../16-database-theory-and-worst-case-optimal-joins.md) | [Branch Folder](../README.md)  
+> **Parent Treatise**: [Branch 16 Monograph](../README.md)  
 > **Companion Modules**: [`worst_case_optimal_joins.py`](../worst_case_optimal_joins.py) (`TrieNode`, `RelationTrie`, `LeapfrogTrieJoin`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 6, 7) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 

@@ -1,6 +1,6 @@
 # Sub-Branch 17.3: Kinodynamic Planning and Trajectory Optimization
 
-> **Parent Treatise**: [Branch 17 Monograph](../../17-algorithmic-robotics-and-motion-planning.md) | [Branch Folder](../README.md)  
+> **Parent Treatise**: [Branch 17 Monograph](../README.md)  
 > **Companion Modules**: [`robotics_motion_planning.py`](../robotics_motion_planning.py) (`DubinsAirplane`, `TrajectoryOptimizer`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 6, 7) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 

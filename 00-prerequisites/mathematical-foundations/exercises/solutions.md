@@ -26,6 +26,21 @@
    $$
    Multiplying both sides by $n > 0$ yields $n^2 > c \cdot n \log_2 n$. Since $n \ge n_0$, this completes the proof. $\blacksquare$
 
+```python
+import math
+
+def verify_quantifier_witness() -> None:
+    for c in [0.5, 1.0, 4.0, 10.0, 25.0]:
+        for n0 in [1, 10, 100]:
+            n = max(n0, 16, math.floor(c * c) + 1)
+            assert n >= n0
+            assert math.log2(n) <= math.sqrt(n)
+            assert n * n > c * n * math.log2(n)
+
+if __name__ == "__main__":
+    verify_quantifier_witness()
+```
+
 ---
 
 <a id="solution-2"></a>
@@ -91,6 +106,35 @@ We are given $T(n) = A \cdot T(n/4) + \Theta(n^2)$ and want $T(n) = o(n^{\log_2 
   $$
 - Since $A$ must be an integer, the maximum possible value is **$A = 48$**, which yields $T(n) = \Theta(n^{\log_4 48}) \approx \Theta(n^{2.7925}) = o(n^{2.8074})$. $\blacksquare$
 
+```python
+import math
+
+def verify_strassen_threshold() -> None:
+    strassen_exp = math.log2(7)
+    exp_48 = math.log(48, 4)
+    exp_49 = math.log(49, 4)
+    assert exp_48 < strassen_exp
+    assert abs(exp_49 - strassen_exp) < 1e-12
+    # Empirical recurrence crossover check for n = 4^k
+    def rec(A: int, k: int) -> float:
+        val = 1.0
+        for level in range(1, k + 1):
+            n = 4 ** level
+            val = A * val + n * n
+        return val
+    def strassen(k: int) -> float:
+        # n = 4^k = 2^(2k), so 2k recursive levels
+        val = 1.0
+        for level in range(1, 2 * k + 1):
+            n = 2 ** level
+            val = 7 * val + n * n
+        return val
+    assert rec(48, 12) < strassen(12)
+
+if __name__ == "__main__":
+    verify_strassen_threshold()
+```
+
 ---
 
 <a id="solution-5"></a>
@@ -120,6 +164,19 @@ We are given $T(n) = A \cdot T(n/4) + \Theta(n^2)$ and want $T(n) = o(n^{\log_2 
      - $T(3) = 4 T(1) + 3 = 7 \le c(9) - 6 \iff 9c \ge 13 \iff c \ge 13/9$.
    - Thus, choosing $c = 3$ and $d = 2$ proves $T(n) \le 3n^2 - 2n \le 3n^2$ for all $n \ge 1$. $\blacksquare$
 
+```python
+def verify_inductive_strengthening() -> None:
+    T = {1: 1}
+    for n in range(2, 513):
+        T[n] = 4 * T[n // 2] + n
+    c, d = 3, 2
+    for n in range(1, 513):
+        assert T[n] <= c * (n ** 2) - d * n, f"Bound failed at n={n}"
+
+if __name__ == "__main__":
+    verify_inductive_strengthening()
+```
+
 ---
 
 <a id="solution-6"></a>
@@ -145,6 +202,30 @@ $$
    $$
    \text{result} = \text{result} \cdot \text{base}^0 = x^n. \quad \blacksquare
    $$
+
+```python
+def fast_power_verified(x: int, n: int) -> int:
+    result = 1
+    base = x
+    exp = n
+    target = x ** n
+    steps = 0
+    while exp > 0:
+        assert exp >= 0 and result * (base ** exp) == target
+        if exp % 2 == 1:
+            result *= base
+        base *= base
+        exp //= 2
+        steps += 1
+    assert exp == 0 and result == target
+    assert steps <= (n.bit_length() if n > 0 else 0)
+    return result
+
+if __name__ == "__main__":
+    for x in [2, 3, -5, 7]:
+        for n in [0, 1, 2, 5, 13, 31]:
+            assert fast_power_verified(x, n) == x ** n
+```
 
 ---
 
@@ -175,6 +256,34 @@ $$
     \end{aligned}
     $$
 
+```python
+def all_full_trees(internal_count: int):
+    if internal_count == 0:
+        yield None
+        return
+    for left_i in range(internal_count):
+        right_i = internal_count - 1 - left_i
+        for L in all_full_trees(left_i):
+            for R in all_full_trees(right_i):
+                yield (L, R)
+
+def tree_stats(tree, depth: int = 0) -> tuple[int, int, int, int]:
+    if tree is None:
+        return (0, 1, 0, depth)  # internal, leaves, I(T), E(T)
+    L, R = tree
+    iL, lL, IL, EL = tree_stats(L, depth + 1)
+    iR, lR, IR, ER = tree_stats(R, depth + 1)
+    return (1 + iL + iR, lL + lR, depth + IL + IR, EL + ER)
+
+if __name__ == "__main__":
+    for k in range(0, 6):
+        for tree in all_full_trees(k):
+            i_cnt, l_cnt, I_val, E_val = tree_stats(tree)
+            assert i_cnt == k
+            assert l_cnt == i_cnt + 1
+            assert E_val == I_val + 2 * i_cnt
+```
+
 ---
 
 <a id="solution-8"></a>
@@ -200,6 +309,39 @@ $$
      $$
      \hat{c}_{\text{dequeue}} = (2k + 1) - 2k = 1 = O(1). \quad \blacksquare
      $$
+
+```python
+def verify_two_stack_queue_potential() -> None:
+    s_in: list[int] = []
+    s_out: list[int] = []
+    phi = 0
+    total_actual = 0
+    total_amortized = 0
+    ops = [("enq", i) for i in range(15)] + [("deq", 0)] * 5 + [("enq", 99), ("deq", 0)] * 4
+    for op, val in ops:
+        if op == "enq":
+            s_in.append(val)
+            actual = 1
+        else:
+            actual = 0
+            if not s_out:
+                while s_in:
+                    s_out.append(s_in.pop())
+                    actual += 2
+            s_out.pop()
+            actual += 1
+        new_phi = 2 * len(s_in)
+        amortized = actual + (new_phi - phi)
+        assert new_phi >= 0
+        assert amortized <= 3
+        total_actual += actual
+        total_amortized += amortized
+        phi = new_phi
+    assert total_actual <= total_amortized
+
+if __name__ == "__main__":
+    verify_two_stack_queue_potential()
+```
 
 ---
 
@@ -258,6 +400,33 @@ $$
    \mathbb{E}[T] = \sum_{k=1}^n \frac{n}{n - k + 1} = n \sum_{j=1}^n \frac{1}{j} = n H_n = n \ln n + \Theta(n). \quad \blacksquare
    $$
 
+```python
+import itertools
+
+def verify_hat_check_and_coupon_collector() -> None:
+    # Exact permutation verification for hat-check (n=6)
+    n = 6
+    counts = []
+    for perm in itertools.permutations(range(n)):
+        counts.append(sum(1 for i, v in enumerate(perm) if i == v))
+    ex = sum(counts) / len(counts)
+    ex2 = sum(c * c for c in counts) / len(counts)
+    var = ex2 - ex * ex
+    assert abs(ex - 1.0) < 1e-12
+    assert abs(var - 1.0) < 1e-12
+
+    # Exact Markov chain recurrence E[state k] = 1 + (k/m)*E[k] + ((m-k)/m)*E[k+1]
+    for m in [5, 10, 20]:
+        E = [0.0] * (m + 1)
+        for k in range(m - 1, -1, -1):
+            E[k] = E[k + 1] + m / (m - k)
+        harmonic = m * sum(1.0 / j for j in range(1, m + 1))
+        assert abs(E[0] - harmonic) < 1e-10
+
+if __name__ == "__main__":
+    verify_hat_check_and_coupon_collector()
+```
+
 ---
 
 <a id="solution-11"></a>
@@ -290,6 +459,48 @@ $$
        \hat{c}_i = \frac{C}{4} + \left(1 - \frac{C}{4}\right) = 1 = O(1). \quad \blacksquare
        $$
 
+```python
+def verify_dynamic_table_hysteresis() -> None:
+    def phi(n: int, cap: int) -> float:
+        return (2 * n - cap) if (2 * n >= cap) else (cap / 2 - n)
+
+    n, cap = 0, 1
+    prev_phi = 0.0
+    ops = ["ins"] * 32 + ["del"] * 24 + ["ins", "del"] * 20
+    for op in ops:
+        if op == "ins":
+            if n == cap:
+                actual = cap + 1
+                cap *= 2
+                n += 1
+            else:
+                actual = 1
+                n += 1
+        else:
+            if n > 0:
+                if cap > 1 and 4 * (n - 1) <= cap and 4 * n == cap:
+                    # Half when dropping below 1/4 or hitting 1/4 on delete
+                    actual = n
+                    cap //= 2
+                    n -= 1
+                else:
+                    actual = 1
+                    n -= 1
+                    if cap > 1 and 4 * n == cap:
+                        actual += n
+                        cap //= 2
+            else:
+                actual = 1
+        cur_phi = phi(n, cap)
+        amortized = actual + (cur_phi - prev_phi)
+        assert cur_phi >= 0.0
+        assert amortized <= 3.0 + 1e-9, f"Amortized {amortized} exceeded 3"
+        prev_phi = cur_phi
+
+if __name__ == "__main__":
+    verify_dynamic_table_hysteresis()
+```
+
 ---
 
 <a id="solution-12"></a>
@@ -299,7 +510,7 @@ $$
    - The critical exponent $p$ solves $3(1/3)^p + 4(1/4)^p = 1$. By inspection:
      - At $p = 1$: $3(1/3) + 4(1/4) = 1 + 1 = 2$.
      - At $p = 2$: $3(1/9) + 4(1/16) = \frac{1}{3} + \frac{1}{4} = \frac{7}{12} < 1$.
-     Thus $p = \log_* \in (1, 2)$ (numerically $p \approx 1.5936$).
+     Thus $p \in (1, 2)$ (numerically $p \approx 1.5605$).
    - By Akra-Bazzi, with $g(u) = u^2 \log_2 u$:
      $$
      T(x) = \Theta\left(x^p \left(1 + \int_1^x u^{1 - p} \log_2 u \, du\right)\right).
@@ -322,6 +533,44 @@ $$
      \end{aligned}
      $$
      Cancelling $A n \log_2 n$ yields $A = \frac{c}{H_2(\alpha)}$, so $T(n) \sim \frac{c}{H_2(\alpha)} n \log_2 n$. As $\alpha \to 1/2$, $H_2(1/2) = 1$ minimizes the constant; as $\alpha \to 0$, $H_2(\alpha) \to 0$ and the constant blows up! $\blacksquare$
+
+```python
+import math
+
+def verify_akra_bazzi() -> None:
+    # Solve 3*(1/3)^p + 4*(1/4)^p = 1 via bisection
+    lo, hi = 1.0, 2.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        val = 3.0 * (1.0 / 3.0) ** mid + 4.0 * (1.0 / 4.0) ** mid
+        if val > 1.0:
+            lo = mid
+        else:
+            hi = mid
+    p = 0.5 * (lo + hi)
+    assert 1.560 < p < 1.561
+    assert abs(3.0 * (1.0 / 3.0) ** p + 4.0 * (1.0 / 4.0) ** p - 1.0) < 1e-12
+
+    # Unbalanced quicksort constant c / H2(alpha)
+    alpha = 0.1
+    H2 = -(alpha * math.log2(alpha) + (1 - alpha) * math.log2(1 - alpha))
+    assert H2 < 0.5
+    memo = {0: 0.0, 1: 0.0}
+    def T_unbal(n: int) -> float:
+        if n in memo:
+            return memo[n]
+        a_sz = max(1, int(round(alpha * n)))
+        b_sz = n - a_sz
+        if b_sz == n:
+            return 0.0
+        memo[n] = T_unbal(a_sz) + T_unbal(b_sz) + n
+        return memo[n]
+    ratio = T_unbal(4096) / (4096 * math.log2(4096))
+    assert abs(ratio - 1.0 / H2) < 0.3
+
+if __name__ == "__main__":
+    verify_akra_bazzi()
+```
 
 ---
 
@@ -346,6 +595,26 @@ $$
    \Pr[\hat{y} \ne f(x)] \le \delta.
    $$
    For $\delta = n^{-c}$, choosing $k = \Theta\left(\frac{c \log n}{\varepsilon^2}\right) = \Theta(\log n)$ repetitions boosts the success probability to $1 - n^{-c}$. $\blacksquare$
+
+```python
+import math
+
+def verify_majority_amplification() -> None:
+    for eps, delta in [(0.1, 0.05), (0.15, 0.01)]:
+        k = math.ceil(math.log(1.0 / delta) / (2.0 * eps * eps))
+        if k % 2 == 0:
+            k += 1
+        p = 0.5 + eps
+        # Exact binomial probability P(X <= k // 2)
+        err_prob = sum(
+            math.comb(k, j) * (p ** j) * ((1.0 - p) ** (k - j))
+            for j in range(k // 2 + 1)
+        )
+        assert err_prob <= math.exp(-2.0 * eps * eps * k) <= delta
+
+if __name__ == "__main__":
+    verify_majority_amplification()
+```
 
 ---
 
@@ -372,6 +641,50 @@ $$
    $$
    Because each edge $\{i, j\} \in E$ has strictly positive weight $w_{ij} > 0$, a sum of non-negative terms vanishes if and only if every term vanishes: $x_i = x_j$ for every edge $\{i, j\} \in E$. By induction on path length, $x$ is constant on each connected component $C_1, \dots, C_{c(G)}$ of $G$.
    Therefore, $\ker(L) = \text{span}\bigl\{\mathbb{I}_{C_1}, \dots, \mathbb{I}_{C_{c(G)}}\bigr\}$, where $\mathbb{I}_{C_r} \in \mathbb{R}^n$ is the indicator vector of component $C_r$. Since the components are pairwise disjoint, these $c(G)$ non-zero vectors are mutually orthogonal and hence linearly independent, proving $\dim \ker(L) = c(G)$. $\blacksquare$
+
+```python
+def verify_laplacian_properties() -> None:
+    # Two disconnected weighted components: {0,1,2} and {3,4}
+    n = 5
+    edges = [(0, 1, 2.5), (1, 2, 1.5), (0, 2, 3.0), (3, 4, 4.0)]
+    L = [[0.0] * n for _ in range(n)]
+    for u, v, w in edges:
+        L[u][u] += w
+        L[v][v] += w
+        L[u][v] -= w
+        L[v][u] -= w
+
+    x = [1.2, -0.5, 3.1, 2.0, -1.0]
+    quad_form = sum(x[i] * L[i][j] * x[j] for i in range(n) for j in range(n))
+    edge_sum = sum(w * (x[u] - x[v]) ** 2 for u, v, w in edges)
+    assert abs(quad_form - edge_sum) < 1e-12
+    assert quad_form >= 0.0
+
+    # Indicator vectors of components are in ker(L)
+    c1 = [1.0, 1.0, 1.0, 0.0, 0.0]
+    c2 = [0.0, 0.0, 0.0, 1.0, 1.0]
+    for vec in (c1, c2):
+        res = [sum(L[i][j] * vec[j] for j in range(n)) for i in range(n)]
+        assert all(abs(v) < 1e-12 for v in res)
+
+    # Gaussian elimination rank check: dim(ker(L)) == 2 connected components
+    A = [row[:] for row in L]
+    rank = 0
+    for col in range(n):
+        piv = max(range(rank, n), key=lambda r: abs(A[r][col]))
+        if abs(A[piv][col]) < 1e-10:
+            continue
+        A[rank], A[piv] = A[piv], A[rank]
+        for r in range(rank + 1, n):
+            fac = A[r][col] / A[rank][col]
+            for c in range(col, n):
+                A[r][c] -= fac * A[rank][c]
+        rank += 1
+    assert n - rank == 2
+
+if __name__ == "__main__":
+    verify_laplacian_properties()
+```
 
 ---
 
@@ -400,3 +713,19 @@ $$
    \end{aligned}
    $$
    Exponentiating both sides gives $\Pr\left[M \ge \frac{3 \ln n}{\ln \ln n}\right] \le e^{-\ln n} = \frac{1}{n}$. $\blacksquare$
+
+```python
+import math
+
+def verify_balls_into_bins_tail() -> None:
+    for n in [100, 1000, 10000]:
+        k = math.ceil(3.0 * math.log(n) / math.log(math.log(n)))
+        exact_comb_prob = math.comb(n, k) * ((1.0 / n) ** k)
+        inv_fact = 1.0 / math.factorial(k)
+        stirling_upper = (math.e / k) ** k
+        assert exact_comb_prob <= inv_fact <= stirling_upper
+        assert n * stirling_upper <= 1.0 / n
+
+if __name__ == "__main__":
+    verify_balls_into_bins_tail()
+```

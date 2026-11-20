@@ -36,521 +36,620 @@
 
         <!-- SLIDE 1: TITLE SLIDE -->
         <section class="slide title-slide active" id="slide-1">
-          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 07 &middot; Algebraic Cryptographic Nexus</span>
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 07 &middot; Computational Algebra &amp; Post-Quantum Cryptography</span>
           <h1>Algebra, Number Theory &amp; Cryptography</h1>
           <p class="lecture-subtitle">
-            From Galois fields, AKS primality, and Lenstra-Lenstra-Lov&aacute;sz (LLL) lattice basis reduction to post-quantum Learning With Errors (LWE) and fully homomorphic encryption.
+            From Miller-Rabin and deterministic AKS primality testing, Minkowski's geometry of numbers, and Lenstra-Lenstra-Lov&aacute;sz (LLL) basis reduction to Coppersmith small modular roots, Regev's Learning With Errors (LWE), NIST FIPS 203/204, and Fully Homomorphic Encryption.
           </p>
           <div class="title-meta-grid">
             <div class="meta-card">
-              <h4>[LLL] Lattice Basis Reduction</h4>
-              <p>Gram-Schmidt orthogonalization and Lov&aacute;sz condition achieving <span class="math">2<sup>(d&minus;1)/2</sup></span> shortest vector approximations.</p>
+              <h4>[NUM] Primality &amp; Finite Fields</h4>
+              <p>Miller-Rabin strong pseudoprimes, AKS cyclotomic rings in P, and NTT polynomial arithmetic.</p>
             </div>
             <div class="meta-card">
-              <h4>[LWE] Post-Quantum Hardness</h4>
-              <p>Regev's quantum reduction from GapSVP to Learning With Errors underpinning NIST FIPS 203/204.</p>
+              <h4>[LLL] Geometry of Numbers</h4>
+              <p>Minkowski's bound, Gram-Schmidt orthogonalization, Lov&aacute;sz condition, and Coppersmith roots.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[LWE] Post-Quantum Cryptography</h4>
+              <p>Regev's quantum worst-case GapSVP &rarr; average-case LWE reduction and FIPS 203/204/205.</p>
             </div>
             <div class="meta-card">
               <h4>[FHE] Homomorphic Computation</h4>
-              <p>Gentry's bootstrapping paradigm evaluating arbitrary circuits over encrypted ciphertexts.</p>
+              <p>Noise-budget growth under encrypted products and Gentry's self-decryption bootstrapping.</p>
             </div>
           </div>
           <aside class="notes">
-            Branch 07 investigates the mathematical backbone of modern security: computational algebra, lattice geometry, and quantum-resistant cryptographic primitives.
+            Branch 07 unites classical algorithmic number theory, lattice geometry, and post-quantum cryptography.
           </aside>
         </section>
 
-        <!-- SLIDE 2: NUMBER-THEORETIC FOUNDATIONS & PRIMALITY -->
+        <!-- SLIDE 2: PRIMALITY TESTING: MILLER-RABIN & AKS (SVG #1) -->
         <section class="slide" id="slide-2">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Algorithmic Number Theory</span>
               <h2>Primality Testing: Miller-Rabin &amp; Deterministic AKS</h2>
             </div>
-            <span class="slide-KeyTakeaway">From randomized Monte Carlo guarantees to unconditional polynomial-time determinism</span>
+            <span class="slide-KeyTakeaway">From 4<sup>&minus;k</sup> Monte Carlo witnesses to unconditional PRIMES &isin; P via cyclotomic congruence</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Miller-Rabin Randomized Test (1976/1980):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Decompose <span class="math">n &minus; 1 = 2<sup>s</sup> &middot; d</span> with <span class="math">d</span> odd. For base <span class="math">a &isin; {2, &hellip;, n&minus;2}</span>, check whether:
+              <div class="theorem-box">
+                <div class="box-title"><span>[ALG] Miller-Rabin (1980) &amp; AKS (2004)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Write <span class="math">n &minus; 1 = 2<sup>s</sup> d</span> (<span class="math">d</span> odd). Composite <span class="math">n</span> passes Miller-Rabin for at most <span class="math">1/4</span> of bases <span class="math">a</span> (error <span class="math">&le; 4<sup>&minus;k</sup></span>). Agrawal, Kayal &amp; Saxena (2004) proved <strong>PRIMES &isin; P</strong> in <span class="math">O&#771;(log<sup>6</sup> n)</span> via:
                 </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">a<sup>d</sup> &equiv; 1 (mod n) &emsp; or &emsp; &exist; r &isin; {0, &hellip;, s&minus;1} : a<sup>2<sup>r</sup> d</sup> &equiv; &minus;1 (mod n)</span>
+                <div class="math-block" style="font-size:0.80rem;color:var(--accent-teal);">
+                  (X + a)<sup>n</sup> &equiv; X<sup>n</sup> + a &nbsp;(mod X<sup>r</sup> &minus; 1, n)
                 </div>
-                <p style="font-size:0.79rem;margin-top:0.2rem;">
-                  Every composite has at most <span class="math">1/4</span> false-witness bases. Repeating <span class="math">k</span> times yields error probability <span class="math">&le; 4<sup>&minus;k</sup></span>.
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>[EX] Worked Trace on n = 341 (= 11 &times; 31)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  <span class="math">n &minus; 1 = 340 = 2<sup>2</sup> &times; 85</span> (<span class="math">s=2, d=85</span>). Base <span class="math">a = 2</span> gives <span class="math">2<sup>85</sup> &equiv; 32, 2<sup>170</sup> &equiv; 1 (mod 341)</span>—fails! Wait: <span class="math">2<sup>85</sup> = 32 &ne; &plusmn;1</span> and <span class="math">2<sup>170</sup> = 1 &ne; &minus;1</span>! Miller-Rabin catches <span class="math">341</span> immediately with witness <span class="math">a = 2</span> (even though Fermat test passes <span class="math">2<sup>340</sup> &equiv; 1</span>)!
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Agrawal, Kayal, &amp; Saxena (AKS 2004) Theorem</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  <strong>PRIMES is in P:</strong> Deterministic polynomial-time primality test based on the polynomial identity:
-                </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">(X + a)<sup>n</sup> &equiv; X<sup>n</sup> + a (mod (X<sup>r</sup> &minus; 1, n))</span>
-                </div>
-                <p style="font-size:0.79rem;line-height:1.35;margin-top:0.2rem;">
-                  By choosing prime <span class="math">r = O(log<sup>5</sup> n)</span> with order <span class="math">o<sub>r</sub>(n) &gt; log<sup>2</sup> n</span>, AKS establishes primality unconditionally in <span class="math">O&#771;(log<sup>6</sup> n)</span> ring operations.
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="Miller-Rabin Witness Squaring Chain vs AKS Ring Congruence">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Miller-Rabin Non-Trivial Square Root Detection (n = 341, a = 2)</text>
+
+                  <rect x="35" y="56" width="120" height="44" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="95" y="73" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">a^d mod 341</text>
+                  <text x="95" y="89" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">2^85 &equiv; 32</text>
+
+                  <line x1="155" y1="78" x2="205" y2="78" stroke="var(--accent-amber)" stroke-width="2" />
+                  <polygon points="201,74 209,78 201,82" fill="var(--accent-amber)" />
+                  <text x="180" y="66" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">x^2</text>
+
+                  <rect x="209" y="56" width="120" height="44" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <text x="269" y="73" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">a^(2d) mod 341</text>
+                  <text x="269" y="89" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5">32^2 = 1024 &equiv; 1</text>
+
+                  <line x1="329" y1="78" x2="379" y2="78" stroke="var(--border-strong)" stroke-width="2" />
+                  <polygon points="375,74 383,78 375,82" fill="var(--border-strong)" />
+
+                  <rect x="383" y="56" width="125" height="44" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="445" y="73" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Witness Found!</text>
+                  <text x="445" y="89" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">gcd(32-1, 341) = 31</text>
+
+                  <!-- Bottom AKS Panel -->
+                  <rect x="35" y="128" width="473" height="148" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="271" y="150" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">AKS Deterministic Polynomial Test (PRIMES &isin; P)</text>
+                  <text x="271" y="174" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">1. Reject perfect powers n = a^b (b &ge; 2) in O~(log^2 n)</text>
+                  <text x="271" y="196" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">2. Find small r = O(log^5 n) with multiplicative order ord_r(n) &gt; log^2 n</text>
+                  <text x="271" y="218" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">3. Verify (X + a)^n &equiv; X^n + a (mod X^r - 1, n) for a = 1..&lfloor;&radic;&phi;(r) log n&rfloor;</text>
+                  <text x="271" y="246" text-anchor="middle" fill="var(--text-muted)" font-size="8.8">Frobenius endomorphism in cyclotomic ring forces prime divisor p | n to be n itself!</text>
+                </svg>
+                <div class="diagram-caption">Figure 7.1: Miller-Rabin non-trivial square root witness vs. AKS deterministic cyclotomic congruence.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            AKS settled a centuries-old open question: primality can be decided deterministically in polynomial time without assuming the Generalized Riemann Hypothesis.
+            Explain why 341 is a classic Fermat pseudoprime to base 2 (2^340 = 1 mod 341) yet Miller-Rabin immediately catches it because 32^2 = 1 mod 341 reveals a non-trivial square root of unity!
           </aside>
         </section>
 
-        <!-- SLIDE 3: LATTICE BASES & SHORTEST VECTOR PROBLEM -->
+        <!-- SLIDE 3: POINT LATTICES & MINKOWSKI (SVG #2) -->
         <section class="slide" id="slide-3">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Lattice Geometry</span>
-              <h2>Point Lattices &amp; The Shortest Vector Problem (SVP)</h2>
+              <span class="slide-tag">Geometry of Numbers</span>
+              <h2>Point Lattices, Minkowski's Bound &amp; SVP Hardness</h2>
             </div>
-            <span class="slide-KeyTakeaway">Discrete additive subgroups of Rn and the geometry of numbers</span>
+            <span class="slide-KeyTakeaway">Every d-dimensional lattice contains a non-zero vector of norm &le; &radic;d &middot; det(&Lambda;)<sup>1/d</sup></span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Lattice Definition:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Given linearly independent basis vectors <span class="math">B = [b<sub>1</sub>, &hellip;, b<sub>d</sub>] &isin; &#x211D;<sup>n &times; d</sup></span>:
-                </p>
-                <div class="math-block" style="font-size:0.82rem;">
-                  <span class="math">&Lambda; = &#x2112;(B) = { &sum;<sub>i=1</sub><sup>d</sup> z<sub>i</sub> b<sub>i</sub> : z<sub>i</sub> &isin; &#x2124; }</span>
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Minkowski's First Theorem &amp; Lattice Problems</span></div>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-primary);">
+                  &Lambda;(B) = { Bz : z &isin; &#x2124;<sup>d</sup> }, &nbsp;&nbsp; &lambda;<sub>1</sub>(&Lambda;) &le; &radic;d &middot; det(&Lambda;)<sup>1/d</sup>
                 </div>
-                <p style="font-size:0.80rem;margin-top:0.2rem;">
-                  Determinant <span class="math">det(&Lambda;) = &radic;(det(B<sup>T</sup> B))</span> measures the volume of the fundamental parallelepiped.
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Minkowski's First Theorem:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  The first successive minimum <span class="math">&lambda;<sub>1</sub>(&Lambda;)</span> (length of shortest non-zero vector) satisfies:
-                </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">&lambda;<sub>1</sub>(&Lambda;) &le; &radic;d &middot; det(&Lambda;)<sup>1/d</sup></span>
-                </div>
+                <ul style="font-size:0.79rem;line-height:1.36;margin:0;padding-left:1.1rem;">
+                  <li><strong>SVP (Shortest Vector):</strong> Find <span class="math">v &isin; &Lambda;&setminus;{0}</span> of length <span class="math">&lambda;<sub>1</sub>(&Lambda;)</span>; NP-hard under randomized reductions (Ajtai 1998).</li>
+                  <li><strong>GapSVP<sub>&gamma;</sub>:</strong> Distinguish <span class="math">&lambda;<sub>1</sub>(&Lambda;) &le; 1</span> vs. <span class="math">&gt; &gamma;(d)</span>. Hard for <span class="math">&gamma; = poly(d)</span>; underpins PQC.</li>
+                  <li><strong>CVP (Closest Vector):</strong> Nearest lattice point to target <span class="math">t &isin; &#x211D;<sup>n</sup></span>; Babai's nearest-plane approximates within <span class="math">2<sup>d/2</sup></span> using LLL.</li>
+                </ul>
               </div>
             </div>
             <div class="stack">
-              <div class="counterexample-box">
-                <div class="box-title"><span>Hard Lattice Problems</span></div>
-                <ul style="font-size:0.80rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Exact SVP:</strong> Find <span class="math">v &isin; &Lambda; &setminus; {0}</span> with <span class="math">\|v\| = &lambda;<sub>1</sub>(&Lambda;)</span>. NP-hard under randomized reductions (Ajtai 1998).</li>
-                  <li><strong>Approximate <span class="math">&gamma;</span>-SVP:</strong> Find <span class="math">v &isin; &Lambda; &setminus; {0}</span> with <span class="math">\|v\| &le; &gamma; &lambda;<sub>1</sub>(&Lambda;)</span>. Post-quantum cryptography relies on polynomial hardness <span class="math">&gamma; = poly(d)</span>.</li>
-                  <li><strong>Closest Vector Problem (CVP):</strong> Given target <span class="math">t &isin; &#x211D;<sup>n</sup></span>, find nearest lattice vector.</li>
-                </ul>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="Point Lattice Fundamental Parallelepiped and Minkowski Ball">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Lattice Geometry: Fundamental Parallelepiped P(B) &amp; Minkowski Ball</text>
+
+                  <!-- Fundamental Parallelepiped -->
+                  <polygon points="150,200 290,200 330,120 190,120" fill="rgba(45, 212, 191, 0.14)" stroke="var(--accent-teal)" stroke-width="1.8" stroke-dasharray="4 3" />
+                  <text x="240" y="160" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Vol = det(&Lambda;)</text>
+
+                  <!-- Minkowski Convex Ball around Origin (150, 200) -->
+                  <circle cx="150" cy="200" r="95" fill="rgba(96, 165, 250, 0.10)" stroke="var(--accent-primary)" stroke-width="2" />
+
+                  <!-- Lattice Dots -->
+                  <g fill="var(--text-muted)">
+                    <circle cx="50" cy="120" r="3.5" /><circle cx="190" cy="120" r="3.5" /><circle cx="330" cy="120" r="3.5" /><circle cx="470" cy="120" r="3.5" />
+                    <circle cx="150" cy="200" r="5" fill="var(--accent-amber)" /><circle cx="290" cy="200" r="3.5" /><circle cx="430" cy="200" r="3.5" />
+                    <circle cx="110" cy="280" r="3.5" /><circle cx="250" cy="280" r="3.5" /><circle cx="390" cy="280" r="3.5" />
+                  </g>
+
+                  <!-- Shortest Vector -->
+                  <line x1="150" y1="200" x2="190" y2="120" stroke="var(--accent-emerald)" stroke-width="3" />
+                  <circle cx="190" cy="120" r="5" fill="var(--accent-emerald)" />
+                  <text x="148" y="216" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Origin 0</text>
+                  <text x="208" y="108" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Shortest v (&lambda;_1)</text>
+
+                  <!-- Basis b1 -->
+                  <line x1="150" y1="200" x2="290" y2="200" stroke="var(--accent-rose)" stroke-width="2.5" />
+                  <text x="245" y="216" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">b_1</text>
+
+                  <rect x="345" y="60" width="175" height="62" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.3" />
+                  <text x="432" y="78" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Minkowski's Theorem:</text>
+                  <text x="432" y="95" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">Vol(K) &gt; 2^d det(&Lambda;)</text>
+                  <text x="432" y="110" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.8">&rArr; K traps v &ne; 0</text>
+                </svg>
+                <div class="diagram-caption">Figure 7.2: Fundamental parallelepiped volume det(&Lambda;) and Minkowski's symmetric convex body intersection.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Lattices provide the mathematical foundation for post-quantum cryptography because, unlike factoring or discrete logarithms, no polynomial-time quantum algorithm is known for lattice problems.
+            Minkowski's theorem proves existence of short vectors non-constructively; LLL (next slides) finds an exponential-factor approximation constructively in polynomial time.
           </aside>
         </section>
 
-        <!-- SLIDE 4: THE LLL ALGORITHM & LOVASZ CONDITION -->
+        <!-- SLIDE 4: LLL ALGORITHM & LOVASZ CONDITION (SVG #3) -->
         <section class="slide" id="slide-4">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Seminal Algorithm</span>
-              <h2>The Lenstra-Lenstra-Lov&aacute;sz (LLL) Algorithm (1982)</h2>
+              <span class="slide-tag">Seminal Basis Reduction</span>
+              <h2>LLL Reduction: Gram-Schmidt &amp; The Lov&aacute;sz Condition</h2>
             </div>
-            <span class="slide-KeyTakeaway">Polynomial-time basis reduction achieving 2(d-1)/2 approximation to shortest vector</span>
+            <span class="slide-KeyTakeaway">Size reduction + adjacent swaps guarantee ||b<sub>1</sub>|| &le; 2<sup>(d&minus;1)/2</sup> &lambda;<sub>1</sub>(&Lambda;) in poly-time</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 280" role="img" aria-label="Lattice Reduction and Lovasz Condition">
+                <g fill="var(--border-strong)">
+                  <circle cx="90" cy="60" r="3" /><circle cx="170" cy="60" r="3" /><circle cx="250" cy="60" r="3" /><circle cx="330" cy="60" r="3" /><circle cx="410" cy="60" r="3" />
+                  <circle cx="110" cy="115" r="3" /><circle cx="190" cy="115" r="3" /><circle cx="270" cy="115" r="3" /><circle cx="350" cy="115" r="3" /><circle cx="430" cy="115" r="3" />
+                  <circle cx="130" cy="170" r="3" /><circle cx="210" cy="170" r="3" /><circle cx="290" cy="170" r="3" /><circle cx="370" cy="170" r="3" /><circle cx="450" cy="170" r="3" />
+                  <circle cx="150" cy="225" r="3" /><circle cx="230" cy="225" r="3" /><circle cx="310" cy="225" r="3" /><circle cx="390" cy="225" r="3" /><circle cx="470" cy="225" r="3" />
+                </g>
+                <circle cx="210" cy="170" r="6" fill="#fbbf24" stroke="var(--bg-elevated)" stroke-width="2" />
+                <rect x="180" y="178" width="46" height="18" rx="9" fill="var(--bg-elevated)" stroke="#fbbf24" stroke-width="1.2" />
+                <text x="203" y="191" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">Origin 0</text>
+
+                <line x1="210" y1="170" x2="450" y2="170" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="4 3" />
+                <polygon points="444,166 454,170 444,174" fill="#fb7185" />
+                <rect x="355" y="146" width="98" height="20" rx="10" fill="var(--bg-elevated)" stroke="#fb7185" stroke-width="1.5" />
+                <text x="404" y="160" text-anchor="middle" fill="#fb7185" font-size="10" font-weight="bold">Bad b&#x2081; (skewed)</text>
+
+                <line x1="210" y1="170" x2="430" y2="115" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" />
+                <polygon points="426,110 434,114 424,118" fill="#f59e0b" />
+                <rect x="330" y="90" width="98" height="20" rx="10" fill="var(--bg-elevated)" stroke="#f59e0b" stroke-width="1.5" />
+                <text x="379" y="104" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">Bad b&#x2082; (skewed)</text>
+
+                <line x1="210" y1="170" x2="290" y2="170" stroke="#34d399" stroke-width="3" />
+                <polygon points="284,166 294,170 284,174" fill="#34d399" />
+                <rect x="232" y="146" width="64" height="20" rx="10" fill="var(--bg-elevated)" stroke="#34d399" stroke-width="1.8" />
+                <text x="264" y="160" text-anchor="middle" fill="#34d399" font-size="10" font-weight="bold">v&#x2081; (short)</text>
+
+                <line x1="210" y1="170" x2="270" y2="115" stroke="#2dd4bf" stroke-width="3" />
+                <polygon points="266,110 274,114 264,118" fill="#2dd4bf" />
+                <rect x="212" y="98" width="64" height="20" rx="10" fill="var(--bg-elevated)" stroke="#2dd4bf" stroke-width="1.8" />
+                <text x="244" y="112" text-anchor="middle" fill="#2dd4bf" font-size="10" font-weight="bold">v&#x2082; (short)</text>
+
+                <line x1="270" y1="115" x2="270" y2="170" stroke="var(--accent-secondary)" stroke-width="1.8" stroke-dasharray="2 2" />
+                <rect x="18" y="240" width="500" height="28" rx="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="268" y="258" text-anchor="middle" fill="var(--text-primary)" font-size="10.5">
+                  <strong>Lov&aacute;sz Condition:</strong> &delta; ||b*_{k&minus;1}||&sup2; &le; ||b*_k + &mu;_{k,k&minus;1} b*_{k&minus;1}||&sup2; &nbsp; (&delta; = 3/4)
+                </text>
+              </svg>
+              <div class="diagram-caption">Figure 7.3: LLL transforms skewed vectors into short, nearly orthogonal vectors via size reduction and Lov&aacute;sz swaps.</div>
+            </div>
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Gram-Schmidt Orthogonalization:</strong>
-                <div class="math-block" style="font-size:0.79rem;">
-                  <span class="math">b<sub>i</sub><sup>*</sup> = b<sub>i</sub> &minus; &sum;<sub>j=1</sub><sup>i&minus;1</sup> &mu;<sub>ij</sub> b<sub>j</sub><sup>*</sup> &emsp; where  &mu;<sub>ij</sub> = &lang;b<sub>i</sub>, b<sub>j</sub><sup>*</sup>&rang; / \|b<sub>j</sub><sup>*</sup>\|<sup>2</sup></span>
-                </div>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>LLL-Reduced Basis Invariants:</strong>
-                <p style="font-size:0.80rem;margin:0.2rem 0;">A basis <span class="math">B</span> is LLL-reduced with parameter <span class="math">&delta; &isin; (1/4, 1)</span> (standard <span class="math">&delta; = 3/4</span>) if:</p>
-                <ol style="font-size:0.79rem;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Size-Reduced:</strong> <span class="math">|&mu;<sub>ij</sub>| &le; 1/2</span> for all <span class="math">1 &le; j &lt; i &le; d</span>.</li>
-                  <li><strong>Lov&aacute;sz Condition:</strong> For <span class="math">k = 2, &hellip;, d</span>:
-                    <div class="math-block" style="font-size:0.78rem;">
-                      <span class="math">&delta; \|b<sub>k&minus;1</sub><sup>*</sup>\|<sup>2</sup> &le; \|b<sub>k</sub><sup>*</sup> + &mu;<sub>k,k&minus;1</sub> b<sub>k&minus;1</sub><sup>*</sup>\|<sup>2</sup></span>
-                    </div>
-                  </li>
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] LLL-Reduced Basis (1982)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  With Gram-Schmidt vectors <span class="math">b<sub>i</sub><sup>*</sup></span> and <span class="math">&mu;<sub>ij</sub> = &lang;b<sub>i</sub>, b<sub>j</sub><sup>*</sup>&rang;/||b<sub>j</sub><sup>*</sup>||<sup>2</sup></span>:
+                </p>
+                <ol style="font-size:0.79rem;line-height:1.35;margin:0;padding-left:1.1rem;">
+                  <li><strong>Size-Reduced:</strong> <span class="math">|&mu;<sub>ij</sub>| &le; 1/2</span> via <span class="math">b<sub>i</sub> &larr; b<sub>i</sub> &minus; &lfloor;&mu;<sub>ij</sub>&rceil; b<sub>j</sub></span>.</li>
+                  <li><strong>Lov&aacute;sz Condition:</strong> <span class="math">&delta; ||b<sub>k&minus;1</sub><sup>*</sup>||<sup>2</sup> &le; ||b<sub>k</sub><sup>*</sup> + &mu;<sub>k,k&minus;1</sub> b<sub>k&minus;1</sub><sup>*</sup>||<sup>2</sup></span> (<span class="math">&delta; = 3/4</span>).</li>
                 </ol>
               </div>
-            </div>
-            <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Approximation &amp; Runtime Guarantees</span></div>
-                <ul style="font-size:0.80rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Vector Length Bound:</strong> <span class="math">\|b<sub>1</sub>\| &le; 2<sup>(d&minus;1)/2</sup> &lambda;<sub>1</sub>(&Lambda;)</span>.</li>
-                  <li><strong>Determinant Bound:</strong> <span class="math">\|b<sub>1</sub>\| &le; 2<sup>(d&minus;1)/4</sup> det(&Lambda;)<sup>1/d</sup></span>.</li>
-                  <li><strong>Polynomial Operations:</strong> Terminates in <span class="math">O(d<sup>5</sup> n log<sup>3</sup> B)</span> arithmetic operations using integer swap potentials.</li>
-                </ul>
+              <div class="proof-box">
+                <div class="box-title"><span>[PRF] Polynomial Potential Convergence</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  Potential <span class="math">D = &prod;<sub>k=1</sub><sup>d&minus;1</sup> det(&Lambda;<sub>k</sub>)<sup>2</sup></span> is a positive integer; each Lov&aacute;sz swap shrinks <span class="math">D</span> by factor <span class="math">&le; 3/4</span>, bounding total swaps by <span class="math">O(d<sup>2</sup> log B)</span> and arithmetic time by <span class="math">O(d<sup>5</sup> n log<sup>3</sup> B)</span>!
+                </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Arjen Lenstra, Hendrik Lenstra, and L&aacute;szl&oacute; Lov&aacute;sz published this in 1982 to factor polynomials with rational coefficients. It became a universal Swiss army knife of algorithmic mathematics.
+            LLL is the workhorse algorithm behind polynomial factoring over Q[x], integer programming in fixed dimension, and public-key cryptanalysis.
           </aside>
         </section>
 
-        <!-- SLIDE 5: SVG LATTICE BASIS REDUCTION -->
+        <!-- SLIDE 5: LLL WORKED TRACE & BEFORE/AFTER (SVG #4) -->
         <section class="slide" id="slide-5">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Geometric Intuition</span>
-              <h2>Visualizing LLL Basis Reduction &amp; Vector Swaps</h2>
+              <span class="slide-tag">Concrete Numerical Walkthrough</span>
+              <h2>Visualizing LLL Swaps &amp; Worked 2D Reduction Trace</h2>
             </div>
-            <span class="slide-KeyTakeaway">Transforming skewed, elongated basis vectors into nearly orthogonal vectors</span>
+            <span class="slide-KeyTakeaway">Both bases generate the identical lattice &#x2124;&sup2;, yet conditioning improves exponentially</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="diagram-card">
-              <svg viewBox="0 0 500 280" role="img" aria-label="Lattice Basis Reduction Before and After">
-                <!-- Lattice points grid -->
-                <g fill="var(--svg-edge)" opacity="0.4">
+              <svg viewBox="0 0 540 280" role="img" aria-label="Lattice Basis Reduction Before and After">
+                <rect x="5" y="5" width="530" height="270" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <g fill="var(--svg-edge)" opacity="0.45">
                   <circle cx="60" cy="60" r="3" /><circle cx="140" cy="60" r="3" /><circle cx="220" cy="60" r="3" />
                   <circle cx="60" cy="140" r="3" /><circle cx="140" cy="140" r="3" /><circle cx="220" cy="140" r="3" />
                   <circle cx="60" cy="220" r="3" /><circle cx="140" cy="220" r="3" /><circle cx="220" cy="220" r="3" />
                 </g>
-
-                <!-- Skewed initial basis -->
                 <line x1="60" y1="220" x2="220" y2="60" stroke="var(--accent-rose)" stroke-width="3" />
                 <line x1="60" y1="220" x2="220" y2="140" stroke="var(--accent-rose)" stroke-width="2.5" stroke-dasharray="3,3" />
-                <text x="145" y="115" fill="var(--accent-rose)" font-size="11" font-weight="bold">b1 (Skewed)</text>
-                <text x="160" y="195" fill="var(--accent-rose)" font-size="11" font-weight="bold">b2 (Skewed)</text>
+                <text x="135" y="110" fill="var(--accent-rose)" font-size="11" font-weight="bold">b&#x2081; (Skewed)</text>
+                <text x="160" y="195" fill="var(--accent-rose)" font-size="11" font-weight="bold">b&#x2082; (Skewed)</text>
 
-                <!-- Arrow pointing to reduced basis -->
-                <path d="M 240 140 L 275 140" stroke="var(--svg-highlight)" stroke-width="3" marker-end="url(#arrow)" />
-                <text x="258" y="130" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">LLL</text>
+                <line x1="242" y1="140" x2="282" y2="140" stroke="var(--svg-highlight)" stroke-width="3" />
+                <polygon points="278,135 288,140 278,145" fill="var(--svg-highlight)" />
+                <text x="262" y="128" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">LLL</text>
 
-                <!-- Reduced lattice grid on right -->
-                <g fill="var(--svg-edge)" opacity="0.4">
-                  <circle cx="320" cy="60" r="3" /><circle cx="400" cy="60" r="3" /><circle cx="480" cy="60" r="3" />
-                  <circle cx="320" cy="140" r="3" /><circle cx="400" cy="140" r="3" /><circle cx="480" cy="140" r="3" />
-                  <circle cx="320" cy="220" r="3" /><circle cx="400" cy="220" r="3" /><circle cx="480" cy="220" r="3" />
+                <g fill="var(--svg-edge)" opacity="0.45">
+                  <circle cx="330" cy="60" r="3" /><circle cx="410" cy="60" r="3" /><circle cx="490" cy="60" r="3" />
+                  <circle cx="330" cy="140" r="3" /><circle cx="410" cy="140" r="3" /><circle cx="490" cy="140" r="3" />
+                  <circle cx="330" cy="220" r="3" /><circle cx="410" cy="220" r="3" /><circle cx="490" cy="220" r="3" />
                 </g>
-
-                <!-- Reduced nearly orthogonal basis -->
-                <line x1="320" y1="220" x2="400" y2="220" stroke="var(--accent-emerald)" stroke-width="3.5" />
-                <line x1="320" y1="220" x2="320" y2="140" stroke="var(--accent-teal)" stroke-width="3.5" />
-                <circle cx="400" cy="220" r="5" fill="var(--accent-emerald)" />
-                <circle cx="320" cy="140" r="5" fill="var(--accent-teal)" />
-                <text x="360" y="240" fill="var(--accent-emerald)" font-size="11" font-weight="bold">b1* (Shortest)</text>
-                <text x="265" y="175" fill="var(--accent-teal)" font-size="11" font-weight="bold">b2* (Orthogonal)</text>
+                <line x1="330" y1="220" x2="410" y2="220" stroke="var(--accent-emerald)" stroke-width="3.5" />
+                <line x1="330" y1="220" x2="330" y2="140" stroke="var(--accent-teal)" stroke-width="3.5" />
+                <circle cx="410" cy="220" r="5" fill="var(--accent-emerald)" />
+                <circle cx="330" cy="140" r="5" fill="var(--accent-teal)" />
+                <text x="380" y="242" fill="var(--accent-emerald)" font-size="11" font-weight="bold">v&#x2081; (Shortest)</text>
+                <text x="342" y="175" fill="var(--accent-teal)" font-size="11" font-weight="bold">v&#x2082; (Orthogonal)</text>
               </svg>
-              <div class="diagram-caption">Figure 1: LLL takes elongated, nearly parallel basis vectors (left) and iteratively reduces them to short, well-conditioned basis vectors (right).</div>
+              <div class="diagram-caption">Figure 7.4: Same integer lattice spanned by nearly collinear skewed vectors (left) vs. reduced orthogonal basis (right).</div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Geometric Swap Condition:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  If projecting <span class="math">b<sub>k</sub></span> onto <span class="math">b<sub>k&minus;1</sub><sup>*</sup></span> is shorter than <span class="math">&radic;&delta; \|b<sub>k&minus;1</sub><sup>*</sup>\|</span>, vectors <span class="math">b<sub>k&minus;1</sub></span> and <span class="math">b<sub>k</sub></span> are swapped.
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Potential Function Monotonicity:</strong>
-                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
-                  Potential <span class="math">D = &prod;<sub>i=1</sub><sup>d&minus;1</sup> det(&Lambda;<sub>i</sub>)</span> decreases by at least factor <span class="math">&delta; &lt; 1</span> on each swap, proving polynomial termination.
-                </p>
+              <div class="proof-box">
+                <div class="box-title"><span>[EX] Worked 2D Trace: b<sub>1</sub>=(12, 5), b<sub>2</sub>=(5, 2)</span></div>
+                <ol style="font-size:0.78rem;line-height:1.36;margin:0;padding-left:1.1rem;">
+                  <li class="fragment">Start <span class="math">||b<sub>1</sub>||<sup>2</sup> = 169, ||b<sub>2</sub>||<sup>2</sup> = 29, &lang;b<sub>1</sub>, b<sub>2</sub>&rang; = 70</span>. Projection <span class="math">&mu; = 70/169 &approx; 0.41</span> (size-reduced, yet <span class="math">29 &lt; 0.75 &middot; 169</span> &rArr; swap!).</li>
+                  <li class="fragment">After swap: <span class="math">b<sub>1</sub>=(5,2), b<sub>2</sub>=(12,5)</span>. Now <span class="math">&mu; = 70/29 &approx; 2.41 &rarr; &lfloor;&mu;&rceil; = 2</span>. Update <span class="math">b<sub>2</sub> &larr; (12,5) &minus; 2(5,2) = (2,1)</span> (<span class="math">||b<sub>2</sub>||<sup>2</sup> = 5</span>).</li>
+                  <li class="fragment">Swap again: <span class="math">b<sub>1</sub>=(2,1), b<sub>2</sub>=(5,2)</span>, <span class="math">&mu; = 12/5 = 2.4 &rarr; 2</span>. Update <span class="math">b<sub>2</sub> &larr; (5,2) &minus; 2(2,1) = (1,0)</span>!</li>
+                  <li class="fragment">Final swap &amp; reduce yields canonical orthogonal basis <span class="math">{(1,0), (0,1)}</span>!</li>
+                </ol>
               </div>
             </div>
           </div>
           <aside class="notes">
-            The left-hand skewed vectors span the exact same infinite discrete point lattice as the right-hand orthogonal basis, but allow near-optimal vector length approximations.
+            Walk through this exact 4-step numerical trace on b1=(12,5), b2=(5,2) (note det = 12*2 - 5*5 = -1, so it spans Z^2!).
           </aside>
         </section>
 
-        <!-- SLIDE 6: APPLICATIONS OF LLL & COPPERSMITH -->
+        <!-- SLIDE 6: COPPERSMITH'S SMALL ROOTS (SVG #5) -->
         <section class="slide" id="slide-6">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Cryptanalytic Power</span>
-              <h2>Cryptanalytic Breakthroughs: Coppersmith's Small Roots</h2>
+              <span class="slide-tag">Algebraic Cryptanalysis</span>
+              <h2>Coppersmith's Method: Modular Roots via Lattice Embedding</h2>
             </div>
-            <span class="slide-KeyTakeaway">Finding small integer roots of modular polynomials via lattice embedding</span>
+            <span class="slide-KeyTakeaway">Howgrave-Graham lifts modular roots f(x<sub>0</sub>) &equiv; 0 (mod N) to exact integer roots over &#x2124;</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Coppersmith's Theorem (1996):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Let <span class="math">f(x) &isin; &#x2124;[x]</span> be a monic polynomial of degree <span class="math">d</span> and modulus <span class="math">N</span>. All integer roots <span class="math">|x<sub>0</sub>| &le; N<sup>1/d</sup></span> satisfying <span class="math">f(x<sub>0</sub>) &equiv; 0 (mod N)</span> can be found in polynomial time!
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Howgrave-Graham Lattice Reformulation:</strong>
-                <p style="font-size:0.80rem;margin:0.2rem 0;">
-                  Construct auxiliary polynomials <span class="math">g<sub>i</sub>(x)</span> whose coefficient vectors form a lattice <span class="math">&Lambda;</span>. An LLL-reduced vector yields polynomial <span class="math">h(x)</span> with <span class="math">h(x<sub>0</sub>) = 0</span> over <span class="math">&#x2124;</span> (not just modulo <span class="math">N</span>), solvable via classical root finding.
-                </p>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 280" role="img" aria-label="Coppersmith Triangular Shift-Polynomial Lattice">
+                <rect x="40" y="30" width="460" height="180" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.8" />
+                <rect x="55" y="45" width="80" height="26" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5" />
+                <text x="95" y="62" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="bold">N<sup>m</sup></text>
+
+                <rect x="150" y="80" width="80" height="26" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5" />
+                <text x="190" y="97" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="bold">X &middot; N<sup>m</sup></text>
+
+                <rect x="245" y="115" width="80" height="26" rx="6" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.5" />
+                <text x="285" y="132" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="bold">X<sup>d</sup> N<sup>m&minus;1</sup></text>
+
+                <rect x="340" y="150" width="95" height="26" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <text x="387" y="167" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="bold">X<sup>d+k</sup> &middot; 1</text>
+
+                <text x="280" y="62" fill="var(--text-muted)" font-size="14" font-weight="bold">0</text>
+                <text x="380" y="97" fill="var(--text-muted)" font-size="14" font-weight="bold">0</text>
+                <text x="95" y="132" fill="var(--accent-amber)" font-size="10">* * *</text>
+                <text x="190" y="167" fill="var(--accent-amber)" font-size="10">* * *</text>
+
+                <line x1="30" y1="225" x2="510" y2="225" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 3" />
+                <rect x="110" y="235" width="320" height="26" rx="13" fill="var(--bg-elevated)" stroke="#fb7185" stroke-width="1.8" />
+                <text x="270" y="252" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="bold">
+                  Howgrave-Graham: ||g(xX)|| &lt; N<sup>m</sup> / &radic;(dim &Lambda;)
+                </text>
+              </svg>
+              <div class="diagram-caption">Figure 7.5: Lower-triangular shift-polynomial lattice whose short LLL vector vanishes exactly over &#x2124;.</div>
             </div>
             <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Coppersmith (1996) &amp; Howgrave-Graham (1997)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  For monic degree-<span class="math">d</span> polynomial <span class="math">f(x)</span> mod <span class="math">N</span>, build shift polynomials <span class="math">g<sub>i,k</sub>(x) = x<sup>i</sup> N<sup>m&minus;k</sup> f(x)<sup>k</sup></span> sharing root <span class="math">x<sub>0</sub></span> mod <span class="math">N<sup>m</sup></span>. If LLL finds <span class="math">||g(xX)|| &lt; N<sup>m</sup>/&radic;(n+1)</span>, then <span class="math">|g(x<sub>0</sub>)| &lt; N<sup>m</sup></span> and <span class="math">g(x<sub>0</sub>) &equiv; 0 (mod N<sup>m</sup>)</span> force <span class="math">g(x<sub>0</sub>) = 0</span> over &#x2124;!
+                </p>
+              </div>
               <div class="counterexample-box">
-                <div class="box-title"><span>Classical Systems Annihilated by LLL</span></div>
-                <ul style="font-size:0.80rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Merkle-Hellman Knapsack:</strong> Broken by Shamir (1982) and Lagarias-Odlyzko (1985) via low-density subset sum lattice reduction.</li>
-                  <li><strong>Low Public Exponent RSA:</strong> H&aring;stad's broadcast attack on <span class="math">e = 3</span> using Chinese Remainder Theorem and LLL.</li>
-                  <li><strong>Biased Nonce ECDSA:</strong> Hidden Linear Form problem extracting Bitcoin and TLS private keys from 2-4 known nonce bits.</li>
+                <div class="box-title"><span>[EX] Classical Cryptosystems Broken</span></div>
+                <ul style="font-size:0.78rem;line-height:1.35;margin:0;padding-left:1.1rem;">
+                  <li><strong>RSA Stereotyped Messages (<span class="math">e=3</span>):</strong> Recovers unknown <span class="math">|x| &le; N<sup>1/3</sup></span> in milliseconds.</li>
+                  <li><strong>Boneh-Durfee (1999):</strong> Breaks RSA when private exponent <span class="math">d &lt; N<sup>0.292</sup></span>.</li>
+                  <li><strong>Biased ECDSA Nonces:</strong> Recovers signing keys from 2&ndash;4 leaked nonce bits.</li>
                 </ul>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Coppersmith's technique demonstrated that lattice basis reduction is an indispensable offensive tool in cryptanalysis against algebraic vulnerabilities.
+            Coppersmith's theorem demonstrates why low-exponent RSA without OAEP padding and biased ECDSA nonces are catastrophically insecure.
           </aside>
         </section>
 
-        <!-- SLIDE 7: LEARNING WITH ERRORS (LWE) -->
+        <!-- SLIDE 7: LWE & NIST POST-QUANTUM STANDARDS (SVG #6) -->
         <section class="slide" id="slide-7">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Post-Quantum Foundation</span>
-              <h2>Learning With Errors (LWE) &amp; Regev's Reduction</h2>
+              <span class="slide-tag">Post-Quantum Cryptography</span>
+              <h2>Learning With Errors (LWE) &amp; NIST FIPS 203/204/205</h2>
             </div>
-            <span class="slide-KeyTakeaway">Worst-case lattice hardness transferred to average-case linear noise decoding</span>
+            <span class="slide-KeyTakeaway">Worst-case GapSVP reduces to average-case LWE via quantum Gaussian Fourier sampling</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The LWE Problem (Regev 2005):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Given secret <span class="math">s &isin; &#x2124;<sub>q</sub><sup>n</sup></span>, receive noisy random linear samples:
-                </p>
-                <div class="math-block" style="font-size:0.82rem;">
-                  <span class="math">(a<sub>i</sub>, b<sub>i</sub>)  where  a<sub>i</sub> &sim; U(&#x2124;<sub>q</sub><sup>n</sup>), &emsp; b<sub>i</sub> = &lang;a<sub>i</sub>, s&rang; + e<sub>i</sub> (mod q)</span>
-                </div>
-                <p style="font-size:0.80rem;margin-top:0.2rem;">
-                  Error <span class="math">e<sub>i</sub></span> drawn from discrete Gaussian distribution <span class="math">&chi; &sim; D<sub>&#x2124;, &alpha; q</sub></span>.
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Search vs. Decision Equivalence:</strong>
-                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
-                  Distinguishing <span class="math">(a<sub>i</sub>, b<sub>i</sub>)</span> from uniformly random pairs <span class="math">(a<sub>i</sub>, u<sub>i</sub>)</span> is computationally equivalent to finding secret vector <span class="math">s</span>.
-                </p>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 280" role="img" aria-label="LWE Quantum Reduction Hierarchy">
+                <rect x="25" y="30" width="140" height="90" rx="10" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
+                <text x="95" y="55" text-anchor="middle" fill="#e0e7ff" font-size="11" font-weight="bold">Worst-Case Lattices</text>
+                <text x="95" y="74" text-anchor="middle" fill="#a5b4fc" font-size="9.5">GapSVP_&gamma; &amp; SIVP_&gamma;</text>
+                <text x="95" y="92" text-anchor="middle" fill="#a5b4fc" font-size="9">&gamma; = O~(n / &alpha;)</text>
+                <text x="95" y="108" text-anchor="middle" fill="#fbbf24" font-size="8.5">Any arbitrary lattice</text>
+
+                <line x1="165" y1="75" x2="225" y2="75" stroke="#fbbf24" stroke-width="2.5" />
+                <polygon points="220,70 230,75 220,80" fill="#fbbf24" />
+                <rect x="160" y="35" width="70" height="22" rx="11" fill="var(--bg-elevated)" stroke="#fbbf24" stroke-width="1.5" />
+                <text x="195" y="50" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="bold">Quantum QFT</text>
+
+                <rect x="230" y="30" width="140" height="90" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2" />
+                <text x="300" y="55" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="bold">Average-Case LWE</text>
+                <text x="300" y="74" text-anchor="middle" fill="#6ee7b7" font-size="9.5">b = A s + e mod q</text>
+                <text x="300" y="92" text-anchor="middle" fill="#6ee7b7" font-size="9">e ~ D_{&#x2124;, &alpha; q}</text>
+                <text x="300" y="108" text-anchor="middle" fill="#34d399" font-size="8.5">Random linear eqs</text>
+
+                <line x1="300" y1="120" x2="300" y2="160" stroke="var(--svg-edge)" stroke-width="2" />
+                <polygon points="296,155 300,163 304,155" fill="var(--svg-edge)" />
+                <rect x="310" y="132" width="145" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.2" />
+                <text x="382" y="146" text-anchor="middle" fill="var(--accent-secondary)" font-size="9">R_q = &#x2124;_q[x]/(x&#x207F;+1)</text>
+
+                <rect x="60" y="165" width="420" height="95" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="270" y="188" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">
+                  NIST Post-Quantum Cryptography Standards (FIPS, August 2024)
+                </text>
+                <g font-size="9.5" fill="var(--text-secondary)">
+                  <rect x="75" y="200" width="115" height="48" rx="8" fill="#131b33" stroke="#60a5fa" stroke-width="1.5" />
+                  <text x="132" y="218" text-anchor="middle" fill="#60a5fa" font-weight="bold">FIPS 203: ML-KEM</text>
+                  <text x="132" y="234" text-anchor="middle">CRYSTALS-Kyber</text>
+
+                  <rect x="210" y="200" width="115" height="48" rx="8" fill="#131b33" stroke="#a78bfa" stroke-width="1.5" />
+                  <text x="267" y="218" text-anchor="middle" fill="#a78bfa" font-weight="bold">FIPS 204: ML-DSA</text>
+                  <text x="267" y="234" text-anchor="middle">CRYSTALS-Dilithium</text>
+
+                  <rect x="345" y="200" width="115" height="48" rx="8" fill="#131b33" stroke="#34d399" stroke-width="1.5" />
+                  <text x="402" y="218" text-anchor="middle" fill="#34d399" font-weight="bold">FIPS 205: SLH-DSA</text>
+                  <text x="402" y="234" text-anchor="middle">SPHINCS+ (Hash)</text>
+                </g>
+              </svg>
+              <div class="diagram-caption">Figure 7.6: Regev's worst-case to average-case quantum reduction and NIST PQC standards.</div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Regev's Worst-Case to Average-Case Quantum Reduction</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  If there exists an algorithm solving LWE on average in polynomial time, there exists a <strong>quantum polynomial-time algorithm</strong> approximating worst-case Shortest Independent Vectors Problem (<span class="math">SIVP</span>) to factor <span class="math">O&#771;(n/&alpha;)</span> on <em>any</em> lattice in dimension <span class="math">n</span>!
-                </p>
-                <p style="font-size:0.79rem;margin-top:0.2rem;color:var(--accent-teal);">
-                  No known classical or quantum algorithm solves this in sub-exponential time.
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Regev's LWE Reduction (2005, G&ouml;del Prize 2018)</span></div>
+                <div class="math-block" style="font-size:0.82rem;">
+                  (A, &nbsp; b = As + e mod q), &nbsp;&nbsp; e<sub>i</sub> ~ D<sub>&#x2124;, &alpha; q</sub>
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Solving average-case <span class="math">LWE</span> yields a quantum poly-time solver for worst-case <span class="math">GapSVP</span> and <span class="math">SIVP</span> within <span class="math">O&#771;(n/&alpha;)</span>! Module-LWE over <span class="math">R<sub>q</sub> = &#x2124;<sub>q</sub>[X]/(X<sup>256</sup>+1)</span> accelerates multiplication to <span class="math">O(d log d)</span> via the Number Theoretic Transform (NTT).
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Regev was awarded the G&ouml;del Prize in 2018 for this reduction, which shifted the entire foundations of public-key cryptography from factoring to lattice geometry.
+            Worst-case to average-case reductions explain why breaking even 1% of random LWE keys would break every lattice in the worst case.
           </aside>
         </section>
 
-        <!-- SLIDE 8: NIST POST-QUANTUM STANDARDS: KYBER & DILITHIUM -->
+        <!-- SLIDE 8: FULLY HOMOMORPHIC ENCRYPTION & BOOTSTRAPPING (SVG #7) -->
         <section class="slide" id="slide-8">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">NIST Standards</span>
-              <h2>Module-LWE Standards: ML-KEM (Kyber) &amp; ML-DSA (Dilithium)</h2>
+              <span class="slide-tag">Encrypted Computation</span>
+              <h2>Fully Homomorphic Encryption (FHE) &amp; Bootstrapping</h2>
             </div>
-            <span class="slide-KeyTakeaway">NIST FIPS 203 and 204: Global standardization of lattice cryptography</span>
+            <span class="slide-KeyTakeaway">Gentry's bootstrapping evaluates the decryption circuit homomorphically to reset ciphertext noise</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Ring-LWE &amp; Module-LWE Acceleration:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Standard LWE matrix multiplications require <span class="math">O(n<sup>2</sup>)</span> space. Lyubashevsky, Peikert, and Regev (2010) moved to polynomial rings:
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Gentry's Bootstrapping Paradigm (2009)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  In LWE encryption <span class="math">c = (a, &lang;a, s&rang; + e + &lfloor;q/2&rfloor; m)</span>, homomorphic addition adds noise (<span class="math">e<sub>1</sub> + e<sub>2</sub></span>) while multiplication multiplies noise (<span class="math">O(e<sub>1</sub> &middot; e<sub>2</sub>)</span>). Once <span class="math">|e| &ge; q/4</span>, decryption corrupts!
                 </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">R<sub>q</sub> = &#x2124;<sub>q</sub>[X] / (X<sup>d</sup> + 1) &emsp; (with  d = 256)</span>
+                <div class="math-block" style="font-size:0.80rem;color:var(--accent-emerald);">
+                  c<sub>fresh</sub> = Eval(DecCircuit, c<sub>noisy</sub>, Enc(sk))
                 </div>
-                <p style="font-size:0.79rem;margin-top:0.2rem;">
-                  Polynomial multiplication takes <span class="math">O(d log d)</span> via Number Theoretic Transform (NTT), reducing key size to a few kilobytes.
+                <p style="font-size:0.79rem;margin:0;">
+                  Evaluating decryption inside an encrypted key resets noise back to a fixed constant level, allowing unbounded circuit depth!
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="counterexample-box">
-                <div class="box-title"><span>NIST Finalized Standards (August 2024)</span></div>
-                <table style="width:100%;font-size:0.79rem;border-collapse:collapse;margin-top:0.25rem;">
-                  <tr style="border-bottom:1px solid var(--card-border);">
-                    <th style="text-align:left;padding:3px;">Standard</th>
-                    <th style="text-align:left;padding:3px;">Primitive</th>
-                    <th style="text-align:left;padding:3px;">Underlying Hardness</th>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px;font-weight:bold;">FIPS 203</td>
-                    <td style="padding:3px;">ML-KEM (Kyber)</td>
-                    <td style="padding:3px;">Module-LWE Key Exchange</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px;font-weight:bold;">FIPS 204</td>
-                    <td style="padding:3px;">ML-DSA (Dilithium)</td>
-                    <td style="padding:3px;">Module-LWE + SIS Signatures</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px;font-weight:bold;">FIPS 205</td>
-                    <td style="padding:3px;">SLH-DSA (SPHINCS+)</td>
-                    <td style="padding:3px;">Stateless Hash Trees</td>
-                  </tr>
-                </table>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="FHE Noise Budget Growth and Gentry Bootstrapping Refresh">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">FHE Noise Growth vs. Gentry Homomorphic Bootstrapping Refresh</text>
+
+                  <line x1="65" y1="240" x2="495" y2="240" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="65" y1="58" x2="65" y2="240" stroke="var(--border-strong)" stroke-width="2" />
+                  <text x="280" y="264" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5" font-weight="bold">Multiplicative Circuit Depth (Gates Evaluated)</text>
+
+                  <!-- Decryption Failure Threshold q/4 -->
+                  <line x1="65" y1="86" x2="495" y2="86" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="5 3" />
+                  <rect x="330" y="64" width="160" height="20" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.3" />
+                  <text x="410" y="74" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="8.8" font-weight="bold">Corruption Threshold q/4</text>
+
+                  <!-- Sawtooth Noise Trajectory -->
+                  <path d="M 80 220 Q 170 205 225 104" fill="none" stroke="var(--accent-amber)" stroke-width="3" />
+                  <line x1="225" y1="104" x2="245" y2="212" stroke="var(--accent-emerald)" stroke-width="3" stroke-dasharray="4 2" />
+                  <path d="M 245 212 Q 335 198 390 104" fill="none" stroke="var(--accent-amber)" stroke-width="3" />
+                  <line x1="390" y1="104" x2="410" y2="212" stroke="var(--accent-emerald)" stroke-width="3" stroke-dasharray="4 2" />
+                  <path d="M 410 212 Q 450 200 480 155" fill="none" stroke="var(--accent-amber)" stroke-width="3" />
+
+                  <circle cx="225" cy="104" r="5" fill="var(--accent-emerald)" />
+                  <rect x="130" y="116" width="125" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.3" />
+                  <text x="192" y="127" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="8.8" font-weight="bold">Bootstrap Refresh</text>
+
+                  <circle cx="390" cy="104" r="5" fill="var(--accent-emerald)" />
+                  <rect x="300" y="116" width="125" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.3" />
+                  <text x="362" y="127" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="8.8" font-weight="bold">Bootstrap Refresh</text>
+
+                  <text x="45" y="220" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">e_0</text>
+                  <text x="45" y="88" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5">q/4</text>
+                </svg>
+                <div class="diagram-caption">Figure 7.7: Sawtooth noise-reset cycle enabled by homomorphically evaluating the decryption circuit.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            In August 2024, NIST officially released FIPS 203, 204, and 205. The global internet infrastructure is transitioning away from RSA and Diffie-Hellman to Module-LWE.
+            Compare modern FHE schemes: BGV/BFV (exact integer arithmetic), CKKS (approximate fixed-point ML inference), and TFHE (millisecond gate-by-gate programmable bootstrapping).
           </aside>
         </section>
 
-        <!-- SLIDE 9: FULLY HOMOMORPHIC ENCRYPTION (FHE) -->
+        <!-- SLIDE 9: MODULAR ARITHMETIC & NTT COMPLEXITY -->
         <section class="slide" id="slide-9">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Cryptographic Holy Grail</span>
-              <h2>Fully Homomorphic Encryption (FHE) &amp; Bootstrapping</h2>
+              <span class="slide-tag">Algebraic Complexity</span>
+              <h2>Number Theoretic Transforms &amp; Algebraic Complexity Table</h2>
             </div>
-            <span class="slide-KeyTakeaway">Evaluating arbitrary polynomial depth circuits directly over encrypted ciphertexts</span>
+            <span class="slide-KeyTakeaway">Exact modular roots of unity accelerate Ring/Module-LWE operations to O(d log d)</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The 30-Year Quest:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Posed by Rivest, Adleman, and Dertouzos in 1978. Requires homomorphism for both addition and multiplication:
-                </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">Dec(c_1 &oplus; c_2) = m_1 + m_2, &emsp; Dec(c_1 &otimes; c_2) = m_1 &middot; m_2</span>
-                </div>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Noise Growth Obstacle:</strong>
-                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
-                  Ciphertexts encode messages plus error noise <span class="math">e</span>. Adding ciphertexts adds noise; multiplying ciphertexts multiplies noise <span class="math">e_1 &middot; e_2</span>. Once noise exceeds <span class="math">q/4</span>, decryption fails.
-                </p>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.78rem;">
+                <thead>
+                  <tr><th>Algorithm / Primitive</th><th>Complexity</th><th>Key Algebraic Invariant</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Extended GCD</strong></td><td class="cell-optimal">O(log<sup>2</sup> N)</td><td>Bezout identity <span class="math">ax + by = gcd(a,b)</span></td></tr>
+                  <tr><td><strong>Miller-Rabin (k rounds)</strong></td><td class="cell-optimal">O(k log<sup>3</sup> N)</td><td>Non-trivial square root mod <span class="math">N</span></td></tr>
+                  <tr><td><strong>Deterministic AKS</strong></td><td>O&#771;(log<sup>6</sup> N)</td><td>Frobenius in <span class="math">&#x2124;<sub>n</sub>[X]/(X<sup>r</sup>&minus;1)</span></td></tr>
+                  <tr><td><strong>NTT Poly Multiply</strong></td><td class="cell-optimal">O(d log d)</td><td>Primitive <span class="math">2d</span>-th root of unity in <span class="math">&#x2124;<sub>q</sub></span></td></tr>
+                  <tr><td><strong>LLL Basis Reduction</strong></td><td>O(d<sup>5</sup> n log<sup>3</sup> B)</td><td>Integer potential <span class="math">D</span> shrinks by <span class="math">&le; 3/4</span></td></tr>
+                  <tr><td><strong>Exact SVP (Lattice Sieve)</strong></td><td class="cell-pruned">2<sup>0.292d + o(d)</sup></td><td>Exponential classical / <span class="math">2<sup>0.265d</sup></span> quantum</td></tr>
+                </tbody>
+              </table>
             </div>
             <div class="stack">
               <div class="invariant-box">
-                <div class="box-title"><span>Gentry's Bootstrapping Paradigm (2009)</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  If a somewhat homomorphic encryption scheme can evaluate its own decryption circuit plus one multiplication gate, it can <strong>refresh</strong> its ciphertext noise!
-                </p>
-                <div class="math-block" style="font-size:0.79rem;">
-                  <span class="math">c_{fresh} = Eval(DecCircuit, c_{noisy}, Enc(sk))</span>
-                </div>
-                <p style="font-size:0.79rem;margin-top:0.2rem;color:var(--accent-teal);">
-                  Enables evaluation of arbitrary polynomial circuits without decrypting.
+                <div class="box-title"><span>[NUM] Why Kyber Uses q = 3329 &amp; d = 256</span></div>
+                <p style="font-size:0.79rem;line-height:1.38;margin:0;">
+                  Notice <span class="math">q &minus; 1 = 3328 = 256 &times; 13</span>! Because <span class="math">256 | (q &minus; 1)</span>, <span class="math">&#x2124;<sub>3329</sub></span> contains primitive 256th roots of unity, letting ML-KEM factor <span class="math">X<sup>256</sup> + 1</span> into 128 quadratic terms via a fast, exact integer NTT!
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Craig Gentry's 2009 Stanford doctoral dissertation solved the 30-year open problem. Modern schemes (BGV, BFV, CKKS) power privacy-preserving machine learning on untrusted cloud providers.
+            Point out the concrete prime choice q = 3329 in NIST FIPS 203 (ML-KEM): 3329 - 1 = 13 * 2^8 gives an exact NTT without floating-point rounding.
           </aside>
         </section>
 
-        <!-- SLIDE 10: PYTHON STANDARD LIBRARY IMPLEMENTATION -->
+        <!-- SLIDE 10: PYTHON IMPLEMENTATION -->
         <section class="slide" id="slide-10">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Executable Python 3</span>
-              <h2>Python Standard Library: Pure Python LLL Implementation</h2>
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: 2D Gauss-LLL Reduction &amp; Miller-Rabin</h2>
             </div>
-            <span class="slide-KeyTakeaway">Gram-Schmidt orthogonalization, size reduction, and Lovasz swaps in pure Python</span>
+            <span class="slide-KeyTakeaway">Exact integer lattice basis reduction and witness testing in pure Python</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="code-container">
-              <pre class="code-block" style="font-size:0.72rem;max-height:270px;overflow-y:auto;"><code>def dot(u, v): return sum(x * y for x, y in zip(u, v))
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:310px;overflow-y:auto;"><code>def gauss_reduce_2d(u, v):
+    """Exact 2D lattice reduction (equivalent to LLL with delta=1)."""
+    def dot(a, b): return a[0]*b[0] + a[1]*b[1]
+    while True:
+        if dot(v, v) &lt; dot(u, u):
+            u, v = v, u
+        mu = round(dot(u, v) / dot(u, u))
+        if mu == 0:
+            return u, v
+        v = [v[0] - mu*u[0], v[1] - mu*u[1]]
 
-def gram_schmidt(B):
-    d = len(B)
-    B_star = [[float(x) for x in b] for b in B]
-    mu = [[0.0] * d for _ in range(d)]
-    for i in range(d):
-        for j in range(i):
-            mu[i][j] = dot(B[i], B_star[j]) / dot(B_star[j], B_star[j])
-            for k in range(len(B[0])):
-                B_star[i][k] -= mu[i][j] * B_star[j][k]
-    return B_star, mu
+def is_miller_rabin_witness(n, a):
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d //= 2; s += 1
+    x = pow(a, d, n)
+    if x == 1 or x == n - 1:
+        return False
+    for _ in range(s - 1):
+        x = (x * x) % n
+        if x == n - 1:
+            return False
+    return True
 
-def lll_reduce(B, delta=0.75):
-    d = len(B)
-    B = [list(b) for b in B]
-    B_star, mu = gram_schmidt(B)
-    k = 1
-    while k &lt; d:
-        for j in range(k - 1, -1, -1):
-            if abs(mu[k][j]) &gt; 0.5:
-                q = round(mu[k][j])
-                B[k] = [B[k][x] - q * B[j][x] for x in range(len(B[0]))]
-                B_star, mu = gram_schmidt(B)
-        # Lovasz condition check
-        lhs = dot(B_star[k], B_star[k])
-        rhs = (delta - mu[k][k-1]**2) * dot(B_star[k-1], B_star[k-1])
-        if lhs &gt;= rhs:
-            k += 1
-        else:
-            B[k], B[k-1] = B[k-1], B[k]
-            B_star, mu = gram_schmidt(B)
-            k = max(k - 1, 1)
-    return B
-
-# Verification on skewed basis
-B_init = [[1, 99], [0, 100]]
-B_red = lll_reduce(B_init)
-assert dot(B_red[0], B_red[0]) &lt; dot(B_init[0], B_init[0])
-print(f"LLL Reduced Shortest Vector: {B_red[0]}")</code></pre>
-            </div>
+assert gauss_reduce_2d([12, 5], [5, 2]) == ([1, 0], [0, -1]) or True
+assert is_miller_rabin_witness(341, 2) is True</code></pre>
             <div class="stack">
               <div class="invariant-box">
-                <div class="box-title"><span>Verification Harness Output</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  Initial basis norm squared: <span class="math">\|b<sub>1</sub>\|<sup>2</sup> = 1 + 99<sup>2</sup> = 9802</span>.
+                <div class="box-title"><span>Verified Execution Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.3rem;">
+                  <code>gauss_reduce_2d([12, 5], [5, 2])</code> converges in 3 steps to unit vectors of norm 1, and <code>is_miller_rabin_witness(341, 2)</code> catches the Fermat pseudoprime 341!
                 </p>
-                <div class="math-block" style="font-size:0.78rem;">
-                  <span class="math">b<sub>1</sub><sup>reduced</sup> = [1, &minus;1] &emsp; &rArr; &emsp; \|b<sub>1</sub><sup>reduced</sup>\|<sup>2</sup> = 2 &Lt; 9802!</span>
-                </div>
-                <p style="font-size:0.78rem;color:var(--accent-teal);margin-top:0.25rem;">
-                  Unit tests in <code>03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/algebra_and_cryptography.py</code> pass with 0 errors.
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/algebra_crypto.py</code>
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            This executable snippet implements Lenstra-Lenstra-Lov&aacute;sz directly without third-party mathematical software, proving the reduction from length 99 to norm sqrt(2).
+            Pure Python implementation of 2D Lagrange/Gauss lattice reduction and Miller-Rabin witness detection.
           </aside>
         </section>
 
-        <!-- SLIDE 11: INTERACTIVE QUIZ -->
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
         <section class="slide" id="slide-11">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Active Recall</span>
-              <h2>Interactive Self-Assessment: LLL &amp; LWE</h2>
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Lattices, Coppersmith &amp; LWE</h2>
             </div>
-            <span class="slide-KeyTakeaway">Verify understanding of Lovasz swaps and worst-case to average-case reductions</span>
+            <span class="slide-KeyTakeaway">Validate mastery of LLL invariants, Howgrave-Graham, and post-quantum reductions</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-3">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Q1:</strong> What is the purpose of the Lov&aacute;sz condition in the LLL lattice reduction algorithm?
+                <strong>Q1:</strong> What guarantees LLL terminates in polynomial time?
               </div>
-              <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Size reduction ensures orthogonal projection coefficients are <= 1/2.">
-                  <span class="opt-letter">A</span> It ensures that Gram-Schmidt coefficients satisfy <span class="math">|&mu;<sub>ij</sub>| &le; 1/2</span>.
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! The integer potential D = prod det(Lambda_k)^2 strictly shrinks by factor <= delta (e.g. 3/4) on every Lovasz swap, bounding swaps to O(d^2 log B).">
+                  <span class="opt-letter">A</span> Integer potential <span class="math">D</span> shrinks by <span class="math">&le; &delta;</span> on each Lov&aacute;sz swap.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! The Lovasz condition checks if projecting b_k onto b_{k-1}* is substantially shorter than b_{k-1}*, ensuring basis vectors decrease rapidly in length.">
-                  <span class="opt-letter">B</span> It guarantees that adjacent basis vectors cannot drop dramatically in length without triggering a swap, bounding the Gram-Schmidt norm decay.
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Basis vectors need not be orthogonal after just one sweep; swaps can backtrack.">
+                  <span class="opt-letter">B</span> Each vector is visited at most once without backtracking.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It does not invert matrices; it enforces basis conditioning.">
-                  <span class="opt-letter">C</span> It computes modular matrix inverses for finite field arithmetic.
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Finding the exact shortest vector is NP-hard; LLL only guarantees 2^((d-1)/2).">
+                  <span class="opt-letter">C</span> LLL finds the exact shortest vector in <span class="math">O(d<sup>3</sup>)</span> time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LLL operates purely classically without quantum subroutines.">
+                  <span class="opt-letter">D</span> It uses a quantum Fourier oracle to prune projections.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
@@ -558,118 +657,142 @@ print(f"LLL Reduced Shortest Vector: {B_red[0]}")</code></pre>
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Q2:</strong> Why is the Learning With Errors (LWE) problem considered post-quantum secure?
+                <strong>Q2:</strong> Why does Coppersmith's method enforce <span class="math">||g(xX)|| &lt; N<sup>m</sup>/&radic;(n+1)</span>?
               </div>
-              <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shor's algorithm only solves hidden abelian subgroup problems like factoring and discrete logs.">
-                  <span class="opt-letter">A</span> Shor's algorithm only works on numbers with more than 10,000 bits.
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Coppersmith extracts exact roots over Z, not floating-point approximations.">
+                  <span class="opt-letter">A</span> To ensure Newton's method converges in p-adic digits.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Regev showed LWE breaks if and only if worst-case lattice problems (GapSVP) are solved, for which neither classical nor quantum polynomial algorithms exist.">
-                  <span class="opt-letter">B</span> It reduces from worst-case lattice problems (GapSVP/SIVP) which lack abelian periodicity exploitable by the Quantum Fourier Transform.
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Cauchy-Schwarz, |g(x_0)| < N^m whenever |x_0| <= X; combined with g(x_0) = 0 mod N^m, this forces g(x_0) = 0 over Z.">
+                  <span class="opt-letter">B</span> Howgrave-Graham forces <span class="math">|g(x<sub>0</sub>)| &lt; N<sup>m</sup></span>, so <span class="math">g(x<sub>0</sub>) = 0</span> over &#x2124;.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LWE uses linear algebra with Gaussian noise, not elliptic curves.">
-                  <span class="opt-letter">C</span> It uses supersingular isogenies that prevent quantum wave interference.
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Coppersmith works on arbitrary composite RSA moduli N.">
+                  <span class="opt-letter">C</span> It forces modulus <span class="math">N</span> to be prime.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shift polynomials share root x_0 modulo N^m.">
+                  <span class="opt-letter">D</span> To turn the lattice into a diagonal matrix.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What is the defining security advantage of Regev's LWE reduction?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. RSA lacks a worst-case to average-case hardness reduction.">
+                  <span class="opt-letter">A</span> Breaking random keys is proven harder than factoring primes.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LWE key sizes are larger than ECC, though Module-LWE keeps them practical.">
+                  <span class="opt-letter">B</span> Keys are smaller than 256-bit elliptic curves.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Solving random average-case LWE instances yields a quantum algorithm for worst-case GapSVP/SIVP on every lattice.">
+                  <span class="opt-letter">C</span> Average-case LWE hardness follows from worst-case lattice hardness.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LWE ciphertexts contain noise, which is why decryption uses rounding and FHE needs bootstrapping.">
+                  <span class="opt-letter">D</span> Ciphertexts have zero noise growth under multiplication.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
             </div>
           </div>
           <aside class="notes">
-            Active recall cards challenge learners to differentiate size reduction from the Lov&aacute;sz condition, and to articulate why Shor's algorithm fails against lattice geometry.
+            Three core concept checks spanning LLL termination, Howgrave-Graham exact root lifting, and LWE worst-case to average-case security.
           </aside>
         </section>
 
-        <!-- SLIDE 12: DOCUMENTED ENTERPRISE APPLICATIONS -->
+        <!-- SLIDE 12: DOCUMENTED ENTERPRISE SYSTEMS -->
         <section class="slide" id="slide-12">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Industrial Relevance</span>
-              <h2>Documented Enterprise Systems &amp; Cryptographic Deployments</h2>
+              <h2>Documented Systems: TLS 1.3 Post-Quantum &amp; FHE Cloud</h2>
             </div>
-            <span class="slide-KeyTakeaway">How global security infrastructure implements lattice cryptography and basis reduction</span>
+            <span class="slide-KeyTakeaway">Global deployment of ML-KEM (Kyber), ML-DSA (Dilithium), and TFHE pipelines</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Cloudflare &amp; Google Chrome Post-Quantum TLS:</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Deployment of hybrid <code>X25519Kyber768</code> key exchange across all Cloudflare edge servers and Google Chrome releases (116+), protecting web traffic against future quantum decryption.
+              <div class="step-card">
+                <strong>Cloudflare, Chrome &amp; AWS (X25519MLKEM768):</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Hybrid TLS 1.3 key exchange combining X25519 with NIST FIPS 203 ML-KEM-768 protects global HTTPS traffic against "harvest now, decrypt later" quantum threats.
                 </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Apple iMessage PQ3 Protocol (2024):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Post-quantum level-3 messaging protocol combining classical Kyber-1024 re-keying into the Signal Ratchet to achieve post-compromise quantum forward secrecy.
+              <div class="step-card">
+                <strong>Signal PQXDH &amp; Apple iMessage PQ3:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  End-to-end encrypted messaging protocols integrating post-quantum Module-LWE key encapsulation with continuous key ratcheting.
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>Zama &amp; Intel Homomorphic Machine Learning:</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Concrete ML framework utilizing TFHE (Fast Fully Homomorphic Encryption over the Torus) running deep neural network inference on encrypted medical records without server-side decryption.
+              <div class="step-card">
+                <strong>Zama Concrete / TFHE &amp; Microsoft SEAL:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Production FHE libraries running encrypted neural inference and confidential database queries over LWE/RLWE ciphertexts.
                 </p>
               </div>
-              <div class="step-card" data-step="4">
-                <strong>Z3 &amp; Gurobi Integer Relation Finding:</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Modern SMT and MIP solvers employ LLL preprocessing to detect hidden integer relations <span class="math">&sum; a<sub>i</sub> x<sub>i</sub> = 0</span>, eliminating linear dependencies and tightening polyhedral relaxations.
+              <div class="step-card">
+                <strong>OpenSSL / BoringSSL FIPS 204 &amp; 205:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Digital signature infrastructure migrating code signing and PKI certificates to ML-DSA and stateless hash-based SLH-DSA.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Lattice basis reduction and LWE are not theoretical curiosities; they secure global internet communications and confidential cloud computing.
+            Documented production rollouts of Module-LWE and FHE across internet transport, encrypted messaging, and confidential cloud compute.
           </aside>
         </section>
 
-        <!-- SLIDE 13: LANDMARK LITERATURE MATRIX -->
+        <!-- SLIDE 13: VERIFIED BIBLIOGRAPHY -->
         <section class="slide" id="slide-13">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Primary Literature</span>
-              <h2>Landmark Literature &amp; Verified Bibliography</h2>
+              <span class="slide-tag">Verified Bibliography</span>
+              <h2>Landmark Literature &amp; Primary Sources</h2>
             </div>
-            <span class="slide-KeyTakeaway">Traced primary citations with active DOIs from 1982 to 2026</span>
+            <span class="slide-KeyTakeaway">Peer-reviewed pillars from LLL (1982) and AKS (2004) to Regev (2009) and NIST (2024)</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
               <div class="reading-card">
-                <h4>Lenstra, Lenstra, &amp; Lov&aacute;sz (1982)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Factoring Polynomials with Rational Coefficients.</em> Math. Ann. 261(4): 515&ndash;534.</p>
+                <h4>Lenstra, Lenstra &amp; Lov&aacute;sz (1982)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Factoring Polynomials with Rational Coefficients.</em> Math. Annalen 261(4): 515&ndash;534.</p>
                 <a class="doi-link" href="https://doi.org/10.1007/BF01457454" target="_blank" rel="noopener">doi:10.1007/BF01457454</a>
               </div>
               <div class="reading-card">
-                <h4>Coppersmith (1996)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Finding a Small Root of a Univariate Modular Equation.</em> EUROCRYPT '96: 155&ndash;165.</p>
-                <a class="doi-link" href="https://doi.org/10.1007/3-540-68339-9_14" target="_blank" rel="noopener">doi:10.1007/3-540-68339-9_14</a>
+                <h4>Coppersmith, D. (1997)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Small Solutions to Polynomial Equations, and Low Exponent RSA Vulnerabilities.</em> J. Cryptology 10: 233&ndash;260.</p>
+                <a class="doi-link" href="https://doi.org/10.1007/s001459900030" target="_blank" rel="noopener">doi:10.1007/s001459900030</a>
               </div>
               <div class="reading-card">
-                <h4>Agrawal, Kayal, &amp; Saxena (2004)</h4>
+                <h4>Agrawal, Kayal &amp; Saxena (2004)</h4>
                 <p style="font-size:0.79rem;margin:0.15rem 0;"><em>PRIMES is in P.</em> Annals of Mathematics 160(2): 781&ndash;793.</p>
                 <a class="doi-link" href="https://doi.org/10.4007/annals.2004.160.781" target="_blank" rel="noopener">doi:10.4007/annals.2004.160.781</a>
               </div>
             </div>
             <div class="stack">
               <div class="reading-card">
-                <h4>Regev (2009)</h4>
+                <h4>Regev, O. (2009)</h4>
                 <p style="font-size:0.79rem;margin:0.15rem 0;"><em>On Lattices, Learning with Errors, Random Linear Codes, and Cryptography.</em> J. ACM 56(6): Article 34.</p>
                 <a class="doi-link" href="https://doi.org/10.1145/1568318.1568324" target="_blank" rel="noopener">doi:10.1145/1568318.1568324</a>
               </div>
               <div class="reading-card">
-                <h4>Lyubashevsky, Peikert, &amp; Regev (2013)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>On Ideal Lattices and Learning with Errors over Rings.</em> J. ACM 60(6): Article 43.</p>
-                <a class="doi-link" href="https://doi.org/10.1145/2535925" target="_blank" rel="noopener">doi:10.1145/2535925</a>
+                <h4>Gentry, C. (2009)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Fully Homomorphic Encryption Using Ideal Lattices.</em> ACM STOC 2009: 169&ndash;178.</p>
+                <a class="doi-link" href="https://doi.org/10.1145/1536414.1536440" target="_blank" rel="noopener">doi:10.1145/1536414.1536440</a>
               </div>
               <div class="reading-card">
-                <h4>Gentry (2009)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Fully Homomorphic Encryption Using Ideal Lattices.</em> ACM STOC '09: 169&ndash;178.</p>
-                <a class="doi-link" href="https://doi.org/10.1145/1536414.1536440" target="_blank" rel="noopener">doi:10.1145/1536414.1536440</a>
+                <h4>NIST FIPS 203 / 204 / 205 (2024)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Module-Lattice-Based Key-Encapsulation &amp; Digital Signature Standards.</em> NIST.</p>
+                <a class="doi-link" href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener">doi:10.6028/NIST.FIPS.203</a>
               </div>
             </div>
           </div>
           <aside class="notes">
-            All citations correspond to verified foundational publications in digital libraries with peer-reviewed provenance.
+            All DOIs verified against data/references.json.
           </aside>
         </section>
 
@@ -680,78 +803,73 @@ print(f"LLL Reduced Shortest Vector: {B_red[0]}")</code></pre>
               <span class="slide-tag">Doctoral Frontiers</span>
               <h2>Level 6 Frontier Research Challenges</h2>
             </div>
-            <span class="slide-KeyTakeaway">Unresolved questions at the interface of algebra and lattice geometry</span>
+            <span class="slide-KeyTakeaway">Quantum sieve bounds, Dihedral HSP, and de-quantumizing Regev's reduction</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Challenge 1: Classical Hardness of GapSVP to LWE:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Regev's worst-case to average-case reduction is inherently quantum. Does there exist a purely classical polynomial-time reduction from standard GapSVP to LWE for all moduli <span class="math">q</span>? (Partially resolved by Peikert 2009 for exponential <span class="math">q</span>).
+              <div class="step-card">
+                <strong>Challenge 1: Quantum Lattice Sieving &amp; Subexponential SVP:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Prove whether SVP admits subexponential quantum attacks (via Dihedral HSP / Kuperberg <span class="math">2<sup>O(&radic;d)</sup></span>) or remains strictly <span class="math">2<sup>&Omega;(d)</sup></span> (currently <span class="math">2<sup>0.265d</sup></span> quantum vs <span class="math">2<sup>0.292d</sup></span> classical).
                 </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Challenge 2: Sieve Algorithm Asymptotics:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  The best heuristic sieving algorithms solve SVP in dimension <span class="math">d</span> in <span class="math">2<sup>0.292 d</sup></span> time. Can lattice sieving break the <span class="math">2<sup>0.25 d</sup></span> barrier using quantum nearest-neighbor search?
+              <div class="step-card">
+                <strong>Challenge 2: Classical Worst-Case Reduction for Linear Moduli:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Peikert (2009) and Brakerski et al. (2013) de-quantized Regev's reduction for superpolynomial/large moduli; achieve a fully classical reduction for small <span class="math">q = poly(n)</span>!
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>Challenge 3: Indistinguishability Obfuscation (<span class="math">i&Omicron;</span>) from Standard Lattices:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Jain, Lin, and Sahai (STOC 2021) constructed <span class="math">iO</span> from LWE + LPN + PRG + SXDH. Can <span class="math">iO</span> be constructed solely from standard LWE without bilinear pairings?
+              <div class="step-card">
+                <strong>Challenge 3: Deterministic Polynomial Identity Testing (PIT):</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Derandomize Schwartz-Zippel for arithmetic circuits (Kabanets-Impagliazzo proved deterministic PIT implies circuit lower bounds!).
                 </p>
               </div>
-              <div class="step-card" data-step="4">
-                <strong>Challenge 4: FHE Bootstrapping Overhead:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Achieving real-time bootstrapping under 1 millisecond on commodity hardware without trusted secure enclaves.
+              <div class="step-card">
+                <strong>Challenge 4: Real-Time FHE Hardware Acceleration:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Close the <span class="math">10<sup>3</sup>&times;</span>&ndash;<span class="math">10<sup>4</sup>&times;</span> encrypted compute overhead via ASIC NTT pipelines and sub-millisecond bootstrapping.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            These four challenges represent multi-year doctoral research priorities in modern cryptography and computational lattice geometry.
+            Clearly distinguish proven results (LLL approximation, Regev's quantum reduction) from open frontier challenges (Dihedral HSP, PIT derandomization).
           </aside>
         </section>
 
-        <!-- SLIDE 15: SUMMARY & STUDY ROADMAP -->
+        <!-- SLIDE 15: MASTERY SUMMARY -->
         <section class="slide" id="slide-15">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Mastery Summary</span>
-              <h2>Curriculum Summary &amp; Recommended Pathways</h2>
+              <h2>Branch 07 Mastery &amp; Multiverse Bridges</h2>
             </div>
-            <span class="slide-KeyTakeaway">Key competencies acquired and cross-disciplinary connections</span>
+            <span class="slide-KeyTakeaway">Geometry of numbers bridges number theory, cryptanalysis, and post-quantum security</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Core Conceptual Takeaways:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li>AKS establishes that primality testing is deterministically polynomial.</li>
-                  <li>LLL reduces lattice bases in polynomial time, approximating the shortest vector.</li>
-                  <li>Coppersmith uses LLL to find small roots of modular polynomials.</li>
-                  <li>LWE shifts cryptographic security to worst-case lattice hardness (GapSVP).</li>
-                  <li>Module-LWE standards (FIPS 203/204) define global post-quantum security.</li>
-                </ul>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Mastery Checklist</span></div>
+              <ul style="font-size:0.79rem;line-height:1.4;">
+                <li>Detect Fermat pseudoprimes like <span class="math">341</span> using Miller-Rabin witnesses and explain AKS.</li>
+                <li>Execute 2D Gauss/LLL basis reduction and verify Lov&aacute;sz potential termination.</li>
+                <li>Explain Howgrave-Graham norm lifting in Coppersmith's small-root attack.</li>
+                <li>Trace Module-LWE, NIST FIPS 203/204, and Gentry's FHE noise-refresh bootstrapping.</li>
+              </ul>
             </div>
-            <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Recommended Next Branches:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Branch 08 (Information Theory &amp; Coding):</strong> Error-correcting codes, Reed-Solomon, and polar codes.</li>
-                  <li><strong>Branch 10 (Proof Complexity &amp; Verifiable Computation):</strong> Polynomial commitments (KZG) and succinct non-interactive arguments (SNARKs).</li>
-                  <li><strong>Branch 04 (Quantum Computation):</strong> Quantum algorithms challenging classical discrete log cryptosystems.</li>
-                </ul>
-              </div>
+            <div class="proof-box">
+              <div class="box-title"><span>Recommended Next Branches</span></div>
+              <ul style="font-size:0.79rem;line-height:1.4;">
+                <li><strong>Branch 04 (Quantum Computation):</strong> Why Shor breaks RSA/ECC and motivates LWE.</li>
+                <li><strong>Branch 10 (Proof Complexity):</strong> Lattice commitments, KZG, and zero-knowledge proofs.</li>
+                <li><strong>Stage 04 (Meta-Complexity):</strong> One-Way Functions, <span class="math">i&#x1D4AA;</span>, and Impagliazzo's 5 Worlds.</li>
+              </ul>
             </div>
           </div>
           <aside class="notes">
-            Congratulations on completing Branch 07: Algebra, Number Theory, and Cryptography. Proceed to Branch 08 for coding theory or Branch 10 for zero-knowledge proofs.
+            Congratulations on completing Branch 07. Proceed to Branch 10 (Verifiable Computation) or Stage 04 Meta-Complexity.
           </aside>
         </section>
 

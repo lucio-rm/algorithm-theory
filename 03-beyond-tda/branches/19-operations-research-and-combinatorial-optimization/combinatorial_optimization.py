@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import heapq
 import math
-from typing import Callable, FrozenSet, List, Sequence, Set, Tuple
+from typing import Callable, FrozenSet, List, Sequence, Set, Tuple, Union
 
 
 # ---------------------------------------------------------------------------
@@ -25,13 +25,35 @@ from typing import Callable, FrozenSet, List, Sequence, Set, Tuple
 # ---------------------------------------------------------------------------
 
 class SubmodularFunction:
-    def __init__(self, ground_set_size: int):
-        self.n = ground_set_size
+    def __init__(self, ground_set: Union[int, Sequence[int]]):
+        if isinstance(ground_set, int):
+            self.n = ground_set
+            self.ground_set = list(range(ground_set))
+        else:
+            self.ground_set = list(ground_set)
+            self.n = len(self.ground_set)
 
-    def __call__(self, s: FrozenSet[int]) -> float:
+    def evaluate(self, S: FrozenSet[int]) -> float:
+        if type(self).__call__ is not SubmodularFunction.__call__:
+            return self.__call__(S)
         raise NotImplementedError
 
-    def marginal_gain(self, s: FrozenSet[int], e: int) -> float:
+    def __call__(self, s: FrozenSet[int]) -> float:
+        if type(self).evaluate is not SubmodularFunction.evaluate:
+            return self.evaluate(s)
+        raise NotImplementedError
+
+    def marginal_gain(
+        self,
+        first: Union[FrozenSet[int], int],
+        second: Union[int, FrozenSet[int]],
+    ) -> float:
+        if isinstance(first, (set, frozenset)):
+            s = frozenset(first)
+            e = int(second)  # type: ignore[arg-type]
+        else:
+            e = int(first)
+            s = frozenset(second)  # type: ignore[arg-type]
         if e in s:
             return 0.0
         return self(s | {e}) - self(s)
@@ -40,10 +62,10 @@ class SubmodularFunction:
         """Brute-force verification of diminishing returns on small n <= 10."""
         if self.n > 10:
             return True
-        elements = list(range(self.n))
+        elements = list(self.ground_set)
         all_subsets: List[FrozenSet[int]] = []
         for i in range(1 << self.n):
-            subset = frozenset(e for e in elements if (i & (1 << e)))
+            subset = frozenset(elements[bit] for bit in range(self.n) if (i & (1 << bit)))
             all_subsets.append(subset)
         for s in all_subsets:
             for t in all_subsets:
@@ -62,11 +84,27 @@ class SetCoverageFunction(SubmodularFunction):
         super().__init__(len(sets))
         self.sets = [set(s) for s in sets]
 
-    def __call__(self, s: FrozenSet[int]) -> float:
+    def evaluate(self, S: FrozenSet[int]) -> float:
         covered: Set[int] = set()
-        for idx in s:
+        for idx in S:
             covered |= self.sets[idx]
         return float(len(covered))
+
+
+class FacilityLocationFunction(SubmodularFunction):
+    """Monotone submodular facility location f(S) = sum_{j in C} max_{i in S} v_{ij}."""
+
+    def __init__(self, valuation_matrix: Sequence[Sequence[float]]):
+        m = len(valuation_matrix)
+        super().__init__(m)
+        self.valuations = valuation_matrix
+        self.num_facilities = m
+        self.num_customers = len(valuation_matrix[0]) if m > 0 else 0
+
+    def evaluate(self, S: FrozenSet[int]) -> float:
+        if not S:
+            return 0.0
+        return sum(max(self.valuations[i][j] for i in S) for j in range(self.num_customers))
 
 
 # ---------------------------------------------------------------------------
@@ -79,12 +117,11 @@ def lovasz_extension(f: SubmodularFunction, x: Sequence[float]) -> Tuple[float, 
     """
     n = f.n
     indexed = sorted(range(n), key=lambda i: x[i], reverse=True)
-    pi = indexed
     grad = [0.0] * n
     current_set: Set[int] = set()
     prev_val = f(frozenset())
-    for idx in pi:
-        current_set.add(idx)
+    for idx in indexed:
+        current_set.add(f.ground_set[idx])
         curr_val = f(frozenset(current_set))
         gain = curr_val - prev_val
         grad[idx] = gain
@@ -103,9 +140,9 @@ def greedy_submodular_maximization(
     k: int
 ) -> Tuple[FrozenSet[int], float]:
     current_set: Set[int] = set()
-    remaining = set(range(f.n))
+    remaining = set(f.ground_set)
     for _ in range(min(k, f.n)):
-        best_e = -1
+        best_e: Union[int, None] = None
         best_gain = -float("inf")
         curr_frozen = frozenset(current_set)
         for e in remaining:
@@ -113,7 +150,7 @@ def greedy_submodular_maximization(
             if gain > best_gain:
                 best_gain = gain
                 best_e = e
-        if best_e == -1 or best_gain <= 0.0:
+        if best_e is None or best_gain <= 0.0:
             break
         current_set.add(best_e)
         remaining.remove(best_e)
@@ -129,7 +166,7 @@ def lazy_greedy_submodular_maximization(
     evaluations = 0
     pq: List[Tuple[float, int, int]] = []
     curr_frozen = frozenset()
-    for e in range(f.n):
+    for e in f.ground_set:
         gain = f.marginal_gain(curr_frozen, e)
         evaluations += 1
         heapq.heappush(pq, (-gain, e, 0))

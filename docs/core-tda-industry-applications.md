@@ -470,7 +470,7 @@ The table below summarizes how the nine Core Theory of Algorithms (TDA) paradigm
     Given candidate facility sites $F$ with opening costs $f_i$ and client demand locations $D$ with connection costs $c_{ij}$ satisfying the metric triangle inequality ($c_{ij} \le c_{ik} + c_{kj}$):
     $$\min \sum_{i \in F} f_i y_i + \sum_{j \in D} \sum_{i \in F} c_{ij} x_{ij} \quad \text{s.t.} \quad \sum_{i \in F} x_{ij} = 1, \quad x_{ij} \le y_i, \quad y_i, x_{ij} \in \{0, 1\}$$
   - *Approximation Algorithms*:
-    - *Jain-Vazirani Primal-Dual Schema*: Achieves a factor-3 approximation in $\mathcal{O}((F + D)^2 \log(F + D))$ by growing dual dual balls until economic costs are fully paid.
+    - *Jain-Vazirani Primal-Dual Schema*: Achieves a factor-3 approximation in $\mathcal{O}((F + D)^2 \log(F + D))$ by growing dual balls until economic costs are fully paid.
     - *Local Search*: Shifts facilities iteratively, achieving a $1 + \sqrt{2} \approx 2.414$ approximation factor.
 - **Production SLA & Performance Bounds**:
   - Guarantees $>95\%$ of target metro enterprise users reside within $<10\ \text{ms}$ network latency of an edge zone while staying within quarterly CapEx constraints.
@@ -608,3 +608,13 @@ When bridging theoretical algorithms to production infrastructure, asymptotic co
 18. **Pugh, W.** (1990). *Skip Lists: A Probabilistic Alternative to Balanced Trees*. Communications of the ACM, 33(6), 668–676.
 19. **Karger, D. R.** (1993). *Global Min-cuts in RNC, and Other Ramifications of a Simple Min-Cut Algorithm*. Proceedings of the 4th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA '93), 21–30.
 20. **Musser, D. R.** (1997). *Introspective Sorting and Selection Algorithms*. Software: Practice and Experience, 27(8), 983–993.
+
+---
+
+## 12. Pure-Python Integrative Capstone Cross-References
+
+For hands-on systems implementations built strictly with the Python 3 standard library (zero external dependencies), see [`workspace/projects/README.md`](../workspace/projects/README.md) and [`docs/industry-applications.md`](industry-applications.md):
+- **Linear Programming & Network Matching (`Topics 05, 06`)**: [`workspace/projects/02-dispatch-pacing/`](../workspace/projects/02-dispatch-pacing/) (Hungarian bipartite matching + primal-dual online pacing).
+- **Backtracking / SAT & Exact Simplex (`Topics 03, 05, 07`)**: [`workspace/projects/04-smt-solver/`](../workspace/projects/04-smt-solver/) (CDCL + exact rational Simplex LRA).
+- **Randomized Algorithms & Sketches (`Topic 09`)**: [`workspace/projects/01-stream-telemetry/`](../workspace/projects/01-stream-telemetry/) and [`workspace/projects/07-randnla-sketch-engine/`](../workspace/projects/07-randnla-sketch-engine/).
+- **Approximation & Spectral Cuts (`Topics 08, 09`)**: [`workspace/projects/05-spectral-graph-partitioner/`](../workspace/projects/05-spectral-graph-partitioner/) (Cheeger sweep cuts + Goemans–Williamson Max-Cut).

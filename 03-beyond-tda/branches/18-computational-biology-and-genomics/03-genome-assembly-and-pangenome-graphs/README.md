@@ -1,7 +1,7 @@
 # Sub-Branch 18.3: Genome Assembly and Pangenome Graphs
 
-> **Parent Treatise**: [Branch 18 Monograph](../../18-computational-biology-and-genomics.md) | [Branch Folder](../README.md)  
-> **Companion Modules**: [`computational_genomics.py`](../computational_genomics.py) (`DeBruijnAssembler`, `VariationGraph`)  
+> **Parent Treatise**: [Branch 18 Monograph](../README.md)  
+> **Companion Module**: [`computational_biology.py`](../computational_biology.py) (`DeBruijnGraph`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 6, 7) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 
 ---

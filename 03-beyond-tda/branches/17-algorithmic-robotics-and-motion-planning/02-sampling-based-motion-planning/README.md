@@ -1,6 +1,6 @@
 # Sub-Branch 17.2: Sampling-Based Motion Planning (PRM, RRT, RRT*)
 
-> **Parent Treatise**: [Branch 17 Monograph](../../17-algorithmic-robotics-and-motion-planning.md) | [Branch Folder](../README.md)  
+> **Parent Treatise**: [Branch 17 Monograph](../README.md)  
 > **Companion Modules**: [`robotics_motion_planning.py`](../robotics_motion_planning.py) (`RRT`, `RRTStar`, `KDTree`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 3, 4, 5) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 

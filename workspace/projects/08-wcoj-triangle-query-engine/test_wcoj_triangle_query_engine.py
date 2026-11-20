@@ -142,6 +142,47 @@ class TestProject08WCOJ(unittest.TestCase):
         self.assertAlmostEqual(cover["S"], 0.5, places=4)
         self.assertAlmostEqual(cover["T"], 0.5, places=4)
 
+    def test_empty_relations_and_single_edge_boundary(self) -> None:
+        """Verify empty relations and single-edge disjoint relations return [] with 0 intermediates."""
+        w_empty, wm_empty = p08.triangle_query_wcoj([], [(1, 2)], [(1, 2)])
+        b_empty, bm_empty = p08.triangle_query_binary_hash([], [(1, 2)], [(1, 2)])
+        self.assertEqual(w_empty, [])
+        self.assertEqual(b_empty, [])
+        self.assertEqual(wm_empty.intermediate_tuples_materialized, 0)
+        self.assertEqual(bm_empty.intermediate_tuples_materialized, 0)
+
+        w_all_empty, wm_all_empty = p08.triangle_query_wcoj([], [], [])
+        self.assertEqual(w_all_empty, [])
+        self.assertEqual(wm_all_empty.intermediate_tuples_materialized, 0)
+
+        # Single-tuple disjoint relations
+        w_disjoint, wm_disjoint = p08.triangle_query_wcoj([(1, 2)], [(3, 4)], [(5, 6)])
+        b_disjoint, _ = p08.triangle_query_binary_hash([(1, 2)], [(3, 4)], [(5, 6)])
+        self.assertEqual(w_disjoint, [])
+        self.assertEqual(b_disjoint, [])
+        self.assertEqual(wm_disjoint.intermediate_tuples_materialized, 0)
+
+    def test_self_loops_and_duplicate_tuples_deduplication(self) -> None:
+        """Verify SortedRelationTrie deduplicates duplicate edges and evaluates self-loop triangles (v,v,v)."""
+        raw_edges = [
+            (7, 7),
+            (7, 7),
+            (7, 7),
+            (1, 2),
+            (1, 2),
+            (2, 3),
+            (1, 3),
+        ]
+        trie = p08.SortedRelationTrie("E", ["A", "B"], raw_edges)
+        self.assertEqual(trie.cardinality, 4)
+
+        w_res, w_m = p08.triangle_query_wcoj(raw_edges, raw_edges, raw_edges)
+        b_res, _ = p08.triangle_query_binary_hash(raw_edges, raw_edges, raw_edges)
+        self.assertEqual(w_m.intermediate_tuples_materialized, 0)
+        self.assertEqual(set(w_res), {(7, 7, 7), (1, 2, 3)})
+        self.assertEqual(len(w_res), 2)
+        self.assertEqual(set(w_res), set(b_res))
+
 
 if __name__ == "__main__":
     unittest.main()

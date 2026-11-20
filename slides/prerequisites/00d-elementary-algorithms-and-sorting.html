@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 00D: Elementary Algorithms &amp; Sorting — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 0 · Prerequisites · 00.4</span>
+        <span class="deck-title-bar">Lecture 00D: Elementary Algorithms, Sorting &amp; Lower Bounds</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage 0 · Prerequisites · Module 00.4</span>
+          <h1>Binary Search, Sorting Paradigms &amp; Information-Theoretic Lower Bounds</h1>
+          <p class="lecture-subtitle">
+            Rigorous invariants for monotone-predicate binary search, comparison sorting algorithms, the &Omega;(n log n) decision-tree proof, stability, linear-time Radix/Counting sorts, and O(n log k) streaming selection.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Predicate Binary Search</h4>
+              <p>First-true / last-true half-open invariants, overflow-safe midpoints, and unimodal peak localization.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Sorting &amp; Lower Bounds</h4>
+              <p>Insertion O(n+I), Merge &Theta;(n log n), Hoare Quicksort, Heapsort, and Stirling's &Omega;(n log n) tree proof.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Non-Comparative &amp; Top-K</h4>
+              <p>Counting Sort, LSD Radix Sort stability induction, Bucket Sort, Quickselect, and O(k)-space streaming heaps.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Lecture 00D aligns with Module 00.4 (`00-prerequisites/elementary-algorithms/`). Note how comparison lower bounds mark our very first information-theoretic barrier before entering Stage I!
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: BINARY SEARCH ON MONOTONE PREDICATES (SVG #1) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Searching &amp; Invariants</span>
+              <h2>Binary Search on Monotone Predicates &amp; Unimodal Peaks</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Maintain half-open invariant P(lo-1)=False, P(hi)=True to eliminate off-by-one bugs</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>First-True Monotone Template</span></div>
+                <p style="font-size:0.79rem;line-height:1.38;margin-bottom:0.25rem;">
+                  Suppose predicate P : [0..n) &rarr; {F, T} is monotone (F, &hellip;, F, T, &hellip;, T). Initialize <code>lo = 0, hi = n</code>:
+                </p>
+                <p style="font-size:0.78rem;margin:0;">
+                  Midpoint <code>mid = lo + (hi - lo) // 2</code>. If P(mid) is True &rArr; <code>hi = mid</code>; else <code>lo = mid + 1</code>. Loop stops at <strong>lo == hi</strong> = first index where P holds!
+                </p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>Binary Search on the Answer</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Turns optimization ("minimize max load X") into decision ("can load &le; X finish?"), solving scheduling, capacity scaling, and parametric flows in O(T<sub>check</sub> log Range)!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Monotone Predicate Partition and Half-Open Binary Search Invariant">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="30" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Monotone Predicate P(i): P(0..lo-1) = F, P(hi..n-1) = T</text>
+
+                <rect x="34" y="64" width="52" height="44" fill="rgba(244,63,94,0.16)" stroke="var(--accent-rose)" />
+                <text x="60" y="90" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">F</text>
+                <rect x="88" y="64" width="52" height="44" fill="rgba(244,63,94,0.16)" stroke="var(--accent-rose)" />
+                <text x="114" y="90" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">F</text>
+                <rect x="142" y="64" width="52" height="44" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="168" y="90" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">?</text>
+                <rect x="196" y="64" width="52" height="44" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="222" y="90" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">mid</text>
+                <rect x="250" y="64" width="52" height="44" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="276" y="90" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">?</text>
+                <rect x="304" y="64" width="52" height="44" fill="rgba(16,185,129,0.18)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="330" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">T</text>
+                <rect x="358" y="64" width="52" height="44" fill="rgba(16,185,129,0.18)" stroke="var(--accent-emerald)" />
+                <text x="384" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">T</text>
+                <rect x="412" y="64" width="52" height="44" fill="rgba(16,185,129,0.18)" stroke="var(--accent-emerald)" />
+                <text x="438" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">T</text>
+
+                <text x="168" y="132" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">&uarr; lo</text>
+                <text x="222" y="132" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">&uarr; mid</text>
+                <text x="330" y="132" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">&uarr; hi (sentinel n)</text>
+
+                <rect x="52" y="160" width="436" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                <text x="270" y="184" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Variant (hi - lo) shrinks strictly by &ge; &frac12; every iteration!</text>
+                <text x="270" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="9">Peak finding in unimodal array: P(i) := (A[i] &gt; A[i+1]) is monotone F..F T..T!</text>
+              </svg>
+              <div class="diagram-caption">Figure 00D.1: Half-open [lo, hi) invariant handles empty answers (lo == n) without boundary hacks.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Mention the classic overflow bug `(lo + hi) // 2` in 32-bit C/Java languages vs `lo + (hi - lo) // 2` (Joshua Bloch, 2006).
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: COMPARATIVE SORTING PARADIGMS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Comparison Sorts</span>
+              <h2>Insertion, Merge, Quicksort &amp; Heapsort Trade-offs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">No single comparative sort simultaneously dominates worst-case, space, stability, and cache</span>
+          </div>
+          <div class="slide-body">
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.76rem;">
+                <thead><tr><th>Algorithm</th><th>Best / Avg / Worst</th><th>Aux Space</th><th>Stable?</th><th>Key Structural Property</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Insertion Sort</strong></td><td>O(n) / O(n<sup>2</sup>) / O(n<sup>2</sup>)</td><td>O(1)</td><td>Yes</td><td>Exactly O(n + I) where I = inversion count!</td></tr>
+                  <tr><td><strong>Merge Sort</strong></td><td>&Theta;(n log n) always</td><td>O(n)</td><td>Yes</td><td>Optimal external/linked-list sort; Timsort hybrid</td></tr>
+                  <tr><td><strong>Quicksort (Rand/Hoare)</strong></td><td>O(n log n) exp / O(n<sup>2</sup>) worst</td><td>O(log n) stack</td><td>No</td><td>Fastest in-cache inner loop; Introsort falls back</td></tr>
+                  <tr><td><strong>Heapsort</strong></td><td>&Theta;(n log n) always</td><td>O(1) in-place</td><td>No</td><td>Worst-case O(n log n) + O(1) space (slower cache)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Real industrial runtimes (Python Timsort, C++ std::sort Introsort) hybridize these: Insertion Sort on small blocks (&le; 32) plus Merge/Quicksort+Heapsort fallback.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: DECISION TREE & OMEGA(n log n) LOWER BOUND (SVG #2) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Information-Theoretic Lower Bound</span>
+              <h2>The Decision-Tree Proof of &Omega;(n log n) Comparison Sorting</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Distinguishing all n! permutations with binary comparisons needs height &ge; log&#x2082;(n!)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Theorem (Comparison Lower Bound)</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.25rem;">
+                  Any deterministic comparison sort on n distinct keys corresponds to a binary decision tree whose leaves identify each of the <strong>n!</strong> permutations:
+                </p>
+                <div class="math-block" style="font-size:0.83rem;">
+                  2<sup>h</sup> &ge; L &ge; n! &rArr; h &ge; log<sub>2</sub>(n!) = &Omega;(n log n)
+                </div>
+                <p style="font-size:0.78rem;margin:0;">
+                  By Stirling (or dropping half the terms: n! &ge; (n/2)<sup>n/2</sup>), log<sub>2</sub>(n!) &ge; (n/2) log<sub>2</sub>(n/2) = <strong>&Omega;(n log n)</strong>! Even randomized algorithms average &Omega;(n log n) by Yao's principle. &blacksquare;
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Binary Decision Tree for n=3 Sorting Permutations">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Decision Tree for n = 3 (Must Have &ge; 3! = 6 Leaves)</text>
+
+                <rect x="210" y="42" width="120" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="270" y="60" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">a&#x2081; &le; a&#x2082; ?</text>
+
+                <line x1="230" y1="70" x2="135" y2="108" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <line x1="310" y1="70" x2="405" y2="108" stroke="var(--accent-rose)" stroke-width="1.8" />
+                <text x="168" y="88" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Yes</text>
+                <text x="368" y="88" fill="var(--accent-rose)" font-size="9" font-weight="bold">No</text>
+
+                <rect x="80" y="108" width="110" height="26" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" />
+                <text x="135" y="125" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">a&#x2082; &le; a&#x2083; ?</text>
+                <rect x="350" y="108" width="110" height="26" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" />
+                <text x="405" y="125" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">a&#x2081; &le; a&#x2083; ?</text>
+
+                <line x1="108" y1="134" x2="62" y2="180" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="162" y1="134" x2="205" y2="180" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="378" y1="134" x2="335" y2="180" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="432" y1="134" x2="478" y2="180" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                <rect x="24" y="180" width="76" height="26" rx="5" fill="rgba(16,185,129,0.15)" stroke="var(--accent-emerald)" />
+                <text x="62" y="197" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">[a1,a2,a3]</text>
+                <rect x="155" y="180" width="96" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-amber)" />
+                <text x="203" y="197" text-anchor="middle" fill="var(--accent-amber)" font-size="9">a&#x2081;&le;a&#x2083;? &rarr; 2 leaves</text>
+                <rect x="296" y="180" width="78" height="26" rx="5" fill="rgba(16,185,129,0.15)" stroke="var(--accent-emerald)" />
+                <text x="335" y="197" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">[a2,a1,a3]</text>
+                <rect x="430" y="180" width="96" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-amber)" />
+                <text x="478" y="197" text-anchor="middle" fill="var(--accent-amber)" font-size="9">a&#x2082;&le;a&#x2083;? &rarr; 2 leaves</text>
+
+                <text x="270" y="236" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Height h &ge; &lceil;log&#x2082;(6)&rceil; = 3 worst-case comparisons for n = 3!</text>
+              </svg>
+              <div class="diagram-caption">Figure 00D.2: Any comparison model binary tree sorting n elements must reach at least n! distinct leaves.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Crucial caveat: this lower bound ONLY restricts pairwise-comparison black boxes! Integer-key / digit-inspection models can break &Omega;(n log n)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: QUICKSORT PARTITION & RANDOMIZED ANALYSIS (SVG #3) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Partition Invariants</span>
+              <h2>Lomuto vs. Hoare Partition &amp; Randomized Quicksort</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Hoare performs ~3&times; fewer swaps and avoids O(n&sup2;) on duplicate arrays</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Two-Pointer Hoare Invariant</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin:0;">
+                  Advance i while A[i] &lt; pivot; retreat j while A[j] &gt; pivot; swap until i &ge; j. Guarantees A[lo..j] &le; pivot &le; A[j+1..hi]. Notice <strong>equal keys stop both pointers</strong>, keeping splits balanced when all elements are identical (where naive Lomuto degrades to O(n<sup>2</sup>)!)
+                </p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>Expected Comparisons &le; 2n ln n</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  With random pivot, ranks i &lt; j are compared iff i or j is chosen first among {i..j}, with probability <strong>2 / (j &minus; i + 1)</strong>! Summing via linearity gives E[C] &asymp; 1.386 n log<sub>2</sub> n.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Hoare Two-Pointer Partition Invariant Regions">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="30" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Hoare Partition Invariant (Pivot = 5)</text>
+
+                <rect x="44" y="68" width="140" height="48" rx="6" fill="rgba(16,185,129,0.16)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="114" y="96" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">&le; 5  (2, 1, 4)</text>
+
+                <rect x="188" y="68" width="164" height="48" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4,3" />
+                <text x="270" y="96" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Unscanned [i .. j]</text>
+
+                <rect x="356" y="68" width="140" height="48" rx="6" fill="rgba(96,165,250,0.16)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="426" y="96" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">&ge; 5  (9, 7, 8)</text>
+
+                <text x="188" y="142" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">&uarr; i scans right</text>
+                <text x="352" y="142" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">&uarr; j scans left</text>
+
+                <rect x="52" y="168" width="436" height="68" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                <text x="270" y="192" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Always recurse smaller partition first + tail-call loop larger &rArr; O(log n) worst stack!</text>
+                <text x="270" y="214" text-anchor="middle" fill="var(--svg-text)" font-size="9">All-equal array [5,5,5,5]: pointers meet at exact midpoint j = n/2 &rArr; O(n log n)!</text>
+              </svg>
+              <div class="diagram-caption">Figure 00D.3: Hoare's symmetric scan maintains <= pivot on the left and >= pivot on the right.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Remember tail-recursion optimization: recursing on the smaller subarray guarantees stack space never exceeds O(log n) even on an adversarial O(n^2) input!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: STABILITY & NON-COMPARATIVE LINEAR SORTING (SVG #4) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Linear-Time Sorting</span>
+              <h2>Stability, Counting Sort &amp; LSD Radix Sort Induction</h2>
+            </div>
+            <span class="slide-KeyTakeaway">LSD Radix Sort works ONLY because each digit pass uses a strictly stable subroutine</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Stability Induction Proof for LSD Radix Sort</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.25rem;">
+                  Suppose passes 1..t&minus;1 already sorted items by their t&minus;1 least significant digits. Pass t applies a <strong>stable</strong> Counting Sort on digit t:
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; If keys differ at digit t, pass t orders them correctly.</li>
+                  <li>&bull; If keys tie at digit t, <strong>stability preserves</strong> their already-correct ordering from lower digits 1..t&minus;1! &blacksquare;</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Complexity &amp; Optimal Base</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  With d digits in base b, runtime is <strong>O(d(n + b))</strong>. Choosing b = n for w-bit integers gives d = w / log<sub>2</sub> n &rArr; <strong>O(n)</strong> whenever keys fit in O(log n) bits!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="LSD Radix Sort Stable Multi-Pass Trace">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">LSD Radix Trace (3 Digits, Stable Counting Sort Each Pass)</text>
+
+                <rect x="24" y="48" width="96" height="156" rx="8" fill="var(--bg-elevated)" stroke="var(--svg-edge)" />
+                <text x="72" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-weight="bold">Input</text>
+                <text x="72" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="10">329</text>
+                <text x="72" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10">457</text>
+                <text x="72" y="148" text-anchor="middle" fill="var(--svg-text)" font-size="10">657</text>
+                <text x="72" y="174" text-anchor="middle" fill="var(--svg-text)" font-size="10">355</text>
+
+                <line x1="120" y1="126" x2="148" y2="126" stroke="var(--accent-teal)" stroke-width="2" />
+                <rect x="148" y="48" width="104" height="156" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" />
+                <text x="200" y="68" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Pass 1 (1s)</text>
+                <text x="200" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="10">35<tspan fill="var(--accent-teal)" font-weight="bold">5</tspan></text>
+                <text x="200" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10">45<tspan fill="var(--accent-teal)" font-weight="bold">7</tspan></text>
+                <text x="200" y="148" text-anchor="middle" fill="var(--svg-text)" font-size="10">65<tspan fill="var(--accent-teal)" font-weight="bold">7</tspan></text>
+                <text x="200" y="174" text-anchor="middle" fill="var(--svg-text)" font-size="10">32<tspan fill="var(--accent-teal)" font-weight="bold">9</tspan></text>
+
+                <line x1="252" y1="126" x2="280" y2="126" stroke="var(--accent-amber)" stroke-width="2" />
+                <rect x="280" y="48" width="104" height="156" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" />
+                <text x="332" y="68" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Pass 2 (10s)</text>
+                <text x="332" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="10">3<tspan fill="var(--accent-amber)" font-weight="bold">2</tspan>9</text>
+                <text x="332" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10">3<tspan fill="var(--accent-amber)" font-weight="bold">5</tspan>5</text>
+                <text x="332" y="148" text-anchor="middle" fill="var(--svg-text)" font-size="10">4<tspan fill="var(--accent-amber)" font-weight="bold">5</tspan>7</text>
+                <text x="332" y="174" text-anchor="middle" fill="var(--svg-text)" font-size="10">6<tspan fill="var(--accent-amber)" font-weight="bold">5</tspan>7</text>
+
+                <line x1="384" y1="126" x2="412" y2="126" stroke="var(--accent-emerald)" stroke-width="2" />
+                <rect x="412" y="48" width="104" height="156" rx="8" fill="rgba(16,185,129,0.14)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="464" y="68" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Pass 3 (100s)</text>
+                <text x="464" y="96" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">329</text>
+                <text x="464" y="122" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">355</text>
+                <text x="464" y="148" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">457</text>
+                <text x="464" y="174" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">657</text>
+
+                <text x="270" y="236" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">329 before 355 at Pass 3 ONLY because Pass 3 is stable on digit '3'!</text>
+              </svg>
+              <div class="diagram-caption">Figure 00D.4: Reverse-scanning Counting Sort preserves relative order among tied digits in O(n + b).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why Counting Sort iterates backwards `for x in reversed(arr)` when placing into output: forward iteration reverses equal keys and breaks Radix Sort!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: BUCKET SORT & SELECTION (QUICKSELECT VS STREAMING TOP-K) (SVG #5) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Linear Selection &amp; Streaming</span>
+              <h2>Quickselect O(n) vs. Streaming Top-K with Min-Heap O(n log k)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Do not sort n elements to find the median or top-k items</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Quickselect &amp; Bucket Sort</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.25rem;">
+                  <strong>Quickselect:</strong> Recurse into only ONE side of the partition &rArr; T(n) = T(3n/4) + O(n) = <strong>O(n) expected</strong> (or O(n) worst-case via Median-of-Medians!).<br/>
+                  <strong>Bucket Sort:</strong> n uniform keys in [0, 1) across n buckets give E[&Sigma; B<sub>i</sub><sup>2</sup>] = &Theta;(n)!
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Streaming Top-K in O(k) Memory</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Maintain a <strong>Min-Heap of size k</strong> containing the k largest elements seen so far! Each incoming x &gt; heap[0] replaces root in O(log k) time using strictly <strong>O(k) RAM</strong>!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Streaming Top-K Fixed-Size Min-Heap Gate">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Streaming Top-K: Min-Heap Gate Uses Strictly O(k) RAM</text>
+
+                <rect x="26" y="72" width="144" height="54" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <text x="98" y="96" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">Stream x_t</text>
+                <text x="98" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="9">n = 10^9 items</text>
+
+                <line x1="170" y1="99" x2="220" y2="99" stroke="var(--accent-amber)" stroke-width="2" />
+                <rect x="220" y="66" width="126" height="66" rx="10" fill="rgba(245,158,11,0.14)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                <text x="283" y="92" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">x_t &gt; min(Heap)?</text>
+                <text x="283" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="9">O(1) comparison</text>
+
+                <line x1="346" y1="99" x2="394" y2="99" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="370" y="88" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Yes</text>
+
+                <rect x="394" y="62" width="122" height="76" rx="8" fill="rgba(16,185,129,0.14)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="455" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Min-Heap [k]</text>
+                <text x="455" y="109" text-anchor="middle" fill="var(--svg-text)" font-size="8.8">heapreplace(x_t)</text>
+                <text x="455" y="125" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">O(log k)</text>
+
+                <line x1="283" y1="132" x2="283" y2="178" stroke="var(--accent-rose)" stroke-width="1.8" />
+                <text x="283" y="198" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">No &rArr; Discard x_t immediately in O(1)!</text>
+                <text x="270" y="236" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">Why a MIN-heap for TOP-k? The root is the k-th largest gatekeeper!</text>
+              </svg>
+              <div class="diagram-caption">Figure 00D.5: Keeping the minimum of the top-k at the heap root rejects smaller stream items in O(1).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the classic intuition surprise: to find the TOP k largest items, you use a MIN-heap (not a max-heap!), because you need O(1) access to the weakest member of the elite k!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: WORKED NUMERIC TRACE — COUNTING SORT & QUICKSELECT -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Worked Numerical Trace</span>
+              <h2>Prefix Sums in Counting Sort &amp; Stability Stabilization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Prefix sums map each value to its exact final slot in one linear sweep</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Counting Sort Step-by-Step on [2, 0, 2, 1, 0]</span></div>
+              <ul class="clean-list" style="font-size:0.79rem;line-height:1.4;margin:0;">
+                <li>1. <strong>Histogram (k=0..2):</strong> <code>count = [2, 1, 2]</code>.</li>
+                <li>2. <strong>Prefix sums (end positions):</strong> <code>pos = [2, 3, 5]</code>.</li>
+                <li>3. <strong>Scan backwards</strong> from right (index 4 &rarr; 0):
+                  <br/>&bull; <code>0</code> &rarr; <code>pos[0]=1</code>, out[1]=0; <code>1</code> &rarr; out[2]=1;
+                  <br/>&bull; second <code>2</code> &rarr; out[4]=2; first <code>0</code> &rarr; out[0]=0; first <code>2</code> &rarr; out[3]=2!
+                </li>
+                <li>4. Result: <code>[0, 0, 1, 2, 2]</code> — relative ties strictly preserved!</li>
+              </ul>
+            </div>
+            <div class="theorem-box">
+              <div class="box-title"><span>Universal Stabilization Trick</span></div>
+              <p style="font-size:0.80rem;line-height:1.4;margin:0;">
+                Need an unstable sort (Quicksort, Heapsort) to act stably? Replace each key <code>k<sub>i</sub></code> with composite tuple <code>(k<sub>i</sub>, i)</code>! Breaks ties deterministically by original position in O(1) extra comparison overhead.
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Show students that composite key `(k_i, i)` is also the formal mathematical definition of stability!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COUNTEREXAMPLES & SUBTLE BUGS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Pitfalls &amp; Adversarial Inputs</span>
+              <h2>When Linear &amp; Partition Sorts Break Down</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every sorting speed-up trades generality for assumptions on keys or randomness</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="counterexample-box">
+              <div class="box-title"><span>1. Counting / Bucket Sort Degeneration</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                Sorting n = 1,000 integers in range K = 10<sup>9</sup> via Counting Sort allocates 10<sup>9</sup> counters (OOM!). Similarly, Bucket Sort on clustered data (all keys in [0.001, 0.002]) collapses all n items into Bucket 0 &rArr; <strong>O(n<sup>2</sup>)</strong>!
+              </p>
+            </div>
+            <div class="counterexample-box">
+              <div class="box-title"><span>2. Deterministic Pivot Quicksort</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                Picking first/last/middle element deterministically allows an adversary (McIlroy's AntiQuicksort, 1999) to force &Theta;(n<sup>2</sup>) swaps in O(n) time! Randomized pivot or Introsort prevents adversarial blowup.
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight Douglas McIlroy's "A Killer Adversary for Quicksort" (1999), which broke naive C qsort implementations in real time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON LABORATORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Monotone Search, LSD Radix &amp; Top-K</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verified standard-library implementations for predicate search, radix, and streaming</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>import heapq
+
+def first_true(n: int, pred) -&gt; int:
+    lo, hi = 0, n
+    while lo &lt; hi:
+        mid = lo + (hi - lo) // 2
+        if pred(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+def radix_sort_lsd(nums: list[int], base: int = 256) -&gt; list[int]:
+    if not nums:
+        return []
+    arr = list(nums)
+    mx, exp = max(arr), 1
+    while mx // exp &gt; 0:
+        counts = [0] * base
+        for x in arr:
+            counts[(x // exp) % base] += 1
+        for i in range(1, base):
+            counts[i] += counts[i - 1]
+        out = [0] * len(arr)
+        for x in reversed(arr):
+            d = (x // exp) % base
+            counts[d] -= 1
+            out[counts[d]] = x
+        arr = out
+        exp *= base
+    return arr
+
+def streaming_top_k(stream, k: int) -&gt; list[int]:
+    heap = []
+    for x in stream:
+        if len(heap) &lt; k:
+            heapq.heappush(heap, x)
+        elif x &gt; heap[0]:
+            heapq.heapreplace(heap, x)
+    return sorted(heap, reverse=True)
+
+assert first_true(10, lambda i: i * i &gt;= 20) == 5
+assert radix_sort_lsd([329, 457, 657, 355]) == [329, 355, 457, 657]
+assert streaming_top_k([5, 1, 9, 3, 12, 7], 3) == [12, 9, 7]</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  Notice base <code>256</code> sorts 32-bit integers in just 4 passes (4&middot;(n+256) ops), while <code>streaming_top_k</code> stores at most <code>k=3</code> items regardless of stream length!
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>00-prerequisites/elementary-algorithms/python/sorting_and_searching.py</code>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point learners to `sorting_and_searching.py` for Quickselect, Hoare Quicksort, Counting Sort, and Bucket Sort benchmarks.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Sorting &amp; Searching</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Confirm mastery of lower bounds, stability, and streaming heaps</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> How can LSD Radix Sort run in O(n) time without violating the &Omega;(n log n) comparison sorting lower bound?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! The Omega(n log n) theorem applies ONLY to algorithms restricted to binary pairwise comparisons; Radix Sort uses integer digit indexing/bucketing!">
+                  <span class="opt-letter">A</span> It inspects key digits/addresses directly rather than only comparing pairs
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Radix Sort is strictly deterministic.">
+                  <span class="opt-letter">B</span> Because it uses randomization to skip comparisons
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Even distinct arrays sort in O(d(n+b)).">
+                  <span class="opt-letter">C</span> Only when duplicate keys appear
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The comparison bound holds regardless of recursion vs iteration.">
+                  <span class="opt-letter">D</span> Because iterative loops bypass decision trees
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> Why does Streaming Top-K (finding the k largest elements) maintain a MIN-heap of size k instead of a MAX-heap?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Max-heaps and min-heaps take identical O(k) memory.">
+                  <span class="opt-letter">A</span> Min-heaps use half the memory of max-heaps
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! The root of the size-k min-heap is the k-th largest threshold; any stream item <= root is discarded in O(1), and larger items evict the weakest top-k element in O(log k)!">
+                  <span class="opt-letter">B</span> The min-heap root is the threshold element to evict when a larger item arrives
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Both take O(log k) per update.">
+                  <span class="opt-letter">C</span> Max-heap insertion takes O(k) time
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Either heap can hold any comparable type.">
+                  <span class="opt-letter">D</span> Max-heaps cannot store duplicate keys
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What happens to LSD Radix Sort if its inner single-digit Counting Sort pass is NOT stable?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It remains O(d(n+b)), just completely wrong on tied higher digits!">
+                  <span class="opt-letter">A</span> Runtime degrades to O(n&sup2;)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Ties at the current significant digit would scramble the sorted order already established by less-significant digits!">
+                  <span class="opt-letter">B</span> Ties at higher digits scramble the order established by lower digits, breaking correctness
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Only equal-digit entries fail to preserve lower-digit order.">
+                  <span class="opt-letter">C</span> Nothing; MSD ordering fixes it automatically
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Backwards scan preserves stability; instability makes it incorrect.">
+                  <span class="opt-letter">D</span> It uses extra O(n log n) memory
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude Stage 0! Students who master 00A–00D are completely ready for Stage I Core TDA.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: STAGE 0 -> STAGE I SYNTHESIS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage 0 Completion &rarr; Stage I</span>
+              <h2>Elementary Algorithms &rarr; Core TDA Mastery Bridge</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Ready to launch into Divide &amp; Conquer, Greedy, Backtracking, DP, Flows, NP, and Approximation</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>Downstream Stage I &amp; II Applications</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&bull; <strong>Monotone Predicate Search:</strong> Greedy Scheduling, Capacity Scaling Flows, PTAS search</li>
+                <li>&bull; <strong>Decision Tree Lower Bounds:</strong> Adversary Arguments &amp; Cell-Probe Lower Bounds (`02.07`)</li>
+                <li>&bull; <strong>Streaming Heaps:</strong> Count-Min Sketch &amp; Misra-Gries Heavy Hitters (`02.09`)</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Stage 0 Completion Checklist</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&check; Write bug-free half-open binary search for monotone predicates</li>
+                <li>&check; Prove &Omega;(n log n) comparison lower bound via decision trees</li>
+                <li>&check; Explain why LSD Radix Sort requires stable digit sorting</li>
+                <li>&check; Proceed to <strong>Stage I (`01-core-tda`)</strong>: Lecture 01 Divide &amp; Conquer!</li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            End of Lecture 00D. All 4 Stage 0 prerequisite decks (`00a`–`00d`) are now aligned 1-to-1 with modules `00.1`–`00.4`.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

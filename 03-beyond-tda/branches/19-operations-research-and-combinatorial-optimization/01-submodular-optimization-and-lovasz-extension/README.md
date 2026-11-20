@@ -1,7 +1,7 @@
 # Sub-Branch 19.1: Submodular Optimization and the Lovász Extension
 
-> **Parent Treatise**: [Branch 19 Monograph](../../19-operations-research-and-combinatorial-optimization.md) | [Branch Folder](../README.md)  
-> **Companion Modules**: [`submodular_optimization.py`](../submodular_optimization.py) (`LovaszExtension`, `MinouxLazyGreedy`)  
+> **Parent Treatise**: [Branch 19 Monograph](../README.md)  
+> **Companion Module**: [`combinatorial_optimization.py`](../combinatorial_optimization.py) (`lovasz_extension`, `lazy_greedy_submodular_maximization`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 1, 2) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 
 ---

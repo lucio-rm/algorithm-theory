@@ -99,6 +99,31 @@
                   <li><strong>Pangenome Graphs &amp; Affine Gaps:</strong> Biologically realistic Gotoh affine gaps plus Variation Graphs capture structural variants absent from a single linear chromosome.</li>
                 </ol>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="OLC Hamiltonian NP-Hard Graph vs De Bruijn Eulerian Linear Graph">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="16" width="235" height="132" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="34" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">OLC: Reads = Vertices (NP-Hard)</text>
+                  <circle cx="80" cy="82" r="14" fill="var(--svg-bg)" stroke="var(--accent-rose)" /><text x="80" y="86" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">R1</text>
+                  <circle cx="137" cy="60" r="14" fill="var(--svg-bg)" stroke="var(--accent-rose)" /><text x="137" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">R2</text>
+                  <circle cx="194" cy="82" r="14" fill="var(--svg-bg)" stroke="var(--accent-rose)" /><text x="194" y="86" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">R3</text>
+                  <line x1="92" y1="74" x2="124" y2="64" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <line x1="150" y1="64" x2="182" y2="74" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <text x="137" y="128" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5">Hamiltonian Path Problem</text>
+
+                  <rect x="275" y="16" width="245" height="132" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="34" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">De Bruijn: k-mers = Edges (Linear)</text>
+                  <circle cx="330" cy="82" r="15" fill="var(--svg-bg)" stroke="var(--accent-teal)" /><text x="330" y="86" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">AT</text>
+                  <circle cx="400" cy="82" r="15" fill="var(--svg-bg)" stroke="var(--accent-teal)" /><text x="400" y="86" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">TG</text>
+                  <circle cx="470" cy="82" r="15" fill="var(--svg-bg)" stroke="var(--accent-teal)" /><text x="470" y="86" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">GC</text>
+                  <line x1="345" y1="82" x2="385" y2="82" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                  <line x1="415" y1="82" x2="455" y2="82" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                  <text x="365" y="72" text-anchor="middle" fill="var(--accent-amber)" font-size="8">ATG</text>
+                  <text x="435" y="72" text-anchor="middle" fill="var(--accent-amber)" font-size="8">TGC</text>
+                  <text x="397" y="128" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5">Eulerian Walk in O(|V|+|E|)</text>
+                </svg>
+                <div class="diagram-caption">Figure 18.0: Shifting k-mers from vertices to edges turns NP-hard Hamiltonian assembly into linear Eulerian traversal.</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -139,7 +164,7 @@
               <div class="card">
                 <h3>3. BWT, FM-Index &amp; LF-Mapping</h3>
                 <p style="font-size:0.86rem;">
-                  Append unique sentinel <code>$</code> (<span class="math"><code>$</code> &lt; A &lt; C &lt; G &lt; T</span>) to <span class="math">T &isin; &Sigma;<sup>n&minus;1</sup><code>$</code></span> and sort all <span class="math">n</span> cyclic rotations into Suffix Array <span class="math">SA[0..n&minus;1]</span>:
+                  Append unique sentinel <code>&#36;</code> (<span class="math"><code>&#36;</code> &lt; A &lt; C &lt; G &lt; T</span>) to <span class="math">T &isin; &Sigma;<sup>n&minus;1</sup><code>&#36;</code></span> and sort all <span class="math">n</span> cyclic rotations into Suffix Array <span class="math">SA[0..n&minus;1]</span>:
                 </p>
                 <ul style="font-size:0.85rem;">
                   <li><span class="math">BWT[i] = L[i] = T[(SA[i] &minus; 1) mod n]</span></li>
@@ -152,6 +177,27 @@
                 <p style="font-size:0.85rem;">
                   Biologically, a contiguous deletion of length <span class="math">k</span> costs <span class="math">g(k) = g<sub>open</sub> + (k&minus;1) g<sub>extend</sub></span>, computed in <span class="math">O(nm)</span> via three coupled matrices <span class="math">(M, I<sub>x</sub>, I<sub>y</sub>)</span> tracking match/gap states.
                 </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 140" role="img" aria-label="Gotoh Three-State Affine Gap Dynamic Programming Transitions">
+                  <rect x="5" y="5" width="530" height="130" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="28" y="42" width="128" height="48" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                  <text x="92" y="62" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">Match M[i,j]</text>
+                  <text x="92" y="78" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">(i-1, j-1) diag</text>
+                  <rect x="206" y="18" width="136" height="42" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="274" y="36" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Gap I_x (g_open)</text>
+                  <text x="274" y="50" text-anchor="middle" fill="var(--text-muted)" font-size="8">extend: +g_ext</text>
+                  <rect x="206" y="76" width="136" height="42" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="274" y="94" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Gap I_y (g_open)</text>
+                  <text x="274" y="108" text-anchor="middle" fill="var(--text-muted)" font-size="8">extend: +g_ext</text>
+                  <line x1="156" y1="54" x2="206" y2="39" stroke="var(--accent-amber)" stroke-width="2" />
+                  <line x1="156" y1="78" x2="206" y2="97" stroke="var(--accent-teal)" stroke-width="2" />
+                  <rect x="372" y="28" width="146" height="78" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="445" y="54" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Seed-and-Extend</text>
+                  <text x="445" y="72" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">FM seeds: O(m)</text>
+                  <text x="445" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="8">Gotoh window DP</text>
+                </svg>
+                <div class="diagram-caption">Figure 18.1b: Gotoh 3-state affine-gap DP transitions paired with FM-Index seed-and-extend alignment.</div>
               </div>
             </div>
           </div>
@@ -190,9 +236,9 @@
             </div>
             <div class="stack">
               <div class="card" style="padding:0.8rem 1rem;">
-                <h3 style="font-size:0.95rem;">Trace B: Backward Search <span class="math">P = "ACGT"</span> on <span class="math">T = "ACGTACGTTAGCTAACGT<code>$</code>"</span></h3>
+                <h3 style="font-size:0.95rem;">Trace B: Backward Search <span class="math">P = "ACGT"</span> on <span class="math">T = "ACGTACGTTAGCTAACGT<code>&#36;</code>"</span></h3>
                 <p style="font-size:0.8rem;margin-bottom:0.35rem;">
-                  Length <span class="math">n = 19</span>; <span class="math">C[<code>$</code>]=0, C[A]=1, C[C]=6, C[G]=10, C[T]=14</span>; <span class="math">BWT = "TTA<code>$</code>TTAAAGACCCGCGGT"</span>.
+                  Length <span class="math">n = 19</span>; <span class="math">C[<code>&#36;</code>]=0, C[A]=1, C[C]=6, C[G]=10, C[T]=14</span>; <span class="math">BWT = "TTA<code>&#36;</code>TTAAAGACCCGCGGT"</span>.
                 </p>
                 <div class="table-wrapper">
                   <table class="academic-table" style="font-size:0.78rem;">
@@ -330,7 +376,7 @@
               <span class="slide-tag">Stage D &middot; Algorithm &amp; Pure Python</span>
               <h2>Hierholzer Eulerian Solver &amp; Ferragina-Manzini Backward Search</h2>
             </div>
-            <span class="slide-KeyTakeaway">Direct excerpts from <code>03-beyond-tda/branches/computational_genomics.py</code></span>
+            <span class="slide-KeyTakeaway">Direct excerpts from <code>03-beyond-tda/branches/18-computational-biology-and-genomics/computational_biology.py</code></span>
           </div>
           <div class="slide-body col-60-40">
             <pre class="code-block"><code>def find_eulerian_path(self) -&gt; Optional[List[str]]:
@@ -517,7 +563,7 @@ class FMIndex:
             </div>
           </div>
           <aside class="notes">
-            Make sure students see how the L column inside [6, 9) ("A, A, A") maps straight upward into rows [2, 5) of the A-block because Occ['A'][6] = 1 skips SA[1]=13 ("AACGT$") whose preceding char in BWT is at SA[2]=14.
+            Make sure students see how the L column inside [6, 9) ("A, A, A") maps straight upward into rows [2, 5) of the A-block because Occ['A'][6] = 1 skips SA[1]=13 ("AACGT&#36;") whose preceding char in BWT is at SA[2]=14.
           </aside>
         </section>
 
@@ -623,6 +669,37 @@ class FMIndex:
                 <p style="margin-top:0.35rem;color:var(--accent-emerald);font-size:0.87rem;">
                   <strong>Mitigation:</strong> Tip clipping (low-coverage <span class="math">1&times;&ndash;2&times;</span> spurs) and bubble collapsing.
                 </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Sequencing Tip Spur and Diamond Bubble vs Pangenome Graph">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="142" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Error Tip &amp; Sequencing Bubble</text>
+                  <circle cx="55" cy="86" r="8" fill="var(--accent-teal)" />
+                  <circle cx="115" cy="86" r="8" fill="var(--accent-teal)" />
+                  <circle cx="175" cy="64" r="8" fill="var(--accent-emerald)" />
+                  <circle cx="175" cy="108" r="8" fill="var(--accent-rose)" />
+                  <circle cx="235" cy="86" r="8" fill="var(--accent-teal)" />
+                  <circle cx="95" cy="126" r="6" fill="var(--accent-rose)" />
+                  <line x1="63" y1="86" x2="107" y2="86" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="122" y1="82" x2="168" y2="66" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <line x1="122" y1="90" x2="168" y2="106" stroke="var(--accent-rose)" stroke-width="1.8" stroke-dasharray="3 2" />
+                  <line x1="182" y1="66" x2="228" y2="82" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <line x1="182" y1="106" x2="228" y2="90" stroke="var(--accent-rose)" stroke-width="1.8" stroke-dasharray="3 2" />
+                  <line x1="59" y1="93" x2="90" y2="122" stroke="var(--accent-rose)" stroke-width="1.8" stroke-dasharray="3 2" />
+                  <text x="142" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="8">Clip 1x tip; collapse low-cov branch</text>
+
+                  <rect x="280" y="18" width="240" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="400" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Repeat Hub Collapse (L &gt; k)</text>
+                  <line x1="305" y1="64" x2="360" y2="86" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="305" y1="108" x2="360" y2="86" stroke="var(--accent-amber)" stroke-width="2" />
+                  <rect x="360" y="74" width="80" height="24" rx="6" fill="var(--svg-bg)" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <text x="400" y="90" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Repeat Hub</text>
+                  <line x1="440" y1="86" x2="495" y2="64" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="440" y1="86" x2="495" y2="108" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="400" y="136" text-anchor="middle" fill="var(--accent-amber)" font-size="8">Resolve via HiFi long reads</text>
+                </svg>
+                <div class="diagram-caption">Figure 18.3: Error-induced tips/bubbles vs. long-repeat hubs requiring mate-pairs or HiFi long reads.</div>
               </div>
             </div>
             <div class="stack">
@@ -865,8 +942,8 @@ class FMIndex:
               <div class="card">
                 <h3>Workspace &amp; Verification Files</h3>
                 <ul style="font-size:0.87rem;">
-                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/18-computational-biology-and-genomics.md</code></li>
-                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/computational_genomics.py</code></li>
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/18-computational-biology-and-genomics/README.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/18-computational-biology-and-genomics/computational_biology.py</code></li>
                   <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/18-computational-biology-and-genomics/exercises/</code></li>
                   <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.18-computational-biology-and-genomics.md</code></li>
                 </ul>
@@ -881,7 +958,7 @@ class FMIndex:
             </div>
           </div>
           <aside class="notes">
-            Run python3 03-beyond-tda/branches/computational_genomics.py to execute DeBruijnGraph, inverse_bwt, and FMIndex end-to-end on biological sequences before tackling the Level 5-6 pangenome and bubble-repair exercises.
+            Run python3 03-beyond-tda/branches/18-computational-biology-and-genomics/computational_biology.py to execute DeBruijnGraph, inverse_bwt, and FMIndex end-to-end on biological sequences before tackling the Level 5-6 pangenome and bubble-repair exercises.
           </aside>
         </section>
 

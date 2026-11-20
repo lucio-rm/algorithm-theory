@@ -51,19 +51,17 @@ flowchart TD
         A11["02.11 Fine-Grained Complexity (3SUM, APSP, SETH)"]
     end
 
-    subgraph S3["Stage 03: The Multiverse of Algorithmic Theory (8 Disciplinary Branches)"]
-        B1["03.01 Economics & Game Theory (Amber)"]
-        B2["03.02 Biology & Evolutionary Search (Emerald)"]
-        B3["03.03 Physics & Quantum Computation (Violet)"]
-        B4["03.04 Cognitive Science & RL (Rose)"]
-        B5["03.05 Algebra, Number Theory & Lattice Crypto (Indigo)"]
-        B6["03.06 Information Theory & Coding (Teal)"]
-        B7["03.07 Distributed Systems & Consensus (Orange)"]
-        B8["03.08 Computational Geometry & TDA (Lime)"]
+    subgraph S3["Stage 03: The Algorithmic Multiverse (25 Disciplinary Branches, 76 Sub-Branches)"]
+        B1["03.01–03.05 Markets, Games, Consensus, Quantum & Continuous Opt"]
+        B2["03.06–03.10 Verification, Lattice Crypto, Info Theory, Geom/TDA & Proofs"]
+        B3["03.11–03.15 Stat Phys, Evolutionary Search, RL, Logic & RandNLA"]
+        B4["03.16–03.20 WCOJ Databases, Robotics, Genomics, OR & Compilers"]
+        B5["03.21–03.25 Vector Search, Routing Algebras, PDE/FMM, Parallel & Strings"]
+        B6["03.26 Connected Monographs (Spectral, Lattices, Privacy, Conformal, Bandits)"]
     end
 
     subgraph S4["Stage 04: Scientific Research Frontier"]
-        R1["04.01 Research Areas (6 Frontier Surveys)"]
+        R1["04.01 Research Areas (7 Frontier Surveys)"]
         R2["04.02 Landmark Research Papers (52 Annotated Studies)"]
         R3["04.03 Open Mathematical Conjectures"]
         R4["04.04 PhD Pathways & Graduate Syllabi"]
@@ -90,8 +88,9 @@ theory-of-algorithms/
 │
 ├── workspace/                     # Dedicated Personal Student Lab & Learning Environment
 │   ├── README.md                  # Student onboarding and workflow guide
-│   ├── my-solutions/              # Personal markdown answer sheets for Stages 00, 01, 02, 03
+│   ├── my-solutions/              # Personal markdown notebooks across Stages 00–03 (50 modules)
 │   ├── notes-and-questions/       # Question logs, intuition journal, and exam cheatsheets
+│   ├── projects/                  # 11 cumulative integrative capstone projects (01–11)
 │   └── sandbox/                   # Python laboratory (sandbox.py, test_my_solutions.py)
 │
 ├── 00-prerequisites/             # Stage 00: Foundations & Undergraduate Prerequisites
@@ -125,55 +124,63 @@ theory-of-algorithms/
 │   ├── metric-embeddings-bourgain-and-frt/
 │   └── fine-grained-complexity/
 │
-├── 03-beyond-tda/                 # Stage 03: The Algorithmic Multiverse (8 Disciplinary Branches)
+├── 03-beyond-tda/                 # Stage 03: The Algorithmic Multiverse (25 Branches, 76 Sub-Branches)
+│   ├── README.md                  # Stage 03 directory index spanning Branches 01–25 & monographs
 │   ├── multiverse-algorithmic-branches.md # Master Multiverse architecture & Sacred Timeline map
-│   ├── branches/                  # 8 Graduate-to-PhD Monographs (Econ, Bio, Quantum, CogSci, Algebra, Info, Distrib, Geom)
-│   ├── algorithmic-game-theory/   # Nash equilibria, CFR Kuhn Poker, Myerson auctions, PoA smoothness
-│   ├── evolutionary-algorithms/   # Genetic Algorithms, Schema Theorem, DE, CMA-ES, SA, ACO, PSO
-│   ├── information-theory/        # Shannon entropy, Pinsker inequality, communication complexity
-│   ├── computability-theory/      # Turing undecidability, Rice theorem, Parity games, Curry-Howard
-│   └── other-fields/              # Spectral graph theory, lattices, differential privacy, conformal
+│   ├── branches/                  # 25 Graduate-to-PhD Branch Trees (01–25), exercises & Python engines
+│   └── other-fields/              # 9 specialized monographs (spectral graphs, lattices, privacy, bandits, etc.)
 │
 ├── 04-research-frontier/          # Stage 04: Research Frontier, Papers, and Doctoral Pathways
-│   ├── research-areas/            # 7 active TCS areas (Flows, Catalytic Space, Quantum, Metaheuristics)
+│   ├── research-areas/            # 7 active TCS area dossiers (Flows, Catalytic Space, Quantum, HDX, etc.)
 │   ├── research-papers/           # 52 landmark papers analyzed with bidirectional links
 │   ├── open-problems/             # P vs NP, 2-to-2 Games, 3SUM, matrix multiplication $\omega$ bounds
-│   └── phd-pathways/              # Detailed graduate study sequences across 7 specializations
+│   └── phd-pathways/              # Level 5 doctoral study sequences & thesis assignments
 │
-├── slides/                        # Offline presentation system (31 complete HTML decks)
-│   ├── shared/                    # Shared stylesheets, quiz engine, and keyboard controller
-│   ├── prerequisites/             # Slide deck for Stage 00
-│   ├── core-tda/                  # 9 consolidated decks + 18 modular split decks (01a/b through 09a/b)
-│   ├── advanced-tda/              # Survey presentation for Stage 02
-│   ├── beyond-tda/                # Survey presentation for Stage 03
-│   └── research-frontier/         # Breakthroughs (2022–2026) deck for Stage 04
+├── slides/                        # Offline presentation system (69 standalone HTML lecture decks; 70 total HTML files)
+│   ├── README.md                  # Master presentation index across Stages 00–04
+│   ├── shared/                    # Shared stylesheets, quiz engine, keyboard controller, and base template
+│   ├── prerequisites/             # 5 decks for Stage 00 (consolidated + 00a–00d split modules)
+│   ├── core-tda/                  # 27 decks for Stage 01 (9 consolidated + 18 modular split decks)
+│   ├── advanced-tda/              # 9 decks for Stage 02 (survey + paradigm-specific decks)
+│   ├── beyond-tda/                # 25 standalone branch decks (01–25) covering every Stage 03 branch
+│   └── research-frontier/         # 3 Stage 04 frontier decks (breakthroughs, Millennium barriers, meta-complexity)
 │
 ├── python/                        # Reference standard-library algorithm implementations
-│   ├── __init__.py                # Root package re-exporting 50+ canonical symbols
+│   ├── __init__.py                # Root package re-exporting 70+ canonical symbols
 │   ├── algorithms/                # Categorized algorithmic modules
 │   ├── benchmarks/                # Benchmarking suites (e.g. DP vs Dijkstra vs Greedy)
+│   ├── examples/                  # Quickstart runnable walkthroughs (quickstart_algorithms.py)
 │   └── tools/                     # Repository inspection and verification utilities
 │
-├── data/                          # Structured JSON data stores
-│   ├── references.json            # 141 authoritative bibliography records with active DOIs
-│   ├── timeline.json              # 36 historical algorithmic milestones (1936–2026)
-│   └── study-path.json            # 37 curriculum roadmap nodes across Stages 00–04
+├── data/                          # Structured JSON data stores (see data/README.md)
+│   ├── README.md                  # Dataset schema and validation documentation
+│   ├── references.json            # 325 authoritative bibliography records with active DOIs / URLs
+│   ├── timeline.json              # 55 historical algorithmic milestones (c. 300 BCE–2026)
+│   └── study-path.json            # 145 curriculum DAG nodes, 484 typed edges & Master Journey metadata
 │
-├── docs/                          # Intellectual provenance, audits, and curriculum specifications
+├── docs/                          # Intellectual provenance, audits, and curriculum specifications (see docs/README.md)
+│   ├── README.md                  # Full index of methodology, industrial, bibliography & audit documents
 │   ├── audit/legacy-mathematics.md # Mathematical refutation of 35+ legacy errors
 │   ├── curriculum-map.md          # Complete prerequisite graph and topic sequencing
 │   ├── study-methodology.md       # Cognitive progression framework and level guide
 │   ├── official-course-material.md# Coverage analysis against official FIUBA websites
-│   ├── source-inventory.md        # Migration inventory of all 1,277 baseline files
+│   ├── source-inventory.md        # Migration inventory of baseline files
 │   ├── open-decisions.md          # Architectural decisions log (OD-001 through OD-004)
-│   ├── bibliography.md            # Master bibliography with DOIs and cross-references
+│   ├── bibliography.md            # Master bibliography (325 records) with DOIs and cross-references
 │   └── gaps.md                    # Gap identification and remediation report
 │
-├── tests/                         # Automated test suites
-│   └── test_all_algorithms.py     # End-to-end Python syntax and algorithm verification
-└── scripts/                       # Integrity verification tooling
+├── tests/                         # Automated test suites (see tests/README.md)
+│   ├── README.md                  # Test suite index and verification invocation guide
+│   ├── test_all_algorithms.py     # Master end-to-end Python syntax, Stage 00–04 & exercise verification
+│   └── test_branches_20_25.py     # Stage 03 Branches 20–25 & Master Study Journey DAG test suite
+└── scripts/                       # Integrity verification, dashboard & archive tooling (see scripts/README.md)
+    ├── README.md                  # Complete CLI guide for active tools & archived migration scripts
+    ├── build_yggdrasil_2.py       # Interactive dashboard generator for index.html
     ├── validate_structure.py      # Structural, naming, link, and cleanliness auditor
-    └── validate_html.py           # Presentation deck and dashboard validator
+    ├── validate_html.py           # Presentation deck and dashboard validator
+    ├── validate_master_journey.py # 145-node Canonical Curriculum DAG & L5/L6 anchor validator
+    ├── verify_all_exercises.py    # Universal exercise code-block verifier across Stages 00–03
+    └── archive/                   # 26 archived Milestone 01–14 one-off migration scripts
 ```
 
 ---
@@ -194,18 +201,18 @@ start index.html      # Windows
    - Spans from Turing’s 1936 *Universal Machine* to the 2026 Breakthroughs in Dynamic Flows and Fine-Grained Complexity.
    - Filterable by era (Foundational, Golden Age, Complexity Revolution, Modern Frontier) and paradigm.
    - Modal inspection reveals formal problem definitions, breakthrough theorems, mathematical formulations, and primary literature citations.
-2. **View B — The Master Study Roadmap**:
-   - Interactive tree rendering 36 modular nodes across Stages 00 through 04.
-   - Live search, difficulty filtering (Prerequisite, Core, Advanced, Research), and topic selection.
+2. **View B — The Master Study Journey & Topological DAG**:
+   - Interactive curriculum tracker covering 145 modular nodes and 484 typed relationships across Stages 00 through 04 (5 prerequisites, 9 core, 11 advanced, 25 Stage 03 branches with 76 sub-branches, 9 connected monographs, and 10 frontier topics).
+   - Live search, stage/track filtering, 6-state local mastery tracking, JSON backup export/import, and divergence-gate navigation.
    - Direct clickable deep links to markdown theory documents, exercises, solutions, companion code, and slide decks.
-3. **Mastery Progress Tracker**:
-   - Persistent `localStorage`-based checklist allowing students and researchers to track topic completion across the entire curriculum.
+3. **View C — Yggdrasil Multi-Scale Tree & Telemetry**:
+   - Interactive pan/zoom hierarchical visualization of the full Algorithmic Universe with `localStorage`-persisted topic progress across the curriculum.
 
 ---
 
 ## 4. Lecture Presentation Decks (`slides/`)
 
-The repository features 13 lecture presentations built strictly in accessible, responsive offline HTML (zero `.pptx` dependencies):
+The repository features 69 standalone lecture presentations across all five stages (see [`slides/README.md`](slides/README.md) for the complete catalog, including modular split decks and all 25 Stage 03 branch decks) built strictly in accessible, responsive offline HTML (zero `.pptx` dependencies). Highlights:
 
 | Stage | Path | Slide Count | Focus Topics |
 | :--- | :--- | :---: | :--- |
@@ -220,7 +227,9 @@ The repository features 13 lecture presentations built strictly in accessible, r
 | **Stage 01** | [`slides/core-tda/08-approximation-algorithms.html`](slides/core-tda/08-approximation-algorithms.html) | 14 | Approximation Ratios, Metric TSP ($3/2$-Christofides), Knapsack FPTAS, LP Rounding |
 | **Stage 01** | [`slides/core-tda/09-randomized-algorithms.html`](slides/core-tda/09-randomized-algorithms.html) | 14 | Las Vegas vs Monte Carlo, Tail Bounds, Randomized Quicksort, Karger Min-Cut |
 | **Stage 02** | [`slides/advanced-tda/01-advanced-algorithmic-paradigms.html`](slides/advanced-tda/01-advanced-algorithmic-paradigms.html) | 14 | Matroid Intersection, FPT/Treewidth, SDP/SoS, Dynamic Flows, Fine-Grained Complexity |
-| **Stage 03** | [`slides/beyond-tda/01-game-theory-information-and-computability.html`](slides/beyond-tda/01-game-theory-information-and-computability.html) | 14 | Strategic Games, Price of Anarchy, Shannon Entropy, Fano Bound, Rice's Theorem |
+| **Stage 03** | [`slides/beyond-tda/02-algorithmic-game-theory.html`](slides/beyond-tda/02-algorithmic-game-theory.html) | 11 | Nash Equilibria, PPAD, Smoothness & Price of Anarchy, Mechanisms |
+| **Stage 03** | [`slides/beyond-tda/08-information-theory-and-coding.html`](slides/beyond-tda/08-information-theory-and-coding.html) | 11 | Shannon Entropy, Pinsker Inequality, Polar & LDPC Codes, Fano Bounds |
+| **Stage 03** | [`slides/beyond-tda/14-computability-theory-and-mathematical-logic.html`](slides/beyond-tda/14-computability-theory-and-mathematical-logic.html) | 14 | Turing Undecidability, Rice Theorem, Parity Games, Curry–Howard |
 | **Stage 04** | [`slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html`](slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html) | 14 | Nearly-Linear Max-Flow ($m^{1+o(1)}$), Catalytic Space, Asymmetric Metric TSP |
 
 ### Keyboard Controls in All Decks
@@ -341,11 +350,14 @@ python3 scripts/validate_structure.py
 # 2. HTML presentation and dashboard validation
 python3 scripts/validate_html.py
 
-# 3. Complete algorithmic syntax and unit test verification
-python3 tests/test_all_algorithms.py
+# 3. Complete algorithmic syntax, Stage 00–04 & DAG unit test verification
+python3 -B -m unittest discover -s tests -v
 
-# 4. End-to-end execution of all algorithm companion scripts
-for f in 00-prerequisites/*/python/*.py 01-core-tda/*/python/*.py 02-advanced-tda/*/algorithm.py 03-beyond-tda/*/*.py; do
+# 4. Canonical Master Study Journey DAG verification
+python3 -B scripts/validate_master_journey.py
+
+# 5. End-to-end execution of all algorithm companion scripts
+for f in 00-prerequisites/*/python/*.py 01-core-tda/*/python/*.py 02-advanced-tda/*/algorithm.py 03-beyond-tda/branches/*/*.py; do
     python3 "$f" > /dev/null || echo "Failure in $f"
 done
 ```
@@ -354,10 +366,10 @@ done
 
 ## 9. Master Bibliography, Coverage Matrix & Architecture
 
-The repository contains an authoritative master bibliography cataloguing 141 landmark works across the history of computer science in [`docs/bibliography.md`](docs/bibliography.md) and machine-readable [`data/references.json`](data/references.json).
+The repository contains an authoritative master bibliography cataloguing 325 landmark works across the history of computer science in [`docs/bibliography.md`](docs/bibliography.md) and machine-readable [`data/references.json`](data/references.json).
 
 For full architectural blueprints and scope analysis:
-- **Algorithmic Universe Coverage Matrix**: [`research-ledger/mission-14-coverage-matrix.md`](research-ledger/mission-14-coverage-matrix.md) — 36-domain taxonomy spanning core TCS, intensive neighbors (Branches 01–19), and research frontiers.
+- **Algorithmic Universe Coverage Matrix**: [`research-ledger/mission-14-coverage-matrix.md`](research-ledger/mission-14-coverage-matrix.md) — 36-domain taxonomy spanning core TCS, Stage 03 Multiverse branches (01–25), and research frontiers.
 - **Yggdrasil 2.0 Architectural Specification**: [`docs/yggdrasil-2-architecture.md`](docs/yggdrasil-2-architecture.md) — High-performance DAG visualization, projection views, and dynamic telemetry layout.
 
 If you use this repository for your studies, teaching, or research, please cite it as follows:

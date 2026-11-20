@@ -1,6 +1,6 @@
 # Sub-Branch 17.1: Configuration Spaces and Exact Planning
 
-> **Parent Treatise**: [Branch 17 Monograph](../../17-algorithmic-robotics-and-motion-planning.md) | [Branch Folder](../README.md)  
+> **Parent Treatise**: [Branch 17 Monograph](../README.md)  
 > **Companion Modules**: [`robotics_motion_planning.py`](../robotics_motion_planning.py) (`minkowski_sum_2d`, `ExactCellDecomposition`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 1, 2) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 

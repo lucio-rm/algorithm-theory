@@ -81,9 +81,9 @@ The DPLL(T) architecture abstracts theory constraints into boolean proxy literal
 
 | File | Purpose |
 | :--- | :--- |
-| [`smt_engine.py`](smt_engine.py) | Propositional CDCL solver integrated with exact rational Simplex LRA solver via DPLL(T). |
-| [`test_smt_engine.py`](test_smt_engine.py) | Unit tests verifying pure LRA polyhedra, infeasible hyperplanes, and mixed boolean-LRA formulas. |
-| [`benchmark.py`](benchmark.py) | Scalability benchmark evaluating constraint solving time across growing dimensions. |
+| [`smt_engine.py`](smt_engine.py) | Standalone propositional `CDCLSatSolver` (2WL + 1UIP) integrated with `ExactRationalSimplexLRA` (Phase-I Simplex + Farkas dual certification) via `DPLLTSmtSolver`. |
+| [`test_smt_engine.py`](test_smt_engine.py) | Unit tests verifying pure LRA polyhedra, Farkas dual certificates, empty/contradictory clauses, and mixed boolean-LRA formulas. |
+| [`benchmark.py`](benchmark.py) | Multi-scale benchmark evaluating pure LRA Simplex scaling and DPLL(T) theory conflict-learning throughput and peak memory. |
 
 ---
 

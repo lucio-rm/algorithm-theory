@@ -3,7 +3,7 @@
 **Disciplinary Code**: `03.08`  
 **Parent Stage**: Stage 03 (Beyond Theory of Algorithms & The Multiverse)  
 **Divergence Origin**: Core TDA Topic `01.02` (Greedy / Huffman Coding) and Stage 00 Topic `00.1` (Discrete Probability)  
-**Companion Implementation**: [`information_and_coding.py`](information_and_coding.py)
+**Companion Implementation**: [`information_and_coding.py`](information_and_coding.py) (includes Shannon entropy, KL divergence, mutual information, Huffman coding, Fano minimax lower bounds, Yao communication-complexity utilities, Blahut-Arimoto channel capacity, Polar codes, and LDPC belief propagation)
 
 ---
 

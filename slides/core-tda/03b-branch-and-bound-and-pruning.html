@@ -159,6 +159,28 @@
                   <li>2. Objective is optimistic: <span class="math">f<sub>R</sub>(x) ≥ f(x)</span> for all <span class="math">x ∈ X</span>.</li>
                 </ol>
               </div>
+              <div class="diagram-card" style="margin-top:0.45rem; padding:0.4rem;">
+                <svg viewBox="0 0 460 160" width="100%" height="135" role="img" aria-label="Relaxation Superset X inside X_R and Dual Bound">
+                  <rect x="4" y="4" width="452" height="152" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <ellipse cx="145" cy="82" rx="115" ry="58" fill="rgba(96,165,250,0.12)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="80" y="46" fill="var(--accent-primary)" font-size="10" font-weight="bold">Relaxed X_R (LP)</text>
+                  <rect x="85" y="64" width="120" height="58" rx="8" fill="rgba(16,185,129,0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" stroke-dasharray="4,2" />
+                  <circle cx="115" cy="82" r="4" fill="var(--accent-emerald)" />
+                  <circle cx="155" cy="82" r="4" fill="var(--accent-emerald)" />
+                  <circle cx="155" cy="106" r="4" fill="var(--accent-emerald)" />
+                  <circle cx="115" cy="106" r="4" fill="var(--accent-emerald)" />
+                  <text x="145" y="97" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Integer X</text>
+                  <circle cx="212" cy="48" r="5" fill="var(--accent-amber)" />
+                  <text x="212" y="38" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">z*(R)</text>
+                  <line x1="288" y1="26" x2="288" y2="136" stroke="var(--svg-edge)" stroke-width="1.5" />
+                  <circle cx="288" cy="40" r="5" fill="var(--accent-amber)" />
+                  <text x="370" y="44" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Dual UB z*(R_u)</text>
+                  <circle cx="288" cy="86" r="5" fill="var(--accent-emerald)" />
+                  <text x="370" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">True Opt z*(P)</text>
+                  <circle cx="288" cy="124" r="5" fill="var(--accent-rose)" />
+                  <text x="370" y="128" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Incumbent z* (Prune if UB &le; z*)</text>
+                </svg>
+              </div>
             </div>
             <div>
               <div class="theorem-box">
@@ -206,6 +228,22 @@
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
                   Initialized to <span class="math">-∞</span> (or a fast greedy heuristic solution). Monotonically increases over time.
                 </p>
+              </div>
+              <div class="diagram-card" style="margin-top:0.45rem; padding:0.4rem;">
+                <svg viewBox="0 0 460 165" width="100%" height="138" role="img" aria-label="Three Branch-and-Bound Fathoming Criteria">
+                  <rect x="4" y="4" width="452" height="157" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <rect x="16" y="18" width="110" height="36" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                  <text x="71" y="40" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">Node u: Solve R_u</text>
+                  <line x1="126" y1="36" x2="168" y2="30" stroke="var(--accent-rose)" stroke-width="1.6" />
+                  <line x1="126" y1="36" x2="168" y2="80" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                  <line x1="126" y1="36" x2="168" y2="130" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <rect x="168" y="12" width="276" height="34" rx="7" fill="rgba(244,63,94,0.14)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="306" y="33" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">1. Infeasible (X_R = &empty;) &rarr; Prune Node</text>
+                  <rect x="168" y="62" width="276" height="34" rx="7" fill="rgba(16,185,129,0.16)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="306" y="83" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">2. Integer Solution &rarr; Update z*, Prune</text>
+                  <rect x="168" y="112" width="276" height="34" rx="7" fill="rgba(245,158,11,0.15)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                  <text x="306" y="133" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">3. Bound &lfloor;z*(R_u)&rfloor; &le; z* &rarr; Prune; Else Branch</text>
+                </svg>
               </div>
             </div>
             <div>
@@ -402,6 +440,28 @@
                   Computing a minimum 1-tree takes only <span class="math">O(m log n)</span> via Kruskal/Prim!
                 </div>
               </div>
+              <div class="diagram-card" style="margin-top:0.45rem; padding:0.4rem;">
+                <svg viewBox="0 0 460 145" width="100%" height="122" role="img" aria-label="Held-Karp 1-Tree Construction on Vertex 1">
+                  <rect x="4" y="4" width="452" height="137" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <rect x="180" y="16" width="258" height="114" rx="10" fill="rgba(96,165,250,0.08)" stroke="var(--accent-primary)" stroke-width="1.3" stroke-dasharray="4,3" />
+                  <text x="392" y="34" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">MST on V &#x2216; {1}</text>
+                  <line x1="220" y1="45" x2="310" y2="45" stroke="var(--accent-primary)" stroke-width="2.2" />
+                  <line x1="310" y1="45" x2="310" y2="105" stroke="var(--accent-primary)" stroke-width="2.2" />
+                  <line x1="220" y1="105" x2="310" y2="105" stroke="var(--accent-primary)" stroke-width="2.2" />
+                  <line x1="310" y1="105" x2="395" y2="75" stroke="var(--accent-primary)" stroke-width="2.2" />
+                  <line x1="65" y1="75" x2="220" y2="45" stroke="var(--accent-emerald)" stroke-width="2.6" />
+                  <line x1="65" y1="75" x2="220" y2="105" stroke="var(--accent-emerald)" stroke-width="2.6" />
+                  <text x="132" y="46" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">min edge 1</text>
+                  <text x="132" y="108" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">min edge 2</text>
+                  <circle cx="65" cy="75" r="14" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="65" y="79" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">v&#x2081;</text>
+                  <circle cx="220" cy="45" r="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <circle cx="220" cy="105" r="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <circle cx="310" cy="45" r="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <circle cx="310" cy="105" r="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <circle cx="395" cy="75" r="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                </svg>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -430,6 +490,29 @@
                   <li>• <strong>Incumbent:</strong> Reaches leaf solutions very quickly, establishing an early integer bound <span class="math">z^*</span> to prune subsequent branches.</li>
                   <li>• <strong>Weakness:</strong> May dive deep into a bad subtree before discovering its upper bound is poor.</li>
                 </ul>
+              </div>
+              <div class="diagram-card" style="margin-top:0.45rem; padding:0.4rem;">
+                <svg viewBox="0 0 460 155" width="100%" height="130" role="img" aria-label="DFS Stack vs Best-First Priority Queue Frontier">
+                  <rect x="4" y="4" width="452" height="147" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <rect x="16" y="14" width="198" height="126" rx="8" fill="rgba(16,185,129,0.08)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="115" y="32" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">DFBnB: O(b&middot;d) Stack</text>
+                  <circle cx="115" cy="52" r="8" fill="var(--accent-emerald)" />
+                  <line x1="115" y1="60" x2="82" y2="86" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <circle cx="82" cy="92" r="8" fill="var(--accent-emerald)" />
+                  <line x1="82" y1="100" x2="64" y2="122" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <circle cx="64" cy="126" r="7" fill="var(--accent-teal)" />
+                  <text x="155" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Fast incumbent z*</text>
+                  <rect x="242" y="14" width="202" height="126" rx="8" fill="rgba(244,63,94,0.08)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="343" y="32" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Best-First (A*): O(b^d) Heap</text>
+                  <circle cx="343" cy="50" r="8" fill="var(--accent-primary)" />
+                  <line x1="343" y1="58" x2="292" y2="86" stroke="var(--svg-edge)" stroke-width="1.4" />
+                  <line x1="343" y1="58" x2="343" y2="86" stroke="var(--svg-edge)" stroke-width="1.4" />
+                  <line x1="343" y1="58" x2="394" y2="86" stroke="var(--svg-edge)" stroke-width="1.4" />
+                  <circle cx="292" cy="92" r="7" fill="var(--accent-amber)" />
+                  <circle cx="343" cy="92" r="7" fill="var(--accent-amber)" />
+                  <circle cx="394" cy="92" r="7" fill="var(--accent-amber)" />
+                  <text x="343" y="122" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5">Min expansions, huge RAM</text>
+                </svg>
               </div>
             </div>
             <div>

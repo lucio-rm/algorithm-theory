@@ -52,6 +52,34 @@ Summing all 3 mutually exclusive edge-contraction orders that preserve cut $(\{1
 $$\mathbb{P}(\text{finding cut } \{4\}) = 3 \times \frac{1}{15} = \frac{3}{15} = \frac{1}{5}$$
 Indeed, $\frac{1}{5} \ge \frac{2}{4 \times 3} = \frac{1}{6}$. The theoretical lower bound holds! $\blacksquare$
 
+```python
+def verify_karger_k4_exact_prob() -> None:
+    # Exact probability over all 6*5 = 30 first-two-contraction sequences on K4
+    edges = [(1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)]
+    target_cut = (frozenset({1, 2, 3}), frozenset({4}))
+    hits = 0
+    total = 0
+    for e1 in edges:
+        # Merge endpoints of e1
+        u1, v1 = e1
+        uf1 = {x: ({u1, v1} if x in (u1, v1) else {x}) for x in (1, 2, 3, 4)}
+        rem = [(frozenset(uf1[a]), frozenset(uf1[b])) for a, b in edges if uf1[a] != uf1[b]]
+        assert len(rem) == 5
+        for e2 in rem:
+            total += 1
+            s_a, s_b = e2
+            merged = s_a | s_b
+            rest = frozenset({1, 2, 3, 4}) - merged
+            if (merged, rest) == target_cut or (rest, merged) == target_cut:
+                hits += 1
+    assert total == 30
+    assert hits / total == 1.0 / 5.0
+    assert hits / total >= 2.0 / (4 * 3) - 1e-12
+
+if __name__ == "__main__":
+    verify_karger_k4_exact_prob()
+```
+
 ---
 
 ## Level 1 — Standard Baseline Implementation & Verification
@@ -85,6 +113,31 @@ Among the 4 uniform random vectors:
 Therefore, the error probability is:
 $$\mathbb{P}(D r = \mathbf{0}) = \frac{2}{4} = \frac{1}{2}$$
 This matches Freivalds' upper bound $\le 1/2$ with exact equality! $\blacksquare$
+
+```python
+import itertools
+
+def verify_freivalds_exact() -> None:
+    A = [[2, 1], [1, 3]]
+    B = [[1, 0], [2, 1]]
+    C = [[4, 1], [7, 4]]
+
+    def matvec(M: list[list[int]], v: list[int]) -> list[int]:
+        return [M[0][0] * v[0] + M[0][1] * v[1], M[1][0] * v[0] + M[1][1] * v[1]]
+
+    false_accepts = 0
+    for r0, r1 in itertools.product([0, 1], repeat=2):
+        r = [r0, r1]
+        abr = matvec(A, matvec(B, r))
+        cr = matvec(C, r)
+        if abr == cr:
+            false_accepts += 1
+    assert false_accepts == 2
+    assert false_accepts / 4 == 0.5
+
+if __name__ == "__main__":
+    verify_freivalds_exact()
+```
 
 ---
 
@@ -149,6 +202,41 @@ Evaluating the maximum probability:
 $$f(1/e) = -\frac{1}{e} \ln(1/e) = \frac{1}{e} \approx 0.3679$$
 The optimal policy rejects the first $n/e \approx 36.8\%$ of candidates, and hires the best candidate with probability at least $1/e \approx 36.8\%$. $\blacksquare$
 
+```python
+import math, itertools
+
+def verify_secretary_optimal_stopping() -> None:
+    # Exact formula vs brute-force permutation average for n=7
+    n = 7
+    def exact_prob(k: int) -> float:
+        return (k / n) * sum(1.0 / (j - 1) for j in range(k + 1, n + 1))
+
+    best_k = max(range(1, n), key=exact_prob)
+    # Brute-force simulation over all 7! = 5040 permutations for best_k
+    wins = 0
+    perms = list(itertools.permutations(range(1, n + 1)))
+    for p in perms:
+        thresh = max(p[:best_k])
+        hired = None
+        for cand in p[best_k:]:
+            if cand > thresh:
+                hired = cand
+                break
+        if hired == n:
+            wins += 1
+    assert abs(wins / len(perms) - exact_prob(best_k)) < 1e-12
+    assert exact_prob(best_k) > 1.0 / math.e
+
+    # Asymptotic check at n=1000
+    n_big = 1000
+    k_big = round(n_big / math.e)
+    p_big = (k_big / n_big) * sum(1.0 / (j - 1) for j in range(k_big + 1, n_big + 1))
+    assert abs(p_big - 1.0 / math.e) < 1e-3
+
+if __name__ == "__main__":
+    verify_secretary_optimal_stopping()
+```
+
 ---
 
 ### Solution 5: Randomized Quicksort Comparisons via Indicator Variables
@@ -179,6 +267,20 @@ $$\mathbb{E}[C] = \sum_{i=1}^{n-1} \sum_{k=2}^{n - i + 1} \frac{2}{k} = \sum_{k=
 Since $\sum_{k=2}^n \frac{1}{k} = H_n - 1 = \ln n + \gamma - 1 + O(1/n)$:
 $$\mathbb{E}[C] = 2n \ln n + \Theta(n) \approx 1.386 n \log_2 n$$
 $\blacksquare$
+
+```python
+def verify_quicksort_expected_comparisons() -> None:
+    # Exact DP for expected comparisons of uniformly random pivot Quicksort
+    for n in [10, 50, 100]:
+        E = [0.0] * (n + 1)
+        for sz in range(2, n + 1):
+            E[sz] = (sz - 1) + (2.0 / sz) * sum(E[k] for k in range(sz))
+        indicator_sum = sum(2.0 / (j - i + 1) for i in range(n) for j in range(i + 1, n))
+        assert abs(E[n] - indicator_sum) < 1e-9
+
+if __name__ == "__main__":
+    verify_quicksort_expected_comparisons()
+```
 
 ---
 
@@ -308,6 +410,26 @@ $$\gcd(6 - 1, 35) = \gcd(5, 35) = 5$$
 $$\gcd(6 + 1, 35) = \gcd(7, 35) = 7$$
 Both prime factors of 35 are revealed in $O(\log n)$ steps via Euclid's GCD! $\blacksquare$
 
+```python
+import math
+
+def verify_nontrivial_sqrt_factoring() -> None:
+    n = 35
+    x = 6
+    assert (x * x) % n == 1
+    assert x % n not in (1, n - 1)
+    p = math.gcd(x - 1, n)
+    q = math.gcd(x + 1, n)
+    assert {p, q} == {5, 7}
+    assert p * q == n
+    # Prime modulus p=17 has only +/-1 as square roots of 1
+    roots_17 = [r for r in range(17) if (r * r) % 17 == 1]
+    assert roots_17 == [1, 16]
+
+if __name__ == "__main__":
+    verify_nontrivial_sqrt_factoring()
+```
+
 ---
 
 ### Solution 10: Derandomizing Max-3SAT via the Method of Conditional Expectations
@@ -337,6 +459,49 @@ $$\max_{b \in \{0, 1\}} \mathbb{E}[\text{satisfied} \mid v_1, \dots, v_{i-1}, x_
 3. When all $n$ variables are fixed, no randomness remains:
    $$\text{Actual Satisfied} = \mathbb{E}[\text{satisfied} \mid v_1, \dots, v_n] \ge \mathbb{E}_0 = \frac{7}{8} m$$
 Total time: $n$ steps $\times O(m) = O(n m)$. $\blacksquare$
+
+```python
+def verify_conditional_expectations_max3sat() -> None:
+    # 5 variables, 10 distinct 3-literal clauses
+    n = 5
+    clauses = [
+        ((0, True), (1, True), (2, True)),
+        ((0, False), (1, False), (2, True)),
+        ((0, True), (3, False), (4, True)),
+        ((1, True), (3, True), (4, False)),
+        ((2, False), (3, False), (4, False)),
+        ((0, False), (2, True), (4, True)),
+        ((1, False), (2, False), (3, True)),
+        ((0, True), (1, False), (4, False)),
+        ((1, True), (2, True), (3, False)),
+        ((0, False), (3, True), (4, True)),
+    ]
+    def cond_exp(assigned: dict[int, bool]) -> float:
+        total = 0.0
+        for cl in clauses:
+            if any(var in assigned and assigned[var] == pos for var, pos in cl):
+                total += 1.0
+            else:
+                unassigned = sum(1 for var, _ in cl if var not in assigned)
+                if unassigned > 0:
+                    total += 1.0 - (0.5 ** unassigned)
+        return total
+
+    assign: dict[int, bool] = {}
+    prev_e = cond_exp(assign)
+    assert abs(prev_e - 0.875 * len(clauses)) < 1e-12
+    for i in range(n):
+        e0 = cond_exp({**assign, i: False})
+        e1 = cond_exp({**assign, i: True})
+        assert max(e0, e1) >= prev_e - 1e-12
+        assign[i] = True if e1 >= e0 else False
+        prev_e = max(e0, e1)
+    satisfied = sum(1 for cl in clauses if any(assign[v] == pos for v, pos in cl))
+    assert satisfied >= 0.875 * len(clauses)
+
+if __name__ == "__main__":
+    verify_conditional_expectations_max3sat()
+```
 
 ---
 
@@ -425,6 +590,43 @@ The expected number of witness trees rooted at $C$ is bounded by:
 $$\sum_{s=1}^\infty (e(d + 1))^s p^s = \sum_{s=1}^\infty (e p (d + 1))^s$$
 When $e p (d + 1) < 1$, this geometric series converges to $O(1)$.
 Summing across all $m$ clauses, the expected number of resampling steps is $O(m)$. $\blacksquare$
+
+```python
+import random
+
+def verify_moser_tardos_k_sat() -> None:
+    # Construct a 4-SAT instance in Symmetric LLL regime: e * p * (d + 1) <= 1 (p=1/16 -> d <= 4)
+    rng = random.Random(42)
+    n_vars = 24
+    k = 4
+    # Disjoint + lightly overlapping 4-clauses (each var in <= 2 clauses -> d <= 4)
+    clauses = []
+    for i in range(0, n_vars, 2):
+        lits = [((i + offset) % n_vars, rng.choice([True, False])) for offset in range(k)]
+        clauses.append(lits)
+    # Check Symmetric LLL precondition: e * 2^-k * (d + 1) <= 1
+    import math
+    for idx, cl in enumerate(clauses):
+        vset = {v for v, _ in cl}
+        deg = sum(1 for j, cl2 in enumerate(clauses) if j != idx and vset & {v for v, _ in cl2})
+        assert math.e * (2 ** (-k)) * (deg + 1) <= 1.0
+
+    # Run Moser-Tardos resampling
+    assign = [rng.choice([False, True]) for _ in range(n_vars)]
+    resamples = 0
+    while True:
+        violated = [cl for cl in clauses if not any(assign[v] == pos for v, pos in cl)]
+        if not violated:
+            break
+        for v, _ in violated[0]:
+            assign[v] = rng.choice([False, True])
+        resamples += 1
+        assert resamples < 1000
+    assert all(any(assign[v] == pos for v, pos in cl) for cl in clauses)
+
+if __name__ == "__main__":
+    verify_moser_tardos_k_sat()
+```
 
 ---
 

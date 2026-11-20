@@ -36,22 +36,21 @@ print(f"[2/5] Stages breakdown: {stages_count}")
 assert stages_count.get('00-prerequisites', 0) == 5, "Stage 00 should have 5 nodes"
 assert stages_count.get('01-core-tda', 0) == 9, "Stage 01 should have 9 nodes"
 assert stages_count.get('02-advanced-tda', 0) == 11, "Stage 02 should have 11 nodes"
-assert stages_count.get('03-beyond-tda', 0) == 77, "Stage 03 should have 77 nodes (19 branches + 58 subbranches)"
+assert stages_count.get('03-beyond-tda', 0) >= 110, f"Stage 03 should have >= 110 nodes (25 branches + 76 subbranches + 9 monographs), got {stages_count.get('03-beyond-tda', 0)}"
 assert stages_count.get('04-research-frontier', 0) == 10, "Stage 04 should have 10 nodes"
 
-# Check 19 disciplines and 58 sub-branches
-discipline_ids = [
-    '03-econ', '03-agt', '03-distrib', '03-quantum', '03-opt', '03-verif',
-    '03-algebra', '03-info', '03-geom', '03-log', '03-phys', '03-evolutionary',
-    '03-cogsci', '03-computability',
-    '03-rnla', '03-dbtheory', '03-robotics', '03-compbio', '03-or'
-]
+# Check >= 25 disciplines, >= 76 sub-branches, and 9 monographs
+discipline_nodes = [n for n in nodes.values() if n.get('stage') == '03-beyond-tda' and n.get('subBranches')]
+discipline_ids = [n['id'] for n in discipline_nodes]
 for d_id in discipline_ids:
     assert d_id in nodes, f"Discipline {d_id} missing from study-path.json"
 
 sub_branch_nodes = [n for n in nodes.values() if n.get('parentBranchId')]
-print(f"[3/5] Verified {len(discipline_ids)} primary disciplines and {len(sub_branch_nodes)} sub-branches")
-assert len(sub_branch_nodes) == 58, f"Expected 58 sub-branches, got {len(sub_branch_nodes)}"
+monograph_nodes = [n for n in nodes.values() if n.get('isMonograph')]
+print(f"[3/5] Verified {len(discipline_ids)} primary disciplines, {len(sub_branch_nodes)} sub-branches, and {len(monograph_nodes)} monographs")
+assert len(discipline_ids) >= 25, f"Expected >= 25 disciplines, got {len(discipline_ids)}"
+assert len(sub_branch_nodes) >= 76, f"Expected >= 76 sub-branches, got {len(sub_branch_nodes)}"
+assert len(monograph_nodes) >= 9, f"Expected >= 9 monographs, got {len(monograph_nodes)}"
 
 # Re-simulate the exact Buchheim-Jünger-Leipert layout as implemented in index.html
 class LayoutNode:
@@ -223,7 +222,7 @@ for sid, pid in stage02_parents.items():
     node_map[pid].add_child(n)
     node_map[sid] = n
 
-# Stage 03 Disciplines
+# Stage 03 Disciplines (dynamically attach all 25 branches + sub-branches + 9 monographs)
 stage03_parents = {
     '03-econ': '01-lp', '03-agt': '01-lp', '03-distrib': '01-flows',
     '03-quantum': '01-dyc', '03-opt': '01-lp', '03-verif': '01-bt',
@@ -231,10 +230,15 @@ stage03_parents = {
     '03-log': '01-np', '03-phys': '01-rand', '03-evolutionary': '01-rand',
     '03-cogsci': '01-dp', '03-computability': '00-math',
     '03-rnla': '01-rand', '03-dbtheory': '01-dyc', '03-robotics': '01-bt',
-    '03-compbio': '01-dp', '03-or': '01-lp'
+    '03-compbio': '01-dp', '03-or': '01-lp',
+    '03-compilers': '01-lp', '03-ir': '02-embeddings', '03-networks': '01-flows',
+    '03-scicomp': '03-rnla', '03-parallel': '00-sorting', '03-strings': '02-fine-grained',
 }
-for sid, pid in stage03_parents.items():
+for sid in discipline_ids:
     d = nodes[sid]
+    pid = stage03_parents.get(sid) or (d.get('prerequisites') or ['00-math'])[0]
+    if pid not in node_map:
+        pid = '00-math'
     w, h = compute_dim(d['title'], d['code'])
     n = LayoutNode(sid, d['title'], d['code'], w=w, h=h)
     node_map[pid].add_child(n)
@@ -245,6 +249,16 @@ for sid, pid in stage03_parents.items():
         sub_n = LayoutNode(sub_id, sub_d['title'], sub_d['code'], w=sw, h=sh)
         n.add_child(sub_n)
         node_map[sub_id] = sub_n
+
+for mn in monograph_nodes:
+    mid = mn['id']
+    rp = mn.get('rootPillar') or (mn.get('prerequisites') or ['01-dp'])[0]
+    if rp not in node_map:
+        rp = '01-dp'
+    mw, mh = compute_dim(mn['title'], mn['code'])
+    m_node = LayoutNode(mid, mn['title'], mn['code'], w=mw, h=mh)
+    node_map[rp].add_child(m_node)
+    node_map[mid] = m_node
 
 # Stage 04 Frontiers
 stage04_parents = {

@@ -3,7 +3,10 @@
 **Repository**: `theory-of-algorithms`  
 **Working Branch**: `agent/theory-of-algorithms`  
 **Authority**: Governed by AGENTS.md Rules 3, 4, 5, 7, 8, and Mission 14 §3  
-**Audit Date**: November 15, 2026  
+**Audit Date**: November 15, 2026 (Superseded Gap Status Updated in Mission 15, November 20, 2026)
+
+> [!NOTE]
+> **Mission 15 Execution Update (November 20, 2026)**: Every future branch and targeted expansion recommended in Part 2 and Part 3 (§3.2) below has now been implemented and certified in `data/study-path.json` (**145 canonical nodes**, **484 typed relationships**): **Branches 20–25** (`Compilers & Polyhedral Scheduling`, `Information Retrieval & Vector ANN`, `Computer Networks & Routing Algebras`, `Scientific Computing, FMM & AMG`, `Parallel, External-Memory & Cache-Oblivious Algorithms`, and `String Algorithms & Suffix Structures`), plus targeted intra-branch upgrades in Branch 01 (`MES`/`EJR-1`), Branch 07 (`Buchberger`, `Cantor-Zassenhaus`, `ML-KEM Incomplete NTT`), and Branch 10 (`PLONKish Circuits`). Historical baseline entries below remain intact as the M14 provenance record.  
 
 ---
 

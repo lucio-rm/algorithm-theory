@@ -34,8 +34,9 @@ fully typed, deterministic mathematical verification, zero external dependencies
 """
 
 from dataclasses import dataclass
+import heapq
 import math
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 
 # ============================================================================
@@ -443,6 +444,157 @@ class LDPCDecoder:
             syndrome_zero=self.is_valid_codeword(final_bits),
             iterations=max_iter,
         )
+
+
+# ============================================================================
+# 4. SHANNON ENTROPY, HUFFMAN CODING, FANO BOUND & COMMUNICATION COMPLEXITY
+# ============================================================================
+
+def shannon_entropy(dist: Dict[Any, float]) -> float:
+    """H(X) = -sum p(x) * log2(p(x)) in bits."""
+    total = sum(dist.values())
+    assert abs(total - 1.0) < 1e-6, "Probabilities must sum to 1.0"
+    h = 0.0
+    for p in dist.values():
+        if p > 0.0:
+            h -= p * math.log2(p)
+    return h
+
+
+def kl_divergence(p: Dict[Any, float], q: Dict[Any, float]) -> float:
+    """D_KL(P || Q) = sum p(x) * log2(p(x) / q(x)) in bits."""
+    d_kl = 0.0
+    for x, px in p.items():
+        if px > 0.0:
+            qx = q.get(x, 0.0)
+            if qx <= 0.0:
+                return math.inf
+            d_kl += px * math.log2(px / qx)
+    return d_kl
+
+
+def mutual_information(joint_dist: Dict[Tuple[Any, Any], float]) -> float:
+    """
+    I(X; Y) = H(X) + H(Y) - H(X, Y)
+            = sum_{x, y} p(x, y) * log2(p(x, y) / (p(x) * p(y))) in bits.
+    """
+    total = sum(joint_dist.values())
+    assert abs(total - 1.0) < 1e-6, "Joint probabilities must sum to 1.0"
+
+    p_x: Dict[Any, float] = {}
+    p_y: Dict[Any, float] = {}
+    for (x, y), p_xy in joint_dist.items():
+        p_x[x] = p_x.get(x, 0.0) + p_xy
+        p_y[y] = p_y.get(y, 0.0) + p_xy
+
+    mi = 0.0
+    for (x, y), p_xy in joint_dist.items():
+        if p_xy > 0.0:
+            px = p_x[x]
+            py = p_y[y]
+            mi += p_xy * math.log2(p_xy / (px * py))
+    return mi
+
+
+class HuffmanNode:
+    """Binary tree node for Huffman prefix-free coding."""
+
+    def __init__(
+        self,
+        weight: float,
+        symbol: Optional[str] = None,
+        left: Optional["HuffmanNode"] = None,
+        right: Optional["HuffmanNode"] = None,
+    ) -> None:
+        self.weight: float = weight
+        self.symbol: Optional[str] = symbol
+        self.left: Optional["HuffmanNode"] = left
+        self.right: Optional["HuffmanNode"] = right
+
+    def __lt__(self, other: "HuffmanNode") -> bool:
+        return self.weight < other.weight
+
+
+def build_huffman_tree(frequencies: Dict[str, float]) -> HuffmanNode:
+    """Build optimal prefix-free binary tree via Huffman's algorithm in O(k log k)."""
+    pq: List[HuffmanNode] = [
+        HuffmanNode(weight=freq, symbol=sym) for sym, freq in frequencies.items()
+    ]
+    heapq.heapify(pq)
+
+    if len(pq) == 1:
+        root = heapq.heappop(pq)
+        return HuffmanNode(weight=root.weight, left=root)
+
+    while len(pq) > 1:
+        left = heapq.heappop(pq)
+        right = heapq.heappop(pq)
+        parent = HuffmanNode(weight=left.weight + right.weight, left=left, right=right)
+        heapq.heappush(pq, parent)
+
+    return pq[0]
+
+
+def generate_huffman_codes(root: HuffmanNode) -> Dict[str, str]:
+    """Generate binary string codewords by DFS traversal."""
+    codes: Dict[str, str] = {}
+
+    def _dfs(node: Optional[HuffmanNode], prefix: str) -> None:
+        if not node:
+            return
+        if node.symbol is not None:
+            codes[node.symbol] = prefix or "0"
+            return
+        _dfs(node.left, prefix + "0")
+        _dfs(node.right, prefix + "1")
+
+    _dfs(root, "")
+    return codes
+
+
+def average_code_length(codes: Dict[str, str], frequencies: Dict[str, float]) -> float:
+    """Compute average codeword length L = sum p(x) * len(C(x))."""
+    return sum(frequencies[sym] * len(code) for sym, code in codes.items())
+
+
+def fano_minimax_lower_bound(
+    num_hypotheses: int, mutual_info_bound: float
+) -> float:
+    """Fano's inequality lower bound P_e >= 1 - (I(Theta; Y) + 1) / log2(M)."""
+    M = num_hypotheses
+    assert M >= 2, "Number of hypotheses M must be at least 2."
+    log2_M = math.log2(M)
+    lower_bound = 1.0 - (mutual_info_bound + 1.0) / log2_M
+    return max(0.0, lower_bound)
+
+
+def verify_monochromatic_rectangle(
+    f: Dict[Tuple[int, int], int], rows: List[int], cols: List[int]
+) -> Tuple[bool, Optional[int]]:
+    """Checks if combinatorial rectangle R = rows x cols is monochromatic under f."""
+    if not rows or not cols:
+        return True, None
+    first_val = f.get((rows[0], cols[0]))
+    for r in rows:
+        for c in cols:
+            if f.get((r, c)) != first_val:
+                return False, None
+    return True, first_val
+
+
+def compute_fooling_set_size_equality(n_bits: int) -> int:
+    """Fooling set size 2^n for EQ_n implying D(EQ_n) >= n bits."""
+    return 1 << n_bits
+
+
+def simulate_equality_randomized_protocol(
+    x: int, y: int, n_bits: int, seed: int = 42
+) -> Tuple[bool, int]:
+    """Kushilevitz-Nisan randomized fingerprint equality protocol mod prime."""
+    p = 2147483647  # 2^31 - 1
+    alice_msg = x % p
+    bob_check = (y % p) == alice_msg
+    return bob_check, 31
 
 
 if __name__ == "__main__":

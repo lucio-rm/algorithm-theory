@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 06: Cutting Planes &amp; Lift-and-Project Hierarchies — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage II · Advanced TDA · 02.2</span>
+        <span class="deck-title-bar">Lecture 06: Cutting Planes &amp; Lift-and-Project Hierarchies</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage II · Advanced TDA · Polyhedral Combinatorics</span>
+          <h1>Cutting Planes &amp; Lift-and-Project Hierarchies</h1>
+          <p class="lecture-subtitle">
+            Closing integrality gaps systematically: Gomory fractional cuts, Chv&aacute;tal-Gomory closures &amp; rank, Lov&aacute;sz-Schrijver N and N<sub>+</sub> matrix lifting, Sherali-Adams LP hierarchies, and tight K<sub>n</sub> round bounds.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Cutting Planes</h4>
+              <p>Deriving valid separating hyperplanes directly from fractional simplex tableaux and integer rounding.</p>
+            </div>
+            <div class="meta-card">
+              <h4>CG Rank &amp; K<sub>n</sub> Bounds</h4>
+              <p>Chv&aacute;tal-Gomory closure convergence and why K<sub>n</sub> Vertex Cover requires &Theta;(log n) CG rounds vs 1 N<sub>+</sub> round!</p>
+            </div>
+            <div class="meta-card">
+              <h4>Lift-and-Project</h4>
+              <p>Lov&aacute;sz-Schrijver N(P), PSD N<sub>+</sub>(P), Sherali-Adams SA<sub>k</sub>(P), and Branch-and-Cut MIP engines.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Dedicated Stage II lecture corresponding to `02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/`. Incorporates Audit Correction U26-1 on K_n Vertex Cover rounds!
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: GEOMETRY OF CUTTING PLANES & GOMORY CUT (SVG #1) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Separating Hyperplanes</span>
+              <h2>Gomory Fractional Cuts from Optimal Simplex Tableaux</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every fractional tableau row immediately yields a valid inequality cutting off x*</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Gomory Cut Derivation (1958)</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  From fractional basic row x<sub>i</sub> + &Sigma;<sub>j&isin;N</sub> a&#x0304;<sub>ij</sub> x<sub>j</sub> = b&#x0304;<sub>i</sub> (b&#x0304;<sub>i</sub> &notin; &Zopf;), split a&#x0304;<sub>ij</sub> = &lfloor;a&#x0304;<sub>ij</sub>&rfloor; + f<sub>ij</sub> and b&#x0304;<sub>i</sub> = &lfloor;b&#x0304;<sub>i</sub>&rfloor; + f<sub>0</sub> (0 &lt; f<sub>0</sub> &lt; 1):
+                </p>
+                <div class="math-block" style="font-size:0.83rem;">
+                  &Sigma;<sub>j&isin;N</sub> f<sub>ij</sub> x<sub>j</sub> &ge; f<sub>0</sub>
+                </div>
+                <p style="font-size:0.78rem;margin:0;">
+                  <strong>Proof:</strong> For any integer x &isin; &Zopf;<sup>n</sup>, (x<sub>i</sub> + &Sigma;&lfloor;a&#x0304;<sub>ij</sub>&rfloor;x<sub>j</sub> &minus; &lfloor;b&#x0304;<sub>i</sub>&rfloor;) = f<sub>0</sub> &minus; &Sigma;f<sub>ij</sub>x<sub>j</sub> is an integer &lt; 1, hence &le; 0! At current x* (x<sub>N</sub>=0), LHS=0 &lt; f<sub>0</sub>, cutting off x*! &blacksquare;
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Fractional Polytope P Shaved Toward Integral Hull P_I">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Separating Fractional Extreme Point x* Without Cutting P_I</text>
+
+                <polygon points="95,212 95,94 270,54 415,126 365,212" fill="rgba(96,165,250,0.10)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <polygon points="120,212 120,126 260,126 365,168 365,212" fill="rgba(16,185,129,0.22)" stroke="var(--accent-emerald)" stroke-width="2" />
+
+                <circle cx="270" cy="54" r="7" fill="var(--accent-rose)" />
+                <text x="270" y="44" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Fractional LP x*</text>
+
+                <line x1="160" y1="90" x2="380" y2="145" stroke="var(--accent-amber)" stroke-width="2.6" stroke-dasharray="5,3" />
+                <text x="395" y="102" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Gomory Cut</text>
+                <text x="395" y="116" fill="var(--accent-amber)" font-size="8.8">&Sigma; f_ij x_j &ge; f_0</text>
+
+                <circle cx="120" cy="126" r="5" fill="var(--accent-emerald)" />
+                <circle cx="260" cy="126" r="5" fill="var(--accent-emerald)" />
+                <circle cx="365" cy="168" r="5" fill="var(--accent-emerald)" />
+                <circle cx="120" cy="212" r="5" fill="var(--accent-emerald)" />
+                <circle cx="260" cy="212" r="5" fill="var(--accent-emerald)" />
+                <circle cx="365" cy="212" r="5" fill="var(--accent-emerald)" />
+
+                <text x="236" y="176" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">Integral Hull P_I</text>
+              </svg>
+              <div class="diagram-caption">Figure 06.1: Valid cuts slice away fractional optima strictly outside the integer convex hull P_I.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Warning: Pure Gomory fractional cuts without lexicographic/MIR strengthening can cycle or converge slowly; modern solvers pair Gomory Mixed-Integer (GMI) cuts with Branch-and-Bound!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: CHVATAL-GOMORY CLOSURES & RANK (SVG #2) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Chv&aacute;tal-Gomory Theory</span>
+              <h2>Chv&aacute;tal-Gomory Closure P<sup>(k)</sup> &amp; Chv&aacute;tal Rank</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Taking non-negative integer combinations and rounding RHS converges to P<sub>I</sub> in finite rounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>CG Closure Operator</span></div>
+                <div class="math-block" style="font-size:0.81rem;">
+                  P<sup>(1)</sup> = &cap;<sub>u&ge;0, u<sup>T</sup>A&isin;&Zopf;<sup>n</sup></sub> { x : (u<sup>T</sup>A) x &le; &lfloor;u<sup>T</sup>b&rfloor; }
+                </div>
+                <p style="font-size:0.78rem;line-height:1.38;margin:0;">
+                  By Schrijver (1980), P<sup>(1)</sup> of any rational polyhedron is again a rational polyhedron! Iterating P<sup>(k)</sup> = (P<sup>(k&minus;1)</sup>)<sup>(1)</sup> eventually reaches the exact integer hull <strong>P<sup>(r)</sup> = P<sub>I</sub></strong> in finite rank r!
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Separating over P<sup>(1)</sup> is NP-Hard</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Eisenbrand (1999) proved deciding whether x* &isin; P<sup>(1)</sup> is NP-hard in general (reducing from integer feasibility of u).
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Nested Chvatal Gomory Closures Shrinking to P_I">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Finite Convergence: P = P^(0) &supe; P^(1) &supe; &hellip; &supe; P^(r) = P_I</text>
+
+                <polygon points="75,220 55,112 185,46 420,62 475,180 390,228" fill="rgba(244,63,94,0.08)" stroke="var(--accent-rose)" stroke-width="1.6" />
+                <text x="148" y="80" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">P^(0) (Initial LP)</text>
+
+                <polygon points="105,208 98,124 205,74 395,88 430,178 360,214" fill="rgba(245,158,11,0.10)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="315" y="106" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">P^(1)</text>
+
+                <polygon points="145,194 145,134 255,108 355,126 365,186 285,198" fill="rgba(16,185,129,0.20)" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                <text x="255" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">P^(r) = P_I</text>
+
+                <circle cx="145" cy="134" r="4" fill="var(--accent-emerald)" />
+                <circle cx="255" cy="108" r="4" fill="var(--accent-emerald)" />
+                <circle cx="355" cy="126" r="4" fill="var(--accent-emerald)" />
+                <circle cx="365" cy="186" r="4" fill="var(--accent-emerald)" />
+              </svg>
+              <div class="diagram-caption">Figure 06.2: Each closure round adds all integer-rounded nonnegative combinations of valid inequalities.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Mention Total Unimodularity (TU): when A is TU and b is integer, P^(0) = P_I immediately (rank 0 — no cuts needed)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: FORENSIC AUDIT CASE STUDY — K_n VERTEX COVER ROUNDS (SVG #3) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Tight Benchmark: Complete Graph K<sub>n</sub></span>
+              <h2>Vertex Cover on K<sub>n</sub>: Why CG Needs &Theta;(log n) vs. 1 Round of N<sub>+</sub></h2>
+            </div>
+            <span class="slide-KeyTakeaway">OPT(K<sub>n</sub>) = n &minus; 1; CG rounds double lower bounds slowly while PSD N<sub>+</sub> jumps straight to n &minus; 1</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Round-by-Round Separation on K<sub>n</sub></span></div>
+                <ul class="clean-list" style="font-size:0.78rem;line-height:1.4;margin:0;">
+                  <li>&bull; <strong>Static LP:</strong> x<sub>v</sub> = 1/2 gives <strong>n / 2</strong> (whereas OPT = <strong>n &minus; 1</strong>!).</li>
+                  <li>&bull; <strong>1 CG Round:</strong> Odd-set cuts (cliques of size 3) lift bound only to <strong>&lceil;n/2&rceil;</strong> or (2/3)n! To reach n &minus; 1, Chv&aacute;tal-Gomory needs <strong>&lceil;log<sub>2</sub>(n&minus;1)&rceil;</strong> rounds (doubling denominator/clique size each round).</li>
+                  <li>&bull; <strong>Lov&aacute;sz-Schrijver N(P):</strong> Needs <strong>n &minus; 2</strong> polyhedral rounds!</li>
+                  <li>&bull; <strong>Semidefinite N<sub>+</sub>(P):</strong> Reaches <strong>n &minus; 1 in 1 SINGLE round</strong> via &vartheta;(K&#x0304;<sub>n</sub>) = 1!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Comparison of CG, LS N, and LS N+ Rounds on K_n Vertex Cover">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Lower Bound Progress on K&#x2088; Vertex Cover (OPT = 7)</text>
+
+                <line x1="64" y1="215" x2="495" y2="215" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <line x1="64" y1="215" x2="64" y2="46" stroke="var(--svg-edge)" stroke-width="1.6" />
+                <line x1="64" y1="68" x2="495" y2="68" stroke="var(--accent-emerald)" stroke-width="1.5" stroke-dasharray="4,3" />
+                <text x="488" y="60" text-anchor="end" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">True OPT = n - 1 = 7</text>
+
+                <polyline points="88,162 200,162 320,162 440,68" fill="none" stroke="var(--accent-emerald)" stroke-width="2.4" />
+                <polyline points="88,162 195,68 440,68" fill="none" stroke="var(--accent-teal)" stroke-width="3" />
+                <polyline points="88,162 195,120 315,92 440,68" fill="none" stroke="var(--accent-amber)" stroke-width="2.4" />
+                <polyline points="88,162 195,148 315,128 440,112" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="4,2" />
+
+                <text x="92" y="178" fill="var(--svg-text)" font-size="8.5">R0: n/2 = 4</text>
+                <text x="195" y="198" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Round 1</text>
+                <text x="315" y="198" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Round 2</text>
+                <text x="440" y="198" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Round 3 (&lceil;log&#x2082;7&rceil;)</text>
+
+                <text x="215" y="84" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">N&#x208A; hits 7 in 1 round!</text>
+                <text x="315" y="108" fill="var(--accent-amber)" font-size="9">CG: &Theta;(log n) rounds</text>
+                <text x="360" y="144" fill="var(--accent-rose)" font-size="9">LS N: n - 2 = 6 rounds</text>
+              </svg>
+              <div class="diagram-caption">Figure 06.3: Semidefinite positivity inside N_+(P) solves clique inequalities immediately in Round 1.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize this explicitly: OPT(K_n) = n - 1 (NOT ceil(n/2)), and CG requires ceil(log_2(n-1)) rounds!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: LOVASZ-SCHRIJVER N & N_+ MATRIX LIFTING (SVG #4) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Matrix Lift-and-Project</span>
+              <h2>Lov&aacute;sz-Schrijver Operators N(P) and N<sub>+</sub>(P)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Multiply constraints by x_i and (1 &minus; x_i), substitute x_i&sup2; = x_i, and project back</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Matrix Lifting Construction</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Homogenize P into cone K(P) &sube; &reals;<sup>n+1</sup>. Lift x to symmetric matrix <strong>Y &isin; &reals;<sup>(n+1)&times;(n+1)</sup></strong> where Y<sub>00</sub> = 1, Y<sub>0i</sub> = Y<sub>ii</sub> = x<sub>i</sub> (encoding x<sub>i</sub><sup>2</sup>=x<sub>i</sub>!), and each column Y<sub>e_i</sub> &isin; K(P) &and; (Y<sub>e_0</sub> &minus; Y<sub>e_i</sub>) &isin; K(P).
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>N(P):</strong> Projection of all valid matrices Y back to x = Y<sub>0,&bull;</sub>.</li>
+                  <li>&bull; <strong>N<sub>+</sub>(P):</strong> Add PSD condition <strong>Y &succeq; 0</strong>!</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Sequential Convergence Guarantee</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Both N<sup>n</sup>(P) = P<sub>I</sub> and N<sub>+</sub><sup>n</sup>(P) = P<sub>I</sub> in at most <strong>n rounds</strong> — and unlike CG closures, separating over N(P) and N<sub>+</sub>(P) is <strong>polynomial-time</strong> for fixed rounds!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Lovasz Schrijver Matrix Lifting and Projection Pipeline">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <rect x="24" y="54" width="118" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <text x="83" y="84" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">1. Polytope P</text>
+                <text x="83" y="104" text-anchor="middle" fill="var(--svg-text)" font-size="9">x &isin; [0, 1]^n</text>
+
+                <line x1="142" y1="90" x2="188" y2="90" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="165" y="78" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">Lift</text>
+
+                <rect x="188" y="34" width="174" height="120" rx="10" fill="rgba(20,184,166,0.12)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <text x="275" y="58" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">2. Symmetric Matrix Y</text>
+                <text x="275" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="9">Y_00 = 1, Y_ii = Y_0i = x_i</text>
+                <text x="275" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="9">Y&middot;e_i, Y(e_0-e_i) &isin; K(P)</text>
+                <text x="275" y="124" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">+ PSD Y &succeq; 0 (in N_+)</text>
+
+                <line x1="362" y1="90" x2="404" y2="90" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="383" y="78" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Proj</text>
+
+                <rect x="404" y="54" width="114" height="72" rx="8" fill="rgba(16,185,129,0.14)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="461" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">3. N_+(P)</text>
+                <text x="461" y="104" text-anchor="middle" fill="var(--svg-text)" font-size="9">Tighter &sube; P</text>
+
+                <rect x="34" y="182" width="472" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
+                <text x="270" y="204" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Key Algebraic Engine: x_i &isin; {0,1} &hArr; x_i&sup2; = x_i (Diagonal = First Row!)</text>
+                <text x="270" y="222" text-anchor="middle" fill="var(--svg-text)" font-size="9">Schur complement of Y &succeq; 0 enforces Y_1..n &minus; x x^T &succeq; 0</text>
+              </svg>
+              <div class="diagram-caption">Figure 06.4: Lifting quadratic products into Y linearizes non-convex 0/1 constraints before projecting back to R^n.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the Schur complement insight: Y &succeq; 0 with top-left 1 means the covariance matrix Y_{1..n} - x x^T is positive semidefinite!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SHERALI-ADAMS VS LASSERRE / SoS HIERARCHY (SVG #5) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Multi-Linear Hierarchies</span>
+              <h2>Sherali-Adams SA<sub>k</sub>(P) vs. Lov&aacute;sz-Schrijver vs. Lasserre</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Strictly nested hierarchy: SA_k &amp; LS-N_k are weaker than degree-2k Lasserre/SoS</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Sherali-Adams Multiplication Factors</span></div>
+                <div class="math-block" style="font-size:0.81rem;">
+                  (a<sup>T</sup>x &le; b) &middot; &Pi;<sub>i&isin;I</sub> x<sub>i</sub> &Pi;<sub>j&isin;J</sub> (1&minus;x<sub>j</sub>) &ge; 0 &nbsp;(|I|+|J|=k)
+                </div>
+                <p style="font-size:0.78rem;line-height:1.38;margin:0;">
+                  Linearize every multilinear monomial &Pi;<sub>S</sub> x<sub>i</sub> as scalar y<sub>S</sub>. Size is O(n<sup>k</sup>) LP! Every feasible SA<sub>k</sub> solution defines <strong>consistent local probability distributions</strong> on every subset of &le; k variables!
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Strict Inclusion Tower</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  For any level k: <strong>Lasserre<sub>k</sub>(P) &sube; N<sub>+</sub><sup>k</sup>(P) &sube; N<sup>k</sup>(P)</strong>, and <strong>Lasserre<sub>k</sub>(P) &sube; SA<sub>k</sub>(P) &sube; N<sup>k</sup>(P)</strong>!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Comparison Lattice Between N, Sherali-Adams, N+, and Lasserre">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Strict Strength Lattice of Level-k Relaxations</text>
+
+                <rect x="180" y="46" width="180" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.6" />
+                <text x="270" y="66" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">N^k(P) (Weakest Lift)</text>
+
+                <line x1="225" y1="78" x2="145" y2="112" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="315" y1="78" x2="395" y2="112" stroke="var(--svg-edge)" stroke-width="1.8" />
+
+                <rect x="44" y="112" width="190" height="36" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="139" y="134" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Sherali-Adams SA_k(P) (LP)</text>
+
+                <rect x="306" y="112" width="190" height="36" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="401" y="134" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">LS N_+^k(P) (Matrix PSD)</text>
+
+                <line x1="145" y1="148" x2="225" y2="182" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="395" y1="148" x2="315" y2="182" stroke="var(--svg-edge)" stroke-width="1.8" />
+
+                <rect x="155" y="182" width="230" height="40" rx="8" fill="rgba(16,185,129,0.18)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="270" y="206" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Lasserre / SoS_k(P) (Tightest!)</text>
+              </svg>
+              <div class="diagram-caption">Figure 06.5: Arrows indicate strict containment (stronger relaxations yield tighter bounds at equal level k).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note that SA_k and N_+^k are incomparable in general: SA_k captures higher-order multi-linear products (good for local consistency), while N_+ captures global spectral positivity!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: WORKED NUMERIC TRACE — GOMORY CUT EXAMPLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Worked Algebraic Trace</span>
+              <h2>Generating Exact Gomory Cuts Step-by-Step</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Concrete fractional parts f<sub>ij</sub> shave fractional vertices in one linear inequality</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Optimal Tableau Row Trace</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin-bottom:0.25rem;">
+                Suppose optimal simplex row is: <strong>x<sub>1</sub> + (5/4) s<sub>1</sub> &minus; (1/4) s<sub>2</sub> = 11/4</strong>.
+              </p>
+              <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                <li>1. Floor &amp; fractional parts:
+                  <br/>&bull; 5/4 = 1 + <strong>1/4</strong> (f<sub>1</sub> = 1/4)
+                  <br/>&bull; &minus;1/4 = &minus;1 + <strong>3/4</strong> (f<sub>2</sub> = 3/4, always &isin; [0, 1)!)
+                  <br/>&bull; 11/4 = 2 + <strong>3/4</strong> (f<sub>0</sub> = 3/4)
+                </li>
+                <li>2. Gomory cut: <strong>(1/4) s<sub>1</sub> + (3/4) s<sub>2</sub> &ge; 3/4</strong> &hArr; s<sub>1</sub> + 3s<sub>2</sub> &ge; 3!</li>
+                <li>3. Check current BFS (s<sub>1</sub>=s<sub>2</sub>=0): 0 &ge; 3 fails! Check integer points: valid!</li>
+              </ul>
+            </div>
+            <div class="counterexample-box">
+              <div class="box-title"><span>Sign Trap on Negative Coefficients!</span></div>
+              <p style="font-size:0.80rem;line-height:1.4;margin:0;">
+                The floor of &minus;1/4 is <strong>&minus;1</strong>, NOT 0! So fractional part f<sub>2</sub> = &minus;1/4 &minus; (&minus;1) = <strong>+3/4</strong>. Using truncation toward zero gives negative f<sub>2</sub>, which makes the cut <em>invalid</em>!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Students almost always trip on negative coefficients like -1/4 when first computing Gomory cuts; highlight `f = a - math.floor(a)`.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: BRANCH-AND-CUT IN MODERN MIP SOLVERS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Practice</span>
+              <h2>Branch-and-Cut: Combining Gomory Cuts with Branch-and-Bound</h2>
+            </div>
+            <span class="slide-KeyTakeaway">GMI cuts at the root node often close 80%+ of integrality gap before branching</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>How Gurobi / SCIP / HiGHS Scale MILPs</h4>
+              <ul class="clean-list" style="font-size:0.80rem;line-height:1.45;">
+                <li>&bull; <strong>Presolve:</strong> Bound tightening, coefficient reduction, probing.</li>
+                <li>&bull; <strong>Cut Loop (Root Node):</strong> GMI cuts, Knapsack Cover cuts, Clique cuts, MIR cuts until gap plateau.</li>
+                <li>&bull; <strong>Branching + Strong Branching:</strong> Only after root cuts tighten dual bound, branch on fractional variable maximizing bound improvement.</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Why Pure Cutting Planes Alone Were Replaced</h4>
+              <p style="font-size:0.80rem;line-height:1.45;margin:0;">
+                Pure Gomory cutting loops suffer from <strong>dual degeneracy</strong> and weak shallow cuts late in optimization. Combining a handful of cutting rounds per node with Branch-and-Bound (Balas, Ceria &amp; Cornu&eacute;jols Lift-and-Project, 1993) triggered a 10<sup>6</sup>&times; MIP speedup!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Bixby's famous benchmarks show algorithmic advances (cuts + presolve + branching) improved MIP solving by orders of magnitude beyond Moore's Law hardware speedups!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: SUMMARY COMPARISON TABLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Comparison Matrix</span>
+              <h2>Polyhedral &amp; Lift-and-Project Hierarchies Compared</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Polyhedral cuts stay linear; matrix/moment lifts trade size for massive round savings</span>
+          </div>
+          <div class="slide-body">
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.76rem;">
+                <thead><tr><th>Method</th><th>Lift Space</th><th>Separation Complexity</th><th>K<sub>n</sub> Vertex Cover Rounds</th><th>Strength</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Chv&aacute;tal-Gomory P<sup>(k)</sup></strong></td><td>No lift (R<sup>n</sup>)</td><td>NP-hard for P<sup>(1)</sup></td><td>&lceil;log<sub>2</sub>(n&minus;1)&rceil;</td><td>Universal polyhedral closure</td></tr>
+                  <tr><td><strong>Lov&aacute;sz-Schrijver N(P)</strong></td><td>O(n<sup>2</sup>) LP</td><td>Poly for fixed k</td><td>n &minus; 2 rounds</td><td>Disjunctive (0/1) cuts</td></tr>
+                  <tr><td><strong>Sherali-Adams SA<sub>k</sub></strong></td><td>O(n<sup>k</sup>) LP</td><td>O(n<sup>O(k)</sup>)</td><td>n &minus; 2 rounds</td><td>Local k-wise distributions</td></tr>
+                  <tr><td><strong>Lov&aacute;sz-Schrijver N<sub>+</sub></strong></td><td>O(n<sup>2</sup>) PSD</td><td>Poly SDP for fixed k</td><td><strong>1 round!</strong></td><td>Enforces &vartheta;(G) / cliques</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare K_n rounds across all 4 rows cleanly so learners see why PSD positivity in N_+ dominates pure LP hierarchies on clique/cut structure.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON LABORATORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Exact Rational Gomory Cut Generator</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact Fractions arithmetic avoids floating-point cut invalidation</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>from fractions import Fraction
+import math
+
+def gomory_fractional_cut(row_coeffs: list[Fraction], rhs: Fraction):
+    """Given x_B + sum a_j x_j = rhs (x_j >= 0), return cut sum f_j x_j >= f_0."""
+    f0 = rhs - math.floor(rhs)
+    if f0 == 0:
+        raise ValueError("RHS is already integer; no cut needed.")
+    cut_lhs = [a - math.floor(a) for a in row_coeffs]
+    return cut_lhs, f0
+
+# Worked tableau row: x_1 + (5/4)s_1 - (1/4)s_2 = 11/4
+a = [Fraction(5, 4), Fraction(-1, 4)]
+b = Fraction(11, 4)
+lhs, f0 = gomory_fractional_cut(a, b)
+assert lhs == [Fraction(1, 4), Fraction(3, 4)] and f0 == Fraction(3, 4)
+# Check fractional BFS (s1=0, s2=0) violates cut, integer (s1=3, s2=0) satisfies:
+assert (lhs[0]*0 + lhs[1]*0) &lt; f0
+assert (lhs[0]*3 + lhs[1]*0) &gt;= f0
+print("Valid Gomory cut coefficients:", [str(c) for c in lhs], "&gt;=", f0)</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  Using Python's <code>fractions.Fraction</code> guarantees exact floor subtraction: <code>-1/4 - floor(-1/4) = +3/4</code>. At fractional BFS <code>(0, 0)</code>, LHS=<code>0 &lt; 3/4</code> (cut off!), while integer solution <code>x_1=0, s_1=3, s_2=0</code> satisfies <code>3/4 &ge; 3/4</code>!
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/python/cutting_planes.py</code>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Real industrial solvers use safe tolerances (e.g. 1e-6 relaxation) to prevent floating-point cut invalidation; exact rational MIP solvers (SCIP-exact) use rational arithmetic like `Fraction`.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Cutting Planes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify Gomory rounding, K_n rank, and Lov&aacute;sz-Schrijver N_+ power</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> For simplex row x<sub>1</sub> &minus; (1/4) s<sub>2</sub> = 5/4, what is the exact Gomory fractional cut on s<sub>2</sub>?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Negative fractional parts break validity! f_2 = (-1/4) - floor(-1/4) = +3/4.">
+                  <span class="opt-letter">A</span> &minus;(1/4) s<sub>2</sub> &ge; 1/4
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! floor(-1/4) = -1, so f_2 = -1/4 - (-1) = +3/4 and f_0 = 5/4 - 1 = 1/4, giving (3/4) s_2 >= 1/4.">
+                  <span class="opt-letter">B</span> (3/4) s<sub>2</sub> &ge; 1/4
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Using +1/4 ignores the sign when subtracting floor(-1/4) = -1.">
+                  <span class="opt-letter">C</span> (1/4) s<sub>2</sub> &ge; 1/4
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. f_0 is the fractional part of 5/4, which is 1/4 (not 5/4).">
+                  <span class="opt-letter">D</span> (3/4) s<sub>2</sub> &ge; 5/4
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> How many rounds of Chv&aacute;tal-Gomory vs. Lov&aacute;sz-Schrijver N<sub>+</sub> does Vertex Cover on K<sub>n</sub> require to reach OPT = n &minus; 1?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. One CG round only reaches ceil(n/2) or 2n/3, NOT n-1! (That was legacy bug U26-1.)">
+                  <span class="opt-letter">A</span> 1 round of CG and 1 round of N<sub>+</sub>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! CG needs ceil(log_2(n-1)) = Theta(log n) rounds, whereas PSD constraint Y >= 0 in N_+ hits n - 1 in 1 round!">
+                  <span class="opt-letter">B</span> &Theta;(log n) CG rounds vs. 1 single round of N<sub>+</sub>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. CG rank on K_n is logarithmic O(log n), whereas polyhedral LS N needs n-2 rounds.">
+                  <span class="opt-letter">C</span> n &minus; 2 CG rounds vs. &Theta;(log n) N<sub>+</sub> rounds
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Static edge LP achieves only n/2.">
+                  <span class="opt-letter">D</span> 0 rounds (static LP already equals n &minus; 1)
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> How many rounds of N(P) or SA<sub>k</sub>(P) guarantee recovery of the exact integer hull P<sub>I</sub> for ANY 0/1 polytope in &reals;<sup>n</sup>?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Polyhedral lifts can require n - 1 or n rounds on cliques/knapsacks.">
+                  <span class="opt-letter">A</span> Always O(log n) rounds
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! After n rounds (lifting on all n binary coordinates), every vertex of [0,1]^n is explicitly enforced, yielding P_I!">
+                  <span class="opt-letter">B</span> At most n rounds
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It never takes exponential rounds; sequential coordinate conditioning finishes at n.">
+                  <span class="opt-letter">C</span> Up to 2<sup>n</sup> rounds
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Fixed-round O(1) lifts leave integrality gaps on hard Max-Cut/MIS instances.">
+                  <span class="opt-letter">D</span> At most 3 rounds for all polytopes
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Q2 directly reinforces Audit Correction U26-1 from the module README!
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: SYNTHESIS & CONNECTIONS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Connections</span>
+              <h2>Polyhedral Lifting &rarr; Proof Complexity &amp; Modern Solvers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Cutting plane rank IS proof complexity length for Cutting Planes &amp; SoS proof systems!</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>Cross-Curriculum Connections</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&bull; <strong>Core TDA 03B / 08:</strong> Branch-and-Bound + LP Rounding</li>
+                <li>&bull; <strong>Stage II 02.1 (SDP/SoS):</strong> Lasserre unifies N<sub>+</sub> and SA<sub>k</sub></li>
+                <li>&bull; <strong>Beyond-TDA 10 (Proof Complexity):</strong> CG Rank &harr; Cutting Planes Refutation Depth</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Mastery Checklist</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&check; Derive Gomory fractional cuts cleanly including negative signs</li>
+                <li>&check; Define P<sup>(k)</sup> Chv&aacute;tal rank and prove finite convergence</li>
+                <li>&check; Compare K<sub>n</sub> rounds across LP, CG, LS N, SA, and LS N<sub>+</sub></li>
+                <li>&check; Next: <strong>Lecture 07: Dynamic &amp; Nearly-Linear Network Flows</strong></li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            End of Lecture 06. Proceed to `07-dynamic-and-nearly-linear-flows.html`.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

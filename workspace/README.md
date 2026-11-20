@@ -12,17 +12,21 @@ This workspace is designed specifically for you to solve exercises, draft mathem
 workspace/
 ├── README.md                      # This onboarding and workflow guide
 │
-├── my-solutions/                  # Your personal exercise notebooks
+├── my-solutions/                  # Personal exercise notebooks (see my-solutions/README.md)
+│   ├── README.md                  # Full index across all 50 topic notebooks
 │   ├── 00-prerequisites/          # Solutions for Stage 00 (00.1 through 00.5)
 │   ├── 01-core-tda/               # Solutions for Stage 01 (01.01 through 01.09)
 │   ├── 02-advanced-tda/           # Solutions for Stage 02 (02.01 through 02.11)
-│   └── 03-beyond-tda/             # 12 Multiverse Workspaces (Econ, Bio, Quantum, CogSci, Algebra, Info, Distrib, Geom, Proof Complexity, Stat Phys, Continuous Opt, Formal Verification)
+│   └── 03-beyond-tda/             # 25 Multiverse notebooks (03.01 through 03.25)
 │
 ├── notes-and-questions/           # Conceptual synthesis and inquiry tracking
 │   ├── questions-log.md           # Track doubts, unresolved proofs, and breakthroughs
 │   ├── intuition-journal.md       # Geometric intuitions, analogies, and conceptual summaries
 │   ├── multiverse-inquiry-journal.md # Cross-disciplinary isomorphisms and open conjecture tracking
 │   └── exam-prep-cheatsheet.md    # High-yield formulas, invariants, and reduction recipes
+│
+├── projects/                      # 11 cumulative integrative capstone projects (01–11)
+│   └── README.md                  # Portfolio capstone index, industrial links, and test commands
 │
 └── sandbox/                       # Interactive algorithmic programming lab
     ├── sandbox.py                 # Ready-to-run Python script with repo imports pre-loaded

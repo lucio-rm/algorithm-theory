@@ -196,8 +196,8 @@ The Halko-Martinsson-Tropp (2011) randomized SVD proceeds in two stages:
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import randomized_nla as rnla
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "15-randomized-numerical-linear-algebra"))
+import randomized_linear_algebra as rnla
 
 def solution_randomized_svd():
     m, n = 15, 12
@@ -279,8 +279,8 @@ import random
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import randomized_nla as rnla
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "15-randomized-numerical-linear-algebra"))
+import randomized_linear_algebra as rnla
 
 def solution_sketched_least_squares():
     rng = random.Random(42)
@@ -345,8 +345,8 @@ import random
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import randomized_nla as rnla
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "15-randomized-numerical-linear-algebra"))
+import randomized_linear_algebra as rnla
 
 def solution_distributed_sketch_merge():
     rng = random.Random(42)

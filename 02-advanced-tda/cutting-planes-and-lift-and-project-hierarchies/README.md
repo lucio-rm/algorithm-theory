@@ -57,6 +57,22 @@ In the legacy corpus (`unidad_26_guia` Ex. 6 and Ex. 9), two major mathematical 
 
 ## 3. New Mathematical Concepts Introduced
 
+### 3.0 Symbol Table & Formal Notation
+
+Every symbol used in the polyhedral and lift-and-project formulations is defined below before use:
+
+| Symbol | Domain / Type | Formal Definition |
+| :--- | :--- | :--- |
+| $P$ | Subset of $\mathbb{R}^n$ | Rational LP relaxation polyhedron $P = \{x \in \mathbb{R}^n : A x \le b, \; 0 \le x \le 1\}$. |
+| $P_I$ | Subset of $[0, 1]^n$ | Integer hull $P_I \triangleq \operatorname{conv}(P \cap \mathbb{Z}^n)$ — the convex hull of all feasible integer points. |
+| $A \in \mathbb{Q}^{m \times n},\, b \in \mathbb{Q}^m$ | Rational matrix & RHS | Constraint matrix and right-hand side defining $m$ linear inequalities in $n$ variables. |
+| $\mathcal{B}, \mathcal{N}$ | Partition of $[n+m]$ | Basic and non-basic variable index sets in an optimal simplex tableau. |
+| $\bar{a}_{ij}, \bar{b}_i$ | $\mathbb{Q}$ | Transformed tableau coefficients and RHS for basic row $i$, with fractional parts $f_{ij} = \bar{a}_{ij} - \lfloor \bar{a}_{ij} \rfloor \in [0, 1)$. |
+| $P^{(k)}$ | Subset of $\mathbb{R}^n$ | $k$-th Chvátal–Gomory closure obtained by iterating $P^{(k)} = (P^{(k-1)})^{(1)}$ with $P^{(0)} = P$. |
+| $K(P)$ | Cone in $\mathbb{R}^{n+1}$ | Homogenized cone $K(P) = \{(x_0, x) \in \mathbb{R}^{n+1} : Ax \ge b x_0, \; 0 \le x \le x_0 \mathbf{1}\}$ with $K(P)^*$ its dual cone. |
+| $N(P), N_+(P)$ | Operators on $[0, 1]^n$ | One round of Lovász–Schrijver polyhedral ($N$) and semidefinite ($N_+$, requiring $Y \succeq 0$) lift-and-project. |
+| $\operatorname{SA}_k(P)$ | Relaxation of $P$ | Degree-$k$ Sherali–Adams linear programming lift-and-project relaxation over $\binom{[n]}{\le k}$ moment variables $y_S$. |
+
 ### 3.1 Gomory Cuts from Simplex Tableaux
 Let an LP be solved to optimality with a non-integer basic feasible solution. Consider a basic variable $x_i$ with fractional value in the tableau row:
 $$x_i + \sum_{j \in \mathcal{N}} \bar{a}_{ij} x_j = \bar{b}_i$$
@@ -122,6 +138,41 @@ $$M_+(P) = \{ Y \in M(P) : Y \succeq 0 \}, \qquad N_+(P) = \{ x \in \mathbb{R}^n
   $$\sum_{v=1}^n (1 - x_v) \le 1 \implies n - \sum_{v=1}^n x_v \le 1 \implies \sum_{v=1}^n x_v \ge n - 1$$
   Thus, a single round of $N_+$ closes the entire gap from $n/2$ to $n-1$. $\blacksquare$
 
+### 4.2 Worked Numerical Example: Simplex Gomory Cut & Chvátal–Gomory Dual Equivalence
+
+Consider the 2-variable integer linear program:
+$$\max z = x_1 + 2x_2 \quad \text{s.t.} \quad x_1 + 4x_2 + s_1 = 8, \quad 2x_1 + 2x_2 + s_2 = 7, \quad x_1, x_2, s_1, s_2 \ge 0, \quad x_1, x_2 \in \mathbb{Z}.$$
+
+1. **LP Relaxation Optimum**: Solving the linear system $x_1 + 4x_2 = 8$, $2x_1 + 2x_2 = 7$ gives the fractional vertex $x^* = (2, 1.5)$ with $s_1 = s_2 = 0$ and $z_{\text{LP}} = 2 + 2(1.5) = 5.0$.
+2. **Tableau Row Inversion**: Inverting the basis matrix $B = \begin{pmatrix} 1 & 4 \\ 2 & 2 \end{pmatrix}$ gives $B^{-1} = \begin{pmatrix} -1/3 & 2/3 \\ 1/3 & -1/6 \end{pmatrix}$, yielding the basic equation for fractional variable $x_2 = 3/2$:
+   $$x_2 + \frac{1}{3} s_1 - \frac{1}{6} s_2 = \frac{3}{2}.$$
+3. **Extracting Fractional Parts** (crucially, $\lfloor -1/6 \rfloor = -1$, so $f_{2,s_2} = -1/6 - (-1) = 5/6$):
+   $$f_0 = \frac{3}{2} - 1 = \frac{1}{2}, \qquad f_{2,s_1} = \frac{1}{3} - 0 = \frac{1}{3}, \qquad f_{2,s_2} = -\frac{1}{6} - (-1) = \frac{5}{6}.$$
+4. **Gomory Fractional Cut**:
+   $$\frac{1}{3} s_1 + \frac{5}{6} s_2 \ge \frac{1}{2}.$$
+   Substituting $s_1 = 8 - x_1 - 4x_2$ and $s_2 = 7 - 2x_1 - 2x_2$ and multiplying through by $6$:
+   $$2(8 - x_1 - 4x_2) + 5(7 - 2x_1 - 2x_2) \ge 3 \iff 51 - 12x_1 - 18x_2 \ge 3 \iff 2x_1 + 3x_2 \le 8.$$
+5. **Verification**:
+   - At the fractional point $x^* = (2, 1.5)$: $2(2) + 3(1.5) = 8.5 > 8$ (strictly separated!).
+   - Every feasible integer point in $P \cap \mathbb{Z}^2 = \{(0,0),(1,0),(2,0),(3,0),(0,1),(1,1),(2,1),(0,2)\}$ satisfies $2x_1 + 3x_2 \le 8$ (maximum on $P \cap \mathbb{Z}^2$ is $2(2)+3(1)=7 \le 8$, and optimal ILP objective drops from $5.0$ to $z_{\text{ILP}} = 4$ at $(0,2)$ or $(2,1)$).
+   - **CG Multiplier View**: Notice the exact dual multiplier vector $u = (1/3, 5/6)^T \ge 0$ produces $u^T A = (2, 3) \in \mathbb{Z}^2$ and $\lfloor u^T b \rfloor = \lfloor 51/6 \rfloor = 8$, demonstrating that every Gomory cut is a Chvátal–Gomory inequality!
+
+### 4.3 Sherali–Adams Lifting & Finite Convergence Proof
+
+**Definition 4.1 (Sherali–Adams Operator $\operatorname{SA}_k(P)$).** Given $P = \{x \in [0, 1]^n : a_i^T x \le b_i \text{ for } i \in [m]\}$ and round $k \ge 1$, introduce a real variable $y_S$ for each subset $S \subseteq [n]$ with $|S| \le k+1$ (identifying $y_\emptyset = 1$ and $y_{\{j\}} = x_j$). Multiply each inequality $(b_i - a_i^T x) \ge 0$ by every degree-$k$ polynomial $\prod_{u \in I} x_u \prod_{v \in J} (1 - x_v)$ where $I \cap J = \emptyset$, $|I \cup J| \le k$, and linearize every monomial $\prod_{r \in S} x_r \mapsto y_S$ using $x_r^2 = x_r$. Then $\operatorname{SA}_k(P)$ is the projection of the resulting polytope onto $(y_{\{1\}}, \dots, y_{\{n\}})$.
+
+**Theorem 4.2 (Finite Convergence of Sherali–Adams).** *For any polytope $P \subseteq [0, 1]^n$, $\operatorname{SA}_n(P) = P_I$.*
+
+*Proof (Step-by-Step via Inclusion–Exclusion Interpolation).*
+1. Clearly $P_I \subseteq \operatorname{SA}_n(P)$ because any integer point $x \in P \cap \{0, 1\}^n$ satisfies $y_S = \prod_{r \in S} x_r$, which satisfies every nonnegative product inequality $(b_i - a_i^T x) \prod_{u \in I} x_u \prod_{v \in J}(1 - x_v) \ge 0$.
+2. Conversely, let $x \in \operatorname{SA}_n(P)$ be witnessed by a valid level-$n$ vector $y \in \mathbb{R}^{2^{[n]}}$. For each vertex $z \in \{0, 1\}^n$ of the unit hypercube, let $I_z = \{j \in [n] : z_j = 1\}$ and $J_z = [n] \setminus I_z$, and define the scalar weight:
+   $$\lambda_z \triangleq \operatorname{lin}\!\left(\prod_{u \in I_z} x_u \prod_{v \in J_z} (1 - x_v)\right) = \sum_{T \subseteq J_z} (-1)^{|T|} y_{I_z \cup T}.$$
+3. By the non-negativity constraints in $\operatorname{SA}_n(P)$ applied to the trivial inequality $1 \ge 0$, every $\lambda_z \ge 0$.
+4. By the binomial identity $\prod_{j=1}^n (x_j + (1 - x_j)) = 1$, expanding and linearizing gives $\sum_{z \in \{0, 1\}^n} \lambda_z = y_\emptyset = 1$, and for each coordinate $r \in [n]$, summing over all $z$ with $z_r = 1$ isolates $y_{\{r\}} = x_r$:
+   $$\sum_{z \in \{0, 1\}^n} \lambda_z \cdot z_r = \operatorname{lin}\!\left(x_r \prod_{j \neq r} (x_j + (1 - x_j))\right) = y_{\{r\}} = x_r.$$
+5. Finally, if $z \notin P$, then there exists some constraint $b_i - a_i^T z < 0$. Applying the $\operatorname{SA}_n$ constraint for $(i, I_z, J_z)$ yields $\lambda_z (b_i - a_i^T z) \ge 0$ (since $x_j$ acts identically to $z_j$ when multiplied by $\prod_{u \in I_z} x_u \prod_{v \in J_z}(1-x_v)$ under $x_j^2 = x_j$ and $x_j(1 - x_j) = 0$). Because $b_i - a_i^T z < 0$ and $\lambda_z \ge 0$, we must have $\lambda_z = 0$ whenever $z \notin P$.
+6. Hence $x = \sum_{z \in P \cap \{0, 1\}^n} \lambda_z z$ is a convex combination of integer feasible points in $P \cap \{0, 1\}^n$, proving $x \in P_I$. $\blacksquare$
+
 ---
 
 ## 5. Assumptions Required
@@ -148,7 +199,7 @@ $$M_+(P) = \{ Y \in M(P) : Y \succeq 0 \}, \qquad N_+(P) = \{ x \in \mathbb{R}^n
 
 1. **Exponential Rank Barriers**: For problems like Max-Cut and Vertex Cover on expander graphs, Lovász–Schrijver $N$ and Sherali–Adams require $\Omega(n)$ rounds to achieve non-trivial approximation ratios (Arora, Bollobás, Lovász & Tourlakis, 2006).
 2. **Numerical Instability in Gomory Cuts**: Rounding fractional coefficients $f_{ij} = a_{ij} - \lfloor a_{ij} \rfloor$ in floating-point arithmetic causes severe catastrophic cancellation and rank drift, requiring exact rational arithmetic (`fractions.Fraction`).
-3. **Non-TDI Systems**: For non-Totally Dual Integral systems, the first Chvátal closure $P^{(1)}$ fails to capture the integer hull, requiring deep cut trees.
+3. **Non-TDI Systems & High Chvátal Rank Counterexample**: For non-Totally Dual Integral systems, the first Chvátal closure $P^{(1)}$ fails to capture the integer hull. Specifically, consider the 2D Chvátal triangle $P_k = \{(x_1, x_2) \in \mathbb{R}_{\ge 0}^2 : k x_1 + x_2 \le k, \; k(1 - x_1) + x_2 \le k\}$ for integer $k \ge 2$ (whose apex is $(1/2, k/2)$ and whose only integer points are $(0,0)$ and $(1,0)$, so $(P_k)_I = [0, 1] \times \{0\}$ has height $0$). For *any* valid integral-coefficient inequality $c_1 x_1 + c_2 x_2 \le d$ on $P_k$ with $c_2 \ge 1$, evaluating at $(1/2, k/2) \in P_k$ gives $\frac{c_1 + k c_2}{2} \le d$, so at the lowered point $(1/2, k/2 - 1)$ we have $c_1(1/2) + c_2(k/2 - 1) \le d - c_2 \le d - 1 < \lfloor d \rfloor$ (while for $c_2 \le 0$, validity at $(1/2, 0) \in P_k$ already implies validity at $(1/2, k/2 - 1)$). Thus $(1/2, k/2 - 1) \in P_k^{(1)}$: each CG round lowers the apex height by at most $1$, forcing Chvátal rank $\Omega(k)$ even in dimension $n = 2$.
 
 ---
 
@@ -166,7 +217,7 @@ $$M_+(P) = \{ Y \in M(P) : Y \succeq 0 \}, \qquad N_+(P) = \{ x \in \mathbb{R}^n
 ## 9. Connections with Other Techniques
 
 - **Convex Hierarchies ([`02-advanced-tda/convex-hierarchies-sdp-and-sos/`](../convex-hierarchies-sdp-and-sos/README.md))**: Degree-$2k$ Sum-of-Squares contains $k$ rounds of Lovász–Schrijver $N_+$ and $2k$ rounds of Sherali–Adams.
-- **Branch-and-Cut Solvers (`python/`)**: Modern commercial solvers (CPLEX, Gurobi) combine Gomory mixed-integer cuts, clique cuts, and cover cuts at tree nodes to minimize search tree depth.
+- **Branch-and-Cut Solvers ([`algorithm.py`](algorithm.py))**: The companion module implements exact rational Gomory cut generation via `fractions.Fraction`, iterative Chvátal–Gomory closure separation, and Lovász–Schrijver lifting checks for vertex cover polytopes, matching commercial branch-and-cut solver workflows (CPLEX, Gurobi, SCIP).
 - **Parameterized Complexity ([`02-advanced-tda/parameterized-algorithms-and-treewidth/`](../parameterized-algorithms-and-treewidth/README.md))**: The Nemhauser–Trotter theorem for Vertex Cover corresponds to the half-integrality of the 0-round LP relaxation.
 
 ---

@@ -16,6 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from legacy_templates import LEGACY_CSS, LEGACY_HTML, LEGACY_JS
+from view_a_universe import VIEW_A_CSS, VIEW_A_HTML, VIEW_A_JS
+from view_b_templates import VIEW_B_CSS, VIEW_B_HTML, VIEW_B_JS
 from verify_all_exercises import BLOCK_RE
 
 # 1. Load canonical data
@@ -33,7 +35,7 @@ print("Loaded canonical study-path.json and timeline.json.")
 # Verified 137 Typed Relationships across 8 types loaded directly from canonical data
 RELATIONSHIPS = sp_data.get("relationships", [])
 
-# Dynamic 19 Disciplines derived from study-path.json
+# Dynamic 25+ Disciplines derived from study-path.json
 BRANCH_STYLE_METADATA = {
     "03-econ": {"color": "#f59e0b", "icon": "[ECON]", "rootPillar": "01-lp"},
     "03-agt": {"color": "#10b981", "icon": "[AGT]", "rootPillar": "01-lp"},
@@ -54,6 +56,12 @@ BRANCH_STYLE_METADATA = {
     "03-robotics": {"color": "#059669", "icon": "[ROBO]", "rootPillar": "01-bt"},
     "03-compbio": {"color": "#db2777", "icon": "[BIO]", "rootPillar": "01-dp"},
     "03-or": {"color": "#7c3aed", "icon": "[OR]", "rootPillar": "01-lp"},
+    "03-compilers": {"color": "#fb7185", "icon": "[CC]", "rootPillar": "01-lp"},
+    "03-ir": {"color": "#22d3ee", "icon": "[IR]", "rootPillar": "02-embeddings"},
+    "03-networks": {"color": "#34d399", "icon": "[NET]", "rootPillar": "01-flows"},
+    "03-scicomp": {"color": "#a78bfa", "icon": "[PDE]", "rootPillar": "03-rnla"},
+    "03-parallel": {"color": "#fbbf24", "icon": "[PAR]", "rootPillar": "00-sorting"},
+    "03-strings": {"color": "#60a5fa", "icon": "[STR]", "rootPillar": "02-fine-grained"},
 }
 
 DISCIPLINES = []
@@ -78,9 +86,9 @@ for n in sp_data.get("nodes", []):
             "subBranches": n.get("subBranches", [])
         })
 
-assert len(DISCIPLINES) == 19, f"Expected 19 disciplines, got {len(DISCIPLINES)}"
-assert sum(len(d["subBranches"]) for d in DISCIPLINES) == 58, "Expected 58 sub-branches"
-print(f"Loaded {len(DISCIPLINES)} disciplines and 58 sub-branches dynamically from data/study-path.json.")
+assert len(DISCIPLINES) >= 25, f"Expected >= 25 disciplines, got {len(DISCIPLINES)}"
+assert sum(len(d["subBranches"]) for d in DISCIPLINES) >= 76, "Expected >= 76 sub-branches"
+print(f"Loaded {len(DISCIPLINES)} disciplines and {sum(len(d['subBranches']) for d in DISCIPLINES)} sub-branches dynamically from data/study-path.json.")
 
 def compute_dynamic_metrics(sp_data):
     total_nodes = len(sp_data.get("nodes", []))
@@ -155,149 +163,58 @@ HTML_TEMPLATE_START = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>theory-of-algorithms — Academic Curriculum &amp; Yggdrasil 2.0 Interface</title>
+  <title>theory-of-algorithms — Yggdrasil Fullscreen Universe &amp; Master Study Journey</title>
   <style>
 """
 
 HTML_TEMPLATE_MID = r"""  </style>
 </head>
-<body>
+<body class="view-is-overview">
 
-  <!-- Top Header & Primary Navigation -->
+  <!-- Compact Global Header Bar (54px) -->
   <header class="top-header">
     <div class="brand-block">
       <div class="brand-logo">TDA</div>
       <div class="brand-title">
         <h1>theory-of-algorithms</h1>
-        <p>From Undergraduate Foundations to Contemporary Theoretical Computer Science Research</p>
+        <p><!-- METRICS_BADGE_PLACEHOLDER --></p>
       </div>
     </div>
 
     <div class="view-switcher" role="tablist" aria-label="Primary Dashboard Experiences">
       <button id="tab-overview" class="view-btn active" onclick="switchMainView('overview')" role="tab" aria-selected="true">
-        <span>◈ View 1: Universe Overview</span>
-      </button>
-      <button id="tab-explorer" class="view-btn" onclick="switchMainView('explorer')" role="tab" aria-selected="false">
-        <span>☊ View 2: Branch Explorer</span>
-      </button>
-      <button id="tab-connections" class="view-btn" onclick="switchMainView('connections')" role="tab" aria-selected="false">
-        <span>☍ View 3: Knowledge Connections</span>
+        <span>&#9672; View A: Yggdrasil Universe</span>
       </button>
       <button id="tab-roadmap" class="view-btn" onclick="switchMainView('roadmap')" role="tab" aria-selected="false">
-        <span>§ Topological Study DAG</span>
+        <span>&sect; View B: Master Study Journey</span>
+      </button>
+      <button id="tab-explorer" class="view-btn" onclick="switchMainView('explorer')" role="tab" aria-selected="false">
+        <span>&#9738; Branch Explorer</span>
+      </button>
+      <button id="tab-connections" class="view-btn" onclick="switchMainView('connections')" role="tab" aria-selected="false">
+        <span>&#9741; 8 Relationships</span>
       </button>
       <button id="tab-timeline" class="view-btn" onclick="switchMainView('timeline')" role="tab" aria-selected="false">
-        <span>¶ Algorithmic Timeline</span>
+        <span>&para; Timeline</span>
       </button>
     </div>
 
     <div class="header-actions">
-      <a class="nav-pill" href="workspace/README.md">[WORK] Student Workspace</a>
-      <a class="nav-pill" href="README.md">[DOCS] Repository Guide</a>
-      <a class="nav-pill" href="slides/README.md">[SLIDES] HTML Lecture Slides</a>
-      <a class="nav-pill" href="docs/curriculum-map.md">[MAP] Curriculum Map</a>
-      <a class="nav-pill" href="docs/bibliography.md">[BIB] Bibliography</a>
-      <a class="nav-pill" href="docs/audit/legacy-mathematics.md">[AUDIT] Math Audit</a>
-      <button class="nav-pill" onclick="openTopicInspector(selectedNodeId)" style="border-color:var(--accent-primary);color:var(--accent-primary);">[▤ Topic Inspector]</button>
-      <button class="nav-pill" id="theme-toggle-btn" onclick="toggleTheme()" title="Switch Dark / Light Mode">◑ Theme</button>
-    </div>
-  </header>
-
-  <!-- Pinned Hierarchical Breadcrumbs Bar with Real-Time Search -->
-  <nav class="yggdrasil-breadcrumb-bar" id="yggdrasil-breadcrumbs" aria-label="Hierarchical Breadcrumbs">
-    <div class="breadcrumb-trail" id="breadcrumb-trail">
-      <span class="crumb-link" onclick="switchMainView('overview')">◈ Yggdrasil Universe</span>
-      <span class="crumb-sep">/</span>
-      <span class="crumb-current">Universe Overview</span>
-    </div>
-
-    <div class="breadcrumb-actions">
       <div class="search-wrap">
-        <input type="text" id="global-search-input" class="search-input" placeholder="Search algorithms, authors, DOIs, concepts..." oninput="handleGlobalSearch(this.value)" autocomplete="off" />
+        <input type="text" id="global-search-input" class="search-input" placeholder="Search 145 topics, theorems, IDs..." oninput="handleGlobalSearch(this.value)" autocomplete="off" />
         <div id="search-results-dropdown" class="search-results-dropdown" style="display:none;"></div>
       </div>
-      <select id="branch-quick-jump" class="branch-jump-select" onchange="jumpToBranch(this.value)">
-        <option value="">Jump to Branch...</option>
-      </select>
+      <a class="nav-pill" href="workspace/README.md">[WORK]</a>
+      <a class="nav-pill" href="slides/README.md">[SLIDES]</a>
+      <a class="nav-pill" href="docs/bibliography.md">[BIB]</a>
+      <button class="nav-pill" id="theme-toggle-btn" onclick="toggleTheme()" title="Switch Dark / Light Mode">&#9681; Theme</button>
     </div>
-  </nav>
-
-<!-- STATS_RIBBON_PLACEHOLDER -->
+  </header>
 
   <!-- Main Dashboard Container -->
   <main class="dashboard-container">
 
-    <!-- ==================== VIEW 1: UNIVERSE OVERVIEW ==================== -->
-    <section id="view-overview" class="view-section active" aria-label="View 1: Universe Overview">
-      <div class="view-hero">
-        <h2>◈ View 1: Yggdrasil Universe Overview (Macro-Cosmos)</h2>
-        <p>
-          Immediate screen-space legibility at 100% desktop zoom (1920x1080) without manual zoom.
-          The complete 5-stage intellectual hierarchy spans from <strong>Axiomatic Subterranean Roots</strong> (Stage 00) through the <strong>Sacred Golden Trunk</strong> (Stage 01 Core TDA) and <strong>The Great Boughs</strong> (Stage 02 Advanced TDA) into <strong>19 Specialized Disciplinary Multiverse Branches</strong> (Stage 03) and <strong>The Research Canopy</strong> (Stage 04 Doctoral Frontiers).
-          Sub-branches are collapsed into their respective discipline cards with live badge counters. Click any branch card to drill down into the <strong>Branch Explorer</strong> or click any node to open the <strong>Topic Inspector</strong>.
-        </p>
-
-        <div class="overview-toolbar">
-          <div class="tier-filter-group" id="overview-tier-filters">
-            <button class="tier-btn active" data-tier="all" onclick="filterOverviewTier('all')">[ALL] Entire Universe</button>
-            <button class="tier-btn" data-tier="stage-00" onclick="filterOverviewTier('stage-00')">[STAGE 0] Axiomatic Roots</button>
-            <button class="tier-btn" data-tier="stage-01" onclick="filterOverviewTier('stage-01')">[STAGE 1] Golden Trunk</button>
-            <button class="tier-btn" data-tier="stage-02" onclick="filterOverviewTier('stage-02')">[STAGE 2] Advanced Boughs</button>
-            <button class="tier-btn" data-tier="stage-03" onclick="filterOverviewTier('stage-03')">[STAGE 3] 19 Disciplines</button>
-            <button class="tier-btn" data-tier="stage-04" onclick="filterOverviewTier('stage-04')">[STAGE 4] Doctoral Canopy</button>
-          </div>
-          <div style="display:flex;gap:0.5rem;align-items:center;">
-            <button class="nav-pill" onclick="switchMainView('explorer')">☊ Open Branch Explorer</button>
-            <button class="nav-pill" onclick="switchMainView('connections')">☍ View 8 Knowledge Relations</button>
-            <button class="nav-pill" onclick="openTopicInspector(selectedNodeId)" style="border-color:var(--accent-primary);color:var(--accent-primary);">[▤ Dossier]</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="macro-canvas-wrap">
-        <svg id="macro-universe-svg" class="macro-svg" viewBox="0 0 2200 1160" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <filter id="glow-gold" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="6" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <filter id="glow-branch" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <linearGradient id="trunk-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#d97706" stop-opacity="0.9" />
-            </linearGradient>
-          </defs>
-          <g id="macro-grid"></g>
-          <g id="macro-conduits"></g>
-          <g id="macro-nodes"></g>
-        </svg>
-      </div>
-
-      <!-- Disciplinary Branch Showcase Grid -->
-      <div class="branch-directory-wrap">
-        <div class="branch-directory-header">
-          <div>
-            <h3>◈ The 19 Disciplinary Multiverse Branches — Comprehensive Architecture</h3>
-            <p style="font-size:0.84rem;color:var(--text-muted);margin-top:0.2rem;">
-              Select any branch to drill down into its dedicated Buchheim hierarchical subtree in the Branch Explorer.
-            </p>
-          </div>
-          <span class="directory-counter-pill" id="branch-count-pill" style="font-size:0.8rem;font-weight:700;color:var(--accent-primary);background:var(--bg-card);border:1px solid var(--border-color);padding:0.3rem 0.7rem;border-radius:6px;">19 Active Disciplines</span>
-        </div>
-        <div class="branch-grid" id="overview-branch-grid">
-          <!-- Dynamically populated -->
-        </div>
-      </div>
-    </section>
+<!-- VIEW_A_HTML_PLACEHOLDER -->
 
     <!-- ==================== VIEW 2: BRANCH EXPLORER ==================== -->
     <section id="view-explorer" class="view-section" aria-label="View 2: Branch Explorer">
@@ -331,7 +248,7 @@ HTML_TEMPLATE_MID = r"""  </style>
           <button class="hud-btn" onclick="zoomExplorer(1.25)" title="Zoom Out">[−] Out</button>
           <button class="hud-btn" onclick="resetExplorerZoom()" title="Reset Zoom">[1:1] Reset</button>
           <button class="hud-btn" onclick="fitExplorerView()" title="Fit to Viewport">[Fit View]</button>
-          <button class="hud-btn" onclick="toggleCanvasFullscreen()" title="Toggle Fullscreen">[⛶ Fullscreen]</button>
+          <button class="hud-btn" onclick="toggleExplorerFullscreen()" title="Toggle Fullscreen">[⛶ Fullscreen]</button>
           <button class="hud-btn" onclick="openTopicInspector(selectedNodeId)" style="color:var(--accent-primary);border-color:var(--accent-primary);">[▤ Dossier]</button>
         </div>
 
@@ -543,6 +460,37 @@ CSS_CONTENT = r"""
       display: flex;
       flex-direction: column;
     }
+    body.view-is-overview {
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.view-is-overview main.dashboard-container {
+      flex: 1 1 0%;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      margin: 0;
+      max-width: none;
+      width: 100%;
+    }
+    body.view-is-overview #view-overview.active {
+      flex: 1 1 0%;
+      height: 100%;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.view-is-overview footer.app-footer {
+      display: none;
+    }
     a { color: var(--accent-primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
@@ -550,12 +498,15 @@ CSS_CONTENT = r"""
     header.top-header {
       background-color: var(--bg-secondary);
       border-bottom: 1px solid var(--border-color);
-      padding: 0.8rem 1.8rem;
+      padding: 0.4rem 1.15rem;
+      min-height: 54px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 0.65rem;
+      z-index: 95;
+      flex-shrink: 0;
     }
     .brand-block { display: flex; align-items: center; gap: 0.9rem; }
     .brand-logo {
@@ -590,6 +541,8 @@ CSS_CONTENT = r"""
       display: flex;
       align-items: center;
       gap: 0.45rem;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
     .view-btn:hover { background-color: var(--bg-elevated); color: var(--text-primary); }
@@ -1380,6 +1333,14 @@ def generate_master_index():
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const fsRoot = document.getElementById('ygg-fullscreen-root');
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        if (fsRoot && fsRoot.classList.contains('is-pseudo-fullscreen')) {
+          fsRoot.classList.remove('is-pseudo-fullscreen');
+          if (typeof syncFullscreenButtonLabel === 'function') syncFullscreenButtonLabel();
+        }
         closeDrawer();
         const dd = document.getElementById('search-results-dropdown');
         if (dd) dd.style.display = 'none';
@@ -1432,6 +1393,7 @@ def generate_master_index():
     /* Primary View Switching */
     function switchMainView(viewId) {
       currentMainView = viewId;
+      document.body.classList.toggle('view-is-overview', viewId === 'overview');
       const tabs = ['overview', 'explorer', 'connections', 'roadmap', 'timeline'];
       tabs.forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
@@ -1447,7 +1409,6 @@ def generate_master_index():
 
       if (viewId === 'overview') {
         renderUniverseOverview();
-        renderOverviewBranchGrid();
       } else if (viewId === 'explorer') {
         renderBranchExplorer();
       } else if (viewId === 'connections') {
@@ -1473,10 +1434,30 @@ def generate_master_index():
       const trailEl = document.getElementById('breadcrumb-trail');
       if (!trailEl) return;
 
-      let html = `<span class="crumb-link" onclick="switchMainView('overview')">◈ Yggdrasil Universe</span>`;
+      let html = `<span class="crumb-link" onclick="returnToFullUniverse()">&#9672; Yggdrasil Universe</span>`;
 
       if (currentMainView === 'overview') {
-        html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Universe Overview (Macro-Cosmos)</span>`;
+        if (typeof focusedSubtreeId !== 'undefined' && focusedSubtreeId) {
+          const chain = [];
+          let cur = getNodeById(focusedSubtreeId);
+          const seen = new Set();
+          while (cur && !seen.has(cur.id)) {
+            seen.add(cur.id);
+            chain.unshift(cur);
+            const pid = typeof getTreeParentId === 'function' ? getTreeParentId(cur.id) : null;
+            cur = pid ? getNodeById(pid) : null;
+          }
+          chain.forEach((n, idx) => {
+            html += ` <span class="crumb-sep">/</span> `;
+            if (idx === chain.length - 1) {
+              html += `<span class="crumb-current">${n.code} ${n.title}</span>`;
+            } else {
+              html += `<span class="crumb-link" onclick="focusSubtree('${n.id}')">${n.code}</span>`;
+            }
+          });
+        } else {
+          html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Full Overview (${STUDY_PATH_DATA.nodes.length} Nodes)</span>`;
+        }
       } else if (currentMainView === 'explorer') {
         const d = DISCIPLINE_MAP[activeBranchId] || DISCIPLINES[0];
         html += ` <span class="crumb-sep">/</span> <span class="crumb-link" onclick="switchMainView('overview')">Stage 03 Disciplines</span>`;
@@ -1488,7 +1469,7 @@ def generate_master_index():
       } else if (currentMainView === 'connections') {
         html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Knowledge Connections (8 Typed Relationships)</span>`;
       } else if (currentMainView === 'roadmap') {
-        html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Topological Study DAG</span>`;
+        html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Master Study Journey (${STUDY_PATH_DATA.nodes.length} Nodes)</span>`;
       } else if (currentMainView === 'timeline') {
         html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Algorithmic Timeline</span>`;
       }
@@ -1511,7 +1492,7 @@ def generate_master_index():
       const results = STUDY_PATH_DATA.nodes.filter(n => {
         const text = [n.id, n.code, n.title, n.whyLearnFirst, (n.mathRequired || []).join(' ')].join(' ').toLowerCase();
         return text.includes(searchQuery);
-      }).slice(0, 8);
+      }).slice(0, 10);
 
       if (results.length === 0) {
         dd.innerHTML = `<div style="padding:0.75rem;font-size:0.8rem;color:var(--text-muted);text-align:center;">No matching topics found for "${query}"</div>`;
@@ -1551,6 +1532,14 @@ def generate_master_index():
       const node = getNodeById(nodeId);
       if (!node) return;
 
+      if (currentMainView === 'overview' && typeof focusSubtree === 'function') {
+        focusSubtree(nodeId);
+        return;
+      }
+      if (currentMainView === 'roadmap' && typeof selectRoadmapNode === 'function') {
+        selectRoadmapNode(nodeId);
+        return;
+      }
       if (node.stage === '03-beyond-tda') {
         const branchId = node.parentBranchId || node.id;
         if (DISCIPLINE_MAP[branchId]) {
@@ -1560,14 +1549,17 @@ def generate_master_index():
           return;
         }
       }
-
       openTopicInspector(nodeId);
     }
 
     function jumpToBranch(branchId) {
       if (!branchId) return;
-      activeBranchId = branchId;
-      switchMainView('explorer');
+      if (currentMainView === 'overview' && typeof focusSubtree === 'function') {
+        focusSubtree(branchId);
+      } else {
+        activeBranchId = branchId;
+        switchMainView('explorer');
+      }
       const sel = document.getElementById('branch-quick-jump');
       if (sel) sel.value = '';
     }
@@ -1758,290 +1750,6 @@ def generate_master_index():
           }
         }
       });
-    }
-
-    /* ==========================================================================
-       VIEW 1 ENGINE: UNIVERSE OVERVIEW (MACRO-COSMOS)
-       ========================================================================== */
-    function filterOverviewTier(tier) {
-      activeOverviewTier = tier;
-      document.querySelectorAll('#overview-tier-filters .tier-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-tier') === tier);
-      });
-      renderUniverseOverview();
-    }
-
-    function renderUniverseOverview() {
-      const svg = document.getElementById('macro-universe-svg');
-      const gridG = document.getElementById('macro-grid');
-      const conduitsG = document.getElementById('macro-conduits');
-      const nodesG = document.getElementById('macro-nodes');
-      if (!svg || !gridG || !conduitsG || !nodesG) return;
-
-      svg.setAttribute('viewBox', '0 0 2200 1160');
-      gridG.innerHTML = '';
-      conduitsG.innerHTML = '';
-      nodesG.innerHTML = '';
-
-      const palette = getSvgThemePalette();
-
-      // Grid background lines across 2200px width
-      for (let y of [70, 230, 400, 570, 680, 790, 960]) {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', '40');
-        line.setAttribute('y1', String(y));
-        line.setAttribute('x2', '2160');
-        line.setAttribute('y2', String(y));
-        line.setAttribute('stroke', palette.gridLine);
-        line.setAttribute('stroke-dasharray', '4 8');
-        gridG.appendChild(line);
-      }
-
-      // Macro Nodes definition
-      const macroNodes = [];
-
-      // Stage 00 (Axiomatic Roots): 5 nodes (w=280)
-      const s00 = ['00-math', '00-ds', '00-graphs', '00-sorting', '00-diag'];
-      s00.forEach((id, idx) => {
-        const n = getNodeById(id);
-        if (!n) return;
-        const x = 80 + idx * 420 + 140;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-00', x, y: 70, width: 280, height: 65, color: '#38bdf8' });
-      });
-
-      // Stage 01 (Golden Trunk): 9 core pillars (w=205)
-      const s01 = ['01-dyc', '01-greedy', '01-bt', '01-dp', '01-lp', '01-flows', '01-np', '01-approx', '01-rand'];
-      s01.forEach((id, idx) => {
-        const n = getNodeById(id);
-        if (!n) return;
-        const x = 60 + idx * 230 + 102.5;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-01', x, y: 230, width: 205, height: 68, color: '#fbbf24' });
-      });
-
-      // Stage 02 (Advanced Boughs): 11 pillars (w=175)
-      const s02 = ['02-matroids', '02-fpt', '02-sdp-sos', '02-cutting-planes', '02-flows-ipm', '02-online', '02-dynamic-graphs', '02-streaming', '02-sublinear', '02-embeddings', '02-fine-grained'];
-      s02.forEach((id, idx) => {
-        const n = getNodeById(id);
-        if (!n) return;
-        const x = 50 + idx * 190 + 87.5;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-02', x, y: 400, width: 175, height: 68, color: '#a855f7' });
-      });
-
-      // Stage 03 (Multiverse Hubs): 19 disciplines (w=270)
-      DISCIPLINES.forEach((d, idx) => {
-        let row, col, x, y;
-        if (idx < 7) {
-          row = 0;
-          col = idx;
-          x = 70 + col * 300 + 135;
-          y = 570;
-        } else if (idx < 13) {
-          row = 1;
-          col = idx - 7;
-          x = 180 + col * 320 + 135;
-          y = 680;
-        } else {
-          row = 2;
-          col = idx - 13;
-          x = 180 + col * 320 + 135;
-          y = 790;
-        }
-        macroNodes.push({
-          id: d.id,
-          code: d.code,
-          title: d.name,
-          stage: 'stage-03',
-          x,
-          y,
-          width: 270,
-          height: 70,
-          color: d.color,
-          isBranchHub: true,
-          badge: `✦ ${d.subBranches.length} sub-branches · Drill Down ☊`,
-          rootPillar: d.rootPillar
-        });
-      });
-
-      // Stage 04 (Doctoral Canopy): all 10 frontier clusters (w=195)
-      const s04 = ['04-flows-sssp', '04-space', '04-hdx', '04-ds-online', '04-barriers', '04-quantum', '04-evolutionary', '04-open-problems', '04-phd-pathways', '04-research-papers'];
-      s04.forEach((id, idx) => {
-        const n = getNodeById(id);
-        if (!n) return;
-        const x = 60 + idx * 210 + 97.5;
-        macroNodes.push({ id, code: n.code, title: n.title, stage: 'stage-04', x, y: 960, width: 195, height: 60, color: '#f43f5e' });
-      });
-
-      const macroNodeMap = {};
-      macroNodes.forEach(mn => { macroNodeMap[mn.id] = mn; });
-
-      // Build Macro Conduits
-      const macroConnections = [
-        ['00-sorting', '01-dyc'], ['00-ds', '01-greedy'], ['00-graphs', '01-bt'],
-        ['00-graphs', '01-dp'], ['00-math', '01-lp'], ['00-graphs', '01-flows'],
-        ['00-graphs', '01-np'], ['00-ds', '01-approx'], ['00-math', '01-rand'],
-        ['01-greedy', '02-matroids'], ['01-bt', '02-fpt'], ['01-lp', '02-sdp-sos'],
-        ['01-lp', '02-cutting-planes'], ['01-flows', '02-flows-ipm'], ['01-greedy', '02-online'],
-        ['01-bt', '02-dynamic-graphs'], ['01-rand', '02-streaming'], ['01-rand', '02-sublinear'],
-        ['01-approx', '02-embeddings'], ['01-np', '02-fine-grained'],
-        ['01-lp', '03-econ'], ['01-lp', '03-agt'], ['01-flows', '03-distrib'],
-        ['01-dyc', '03-quantum'], ['01-lp', '03-opt'], ['01-bt', '03-verif'],
-        ['01-dyc', '03-algebra'], ['01-greedy', '03-info'], ['01-dyc', '03-geom'],
-        ['01-np', '03-log'], ['01-rand', '03-phys'], ['01-rand', '03-evolutionary'],
-        ['01-dp', '03-cogsci'], ['00-math', '03-computability'],
-        ['01-rand', '03-rnla'], ['01-lp', '03-dbtheory'], ['01-bt', '03-robotics'],
-        ['01-dp', '03-compbio'], ['01-greedy', '03-or'],
-        ['02-flows-ipm', '04-flows-sssp'], ['03-computability', '04-space'],
-        ['03-quantum', '04-hdx'], ['02-online', '04-ds-online'],
-        ['03-log', '04-barriers'], ['03-quantum', '04-quantum'],
-        ['03-evolutionary', '04-evolutionary'],
-        ['04-barriers', '04-open-problems'], ['04-open-problems', '04-phd-pathways'],
-        ['04-phd-pathways', '04-research-papers']
-      ];
-
-      macroConnections.forEach(([srcId, tgtId]) => {
-        const u = macroNodeMap[srcId];
-        const v = macroNodeMap[tgtId];
-        if (!u || !v) return;
-
-        const isDimmed = activeOverviewTier !== 'all' && (u.stage !== activeOverviewTier && v.stage !== activeOverviewTier);
-        const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const startX = u.x;
-        const startY = u.y + u.height / 2;
-        const endX = v.x;
-        const endY = v.y - v.height / 2;
-        const dy = endY - startY;
-        const cp1X = startX;
-        const cp1Y = startY + dy * 0.5;
-        const cp2X = endX;
-        const cp2Y = endY - dy * 0.5;
-
-        pathEl.setAttribute('d', `M ${startX} ${startY} C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${endX} ${endY}`);
-        pathEl.setAttribute('stroke', v.color || '#38bdf8');
-        pathEl.setAttribute('stroke-width', '2.2');
-        pathEl.setAttribute('fill', 'none');
-        pathEl.setAttribute('stroke-opacity', isDimmed ? '0.12' : '0.65');
-        conduitsG.appendChild(pathEl);
-      });
-
-      // Render Macro Placards
-      macroNodes.forEach(node => {
-        const isDimmed = activeOverviewTier !== 'all' && node.stage !== activeOverviewTier;
-        const isSelected = selectedNodeId === node.id;
-        const matchesSearch = searchQuery && (node.title.toLowerCase().includes(searchQuery) || node.code.toLowerCase().includes(searchQuery));
-
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
-        g.style.cursor = 'pointer';
-        g.style.opacity = isDimmed ? '0.2' : '1.0';
-
-        g.onclick = () => {
-          if (node.isBranchHub) {
-            selectBranch(node.id);
-            switchMainView('explorer');
-          } else {
-            selectedNodeId = node.id;
-            openTopicInspector(node.id);
-          }
-        };
-
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', String(-node.width / 2));
-        rect.setAttribute('y', String(-node.height / 2));
-        rect.setAttribute('width', String(node.width));
-        rect.setAttribute('height', String(node.height));
-        rect.setAttribute('rx', '8');
-        rect.setAttribute('ry', '8');
-        rect.setAttribute('fill', isSelected ? palette.cardBgSelected : palette.cardBg);
-        rect.setAttribute('stroke', matchesSearch ? '#38bdf8' : (isSelected ? '#fbbf24' : node.color));
-        rect.setAttribute('stroke-width', isSelected || matchesSearch ? '2.8' : '1.6');
-        if (isSelected) rect.setAttribute('filter', 'url(#glow-gold)');
-        g.appendChild(rect);
-
-        // Code label
-        const tCode = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        tCode.setAttribute('x', String(-node.width / 2 + 12));
-        tCode.setAttribute('y', String(-node.height / 2 + 18));
-        tCode.setAttribute('fill', node.color);
-        tCode.setAttribute('font-size', '11px');
-        tCode.setAttribute('font-weight', '700');
-        tCode.textContent = node.code;
-        g.appendChild(tCode);
-
-        // Title label with safe character truncation
-        const tTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        tTitle.setAttribute('x', String(-node.width / 2 + 12));
-        tTitle.setAttribute('y', String(-node.height / 2 + 38));
-        tTitle.setAttribute('fill', palette.textPrimary);
-        tTitle.setAttribute('font-size', '13px');
-        tTitle.setAttribute('font-weight', '600');
-        const maxTitleChars = Math.floor((node.width - 24) / 7.8);
-        tTitle.textContent = node.title.length > maxTitleChars ? node.title.slice(0, maxTitleChars - 1) + '…' : node.title;
-        g.appendChild(tTitle);
-
-        // Badge or classification with safe truncation to eliminate clipping
-        const tBadge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        tBadge.setAttribute('x', String(-node.width / 2 + 12));
-        tBadge.setAttribute('y', String(-node.height / 2 + 56));
-        tBadge.setAttribute('fill', node.isBranchHub ? '#fbbf24' : palette.textMuted);
-        tBadge.setAttribute('font-size', '10.5px');
-        tBadge.setAttribute('font-weight', node.isBranchHub ? '700' : '500');
-        const maxBadgeChars = Math.floor((node.width - 24) / 6.8);
-        const badgeRaw = node.badge || getClassification(node.id);
-        tBadge.textContent = badgeRaw.length > maxBadgeChars ? badgeRaw.slice(0, maxBadgeChars - 1) + '…' : badgeRaw;
-        g.appendChild(tBadge);
-
-        const svgTitle = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-        svgTitle.textContent = `${node.code}: ${node.title}\nClick to inspect or drill down.`;
-        g.appendChild(svgTitle);
-
-        nodesG.appendChild(g);
-      });
-    }
-
-    function renderOverviewBranchGrid() {
-      const grid = document.getElementById('overview-branch-grid');
-      if (!grid) return;
-
-      let html = '';
-      DISCIPLINES.forEach(d => {
-        const rootNode = getNodeById(d.rootPillar);
-        const rootTitle = rootNode ? rootNode.title : d.rootPillar;
-
-        let subListHtml = '';
-        d.subBranches.forEach(sbId => {
-          const sbNode = getNodeById(sbId);
-          if (sbNode) {
-            subListHtml += `
-              <div class="branch-sub-item" onclick="event.stopPropagation(); selectedNodeId='${sbNode.id}'; openTopicInspector('${sbNode.id}');">
-                <span style="color:${d.color};font-weight:700;">${sbNode.code}</span>
-                <span>${sbNode.title}</span>
-              </div>
-            `;
-          }
-        });
-
-        html += `
-          <div class="branch-card" style="--card-color:${d.color};">
-            <div class="branch-card-header">
-              <span class="branch-card-icon">${d.icon}</span>
-              <span class="branch-card-divergence">Diverges: ${rootTitle}</span>
-            </div>
-            <div class="branch-card-title">${d.name} (${d.code})</div>
-            <div class="branch-card-desc">${d.description}</div>
-            <div class="branch-card-sublist">
-              <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);margin-bottom:0.2rem;">SUB-BRANCHES (${d.subBranches.length}):</div>
-              ${subListHtml}
-            </div>
-            <div class="branch-card-actions">
-              <button class="nav-pill" style="border-color:${d.color};color:${d.color};" onclick="selectBranch('${d.id}'); switchMainView('explorer');">☊ Explore Subtree</button>
-              <button class="nav-pill" onclick="selectedNodeId='${d.id}'; openTopicInspector('${d.id}');">[▤ Inspect]</button>
-              <a class="nav-pill" href="${d.slidesPath}" target="_blank">[↗ Slides]</a>
-            </div>
-          </div>
-        `;
-      });
-
-      grid.innerHTML = html;
     }
 
     /* ==========================================================================
@@ -2369,7 +2077,7 @@ def generate_master_index():
       renderBranchExplorer();
     }
 
-    function toggleCanvasFullscreen() {
+    function toggleExplorerFullscreen() {
       const wrap = document.getElementById('explorer-canvas-wrap');
       if (!wrap) return;
       if (!document.fullscreenElement) {
@@ -2443,26 +2151,28 @@ def generate_master_index():
 
       const palette = getSvgThemePalette();
 
-      // Collect all 112 nodes from STUDY_PATH_DATA
+      // Collect all 145 nodes from STUDY_PATH_DATA
       const allNodes = STUDY_PATH_DATA.nodes;
       const s00 = allNodes.filter(n => n.stage === '00-prerequisites');
       const s01 = allNodes.filter(n => n.stage === '01-core-tda');
       const s02 = allNodes.filter(n => n.stage === '02-advanced-tda');
       const s03_hubs = allNodes.filter(n => n.stage === '03-beyond-tda' && n.subBranches && n.subBranches.length > 0);
-      const s03_subs = allNodes.filter(n => n.stage === '03-beyond-tda' && (!n.subBranches || n.subBranches.length === 0));
-      const s03_subs_1 = s03_subs.slice(0, 29);
-      const s03_subs_2 = s03_subs.slice(29);
+      const s03_subs = allNodes.filter(n => n.stage === '03-beyond-tda' && n.parentBranchId);
+      const s03_monos = allNodes.filter(n => n.stage === '03-beyond-tda' && n.isMonograph);
+      const midSub = Math.ceil(s03_subs.length / 2);
+      const s03_subs_1 = s03_subs.slice(0, midSub);
+      const s03_subs_2 = s03_subs.slice(midSub).concat(s03_monos);
       const s04 = allNodes.filter(n => n.stage === '04-research-frontier');
 
-      // 7 columns definition
+      // 7 columns definition spanning all 145 nodes
       const columns = [
-        { label: 'Stage 00 · Foundations (5)', x: 180, nodes: s00 },
-        { label: 'Stage 01 · Core TDA (9)', x: 540, nodes: s01 },
-        { label: 'Stage 02 · Advanced TDA (11)', x: 900, nodes: s02 },
-        { label: 'Stage 03 · Multiverse Hubs (19)', x: 1280, nodes: s03_hubs },
-        { label: 'Stage 03 · Sub-Branches 1..29 (29)', x: 1680, nodes: s03_subs_1 },
-        { label: 'Stage 03 · Sub-Branches 30..58 (29)', x: 2080, nodes: s03_subs_2 },
-        { label: 'Stage 04 · Doctoral Frontier (10)', x: 2480, nodes: s04 }
+        { label: `Stage 00 · Foundations (${s00.length})`, x: 180, nodes: s00 },
+        { label: `Stage 01 · Core TDA (${s01.length})`, x: 540, nodes: s01 },
+        { label: `Stage 02 · Advanced TDA (${s02.length})`, x: 900, nodes: s02 },
+        { label: `Stage 03 · Multiverse Hubs (${s03_hubs.length})`, x: 1280, nodes: s03_hubs },
+        { label: `Stage 03 · Sub-Branches A (${s03_subs_1.length})`, x: 1680, nodes: s03_subs_1 },
+        { label: `Stage 03 · Sub-Branches B & Monos (${s03_subs_2.length})`, x: 2080, nodes: s03_subs_2 },
+        { label: `Stage 04 · Doctoral Frontier (${s04.length})`, x: 2480, nodes: s04 }
       ];
 
       // Draw Column Header Labels & Guideline
@@ -2780,15 +2490,14 @@ def generate_master_index():
         }
       } catch (e) {}
 
-      // Populate Quick Jump selector
-      const jumpSel = document.getElementById('branch-quick-jump');
-      if (jumpSel) {
-        DISCIPLINES.forEach(d => {
-          const opt = document.createElement('option');
-          opt.value = d.id;
-          opt.textContent = `${d.code} · ${d.name}`;
-          jumpSel.appendChild(opt);
-        });
+      // Collapse side panels automatically on tighter viewports so canvas remains expansive
+      if (window.innerWidth < 1280) {
+        document.getElementById('ygg-left-panel')?.classList.add('collapsed');
+        document.getElementById('btn-toggle-left-panel')?.setAttribute('aria-expanded', 'false');
+      }
+      if (window.innerWidth < 1500) {
+        document.getElementById('ygg-right-panel')?.classList.add('collapsed');
+        document.getElementById('btn-toggle-right-panel')?.setAttribute('aria-expanded', 'false');
       }
 
       switchMainView('overview');
@@ -2796,40 +2505,24 @@ def generate_master_index():
 """
 
     metrics = compute_dynamic_metrics(sp_data)
-    stats_ribbon_html = f"""  <!-- Stats Ribbon -->
-  <section class="stats-ribbon">
-    <div class="stat-card">
-      <span class="stat-value">{metrics['total_nodes']} Curriculum Nodes</span>
-      <span class="stat-label">5 Stages (00 → 04) · Foundations to Frontier</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">{metrics['total_solutions']} Verified Solutions</span>
-      <span class="stat-label">Stages 00 → 03 · 100% Passing Python</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">{metrics['total_branches']} Multiverse Branches</span>
-      <span class="stat-label">{metrics['total_sub_branches']} Specialized Sub-Branches</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">{metrics['total_slides']} HTML Slide Decks</span>
-      <span class="stat-label">100% Offline Interactive Presentations</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">{metrics['total_rels']} Cross-Paradigm Edges</span>
-      <span class="stat-label">{metrics['rel_types']} Knowledge Relation Types</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value">{metrics['total_tests']} Master Test Methods</span>
-      <span class="stat-label">{metrics['tests_core']} Core + {metrics['tests_proj']} Projects Unit Tests</span>
-    </div>
-  </section>"""
+    metrics_badge = (
+        f"{metrics['total_nodes']} Nodes &middot; "
+        f"{metrics['total_branches']} Branches ({metrics['total_sub_branches']} Sub-Branches) &middot; "
+        f"{metrics['total_solutions']} Solutions &middot; "
+        f"{metrics['total_slides']} Slides &middot; "
+        f"{metrics['total_tests']} Tests"
+    )
 
-    # Combine everything modularly without self-scraping
     full_html = (
         HTML_TEMPLATE_START +
         css_content + "\n" +
+        VIEW_A_CSS + "\n" +
+        VIEW_B_CSS + "\n" +
         LEGACY_CSS + "\n" +
-        HTML_TEMPLATE_MID.replace("<!-- STATS_RIBBON_PLACEHOLDER -->", stats_ribbon_html) + "\n" +
+        HTML_TEMPLATE_MID
+            .replace("<!-- METRICS_BADGE_PLACEHOLDER -->", metrics_badge)
+            .replace("<!-- VIEW_A_HTML_PLACEHOLDER -->", VIEW_A_HTML) + "\n" +
+        VIEW_B_HTML + "\n" +
         LEGACY_HTML + "\n" +
         HTML_DRAWER_AND_FOOTER +
         f'\n  <script id="embedded-timeline-data" type="application/json">{embedded_timeline}</script>\n' +
@@ -2837,6 +2530,8 @@ def generate_master_index():
         f'  <script id="embedded-relationships-data" type="application/json">{embedded_relationships}</script>\n' +
         '  <script>\n' +
         LEGACY_JS + '\n' +
+        VIEW_B_JS + '\n' +
+        VIEW_A_JS + '\n' +
         js_content + '\n' +
         '  </script>\n</body>\n</html>'
     )

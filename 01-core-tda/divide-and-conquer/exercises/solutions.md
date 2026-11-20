@@ -116,6 +116,11 @@ def find_unimodal_peak(arr: list[int]) -> int:
         else:
             high = mid
     return low
+
+if __name__ == "__main__":
+    assert find_unimodal_peak([1, 3, 7, 12, 9, 4, 2]) == 3
+    assert find_unimodal_peak([10, 5, 2]) == 0
+    assert find_unimodal_peak([1, 2, 5, 9]) == 3
 ```
 
 ---
@@ -145,6 +150,26 @@ def find_unimodal_peak(arr: list[int]) -> int:
    \end{aligned}$$
    Combining takes $O(1)$ operations!
    Recurrence: $T(n) = 2T(n/2) + O(1)$. By Master Theorem Case 1 ($a=2, b=2, n^{\log_2 2} = n$), $T(n) = \Theta(n)$.
+
+```python
+def verify_strengthened_max_subarray() -> None:
+    def dc_max_subarray(arr: list[int], lo: int, hi: int) -> tuple[int, int, int, int]:
+        if lo == hi:
+            v = arr[lo]
+            return (v, v, v, v)
+        mid = (lo + hi) // 2
+        sL, pL, uL, mL = dc_max_subarray(arr, lo, mid)
+        sR, pR, uR, mR = dc_max_subarray(arr, mid + 1, hi)
+        return (sL + sR, max(pL, sL + pR), max(uR, uL + sR), max(mL, mR, uL + pR))
+
+    arr = [-2, 1, -3, 4, -1, 2, 1, -5, 4]
+    _, _, _, best = dc_max_subarray(arr, 0, len(arr) - 1)
+    brute = max(sum(arr[i:j]) for i in range(len(arr)) for j in range(i + 1, len(arr) + 1))
+    assert best == brute == 6
+
+if __name__ == "__main__":
+    verify_strengthened_max_subarray()
+```
 
 ---
 
@@ -223,6 +248,38 @@ def find_unimodal_peak(arr: list[int]) -> int:
 3. **Complexity**:
    At each step, $k$ is reduced by $\lfloor k/2 \rfloor$:
    $$T(k) = T(k/2) + O(1) \implies T(k) = O(\log k).$$
+
+```python
+def verify_kth_in_two_sorted() -> None:
+    def kth(A: list[int], B: list[int], k: int) -> int:
+        i, j = 0, 0
+        rem = k
+        while True:
+            if i == len(A):
+                return B[j + rem - 1]
+            if j == len(B):
+                return A[i + rem - 1]
+            if rem == 1:
+                return min(A[i], B[j])
+            step = rem // 2
+            ni = min(i + step, len(A)) - 1
+            nj = min(j + step, len(B)) - 1
+            if A[ni] <= B[nj]:
+                rem -= (ni - i + 1)
+                i = ni + 1
+            else:
+                rem -= (nj - j + 1)
+                j = nj + 1
+
+    A = [2, 3, 6, 7, 9]
+    B = [1, 4, 8, 10]
+    merged = sorted(A + B)
+    for k in range(1, len(merged) + 1):
+        assert kth(A, B, k) == merged[k - 1]
+
+if __name__ == "__main__":
+    verify_kth_in_two_sorted()
+```
 
 ---
 

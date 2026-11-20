@@ -25,6 +25,14 @@ Level 5 assignments are **not** unresolved Frontier Research Challenges (**Level
 | **8** | Fine-Grained SETH/OMv Reductions & Laser-Method Matrix Multiplication Bounds | Track 5 (Complexity & Fine-Grained) | `[backurs2015edit]`, `[alman2025more]`, Henzinger et al. (STOC 2015) | [Dossier 2](../open-problems/level-6-frontier-dossiers.md#dossier-2-dynamic-worst-case-optimal-joins-vs-the-omv-conjecture) & [Dossier 4](../open-problems/level-6-frontier-dossiers.md#dossier-4-subquadratic-exact-edit-distance-and-pangenome-alignment-vs-seth) |
 | **9** | Algebraic Proof Complexity, Sum-Check & Transparent Polynomial IOPs (FRI) | Branch 10 (Proof Complexity) | `[shamir-ip-pspace-1992]`, Ben-Sasson et al. (ICALP 2018; EUROCRYPT 2019) | — (Cross-cuts algebraic derandomization & circuit lower bounds) |
 | **10** | Good Quantum LDPC Codes, Left-Right Cayley Complexes & High-Dimensional Expanders | Track 3 (HDX & Coding Theory) | `[panteleev2022asymptotically]`, `[leverrier2022efficient]`, `[dinur2022locally]` | — (Cross-cuts quantum PCP & explicit lossless expansion) |
+| **11** | Dynamic Optimality of Binary Search Trees & Splay/Greedy Geometry | Track 4 (Modern Data Structures) | `[sleator1985self]`, `[wilber1989lower]`, `[demaine2007dynamic]`, `[demaine2009geometry]` | [Dossier 11](../open-problems/level-6-frontier-dossiers.md#dossier-11-the-dynamic-optimality-conjecture-for-binary-search-trees) |
+| **12** | Unique Games Conjecture, High-Dimensional Expanders & Grassmann Expansion | Stage 02 (`02-sdp-sos`) & Track 5 | `[khot2002power]`, `[khot2018pseudorandom]`, `[dinur2023pseudorandom]`, `[goemans1995improved]` | [Dossier 12](../open-problems/level-6-frontier-dossiers.md#dossier-12-khot-s-unique-games-conjecture-and-optimal-inapproximability) |
+| **13** | Polynomial Identity Testing (PIT), Algebraic Derandomization & VP vs VNP | Stage 01 (`01-rand`) & Track 5 | `[schwartz1980fast]`, `[kabanets2004derandomizing]`, `[limaye2021superpolynomial]`, `[andrews2024constant]`, `[andrews2025algebraic]` | [Dossier 13](../open-problems/level-6-frontier-dossiers.md#dossier-13-deterministic-polynomial-identity-testing-and-algebraic-circuit-lower-bounds) |
+| **14** | Envy-Free Allocation of Indivisible Goods (EFX) & Participatory Budgeting (MES/EJR) | Branch 01 (Economics & Market Design) | `[caragiannis2019unreasonable]`, `[chaudhury2020efx]`, `[akrami2023efx]`, `[peters2020proportionality]`, `[peters2021proportional]` | [Dossier 14](../open-problems/level-6-frontier-dossiers.md#dossier-14-existence-of-efx-allocations-for-general-monotone-valuations) |
+| **15** | Uncertified DAG-BFT Consensus Latency vs Optimal Asynchronous VABA | Branch 03 (Distributed Consensus) | `[fischer1985impossibility]`, `[abraham2019asymptotically]`, `[danezis2022narwhal]`, `[spiegelman2022bullshark]`, `[babel2025mysticeti]` | [Dossier 15](../open-problems/level-6-frontier-dossiers.md#dossier-15-asynchronous-byzantine-consensus-and-dag-bft-latency-barriers) |
+| **16** | Propositional Proof Complexity, Bounded-Depth Frege & Algebraic IPS Lower Bounds | Branch 10 (Proof Complexity) & Track 5 | `[cook-reckhow-1979]`, `[haken1985intractability]`, `[beame1992exponential]`, `[clegg1996using]`, `[lu2025ac0frege]` | [Dossier 16](../open-problems/level-6-frontier-dossiers.md#dossier-16-super-polynomial-lower-bounds-for-ac0-p-frege-and-tc0-frege) |
+| **17** | Overlap Gap Property (OGP) & Low-Degree Polynomial Barriers in Random Optimization | Branch 11 (Statistical Physics) | `[gamarnik2017limits]`, `[gamarnik-ogp-2021]`, `[elalaoui2021optimization]`, `[huang2025tight]` | [Dossier 17](../open-problems/level-6-frontier-dossiers.md#dossier-17-the-statistical-to-computational-gap-and-overlap-gap-property-universality) |
+| **18** | Equality Saturation (E-Graphs), Treewidth-Parameterized Extraction & Polyhedral Farkas Scheduling | Branch 20 (`03-compilers`) & Applied Frontiers | `[nelson1980fast]`, `[cytron1991efficiently]`, `[feautrier1992some]`, `[bondhugula2008practical]`, `[willsey2021egg]`, `[zhang2023better]` | [Dossier 18](../open-problems/level-6-frontier-dossiers.md#dossier-18-parameterized-complexity-of-optimal-e-graph-extraction-and-non-affine-polyhedral-compilation) |
 
 ---
 
@@ -64,7 +72,7 @@ Let $A \in \mathbb{R}^{m \times n}$ have $\text{nnz}(A)$ nonzero entries, target
   $$\|A - U \Sigma V^\top\|_F \le (1 + \varepsilon)\|A - A_k\|_F.$$
 
 ### 7. Baseline Replication Task
-Audit and replicate the existing pure-Python baselines in [`03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_nla.py`](../../03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_nla.py), specifically `CountSketch`, `SubsampledRandomizedHadamardTransform`, and `RandomizedSVD`. Verify experimentally on dense and sparse synthetic matrices ($m = 200, n = 80, k = 6$) that:
+Audit and replicate the existing pure-Python baselines in [`03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py`](../../03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py), specifically `CountSketch`, `SubsampledRandomizedHadamardTransform`, and `RandomizedSVD`. Verify experimentally on dense and sparse synthetic matrices ($m = 200, n = 80, k = 6$) that:
 1. `RandomizedSVD` with $q = 0$ achieves the Halko-Martinsson-Tropp expected error bound $(1 + \sqrt{k/(p-1)})\|A - A_k\|_F$, and subspace power iterations ($q = 1, 2$) suppress flat-spectrum tail amplification.
 2. `CountSketch` with $s = 1$ nonzero per column executes in $O(\text{nnz}(A))$ scalar updates without densifying sparse coordinate lists.
 
@@ -76,7 +84,7 @@ Audit and replicate the existing pure-Python baselines in [`03-beyond-tda/branch
 ### 9. Algorithmic Implementation Task
 Implement a standalone pure Python 3 standard-library module `sparse_randnla_lab.py` (using only `math`, `random`, `collections`, `time`) representing sparse matrices natively in Compressed Sparse Row / coordinate dictionary format `(m, n, entries)` without instantiating dense $m \times n$ arrays for sparse inputs:
 1. `class OSNAPSketch`: Supports configurable column sparsity $s \in [1, r]$ using deterministic 4-wise independent hash evaluations (via degree-3 polynomials over a Mersenne prime $\mathbb{F}_p$, $p = 2^{61}-1$) and block-partitioned buckets of size $r/s$.
-2. `def sparse_countsketch_low_rank(sparse_A, k, r_sketch, s_sparsity=1, oversample=10, seed=42) -> Tuple[List[List[float]], List[float], List[List[float]]]`: Implements the two-sided Clarkson-Woodruff / Woodruff input-sparsity low-rank solver: compute $S A$ in $O(s \cdot \text{nnz}(A))$ time, apply a second sketch $R$ on the right (or dense QR/Jacobi eigensolver on the $r_{\text{sketch}} \times n$ sketch via `qr_decomposition` and `jacobi_symmetric_eigen` imported from `randomized_nla.py`), and reconstruct the rank-$k$ factors.
+2. `def sparse_countsketch_low_rank(sparse_A, k, r_sketch, s_sparsity=1, oversample=10, seed=42) -> Tuple[List[List[float]], List[float], List[List[float]]]`: Implements the two-sided Clarkson-Woodruff / Woodruff input-sparsity low-rank solver: compute $S A$ in $O(s \cdot \text{nnz}(A))$ time, apply a second sketch $R$ on the right (or dense QR/Jacobi eigensolver on the $r_{\text{sketch}} \times n$ sketch via `qr_decomposition` and `jacobi_symmetric_eigen` imported from `randomized_linear_algebra.py`), and reconstruct the rank-$k$ factors.
 3. `def frequent_directions_deterministic(rows, sketch_rows) -> List[List[float]]`: Pure-Python deterministic Frequent Directions implementation for exact empirical comparison against randomized sketches.
 
 ### 10. Experimental Protocol
@@ -106,7 +114,7 @@ In the two-pass vs. single-pass streaming regime, suppose the input matrix $A$ i
 3. Reproducible benchmark log and ablation tables across sparsity $\rho$, column sparsity $s$, and high-coherence stress instances.
 
 ### 15. What Should Not Be Reinvented
-- Reuse `dot_product`, `frobenius_norm`, `qr_decomposition`, `jacobi_symmetric_eigen`, `CountSketch`, and `RandomizedSVD` from [`03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_nla.py`](../../03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_nla.py) as the dense small-sketch linear algebra kernel and comparison baselines.
+- Reuse `dot_product`, `frobenius_norm`, `qr_decomposition`, `jacobi_symmetric_eigen`, `CountSketch`, and `RandomizedSVD` from [`03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py`](../../03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py) as the dense small-sketch linear algebra kernel and comparison baselines.
 - Do not import NumPy, SciPy, or external BLAS libraries; the entire assignment runs under standard-library Python 3.
 
 ---
@@ -124,7 +132,7 @@ In the two-pass vs. single-pass streaming regime, suppose the input matrix $A$ i
 ### 3. Prerequisites
 - [`01-core-tda/linear-programming/`](../../01-core-tda/linear-programming/README.md): Weak and strong LP duality, complementary slackness, fractional covering and packing.
 - [`02-advanced-tda/parameterized-algorithms-and-treewidth/`](../../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md): Tree decompositions, treewidth, Yannakakis acyclic query evaluation.
-- [`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/README.md): Shannon entropy, chain rule, submodularity of entropy, Shearer's lemma.
+- [`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md): Shannon entropy, chain rule, submodularity of entropy, Shearer's lemma.
 
 ### 4. Problem Context
 Classical relational optimizers evaluate multi-way conjunctive queries through trees of binary joins, incurring $\Omega(N^2)$ intermediate materializations on cyclic queries such as triangles ($Q_\Delta$) whose true maximum output size is $O(N^{3/2})$. The Atserias-Grohe-Marx (AGM) theorem (`[atserias2013size]`) tied worst-case output size tightly to the fractional edge cover $\rho^*(\mathcal{H})$ of the query hypergraph $\mathcal{H}$, and NPRR (`[ngo2018worst]`) plus Leapfrog Triejoin (`[veldhuizen2014leapfrog]`) matched $O(|\mathcal{H}| N^{\rho^*(\mathcal{H})} \log N)$ runtime. However, on sparse or large cyclic-plus-acyclic queries (e.g., $4$-cycles attached to trees or barbell graphs), running global WCOJ directly incurs $N^{\rho^*}$ even when structural decomposition yields a strictly smaller **fractional hypertree width** $\text{fhtw}(\mathcal{H}) \ll \rho^*(\mathcal{H})$ or **submodular width** $\text{subw}(\mathcal{H})$ (Marx 2013; Khamis-Ngo-Rudra 2016).
@@ -288,12 +296,12 @@ Implement and analyze an **Informed $\text{RRT}^*$ / Ellipsoidal Rejection Sampl
 
 ### 2. Research Area and Branch
 - **Primary Branch**: [`Branch 18 — Computational Biology & Genomics`](../../03-beyond-tda/branches/18-computational-biology-and-genomics/README.md) (`03.18`)
-- **Cross-Cutting Stage 01/02/04 Connections**: [`01-core-tda/dynamic-programming/`](../../01-core-tda/dynamic-programming/README.md), [`02-advanced-tda/fine-grained-complexity/`](../../02-advanced-tda/fine-grained-complexity/README.md), [`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/README.md), and [`Level 6 Dossier 4`](../open-problems/level-6-frontier-dossiers.md#dossier-4-subquadratic-exact-edit-distance-and-pangenome-alignment-vs-seth)
+- **Cross-Cutting Stage 01/02/04 Connections**: [`01-core-tda/dynamic-programming/`](../../01-core-tda/dynamic-programming/README.md), [`02-advanced-tda/fine-grained-complexity/`](../../02-advanced-tda/fine-grained-complexity/README.md), [`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md), and [`Level 6 Dossier 4`](../open-problems/level-6-frontier-dossiers.md#dossier-4-subquadratic-exact-edit-distance-and-pangenome-alignment-vs-seth)
 
 ### 3. Prerequisites
 - [`01-core-tda/dynamic-programming/`](../../01-core-tda/dynamic-programming/README.md): Needleman-Wunsch, Smith-Waterman, DAG topological shortest paths.
 - [`02-advanced-tda/fine-grained-complexity/`](../../02-advanced-tda/fine-grained-complexity/README.md): Orthogonal Vectors (OV), Strong Exponential Time Hypothesis (SETH), and Backurs-Indyk edit distance hardness.
-- [`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/README.md): Empirical entropy $H_k(T)$, run-length encoding, prefix sums and rank/select bitvectors.
+- [`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md): Empirical entropy $H_k(T)$, run-length encoding, prefix sums and rank/select bitvectors.
 
 ### 4. Problem Context
 When indexing thousands of human haplotypes in a pangenome ($N \sim 10^{12}$ total bases across $10^3$ individuals that differ in $< 0.5\%$ of positions), the classical FM-Index (`[ferragina2000opportunistic]`) still requires $O(N H_k + \frac{N}{s} \log N)$ bits for its Suffix Array (`SA`) sample table to support `locate()` queries, blowing up linearly with the number of genomes $K$. Gagie, Navarro, and Prezza (J. ACM 2020) resolved this bottleneck via the **$r$-index**, proving that both `count(P)` and `locate(P)` execute in $O(r)$ words of space—where $r$ is the number of equal-letter runs in $\text{BWT}(T)$—completely independent of $N$! Simultaneously, aligning reads onto variation graphs (`[garrison2018variation]`) faces a fundamental computational cliff: Equi, Grossi, Mäkinen, and Tomescu (ICALP 2019) proved that even *exact* pattern matching of a string of length $m$ against a general labeled graph with $|E|$ edges requires $\Omega(m |E|^{1 - o(1)})$ time under SETH!
@@ -315,7 +323,7 @@ Let $\text{SA}[0 \dots n-1]$ be the Suffix Array and $\Phi(j) = \text{SA}[(\text
 - **Pangenome Variation Graph Alignment**: Given a directed acyclic variation graph $G = (V, E, \ell)$ with node labels $\ell(v) \in \Sigma^+$ and query read $P \in \Sigma^m$, compute either exact walk matching or minimum-cost edit-distance alignment $\min_{\pi \text{ walk in } G} \text{ED}(P, \ell(\pi))$ in $O(m |E|)$ time via layered DAG DP, or accelerate via $k$-mer MEM seeds extracted from an $r$-index over linearized haplotypes.
 
 ### 7. Baseline Replication Task
-Replicate and stress-test `DeBruijnGraph`, `burrows_wheeler_transform`, `inverse_bwt`, and `FMIndex` in [`03-beyond-tda/branches/18-computational-biology-and-genomics/computational_genomics.py`](../../03-beyond-tda/branches/18-computational-biology-and-genomics/computational_genomics.py):
+Replicate and stress-test `DeBruijnGraph`, `burrows_wheeler_transform`, `inverse_bwt`, and `FMIndex` in [`03-beyond-tda/branches/18-computational-biology-and-genomics/computational_biology.py`](../../03-beyond-tda/branches/18-computational-biology-and-genomics/computational_biology.py):
 1. Construct a synthetic 50-haplotype pangenome where each haplotype of length $L = 400$ mutates $1\%$ of bases from a common ancestor ($N = 20{,}000$).
 2. Measure the full dense Suffix Array and `FMIndex` memory footprint vs. the exact number of BWT runs $r$, confirming empirically that $r = O(L + K \cdot \mu L)$ grows sublinearly relative to $N$ at low mutation rate $\mu$.
 
@@ -350,11 +358,11 @@ Given a pangenome DAG $G = (V, E)$ formed by $K$ aligned haplotypes containing $
 
 ### 14. Expected Deliverables
 1. Complete proof of the $\Phi$-function run-adjacency lemma, toehold invariant, and Equi et al. SETH graph-matching reduction sketch.
-2. Pure Python 3 stdlib module `pangenome_rindex_lab.py` with automated equivalence unit tests against `computational_genomics.py`.
+2. Pure Python 3 stdlib module `pangenome_rindex_lab.py` with automated equivalence unit tests against `computational_biology.py`.
 3. Empirical report comparing $O(r)$ memory scaling, `locate` correctness, and DAG vs. seeded pangenome alignment performance.
 
 ### 15. What Should Not Be Reinvented
-- Reuse `DeBruijnGraph`, `burrows_wheeler_transform`, `inverse_bwt`, and `FMIndex` from [`03-beyond-tda/branches/18-computational-biology-and-genomics/computational_genomics.py`](../../03-beyond-tda/branches/18-computational-biology-and-genomics/computational_genomics.py) as verification oracles and baseline structures.
+- Reuse `DeBruijnGraph`, `burrows_wheeler_transform`, `inverse_bwt`, and `FMIndex` from [`03-beyond-tda/branches/18-computational-biology-and-genomics/computational_biology.py`](../../03-beyond-tda/branches/18-computational-biology-and-genomics/computational_biology.py) as verification oracles and baseline structures.
 - Do not build external Cython extensions or call `pysam`/`biopython`.
 
 ---
@@ -396,7 +404,7 @@ $$F(x) = \sum_{S \subseteq V} f(S) \prod_{i \in S} x_i \prod_{j \notin S} (1 - x
   computed exactly at each discretized step $t_k = k \Delta t$ via Edmonds' greedy algorithm on $\mathcal{M}$ with Monte Carlo gradient estimates $\hat{g} \approx \nabla F(x)$.
 
 ### 7. Baseline Replication Task
-Inspect and run `SubmodularFunction`, `SetCoverageFunction`, `FacilityLocationFunction`, `greedy_submodular_maximization`, and `lazy_greedy_submodular_maximization` in [`03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/submodular_optimization.py`](../../03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/submodular_optimization.py). Construct an explicit **partition matroid** instance (two parts $V_1, V_2$, selecting at most $1$ element per part) showing that the discrete greedy algorithm returns only $\frac{1}{2}\text{OPT} + \varepsilon$ while a fractional solution in $P(\mathcal{M})$ captures $(1 - 1/e)\text{OPT}$.
+Inspect and run `SubmodularFunction`, `SetCoverageFunction`, `FacilityLocationFunction`, `greedy_submodular_maximization`, and `lazy_greedy_submodular_maximization` in [`03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py`](../../03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py). Construct an explicit **partition matroid** instance (two parts $V_1, V_2$, selecting at most $1$ element per part) showing that the discrete greedy algorithm returns only $\frac{1}{2}\text{OPT} + \varepsilon$ while a fractional solution in $P(\mathcal{M})$ captures $(1 - 1/e)\text{OPT}$.
 
 ### 8. Theoretical Proof/Derivation Task
 1. **Directional Concavity & Continuous Greedy ODE Bound**: Prove rigorously from $F(x) = \mathbb{E}_{R \sim x}[f(R)]$ that for any $x \in [0, 1]^n$ and $d \ge 0$, the function $\phi(\xi) = F(x + \xi d)$ is concave on $[0, 1]$. Deduce that for any optimal discrete set $OPT \in \mathcal{I}$, the directional derivative along $y = \mathbf{1}_{OPT} \vee x - x$ satisfies $\langle \mathbf{1}_{OPT}, \nabla F(x) \rangle \ge F(OPT \vee x) - F(x) \ge f(OPT) - F(x)$. Solve the differential inequality $\frac{d}{dt} F(x(t)) \ge f(OPT) - F(x(t))$ to prove $F(x(1)) \ge (1 - 1/e) f(OPT)$, and analyze the discretization error of step size $\Delta t = 1/T$ plus Monte Carlo gradient variance with $M$ samples.
@@ -433,7 +441,7 @@ Suppose the submodular maximization problem operates over **stochastic item real
 3. Benchmark report contrasting discrete greedy ($1/2$) against Continuous Greedy + Swap Rounding ($1 - 1/e$) and CRS intersections.
 
 ### 15. What Should Not Be Reinvented
-- Reuse `SubmodularFunction`, `SetCoverageFunction`, `FacilityLocationFunction`, `greedy_submodular_maximization`, and `lazy_greedy_submodular_maximization` from [`03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/submodular_optimization.py`](../../03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/submodular_optimization.py).
+- Reuse `SubmodularFunction`, `SetCoverageFunction`, `FacilityLocationFunction`, `greedy_submodular_maximization`, and `lazy_greedy_submodular_maximization` from [`03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py`](../../03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py).
 - Do not call `scipy.optimize`, CVXPY, or Gurobi.
 
 
@@ -530,7 +538,7 @@ Analyze why the $\ell_1$-IPM framework solves minimum-cost **network flow** ($B^
 
 ### 2. Research Area and Branch
 - **Primary Track**: [`Track 2 — Space Complexity, Derandomization, and Catalytic Computation`](README.md#track-2-space-bounded-computation-catalytic-space--derandomization) & [`04-research-frontier/research-areas/space-bounded-computation-and-catalytic-computing.md`](../research-areas/space-bounded-computation-and-catalytic-computing.md)
-- **Cross-Cutting Stage 01/03/04 Connections**: [`01-core-tda/reductions-and-complexity/`](../../01-core-tda/reductions-and-complexity/README.md), [`03-beyond-tda/computability-theory/`](../../03-beyond-tda/computability-theory/README.md), [`04-research-frontier/frontier_replications.py`](../frontier_replications.py), and [`Level 6 Dossier 8`](../open-problems/level-6-frontier-dossiers.md#dossier-8-eliminating-catalytic-space-cl--l-and-cbpl--cl-extensions)
+- **Cross-Cutting Stage 01/03/04 Connections**: [`01-core-tda/reductions-and-complexity/`](../../01-core-tda/reductions-and-complexity/README.md), [`03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/README.md), [`04-research-frontier/frontier_replications.py`](../frontier_replications.py), and [`Level 6 Dossier 8`](../open-problems/level-6-frontier-dossiers.md#dossier-8-eliminating-catalytic-space-cl--l-and-cbpl--cl-extensions)
 
 ### 3. Prerequisites
 - [`01-core-tda/reductions-and-complexity/`](../../01-core-tda/reductions-and-complexity/README.md): Turing machines, time/space complexity classes ($\mathsf{L}, \mathsf{NL}, \mathsf{P}, \mathsf{PSPACE}$), Savitch's theorem ($\mathsf{NL} \subseteq \mathsf{SPACE}[\log^2 n]$).
@@ -598,7 +606,7 @@ Explain the Cook-Li-Mertz-Pyne (`[cook2025structure]`, STOC 2025) *compress-or-r
 3. Benchmark report measuring peak clean bits vs. time blowup across block sizes $B$.
 
 ### 15. What Should Not Be Reinvented
-- Reuse `CatalyticRegisterMachine` and `catalytic_tree_eval_node` from [`04-research-frontier/frontier_replications.py`](../frontier_replications.py) and Turing machine primitives from [`03-beyond-tda/computability-theory/turing_machine.py`](../../03-beyond-tda/computability-theory/turing_machine.py).
+- Reuse `CatalyticRegisterMachine` and `catalytic_tree_eval_node` from [`04-research-frontier/frontier_replications.py`](../frontier_replications.py) and Turing machine primitives from [`03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/turing_machine.py`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/turing_machine.py).
 - Do not write simulated pointer leaks outside explicitly tracked clean-register stacks.
 
 ---
@@ -688,7 +696,7 @@ Explain why the **3-way compatibility loss** in symmetric hashing of $\mathrm{CW
 
 ### 2. Research Area and Branch
 - **Primary Branch**: [`Branch 10 — Proof Complexity & Verifiable Computation`](../../03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/README.md) (`03.10`) and [`03-succinct-arguments-and-snarks/`](../../03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/03-succinct-arguments-and-snarks/README.md)
-- **Cross-Cutting Stage 01/03/04 Connections**: [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md), [`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/README.md), and [`04-research-frontier/research-papers/README.md`](../research-papers/README.md)
+- **Cross-Cutting Stage 01/03/04 Connections**: [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md), [`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md), and [`04-research-frontier/research-papers/README.md`](../research-papers/README.md)
 
 ### 3. Prerequisites
 - [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md): Schwartz-Zippel lemma over finite fields $\mathbb{F}_q$ and Merkle hash commitments.
@@ -772,10 +780,10 @@ Compare **univariate FRI-based IOPs** (`Aurora` / `STARK`) against **multilinear
 
 ### 2. Research Area and Branch
 - **Primary Track**: [`Track 3 — High-Dimensional Expanders, Quantum LDPC Codes, and Coding Theory`](README.md#track-3-high-dimensional-expanders-coding-theory--information-theory) & [`04-research-frontier/research-areas/high-dimensional-expanders-and-coding-theory.md`](../research-areas/high-dimensional-expanders-and-coding-theory.md)
-- **Cross-Cutting Stage 02/03/04 Connections**: [`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/README.md), [`03-beyond-tda/branches/04-quantum-computation-and-information/`](../../03-beyond-tda/branches/04-quantum-computation-and-information/README.md), and [`04-research-frontier/research-papers/paper-reading-notes.md`](../research-papers/paper-reading-notes.md)
+- **Cross-Cutting Stage 02/03/04 Connections**: [`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md), [`03-beyond-tda/branches/04-quantum-computation-and-information/`](../../03-beyond-tda/branches/04-quantum-computation-and-information/README.md), and [`04-research-frontier/research-papers/paper-reading-notes.md`](../research-papers/paper-reading-notes.md)
 
 ### 3. Prerequisites
-- [`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/README.md): Classical linear codes $[n, k, d]$, parity-check matrices $H$, Tanner graphs, and Sipser-Spielman expander codes (`Sipser & Spielman`, IEEE TIT 1996).
+- [`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md): Classical linear codes $[n, k, d]$, parity-check matrices $H$, Tanner graphs, and Sipser-Spielman expander codes (`Sipser & Spielman`, IEEE TIT 1996).
 - [`03-beyond-tda/branches/04-quantum-computation-and-information/`](../../03-beyond-tda/branches/04-quantum-computation-and-information/README.md): Stabilizer formalism, CSS codes ($H_X H_Z^\top = 0$), and surface codes (`Bravyi, Poulin, Terhal` PRL 2010).
 - [`00-prerequisites/mathematical-foundations/`](../../00-prerequisites/mathematical-foundations/README.md): Chain complexes $C_2 \xrightarrow{\partial_2} C_1 \xrightarrow{\partial_1} C_0$, spectral gap $\lambda_2$, and Cayley graphs of finite groups $\mathrm{PSL}_2(\mathbb{F}_q)$.
 
@@ -845,3 +853,653 @@ Explain clearly what separates (a) asymptotically good **qLDPC codes** (`[pantel
 ### 15. What Should Not Be Reinvented
 - Reuse `LDPCDecoder` and `LDPCDecodeResult` from [`03-beyond-tda/branches/08-information-theory-and-coding/information_and_coding.py`](../../03-beyond-tda/branches/08-information-theory-and-coding/information_and_coding.py) and `Hypergraph`/combinatorial utilities already present in the coding branch.
 - Do not depend on `numpy`, `scipy`, `stim`, or `ldpc`.
+
+---
+
+<a id="assignment-11"></a>
+## Assignment 11: Dynamic Optimality, Wilber Lower Bounds, and Geometric Binary Search Trees
+
+### 1. Title
+**Dynamic Optimality for Binary Search Trees: Splay Potential Analysis, Wilber Bounds, Tango Trees, and GreedyBST**
+
+### 2. Research Area and Branch
+- **Primary Track**: [`Track 4 — Modern Data Structures, Online Optimization & Amortization`](README.md#track-4-modern-data-structures-online-optimization--amortization) & [`04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md`](../research-areas/modern-data-structures-and-online-optimization.md)
+- **Cross-Cutting Stage 00/02/04 Connections**: [`00-prerequisites/data-structures/`](../../00-prerequisites/data-structures/README.md), [`02-advanced-tda/online-and-learning-augmented-algorithms/`](../../02-advanced-tda/online-and-learning-augmented-algorithms/README.md), and [`Level 6 Dossier 11`](../open-problems/level-6-frontier-dossiers.md#dossier-11-the-dynamic-optimality-conjecture-for-binary-search-trees)
+
+### 3. Prerequisites
+- [`00-prerequisites/data-structures/`](../../00-prerequisites/data-structures/README.md): Binary search tree rotations, AVL height invariants, potential-method amortization.
+- [`00-prerequisites/mathematical-foundations/`](../../00-prerequisites/mathematical-foundations/README.md): Entropy bounds for static optimal BSTs (`[knuth1971optimum]`), prefix-free codes, and telescoping potential sums.
+- [`02-advanced-tda/online-and-learning-augmented-algorithms/`](../../02-advanced-tda/online-and-learning-augmented-algorithms/README.md): Competitive ratio against an offline oblivious/adaptive adversary.
+
+### 4. Problem Context
+Static balanced BSTs (such as AVL and Red-Black trees) guarantee $O(\log n)$ worst-case access cost per query, while Knuth's $O(n^2)$ dynamic programming (`[knuth1971optimum]`) constructs an optimal *static* BST for known access frequencies. However, real access sequences exhibit strong temporal locality, working-set skew, and sequential patterns. Sleator and Tarjan (`[sleator1985self]`, J. ACM 1985) introduced **Splay Trees**—performing bottom-up zig, zig-zig, and zig-zag rotations without explicit balance metadata—and proved the Access Lemma, Static Optimality, Working-Set Theorem, and Dynamic Finger conjecture foundation, culminating in the **Dynamic Optimality Conjecture**: Splay Trees are $O(1)$-competitive with the offline optimal rotation BST $\mathrm{OPT}(X)$ on every sequence $X$. Wilber (`[wilber1989lower]`, SICOMP 1989) established two combinatorial lower bounds on $\mathrm{OPT}(X)$, Demaine, Harmon, Iacono, and Pătrașcu (`[demaine2007dynamic]`, SICOMP 2007) constructed **Tango Trees** achieving $O(\log\log n)$-competitiveness against Wilber's interleave bound, and Demaine, Harmon, Iacono, Kane, and Pătrașcu (`[demaine2009geometry]`, SODA 2009) reformulated BST execution into **arborally satisfied 2D point sets**, yielding the online **GreedyBST** algorithm.
+
+### 5. Required Reading List
+1. **`[sleator1985self]`**: Daniel D. Sleator and Robert E. Tarjan (1985). *Self-Adjusting Binary Search Trees*. Journal of the ACM (J. ACM), Vol. 32, No. 3, pp. 652–686. DOI: [`10.1145/3828.3835`](https://doi.org/10.1145/3828.3835).
+2. **`[wilber1989lower]`**: Robert Wilber (1989). *Lower Bounds for Accessing Binary Search Trees with Rotations*. SIAM Journal on Computing, Vol. 18, No. 1, pp. 56–67. DOI: [`10.1137/0218004`](https://doi.org/10.1137/0218004).
+3. **`[demaine2007dynamic]`**: Erik D. Demaine, Dion Harmon, John Iacono, and Mihai Pătrașcu (2007). *Dynamic Optimality—Almost*. SIAM Journal on Computing, Vol. 37, No. 1, pp. 240–251. DOI: [`10.1137/050630713`](https://doi.org/10.1137/050630713).
+4. **`[demaine2009geometry]`**: Erik D. Demaine, Dion Harmon, John Iacono, Daniel Kane, and Mihai Pătrașcu (2009). *The Geometry of Binary Search Trees*. Proceedings of the 20th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2009), pp. 496–505. DOI: [`10.1137/1.9781611973068.55`](https://doi.org/10.1137/1.9781611973068.55).
+5. **`[knuth1971optimum]`**: Donald E. Knuth (1971). *Optimum Binary Search Trees*. Acta Informatica, Vol. 1, No. 1, pp. 14–25. DOI: [`10.1007/BF00264289`](https://doi.org/10.1007/BF00264289).
+6. **`[tarjan1983data]`**: Robert E. Tarjan (1983). *Data Structures and Network Algorithms*. SIAM (CBMS-NSF Regional Conference Series in Applied Mathematics). DOI: [`10.1137/1.9781611970265`](https://doi.org/10.1137/1.9781611970265).
+7. **`[patrascu2006time]`**: Mihai Pătrașcu and Mikkel Thorup (2006). *Time-Space Trade-Offs for Predecessor Search*. Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC 2006), pp. 232–240. DOI: [`10.1145/1132516.1132551`](https://doi.org/10.1145/1132516.1132551).
+8. **`[bender2024optimal]`**: Martín Farach-Colton, Andrew Krapivin, and William Kuszmaul (2024). *Optimal Bounds for Open Addressing Without Reordering*. Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 820–831. DOI: [`10.1109/FOCS61266.2024.00045`](https://doi.org/10.1109/FOCS61266.2024.00045), arXiv: [`2501.02305`](https://arxiv.org/abs/2501.02305).
+
+### 6. Mathematical Formulation
+Let keys be $[n] = \{1, \dots, n\}$ and let $X = (x_1, \dots, x_m) \in [n]^m$ be an access sequence. In the **BST rotation model** (`[wilber1989lower]`, `[demaine2007dynamic]`), an algorithm maintains a pointer initialized at the root; each unit-cost operation either moves the pointer to parent/left/right child or performs a single rotation between the current node and its parent. A valid execution visits $x_t$ at step $t$. Let $\mathrm{OPT}(X)$ be the minimum total pointer+rotation cost of any valid BST execution serving $X$.
+- **Sleator–Tarjan Access Lemma**: For arbitrary positive node weights $w(x) > 0$, define subtree weight $s(x) = \sum_{y \in T_x} w(y)$, rank $r(x) = \lfloor \log_2 s(x) \rfloor$, and potential $\Phi(T) = \sum_{x \in T} r(x)$. Splaying $x$ to root $t$ has amortized cost at most $3(r(t) - r(x)) + 1$.
+- **Wilber's Interleave Bound $\mathrm{IB}(P, X)$**: Fix a static reference tree $P$ over $[n]$. At each internal node $y \in P$, mark accesses $x_t$ falling in $y$'s left or right subtree (`L`/`R`), and let $\Lambda(y, X)$ count alternations between `L` and `R` (the *interleave count*). Then $\mathrm{OPT}(X) \ge \frac{1}{2} \sum_{y \in P} \Lambda(y, X) - n$ (`[wilber1989lower]`).
+- **Arborally Satisfied Point Sets (`[demaine2009geometry]`)**: Represent $X$ as $P_X = \{(x_t, t) : t \in [m]\}$. A superset $S \supseteq P_X$ is *arborally satisfied* iff every pair $p, q \in S$ with $p.x \ne q.x$ and $p.y \ne q.y$ contains at least one third point $r \in S$ inside the closed axis-aligned rectangle $[p, q]$. Then $\mathrm{OPT}(X) = \Theta(\min\{|S| : S \supseteq P_X \text{ arborally satisfied}\})$.
+
+### 7. Baseline Replication Task
+Inspect and benchmark `BST` and `AVLTree` in [`00-prerequisites/data-structures/python/data_structures.py`](../../00-prerequisites/data-structures/python/data_structures.py):
+1. Instrument pointer traversals and rotations on `BST` and `AVLTree` for $n \in \{128, 512, 1024\}$ across (a) uniform random accesses, (b) Zipfian working-set accesses ($w \in \{4, 16\}$), and (c) bit-reversal permutation accesses.
+2. Verify empirically that `AVLTree` pays $\Theta(\log n)$ per access regardless of working-set size $w$, failing to adapt to localized $O(\log w)$ patterns.
+
+### 8. Theoretical Proof/Derivation Task
+1. **Access Lemma & Working-Set Theorem (`[sleator1985self]`)**: Derive the exact potential change $\Delta \Phi$ for zig, zig-zig, and zig-zag steps using convexity of $\log_2$ (specifically $r'(x) + r'(y) - r(x) - r(y) \le 2(r'(x) - r(x)) - 2$ in the zig-zig case when $r'(x) = r(y)$), and deduce both Static Optimality ($O(m + \sum_i f_i \log(m/f_i))$) and the Working-Set bound ($O(n \log n + \sum_{t=1}^m \log(1 + w_t))$).
+2. **Wilber's Interleave Lower Bound (`[wilber1989lower]`)**: Prove why every `L`-to-`R` transition at reference node $y \in P$ forces the dynamic BST's *transition point* (highest node in the BST with both left-subtree and right-subtree nodes of $y$ in its dynamic subtree) to be touched at least once between consecutive alternations, yielding $\mathrm{OPT}(X) \ge \frac{1}{2} \sum_y \Lambda(y, X) - O(n)$.
+3. **Geometric BST Equivalence (`[demaine2009geometry]`)**: Prove the forward direction showing that the trace of nodes touched at each time $t$ in *any* valid rotation-based BST execution forms an arborally satisfied superset $S \supseteq P_X$ of cardinality equal to total execution cost.
+
+### 9. Algorithmic Implementation Task
+Implement a standalone pure Python 3 stdlib module `dynamic_bst_and_wilber_lab.py` (using only `math`, `random`, `collections`, `time`):
+1. `class SplayTree`: Pure-Python bottom-up Splay Tree with explicit pointer-step and rotation counters (`access(key) -> int`), supporting `insert`, `search`, and `verify_bst_invariant()`.
+2. `class TangoTree`: Implements Demaine et al.'s (`[demaine2007dynamic]`) reference tree $P$ decomposition into preferred paths stored in auxiliary balanced trees (depth $O(\log\log n)$ per preferred-path cut/join), returning exact total node touches.
+3. `def compute_wilber_interleave_bound(n, accesses)` and `def greedy_bst_geometric(n, accesses)`: Computes Wilber's first lower bound over a balanced reference tree $P$ and simulates the online GreedyBST sweeps over horizontal time slices $t = 1, \dots, m$, counting $|S|$ and verifying arboral satisfaction exhaustively on $m \le 200$.
+
+### 10. Experimental Protocol
+1. **Workload Suite ($n = 511, m = 4000$)**: Compare `AVLTree` (from `data_structures.py`), `SplayTree`, `TangoTree`, and `GreedyBST` against $\mathrm{IB}(P, X)$ across:
+   - *Sequential scan* ($1, 2, \dots, n$ repeated).
+   - *Working-set shift* (blocks of size $k = 16$ shifting periodically).
+   - *Bit-reversal permutation* (worst-case $\Omega(m \log n)$ Wilber interleave).
+   - *Separable / pattern-avoiding access sequences*.
+2. **Offline Arboral ILP/DP Oracle ($n \le 12, m \le 20$)**: Compute exact minimum arborally satisfied point set $|S^*|$ via backtracking/branch-and-bound on tiny instances to measure concrete competitive ratios $|S_{\text{Greedy}}| / |S^*|$.
+
+### 11. Evaluation Metrics
+1. **Empirical Wilber Ratio**: $\mathrm{Cost}_{\text{alg}}(X) / \mathrm{IB}(P, X)$ across all workload classes.
+2. **Sequential & Working-Set Amortization**: Mean cost per access vs. theoretical $O(1)$ (sequential) and $O(\log k)$ (working set).
+3. **Arboral Satisfaction Verification**: $100\%$ exact geometric satisfaction pass rate for `greedy_bst_geometric`.
+
+### 12. Expected Failure Modes and Subtleties
+1. **Tango Tree Overhead on Easy Sequences**: Tango Trees are $O(\log\log n)$-competitive against $\mathrm{IB}(P, X)$ even on worst-case sequences, yet incur $\Omega(\log\log n)$ cost on sequential scans where Splay achieves $O(1)$!
+2. **Reference Tree Rotation Traps in Wilber's Bound**: Choosing an unbalanced reference tree $P$ underestimates $\mathrm{IB}(P, X)$ on uniform workloads; conversely, Wilber's funnel bound (`[wilber1989lower]`) can strictly exceed $\mathrm{IB}(P, X)$ on structured permutations.
+3. **Top-Down vs. Bottom-Up Splay Potential Nuances**: Naive single-rotation move-to-root heuristics break the zig-zig potential telescoping inequality and incur $\Omega(n)$ amortized cost on sequential accesses.
+
+### 13. Extension/Generalization Question
+Explain why **Dynamic Optimality** remains open for both `Splay` and `GreedyBST`, whereas **universal optimality** was recently achieved for Dijkstra's priority queue (`Haeupler et al.`, FOCS 2024) and **Elastic Hashing** broke Yao's open-addressing conjecture (`[bender2024optimal]`). Formulate a precise structural separation between *comparison-model pointer-rotation trees* and *word-RAM predecessor/hash structures* (`[patrascu2006time]`), and state the concrete arboral-satisfaction conjecture on forbidden 2D permutation patterns ([Level 6 Dossier 11](../open-problems/level-6-frontier-dossiers.md#dossier-11-the-dynamic-optimality-conjecture-for-binary-search-trees)).
+
+### 14. Expected Deliverables
+1. Complete proofs of the Access Lemma, Working-Set bound, Wilber's Interleave Lower Bound, and BST-to-Arboral-Point-Set reduction.
+2. Pure Python 3 stdlib module `dynamic_bst_and_wilber_lab.py` with unit tests verifying BST invariants, Tango cut/join correctness, and exhaustive arboral satisfaction checks.
+3. Benchmark comparison table contrasting `AVLTree`, `SplayTree`, `TangoTree`, and `GreedyBST` against $\mathrm{IB}(P, X)$.
+
+### 15. What Should Not Be Reinvented
+- Reuse `AVLTree` and `BST` from [`00-prerequisites/data-structures/python/data_structures.py`](../../00-prerequisites/data-structures/python/data_structures.py) as the static-balance baseline.
+- Do not depend on `numpy`, `scipy`, or external tree/ILP packages.
+
+---
+
+<a id="assignment-12"></a>
+## Assignment 12: Unique Games Conjecture, Grassmann Expansion, and Sum-of-Squares Hierarchies
+
+### 1. Title
+**Unique Games Inapproximability, Grassmann Graph Expansion in the 2-to-2 Theorem, and Sum-of-Squares (SoS) Lower Bounds**
+
+### 2. Research Area and Branch
+- **Primary Track**: [`02-advanced-tda/convex-hierarchies-sdp-and-sos/`](../../02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md) & [`Track 5 — Complexity Barriers, Circuit Lower Bounds & Meta-Complexity`](README.md#track-5-complexity-barriers-circuit-lower-bounds--meta-complexity)
+- **Cross-Cutting Stage 01/02/04 Connections**: [`01-core-tda/approximation-algorithms/`](../../01-core-tda/approximation-algorithms/README.md), [`02-advanced-tda/metric-embeddings-bourgain-and-frt/`](../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md), and [`Level 6 Dossier 12`](../open-problems/level-6-frontier-dossiers.md#dossier-12-khot-s-unique-games-conjecture-and-optimal-inapproximability)
+
+### 3. Prerequisites
+- [`01-core-tda/approximation-algorithms/`](../../01-core-tda/approximation-algorithms/README.md): PCP Theorem (`[arora1998proof]`, `[dinur-pcp-2007]`), Max-Cut, Vertex Cover, hardness of approximation.
+- [`02-advanced-tda/convex-hierarchies-sdp-and-sos/`](../../02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md): Goemans–Williamson SDP (`[goemans1995improved]`), pseudo-expectation operators $\tilde{\mathbb{E}}$, Lasserre/SoS hierarchy (`[blekherman2012semidefinite]`).
+- [`00-prerequisites/mathematical-foundations/`](../../00-prerequisites/mathematical-foundations/README.md): Fourier analysis on $\{-1, 1\}^n$ and vector spaces over $\mathbb{F}_2$.
+
+### 4. Problem Context
+While the PCP Theorem (`[arora1998proof]`, `[dinur-pcp-2007]`) yielded tight inapproximability for Max-3SAT (`7/8`), fundamental 2-CSP and cut problems—Max-Cut ($0.87856\dots$ via `[goemans1995improved]`), Vertex Cover ($2$), and Sparsest Cut (`[arora2009expander]`)—remained separated by persistent approximation gaps. Khot (`[khot2002power]`, STOC 2002) proposed the **Unique Games Conjecture (UGC)**, positing that distinguishing $(1-\varepsilon)$-satisfiable from $\delta$-satisfiable 2-CSPs with bijective constraints over alphabet $[k]$ is NP-hard. Raghavendra (STOC 2008) later proved that under UGC, the basic SDP relaxation achieves the optimal polynomial-time approximation ratio for *every* CSP. On the algorithmic front, Arora, Barak, and Steurer (FOCS 2010) solved Unique Games in $2^{n^{O(\varepsilon)}}$ subexponential time, and high-degree **Sum-of-Squares (SoS)** hierarchies became the central battleground for testing UGC. On the hardness front, Khot, Minzer, and Safra (`[khot2018pseudorandom]`, FOCS 2018) and Dinur, Khot, Kindler, Minzer, and Safra (`[dinur2023pseudorandom]`, Annals of Math 2023) proved the **2-to-2 Games Theorem** (with imperfect completeness $1/2 - \varepsilon$), establishing "half-UGC" by characterizing non-expanding sets in the **Grassmann graph** $\mathrm{Gr}(\mathbb{F}_2^n, \ell)$.
+
+### 5. Required Reading List
+1. **`[khot2002power]`**: Subhash Khot (2002). *On the Power of Unique 2-Prover 1-Round Games*. Proceedings of the 34th Annual ACM Symposium on Theory of Computing (STOC 2002), pp. 767–775. DOI: [`10.1145/509907.510017`](https://doi.org/10.1145/509907.510017).
+2. **`[khot2018pseudorandom]`**: Subhash Khot, Dor Minzer, and Muli Safra (2018). *Pseudorandom Graphs in the Grassmann Graph and the 2-to-2 Games Conjecture*. Proceedings of the 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2018), pp. 1–11. DOI: [`10.1109/FOCS.2018.00009`](https://doi.org/10.1109/FOCS.2018.00009), arXiv: [`1801.04605`](https://arxiv.org/abs/1801.04605).
+3. **`[dinur2023pseudorandom]`**: Irit Dinur, Subhash Khot, Guy Kindler, Dor Minzer, and Muli Safra (2023). *Pseudorandom Sets in Grassmann Graph Have Near-Perfect Expansion*. Annals of Mathematics, Vol. 198, No. 1, pp. 1–92. DOI: [`10.4007/annals.2023.198.1.1`](https://doi.org/10.4007/annals.2023.198.1.1).
+4. **`[goemans1995improved]`**: Michel X. Goemans and David P. Williamson (1995). *Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming*. Journal of the ACM (J. ACM), Vol. 42, No. 6, pp. 1115–1145. DOI: [`10.1145/227683.227684`](https://doi.org/10.1145/227683.227684).
+5. **`[arora1998proof]`**: Sanjeev Arora, Carsten Lund, Rajeev Motwani, Madhu Sudan, and Mario Szegedy (1998). *Proof Verification and the Hardness of Approximation Problems*. Journal of the ACM (J. ACM), Vol. 45, No. 3, pp. 501–555. DOI: [`10.1145/278298.278306`](https://doi.org/10.1145/278298.278306).
+6. **`[dinur-pcp-2007]`**: Irit Dinur (2007). *The PCP Theorem by Gap Amplification*. Journal of the ACM, 54(3):12-es. DOI: [`10.1145/1255443.1255453`](https://doi.org/10.1145/1255443.1255453).
+7. **`[blekherman2012semidefinite]`**: Grigoriy Blekherman, Pablo A. Parrilo, and Rekha R. Thomas (2012). *Semidefinite Optimization and Convex Algebraic Geometry*. SIAM (MOS-SIAM Series on Optimization). DOI: [`10.1137/1.9781611972290`](https://doi.org/10.1137/1.9781611972290).
+8. **`[arora2009expander]`**: Sanjeev Arora, Satish Rao, and Umesh Vazirani (2009). *Expander Flows, Geometric Embeddings, and an $O(\sqrt{\log n})$-Approximation to Sparsest Cut*. Journal of the ACM (J. ACM), Vol. 56, No. 2, Article 5, pp. 1–37. DOI: [`10.1145/1502793.1502794`](https://doi.org/10.1145/1502793.1502794).
+9. **External Verified Reference**: Sanjeev Arora, Boaz Barak, and David Steurer (2010). *Subexponential Algorithms for Unique Games and Related Problems*. Proceedings of the 51st Annual IEEE Symposium on Foundations of Computer Science (FOCS 2010) / J. ACM 2015. DOI: [`10.1145/2775105`](https://doi.org/10.1145/2775105).
+10. **External Verified Reference**: Prasad Raghavendra (2008). *Optimal Algorithms and Inapproximability Results for Every CSP?* Proceedings of the 40th Annual ACM Symposium on Theory of Computing (STOC 2008). DOI: [`10.1145/1374376.1374414`](https://doi.org/10.1145/1374376.1374414).
+
+### 6. Mathematical Formulation
+- **Unique Game Instance $\mathcal{G} = (G=(V, E), \Sigma, \{\pi_e\}_{e \in E})$**: Alphabet $\Sigma = [k]$ and bijection $\pi_e : [k] \to [k]$ for each edge $e = (u, v) \in E$. Assignment $\sigma: V \to [k]$ satisfies $e = (u, v)$ iff $\pi_e(\sigma(u)) = \sigma(v)$; $\mathrm{val}(\mathcal{G}) = \max_\sigma \Pr_{e \sim E}[\pi_e(\sigma(u)) = \sigma(v)]$.
+- **Sum-of-Squares (SoS) Degree-$d$ Pseudo-Expectation**: A linear functional $\tilde{\mathbb{E}}: \mathbb{R}[x]_{\le d} \to \mathbb{R}$ satisfying $\tilde{\mathbb{E}}[1] = 1$, $\tilde{\mathbb{E}}[p^2] \ge 0$ for $\deg(p) \le d/2$, and $\tilde{\mathbb{E}}[q \cdot g] = 0$ for constraint polynomials $g = 0$ with $\deg(q g) \le d$.
+- **Grassmann Graph $\mathrm{Gr}(\mathbb{F}_2^n, \ell)$**: Vertices are $\ell$-dimensional subspaces $L \le \mathbb{F}_2^n$; $(L, L')$ is an edge iff $\dim(L \cap L') = \ell - 1$. A set $S \subseteq V(\mathrm{Gr})$ is $(r, \varepsilon)$-pseudorandom if for every zooming-in/zooming-out subcube restriction $\mathcal{S}_{Q, W} = \{L : Q \subseteq L \subseteq W\}$ with $\dim(Q) + \mathrm{codim}(W) \le r$, $\mu(S \mid \mathcal{S}_{Q, W}) \le \varepsilon$.
+
+### 7. Baseline Replication Task
+Audit and execute `GoemansWilliamsonMaxCut` and `PseudoExpectationVerifier` in [`02-advanced-tda/convex-hierarchies-sdp-and-sos/algorithm.py`](../../02-advanced-tda/convex-hierarchies-sdp-and-sos/algorithm.py) alongside `max_cut_local_search` in [`01-core-tda/approximation-algorithms/python/approximation_algorithms.py`](../../01-core-tda/approximation-algorithms/python/approximation_algorithms.py):
+1. Verify `PseudoExpectationVerifier` checks degree-2/4 PSD moment matrices $\tilde{\mathbb{E}}[v v^\top] \succeq 0$ on small Max-Cut and 3-XOR instances.
+2. Benchmark `GoemansWilliamsonMaxCut` vs. `max_cut_local_search` on balanced bipartite vs. expander-like graphs ($n \le 40$) to observe the $0.878$ vs. $0.5$ threshold empirically.
+
+### 8. Theoretical Proof/Derivation Task
+1. **Goemans–Williamson Rounding & UGC Gap Connection**: Derive the exact identity $\mathbb{E}[\mathbf{1}\{\mathrm{sgn}\langle r, v_i \rangle \ne \mathrm{sgn}\langle r, v_j \rangle\}] = \frac{\arccos(\langle v_i, v_j \rangle)}{\pi}$ and prove the minimum $\alpha_{\mathrm{GW}} = \min_{\theta \in [0, \pi]} \frac{2}{\pi} \frac{\theta}{1 - \cos\theta} \approx 0.878567$. Then prove how reducing Unique Games to Max-Cut via the Gaussian noise-stability Dictatorship test (`KKMO` 2007) hits the exact $\alpha_{\mathrm{GW}}$ threshold under Majority Is Stablest.
+2. **Low-Degree SoS vs. 3-XOR Integrality Gap (Grigoriev / Schoenebeck Intuition)**: For a random sparse 3-XOR system $A x = b \pmod 2$ over $n$ variables and $m = \Delta n$ clauses with local girth/expansion $(r, c)$-uniqueness, prove why the degree-$d$ ($d = \Omega(n)$) SoS pseudo-expectation $\tilde{\mathbb{E}}[\chi_S(x)]$ defined by local linear-algebraic consistency ($\tilde{\mathbb{E}}[\chi_S] = 0$ unless $S$ lies in the span of $\le d$ local clauses) satisfies $\tilde{\mathbb{E}}[p^2] \ge 0$ while the true $\mathrm{OPT} \approx \frac{1}{2} + O(\sqrt{1/\Delta})$.
+3. **Grassmann Non-Expansion Characterization (`[khot2018pseudorandom]`, `[dinur2023pseudorandom]`)**: Prove from first principles that canonical *zoom-in* subfamilies $\{L : v \in L\}$ and *zoom-out* subfamilies $\{L : L \subseteq H\}$ in $\mathrm{Gr}(\mathbb{F}_2^n, \ell)$ have constant expansion $\Phi(S) \le 1/2$, and explain why the Grassmann Expansion Theorem proves that *every* non-expanding set must correlate with a bounded-order zoom-in/zoom-out structure.
+
+### 9. Algorithmic Implementation Task
+Build a standalone pure Python 3 stdlib module `ugc_grassmann_sos_lab.py` (using only `math`, `random`, `fractions`, `collections`, `itertools`, `time`):
+1. `class UniqueGameInstance`: Generates random, expander-backed, and planted $(1-\varepsilon)$-satisfiable Unique Games over $\mathbb{Z}_k$ ($k \in \{3, 5, 7, 11\}$), runs spectral label-propagation / Arora–Barak–Steurer subspace enumeration on small graphs ($n \le 24$), and computes exact brute-force $\mathrm{OPT}$ for $n \le 10$.
+2. `class GrassmannGraphExplorer`: Constructs $\mathrm{Gr}(\mathbb{F}_2^n, \ell)$ for $n \in \{4, 5, 6\}, \ell \in \{2, 3\}$ using bitmask Gaussian elimination over $\mathbb{F}_2$, computes edge expansion $\Phi(S)$ of arbitrary subsets $S$, zoom-in sets, zoom-out sets, and random sets, and verifies spectral gap $\lambda_2$ via power iteration.
+3. `class ExactRationalSoSVerifier`: Builds degree-2 and degree-4 moment matrices over small boolean instances ($n \le 6$) and checks positive semidefiniteness via exact LDL$^T$ Sylvester minor checks (`fractions.Fraction`) or Cholesky tolerance diagnostics.
+
+### 10. Experimental Protocol
+1. **Grassmann Expansion Spectrum Sweep**: Over $\mathrm{Gr}(\mathbb{F}_2^5, 2)$ ($155$ vertices) and $\mathrm{Gr}(\mathbb{F}_2^6, 3)$ ($1395$ vertices), compare edge expansion $\Phi(S)$ across (a) zoom-in sets $\{L : v \in L\}$, (b) zoom-out sets $\{L : L \le W\}$, (c) intersections of zoom-in/zoom-out, and (d) pseudorandom balanced sets of matching density $\mu(S)$.
+2. **Unique Games Alphabet & Spectral Threshold Sweep**: Vary alphabet size $k \in \{2, 3, 5, 7\}$, noise $\varepsilon \in \{0.02, 0.10, 0.25\}$, and base graph spectral gap $1 - \lambda_2(G)$ to test when spectral rounding recovers planted assignments vs. fails.
+
+### 11. Evaluation Metrics
+1. **Grassmann Expansion Gap**: Measured $\Phi(S)$ vs. zoom-in/zoom-out density $\mu(S)$ and spectral Cheeger upper bound.
+2. **Unique Games Objective Gap**: Planted value $1-\varepsilon$ vs. spectral/SDP rounded value vs. random $1/k$ baseline.
+3. **SoS Pseudo-Expectation PSD Margin**: Minimum eigenvalue / Sylvester pivot of the degree-4 moment matrix on unsatisfiable 3-XOR instances.
+
+### 12. Expected Failure Modes and Subtleties
+1. **Bitmask Basis Non-Uniqueness in $\mathrm{Gr}(\mathbb{F}_2^n, \ell)$**: Failing to canonicalize subspaces into **Reduced Row Echelon Form (RREF)** counts the same $\ell$-dimensional subspace $\prod_{i=0}^{\ell-1} (2^\ell - 2^i)$ times!
+2. **Imperfect Completeness in 2-to-2 vs. UGC**: The 2-to-2 theorem (`[dinur2023pseudorandom]`) only reaches completeness $1/2 - \varepsilon$, which breaks UGC reductions (such as Vertex Cover $2-\varepsilon$) that require completeness $1-\varepsilon$!
+3. **Numerical Drift in Floating-Point SoS Verification**: Tiny negative eigenvalues ($-10^{-11}$) in floating-point Cholesky checks can falsely accept infeasible SoS relaxations; exact `fractions.Fraction` LDL$^T$ checks on small instances prevent false certificates.
+
+### 13. Extension/Generalization Question
+Analyze why the **2-to-2 Games Theorem** (`[khot2018pseudorandom]`, `[dinur2023pseudorandom]`) fails to establish full $(1-\varepsilon, \delta)$-Unique Games hardness, and explain how Arora–Barak–Steurer's $2^{n^{\varepsilon}}$ algorithm and **Barak–Raghavendra–Steurer** subexponential SoS hierarchy interact with candidate reductions from **2-to-1 Games** or **Short Code** tests ([Level 6 Dossier 12](../open-problems/level-6-frontier-dossiers.md#dossier-12-khot-s-unique-games-conjecture-and-optimal-inapproximability)).
+
+### 14. Expected Deliverables
+1. Complete derivations of Goemans–Williamson $\alpha_{\mathrm{GW}}$, 3-XOR SoS integrality gap intuition, and Grassmann zoom-in/zoom-out non-expansion bounds.
+2. Pure Python 3 stdlib module `ugc_grassmann_sos_lab.py` with RREF Grassmann tests, SoS verification tests, and Unique Games benchmarks.
+3. Empirical report contrasting expansion of structured vs. pseudorandom subsets in $\mathrm{Gr}(\mathbb{F}_2^n, \ell)$.
+
+### 15. What Should Not Be Reinvented
+- Reuse `Vector`, `GoemansWilliamsonMaxCut`, and `PseudoExpectationVerifier` from [`02-advanced-tda/convex-hierarchies-sdp-and-sos/algorithm.py`](../../02-advanced-tda/convex-hierarchies-sdp-and-sos/algorithm.py) and `max_cut_local_search` from [`01-core-tda/approximation-algorithms/python/approximation_algorithms.py`](../../01-core-tda/approximation-algorithms/python/approximation_algorithms.py).
+- Do not depend on `cvxpy`, `scipy`, `numpy`, or `scs`.
+
+---
+
+<a id="assignment-13"></a>
+## Assignment 13: Polynomial Identity Testing (PIT), Algebraic Derandomization, and VP vs. VNP
+
+### 1. Title
+**Deterministic Polynomial Identity Testing (PIT), Kabanets–Impagliazzo Hardness-to-Randomness Equivalence, and Low-Depth Algebraic Circuit Derandomization**
+
+### 2. Research Area and Branch
+- **Primary Track**: [`Track 5 — Complexity Barriers, Circuit Lower Bounds & Meta-Complexity`](README.md#track-5-complexity-barriers-circuit-lower-bounds--meta-complexity) & [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md)
+- **Cross-Cutting Stage 01/03/04 Connections**: [`03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/`](../../03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/README.md), [`04-research-frontier/research-areas/complexity-barriers-and-circuit-lower-bounds.md`](../research-areas/complexity-barriers-and-circuit-lower-bounds.md), and [`Level 6 Dossier 13`](../open-problems/level-6-frontier-dossiers.md#dossier-13-deterministic-polynomial-identity-testing-and-algebraic-circuit-lower-bounds)
+
+### 3. Prerequisites
+- [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md): Schwartz–Zippel Lemma (`[schwartz1980fast]`), Freivalds' matrix product verification, polynomial interpolation over finite fields $\mathbb{F}_q$.
+- [`03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/`](../../03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/README.md): Polynomial rings $\mathbb{F}[x_1, \dots, x_n]$, resultants, and deterministic primality testing via polynomial identities (`aks_primality_test`).
+- [`01-core-tda/reductions-and-complexity/`](../../01-core-tda/reductions-and-complexity/README.md): Algebraic complexity classes $\mathrm{VP}$ (polynomially bounded determinant/circuit families) and $\mathrm{VNP}$ (permanent family, `[valiant1979complexity]`).
+
+### 4. Problem Context
+Given an arithmetic circuit $C$ over a field $\mathbb{F}$ computing an $n$-variate polynomial $P(x_1, \dots, x_n)$ of formal degree $d \le \mathrm{poly}(n)$, **Polynomial Identity Testing (PIT)** asks whether $P \equiv 0$. By the **Schwartz–Zippel Lemma** (`[schwartz1980fast]`, J. ACM 1980), evaluating $C$ at a random point $\vec{\alpha} \in S^n$ ($|S| \ge 2d$) places PIT in $\mathrm{coRP}$, underlying randomized bipartite matching (Tutte/Edmonds matrices), multiset equality, and interactive proofs (`[shamir-ip-pspace-1992]`). Kabanets and Impagliazzo (`[kabanets2004derandomizing]`, STOC 2003 / Comput. Complex. 2004) proved a landmark equivalence: **derandomizing PIT into deterministic polynomial (or even subexponential) time is mathematically equivalent to proving circuit lower bounds**—specifically, $\mathrm{PIT} \in \mathrm{NSUBEXP}$ implies either $\mathrm{NEXP} \not\subseteq \mathrm{P}/\mathrm{poly}$ or the matrix permanent is not in $\mathrm{VP}$ (`[valiant1979complexity]`). While Geometric Complexity Theory hit the occurrence-obstruction barrier (`[burgisser2019no]`, JAMS 2019), recent breakthroughs established the first superpolynomial lower bounds for **constant-depth arithmetic circuits** over characteristic zero (`[limaye2021superpolynomial]`, FOCS 2021), proved that polynomial GCD, resultant, and squarefree decomposition lie in constant-depth $\mathrm{AC}^0_{\mathbb{F}}$ (`[andrews2024constant]`, FOCS 2024), and constructed unconditional $\mathrm{VNC}^0$-computable hitting set generators for constant-depth circuits (`[andrews2025algebraic]`, CCC 2025)!
+
+### 5. Required Reading List
+1. **`[schwartz1980fast]`**: Jacob T. Schwartz (1980). *Fast Probabilistic Algorithms for Verification of Polynomial Identities*. Journal of the ACM (J. ACM), Vol. 27, No. 4, pp. 701–717. DOI: [`10.1145/322217.322225`](https://doi.org/10.1145/322217.322225).
+2. **`[kabanets2004derandomizing]`**: Valentine Kabanets and Russell Impagliazzo (2004). *Derandomizing Polynomial Identity Testing Means Proving Circuit Lower Bounds*. Computational Complexity, Vol. 13, No. 1–2, pp. 1–46 (Preliminary STOC 2003). DOI: [`10.1007/s00037-004-0182-6`](https://doi.org/10.1007/s00037-004-0182-6).
+3. **`[valiant1979complexity]`**: Leslie G. Valiant (1979). *The Complexity of Computing the Permanent*. Theoretical Computer Science, Vol. 8, No. 2, pp. 189–201. DOI: [`10.1016/0304-3975(79)90044-6`](https://doi.org/10.1016/0304-3975(79)90044-6).
+4. **`[burgisser2019no]`**: Peter Bürgisser, Christian Ikenmeyer, and Greta Panova (2019). *No Occurrence Obstructions in Geometric Complexity Theory for BIP and VP vs VNP*. Journal of the American Mathematical Society (JAMS), Vol. 32, No. 2, pp. 331–366 (Conference: FOCS 2016). DOI: [`10.1090/jams/911`](https://doi.org/10.1090/jams/911), arXiv: [`1604.06431`](https://arxiv.org/abs/1604.06431).
+5. **`[limaye2021superpolynomial]`**: Nutan Limaye, Srikanth Srinivasan, and Sébastien Tavenas (2021). *Superpolynomial Lower Bounds Against Low-Depth Algebraic Circuits*. Proceedings of the 62nd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2021). DOI: [`10.1109/FOCS52979.2021.00083`](https://doi.org/10.1109/FOCS52979.2021.00083).
+6. **`[andrews2024constant]`**: Robert Andrews and Avi Wigderson (2024). *Constant-Depth Arithmetic Circuits for Linear Algebra Problems*. Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2024), pp. 2367–2386. DOI: [`10.1109/FOCS61266.2024.00138`](https://doi.org/10.1109/FOCS61266.2024.00138), arXiv: [`2404.10834`](https://arxiv.org/abs/2404.10834).
+7. **`[andrews2025algebraic]`**: Robert Andrews (2025). *Algebraic Pseudorandomness in $\mathrm{VNC}^0$*. Proceedings of the 40th Computational Complexity Conference (CCC 2025). arXiv: [`2505.10675`](https://arxiv.org/abs/2505.10675).
+8. **External Verified Reference**: Manindra Agrawal and Somenath Biswas (2003). *Primality and Identity Testing via Chinese Remaindering*. Journal of the ACM, Vol. 50, No. 4, pp. 429–443. DOI: [`10.1145/792538.792540`](https://doi.org/10.1145/792538.792540).
+
+### 6. Mathematical Formulation
+Let $\mathbb{F}$ be a field and $\mathcal{C}(n, d, s)$ be a class of $n$-variate arithmetic circuits of size $\le s$ and syntactic degree $\le d$.
+- **Schwartz–Zippel Bound (`[schwartz1980fast]`)**: For any non-zero polynomial $P \in \mathbb{F}[x_1, \dots, x_n]$ of total degree $\deg(P) \le d$ and any finite subset $S \subseteq \mathbb{F}$,
+  $$\Pr_{\vec{\alpha} \sim \mathrm{Unif}(S^n)}\big[P(\vec{\alpha}) = 0\big] \le \frac{d}{|S|}.$$
+- **Black-Box Hitting Set Generator (HSG)**: A deterministic map $\mathcal{G}: \mathbb{F}^\ell \to \mathbb{F}^n$ ($\ell \ll n$) or finite set $\mathcal{H} \subseteq \mathbb{F}^n$ is a hitting set for $\mathcal{C}(n, d, s)$ if for every non-zero $P \in \mathcal{C}(n, d, s)$, there exists $\vec{a} \in \mathcal{H}$ such that $P(\vec{a}) \ne 0$.
+- **Symbolic Determinant & Edmonds/Tutte Matrix**: For a bipartite graph $G = (U, V, E)$ with $|U| = |V| = n$, let $A_G(x)$ have $(A_G)_{u, v} = x_{u, v}$ if $(u, v) \in E$ and $0$ otherwise. Then $\det(A_G(x)) \not\equiv 0$ over $\mathbb{F}[x]$ iff $G$ contains a perfect matching, while the **permanent** $\mathrm{perm}(A) = \sum_{\pi \in S_n} \prod_{i=1}^n A_{i, \pi(i)}$ is $\mathrm{VNP}$-complete (`[valiant1979complexity]`).
+- **Sparse Polynomial Kronecker / Vandermonde Hitting Set**: If $P(x_1, \dots, x_n)$ has at most $m$ non-zero monomials and individual degree $< d$, the univariate substitution $x_i \mapsto t^{r_i \bmod p}$ over prime $p = O(m n \log d)$ yields a poly-size deterministic hitting set.
+
+### 7. Baseline Replication Task
+Audit and execute `freivalds_verify` in [`01-core-tda/randomized-algorithms/python/randomized_algorithms.py`](../../01-core-tda/randomized-algorithms/python/randomized_algorithms.py) and `aks_primality_test` in [`03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/algebra_and_cryptography.py`](../../03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/algebra_and_cryptography.py):
+1. Verify how `freivalds_verify` checks matrix identity $A B - C = 0$ via random vector projection $(A B - C)\vec{r} = \vec{0}$ with error $\le 2^{-k}$, and show how `aks_primality_test` derandomizes the polynomial identity $(X + a)^n \equiv X^n + a \pmod{X^r - 1, n}$ deterministically!
+2. Measure the empirical false-positive probability of Schwartz–Zippel PIT over $\mathbb{F}_p$ ($p \in \{17, 97, 1009\}$) as a function of degree $d/|S|$.
+
+### 8. Theoretical Proof/Derivation Task
+1. **Schwartz–Zippel Induction & Sparse Hitting Set Lower Bound (`[schwartz1980fast]`)**: Prove the Schwartz–Zippel Lemma by induction on $n$ via Euclidean polynomial division $P(x_1, \dots, x_n) = \sum_{j=0}^{d_1} x_1^j P_j(x_2, \dots, x_n)$, construct an explicit product of linear forms $\prod_{k=1}^d (x_1 - s_k)$ where the bound $d/|S|$ holds with **exact equality**, and prove via simple linear algebra that any black-box hitting set for $n$-variate degree-$d$ polynomials with $\le s$ terms needs $|\mathcal{H}| \ge s$.
+2. **Kabanets–Impagliazzo Theorem (`[kabanets2004derandomizing]`)**: Reconstruct the proof that if deterministic polynomial-time (or $\mathrm{NSUBEXP}$) white-box PIT exists for arithmetic circuits, then either (a) $\mathrm{NEXP} \not\subseteq \mathrm{P}/\mathrm{poly}$ or (b) $\mathrm{perm}_n \notin \mathrm{VP}$, using the **Nisan–Wigderson algebraic PRG** and **downward self-reducibility of the permanent** ($P(A) = \sum_{j=1}^n A_{1, j} P(A_{-1, -j})$ tested as an arithmetic polynomial identity!).
+3. **Depth-3 $\Sigma\Pi\Sigma(k)$ & Sparse PIT via Wronskian/Vandermonde Rank**: Prove why a black-box hitting set for $m$-sparse polynomials (depth-2 $\Sigma\Pi$) of degree $d$ can be constructed deterministically in $\mathrm{poly}(n, m, \log d)$ time using Vandermonde evaluation points $(\omega^{i \cdot v_1}, \dots, \omega^{i \cdot v_n})$ modulo small primes $p$ where weight vectors $v_j$ avoid collisions among the $m$ exponent vectors.
+
+### 9. Algorithmic Implementation Task
+Create a standalone pure Python 3 stdlib module `pit_and_algebraic_circuits_lab.py` (using only `math`, `random`, `fractions`, `itertools`, `collections`, `time`):
+1. `class ArithmeticCircuitDAG`: Represents white-box and black-box arithmetic circuits ($+$, $\times$, scalar gates) over $\mathbb{F}_p$ (prime $p$) and $\mathbb{Q}$ (`fractions.Fraction`), supporting syntactic degree tracking, random Schwartz–Zippel PIT, and partial derivative evaluation $\partial P / \partial x_i$ via Baur–Strassen backward differentiation in $O(\mathrm{size}(C))$ operations!
+2. `class DeterministicSparseAndROABPPIT`: Implements (a) deterministic Vandermonde/Klivans–Spielman hitting sets for $m$-sparse polynomials ($\Sigma\Pi$ circuits), and (b) exact white-box deterministic PIT for **Read-Once Oblivious Algebraic Branching Programs (ROABPs)** via layer-by-layer Nisan partial-derivative matrix rank truncation over $\mathbb{F}_p$.
+3. `def permanent_vs_determinant_edmonds_pit(bipartite_adj, p=1000003)`: Implements randomized Edmonds-matrix determinant PIT for bipartite perfect matching alongside Ryser's $O(2^n n)$ inclusion-exclusion permanent evaluator to verify permanent downward self-reducibility identities on $n \le 10$.
+
+### 10. Experimental Protocol
+1. **Schwartz–Zippel vs. Deterministic Hitting Set Benchmark**: Over $\mathbb{F}_{65537}$, test (a) identically zero algebraic identities (e.g., Lagrange interpolation identities, Vandermonde determinant factorizations, $(x+y)^d - \sum \binom{d}{k} x^k y^{d-k}$) and (b)planted near-zero sparse polynomials ($m \in \{10, 50, 100\}$ terms) where one coefficient is perturbed by $1 \bmod p$.
+2. **ROABP White-Box Rank Truncation**: Construct width-$w$ ($w \in \{4, 8, 16\}$) non-zero and identically-zero ROABPs of length $n = 20$ and benchmark deterministic layer-by-layer basis pruning against $O(w^n)$ brute expansion.
+
+### 11. Evaluation Metrics
+1. **Zero-Error Completeness & Soundness**: $100\%$ acceptance of true algebraic identities and $100\%$ deterministic detection of non-zero $m$-sparse / width-$w$ ROABP polynomials.
+2. **Hitting Set Query Complexity**: Number of black-box circuit evaluations $|\mathcal{H}|$ vs. theoretical $O(m n \log d)$ bound.
+3. **Baur–Strassen Gradient Efficiency**: Ratio of all-variable partial-derivative evaluations $\nabla P(\vec{a})$ to forward evaluation cost (verifying $\le 5\times$ overhead independent of $n$).
+
+### 12. Expected Failure Modes and Subtleties
+1. **Field Characteristic Cancellation ($\mathrm{char}(\mathbb{F}) \le d$)**: Evaluating $P(x) = x^p - x$ over $\mathbb{F}_p$ yields $P(a) = 0$ for **all** $a \in \mathbb{F}_p$ even though $P(x)$ is formally non-zero! One must pass to an extension field $\mathbb{F}_{p^k}$ or prime $p > 2d$.
+2. **Syntactic vs. Semantic Degree Blowup**: Repeated squaring in a depth-$L$ circuit creates degree $2^L$, causing modular overflow or requiring field size $p > 2^{2^L}$ unless evaluated modulo random primes or restricted to polynomially bounded degree ($\mathrm{VP}$).
+3. **Permanent vs. Determinant Characteristic-2 Collapse**: Over $\mathbb{F}_2$ ($\mathrm{char} = 2$), $\mathrm{perm}(A) \equiv \det(A) \pmod 2$, so permanent hardness (`[valiant1979complexity]`) requires $\mathrm{char}(\mathbb{F}) \ne 2$!
+
+### 13. Extension/Generalization Question
+Explain why **Limaye, Srinivasan, and Tavenas** (`[limaye2021superpolynomial]`, FOCS 2021) succeeded in proving superpolynomial lower bounds for constant-depth arithmetic circuits ($\Sigma\Pi\Sigma$ / $\Delta_d$) via set-multilinearization and the lopsided partial-derivative measure, and analyze how **Andrews & Wigderson** (`[andrews2024constant]`, FOCS 2024) and **Andrews** (`[andrews2025algebraic]`, CCC 2025) construct constant-depth circuits for polynomial GCD/resultants and $\mathrm{VNC}^0$ hitting-set generators without resolving general depth-4 $\Sigma\Pi\Sigma\Pi$ PIT ([Level 6 Dossier 13](../open-problems/level-6-frontier-dossiers.md#dossier-13-deterministic-polynomial-identity-testing-and-algebraic-circuit-lower-bounds)).
+
+### 14. Expected Deliverables
+1. Complete proofs of the Schwartz–Zippel tight example, Kabanets–Impagliazzo downward self-reducibility reduction, and Vandermonde sparse hitting-set correctness.
+2. Pure Python 3 stdlib module `pit_and_algebraic_circuits_lab.py` with Baur–Strassen differentiation, sparse HSG, ROABP white-box PIT, and Ryser permanent unit tests.
+3. Empirical benchmark report contrasting randomized Schwartz–Zippel, sparse HSGs, and white-box ROABP rank truncation.
+
+### 15. What Should Not Be Reinvented
+- Reuse `freivalds_verify` from [`01-core-tda/randomized-algorithms/python/randomized_algorithms.py`](../../01-core-tda/randomized-algorithms/python/randomized_algorithms.py) and `aks_primality_test` from [`03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/algebra_and_cryptography.py`](../../03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/algebra_and_cryptography.py).
+- Do not depend on `sympy`, `sage`, `numpy`, or external computer algebra packages.
+
+---
+
+<a id="assignment-14"></a>
+## Assignment 14: Envy-Free Allocation of Indivisible Goods (EFX) and Participatory Budgeting (MES/EJR)
+
+### 1. Title
+**Envy-Free up to Any Good (EFX) Allocations and Proportional Participatory Budgeting via the Method of Equal Shares**
+
+### 2. Research Area and Branch
+- **Primary Branch**: [`Branch 01 — Economics, Market Design & Fair Division`](../../03-beyond-tda/branches/01-economics-and-market-design/README.md) (`03.01.02`)
+- **Cross-Cutting Stage 01/02/04 Connections**: [`01-core-tda/network-flows/`](../../01-core-tda/network-flows/README.md), [`01-core-tda/approximation-algorithms/`](../../01-core-tda/approximation-algorithms/README.md), and [`Level 6 Dossier 14`](../open-problems/level-6-frontier-dossiers.md#dossier-14-existence-of-efx-allocations-for-general-monotone-valuations)
+
+### 3. Prerequisites
+- [`03-beyond-tda/branches/01-economics-and-market-design/`](../../03-beyond-tda/branches/01-economics-and-market-design/README.md): Fisher markets, EF1 (Envy-Free up to One Good), Envy-Graph Cycle Elimination, Nash Social Welfare.
+- [`00-prerequisites/graph-foundations/`](../../00-prerequisites/graph-foundations/README.md): Directed cycles, topological sorting, bipartite matchings.
+- [`01-core-tda/reductions-and-complexity/`](../../01-core-tda/reductions-and-complexity/README.md): $\mathrm{NP}$-hardness and $\mathrm{coNP}$-completeness of committee verification axioms.
+
+### 4. Problem Context
+When allocating indivisible goods among $n$ agents with additive valuations, **Envy-Freeness up to One Good (EF1)** always exists via Lipton et al.'s envy-cycle elimination and is simultaneously Pareto optimal under **Maximum Nash Welfare (MNW)** (`[caragiannis2019unreasonable]`, ACM TEAC 2019). Yet EF1 can leave substantial disparity when a single high-value item creates envy, prompting Caragiannis et al. to ask whether **Envy-Free up to Any Good (EFX)**—removing *any* positively valued item eliminates envy—always exists. Plaut and Roughgarden (`[plaut2020almost]`, SIDMA 2020) proved EFX for $n=2$ general valuations and identical valuations; Chaudhury, Garg, and Mehlhorn (`[chaudhury2020efx]`, EC 2020) proved EFX for $n=3$ additive agents; and Akrami et al. (`[akrami2023efx]`, EC 2023) introduced rainbow cycle bounds to obtain partial EFX with bounded charity, while $n \ge 4$ remains open. In parallel, multi-winner elections and **Participatory Budgeting (PB)** replaced naive utilitarian/welfarist voting—which exhibits majoritarian tyranny—with axiomatic proportionality: **Justified Representation (JR)** and **Extended Justified Representation (EJR)** (`[aziz2017justified]`), and the polynomial-time **Method of Equal Shares (MES)** (`[peters2020proportionality]`, EC 2020; `[peters2021proportional]`, NeurIPS 2021) satisfying **EJR-1** for arbitrary additive PB costs and adopted in municipal PB deployments across Europe.
+
+### 5. Required Reading List
+1. **`[caragiannis2019unreasonable]`**: Ioannis Caragiannis, David Kurokawa, Hervé Moulin, Ariel D. Procaccia, Nisarg Shah, and Junxing Wang (2019). *The Unreasonable Fairness of Maximum Nash Welfare*. ACM Transactions on Economics and Computation (TEAC), Vol. 7, No. 3, Article 12. DOI: [`10.1145/3355902`](https://doi.org/10.1145/3355902).
+2. **`[plaut2020almost]`**: Benjamin Plaut and Tim Roughgarden (2020). *Almost Envy-Freeness with General Valuations*. SIAM Journal on Discrete Mathematics, Vol. 34, No. 2, pp. 1039–1068. DOI: [`10.1137/19M128362X`](https://doi.org/10.1137/19M128362X).
+3. **`[chaudhury2020efx]`**: Bhaskar Ray Chaudhury, Jugal Garg, and Kurt Mehlhorn (2020). *EFX Exists for Three Agents*. Proceedings of the 21st ACM Conference on Economics and Computation (EC 2020), pp. 1–19. DOI: [`10.1145/3391403.3399511`](https://doi.org/10.1145/3391403.3399511), arXiv: [`2002.05119`](https://arxiv.org/abs/2002.05119).
+4. **`[akrami2023efx]`**: Hannaneh Akrami, Noga Alon, Bhaskar Ray Chaudhury, Jugal Garg, Kurt Mehlhorn, and Ruta Mehta (2023). *EFX: A Simpler Approach and an (Almost) Optimal Guarantee via Rainbow Cycle Number*. Proceedings of the 24th ACM Conference on Economics and Computation (EC 2023), p. 61. DOI: [`10.1145/3580507.3597799`](https://doi.org/10.1145/3580507.3597799).
+5. **`[aziz2017justified]`**: Haris Aziz, Markus Brill, Vincent Conitzer, Edith Elkind, Rupert Freeman, and Toby Walsh (2017). *Justified Representation in Approval-Based Committee Voting*. Social Choice and Welfare, Vol. 48, No. 2, pp. 461–485. DOI: [`10.1007/s00355-016-1019-3`](https://doi.org/10.1007/s00355-016-1019-3).
+6. **`[peters2020proportionality]`**: Dominik Peters and Piotr Skowron (2020). *Proportionality and the Limits of Welfarism*. Proceedings of the 21st ACM Conference on Economics and Computation (EC 2020), pp. 793–794. DOI: [`10.1145/3391403.3399465`](https://doi.org/10.1145/3391403.3399465), arXiv: [`1911.11747`](https://arxiv.org/abs/1911.11747).
+7. **`[peters2021proportional]`**: Dominik Peters, Grzegorz Pierczyński, and Piotr Skowron (2021). *Proportional Participatory Budgeting with Additive Utilities*. Advances in Neural Information Processing Systems 34 (NeurIPS 2021), pp. 12726–12737. arXiv: [`2008.13276`](https://arxiv.org/abs/2008.13276).
+8. **`[nisan2007algorithmic]`**: Noam Nisan, Tim Roughgarden, Éva Tardos, and Vijay V. Vazirani (2007). *Algorithmic Game Theory*. Cambridge University Press. DOI: [`10.1017/CBO9780511800481`](https://doi.org/10.1017/CBO9780511800481).
+9. **`[roughgarden2016twenty]`**: Tim Roughgarden (2016). *Twenty Lectures on Algorithmic Game Theory*. Cambridge University Press. DOI: [`10.1017/CBO9781316672839`](https://doi.org/10.1017/CBO9781316672839).
+
+### 6. Mathematical Formulation
+- **EFX Allocation**: Given agents $N = [n]$, indivisible goods $M$, and monotone valuations $v_i: 2^M \to \mathbb{R}_{\ge 0}$, a partition $(A_1, \dots, A_n)$ (or partial allocation with charity pool $P = M \setminus \bigcup_i A_i$) is **EFX** iff for all $i, j \in N$ and **every** $g \in A_j$ with $v_i(A_j) - v_i(A_j \setminus \{g\}) > 0$,
+  $$v_i(A_i) \ge v_i(A_j \setminus \{g\}).$$
+- **Participatory Budgeting & EJR-1 (`[peters2021proportional]`)**: Given voters $N$ ($|N|=n$), projects $C$ with costs $\mathrm{cost}(c) > 0$, budget $B > 0$, and additive voter utilities $u_i(c) \ge 0$, a voter group $S \subseteq N$ is *$(\alpha, T)$-cohesive* for project subset $T \subseteq C$ and vector $\alpha \in \mathbb{R}_{\ge 0}^{|T|}$ if $\frac{|S|}{n} B \ge \sum_{c \in T} \mathrm{cost}(c)$ and $u_i(c) \ge \alpha_c$ for all $i \in S, c \in T$. Outcome $W \subseteq C$ ($\mathrm{cost}(W) \le B$) satisfies **EJR-1** (Extended Justified Representation up to 1 project) if for every $(\alpha, T)$-cohesive group $S$, there exists $i \in S$ and $c' \in T$ with $\sum_{c \in W} u_i(c) > \sum_{c \in T \setminus \{c'\}} \alpha_c$ (or exact $\ge \sum_{c \in T} \alpha_c - \max_{c \in T} \alpha_c$).
+- **Method of Equal Shares (MES) (`[peters2020proportionality]`, `[peters2021proportional]`)**: Initialize every voter's virtual budget $b_i = B / n$. Iteratively select project $c \notin W$ that is **$\rho$-affordable**, meaning $\sum_{i \in N} \min(b_i, \rho \cdot u_i(c)) \ge \mathrm{cost}(c)$, minimizing $\rho \ge 0$; debit $b_i \leftarrow b_i - \min(b_i, \rho \cdot u_i(c))$ and add $c$ to $W$.
+
+### 7. Baseline Replication Task
+Inspect and run `FairDivisionEF1`, `FisherMarket`, and `run_tests` in [`03-beyond-tda/branches/01-economics-and-market-design/market_design.py`](../../03-beyond-tda/branches/01-economics-and-market-design/market_design.py):
+1. Verify `FairDivisionEF1` produces EF1 allocations via envy-cycle elimination on additive instances, and construct a concrete 3-agent / 5-good instance where envy-cycle EF1 fails **EFX**.
+2. Compute exact Maximum Nash Welfare on small instances ($n=3, m \le 7$) and verify it can fail EFX even while guaranteeing EF1 + Pareto optimality.
+
+### 8. Theoretical Proof/Derivation Task
+1. **Plaut–Roughgarden Leximin++ EFX Proof for Identical Valuations (`[plaut2020almost]`)**: Prove rigorously that maximizing the leximin++ vector $(v(A_{\pi(1)}), |A_{\pi(1)}|, \dots, v(A_{\pi(n)}), |A_{\pi(n)}|)$ over all partitions of $M$ under identical submodular/general monotone valuations $v$ produces an exact EFX allocation.
+2. **Rainbow Cycle Number Bound for Partial EFX with Charity (`[akrami2023efx]`)**: Formulate the *most-envious-agent* update rule on an envy graph with unallocated pool $P$, define the **rainbow cycle number** $R(d)$, and prove that whenever a partial EFX allocation has no unenvied agent outside a bounded charity set ($|P| < R(n)$), either an augmenting path or rainbow cycle strictly increases a lexicographic potential vector $(v_1(A_1), \dots, v_n(A_n))$.
+3. **Priceability & EJR-1 Proof for Method of Equal Shares (`[peters2020proportionality]`, `[peters2021proportional]`)**: Prove via a double-counting money-conservation argument that any outcome $W$ of the **Method of Equal Shares** is **priceable** (every voter starts with $B/n$ and pays at most $\rho \cdot u_i(c)$ per funded project), and deduce why priceability implies EJR-1 for additive PB (while any welfarist rule maximizing $\sum_i f(u_i(W))$ fails EJR even under unit costs!).
+
+### 9. Algorithmic Implementation Task
+Create a standalone pure Python 3 stdlib module `efx_and_equal_shares_lab.py` (using only `fractions`, `math`, `random`, `collections`, `itertools`, `time`):
+1. `def efx_2_agents_cut_and_choose(v1, v2, goods)` and `def efx_3_agents_additive(valuations)`: Implements Plaut–Roughgarden leximin++ + cut-and-choose for $n=2$ and Chaudhury–Garg–Mehlhorn (`[chaudhury2020efx]`) / Akrami et al. (`[akrami2023efx]`) champion-graph EFX for $n=3$ additive agents, returning verified EFX partitions with $0$ discarded goods.
+2. `def partial_efx_rainbow_charity(valuations)`: Implements the partial EFX with bounded charity algorithm via most-envious-agent augmenting paths and rainbow-cycle elimination for $n \ge 4$, checking exact EFX and Pareto-dominance invariants.
+3. `class MethodOfEqualShares`: Exact rational (`fractions.Fraction`) implementation of **MES** for both approval voting and general additive participatory budgeting utilities, alongside an **EJR / EJR-1 / Priceability auditor** and a **Phragmén / Utilitarian Greedy** baseline for comparison.
+
+### 10. Experimental Protocol
+1. **Fair Division Stress Suite**: Generate 200 random additive instances for $n \in \{2, 3, 4, 5\}$ and $m \in [n, 3n]$ (uniform, skewed, and identical-with-tiebreakers), comparing `FairDivisionEF1` (from `market_design.py`), `efx_3_agents_additive`, `partial_efx_rainbow_charity`, and Maximum Nash Welfare (for $m \le 10$).
+2. **Participatory Budgeting Polarization Sweep**: Construct $n=200$ voter instances partitioned into disjoint factions ($50\%, 30\%, 20\%$) with heterogeneous project costs ($\sum \mathrm{cost}(c) > 3B$), comparing Utilitarian Greedy, Phragmén, and `MethodOfEqualShares` (with vs. without completion phase).
+
+### 11. Evaluation Metrics
+1. **EFX Violation Rate & Charity Pool Size**: $0\%$ EFX violations on all returned allocations; distribution of $|P|$ for $n \ge 4$.
+2. **Minority Proportionality & EJR-1 Satisfaction**: Fraction of cohesive voter groups receiving $\ge$ EJR-1 utility vs. Utilitarian Greedy's majoritarian collapse.
+3. **Budget Exhaustion Ratio**: $\mathrm{cost}(W) / B$ before and after MES completion (e.g. Phragmén / additive-scale completion).
+
+### 12. Expected Failure Modes and Subtleties
+1. **MES Budget Under-Spending**: Pure MES halts when no remaining project is affordable from remaining group budgets, often spending only $60\%$–$80\%$ of $B$; a proportional completion pass (e.g. decreasing per-voter initial endowment or sequential Phragmén) must preserve EJR-1!
+2. **Floating-Point Ties in $\rho$-Affordability**: Near-equal $\rho = (\mathrm{cost}(c) - \sum_{i \text{ capped}} b_i) / \sum_{i \text{ uncapped}} u_i(c)$ values break determinism and EJR proofs unless computed with `fractions.Fraction`.
+3. **Leximin vs. EFX Non-Monotonicity Under Non-Identical Valuations**: Applying leximin maximization directly to heterogeneous agents fails even EF1 unless combined with cut-and-choose or champion-graph swaps.
+
+### 13. Extension/Generalization Question
+Formulate precisely why **Chaudhury–Garg–Mehlhorn's $n=3$ EFX proof** (`[chaudhury2020efx]`) relies on a bounded case analysis of envy-graph topologies that explodes combinatorially for $n=4$, and analyze what barrier separates **bounded-charity EFX** (`[akrami2023efx]`) from exact zero-charity EFX for $n=4$ additive agents ([Level 6 Dossier 14](../open-problems/level-6-frontier-dossiers.md#dossier-14-existence-of-efx-allocations-for-general-monotone-valuations)).
+
+### 14. Expected Deliverables
+1. Complete proofs of leximin++ EFX (identical valuations), rainbow-cycle charity potential termination, and MES priceability $\implies$ EJR-1.
+2. Pure Python 3 stdlib module `efx_and_equal_shares_lab.py` with automated EFX, priceability, and EJR-1 test suites.
+3. Empirical report comparing Utilitarian Greedy, Phragmén, and MES on polarized participatory budgeting benchmarks.
+
+### 15. What Should Not Be Reinvented
+- Reuse `FairDivisionEF1` and `FisherMarket` from [`03-beyond-tda/branches/01-economics-and-market-design/market_design.py`](../../03-beyond-tda/branches/01-economics-and-market-design/market_design.py).
+- Do not depend on `pabutools`, `mip`, `numpy`, or `scipy`.
+
+---
+
+<a id="assignment-15"></a>
+## Assignment 15: Uncertified DAG-BFT Consensus Latency vs. Optimal Asynchronous VABA
+
+### 1. Title
+**Validated Asynchronous Byzantine Agreement (VABA) and Uncertified DAG-BFT Commit Latency at the 3-Round Limit**
+
+### 2. Research Area and Branch
+- **Primary Branch**: [`Branch 03 — Distributed Systems & Consensus`](../../03-beyond-tda/branches/03-distributed-systems-and-consensus/README.md) (`03.03.02`)
+- **Cross-Cutting Stage 01/03/04 Connections**: [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md), [`03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/`](../../03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/README.md), and [`Level 6 Dossier 15`](../open-problems/level-6-frontier-dossiers.md#dossier-15-asynchronous-byzantine-consensus-and-dag-bft-latency-barriers)
+
+### 3. Prerequisites
+- [`03-beyond-tda/branches/03-distributed-systems-and-consensus/`](../../03-beyond-tda/branches/03-distributed-systems-and-consensus/README.md): FLP impossibility (`[fischer1985impossibility]`), PBFT (`[castro1999practical]`), HotStuff (`[hotstuff-2019]`), $n \ge 3f + 1$ quorum intersection.
+- [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md): Common-coin randomization, geometric stopping times, adversary scheduling.
+- [`00-prerequisites/graph-foundations/`](../../00-prerequisites/graph-foundations/README.md): Causal DAGs, transitive closure, topological linearization.
+
+### 4. Problem Context
+Fischer, Lynch, and Paterson (`[fischer1985impossibility]`, J. ACM 1985) proved that no deterministic asynchronous protocol solves consensus under even a single crash fault, leading to two main workarounds: (1) **partial synchrony** (`[dwork1988consensus]`, J. ACM 1988), powering PBFT (`[castro1999practical]`) and linear-view-change HotStuff (`[hotstuff-2019]`), and (2) **asynchronous randomization** via common coins (`[bracha1987asynchronous]`, Inf. Comput. 1987). For decades, multi-valued Validated Asynchronous Byzantine Agreement (VABA) incurred $O(n^3)$ communication until Abraham, Malkhi, and Spiegelman (`[abraham2019asymptotically]`, PODC 2019) achieved optimal **$O(n^2)$ expected words** and **$O(1)$ expected asynchronous rounds**. Subsequently, **DAG-based BFT** separated data dissemination from zero-message consensus ordering: **Narwhal/Tusk** (`[danezis2022narwhal]`, EuroSys 2022) and **Bullshark** (`[spiegelman2022bullshark]`, CCS 2022) used certified DAG rounds (reliable broadcast certificates costing 3 rounds per DAG vertex), whereas **Mysticeti** (`[babel2025mysticeti]`, EuroSys/NDSS 2025) eliminated per-vertex certificates altogether, embedding PBFT-style implicit voting inside an **uncertified DAG** to achieve the tight **3-message-round** commit latency!
+
+### 5. Required Reading List
+1. **`[fischer1985impossibility]`**: Michael J. Fischer, Nancy A. Lynch, and Michael S. Paterson (1985). *Impossibility of Distributed Consensus with One Faulty Process*. Journal of the ACM, 32(2):374–382. DOI: [`10.1145/3149.214121`](https://doi.org/10.1145/3149.214121).
+2. **`[bracha1987asynchronous]`**: Gabriel Bracha (1987). *Asynchronous Byzantine Agreement Protocols*. Information and Computation, Vol. 75, No. 2, pp. 130–143. DOI: [`10.1016/0890-5401(87)90054-X`](https://doi.org/10.1016/0890-5401(87)90054-X).
+3. **`[dwork1988consensus]`**: Cynthia Dwork, Nancy Lynch, and Larry Stockmeyer (1988). *Consensus in the Presence of Partial Synchrony*. Journal of the ACM (J. ACM), Vol. 35, No. 2, pp. 288–323. DOI: [`10.1145/42282.42283`](https://doi.org/10.1145/42282.42283).
+4. **`[castro1999practical]`**: Miguel Castro and Barbara Liskov (1999). *Practical Byzantine Fault Tolerance*. Proceedings of the 3rd USENIX Symposium on Operating Systems Design and Implementation (OSDI '99), pp. 173–186. DOI: [`10.5555/296806.296824`](https://doi.org/10.5555/296806.296824).
+5. **`[abraham2019asymptotically]`**: Ittai Abraham, Dahlia Malkhi, and Alexander Spiegelman (2019). *Asymptotically Optimal Validated Asynchronous Byzantine Agreement*. Proceedings of the 2019 ACM Symposium on Principles of Distributed Computing (PODC 2019), pp. 337–346. DOI: [`10.1145/3293611.3331612`](https://doi.org/10.1145/3293611.3331612), arXiv: [`1811.01332`](https://arxiv.org/abs/1811.01332).
+6. **`[hotstuff-2019]`**: Maofan Yin, Dahlia Malkhi, Michael K. Reiter, Guy Golan Gueta, and Ittai Abraham (2019). *HotStuff: BFT Consensus with Linearity and Responsiveness*. Proceedings of the 2019 ACM Symposium on Principles of Distributed Computing (PODC '19), pp. 347–356. DOI: [`10.1145/3293611.3331595`](https://doi.org/10.1145/3293611.3331595), arXiv: [`1803.05069`](https://arxiv.org/abs/1803.05069).
+7. **`[danezis2022narwhal]`**: George Danezis, Lefteris Kokoris-Kogias, Alberto Sonnino, and Alexander Spiegelman (2022). *Narwhal and Tusk: A DAG-based Mempool and Efficient BFT Consensus*. Proceedings of the 17th European Conference on Computer Systems (EuroSys 2022), pp. 34–50. DOI: [`10.1145/3492321.3519594`](https://doi.org/10.1145/3492321.3519594), arXiv: [`2105.11827`](https://arxiv.org/abs/2105.11827).
+8. **`[spiegelman2022bullshark]`**: Alexander Spiegelman, Neil Giridharan, Alberto Sonnino, and Lefteris Kokoris-Kogias (2022). *Bullshark: DAG BFT Protocols Made Practical*. Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security (CCS 2022), pp. 2705–2718. DOI: [`10.1145/3548606.3559361`](https://doi.org/10.1145/3548606.3559361), arXiv: [`2201.05677`](https://arxiv.org/abs/2201.05677).
+9. **`[babel2025mysticeti]`**: Kushal Babel, Andrey Chursin, George Danezis, Anastasios Kichidis, Lefteris Kokoris-Kogias, Arun Koshy, Alberto Sonnino, and Mingwei Tian (2025). *Mysticeti: Reaching the Limits of Latency with Uncertified DAGs*. Proceedings of the 20th European Conference on Computer Systems (EuroSys 2025) / NDSS 2025. arXiv: [`2310.14821`](https://arxiv.org/abs/2310.14821).
+10. **`[herlihy-shavit-1999]`**: Maurice Herlihy and Nir Shavit (1999). *The Topological Structure of Asynchronous Computability*. Journal of the ACM, 46(6):858–923. DOI: [`10.1145/331524.331529`](https://doi.org/10.1145/331524.331529).
+
+### 6. Mathematical Formulation
+Consider $n = 3f + 1$ validators, of which at most $f$ are Byzantine, communicating over authenticated asynchronous point-to-point links scheduled by an adversary (with optional GST stabilization for partial-synchrony fast paths).
+- **Quorum Intersection**: Any two quorums $Q_1, Q_2 \subseteq [n]$ of size $\ge 2f + 1$ satisfy $|Q_1 \cap Q_2| \ge 2(2f+1) - (3f+1) = f + 1$, guaranteeing at least one honest validator in $Q_1 \cap Q_2$.
+- **Certified DAG-BFT (Narwhal / Bullshark)**: Each vertex $v = (r, p, \mathrm{txs}, \mathrm{parents}, \sigma_{\mathrm{cert}})$ at round $r$ carries a $(2f+1)$-threshold certificate of availability and references $\ge 2f+1$ certified vertices at round $r-1$. In Bullshark, odd rounds designate an anchor $A_r$; $A_r$ is committed directly if $\ge f+1$ round-$(r+1)$ vertices reference $A_r$ (each certified vertex takes 3 message delays $\implies$ 6 delays per 2-round wave).
+- **Uncertified DAG-BFT (Mysticeti)**: Remove $\sigma_{\mathrm{cert}}$! Each round-$r$ block $B = (r, p, \mathrm{txs}, H(\mathrm{parents}_{r-1}))$ is broadcast in 1 message delay. A block $B$ at round $r$ receives an implicit *vote* from $B' \in \mathrm{Round}(r+1)$ if $B \in B'.\mathrm{parents}$, and a *certificate* from $\mathrm{Round}(r+2)$ if $2f+1$ round-$(r+1)$ voters cite $B$. Indirect commit rules linearize skipped anchors via causal history $\mathrm{hist}(A_{r'})$.
+
+### 7. Baseline Replication Task
+Audit and execute `PBFTConsensusSimulator` and `VectorClock` in [`03-beyond-tda/branches/03-distributed-systems-and-consensus/distributed_consensus.py`](../../03-beyond-tda/branches/03-distributed-systems-and-consensus/distributed_consensus.py):
+1. Verify `PBFTConsensusSimulator` safety and liveness for $n = 4, f = 1$ and $n = 7, f = 2$ under message reordering and equivocating leader faults.
+2. Measure the round-by-round message count ($O(n^2)$) and leader-bottleneck latency in `PBFTConsensusSimulator` as $n$ scales from $4$ to $16$.
+
+### 8. Theoretical Proof/Derivation Task
+1. **FLP Bivalence & Asynchronous Impossibility (`[fischer1985impossibility]`)**: Reconstruct the complete FLP proof: define configurations, 0-valent / 1-valent / bivalent states, prove existence of an initial bivalent configuration, and prove the step-extension lemma showing an infinite admissible schedule avoiding univalence forever under 1 crash fault.
+2. **Bullshark / Mysticeti Safety via Causal Quorum Intersection (`[spiegelman2022bullshark]`, `[babel2025mysticeti]`)**: Prove formally that in an uncertified DAG where a block $B_r$ at round $r$ satisfies the direct-commit rule (at least $2f+1$ round-$(r+2)$ blocks each reference $\ge 2f+1$ round-$(r+1)$ blocks voting for $B_r$), *every* round-$(r+3)$ or higher block chosen by any honest node along an indirect-commit chain must causally include $B_r$ in its transitive history $\mathrm{hist}(\cdot)$, preventing conflicting commits even under equivocation!
+3. **VABA $O(n^2)$ Word Complexity & $O(1)$ Expected Latency (`[abraham2019asymptotically]`)**: Prove why running $n$ parallel view-instances with cryptographic leader election via a threshold common coin (`[abraham2019asymptotically]`) ensures that with probability $\ge 2/3$ per view-epoch, the elected leader's pre-promoted value already holds a lock across $2f+1$ replicas, achieving $O(1)$ expected rounds and $O(n^2)$ expected word complexity (matching Dolev–Reischuk $\Omega(n^2)$!).
+
+### 9. Algorithmic Implementation Task
+Build a standalone pure Python 3 stdlib module `dag_bft_and_vaba_lab.py` (using only `hashlib`, `random`, `collections`, `dataclasses`, `time`):
+1. `class AsyncNetworkAdversary`: Event-driven discrete-time asynchronous message scheduler supporting arbitrary delay distributions, partition windows, and Byzantine equivocation (sending distinct blocks $B, B'$ at the same `(round, author)` slot).
+2. `class BullsharkCertifiedDAG`: Simulates certified-vertex reliable broadcast + Bullshark wave anchor commit and deterministic topological causal-history ordering (`linearize_committed_dag()`).
+3. `class MysticetiUncertifiedDAG`: Implements uncertified round-by-round block broadcast, implicit voting/certification rules over 3 rounds ($r, r+1, r+2$), equivocation-tolerant weak/strong links, and indirect commit wave unwinding, plus a `VABASimulator` using a simulated threshold coin oracle.
+
+### 10. Experimental Protocol
+1. **Latency & Message-Delay Comparison**: Compare `PBFTConsensusSimulator` (from `distributed_consensus.py`), `BullsharkCertifiedDAG`, and `MysticetiUncertifiedDAG` for $n \in \{4, 7, 10, 16\}$ ($f = \lfloor (n-1)/3 \rfloor$) under (a) synchronous-like uniform delays, (b) skewed WAN tail latencies, and (c) $f$ silent/equivocating Byzantine validators.
+2. **VABA Adversarial View-Stoppage Sweep**: Run `VABASimulator` across 100 adversarial message-drop trials to verify $O(1)$ expected rounds ($\approx 1.5$–$3$ views) and quadratic word complexity scaling.
+
+### 11. Evaluation Metrics
+1. **Commit Latency in Message Delays**: Mean and p99 round/message-delay latency from block proposal to linearizable commit (verifying $3\delta$ fast-path in Mysticeti vs. $6\delta$ in Bullshark).
+2. **Total Ordering Consistency (Safety)**: $100\%$ identical committed transaction log prefixes across all $n - f$ honest validators under equivocation attacks.
+3. **Word Complexity Scaling**: Total serialized block/vote bytes per committed slot vs. $n^2$.
+
+### 12. Expected Failure Modes and Subtleties
+1. **Uncertified Equivocation Split**: Without per-vertex certificates, a Byzantine author $p$ can send two blocks $B_1, B_2$ at `(r, p)`; if an implementation indexes parents solely by `(round, author)` rather than content hash `sha256(B)`, causal histories diverge and break safety!
+2. **Missing Indirect-Commit Anchor Recursion**: Only checking direct-commit rules causes liveness stalls when an odd-round anchor is delayed by the adversary; recursive ancestor-reachability checking from the newest committed anchor is mandatory.
+3. **Weak vs. Common-Coin Dependence**: Replacing an unpredictable threshold common coin with deterministic round-robin anchor selection lets an asynchronous adversary stall every anchor indefinitely without violating the network model.
+
+### 13. Extension/Generalization Question
+Explain the exact complexity boundary between **uncertified 3-round DAG-BFT** (`[babel2025mysticeti]`) and **fully asynchronous $O(n^2)$-word VABA** (`[abraham2019asymptotically]`): why does Mysticeti rely on partial synchrony (or fallback synchronization) for its 3-round liveness, and what open barriers prevent achieving $O(1)$ expected rounds, $3\delta$ good-case latency, and $o(n^2)$ amortized communication simultaneously under adaptive Byzantine corruptions ([Level 6 Dossier 15](../open-problems/level-6-frontier-dossiers.md#dossier-15-asynchronous-byzantine-consensus-and-dag-bft-latency-barriers))?
+
+### 14. Expected Deliverables
+1. Complete proofs of FLP bivalence, Mysticeti causal quorum safety under equivocation, and VABA $O(1)$-round expected termination.
+2. Pure Python 3 stdlib module `dag_bft_and_vaba_lab.py` with automated safety/equivocation/liveness tests.
+3. Quantitative benchmark report contrasting commit delays ($3\delta$ vs. $6\delta$) and word complexity across $n \in \{4, 7, 10, 16\}$.
+
+### 15. What Should Not Be Reinvented
+- Reuse `PBFTConsensusSimulator`, `VectorClock`, and `LogEntry` from [`03-beyond-tda/branches/03-distributed-systems-and-consensus/distributed_consensus.py`](../../03-beyond-tda/branches/03-distributed-systems-and-consensus/distributed_consensus.py) for the classical leader-based baseline.
+- Do not depend on `asyncio` external networking frameworks, `cryptography`, or third-party BFT libraries.
+
+---
+
+<a id="assignment-16"></a>
+## Assignment 16: Propositional Proof Complexity, Bounded-Depth Frege, and Algebraic IPS Lower Bounds
+
+### 1. Title
+**Cook–Reckhow Proof Systems, Haken–Ben-Sasson–Wigderson Resolution Width, Polynomial Calculus / Gröbner Bases, and Bounded-Depth Frege Lower Bounds**
+
+### 2. Research Area and Branch
+- **Primary Branch**: [`Branch 10 — Proof Complexity & Verifiable Computation`](../../03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/README.md) (`03.10.01`)
+- **Cross-Cutting Stage 01/03/04 Connections**: [`01-core-tda/reductions-and-complexity/`](../../01-core-tda/reductions-and-complexity/README.md), [`Track 5 — Complexity Barriers, Circuit Lower Bounds & Meta-Complexity`](README.md#track-5-complexity-barriers-circuit-lower-bounds--meta-complexity), and [`Level 6 Dossier 16`](../open-problems/level-6-frontier-dossiers.md#dossier-16-super-polynomial-lower-bounds-for-ac0-p-frege-and-tc0-frege)
+
+### 3. Prerequisites
+- [`03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/`](../../03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/README.md): Propositional resolution, Cook–Reckhow theorem (`[cook-reckhow-1979]`), Pigeonhole Principle ($\mathrm{PHP}_n^{n+1}$), and Tseitin expanders.
+- [`03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/`](../../03-beyond-tda/branches/07-algebra-number-theory-and-cryptography/README.md): Multivariate polynomial ideals, Hilbert's Nullstellensatz, and Gröbner bases (`[clegg1996using]`).
+- [`00-prerequisites/mathematical-foundations/`](../../00-prerequisites/mathematical-foundations/README.md): Propositional logic, De Morgan laws, and linear algebra over $\mathbb{F}_2$ and $\mathbb{F}_p$.
+
+### 4. Problem Context
+Cook and Reckhow (`[cook-reckhow-1979]`, JSL 1979) launched propositional proof complexity by proving that **$\mathrm{NP} = \mathrm{coNP}$ if and only if there exists a polynomially bounded propositional proof system**. Proving superpolynomial proof-size lower bounds for progressively stronger systems forms the main step-by-step program toward $\mathrm{NP} \ne \mathrm{coNP}$ (and hence $\mathrm{P} \ne \mathrm{NP}$). Haken (`[haken1985intractability]`, TCS 1985) proved the first exponential $2^{\Omega(n)}$ lower bound for **Resolution** on the Pigeonhole Principle $\mathrm{PHP}_n^{n+1}$, later unified by Ben-Sasson and Wigderson (J. ACM 2001) via the **Size–Width trade-off** $S(\mathcal{F} \vdash \bot) \ge \exp(\Omega((W(\mathcal{F} \vdash \bot) - W(\mathcal{F}))^2 / N))$. Moving up the hierarchy, Beame, Impagliazzo, Krajíček, Pitassi, Pudlák, and Woods (`[beame1992exponential]`, STOC 1992) proved exponential lower bounds for **bounded-depth $\mathrm{AC}^0$-Frege** on $\mathrm{PHP}_n^{n+1}$ via switching lemmas, while Clegg, Edmonds, and Impagliazzo (`[clegg1996using]`, STOC 1996) introduced **Polynomial Calculus (PC)** via Gröbner bases. Yet **$\mathrm{AC}^0[p]$-Frege**, **$\mathrm{TC}^0$-Frege**, general **Frege** ($\mathrm{NC}^1$-Frege), and **Extended Frege (EF)** remain unbroken, and Lu, Santhanam, and Tzameret (`[lu2025ac0frege]`, ECCC 2025) recently established a meta-complexity barrier showing $\mathrm{AC}^0[p]$-Frege cannot efficiently prove that constant-depth algebraic circuit lower bounds are hard!
+
+### 5. Required Reading List
+1. **`[cook-reckhow-1979]`**: Stephen A. Cook and Robert A. Reckhow (1979). *The Relative Efficiency of Propositional Proof Systems*. Journal of Symbolic Logic, Vol. 44, No. 1, pp. 36–50. DOI: [`10.2307/2273446`](https://doi.org/10.2307/2273446).
+2. **`[haken1985intractability]`**: Armin Haken (1985). *The Intractability of Resolution*. Theoretical Computer Science, Vol. 39, pp. 297–308. DOI: [`10.1016/0304-3975(85)90144-6`](https://doi.org/10.1016/0304-3975(85)90144-6).
+3. **`[beame1992exponential]`**: Paul Beame, Russell Impagliazzo, Jan Krajíček, Toniann Pitassi, Pavel Pudlák, and Alan R. Woods (1992). *Exponential Lower Bounds for the Pigeonhole Principle*. Proceedings of the 24th Annual ACM Symposium on Theory of Computing (STOC 1992), pp. 200–220. DOI: [`10.1145/129712.129733`](https://doi.org/10.1145/129712.129733).
+4. **`[krajicek1995bounded]`**: Jan Krajíček (1995). *Bounded Arithmetic, Propositional Logic, and Complexity Theory*. Cambridge University Press (Encyclopedia of Mathematics and its Applications, Vol. 60). DOI: [`10.1017/CBO9780511526048`](https://doi.org/10.1017/CBO9780511526048).
+5. **`[clegg1996using]`**: Matthew Clegg, Jeffery Edmonds, and Russell Impagliazzo (1996). *Using the Groebner Basis Algorithm to Find Proofs of Unsatisfiability*. Proceedings of the 28th Annual ACM Symposium on Theory of Computing (STOC 1996), pp. 174–183. DOI: [`10.1145/237814.237860`](https://doi.org/10.1145/237814.237860).
+6. **`[lu2025ac0frege]`**: Jiaqi Lu, Rahul Santhanam, and Iddo Tzameret (2025). *$AC^0[p]$-Frege Cannot Efficiently Prove That Constant-Depth Algebraic Circuit Lower Bounds Are Hard*. Electronic Colloquium on Computational Complexity (ECCC), Report TR25-134.
+7. **`[razborov1997natural]`**: Alexander A. Razborov and Steven Rudich (1997). *Natural Proofs*. Journal of Computer and System Sciences (JCSS), Vol. 55, No. 1, pp. 24–35. DOI: [`10.1006/jcss.1997.1494`](https://doi.org/10.1006/jcss.1997.1494).
+8. **External Verified Reference**: Eli Ben-Sasson and Avi Wigderson (2001). *Short Proofs Are Narrow—Resolution Made Simple*. Journal of the ACM, Vol. 48, No. 2, pp. 149–169. DOI: [`10.1145/375827.375835`](https://doi.org/10.1145/375827.375835).
+9. **External Verified Reference**: Joshua A. Grochow and Toniann Pitassi (2018). *Circuit Complexity, Proof Complexity, and Polynomial Identity Testing: The Ideal Proof System*. Journal of the ACM, Vol. 65, No. 6, Article 37. DOI: [`10.1145/3230742`](https://doi.org/10.1145/3230742).
+
+### 6. Mathematical Formulation
+- **Cook–Reckhow Proof System (`[cook-reckhow-1979]`)**: A polynomial-time computable surjection $f: \{0, 1\}^* \to \mathrm{TAUT}$. System $P_1$ **$p$-simulates** $P_2$ if a polynomial-time translator $g$ maps any $P_2$-proof $\pi$ of $\varphi$ to a $P_1$-proof $g(\pi)$ of $\varphi$.
+- **Resolution Size–Width Theorem (`Ben-Sasson & Wigderson` 2001)**: For an unsatisfiable $k$-CNF $\mathcal{F}$ over $N$ variables, let $W(\mathcal{F}) = \max_{C \in \mathcal{F}} |C|$ and $W(\mathcal{F} \vdash \bot)$ be the minimum over all resolution refutations $\Pi$ of $\max_{C \in \Pi} |C|$. Any general resolution refutation $\Pi$ of size $S$ satisfies:
+  $$W(\mathcal{F} \vdash \bot) \le W(\mathcal{F}) + O\big(\sqrt{N \ln S}\big) \implies S \ge \exp\!\left(\Omega\!\left(\frac{(W(\mathcal{F} \vdash \bot) - W(\mathcal{F}))^2}{N}\right)\right).$$
+- **Tseitin Parity Contradictions $\mathrm{Ts}(G, \sigma)$**: Given a $d$-regular connected graph $G = (V, E)$ and odd-weight charge function $\sigma: V \to \{0, 1\}$ ($\sum_{v \in V} \sigma(v) \equiv 1 \pmod 2$), introduce one variable $x_e$ per edge $e \in E$ and encode $\bigoplus_{e \ni v} x_e = \sigma(v)$ in $2^{d-1}$ clauses of width $d$.
+- **Ideal Proof System (IPS, `Grochow & Pitassi` 2018)**: Given unsatisfiable polynomial equations $f_1(\vec{x}) = \dots = f_m(\vec{x}) = 0$ over $\mathbb{F}$ with boolean axioms $x_i^2 - x_i = 0$, an **IPS certificate** is an algebraic circuit $C(\vec{x}, \vec{y}, \vec{z})$ such that $C(\vec{x}, \vec{0}, \vec{0}) \equiv 0$ and $C(\vec{x}, f_1(\vec{x}), \dots, f_m(\vec{x}), x_1^2-x_1, \dots, x_n^2-x_n) \equiv 1$.
+
+### 7. Baseline Replication Task
+Audit and execute `ResolutionProver`, `ResolutionStep`, and `ResolutionAnalysis` in [`03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/proof_complexity_and_ip.py`](../../03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/proof_complexity_and_ip.py):
+1. Run `ResolutionProver` on $\mathrm{PHP}_2^3, \mathrm{PHP}_3^4, \mathrm{PHP}_4^5$ and verify empirically how proof size and minimum refutation width grow monotonically with $n$, while Gaussian elimination over $\mathbb{F}_2$ / Polynomial Calculus solves Tseitin parity systems in polynomial time!
+2. Inspect `ResolutionAnalysis` width tracking on horn-clause vs. pigeonhole formulas.
+
+### 8. Theoretical Proof/Derivation Task
+1. **Cook–Reckhow Theorem & Extended Frege $p$-Simulation of IPS (`[cook-reckhow-1979]`, `Grochow & Pitassi` 2018)**: Prove the Cook–Reckhow Theorem ($\mathrm{NP} = \mathrm{coNP} \iff \exists$ polynomially bounded proof system), and prove that any polynomially bounded **Extended Frege (EF)** proof of an unsatisfiable CNF $\mathcal{F}$ translates into a polynomial-size **Ideal Proof System (IPS)** algebraic circuit certificate (so superpolynomial IPS lower bounds imply superpolynomial Extended Frege lower bounds!).
+2. **Ben-Sasson–Wigderson Width Lower Bound on Tseitin Formulas (`[haken1985intractability]`, `Ben-Sasson & Wigderson` 2001)**: For a $d$-regular expander graph $G = (V, E)$ with edge expansion $h(G) \ge c$, define sub-formula complexity $\mu(C)$ of a clause $C$ as the minimum number of parity axioms needed to semantically imply $C$. Prove that at the first clause $C^*$ in a resolution refutation where $\mu(C^*) \in [|V|/3, 2|V|/3]$, the boundary $\partial V_{C^*}$ must have all its edges mentioned in $C^*$, yielding $W(\mathrm{Ts}(G, \sigma) \vdash \bot) \ge c |V|/3 = \Omega(N)$ and $S \ge 2^{\Omega(N)}$!
+3. **Feasible Interpolation & $\mathrm{AC}^0[p]$-Frege Meta-Complexity (`[krajicek1995bounded]`, `[lu2025ac0frege]`)**: Explain how Krajíček's **feasible interpolation method** reduces proof-size lower bounds for split tautologies $A(\vec{x}, \vec{z}) \lor B(\vec{y}, \vec{z})$ to monotone/boolean circuit lower bounds, why feasible interpolation fails against Frege under cryptographic PRG assumptions (`Bonet, Pitassi, Raz` 2000), and how Lu, Santhanam, and Tzameret (`[lu2025ac0frege]`) prove unprovability of constant-depth algebraic circuit lower bounds inside $\mathrm{AC}^0[p]$-Frege.
+
+### 9. Algorithmic Implementation Task
+Build a standalone pure Python 3 stdlib module `frege_pc_and_ips_lab.py` (using only `math`, `random`, `collections`, `itertools`, `time`):
+1. `def generate_tseitin_cnf(adj_list, charges)` and `def generate_php_cnf(n_pigeons, n_holes)`: Generates exact CNF and polynomial equation systems for $\mathrm{Ts}(G, \sigma)$ and $\mathrm{PHP}_n^{n+1}$ (with optional Extended Frege extension variables $e_{i,j}$ reducing $\mathrm{PHP}_n^{n+1}$ to $\mathrm{PHP}_{n-1}^n$ in $O(n^3)$ size!).
+2. `class BoundedWidthResolutionAndGroebnerPC`: Implements (a) width-$w$ bounded resolution saturation measuring exact minimum refutation width $W(\mathcal{F} \vdash \bot)$, and (b) degree-$d$ **Polynomial Calculus / Gröbner basis** refutation over $\mathbb{F}_2$ and $\mathbb{F}_p$ (`[clegg1996using]`), demonstrating degree-1 ($O(N^3)$) refutation of Tseitin contradictions where Resolution requires exponential size!
+3. `class ExtendedFregePHPReducer`: Explicitly constructs Cook's $O(n^4)$-size **Extended Frege** refutation of $\mathrm{PHP}_n^{n+1}$ via extension axioms $e^{(k)}_{i, j} \leftrightarrow (p_{i, j} \lor (p_{i, k} \land p_{k, j}))$ and verifies every Frege/Resolution step after extension!
+
+### 10. Experimental Protocol
+1. **Proof System Separation Benchmark ($\mathrm{PHP}_n^{n+1}$ vs. $\mathrm{Ts}(G, \sigma)$)**:
+   - Compare general `ResolutionProver` (from `proof_complexity_and_ip.py`), Width-Bounded Resolution, Polynomial Calculus over $\mathbb{F}_2$ vs. $\mathbb{F}_3$, and `ExtendedFregePHPReducer` across $\mathrm{PHP}_n^{n+1}$ ($n \in \{2, 3, 4, 5\}$) and Tseitin formulas on 3-regular expanders ($|V| \in \{6, 8, 10, 12\}$).
+2. **Expansion vs. Resolution Width Correlation**: Vary graph connectivity from cycle $C_n$ (expansion $2/n$) to random 3-regular expanders and plot exact refutation width $W(\mathrm{Ts}(G, \sigma) \vdash \bot)$ against the graph Cheeger cut width.
+
+### 11. Evaluation Metrics
+1. **Refutation Size & Width Separation**: Exponential growth of Resolution size/width on $\mathrm{Ts}(G, \sigma)$ and $\mathrm{PHP}_n^{n+1}$ vs. polynomial $O(N^3)$ Gröbner/PC refutation on $\mathrm{Ts}(G, \sigma)$ over $\mathbb{F}_2$ and $O(n^4)$ Extended Frege refutation on $\mathrm{PHP}_n^{n+1}$.
+2. **Characteristic Sensitivity in Polynomial Calculus**: Contrast PC degree on $\mathrm{Ts}(G, \sigma)$ over $\mathbb{F}_2$ (degree $1$) vs. $\mathbb{F}_3$ (degree $\Omega(N)$ where mod-2 parities do not linearize!).
+3. **100% Proof Verification Soundness**: Independent line-by-line checking of all generated Resolution, PC, and Extended Frege refutations.
+
+### 12. Expected Failure Modes and Subtleties
+1. **Extension Variable Soundness Violation**: If an Extended Frege implementation allows arbitrary clauses on $e$ rather than strictly hierarchical definitions $e \leftrightarrow \Phi(\text{existing vars})$, it can trivially assert $e \land \neg e$ and become unsound!
+2. **Gröbner Monomial Ordering Blowup**: Using lexicographic (`lex`) ordering instead of graded reverse lexicographic (`grevlex`) in Buchberger's algorithm (`[clegg1996using]`) causes intermediate polynomial degrees to exceed the minimum PC refutation degree.
+3. **Tseitin Parity Sum Parity Bug**: If $\sum_{v \in V} \sigma(v) \equiv 0 \pmod 2$ on a connected graph $G$, $\mathrm{Ts}(G, \sigma)$ is **satisfiable**—test generators must enforce $\sum_v \sigma(v) \equiv 1 \pmod 2$!
+
+### 13. Extension/Generalization Question
+Explain why **Extended Frege** admits polynomial-size proofs of the Pigeonhole Principle $\mathrm{PHP}_n^{n+1}$ and Tseitin tautologies (rendering both useless for separating EF from $\mathrm{coNP}$), and analyze what candidate hard tautologies—such as **random $k$-CNFs**, **circuit lower-bound tautologies ($\mathrm{tt}(f, s)$)** (`[lu2025ac0frege]`), or **reflection principles**—remain plausible candidates for separating $\mathrm{AC}^0[p]$-Frege, $\mathrm{TC}^0$-Frege, and Frege ([Level 6 Dossier 16](../open-problems/level-6-frontier-dossiers.md#dossier-16-super-polynomial-lower-bounds-for-ac0-p-frege-and-tc0-frege)).
+
+### 14. Expected Deliverables
+1. Complete proofs of Cook–Reckhow equivalence, EF-to-IPS simulation, and Ben-Sasson–Wigderson Tseitin width lower bound.
+2. Pure Python 3 stdlib module `frege_pc_and_ips_lab.py` with automated Resolution width, Gröbner PC, and Extended Frege PHP verification tests.
+3. Empirical report contrasting Resolution, $\mathbb{F}_2$/$\mathbb{F}_3$ Polynomial Calculus, and Extended Frege on PHP and Tseitin instances.
+
+### 15. What Should Not Be Reinvented
+- Reuse `ResolutionProver`, `ResolutionStep`, `ResolutionAnalysis`, and `SumcheckProtocol` from [`03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/proof_complexity_and_ip.py`](../../03-beyond-tda/branches/10-proof-complexity-and-verifiable-computation/proof_complexity_and_ip.py).
+- Do not depend on `pysat`, `z3`, `sympy`, or external SAT/CAS libraries.
+
+---
+
+<a id="assignment-17"></a>
+## Assignment 17: Overlap Gap Property (OGP) and Low-Degree Polynomial Barriers in Random Optimization
+
+### 1. Title
+**The Overlap Gap Property (OGP), Interpolated Replica-Symmetry Breaking Landscapes, and Algorithmic Thresholds in Random Spin Glasses and CSPs**
+
+### 2. Research Area and Branch
+- **Primary Branch**: [`Branch 11 — Statistical Physics & Random Structures`](../../03-beyond-tda/branches/11-statistical-physics-and-random-structures/README.md) (`03.11.01`)
+- **Cross-Cutting Stage 01/02/04 Connections**: [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md), [`02-advanced-tda/convex-hierarchies-sdp-and-sos/`](../../02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md), and [`Level 6 Dossier 17`](../open-problems/level-6-frontier-dossiers.md#dossier-17-the-statistical-to-computational-gap-and-overlap-gap-property-universality)
+
+### 3. Prerequisites
+- [`03-beyond-tda/branches/11-statistical-physics-and-random-structures/`](../../03-beyond-tda/branches/11-statistical-physics-and-random-structures/README.md): Gibbs measures, Ising spin glasses, Belief Propagation, Survey Propagation (`[mezard-cavity-2002]`), and the Lovász Local Lemma (`[moser-tardos-2010]`).
+- [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/README.md): First and second moment methods, Gaussian concentration, and Erdős–Rényi random graphs.
+- [`00-prerequisites/mathematical-foundations/`](../../00-prerequisites/mathematical-foundations/README.md): Chebyshev/Hermite orthogonal polynomials, Lipschitz continuity, and ultrametric trees.
+
+### 4. Problem Context
+Across random constraint satisfaction and disordered statistical physics models—random $k$-SAT (`[mezard-cavity-2002]`, `[ding-sly-sun-2015]`), Maximum Independent Set on sparse $d$-regular random graphs (`[gamarnik2017limits]`), number partitioning, and mean-field $p$-spin glasses—a pervasive **statistical-to-computational gap** separates the existential optimum $\mathrm{OPT}$ from the best value achievable by any known polynomial-time algorithm $\mathrm{ALG} < \mathrm{OPT}$. Classical NP-hardness is worst-case and cannot explain average-case barriers over natural random distributions. Gamarnik and Sudan (`[gamarnik2017limits]`, ITCS 2014 / Ann. Appl. Probab. 2017) and Gamarnik (`[gamarnik-ogp-2021]`, PNAS 2021) discovered that these models exhibit a topological disconnection in solution geometry called the **Overlap Gap Property (OGP)**: for energy levels above $\mathrm{ALG}$, any two near-optimal solutions $\vec{\sigma}^{(1)}, \vec{\sigma}^{(2)}$ have normalized overlap $\frac{1}{n}|\langle \vec{\sigma}^{(1)}, \vec{\sigma}^{(2)} \rangle|$ confined to $[0, \nu_1] \cup [\nu_2, 1]$ with a forbidden interval $(\nu_1, \nu_2)$. Because stable algorithms (local walks, message passing, low-degree polynomials, Langevin dynamics) deform outputs continuously along correlated instance paths, OGP traps them below $\mathrm{ALG}$. For mean-field spin glasses, El Alaoui, Montanari, and Sellke (`[elalaoui2021optimization]`, Ann. Probab. 2021) designed ** Incremental Approximate Message Passing (IAMP)** reaching an extended Parisi variational value $\mathrm{ALG}$, and Huang and Sellke (`[huang2025tight]`, FOCS 2022 / CPAM 2025) introduced **branching-OGP** over ultrametric trees of correlated instances to prove that *no* Lipschitz algorithm can surpass $\mathrm{ALG}$!
+
+### 5. Required Reading List
+1. **`[gamarnik2017limits]`**: David Gamarnik and Madhu Sudan (2017). *Limits of Local Algorithms over Sparse Random Graphs*. Annals of Applied Probability, Vol. 27, No. 4, pp. 2390–2423 (Preliminary ITCS 2014). DOI: [`10.1214/16-AOP1114`](https://doi.org/10.1214/16-AOP1114), arXiv: [`1304.1831`](https://arxiv.org/abs/1304.1831).
+2. **`[gamarnik-ogp-2021]`**: David Gamarnik (2021). *The Overlap Gap Property: A Topological Barrier to Combinatorial Optimization*. Proceedings of the National Academy of Sciences (PNAS), Vol. 118, No. 41, e2108492118. DOI: [`10.1073/pnas.2108492118`](https://doi.org/10.1073/pnas.2108492118), arXiv: [`2103.01633`](https://arxiv.org/abs/2103.01633).
+3. **`[elalaoui2021optimization]`**: Ahmed El Alaoui, Andrea Montanari, and Mark Sellke (2021). *Optimization of Mean-Field Spin Glasses*. Annals of Probability, Vol. 49, No. 6, pp. 2922–2960. DOI: [`10.1214/21-AOP1519`](https://doi.org/10.1214/21-AOP1519), arXiv: [`2001.00904`](https://arxiv.org/abs/2001.00904).
+4. **`[huang2025tight]`**: Brice Huang and Mark Sellke (2025). *Tight Lipschitz Hardness for Optimizing Mean Field Spin Glasses*. Communications on Pure and Applied Mathematics (CPAM), Vol. 78, No. 1, pp. 60–119 (Preliminary FOCS 2022). DOI: [`10.1002/cpa.22230`](https://doi.org/10.1002/cpa.22230), arXiv: [`2110.07847`](https://arxiv.org/abs/2110.07847).
+5. **`[mezard-cavity-2002]`**: Marc Mézard, Giorgio Parisi, and Riccardo Zecchina (2002). *Analytic and Algorithmic Solution of Random Satisfiability Problems*. Science, Vol. 297, No. 5582, pp. 812–815. DOI: [`10.1126/science.1073287`](https://doi.org/10.1126/science.1073287).
+6. **`[ding-sly-sun-2015]`**: Jian Ding, Allan Sly, and Nike Sun (2015). *Proof of the Satisfiability Conjecture for Large $k$*. Annals of Mathematics, Vol. 182, No. 3, pp. 1–78. DOI: [`10.4007/annals.2015.182.3.4`](https://doi.org/10.4007/annals.2015.182.3.4), arXiv: [`1411.0650`](https://arxiv.org/abs/1411.0650).
+7. **`[moser-tardos-2010]`**: Robin A. Moser and Gábor Tardos (2010). *A Constructive Proof of the General Lovász Local Lemma*. Journal of the ACM, Vol. 57, No. 2, Article 11, pp. 1–15. DOI: [`10.1145/1667053.1667060`](https://doi.org/10.1145/1667053.1667060), arXiv: [`0903.0544`](https://arxiv.org/abs/0903.0544).
+
+### 6. Mathematical Formulation
+- **Ensemble & Interpolated Path**: Let $\{H_N(\vec{\sigma})\}_{\vec{\sigma} \in \{-1, +1\}^N}$ be a random Hamiltonian (e.g., mixed $p$-spin glass $H_N(\vec{\sigma}) = N^{-(p-1)/2} \sum_{i_1,\dots,i_p} J_{i_1,\dots,i_p} \sigma_{i_1}\cdots\sigma_{i_p}$ or sparse random graph independent set objective). For two independent Disorder realizations $J^{(0)}, J^{(1)}$, define the continuous interpolation $J^{(t)} = \sqrt{1-t}\,J^{(0)} + \sqrt{t}\,J^{(1)}$ for $t \in [0, 1]$.
+- **Paired / Coupled Overlap Gap Property ($\mu$-OGP, `[gamarnik-ogp-2021]`)**: The ensemble satisfies $(\mu, \nu_1, \nu_2)$-OGP ($0 < \nu_1 < \nu_2 < 1$) if with high probability over the path $\{J^{(t)}\}_{t \in [0, 1]}$, for every pair $t_1, t_2 \in [0, 1]$ and any two configurations $\vec{\sigma}^{(1)}, \vec{\sigma}^{(2)} \in \{-1, +1\}^N$ satisfying $H_N^{(t_1)}(\vec{\sigma}^{(1)}) \ge \mu N$ and $H_N^{(t_2)}(\vec{\sigma}^{(2)}) \ge \mu N$, their normalized overlap $R(\vec{\sigma}^{(1)}, \vec{\sigma}^{(2)}) = \frac{1}{N} \langle \vec{\sigma}^{(1)}, \vec{\sigma}^{(2)} \rangle$ satisfies:
+  $$R(\vec{\sigma}^{(1)}, \vec{\sigma}^{(2)}) \notin (\nu_1, \nu_2),$$
+  and when $t_1 = 0, t_2 = 1$ (independent instances), $R(\vec{\sigma}^{(1)}, \vec{\sigma}^{(2)}) \le \nu_1$.
+- **Branching-OGP & Extended Parisi $\mathrm{ALG}$ (`[elalaoui2021optimization]`, `[huang2025tight]`)**: For mixed $p$-spin model with covariance $\xi(s) = \sum_{p \ge 2} c_p^2 s^p$, the algorithmic threshold achieved by IAMP and matched by branching-OGP is:
+  $$\mathrm{ALG} = \inf_{\gamma \in \mathcal{U}} \int_0^1 \sqrt{\xi''(q)}\,\gamma(q)\,dq + \text{Parisi PDE boundary terms},$$
+  strictly below $\mathrm{OPT}$ whenever the full Parisi measure fails to be continuous on $[0, 1]$ (i.e., when replica symmetry breaking exhibits a gap!).
+
+### 7. Baseline Replication Task
+Audit and execute `IsingSpinGlass`, `SpinGlassThermodynamics`, `FactorGraphBP`, `SurveyPropagationKSAT`, and `MoserTardosLLL` in [`03-beyond-tda/branches/11-statistical-physics-and-random-structures/statistical_physics_and_random_structures.py`](../../03-beyond-tda/branches/11-statistical-physics-and-random-structures/statistical_physics_and_random_structures.py):
+1. Run `IsingSpinGlass` and `SurveyPropagationKSAT` across increasing clause density $\alpha = m/n \in [3.0, 4.3]$ for random 3-SAT and observe empirically how local Belief Propagation / Moser–Tardos resampling (`MoserTardosLLL`) converges rapidly in the replica-symmetric low-density phase but stalls once clusters shatter above the algorithmic threshold!
+2. Compute exact partition functions and overlap histograms $P(R) = \Pr[R(\vec{\sigma}, \vec{\sigma}') = q]$ on small Sherrington–Kirkpatrick / 3-spin instances ($N \le 16$) via `IsingSpinGlass`.
+
+### 8. Theoretical Proof/Derivation Task
+1. **First-Moment vs. Second-Moment Pair-Counting Proof of 2-OGP (`[gamarnik-ogp-2021]`)**: In the random $p$-spin glass ($p \ge 4$) or sparse random $d$-regular Maximum Independent Set problem:
+   - Compute the expected number of pairs $(\vec{\sigma}^{(1)}, \vec{\sigma}^{(2)})$ at overlap $R(\vec{\sigma}^{(1)}, \vec{\sigma}^{(2)}) = \rho \in (0, 1)$ both achieving energy $\ge \mu N$: $\mathbb{E}[N_2(\mu, \rho)] = \binom{N}{((1+\rho)/2)N} 2^N \Pr[H^{(t_1)}(\vec{\sigma}^{(1)}) \ge \mu N, H^{(t_2)}(\vec{\sigma}^{(2)}) \ge \mu N]$.
+   - Prove that for $\mu \in (\mu_{\mathrm{OGP}}, \mathrm{OPT})$, the binary entropy + bivariate Gaussian tail exponent $\Psi(\mu, \rho)$ is **strictly negative** on an interior interval $\rho \in (\nu_1, \nu_2)$, which by Markov's inequality + union bound over an $\varepsilon$-net of $t_1, t_2 \in [0, 1]$ implies $(\mu, \nu_1, \nu_2)$-OGP with high probability!
+2. **Topological Intermediate-Value Obstruction Against Stable Algorithms (`[gamarnik2017limits]`, `[gamarnik-ogp-2021]`)**: Let $\mathcal{A}$ be any algorithm mapping disorder $J \mapsto \mathcal{A}(J) \in [-1, 1]^N$ that is $(L, \delta)$-stable along the interpolated path $J^{(t)}$ ($\|\mathcal{A}(J^{(t_{k+1})}) - \mathcal{A}(J^{(t_k)})\|_2 / \sqrt{N} < (\nu_2 - \nu_1)/2$). Prove via the discrete Intermediate Value Theorem on $g(t) = R(\mathcal{A}(J^{(0)}), \mathcal{A}(J^{(t)}))$ that because $g(0) = 1 > \nu_2$ and $g(1) \le \nu_1$, there must exist a step $t^*$ where $g(t^*) \in (\nu_1, \nu_2)$, contradicting $(\mu, \nu_1, \nu_2)$-OGP and proving $\mathcal{A}$ cannot achieve energy $\ge \mu N$!
+3. **Why Algebraic Algorithms Bypass OGP on Random $k$-XOR-SAT (`[gamarnik-ogp-2021]`)**: Prove that random $k$-XOR-SAT ($k \ge 3$) at densities $\alpha \in (\alpha_{\mathrm{cond}}, 1)$ exhibits OGP in its solution space, yet **Gaussian elimination over $\mathbb{F}_2$** solves it in $O(N^3)$ time! Pinpoint why Gaussian elimination over $\mathbb{F}_2$ violates the OGP stability hypothesis (a single flipped bit in $J$ alters $O(N)$ output bits).
+
+### 9. Algorithmic Implementation Task
+Create a standalone pure Python 3 stdlib module `ogp_and_spin_glass_lab.py` (using only `math`, `random`, `collections`, `itertools`, `time`):
+1. `class InterpolatedPSpinLandscape`: Constructs exact $p$-spin ($p \in \{2, 3, 4\}$) and sparse $d$-regular Independent Set interpolated paths $J^{(t)} = \sqrt{1-t}\,J^{(0)} + \sqrt{t}\,J^{(1)}$ ($N \le 18$), exhaustively enumerates all $2^N$ states above threshold $\mu N$, computes the empirical pairwise overlap spectrum $\{R(\vec{\sigma}^{(1)}, \vec{\sigma}^{(2)})\}$, and detects the exact forbidden OGP gap $(\nu_1, \nu_2)$!
+2. `class IncrementalAMPSolver`: Pure-Python implementation of discrete/continuous **Approximate Message Passing (AMP) / IAMP** (`[elalaoui2021optimization]`) with Onsager reaction term vs. greedy Glauber dynamics on $N \in [30, 120]$ Sherrington–Kirkpatrick ($p=2$, no OGP gap!) and 3-spin / 4-spin glasses ($p \ge 3$, OGP gap!).
+3. `def trace_interpolated_stability_barrier(landscape, solver_fn, num_steps=40)`: Evaluates a candidate solver $\mathcal{A}(J^{(t_k)})$ across a fine grid $0 = t_0 < t_1 < \dots < t_M = 1$, measuring step-to-step overlap jumps $|R(\mathcal{A}(J^{(0)}), \mathcal{A}(J^{(t_k)}))|$ versus the OGP forbidden zone $(\nu_1, \nu_2)$.
+
+### 10. Experimental Protocol
+1. **Exact Overlap Histogram & Bimodality Transition ($N = 16, p \in \{2, 3, 4\}$)**:
+   - Sweep energy threshold $\mu / \mathrm{OPT} \in \{0.60, 0.75, 0.88, 0.95\}$ across 30 random disorder pairs $(J^{(0)}, J^{(1)})$ and record the distribution of cross-overlaps and self-overlaps, contrasting $p=2$ (unimodal/continuous overlap) against $p=4$ (bimodal overlap with an empty gap $(\nu_1, \nu_2)$!).
+2. **Interpolated Path Trajectory Tracking ($N = 64$)**: Run `IncrementalAMPSolver`, Simulated Annealing (`IsingSpinGlass`), and Local Greedy Ascent along 40 interpolation steps $t \in [0, 1]$ to observe where stable trajectories either drop below $\mu_{\mathrm{OGP}}$ or experience discontinuous chaos jumps.
+
+### 11. Evaluation Metrics
+1. **Empirical OGP Gap Width**: Measured empty overlap interval $\nu_2(\mu) - \nu_1(\mu)$ as a function of energy threshold $\mu$ and degree $p$.
+2. **Algorithmic Energy Ratio**: Achieved energy $H_N(\mathcal{A}(J)) / (N \cdot \mathrm{OPT})$ for IAMP, Simulated Annealing, and Local Search vs. theoretical $\mathrm{ALG}/\mathrm{OPT}$.
+3. **Interpolation Continuity Modulus**: Maximum overlap jump $\max_k |R(\mathcal{A}(J^{(t_{k+1})}), \mathcal{A}(J^{(t_k)})) - 1|$ along the path $t \in [0, 1]$.
+
+### 12. Expected Failure Modes and Subtleties
+1. **Missing Onsager Reaction Term in AMP**: Omitting the Onsager memory correction in iterative message passing causes self-feedback amplification on dense Gaussian couplings $J_{ij}$, failing to converge even in the replica-symmetric regime!
+2. **Finite-Size Fluctuations Smearing the OGP Gap at Small $N$**: At $N \le 12$, variance $O(1/\sqrt{N})$ partially populates $(\nu_1, \nu_2)$ unless $p \ge 4$ or multi-copy $m$-OGP ($m \ge 3$ correlated instances) is measured.
+3. **Confusing Worst-Case NP-Hardness with Average-Case OGP**: OGP is a statement about high-probability geometric disconnection of near-optima over a random distribution, which neither implies nor is implied by $\mathrm{P} \ne \mathrm{NP}$.
+
+### 13. Extension/Generalization Question
+Explain how **Huang and Sellke** (`[huang2025tight]`, FOCS 2022 / CPAM 2025) upgrade 2-instance path-OGP to **branching-OGP** over an infinite-depth ultrametric tree of correlated disorder instances to match the exact extended Parisi value $\mathrm{ALG}$ (`[elalaoui2021optimization]`), and analyze what open obstacles prevent extending OGP lower bounds from Lipschitz / low-degree-polynomial algorithms to *all* polynomial-time algorithms on random $k$-SAT and planted clique ([Level 6 Dossier 17](../open-problems/level-6-frontier-dossiers.md#dossier-17-the-statistical-to-computational-gap-and-overlap-gap-property-universality)).
+
+### 14. Expected Deliverables
+1. Complete proofs of the first-moment pair-counting 2-OGP bound, intermediate-value stability obstruction, and $k$-XOR-SAT Gaussian elimination instability explanation.
+2. Pure Python 3 stdlib module `ogp_and_spin_glass_lab.py` with exact overlap gap detectors, IAMP solver, and stability path trackers.
+3. Empirical report contrasting $p=2$ (SK model) vs. $p=4$ spin-glass overlap histograms and algorithmic energy plateaus.
+
+### 15. What Should Not Be Reinvented
+- Reuse `IsingSpinGlass`, `SpinGlassThermodynamics`, `FactorGraphBP`, `SurveyPropagationKSAT`, and `MoserTardosLLL` from [`03-beyond-tda/branches/11-statistical-physics-and-random-structures/statistical_physics_and_random_structures.py`](../../03-beyond-tda/branches/11-statistical-physics-and-random-structures/statistical_physics_and_random_structures.py).
+- Do not depend on `numpy`, `scipy`, `torch`, or external scientific libraries.
+
+---
+
+<a id="assignment-18"></a>
+## Assignment 18: Equality Saturation (E-Graphs), Treewidth-Parameterized Extraction, and Polyhedral Farkas Scheduling
+
+### 1. Title
+**Deferred-Rebuilding Equality Saturation (`egg`), Treewidth-Parameterized Minimum-Cost DAG Extraction, and Affine Farkas Polyhedral Loop Scheduling**
+
+### 2. Research Area and Branch
+- **Primary Branch**: [`Branch 20 — Compilers, Polyhedral Scheduling & Equality Saturation`](../../03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/compilers_and_polyhedral.py) (`03.20`)
+- **Cross-Cutting Stage 01/02/03/04 Connections**: [`01-core-tda/linear-programming/`](../../01-core-tda/linear-programming/README.md), [`02-advanced-tda/parameterized-algorithms-and-treewidth/`](../../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md), [`03-beyond-tda/branches/06-formal-verification-and-program-logics/`](../../03-beyond-tda/branches/06-formal-verification-and-program-logics/README.md), [`03-beyond-tda/branches/21-information-retrieval-and-vector-search/`](../../03-beyond-tda/branches/21-information-retrieval-and-vector-search/ir_and_vector_search.py), [`03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/`](../../03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/scicomp_and_pde_solvers.py), and [`Level 6 Dossier 18`](../open-problems/level-6-frontier-dossiers.md#dossier-18-parameterized-complexity-of-optimal-e-graph-extraction-and-non-affine-polyhedral-compilation)
+
+### 3. Prerequisites
+- [`00-prerequisites/data-structures/`](../../00-prerequisites/data-structures/README.md): Disjoint-Set Union-Find with path compression and rank, hash consing, and directed acyclic graphs.
+- [`01-core-tda/linear-programming/`](../../01-core-tda/linear-programming/README.md): Farkas' Lemma, strong LP duality, and Integer Linear Programming (ILP).
+- [`02-advanced-tda/parameterized-algorithms-and-treewidth/`](../../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md): Tree decompositions, nice tree decompositions (Leaf, Introduce, Forget, Join bags), and fixed-parameter tractable (FPT) dynamic programming.
+
+### 4. Problem Context
+Modern optimizing compilers for machine-learning tensor graphs (XLA, MLIR, TVM) and hardware synthesis face two classic intractability walls: (1) **the phase-ordering problem** in destructive term rewriting (applying rule $A \to B$ can destroy the pattern needed for a more profitable rule $C \to D$), and (2) **polyhedral loop scheduling** across nested affine iteration spaces. Tate, Stepp, Tatlock, and Lerner (`[tate2009equality]`, POPL 2009) introduced **Equality Saturation**, storing all equivalent program terms simultaneously inside an **E-graph** (extending Nelson–Oppen congruence closure `[nelson-oppen-1979]`, `[nelson1980fast]`). Willsey et al. (`[willsey2021egg]`, POPL 2021) achieved orders-of-magnitude speedups in **`egg`** via *deferred amortized congruence rebuilding*, and Zhang et al. (`[zhang2023better]`, PLDI 2023) unified Datalog with equality saturation in **`egglog`**. However, extracting a minimum-cost **DAG** (accounting for shared common subexpressions rather than tree cost) from a saturated E-graph is **NP-hard**! Meanwhile, for loop nest parallelization and locality tiling, Feautrier (`[feautrier1992some]`, IJPP 1992) and Bondhugula et al. (`[bondhugula2008practical]`, PLDI 2008, **Pluto**) demonstrated that the **Affine Farkas Lemma** reduces universally quantified affine causality constraints $\forall (\vec{i}, \vec{j}) \in \mathcal{P}_{S \to T}: \Theta_T(\vec{j}) - \Theta_S(\vec{i}) \ge 1$ over integer polyhedra into finite linear/integer programs!
+
+### 5. Required Reading List
+1. **`[nelson1980fast]`**: Greg Nelson and Derek C. Oppen (1980). *Fast Decision Procedures Based on Congruence Closure*. Journal of the ACM (J. ACM), Vol. 27, No. 2, pp. 356–364. DOI: [`10.1145/322186.322198`](https://doi.org/10.1145/322186.322198).
+2. **`[cytron1991efficiently]`**: Ron Cytron, Jeanne Ferrante, Barry K. Rosen, Mark N. Wegman, and F. Kenneth Zadeck (1991). *Efficiently Computing Static Single Assignment Form and the Control Dependence Graph*. ACM Transactions on Programming Languages and Systems (TOPLAS), Vol. 13, No. 4, pp. 451–490. DOI: [`10.1145/115372.115320`](https://doi.org/10.1145/115372.115320).
+3. **`[chaitin1981register]`**: Gregory J. Chaitin, Marc A. Auslander, Ashok K. Chandra, John Cocke, Martin E. Hopkins, and Peter W. Markstein (1981). *Register Allocation via Coloring*. Computer Languages, Vol. 6, No. 1, pp. 47–57. DOI: [`10.1016/0096-0551(81)90048-5`](https://doi.org/10.1016/0096-0551(81)90048-5).
+4. **`[feautrier1992some]`**: Paul Feautrier (1992). *Some Efficient Solutions to the Affine Scheduling Problem, Part I: One-Dimensional Time & Part II: Multidimensional Time*. International Journal of Parallel Programming, Vol. 21, No. 5–6, pp. 313–347 & 389–420. DOI: [`10.1007/BF01407835`](https://doi.org/10.1007/BF01407835).
+5. **`[bondhugula2008practical]`**: Uday Bondhugula, Albert Hartono, J. Ramanujam, and P. Sadayappan (2008). *A Practical Automatic Polyhedral Parallelizer and Locality Optimizer*. Proceedings of the 29th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI 2008), pp. 101–113. DOI: [`10.1145/1375581.1375595`](https://doi.org/10.1145/1375581.1375595).
+6. **`[tate2009equality]`**: Ross Tate, Michael Stepp, Zachary Tatlock, and Sorin Lerner (2009). *Equality Saturation: A New Approach to Optimization*. Proceedings of the 36th Annual ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL 2009), pp. 264–276. DOI: [`10.1145/1480881.1480915`](https://doi.org/10.1145/1480881.1480915), arXiv: [`1012.1802`](https://arxiv.org/abs/1012.1802).
+7. **`[willsey2021egg]`**: Max Willsey, Chandrakana Nandi, Yisu Remy Wang, Oliver Flatt, Zachary Tatlock, and Pavel Panchekha (2021). *egg: Fast and Extensible Equality Saturation*. Proceedings of the ACM on Programming Languages (POPL 2021), Vol. 5, Article 23, pp. 1–29. DOI: [`10.1145/3434304`](https://doi.org/10.1145/3434304), arXiv: [`2004.03082`](https://arxiv.org/abs/2004.03082).
+8. **`[zhang2023better]`**: Yihong Zhang, Yisu Remy Wang, Oliver Flatt, David Cao, Philip Zucker, Eli Rosenthal, Zachary Tatlock, and Max Willsey (2023). *Better Together: Unifying Datalog and Equality Saturation*. Proceedings of the ACM on Programming Languages (PLDI 2023), Vol. 7, Article 125. DOI: [`10.1145/3591239`](https://doi.org/10.1145/3591239), arXiv: [`2304.04332`](https://arxiv.org/abs/2304.04332).
+
+### 6. Mathematical Formulation
+- **E-Graph Congruence Invariant (`[nelson1980fast]`, `[willsey2021egg]`)**: An E-graph $G = (U, M, H)$ maintains a union-find partition $U$ over E-class IDs, an E-class map $M[c]$ of E-nodes $f(c_1, \dots, c_k)$, and a hashcons table $H$. Congruence closure requires that $\mathrm{canonical}(f(c_1, \dots, c_k)) = \mathrm{canonical}(f(c'_1, \dots, c'_k))$ whenever $\mathrm{find}(c_i) = \mathrm{find}(c'_i)$ for all $i$, restored in bulk via `rebuild()` worklists after each rewrite batch.
+- **Tree-Cost vs. Sharing-Aware DAG-Cost Extraction**:
+  - *Additive Tree Cost* (solvable in polynomial time via Knuth/Bellman–Ford fixed point): $C_{\mathrm{tree}}(c) = \min_{n = f(c_1,\dots,c_k) \in M[c]} \big(\mathrm{cost}(f) + \sum_{i=1}^k C_{\mathrm{tree}}(c_i)\big)$.
+  - *Sharing-Aware DAG Cost* (NP-hard via Set Cover / Vertex Cover): Select one representative E-node $n_c \in M[c]$ for each reachable class $c \in S$ (containing root $c_{\mathrm{root}}$) such that the induced subgraph is acyclic and $\sum_{c \in S} \mathrm{cost}(n_c)$ is minimized (each shared class $c \in S$ is paid for **once**!).
+- **Affine Farkas Scheduling Lemma (`[feautrier1992some]`, `[bondhugula2008practical]`)**: Given a non-empty dependence polyhedron $\mathcal{P} = \{\vec{z} \in \mathbb{R}^p : A_k \vec{z} + b_k \ge 0 \text{ for } k \in [m]\}$, an affine schedule delay $\Delta(\vec{z}) = \Theta_T(\vec{j}) - \Theta_S(\vec{i}) - 1$ is non-negative everywhere on $\mathcal{P}$ **if and only if** there exist non-negative Farkas multipliers $\lambda_0 \ge 0, \vec{\lambda} \in \mathbb{R}_{\ge 0}^m$ such that:
+  $$\Delta(\vec{z}) \equiv \lambda_0 + \sum_{k=1}^m \lambda_k (A_k \vec{z} + b_k),$$
+  equating coefficients of each variable $z_r$ and the constant term to eliminate universal quantification $\forall \vec{z} \in \mathcal{P}$!
+
+### 7. Baseline Replication Task
+Audit and execute `EGraph`, `ENode`, `nelson_oppen_congruence_closure`, `PolyhedralDomain`, `AffineDependence`, `verify_farkas_certificate`, `synthesize_affine_schedule`, and `check_pluto_tilability` in [`03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/compilers_and_polyhedral.py`](../../03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/compilers_and_polyhedral.py):
+1. Verify `EGraph` deferred rebuilding vs. immediate rebuilding on strength-reduction rewrites (`(a * 2) / 2 -> a`, `(x << 1) == x * 2`), and construct an expression with shared sub-DAGs (e.g., `(x + y) * (x + y) + (x + y)`) where bottom-up tree-cost extraction overcounts shared nodes compared to true DAG cost!
+2. Run `synthesize_affine_schedule` and `verify_farkas_certificate` on 1D/2D loop kernels (e.g., 1D heat stencil $A[t, i] = A[t-1, i-1] + A[t-1, i] + A[t-1, i+1]$) and verify that the Farkas dual multipliers certify $\Theta(t, i) - \Theta(t-1, i \pm 1) \ge 1$.
+
+### 8. Theoretical Proof/Derivation Task
+1. **NP-Hardness & Treewidth-FPT Algorithm for Minimum-Cost E-Graph DAG Extraction (`[tate2009equality]`, `[willsey2021egg]`)**:
+   - Prove by direct polynomial-time reduction from **Minimum Set Cover** (or Vertex Cover) that finding an acyclic selection of E-nodes minimizing total deduplicated DAG cost $\sum_{c \in S} \mathrm{cost}(n_c)$ is NP-hard even on acyclic E-graphs of depth 3.
+   - Prove that if the E-class incidence graph of an acyclic E-graph has **treewidth** $\mathrm{tw} \le w$, minimum-cost DAG extraction is fixed-parameter tractable (FPT) in time $O^*(2^{O(w \log d)})$ (where $d = \max_c |M[c]|$) via dynamic programming over a nice tree decomposition tracking active class states and selected E-nodes!
+2. **Deferred Rebuilding Amortized Invariant (`[willsey2021egg]`)**: Prove formally why deferring upward parent re-canonicalization until the end of a rewrite batch preserves soundness of `find(c1) == find(c2)` during `merge`, and quantify why batch deduplication of the `worklist` reduces redundant congruence repairs from $O(R \cdot |\text{parents}|)$ to $O(|\text{unique dirty classes}|)$ per iteration.
+3. **Affine Farkas Coefficient-Matching Derivation & Pluto Tiling Hyperplane Condition (`[feautrier1992some]`, `[bondhugula2008practical]`)**: Derive the exact Farkas linear system $M \vec{\lambda} = \vec{c}_{\Theta}$ for the 2D Gauss–Seidel stencil ($S(i, j)$ depending on $S(i-1, j)$ and $S(i, j-1)$ over $1 \le i, j \le N$), solve for the minimum-latency 1D affine schedule $\Theta(i, j) = i + j - 2$, and prove why two linearly independent schedule hyperplanes $\phi_1, \phi_2$ permit valid rectangular **cache-oblivious/Pluto tiling** if and only if $\phi_k(\vec{j}) - \phi_k(\vec{i}) \ge 0$ for all dependences and $k \in \{1, 2\}$ (`[bondhugula2008practical]`).
+
+### 9. Algorithmic Implementation Task
+Build a standalone pure Python 3 stdlib module `egraph_treewidth_and_polyhedral_lab.py` (using only `fractions`, `math`, `collections`, `itertools`, `time`):
+1. `class SharingAwareEGraphExtractor`: Implements three E-graph extractors on top of `EGraph` from `compilers_and_polyhedral.py`:
+   - `extract_tree_cost_dp()`: Fast $O(|E| \log |V|)$ Knuth/Dijkstra tree-cost baseline.
+   - `extract_exact_dag_branch_and_bound()`: Exact minimum-cost deduplicated DAG extractor with cycle-freedom verification (topological ordering witness $t(c) > t(c_i)$) and lower-bound pruning.
+   - `extract_treewidth_fpt_dp(tree_decomposition)`: Exact DP over a nice tree decomposition of the E-class dependency graph for bounded-treewidth acyclic E-graphs.
+2. `class FarkasMultidimPolyhedralScheduler`: Extends `synthesize_affine_schedule` and `verify_farkas_certificate` from `compilers_and_polyhedral.py` to compute lexicographically positive **multidimensional Feautrier schedules** + **Pluto permutability bands** ($\phi_k(\vec{j}) - \phi_k(\vec{i}) \ge 0$), outputting exact `fractions.Fraction` Farkas dual witnesses $(\lambda_0, \vec{\lambda}) \ge 0$ for each schedule dimension.
+
+### 10. Experimental Protocol
+1. **Tree-Cost vs. DAG-Cost Extraction Benchmark**: Construct algebraic/polynomial and matrix-chain E-graphs containing common subexpressions (e.g., Horner vs. expanded polynomials, 2D stencil reuse, and synthetic Set-Cover gadget E-graphs with $|V| \in [10, 40]$ E-classes), comparing `extract_tree_cost_dp`, greedy common-subexpression extraction, `extract_treewidth_fpt_dp`, and `extract_exact_dag_branch_and_bound`.
+2. **Deferred vs. Immediate E-Graph Rebuilding Ablation**: Measure hashcons rebuild count and wall-clock runtime across 5–8 saturation iterations on associative/commutative/distributive rules.
+3. **Polyhedral Loop Kernel Suite**: Synthesize and verify Farkas schedules and tiling bands for (a) 1D Jacobi stencil, (b) 2D Gauss–Seidel wavefront, and (c) MatMul $(i, j, k)$ loop nests.
+
+### 11. Evaluation Metrics
+1. **DAG Cost Savings Ratio**: $1 - \mathrm{Cost}_{\mathrm{DAG}}(E_{\mathrm{exact}}) / \mathrm{Cost}_{\mathrm{DAG}}(E_{\mathrm{tree\text{-}dp}})$ measuring real deduplicated operation savings when common subexpressions are shared.
+2. **Deferred Rebuild Speedup**: Ratio of total upward `repair()` operations under immediate congruence closure vs. deferred batch `rebuild()`.
+3. **Farkas Certificate Exactness**: $100\%$ exact rational polynomial identity match $\Delta(\vec{z}) \equiv \lambda_0 + \sum_k \lambda_k (A_k \vec{z} + b_k)$ with $\lambda_k \ge 0$.
+
+### 12. Expected Failure Modes and Subtleties
+1. **Cyclic Extraction Trap in E-Graphs with Self-Equivalences**: Rewrite rules like $x \to x + 0$ create cycles inside an E-class; a DAG extractor that checks only local E-node costs without enforcing a strict topological rank $r(c) > \max_i r(c_i)$ among selected representatives can select a self-referential cycle of cost 0!
+2. **Tree-Cost Greedy Blindness to Diamond Sharing**: In a diamond E-graph where expression $A$ uses $(S, S)$ (cost 4 if shared, 7 if unshared) while expression $B$ uses $(U_1, U_2)$ (cost 6 unshared), bottom-up tree-cost DP picks $B$ ($6 < 7$) even though $A$'s true deduplicated DAG cost is $4 < 6$!
+3. **Farkas Lemma Inapplicability on Empty Dependence Polyhedra**: Farkas' Lemma holds only when the dependence domain $\mathcal{P}_{S \to T}$ is **non-empty**; applying Farkas dualization to a vacuously empty dependence polyhedron adds spurious constraints that make valid schedules appear infeasible!
+
+### 13. Extension/Generalization Question
+Analyze the theoretical complexity of unifying **Equality Saturation (E-graphs)** and **Polyhedral Affine Scheduling** in a single tensor-compiler pass, and compare how this structural barrier parallels the applied algorithmic frontiers in **Graph-Based Vector ANN (`[indyk2023worstcase]`, Branch 21)** and **High-Wavenumber Indefinite Multigrid PDE Preconditioning (`[xu2017algebraic]`, Branch 23)**: specifically, can optimal sharing-aware E-graph DAG extraction be solved in $O^*(c^{\mathrm{tw}})$ single-exponential FPT time on **cyclic** E-graphs, and how do non-affine data-dependent sparse loop bounds break the Affine Farkas Lemma ([Level 6 Dossier 18](../open-problems/level-6-frontier-dossiers.md#dossier-18-parameterized-complexity-of-optimal-e-graph-extraction-and-non-affine-polyhedral-compilation))?
+
+### 14. Expected Deliverables
+1. Complete proofs of NP-hardness of DAG E-graph extraction, treewidth-FPT DP correctness, deferred rebuilding soundness, and Affine Farkas coefficient matching.
+2. Pure Python 3 stdlib module `egraph_treewidth_and_polyhedral_lab.py` with tree-cost vs. exact DAG extraction tests, cyclic E-graph cycle-prevention tests, and rational Farkas schedule verifiers.
+3. Empirical report quantifying deduplicated DAG savings and deferred-rebuilding speedups.
+
+### 15. What Should Not Be Reinvented
+- Reuse `ENode`, `EGraph`, `nelson_oppen_congruence_closure`, `LinearInequality`, `PolyhedralDomain`, `AffineDependence`, `verify_farkas_certificate`, `solve_lp_fraction`, `synthesize_affine_schedule`, `synthesize_multidim_schedule`, and `check_pluto_tilability` from [`03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/compilers_and_polyhedral.py`](../../03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/compilers_and_polyhedral.py).
+- Do not depend on `z3`, `egglog`, `islpy`, `scipy`, or external ILP solvers.

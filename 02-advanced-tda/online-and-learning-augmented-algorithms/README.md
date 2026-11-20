@@ -54,6 +54,20 @@ In **Online Paging**, a cache of capacity $k$ serves a sequence of page requests
 
 ## 3. New Mathematical Concepts Introduced
 
+### 3.0 Symbol Table & Formal Notation
+
+| Symbol | Domain / Type | Formal Definition |
+| :--- | :--- | :--- |
+| $\sigma = \langle r_1, \dots, r_m \rangle$ | Request sequence | Online sequence of $m$ requests arriving sequentially one at a time. |
+| $\text{ALG}(\sigma), \text{OPT}(\sigma)$ | $\mathbb{R}_{\ge 0}$ | Cost incurred by online algorithm $\mathcal{A}$ vs. optimal offline clairvoyant solution. |
+| $c \ge 1, b \in \mathbb{R}$ | Constants | Competitive ratio $c$ and additive startup constant $b$ in $\text{ALG}(\sigma) \le c \cdot \text{OPT}(\sigma) + b$. |
+| $B \in \mathbb{Z}_{>0}$ | Ski rental buy cost | Ratio of purchase cost to daily rental cost ($1$/day). |
+| $y, \hat{y}, \eta$ | $\mathbb{Z}_{>0}, \mathbb{Z}_{\ge 0}$ | True ski days $y$, unverified ML prediction $\hat{y}$, and prediction error $\eta = |y - \hat{y}|$. |
+| $\lambda \in (0, 1]$ | Confidence parameter | Hyperparameter governing trust in $\hat{y}$ (small $\lambda$ = high trust, tighter consistency). |
+| $\gamma, \beta \ge 1$ | Competitive bounds | $\gamma$-consistency (ratio when $\eta = 0$) and $\beta$-robustness (worst-case ratio for all $\eta$). |
+| $k \in \mathbb{Z}_{>0}$ | Cache / server count | Cache capacity (paging) or number of mobile servers on metric space $(M, d)$. |
+| $w_t(X)$ | $\mathbb{R}_{\ge 0}$ | Work function: minimum offline cost to serve $\langle r_1, \dots, r_t \rangle$ ending in server set $X \in \binom{M}{k}$. |
+
 ### 3.1 Competitive Analysis and Adversary Models
 
 Let $\mathcal{A}$ be an online algorithm, $\sigma$ a request sequence, and $\mathcal{A}(\sigma)$ its cost.
@@ -123,6 +137,15 @@ Fix confidence hyperparameter $\lambda \in (0, 1]$.
   - Consistency ($\eta = 0$): $\max(1, 1 + \lambda) = 1 + \lambda$.
   - Robustness ($\forall \eta$): $\max(1 + \lambda, 1 + 1/\lambda) = 1 + 1/\lambda$. $\blacksquare$
 
+#### Worked Numerical Trace: Learning-Augmented Ski Rental ($B = 10, \lambda = 0.5$)
+Consistency guarantee: $1 + \lambda = 1.5$. Robustness guarantee: $1 + 1/\lambda = 3.0$.
+- **Scenario A (Optimistic prediction $\hat{y} = 15 \ge B$)**: Algorithm sets buying threshold $k = \lceil 0.5 \times 10 \rceil = 5$ (rents days $1..4$, buys on day $5$ for total cost $4 + 10 = 14$ if $y \ge 5$).
+  - If prediction is exact ($y = 15$): $\text{OPT} = 10$, $\text{ALG} = 14$, ratio $= 1.4 \le 1.5$ (consistency!).
+  - If prediction fails badly ($y = 5$, $\eta = 10$): $\text{OPT} = 5$, $\text{ALG} = 14$, ratio $= 14/5 = 2.8 \le 3.0$ (robustness!).
+- **Scenario B (Pessimistic prediction $\hat{y} = 4 < B$)**: Algorithm sets buying threshold $k = \lceil 10 / 0.5 \rceil = 20$ (rents up to day $19$, buys on day $20$).
+  - If prediction is exact ($y = 4$): $\text{OPT} = \text{ALG} = 4$, ratio $= 1.0 \le 1.5$.
+  - If prediction fails badly ($y = 19$, $\eta = 15$): $\text{OPT} = 10$, $\text{ALG} = 19$, ratio $= 1.9 \le 3.0$.
+
 ### 4.2 The Work Function Algorithm for the $k$-Server Problem
 
 In the **$k$-Server Problem**, $k$ servers reside on a metric space $(M, d)$. Requests $r_1, r_2, \dots, r_m \in M$ arrive online. To serve $r_t$, at least one server must be moved to $r_t$.
@@ -135,6 +158,22 @@ Upon arrival of $r_t$, move current configuration $X_{t-1}$ to:
 $$X_t = \arg\min_{X : r_t \in X} \big( w_t(X) + d(X_{t-1}, X) \big)$$
 
 **Theorem 4.3 (Koutsoupias & Papadimitriou, *J. ACM* 1995).** *For every metric space $M$ and every $k \ge 1$, the Work Function Algorithm is $(2k - 1)$-competitive against any adaptive offline adversary.*
+
+#### Worked Numerical Trace: WFA vs. Greedy on 3-Point Line ($M = \{0, 1, 4\}$, $k = 2$)
+Start with $k = 2$ servers at $X_0 = \{0, 4\}$ and serve alternating requests $\sigma = \langle 1, 0, 1, 0, 1, 0, \dots \rangle$.
+- **Greedy Nearest-Server Trap**: At $r_1 = 1$, Greedy moves server $0 \to 1$ (cost $1$); at $r_2 = 0$, moves $1 \to 0$ (cost $1$), paying **$2m$** over $2m$ requests while $\text{OPT}$ moves $4 \to 1$ once for total cost **$3$** (unbounded competitive ratio!).
+- **WFA State Evolution**:
+  - Initially $w_0(\{0,4\}) = 0$, $w_0(\{0,1\}) = 3$, $w_0(\{1,4\}) = 1$.
+  - $r_1 = 1$: $w_1(\{0,1\}) = 3$, $w_1(\{1,4\}) = 1$. Comparing WFA objectives from $X_0 = \{0,4\}$: $\{0,1\}$ scores $3 + 3 = 6$ vs. $\{1,4\}$ scores $1 + 1 = 2$, so WFA moves to $X_1 = \{1,4\}$ (cost $1$).
+  - $r_2 = 0$: $w_2(\{0,1\}) = 3$, $w_2(\{0,4\}) = 2$. From $\{1,4\}$, $\{0,4\}$ scores $2 + 1 = 3 < 3 + 3$, so $X_2 = \{0,4\}$ (cost $1$).
+  - By $r_5 = 1$, $w_5(\{1,4\}) = 5$ while $w_5(\{0,1\}) = 3$, so $\{0,1\}$ scores $3 + 3 = 6 \le 5 + 1 = 6$: WFA pays $3$ once to enter $\{0,1\}$ and incurs **$0$ cost** on all subsequent $(0,1)$ requests!
+
+### 4.3 Rigorous Lower Bound Proofs (Paging & Learning-Augmented Pareto Frontier)
+
+1. **Proof of Deterministic Paging Lower Bound (Sleator & Tarjan, 1985)**: Let the slow memory contain $k + 1$ pages $\{p_1, \dots, p_{k+1}\}$ and let $\mathcal{A}$ be any deterministic online algorithm with cache size $k$. Construct an adversarial sequence $\sigma = \langle r_1, \dots, r_m \rangle$ where $r_1 = p_1$ and at each step $t \ge 2$, the adversary requests the unique page $r_t \in \{p_1, \dots, p_{k+1}\}$ that is **currently absent** from $\mathcal{A}$'s cache (known deterministically from $\mathcal{A}$'s state). Thus $\mathcal{A}$ faults on every single request: $\mathcal{A}(\sigma) = m$. Meanwhile, Belady's offline MIN algorithm (evicting the page requested furthest in the future) keeps the $k-1$ pages requested next inside the cache; after each fault, at least $k$ distinct pages (the current page plus $k-1$ cached pages) must appear before the evicted page is requested again, so Belady faults at most once every $k$ steps: $\text{OPT}(\sigma) \le \lceil m/k \rceil$. Hence $\lim_{m \to \infty} \mathcal{A}(\sigma) / \text{OPT}(\sigma) \ge k$. $\blacksquare$
+
+2. **Proof of Learning-Augmented Ski Rental Pareto Lower Bound**: Let $\mathcal{A}$ be any deterministic learning-augmented ski rental algorithm achieving $\gamma$-consistency. Feed $\mathcal{A}$ the optimistic prediction $\hat{y} = M \gg B$, where an exact prediction would yield $\text{OPT}(M) = B$. If $\mathcal{A}$ never buys before day $B$, it would pay at least $M \gg \gamma B$ when $y = M$, violating $\gamma$-consistency; hence $\mathcal{A}$ must commit to buying on some day $k$ satisfying $(k - 1 + B) / B \le \gamma$, i.e., $k - 1 \le (\gamma - 1) B$, so $k \le (\gamma - 1) B + 1$. Now an adversary sets the true number of ski days to $y = k$ (making the prediction erroneous). Then $\text{OPT}(y) = \min(k, B) \le k$, while $\mathcal{A}$ buys on day $k$ and pays $(k - 1) + B$. Therefore, the robustness ratio satisfies:
+   $$\beta \ge \frac{k - 1 + B}{k} = 1 + \frac{B - 1}{k} \ge 1 + \frac{B - 1}{(\gamma - 1)B + 1} \xrightarrow{B \to \infty} 1 + \frac{1}{\gamma - 1} = \frac{\gamma}{\gamma - 1}. \quad \blacksquare$$
 
 ---
 
@@ -166,6 +205,13 @@ $$X_t = \arg\min_{X : r_t \in X} \big( w_t(X) + d(X_{t-1}, X) \big)$$
 1. **The Consistency-Robustness Pareto Barrier**: It is impossible to achieve simultaneously $\gamma = 1$ consistency and $\beta = 1$ robustness. For ski rental, any algorithm with consistency $\gamma < \frac{e}{e-1}$ must have robustness $\beta \to \infty$ as $\gamma \to 1$.
 2. **State Space Explosion in WFA**: Evaluating the work function $w_t(X)$ requires maintaining values over all $\binom{n}{k}$ server configurations, making exact WFA exponential in $k$ unless metric spaces have tree structure.
 3. **Prediction Spoofing and Adversarial Drift**: If an adversary knows the algorithm's confidence parameter $\lambda$, they can inject subtle errors $\eta \approx B$ that trigger worst-case transitions while appearing benign.
+4. **Belady's Anomaly Counterexample (Non-Monotonicity of FIFO Paging)**: Increasing cache capacity $k$ can strictly *increase* page faults under non-stack policies like FIFO. On the 12-request sequence $\sigma = \langle 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 \rangle$:
+   - With $k = 3$: FIFO incurs **$9$ faults** (`1,2,3,4,1,2,5,3,4` miss; only positions 8, 9, 12 hit).
+   - With $k = 4$: FIFO incurs **$10$ faults** (`1,2,3,4,5,1,2,3,4,5` miss; only positions 5, 6 hit)!
+   In contrast, stack algorithms like LRU satisfy the inclusion property and never suffer Belady's Anomaly.
+
+### Reference Implementation Correspondence ([`algorithm.py`](algorithm.py))
+The companion module implements deterministic/randomized/learning-augmented Ski Rental, LRU/FIFO/Marker/Belady-MIN paging simulators, and the Work Function Algorithm (WFA) for $k$-server.
 
 ---
 
@@ -186,7 +232,7 @@ $$X_t = \arg\min_{X : r_t \in X} \big( w_t(X) + d(X_{t-1}, X) \big)$$
 
 - **Online Convex Optimization ([`03-beyond-tda/other-fields/online-convex-optimization-and-mirror-descent.md`](../../03-beyond-tda/other-fields/online-convex-optimization-and-mirror-descent.md))**: The continuous analogue of competitive analysis is regret minimization; Follow-the-Perturbed-Leader and Mirror Descent bridge online algorithms with no-regret learning.
 - **Metric Embeddings ([`02-advanced-tda/metric-embeddings-bourgain-and-frt/`](../metric-embeddings-bourgain-and-frt/README.md))**: Fakcharoenphol–Rao–Talwar (FRT) tree embeddings reduce $k$-server on arbitrary metrics to hierarchically separated trees (HSTs).
-- **Algorithmic Game Theory ([`03-beyond-tda/algorithmic-game-theory/`](../../03-beyond-tda/algorithmic-game-theory/README.md))**: Multiplicative Weights online updates converge to Coarse Correlated Equilibria in repeated games.
+- **Algorithmic Game Theory ([`03-beyond-tda/branches/02-algorithmic-game-theory/`](../../03-beyond-tda/branches/02-algorithmic-game-theory/README.md))**: Multiplicative Weights online updates converge to Coarse Correlated Equilibria in repeated games.
 
 ---
 

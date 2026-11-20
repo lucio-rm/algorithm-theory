@@ -1,7 +1,7 @@
 # Randomized Numerical Linear Algebra — Standardized Exercise Set (`problems.md`)
 
 **Branch**: `03-beyond-tda/branches/15-randomized-numerical-linear-algebra`  
-**Companion Implementation**: `../randomized_nla.py`  
+**Companion Implementation**: `../randomized_linear_algebra.py`  
 **Distribution**: Exactly 7 problems across the 7-tier pedagogical scale (`Level 0`: 1, `Level 1`: 1, `Level 2`: 1, `Level 3`: 1, `Level 4`: 1, `Level 5`: 1, `Level 6`: 1).  
 **Instructions**: Attempt each problem independently and record derivations in `workspace/my-solutions/03-beyond-tda/` before consulting [`hints.md`](hints.md) and [`solutions.md`](solutions.md).
 
@@ -68,7 +68,7 @@
      - **Stage 2**: Form the thin projected matrix $B = Q^T A \in \mathbb{R}^{l \times n}$, compute its exact compact SVD $B = \tilde{U} \Sigma V^T$, and set $U = Q \tilde{U}$ to obtain the approximate rank-$k$ factorization $A \approx U_k \Sigma_k V_k^T$.
   2. Analyze the role of subspace power iterations $Y = (A A^T)^q A \Omega$. Show that if the singular values of $A$ are $\sigma_1 \ge \sigma_2 \ge \dots$, power iteration amplifies the ratio between the $j$-th and $(k+1)$-th singular values by $(\sigma_j / \sigma_{k+1})^{2q+1}$, isolating the top eigenspace when spectral decay is slow.
   3. Derive the computational complexity of Randomized SVD in terms of $m, n, k, p, q$, contrasting it with the $O(m n \min(m, n))$ cost of classical Golub-Kahan bidiagonalization.
-  4. Implement `RandomizedSVD` (or utilize `randomized_nla.RandomizedSVD`) with $k=2, p=4, q=2$ in Python on a synthetic low-rank matrix, and verify that the reconstruction relative Frobenius error is strictly less than $10^{-4}$.
+  4. Implement `RandomizedSVD` (or utilize `randomized_linear_algebra.RandomizedSVD`) with $k=2, p=4, q=2$ in Python on a synthetic low-rank matrix, and verify that the reconstruction relative Frobenius error is strictly less than $10^{-4}$.
 
 ---
 

@@ -42,10 +42,10 @@ LEGACY_CSS = r"""
 
     .stage-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(440px, 1fr));
-      gap: 2rem;
+      grid-template-columns: repeat(5, minmax(320px, 1fr));
+      gap: 1.4rem;
       position: relative;
-      min-width: 2350px;
+      min-width: 1680px;
       transition: all 0.25s ease;
     }
 
@@ -461,81 +461,8 @@ LEGACY_CSS = r"""
 """
 
 LEGACY_HTML = r"""
-    <!-- ==================== VIEW B: THE STUDY ROADMAP ==================== -->
-    <section id="view-roadmap" class="view-section" aria-label="View B: The Study Roadmap">
-      <div class="epistemic-banner">
-        <div>
-          <strong>Interactive Conceptual Dependency Graph (Stages 00 → 04):</strong>
-          Click any module card to highlight its <span style="color:var(--accent-amber);font-weight:600;">upstream prerequisites</span> and <span style="color:var(--accent-emerald);font-weight:600;">unlocked downstream topics</span>, inspect required mathematics and papers, check off mastery exercises, and launch its Theory, Exercises, Python code, or HTML Slides.
-        </div>
-        <button class="nav-pill" style="border-color:var(--accent-primary);color:var(--accent-primary);" onclick="openDrawer('roadmap-inspector')">[§ Inspector]</button>
-      </div>
-
-      <div class="filter-toolbar">
-        <div class="filter-group">
-          <label for="roadmap-category-select">Curriculum Line</label>
-          <select id="roadmap-category-select" class="filter-select" onchange="renderRoadmap()">
-            <option value="all">Unified (Central Spine + Multiverse Nexus)</option>
-            <option value="spine">Central Spine Only (FIUBA / Classical TDA Core)</option>
-            <option value="multiverse">Multiverse Radiations Only (Frontier Disciplines)</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="roadmap-track-select">Specialization Pathway</label>
-          <select id="roadmap-track-select" class="filter-select" onchange="renderRoadmap()">
-            <option value="all">Complete Master Curriculum (Recommended Sequence #1 → #36)</option>
-            <option value="graphs-flows">Graph Algorithms &amp; Continuous/Combinatorial Optimization</option>
-            <option value="complexity-lowerbounds">Computational, Fine-Grained &amp; Structural Complexity</option>
-            <option value="approx-convex">Approximation, Polyhedral Hierarchies &amp; Submodularity</option>
-            <option value="randomized-sublinear">Randomized, Streaming, Sketching &amp; Sublinear Algorithms</option>
-            <option value="games-online">Algorithmic Game Theory, Online Learning &amp; Privacy</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="roadmap-stage-select">Filter by Stage</label>
-          <select id="roadmap-stage-select" class="filter-select" onchange="renderRoadmap()">
-            <option value="all">All 5 Curriculum Stages</option>
-            <option value="00-prerequisites">Stage 00: Prerequisites &amp; Foundations</option>
-            <option value="01-core-tda">Stage 01: Core Theory of Algorithms</option>
-            <option value="02-advanced-tda">Stage 02: Advanced TDA &amp; Mastery</option>
-            <option value="03-beyond-tda">Stage 03: Beyond TDA &amp; Neighboring Fields</option>
-            <option value="04-research-frontier">Stage 04: Research Frontier &amp; PhD Preparation</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="roadmap-search-input">Search Concepts, Theorems, or Algorithms</label>
-          <input id="roadmap-search-input" type="text" class="filter-input" placeholder="e.g., Dijkstra, Duality, Treewidth, Chernoff, SETH..." oninput="renderRoadmap()" />
-        </div>
-      </div>
-
-      <div class="roadmap-canvas-wrapper">
-        <div class="dag-legend">
-          <div class="legend-item"><span class="legend-dot" style="background:var(--accent-primary);"></span> Selected Topic</div>
-          <div class="legend-item"><span class="legend-dot" style="background:var(--accent-amber);"></span> Required Prerequisite (Learn First)</div>
-          <div class="legend-item"><span class="legend-dot" style="background:var(--accent-emerald);"></span> Unlocked Downstream Topic</div>
-        </div>
-        <div class="roadmap-dag-container" style="position:relative;width:100%;min-height:560px;">
-          <svg id="roadmap-dag-arrows-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible;">
-            <defs>
-              <marker id="dag-arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="rgba(148, 163, 184, 0.35)" />
-              </marker>
-              <marker id="dag-arrow-prereq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 9 5 L 0 9 z" fill="#f59e0b" />
-              </marker>
-              <marker id="dag-arrow-unlock" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981" />
-              </marker>
-            </defs>
-            <g id="dag-arrows-layer"></g>
-          </svg>
-          <div id="roadmap-stage-columns" class="stage-grid" style="position:relative;z-index:3;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW A: THE ALGORITHMIC TIMELINE ==================== -->
-    <section id="view-timeline" class="view-section" aria-label="View A: The Algorithmic Timeline">
+    <!-- ==================== VIEW C: THE ALGORITHMIC TIMELINE ==================== -->
+    <section id="view-timeline" class="view-section" aria-label="View C: The Algorithmic Timeline">
       <div class="epistemic-banner">
         <div>
           <strong>Source-Backed Historical &amp; Contemporary Corpus (c. 300 BCE — November 3, 2026):</strong>
@@ -608,11 +535,7 @@ LEGACY_HTML = r"""
 
 """
 
-LEGACY_JS = r"""    function getNodeById(id) {
-      return STUDY_PATH_DATA.nodes.find(n => n.id === id);
-    }
-
-    function computeTopologicalAncestors(nodeId) {
+LEGACY_JS = r"""    function computeTopologicalAncestors(nodeId) {
       const ancestors = [];
       const visited = new Set();
       function dfs(currId) {
@@ -645,9 +568,6 @@ LEGACY_JS = r"""    function getNodeById(id) {
       svg.setAttribute('width', sWidth);
       svg.setAttribute('height', sHeight);
       svg.setAttribute('viewBox', `0 0 ${sWidth} ${sHeight}`);
-
-      const prereqSet = new Set(activeNode.prerequisites || []);
-      const unlockSet = new Set(activeNode.unlocks || []);
 
       const edgesToDraw = [];
 
@@ -710,257 +630,8 @@ LEGACY_JS = r"""    function getNodeById(id) {
       });
     }
 
-    function renderRoadmap() {
-      const track = document.getElementById('roadmap-track-select').value;
-      const stageFilter = document.getElementById('roadmap-stage-select').value;
-      const categorySelect = document.getElementById('roadmap-category-select');
-      const categoryFilter = categorySelect ? categorySelect.value : 'all';
-      const query = document.getElementById('roadmap-search-input').value.trim().toLowerCase();
-
-      const stages = [
-        { key: '00-prerequisites', title: 'Layer 0: Axiomatic Foundations', subtitle: 'Discrete Math, Proof Invariants & Graphs' },
-        { key: '01-core-tda', title: 'Layer 1: Classical Paradigms (Core TDA)', subtitle: 'The 9 Classical Algorithmic Pillars' },
-        { key: '02-advanced-tda', title: 'Layer 2: Advanced TDA & Hierarchies', subtitle: 'Graduate Extensions & Polyhedral Bounds' },
-        { key: '03-beyond-tda', title: 'Layer 3: Multiverse Nexus Disciplines', subtitle: 'Games, Physics, Optimization & Proof Complexity' },
-        { key: '04-research-frontier', title: 'Layer 4: Doctoral Frontier & Open Barriers', subtitle: '2022–2026 Frontier Breakthroughs & Unresolved Challenges' }
-      ];
-
-      const activeNode = getNodeById(selectedNodeId) || STUDY_PATH_DATA.nodes[0];
-      const prereqSet = new Set(activeNode.prerequisites || []);
-      const unlockSet = new Set(activeNode.unlocks || []);
-
-      const container = document.getElementById('roadmap-stage-columns');
-      container.innerHTML = '';
-      if (stageFilter !== 'all') {
-        container.classList.add('single-stage');
-      } else {
-        container.classList.remove('single-stage');
-      }
-
-      stages.forEach(st => {
-        if (stageFilter !== 'all' && stageFilter !== st.key) return;
-
-        if (categoryFilter === 'spine' && (st.key === '02-advanced-tda' || st.key === '03-beyond-tda' || st.key === '04-research-frontier')) return;
-        if (categoryFilter === 'multiverse' && (st.key === '00-prerequisites' || st.key === '01-core-tda')) return;
-
-        const stageNodes = STUDY_PATH_DATA.nodes
-          .filter(n => n.stage === st.key)
-          .sort((a, b) => a.recommendedOrder - b.recommendedOrder);
-
-        const col = document.createElement('div');
-        col.className = 'stage-column';
-        col.innerHTML = `
-          <div class="stage-col-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
-            <div>
-              <h3>${st.title}</h3>
-              <span>${st.subtitle}</span>
-            </div>
-            <span class="directory-counter-pill" style="font-size:0.7rem;padding:0.2rem 0.55rem;white-space:nowrap;">${stageNodes.length} Topics</span>
-          </div>
-        `;
-
-        const colBody = document.createElement('div');
-        colBody.className = 'stage-column-body';
-
-        stageNodes.forEach(node => {
-          const inTrack = track === 'all' || (node.tracks && node.tracks.includes(track));
-          const haystack = [
-            node.code, node.title, node.whyLearnFirst,
-            ...(node.mathRequired || []), ...(node.recommendedReadings || [])
-          ].join(' ').toLowerCase();
-          const matchesQuery = !query || haystack.includes(query);
-
-          const card = document.createElement('div');
-          let classes = ['roadmap-node'];
-          if (node.id === activeNode.id) classes.push('selected');
-          else if (prereqSet.has(node.id)) classes.push('prereq-highlight');
-          else if (unlockSet.has(node.id)) classes.push('unlock-highlight');
-          if (!inTrack || !matchesQuery) classes.push('dimmed');
-
-          card.className = classes.join(' ');
-          card.setAttribute('data-node-id', node.id);
-          card.onclick = () => selectRoadmapNode(node.id);
-          
-          const rarityBadge = node.rarityScore >= 5 ? '[Lv 5 · Frontier]' :
-                              node.rarityScore === 4 ? '[Lv 4 · Nexus]' :
-                              node.rarityScore === 3 ? '[Lv 3 · Masters]' :
-                              node.rarityScore === 2 ? '[Lv 2 · Core]' : '[Lv 0 · Basic]';
-
-          const quickLinks = [];
-          if (node.resources) {
-            if (node.resources.theory) quickLinks.push(`<a href="${node.resources.theory}" class="quick-link-pill" target="_blank" onclick="event.stopPropagation()">[Theory]</a>`);
-            if (node.resources.problems) quickLinks.push(`<a href="${node.resources.problems}" class="quick-link-pill" target="_blank" onclick="event.stopPropagation()">[15 Ex]</a>`);
-            if (node.resources.solutions) quickLinks.push(`<a href="${node.resources.solutions}" class="quick-link-pill" target="_blank" onclick="event.stopPropagation()">[Sol]</a>`);
-            if (node.resources.python) quickLinks.push(`<a href="${node.resources.python}" class="quick-link-pill" target="_blank" onclick="event.stopPropagation()">[Python]</a>`);
-            if (node.resources.slides) quickLinks.push(`<a href="${node.resources.slides}" class="quick-link-pill pill-slides" target="_blank" onclick="event.stopPropagation()">[Slides]</a>`);
-          }
-
-          card.innerHTML = `
-            <div class="node-top">
-              <span class="node-code">${node.code}</span>
-              <span class="node-order">${rarityBadge}</span>
-            </div>
-            <div class="node-title">${node.title}</div>
-            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.25rem;">
-              Step #${node.recommendedOrder} · ${node.prerequisites ? node.prerequisites.length : 0} prereqs
-            </div>
-            ${quickLinks.length > 0 ? `<div class="card-quick-links">${quickLinks.join('')}</div>` : ''}
-          `;
-          colBody.appendChild(card);
-        });
-
-        col.appendChild(colBody);
-        container.appendChild(col);
-      });
-
-      renderRoadmapInspector(activeNode);
-
-      requestAnimationFrame(() => {
-        renderDagEdges(activeNode);
-      });
-    }
-
-    function selectRoadmapNode(nodeId) {
-      selectedNodeId = nodeId;
-      const activeNode = getNodeById(nodeId);
-      renderRoadmap();
-      if (activeNode) {
-        renderRoadmapInspector(activeNode);
-        openDrawer('roadmap-inspector');
-      }
-    }
-
-    function renderRoadmapInspector(node) {
-      const panel = document.getElementById('roadmap-inspector-content');
-      if (!panel) return;
-
-      const nextNode = node.nextRecommended ? getNodeById(node.nextRecommended) : null;
-
-      const prereqPills = (node.prerequisites || []).length
-        ? node.prerequisites.map(pid => {
-            const p = getNodeById(pid);
-            return p ? `<span class="node-pill" onclick="selectRoadmapNode('${p.id}')">← ${p.code} ${p.title}</span>` : '';
-          }).join('')
-        : '<span class="tag-chip">Axiomatic Entry Point — No Prior Repository Module Required</span>';
-
-      const unlockPills = (node.unlocks || []).length
-        ? node.unlocks.map(uid => {
-            const u = getNodeById(uid);
-            return u ? `<span class="node-pill" onclick="selectRoadmapNode('${u.id}')">→ ${u.code} ${u.title}</span>` : '';
-          }).join('')
-        : '<span class="tag-chip">Capstone Research Horizon</span>';
-
-      const parallelPills = (node.parallelWith || []).length
-        ? node.parallelWith.map(pid => {
-            const p = getNodeById(pid);
-            return p ? `<span class="node-pill" onclick="selectRoadmapNode('${p.id}')">‖ ${p.code} ${p.title}</span>` : '';
-          }).join('')
-        : '<span class="tag-chip">Direct sequential prerequisite</span>';
-
-      const ancestors = computeTopologicalAncestors(node.id);
-      const ancestorChainHtml = ancestors.length
-        ? ancestors.map(aid => {
-            const a = getNodeById(aid);
-            return a ? `<span class="node-pill" onclick="selectRoadmapNode('${a.id}')">${a.code}</span>` : '';
-          }).join(' <span style="color:var(--text-muted);font-size:0.75rem;">→</span> ')
-        : '<span class="tag-chip">Foundational Root (Zero Ancestors)</span>';
-
-      const checklistHtml = (node.practiceBeforeAdvancing || []).map((item, idx) => {
-        const storageKey = `tda-check-${node.id}-${idx}`;
-        let checked = false;
-        try { checked = localStorage.getItem(storageKey) === '1'; } catch (e) {}
-        return `
-          <li>
-            <input type="checkbox" id="${storageKey}" ${checked ? 'checked' : ''}
-              onchange="try { localStorage.setItem('${storageKey}', this.checked ? '1' : '0'); } catch(e){}" />
-            <label for="${storageKey}">${item}</label>
-          </li>
-        `;
-      }).join('');
-
-      const stars = '◆'.repeat(node.rarityScore || 3) + '◇'.repeat(5 - (node.rarityScore || 3));
-
-      panel.innerHTML = `
-        <div class="milestone-header">
-          <span class="year-badge">${node.code} · ${node.stageLabel}</span>
-          <span class="tag-chip">Recommended Step #${node.recommendedOrder} / 41</span>
-        </div>
-        <h2 style="font-size:1.15rem;margin:0.35rem 0;">${node.title}</h2>
-
-        <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;margin:0.75rem 0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-            <strong style="color:var(--accent-primary);font-size:0.85rem;">${node.layerTitle || 'Theory of Algorithms Stratum'}</strong>
-            <span style="color:#f59e0b;letter-spacing:1px;font-size:0.85rem;">${stars}</span>
-          </div>
-          <div style="font-size:0.78rem;color:var(--text-secondary);">${node.rarity || 'Core Mathematical Curriculum'}</div>
-        </div>
-
-        <div class="resource-grid">
-          <a class="resource-link-btn" href="${node.resources.readme}">[DOC] Overview</a>
-          <a class="resource-link-btn" href="${node.resources.theory}">[THM] Theory &amp; Proofs</a>
-          <a class="resource-link-btn" href="${node.resources.problems}">[EX] Problems (Lv 0–5)</a>
-          <a class="resource-link-btn" href="${node.resources.solutions}">[SOL] Solutions</a>
-          <a class="resource-link-btn" href="${node.resources.python}">[PY] Python Code</a>
-          <a class="resource-link-btn" href="${node.resources.slides}">[SLI] HTML Slides</a>
-          ${(node.resources.modularSlides || []).map((ms, i) => `
-            <a class="resource-link-btn" href="${ms.path}" title="${ms.title}">[SLI-${String.fromCharCode(65 + i)}] Part ${String.fromCharCode(65 + i)} Slides</a>
-          `).join('')}
-        </div>
-
-        <div class="inspector-section" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border-color);">
-          <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">Why Learn This Here?</h4>
-          <p style="font-size:0.86rem;color:var(--text-secondary);">${node.whyLearnFirst}</p>
-        </div>
-
-        <div class="inspector-section" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border-color);">
-          <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">Topological Ancestor Trail (Full Correlative Path)</h4>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;margin-top:0.35rem;">
-            ${ancestorChainHtml}
-          </div>
-        </div>
-
-        <div class="inspector-section" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border-color);">
-          <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">Direct Upstream Prerequisites</h4>
-          <div class="pill-list">${prereqPills}</div>
-        </div>
-
-        <div class="inspector-section" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border-color);">
-          <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">Downstream Concepts Unlocked</h4>
-          <div class="pill-list">${unlockPills}</div>
-        </div>
-
-        <div class="inspector-section" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border-color);">
-          <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">Next Step &amp; Parallel Study</h4>
-          <p style="margin-bottom:0.35rem;font-size:0.82rem;color:var(--text-secondary);">
-            <strong>Immediate Next:</strong>
-            ${nextNode ? `<a href="javascript:void(0)" onclick="selectRoadmapNode('${nextNode.id}')">${nextNode.code} — ${nextNode.title}</a>` : 'Research Frontier Exploration'}
-          </p>
-          <div class="pill-list">${parallelPills}</div>
-        </div>
-
-        <div class="inspector-section" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border-color);">
-          <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">Required Mathematical Machinery</h4>
-          <div class="pill-list">
-            ${(node.mathRequired || []).map(m => `<span class="tag-chip">${m}</span>`).join('')}
-          </div>
-        </div>
-
-        <div class="inspector-section" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border-color);">
-          <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">What to Practice Before Advancing (Mastery Checklist)</h4>
-          <ul class="checklist-ul">${checklistHtml}</ul>
-        </div>
-
-        <div class="inspector-section" style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border-color);">
-          <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">Canonical Books &amp; Papers for This Level</h4>
-          <ul class="checklist-ul">
-            ${(node.recommendedReadings || []).map(r => `<li>• <span>${r}</span></li>`).join('')}
-          </ul>
-        </div>
-      `;
-    }
-
     /* ==========================================================================
-       VIEW A: TIMELINE & EPOCH RIBBON
+       VIEW C: TIMELINE & EPOCH RIBBON
        ========================================================================== */
     function renderEpochRibbon() {
       const ribbonEl = document.getElementById('timeline-epoch-ribbon');

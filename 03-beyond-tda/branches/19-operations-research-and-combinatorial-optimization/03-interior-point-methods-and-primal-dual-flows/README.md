@@ -1,7 +1,7 @@
 # Sub-Branch 19.3: Interior Point Methods and Primal-Dual Flows
 
-> **Parent Treatise**: [Branch 19 Monograph](../../19-operations-research-and-combinatorial-optimization.md) | [Branch Folder](../README.md)  
-> **Companion Modules**: [`submodular_optimization.py`](../submodular_optimization.py) (`PrimalDualInteriorPoint`)  
+> **Parent Treatise**: [Branch 19 Monograph](../README.md)  
+> **Companion Module**: [`combinatorial_optimization.py`](../combinatorial_optimization.py) (`solve_lp_interior_point`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 6, 7) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 
 ---

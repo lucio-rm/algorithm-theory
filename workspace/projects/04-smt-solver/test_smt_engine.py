@@ -7,6 +7,8 @@ Validates:
 2. Infeasible linear systems (detecting UNSAT certificates via Simplex)
 3. Mixed Boolean-LRA combinations (DPLL(T) theory lemma learning)
 4. Unsatisfiable SMT formulas where theory conflicts refute all propositional models
+5. Standalone CDCL empty-clause, repeated-literal, auto-grow, and contradictory-unit handling
+6. Exact Farkas dual certificates narrowing conflict cores on infeasible LRA systems
 """
 
 from fractions import Fraction
@@ -15,7 +17,13 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from smt_engine import DPLLTSmtSolver, ExactRationalSimplexLRA, LinearConstraint
+from smt_engine import (
+    CDCLSatSolver,
+    DPLLTSmtSolver,
+    ExactRationalSimplexLRA,
+    LinearConstraint,
+    verify_farkas_certificate,
+)
 
 
 class TestSMTEngine(unittest.TestCase):
@@ -31,7 +39,7 @@ class TestSMTEngine(unittest.TestCase):
         is_sat, model, _ = simplex.check_feasibility()
         self.assertTrue(is_sat, "Feasible polyhedron falsely reported UNSAT.")
         self.assertIsNotNone(model)
-        # Verify model satisfies constraints
+        self.assertIsNone(simplex.last_farkas_dual)
         x, y = model["x"], model["y"]
         self.assertLessEqual(2 * x + y, Fraction(4))
         self.assertLessEqual(x - y, Fraction(1))
@@ -46,6 +54,7 @@ class TestSMTEngine(unittest.TestCase):
         simplex = ExactRationalSimplexLRA([c1, c2])
         is_sat, model, conflict = simplex.check_feasibility()
         self.assertFalse(is_sat, "Infeasible system falsely reported SAT.")
+        self.assertIsNone(model)
         self.assertIn(1, conflict)
         self.assertIn(2, conflict)
 
@@ -56,18 +65,12 @@ class TestSMTEngine(unittest.TestCase):
         So propositional solver must pick x <= 1, satisfying with e.g. x=0, y=0.
         """
         smt = DPLLTSmtSolver()
-        # Atom 1: x <= 1
         smt.add_linear_constraint(1, {"x": 1}, "<=", 1)
-        # Atom 2: y >= 3
         smt.add_linear_constraint(2, {"y": 1}, ">=", 3)
-        # Atom 3: x + y <= 2
         smt.add_linear_constraint(3, {"x": 1, "y": 1}, "<=", 2)
-        # Atom 4: x >= 0
         smt.add_linear_constraint(4, {"x": 1}, ">=", 0)
-        # Atom 5: y >= 0
         smt.add_linear_constraint(5, {"y": 1}, ">=", 0)
 
-        # Clauses: (1 or 2) and (3) and (4) and (5)
         smt.add_clause([1, 2])
         smt.add_clause([3])
         smt.add_clause([4])
@@ -80,7 +83,6 @@ class TestSMTEngine(unittest.TestCase):
         self.assertLessEqual(x + y, Fraction(2))
         self.assertGreaterEqual(x, Fraction(0))
         self.assertGreaterEqual(y, Fraction(0))
-        # At least one of x <= 1 or y >= 3 must hold
         self.assertTrue(x <= Fraction(1) or y >= Fraction(3))
 
     def test_smt_dpll_t_unsatisfiable(self):
@@ -103,6 +105,61 @@ class TestSMTEngine(unittest.TestCase):
 
         is_sat, _, _ = smt.solve()
         self.assertFalse(is_sat, "Unsatisfiable SMT formula falsely reported SAT.")
+
+    def test_empty_clause_and_contradictory_units(self):
+        """Verify empty clauses return UNSAT, contradictory units fail, and duplicates/auto-grow work."""
+        sat_empty = CDCLSatSolver(num_vars=0, clauses=[[]])
+        is_sat, model = sat_empty.solve()
+        self.assertFalse(is_sat, "Empty clause [] must be UNSAT.")
+        self.assertIsNone(model)
+
+        sat_units = CDCLSatSolver(num_vars=1, clauses=[[1], [-1]])
+        is_sat_u, model_u = sat_units.solve()
+        self.assertFalse(is_sat_u, "Contradictory unit clauses [1], [-1] must be UNSAT.")
+        self.assertIsNone(model_u)
+
+        # Repeated literals within clause + variable ID > num_vars auto-grow
+        sat_dedup = CDCLSatSolver(num_vars=1, clauses=[[1, 1], [-1, 3, 3], [-3, 4]])
+        is_sat_d, model_d = sat_dedup.solve()
+        self.assertTrue(is_sat_d)
+        self.assertIsNotNone(model_d)
+        self.assertTrue(model_d[1])
+        self.assertTrue(model_d[3])
+        self.assertTrue(model_d[4])
+
+        smt_empty = DPLLTSmtSolver()
+        smt_empty.add_clause([])
+        self.assertEqual(smt_empty.solve(), (False, None, []))
+
+        smt_contra = DPLLTSmtSolver()
+        smt_contra.add_clause([1])
+        smt_contra.add_clause([-1])
+        self.assertEqual(smt_contra.solve(), (False, None, []))
+
+    def test_farkas_dual_certificate_infeasible_system(self):
+        """Verify Farkas dual certificate satisfies y >= 0, y^T A = 0, y^T b < 0 and narrows conflict."""
+        # Core infeasibility on x, y: (1) x + y <= 1, (2) x >= 2, (3) y >= 2
+        # Uninvolved redundant constraints on z: (4) z <= 10, (5) z >= 0
+        constraints = [
+            LinearConstraint.create(1, {"x": 1, "y": 1}, "<=", 1),
+            LinearConstraint.create(2, {"x": 1}, ">=", 2),
+            LinearConstraint.create(3, {"y": 1}, ">=", 2),
+            LinearConstraint.create(4, {"z": 1}, "<=", 10),
+            LinearConstraint.create(5, {"z": 1}, ">=", 0),
+        ]
+
+        simplex = ExactRationalSimplexLRA(constraints)
+        is_sat, model, conflict = simplex.check_feasibility()
+        self.assertFalse(is_sat)
+        self.assertIsNone(model)
+        self.assertIsNotNone(simplex.last_farkas_dual)
+        self.assertTrue(
+            verify_farkas_certificate(constraints, simplex.last_farkas_dual),
+            "Extracted Farkas dual failed exact y >= 0, y^T A = 0, y^T b < 0 check.",
+        )
+        self.assertEqual(set(conflict), {1, 2, 3})
+        self.assertNotIn(4, conflict)
+        self.assertNotIn(5, conflict)
 
 
 if __name__ == "__main__":

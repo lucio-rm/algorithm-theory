@@ -1,6 +1,6 @@
 # Project 08: Worst-Case Optimal Join (WCOJ) Triangle & Cyclic Query Engine (`08-wcoj-triangle-query-engine/`)
 
-> **Curriculum Integration**: [Branch 16 — Database Theory & Worst-Case Optimal Joins](../../../03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins.md) | Reference Companion: [`worst_case_optimal_joins.py`](../../../03-beyond-tda/branches/worst_case_optimal_joins.py)  
+> **Curriculum Integration**: [Branch 16 — Database Theory & Worst-Case Optimal Joins](../../../03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/README.md) | Reference Companion: [`worst_case_optimal_joins.py`](../../../03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py)  
 > **Industrial Systems Blueprint**: [Real-World Systems & Industrial Applications](../../../docs/industry-applications.md)  
 > **Implementation**: Pure Python 3 Standard Library (`project.py`, zero external dependencies)
 

@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 21: Information Retrieval, Metric Indexing &amp; Vector Similarity Search &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 21</span>
+        <span class="deck-title-bar">Information Retrieval, Metric Indexing &amp; Vector Similarity Search</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & OVERVIEW -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 21 &middot; Disciplinary Code 03.21 &middot; High-Dimensional Search &amp; Indexing</span>
+          <h1>Information Retrieval, Metric Indexing &amp; Vector Similarity Search</h1>
+          <p class="lecture-subtitle">
+            From probabilistic Okapi BM25 and Block-Max WAND early termination over inverted indices to optimal data-dependent LSH, Product Quantization, and navigable proximity graphs (HNSW &amp; DiskANN/Vamana).
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Core TDA <code>01-rand</code> (Universal Hashing) and Stage 02 <code>02-embeddings</code> (JL/Metric Geometry) &amp; <code>02-fine-grained</code> (OVH/SETH).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.21.1] Lexical Retrieval &amp; WAND</h4>
+              <p>Okapi BM25 2-Poisson saturation model, Document-at-a-Time (DAAT) cursors, WAND pivot skipping, and Block-Max WAND.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.21.2] LSH &amp; Quantization</h4>
+              <p><span class="math">(r, cr, p<sub>1</sub>, p<sub>2</sub>)</span>-LSH, SimHash, Andoni-Razenshteyn optimal <span class="math">&rho; = 1/(2c<sup>2</sup>&minus;1)</span>, and Product Quantization ADC.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.21.3] Proximity Graph ANN</h4>
+              <p>Navigable Small Worlds, HNSW exponential skip-graphs, DiskANN Vamana <span class="math">&alpha;</span>-RNG RobustPrune, and Indyk-Xu worst-case bounds.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 21: Information Retrieval, Metric Indexing, and Vector Similarity Search. Modern web search and Retrieval-Augmented Generation (RAG) combine sparse lexical retrieval (BM25 + Block-Max WAND) with dense high-dimensional vector search (LSH, Product Quantization, HNSW, and DiskANN).
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: CONCRETE PROBLEM & MOTIVATION -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Concrete Problem &amp; Motivation</span>
+              <h2>The Curse of Dimensionality &amp; Web-Scale Latency Budgets</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact NN in <span class="math">D = &omega;(log n)</span> faces the <span class="math">n<sup>2&minus;o(1)</sup></span> SETH/OVH wall; sublinear search requires <span class="math">c</span>-ANN</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why Exhaustive Scan &amp; KD-Trees Collapse</span></div>
+                <ul>
+                  <li><strong>Web-Scale Corpus Volume:</strong> Scanning <span class="math">N = 10<sup>9</sup></span> embeddings in <span class="math">&#x211D;<sup>768</sup></span> requires <span class="math">3 &times; 10<sup>12</sup></span> bytes of memory bandwidth per query &mdash; impossible inside a <span class="math">10 ms</span> SLA.</li>
+                  <li><strong>Curse of Dimensionality:</strong> Classical spatial trees (<span class="math">k</span>-d trees, R-trees) inspect <span class="math">&Theta;(2<sup>D</sup>)</span> cells when <span class="math">D &gt; 20</span>, degrading to linear scan.</li>
+                  <li><strong>Conditional Fine-Grained Barrier:</strong> By Williams (2005) and Rubinstein (2018), under the Orthogonal Vectors Hypothesis (OVH), exact <span class="math">(1+&epsilon;)</span>-NN for <span class="math">&epsilon; &rarr; 0</span> requires <span class="math">n<sup>2&minus;o(1)</sup></span> time.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Three Escape Routes Across Sparse &amp; Dense Spaces</span></div>
+                <ol>
+                  <li><strong>Upper-Bound Pruning (Sparse):</strong> Skip 99% of inverted list postings whose sum of term upper bounds cannot beat the current top-<span class="math">k</span> heap threshold <span class="math">&theta;</span>.</li>
+                  <li><strong>Metric Hashing &amp; Codebooks:</strong> Project via LSH or quantize <span class="math">&#x211D;<sup>D</sup></span> into <span class="math">M</span> Cartesian sub-codebooks (PQ) reducing 3 KB vectors to 64 bytes.</li>
+                  <li><strong>Greedy Routing on Navigable Graphs:</strong> Traverse long-range <span class="math">&alpha;</span>-RNG edges in <span class="math">O(polylog n)</span> hops on empirical manifolds.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Recall at k versus Queries Per Second (QPS) Pareto Frontier for ANN Indexes">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">Recall@10 vs. Throughput (QPS, Log Scale) Pareto Frontier</text>
+
+                  <!-- Axes: x = 65..495 (Recall 0.50 to 1.00), y = 175..42 (QPS 10^1 to 10^5) -->
+                  <line x1="65" y1="175" x2="500" y2="175" stroke="var(--border-strong)" stroke-width="1.8" />
+                  <line x1="65" y1="175" x2="65" y2="40" stroke="var(--border-strong)" stroke-width="1.8" />
+                  <text x="282" y="196" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5" font-weight="bold">Recall@10 (Fraction of True Nearest Neighbors Retrieved &rarr;)</text>
+                  <text x="24" y="108" text-anchor="middle" fill="var(--text-secondary)" font-size="9" transform="rotate(-90 24 108)">Throughput (QPS &rarr;)</text>
+
+                  <!-- Tick labels -->
+                  <text x="80" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="8">0.60</text>
+                  <text x="190" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="8">0.75</text>
+                  <text x="320" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="8">0.90</text>
+                  <text x="415" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="8">0.95</text>
+                  <text x="485" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="8">1.00</text>
+
+                  <!-- Curve 1: HNSW + PQ / Vamana (Top Pareto curve, emerald) -->
+                  <path d="M 85 52 Q 280 55, 395 78 T 478 145" fill="none" stroke="var(--accent-emerald)" stroke-width="2.8" />
+                  <circle cx="240" cy="58" r="4" fill="var(--accent-emerald)" />
+                  <circle cx="385" cy="76" r="4.5" fill="var(--accent-emerald)" />
+                  <circle cx="450" cy="112" r="4" fill="var(--accent-emerald)" />
+                  <text x="330" y="52" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">HNSW / DiskANN Vamana (efSearch)</text>
+
+                  <!-- Curve 2: IVF-PQ (Middle curve, teal) -->
+                  <path d="M 85 82 Q 250 88, 355 112 T 445 162" fill="none" stroke="var(--accent-teal)" stroke-width="2.2" stroke-dasharray="5 3" />
+                  <circle cx="235" cy="91" r="3.5" fill="var(--accent-teal)" />
+                  <circle cx="355" cy="112" r="3.5" fill="var(--accent-teal)" />
+                  <text x="245" y="106" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">IVF-PQ (ADC Asymmetric Lookup)</text>
+
+                  <!-- Curve 3: Multi-Probe LSH (Amber curve) -->
+                  <path d="M 85 115 Q 210 124, 310 144 T 410 168" fill="none" stroke="var(--accent-amber)" stroke-width="2" stroke-dasharray="3 3" />
+                  <text x="195" y="144" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Data-Indep. LSH (L tables)</text>
+
+                  <!-- Point 4: Exact Flat Scan (Rose point at Recall=1.0, low QPS) -->
+                  <circle cx="485" cy="166" r="5.5" fill="var(--accent-rose)" />
+                  <text x="415" y="168" text-anchor="end" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Exact Brute-Force O(nD)</text>
+                </svg>
+                <div class="diagram-caption">Figure 21.1: Recall@10 vs. Queries Per Second (QPS) Pareto frontier comparing HNSW/Vamana proximity graphs, IVF-PQ quantization, LSH, and brute-force scan.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Figure 21.1 summarizes the algorithmic landscape of vector search: LSH offers rigorous worst-case sublinear guarantees n^rho for all inputs, while proximity graphs (HNSW, DiskANN) dominate the empirical Recall-vs-QPS Pareto frontier by exploiting low intrinsic manifold dimensionality.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: WORKED NUMERICAL WALKTHROUGH -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &amp; C &middot; Worked Numerical Walkthrough</span>
+              <h2>Hand Trace: BM25 WAND Pivot Skip, SimHash Angle &amp; RobustPrune</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Concrete arithmetic verification of dynamic threshold pruning and <span class="math">&alpha;</span>-RNG edge sparsification</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>1. SimHash &amp; PQ Distance Arithmetic</h3>
+                <p>
+                  Given <span class="math">u = (1, 0)</span> and <span class="math">v = (1/&radic;2, 1/&radic;2)</span> in <span class="math">&#x211D;<sup>2</sup></span>, their angle is <span class="math">&theta;(u,v) = &pi;/4</span> (<span class="math">cos &theta; = 0.7071</span>). By Goemans-Williamson / Charikar (2002), a random hyperplane <span class="math">r ~ N(0, I<sub>2</sub>)</span> yields:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;">
+                  <span class="math">Pr[sign(&lang;r, u&rang;) = sign(&lang;r, v&rang;)] = 1 &minus; (&pi;/4)/&pi; = 0.75</span>
+                </div>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>2. Vamana <span class="math">&alpha;</span>-RNG RobustPrune Trace</span></div>
+                <p>
+                  Consider node <span class="math">v=(0,0)</span>, candidate <span class="math">p<sup>*</sup>=(2,0)</span> (<span class="math">d(v,p<sup>*</sup>)=2</span>), and candidate <span class="math">p'=(3,0)</span> (<span class="math">d(v,p')=3, d(p<sup>*</sup>,p')=1</span>). With <span class="math">&alpha; = 1.2</span>:
+                  Since <span class="math">&alpha; &middot; d(p<sup>*</sup>, p') = 1.2 &times; 1 = 1.2 &le; d(v, p') = 3</span>, edge <span class="math">(v, p')</span> is <strong>pruned</strong> because <span class="math">p<sup>*</sup></span> provides a strictly closer intermediate relay!
+                </p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>WAND Step (<span class="math">&theta; = 4.5</span>)</th>
+                    <th>Sorted Term Cursors <span class="math">(t: docID, UB<sub>t</sub>)</span></th>
+                    <th>Cumulative Upper Bound <span class="math">&sum; UB<sub>t</sub></span></th>
+                    <th>Pivot <span class="math">p<sup>*</sup></span> &amp; Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Initial State</strong></td>
+                    <td><span class="math">t<sub>1</sub>:(d<sub>2</sub>, 2.0), t<sub>2</sub>:(d<sub>5</sub>, 1.8), t<sub>3</sub>:(d<sub>9</sub>, 1.5)</span></td>
+                    <td><span class="math">2.0 &rarr; 3.8 &rarr; 5.3 &gt; &theta;(4.5)</span> at <span class="math">t<sub>3</sub></span></td>
+                    <td>Pivot <span class="math">t<sub>3</sub></span> (<span class="math">d<sub>p</sub> = d<sub>9</sub></span>).Since <span class="math">d<sub>2</sub> &ne; d<sub>9</sub></span>, <strong>advance <span class="math">t<sub>1</sub>, t<sub>2</sub></span> to <span class="math">&ge; d<sub>9</sub></span>!</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Fast-Forward</strong></td>
+                    <td><span class="math">t<sub>1</sub></span> skips <span class="math">d<sub>2</sub>,d<sub>4</sub>,d<sub>7</sub> &rarr; d<sub>9</sub></span>; <span class="math">t<sub>2</sub></span> skips <span class="math">d<sub>5</sub>,d<sub>8</sub> &rarr; d<sub>9</sub></span></td>
+                    <td><span class="math">t<sub>1</sub>:(d<sub>9</sub>,2.0), t<sub>2</sub>:(d<sub>9</sub>,1.8), t<sub>3</sub>:(d<sub>9</sub>,1.5)</span></td>
+                    <td>All cursors aligned at <span class="math">d<sub>9</sub></span> &rArr; <strong>Full BM25 Eval</strong> on <span class="math">d<sub>9</sub></span>!</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Threshold Raise</strong></td>
+                    <td>Exact score <span class="math">BM25(d<sub>9</sub>) = 4.9 &gt; 4.5</span></td>
+                    <td>Top-<span class="math">k</span> min-heap updates threshold <span class="math">&theta; &larr; 4.9</span></td>
+                    <td>Advance all cursors past <span class="math">d<sub>9</sub></span> to <span class="math">d<sub>12</sub>, d<sub>15</sub>, d<sub>20</sub></span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>4. Block-Max Skip</strong></td>
+                    <td class="cell-optimal">At <span class="math">d<sub>12</sub></span>, block maxes sum to <span class="math">1.4 + 1.6 + 1.5 = 4.5 &le; 4.9</span></td>
+                    <td class="cell-optimal"><span class="math">&sum; BM<sub>t</sub>(b) = 4.5 &le; &theta;(4.9)</span></td>
+                    <td class="cell-optimal"><strong>BMW skips entire 128-doc block without decompressing!</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at step 1 of the WAND table: documents d2, d4, d5, d7, and d8 are completely bypassed without ever evaluating their BM25 term frequencies because even if they contained the maximum possible term weights of t1 and t2, their score 2.0 + 1.8 = 3.8 could never exceed the current top-k threshold theta = 4.5!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: CORE MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &amp; E &middot; Core Mathematical Foundations</span>
+              <h2>BM25 Saturation, LSH Exponent <span class="math">&rho;</span> &amp; <span class="math">&alpha;</span>-RNG Graph Geometry</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Formalizing non-linear TF saturation, metric collision gap amplification, and <span class="math">&alpha;</span>-RNG pruning</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Okapi BM25 Scoring Function (Robertson &amp; Zaragoza 2009)</span></div>
+                <p>
+                  For document <span class="math">D</span>, query <span class="math">Q</span>, saturation <span class="math">k<sub>1</sub> &isin; [1.2, 2.0]</span>, and length-normalization <span class="math">b &approx; 0.75</span>:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">BM25(D,Q) = &sum;<sub>t &isin; Q</sub> IDF(t) &middot; [ f(t,D)(k<sub>1</sub> + 1) ] / [ f(t,D) + k<sub>1</sub>(1 &minus; b + b |D|/avgdl) ]</span>
+                </div>
+                <p>
+                  Every term's contribution is strictly bounded above by <span class="math">UB<sub>t</sub> = IDF(t) &middot; (k<sub>1</sub> + 1)</span> as <span class="math">f(t,D) &rarr; &infin;</span>.
+                </p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>2. <span class="math">(r, cr, p<sub>1</sub>, p<sub>2</sub>)</span>-Sensitive Hash Families (Indyk &amp; Motwani 1998)</span></div>
+                <p>
+                  A family <span class="math">H</span> is <span class="math">(r, cr, p<sub>1</sub>, p<sub>2</sub>)</span>-sensitive (<span class="math">c &gt; 1, p<sub>1</sub> &gt; p<sub>2</sub></span>) if <span class="math">d(x,y) &le; r &rArr; Pr[h(x)=h(y)] &ge; p<sub>1</sub></span> and <span class="math">d(x,y) &ge; cr &rArr; Pr[h(x)=h(y)] &le; p<sub>2</sub></span>. Concatenating <span class="math">k = &lceil; log<sub>1/p<sub>2</sub></sub> n &rceil;</span> hashes across <span class="math">L = &Theta;(n<sup>&rho;</sup>)</span> tables yields <span class="math">O(n<sup>&rho;</sup>)</span> query time with exponent:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;">
+                  <span class="math">&rho; = ln(1/p<sub>1</sub>) / ln(1/p<sub>2</sub>) &isin; (0, 1)</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="DiskANN Vamana alpha-RNG RobustPrune Lune Exclusion Geometry">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">DiskANN / Vamana &alpha;-RNG RobustPrune Geometry (&alpha; &ge; 1.0)</text>
+
+                  <!-- Left Panel: Standard Relative Neighborhood Graph (alpha = 1.0) -->
+                  <rect x="18" y="38" width="244" height="158" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                  <text x="140" y="56" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Standard RNG (&alpha; = 1.0): Short Local Steps</text>
+                  <!-- Lune/circle around p*=(130, 112) pruning p'=(215, 112) from v=(55, 112) -->
+                  <circle cx="135" cy="115" r="46" fill="rgba(45, 212, 191, 0.12)" stroke="var(--accent-teal)" stroke-width="1.4" stroke-dasharray="4 2" />
+                  <line x1="55" y1="115" x2="135" y2="115" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <line x1="135" y1="115" x2="210" y2="100" stroke="var(--accent-teal)" stroke-width="1.8" stroke-dasharray="3 2" />
+                  <circle cx="55" cy="115" r="7" fill="var(--accent-primary)" />
+                  <text x="55" y="135" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">v</text>
+                  <circle cx="135" cy="115" r="7" fill="var(--accent-emerald)" />
+                  <text x="135" y="135" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">p*</text>
+                  <circle cx="210" cy="100" r="6" fill="var(--accent-amber)" />
+                  <text x="210" y="88" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">p&apos; (Kept if d(p*,p&apos;)&gt;R)</text>
+                  <text x="140" y="176" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Prunes p&apos; only if d(p*, p&apos;) &le; d(v, p&apos;)</text>
+                  <text x="140" y="189" text-anchor="middle" fill="var(--text-muted)" font-size="8">Dense degree; slow O(n^{1/d}) geometric hops</text>
+
+                  <!-- Right Panel: Vamana alpha-RNG (alpha = 1.2) Aggressive Cone Pruning -->
+                  <rect x="278" y="38" width="244" height="158" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="400" y="56" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Vamana &alpha;-RNG (&alpha; = 1.2): Long-RangeShortcuts</text>
+                  <!-- Shaded enlarged pruning ball alpha * d(p*, p') <= d(v, p') -->
+                  <circle cx="385" cy="115" r="62" fill="rgba(244, 63, 94, 0.14)" stroke="var(--accent-rose)" stroke-width="1.5" stroke-dasharray="4 2" />
+                  <line x1="310" y1="115" x2="385" y2="115" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <!-- Pruned direct edge v -> p' -->
+                  <line x1="310" y1="115" x2="432" y2="95" stroke="var(--accent-rose)" stroke-width="1.8" stroke-dasharray="2 2" />
+                  <!-- Long surviving edge outside cone v -> p_far -->
+                  <line x1="310" y1="115" x2="485" y2="152" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                  <circle cx="310" cy="115" r="7" fill="var(--accent-primary)" />
+                  <text x="310" y="135" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">v</text>
+                  <circle cx="385" cy="115" r="7" fill="var(--accent-emerald)" />
+                  <text x="385" y="135" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">p*</text>
+                  <circle cx="432" cy="95" r="6" fill="var(--accent-rose)" />
+                  <text x="432" y="82" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">p&apos; Pruned!</text>
+                  <circle cx="485" cy="152" r="6" fill="var(--accent-emerald)" />
+                  <text x="468" y="168" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">p_far (Angularly Diverse)</text>
+                  <text x="400" y="184" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Prunes p&apos; whenever &alpha; &middot; d(p*, p&apos;) &le; d(v, p&apos;)</text>
+                </svg>
+                <div class="diagram-caption">Figure 21.2: DiskANN Vamana <span class="math">&alpha;</span>-RNG RobustPrune geometry. Increasing <span class="math">&alpha; &gt; 1</span> widens the exclusion zone around <span class="math">p<sup>*</sup></span>, forcing out-edges of <span class="math">v</span> to span diverse angles and long distances.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Figure 21.2 illustrates why DiskANN Vamana achieves logarithmic hop counts in a single flat graph without HNSW's multi-layer hierarchy: setting alpha = 1.2 in RobustPrune aggressively deletes collinear redundant edges and reserves degree budget R for angularly diverse long-range shortcuts.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUB-BRANCH 1 DEEP DIVE (INVERTED INDEX & WAND PRUNING) -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.21.1 &middot; Deep Dive</span>
+              <h2>Inverted Indices, WAND &amp; Block-Max WAND Dynamic Pruning</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact Top-<span class="math">k</span> lexical retrieval without scoring documents below the pivot threshold <span class="math">&theta;</span></span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>WAND Pivot Invariant (Broder et al. 2003)</h3>
+                <p>
+                  Sort active query term cursors by current document ID: <span class="math">d(t<sub>1</sub>) &le; d(t<sub>2</sub>) &le; &hellip; &le; d(t<sub>m</sub>)</span>. Let <span class="math">p</span> be the smallest index where:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;">
+                  <span class="math">&sum;<sub>i=1</sub><sup>p</sup> UB<sub>t<sub>i</sub></sub> &gt; &theta;</span>
+                </div>
+                <p>
+                  <strong>Soundness:</strong> No document <span class="math">d &lt; d(t<sub>p</sub>)</span> can appear in any term list <span class="math">t<sub>p</sub>, &hellip;, t<sub>m</sub></span>. Thus its score is at most <span class="math">&sum;<sub>i=1</sub><sup>p&minus;1</sup> UB<sub>t<sub>i</sub></sub> &le; &theta;</span>, so advancing <span class="math">t<sub>1</sub>, &hellip;, t<sub>p&minus;1</sub></span> directly to <span class="math">d(t<sub>p</sub>)</span> <strong>never misses a true top-<span class="math">k</span> document</strong>!
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Block-Max WAND (Ding &amp; Suel 2011)</span></div>
+                <p>
+                  Global <span class="math">UB<sub>t</sub></span> is often inflated by a single outlier document. Partitioning postings into 128-doc blocks with local maxima <span class="math">BM<sub>t</sub>(b) &le; UB<sub>t</sub></span> rejects candidate pivots <span class="math">d(t<sub>p</sub>)</span> whenever <span class="math">&sum;<sub>i=1</sub><sup>p</sup> BM<sub>t<sub>i</sub></sub>(b<sub>i</sub>) &le; &theta;</span>, skipping entire compressed blocks.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Inverted Index Posting Lists and Block-Max WAND Dynamic Threshold Pruning">
+                <defs>
+                  <marker id="arr-w21-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">Block-Max WAND (BMW): Pivot Identification &amp; Non-Decompressing Block Skips (&theta; = 4.5)</text>
+
+                <!-- Term 1 row -->
+                <rect x="22" y="48" width="98" height="44" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <text x="71" y="67" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">Term t1: &quot;graph&quot;</text>
+                <text x="71" y="83" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Global UB1 = 2.0</text>
+                <!-- Postings for Term 1 -->
+                <rect x="134" y="48" width="136" height="44" rx="6" fill="rgba(244, 63, 94, 0.10)" stroke="var(--accent-rose)" stroke-width="1.4" stroke-dasharray="4 2" />
+                <text x="202" y="64" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Block 1 (BM = 1.3): Skipped!</text>
+                <text x="202" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="9">[ d2 | d4 | d7 ]</text>
+
+                <rect x="282" y="48" width="146" height="44" rx="6" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="355" y="64" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Block 2 (BM = 2.0): Active</text>
+                <text x="355" y="82" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">[ d9 ★ | d12 | d15 ]</text>
+
+                <rect x="440" y="48" width="136" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" />
+                <text x="508" y="64" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Block 3 (BM = 1.4)</text>
+                <text x="508" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="9">[ d21 | d28 | d34 ]</text>
+
+                <!-- Term 2 row -->
+                <rect x="22" y="108" width="98" height="44" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="71" y="127" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Term t2: &quot;search&quot;</text>
+                <text x="71" y="143" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Global UB2 = 1.8</text>
+
+                <rect x="134" y="108" width="136" height="44" rx="6" fill="rgba(244, 63, 94, 0.10)" stroke="var(--accent-rose)" stroke-width="1.4" stroke-dasharray="4 2" />
+                <text x="202" y="124" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Block 1 (BM = 1.1): Skipped!</text>
+                <text x="202" y="142" text-anchor="middle" fill="var(--text-muted)" font-size="9">[ d5 | d8 ]</text>
+
+                <rect x="282" y="108" width="146" height="44" rx="6" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="355" y="124" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Block 2 (BM = 1.8): Active</text>
+                <text x="355" y="142" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">[ d9 ★ | d14 | d19 ]</text>
+
+                <rect x="440" y="108" width="136" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" />
+                <text x="508" y="124" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Block 3 (BM = 1.2)</text>
+                <text x="508" y="142" text-anchor="middle" fill="var(--text-muted)" font-size="9">[ d25 | d30 ]</text>
+
+                <!-- Term 3 row (Pivot Term) -->
+                <rect x="22" y="168" width="98" height="44" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="71" y="187" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Term t3: &quot;ann&quot;</text>
+                <text x="71" y="203" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Global UB3 = 1.5</text>
+
+                <rect x="282" y="168" width="146" height="44" rx="6" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="355" y="184" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">PIVOT p* = d9 (BM = 1.5)</text>
+                <text x="355" y="202" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">[ d9 ★ | d18 | d22 ]</text>
+
+                <!-- Fast-forward skip arrows from Block 1 to d9 -->
+                <path d="M 202 46 Q 260 28, 315 46" fill="none" stroke="var(--accent-emerald)" stroke-width="2" marker-end="url(#arr-w21-1)" />
+                <path d="M 202 106 Q 260 92, 315 106" fill="none" stroke="var(--accent-emerald)" stroke-width="2" marker-end="url(#arr-w21-1)" />
+
+                <!-- Bottom Summary Box -->
+                <rect x="22" y="226" width="554" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                <text x="299" y="245" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Pivot Proof: For any doc d &lt; d9, max possible score is UB1 + UB2 = 2.0 + 1.8 = 3.8 &le; &theta; (4.5)</text>
+                <text x="299" y="264" text-anchor="middle" fill="var(--svg-text)" font-size="9">Result: Cursors t1 and t2 leap directly to d9 ★ via Block-Max skip pointers with 0 loss in Top-k accuracy!</text>
+              </svg>
+              <div class="diagram-caption">Figure 21.3: Block-Max WAND dynamic pruning. Prefix upper bounds <span class="math">UB<sub>1</sub> + UB<sub>2</sub> = 3.8 &le; &theta;</span> prove no document before pivot <span class="math">d<sub>9</sub></span> can enter the top-<span class="math">k</span> heap.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that WAND and Block-Max WAND are 100% exact top-k algorithms (safe-to-rank-k): they return the exact same top-k documents and BM25 scores as an exhaustive scan of the inverted index, while skipping 90-99% of postings.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SUB-BRANCH 2 DEEP DIVE (LSH & PRODUCT QUANTIZATION) -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.21.2 &middot; Deep Dive</span>
+              <h2>Locality-Sensitive Hashing, Cross-Polytope LSH &amp; Product Quantization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Amplifying collision probability into a step function and compressing vectors via <span class="math">M</span>-subspace ADC</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Data-Independent vs. Data-Dependent LSH</h3>
+                <ul>
+                  <li><strong>SimHash (Charikar 2002):</strong> Random hyperplane <span class="math">h(x) = sign(&lang;g,x&rang;)</span> gives <span class="math">P(&theta;) = 1 &minus; &theta;/&pi;</span>.</li>
+                  <li><strong><span class="math">p</span>-Stable E2LSH (Datar et al. 2004):</strong> <span class="math">h<sub>a,b</sub>(x) = &lfloor;(&lang;a,x&rang;+b)/w&rfloor;</span> achieves <span class="math">&rho; &le; 1/c</span> in <span class="math">&#x2113;<sub>2</sub></span>.</li>
+                  <li><strong>Cross-Polytope &amp; Data-Dependent LSH (Andoni &amp; Razenshteyn 2015):</strong> Spherical cap partitioning + data-dependent recursive clustering achieves optimal <span class="math">&rho; = 1 / (2c<sup>2</sup> &minus; 1) + o(1)</span>.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Product Quantization ADC (J&eacute;gou et al. 2011)</span></div>
+                <p>
+                  Decompose <span class="math">x &isin; &#x211D;<sup>D</sup></span> into <span class="math">M</span> subvectors <span class="math">x<sup>(m)</sup> &isin; &#x211D;<sup>D/M</sup></span>, each quantized to <span class="math">K=256</span> centroids (1 byte). Precomputing <span class="math">M &times; K</span> query-to-centroid squared distances reduces each database check to <span class="math">M</span> table lookups:
+                  <span class="math">d&#x0302;(q, x)<sup>2</sup> = &sum;<sub>m=1</sub><sup>M</sup> &#x2225;q<sup>(m)</sup> &minus; c<sub>m, q<sub>m</sub>(x)</sub>&#x2225;<sub>2</sub><sup>2</sup></span>.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="LSH S-Curve Collision Probability Amplification and Optimal Exponent Comparison">
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left Panel: (k, L) Amplification S-Curve -->
+                <rect x="18" y="18" width="320" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="178" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">AND-OR Amplification: 1 &minus; (1 &minus; p<tspan baseline-shift="super" font-size="8">k</tspan>)<tspan baseline-shift="super" font-size="8">L</tspan></text>
+
+                <!-- Axes: x = 60..310 (Distance d), y = 230..58 (Collision Prob 0..1) -->
+                <line x1="60" y1="230" x2="315" y2="230" stroke="var(--border-strong)" stroke-width="1.8" />
+                <line x1="60" y1="230" x2="60" y2="55" stroke="var(--border-strong)" stroke-width="1.8" />
+                <text x="188" y="264" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5">Pairwise Distance d(x, y) &rarr;</text>
+                <text x="30" y="142" text-anchor="middle" fill="var(--text-secondary)" font-size="9" transform="rotate(-90 30 142)">Collision Prob P(d)</text>
+
+                <!-- Vertical threshold lines at r (x=135) and cr (x=225) -->
+                <line x1="135" y1="58" x2="135" y2="230" stroke="var(--accent-emerald)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="135" y="245" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">r (Near)</text>
+                <line x1="225" y1="58" x2="225" y2="230" stroke="var(--accent-rose)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="225" y="245" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">c&middot;r (Far)</text>
+
+                <!-- Raw single-hash curve p(d) (amber dashed) -->
+                <path d="M 62 65 L 305 215" fill="none" stroke="var(--accent-amber)" stroke-width="2" stroke-dasharray="5 3" />
+                <text x="248" y="160" fill="var(--accent-amber)" font-size="9" font-weight="bold">Single h: 1 &minus; &theta;/&pi;</text>
+
+                <!-- Amplified S-Curve 1 - (1 - p^k)^L (emerald solid) -->
+                <path d="M 62 64 L 125 68 C 165 72, 185 218, 232 224 L 308 228" fill="none" stroke="var(--accent-emerald)" stroke-width="3" />
+                <circle cx="135" cy="72" r="4.5" fill="var(--accent-emerald)" />
+                <text x="98" y="88" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">p1 &ge; 1 &minus; 1/e</text>
+                <circle cx="225" cy="223" r="4.5" fill="var(--accent-rose)" />
+                <text x="268" y="212" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">p2<tspan baseline-shift="super" font-size="7">k</tspan> = 1/n</text>
+
+                <!-- Right Panel: Exponent rho(c) for c = 2 in L2 -->
+                <rect x="350" y="18" width="232" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="466" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">&#x2113;2 Exponent &rho;(c) at c = 2</text>
+
+                <rect x="364" y="54" width="204" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                <text x="466" y="72" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">1. Random Projections (Datar 04)</text>
+                <text x="466" y="89" text-anchor="middle" fill="var(--svg-text)" font-size="9">&rho; = 1 / c = 0.500</text>
+                <text x="466" y="104" text-anchor="middle" fill="var(--text-muted)" font-size="8">Query: O(n<tspan baseline-shift="super" font-size="7">0.5</tspan>), Space: O(n<tspan baseline-shift="super" font-size="7">1.5</tspan>)</text>
+
+                <rect x="364" y="124" width="204" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="466" y="142" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">2. Leech Lattice / Spherical (AI 06)</text>
+                <text x="466" y="159" text-anchor="middle" fill="var(--svg-text)" font-size="9">&rho; = 1 / c<tspan baseline-shift="super" font-size="7.5">2</tspan> = 0.250</text>
+                <text x="466" y="174" text-anchor="middle" fill="var(--text-muted)" font-size="8">Optimal for Data-Independent LSH!</text>
+
+                <rect x="364" y="194" width="204" height="70" rx="7" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="466" y="212" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">3. Data-Dependent (AR 2015) ★</text>
+                <text x="466" y="229" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">&rho; = 1 / (2c<tspan baseline-shift="super" font-size="7.5">2</tspan> &minus; 1) = 1/7 &approx; 0.143</text>
+                <text x="466" y="246" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Reduces worst-case clusters to</text>
+                <text x="466" y="258" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">isotropic spherical cross-polytopes</text>
+              </svg>
+              <div class="diagram-caption">Figure 21.4: LSH <span class="math">(k, L)</span> AND-OR amplification sharpens a linear collision probability curve into a step function between <span class="math">r</span> and <span class="math">c r</span> (left), while data-dependent hashing improves <span class="math">&rho;</span> to <span class="math">1/(2c<sup>2</sup>&minus;1)</span> (right).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare the three boxes on the right of Figure 21.4: O'Donnell, Wu, and Zhou (2014) proved that no data-independent LSH family in L2 can beat rho = 1/c^2. Andoni and Razenshteyn (STOC 2015) broke that barrier by making the hash family data-dependent, decomposing dense clusters until the remainder looks like a random isotropic sphere where Cross-Polytope LSH achieves rho = 1/(2c^2 - 1).
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: SUB-BRANCH 3 DEEP DIVE (HNSW & DISKANN PROXIMITY GRAPHS) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.21.3 &middot; Deep Dive</span>
+              <h2>Navigable Small World Graphs: HNSW &amp; DiskANN/Vamana</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Multi-layer geometric skip-lists (RAM) vs. single-layer SSD-co-located <span class="math">&alpha;</span>-RNG + PQ indices</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>HNSW Architecture (Malkov &amp; Yashunin 2020)</h3>
+                <p>
+                  Assign each inserted vector <span class="math">v</span> a maximum layer <span class="math">&ell;(v) = &lfloor; &minus;ln(U) &middot; m<sub>L</sub> &rfloor;</span> (<span class="math">U ~ Unif(0,1)</span>), creating an exponentially decaying skip-list of Delone-like proximity graphs:
+                </p>
+                <ul>
+                  <li><strong>Upper Layers (<span class="math">&ell; &ge; 1</span>):</strong> Greedy <span class="math">ef=1</span> zoom-in across long-range chords in <span class="math">O(log n)</span> expected levels.</li>
+                  <li><strong>Base Layer (<span class="math">&ell; = 0</span>):</strong> Beam search with candidate queue width <span class="math">efSearch &ge; k</span> and diverse neighbor pruning (<span class="math">M<sub>max0</sub> = 2M</span>).</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>DiskANN SSD Co-Location (Subramanya et al. 2019)</span></div>
+                <p>
+                  HNSW pointer-chasing across layers triggers <span class="math">&gt;500</span> random 4KB SSD reads. DiskANN keeps <strong>compressed PQ codes in RAM</strong> for beam routing and co-locates full-precision <span class="math">x<sub>v</sub> &isin; &#x211D;<sup>D</sup></span> + <span class="math">R</span> Vamana neighbor IDs inside a single 4KB SSD sector, finishing queries in 5&ndash;10 SSD round-trips!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="HNSW Multi-Layer Navigable Small World Skip-Graph Search Trajectory">
+                <defs>
+                  <marker id="arr-h21-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-amber)" />
+                  </marker>
+                  <marker id="arr-v21-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">HNSW Multi-Layer Skip-Graph: Exponential Coarse-to-Fine Greedy Beam Trajectory</text>
+
+                <!-- Layer 2 Plane (Top: y = 40..98) -->
+                <polygon points="45,88 105,44 575,44 515,88" fill="rgba(96, 165, 250, 0.10)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                <text x="80" y="82" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Layer 2 (Coarse Entry)</text>
+                <!-- Layer 2 nodes: ep=(140,66), n4=(350,62) -->
+                <line x1="140" y1="66" x2="350" y2="62" stroke="var(--accent-amber)" stroke-width="2.4" marker-end="url(#arr-h21-3)" />
+                <circle cx="140" cy="66" r="7" fill="var(--accent-primary)" stroke="var(--svg-text)" stroke-width="1.5" />
+                <text x="140" y="53" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">Entry ep</text>
+                <circle cx="350" cy="62" r="7" fill="var(--accent-amber)" />
+                <text x="350" y="51" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">v4 (Local Min L2)</text>
+
+                <!-- Layer 1 Plane (Middle: y = 118..180) -->
+                <polygon points="45,172 105,122 575,122 515,172" fill="rgba(45, 212, 191, 0.10)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="80" y="166" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Layer 1 (Medium Scale)</text>
+                <!-- Vertical descent v4 L2 -> L1 -->
+                <line x1="350" y1="69" x2="350" y2="137" stroke="var(--accent-emerald)" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-v21-3)" />
+                <!-- Layer 1 background edges & active path v4(350,145) -> v7(445,148) -->
+                <line x1="140" y1="150" x2="245" y2="142" stroke="var(--border-strong)" stroke-width="1.2" />
+                <line x1="245" y1="142" x2="350" y2="145" stroke="var(--border-strong)" stroke-width="1.2" />
+                <line x1="350" y1="145" x2="445" y2="148" stroke="var(--accent-amber)" stroke-width="2.4" marker-end="url(#arr-h21-3)" />
+                <circle cx="140" cy="150" r="5" fill="var(--text-muted)" />
+                <circle cx="245" cy="142" r="5" fill="var(--text-muted)" />
+                <circle cx="350" cy="145" r="6.5" fill="var(--accent-amber)" />
+                <circle cx="445" cy="148" r="7" fill="var(--accent-amber)" />
+                <text x="445" y="136" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">v7 (Local Min L1)</text>
+
+                <!-- Layer 0 Plane (Bottom: y = 200..268) -->
+                <polygon points="45,262 105,202 575,202 515,262" fill="rgba(52, 211, 153, 0.10)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="80" y="254" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Layer 0 (All N Points, efSearch Beam)</text>
+                <!-- Vertical descent v7 L1 -> L0 -->
+                <line x1="445" y1="155" x2="445" y2="222" stroke="var(--accent-emerald)" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#arr-v21-3)" />
+                <!-- Layer 0 mesh -->
+                <line x1="140" y1="235" x2="215" y2="228" stroke="var(--border-strong)" stroke-width="1.1" />
+                <line x1="215" y1="228" x2="290" y2="238" stroke="var(--border-strong)" stroke-width="1.1" />
+                <line x1="290" y1="238" x2="350" y2="230" stroke="var(--border-strong)" stroke-width="1.1" />
+                <line x1="350" y1="230" x2="445" y2="230" stroke="var(--border-strong)" stroke-width="1.1" />
+                <line x1="445" y1="230" x2="495" y2="220" stroke="var(--accent-amber)" stroke-width="2.4" marker-end="url(#arr-h21-3)" />
+                <line x1="495" y1="220" x2="528" y2="235" stroke="var(--accent-emerald)" stroke-width="2.4" />
+                <circle cx="140" cy="235" r="4.5" fill="var(--text-muted)" />
+                <circle cx="215" cy="228" r="4.5" fill="var(--text-muted)" />
+                <circle cx="290" cy="238" r="4.5" fill="var(--text-muted)" />
+                <circle cx="350" cy="230" r="4.5" fill="var(--text-muted)" />
+                <circle cx="445" cy="230" r="6" fill="var(--accent-amber)" />
+                <circle cx="495" cy="220" r="7" fill="var(--accent-emerald)" />
+                <text x="495" y="210" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">NN* Found</text>
+                <!-- Query Star q -->
+                <circle cx="528" cy="235" r="6.5" fill="var(--accent-rose)" stroke="var(--svg-text)" stroke-width="1.5" />
+                <text x="546" y="238" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Query q</text>
+              </svg>
+              <div class="diagram-caption">Figure 21.5: HNSW multi-layer skip-graph traversal. Upper layers act as coarse highway express lanes (<span class="math">ef=1</span>), dropping down to fine-grained beam search (<span class="math">efSearch</span>) in Layer 0.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Trace the amber and emerald path in Figure 21.5: starting at the single entry point ep in Layer 2, a single long-range edge jumps halfway across the metric space to v4. Descending into Layer 1 takes a medium-range hop to v7, and descending into Layer 0 reaches the true nearest neighbor of query q in just 3 total hops!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: COMPLETE STEP-BY-STEP THEOREM PROOF -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Complete Step-by-Step Proof</span>
+              <h2>Proofs: WAND Pivot Safety &amp; LSH <span class="math">O(n<sup>&rho;</sup>)</span> Sublinear Query Bound</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Proving 100% top-<span class="math">k</span> exactness of WAND skipping and deriving <span class="math">&rho; = ln(1/p<sub>1</sub>)/ln(1/p<sub>2</sub>)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 21.1 (WAND Pivot Safe-to-Rank-<span class="math">k</span> Correctness)</span></div>
+                <p>
+                  If <span class="math">UB<sub>t</sub> &ge; max<sub>D</sub> w(t, D)</span> for every query term <span class="math">t &isin; Q</span>, then WAND returns the exact same top-<span class="math">k</span> document set as exhaustive DAAT evaluation.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Proof by Invariant Induction</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.84rem;">
+                  <li><strong>Ordering Invariant:</strong> At each step, active term cursors are sorted so <span class="math">d(t<sub>1</sub>) &le; d(t<sub>2</sub>) &le; &hellip; &le; d(t<sub>m</sub>)</span>, and <span class="math">&theta;</span> equals the <span class="math">k</span>-th largest exact score seen so far.</li>
+                  <li class="fragment"><strong>Pivot Prefix Bound:</strong> By definition of pivot <span class="math">p</span>, <span class="math">&sum;<sub>i=1</sub><sup>p&minus;1</sup> UB<sub>t<sub>i</sub></sub> &le; &theta;</span>. Consider any skipped document <span class="math">D</span> with <span class="math">d(t<sub>1</sub>) &le; D &lt; d(t<sub>p</sub>)</span>.</li>
+                  <li class="fragment"><strong>Absence in Suffix Lists:</strong> Because each posting list is sorted by docID and <span class="math">d(t<sub>j</sub>) &ge; d(t<sub>p</sub>) &gt; D</span> for all <span class="math">j &ge; p</span>, document <span class="math">D</span> cannot contain any term <span class="math">t<sub>p</sub>, &hellip;, t<sub>m</sub></span>.</li>
+                  <li class="fragment"><strong>Score Dominance:</strong> Therefore <span class="math">Score(D, Q) = &sum;<sub>t &isin; Q &cap; D</sub> w(t, D) &le; &sum;<sub>i=1</sub><sup>p&minus;1</sup> UB<sub>t<sub>i</sub></sub> &le; &theta;</span>. Thus <span class="math">D</span> can never enter the top-<span class="math">k</span> heap.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 21.2 (Indyk &amp; Motwani 1998 LSH Amplification)</span></div>
+                <p>
+                  Given an <span class="math">(r, cr, p<sub>1</sub>, p<sub>2</sub>)</span>-sensitive family <span class="math">H</span>, setting <span class="math">k = &lceil; ln n / ln(1/p<sub>2</sub>) &rceil;</span> and <span class="math">L = &lceil; p<sub>1</sub><sup>&minus;k</sup> &rceil;</span> solves <span class="math">(c,r)</span>-ANN with constant success probability <span class="math">&ge; 1 &minus; 1/e</span> in <span class="math">O(D n<sup>&rho;</sup> / p<sub>1</sub>)</span> query time and <span class="math">O(n<sup>1+&rho;</sup> / p<sub>1</sub>)</span> space, where <span class="math">&rho; = ln(1/p<sub>1</sub>)/ln(1/p<sub>2</sub>)</span>.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Proof via Direct Algebraic Substitution</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.84rem;">
+                  <li><strong>False-Positive Suppression:</strong> In one <span class="math">k</span>-tuple table <span class="math">g<sub>j</sub> = (h<sub>j,1</sub>, &hellip;, h<sub>j,k</sub>)</span>, any far point <span class="math">y</span> with <span class="math">d(q,y) &ge; cr</span> collides with <span class="math">q</span> with probability at most <span class="math">p<sub>2</sub><sup>k</sup> &le; p<sub>2</sub><sup>ln n / ln(1/p<sub>2</sub>)</sup> = e<sup>&minus;ln n</sup> = 1/n</span>.</li>
+                  <li class="fragment"><strong>Expected Bucket Load:</strong> By linearity of expectation, at most <span class="math">n &middot; (1/n) = 1</span> far point collides with <span class="math">q</span> per table, so total false positives across <span class="math">L</span> tables is <span class="math">&le; L</span>.</li>
+                  <li class="fragment"><strong>True Neighbor Recall:</strong> Since <span class="math">k &lt; ln n / ln(1/p<sub>2</sub>) + 1</span>, we have <span class="math">p<sub>1</sub><sup>&minus;k</sup> &le; p<sub>1</sub><sup>&minus;1</sup> e<sup>ln n &middot; ln(1/p<sub>1</sub>)/ln(1/p<sub>2</sub>)</sup> = n<sup>&rho;</sup> / p<sub>1</sub></span>. Across <span class="math">L = &lceil; p<sub>1</sub><sup>&minus;k</sup> &rceil;</span> tables, the miss probability for <span class="math">x<sup>*</sup></span> (<span class="math">d(q,x<sup>*</sup>) &le; r</span>) is <span class="math">(1 &minus; p<sub>1</sub><sup>k</sup>)<sup>L</sup> &le; e<sup>&minus;p<sub>1</sub><sup>k</sup> L</sup> &le; 1/e</span>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice the elegance of Theorem 21.2: k is chosen just large enough that p_2^k = 1/n (reducing expected false positives per table to 1), and L is chosen as p_1^(-k) = n^rho to recover constant success probability for the true near neighbor!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity &amp; Lower Bounds</span>
+              <h2>Indexing Trade-offs, OVH Hardness &amp; Indyk-Xu Graph Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Rigorous separation between data-independent LSH, data-dependent LSH, and proximity graphs</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Index Family / Algorithm</th>
+                    <th>Query Time</th>
+                    <th>Index Space</th>
+                    <th>Theoretical Guarantee &amp; Assumption</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Exact Flat Scan</strong></td>
+                    <td><span class="math">&Theta;(n D)</span></td>
+                    <td><span class="math">&Theta;(n D)</span></td>
+                    <td>Optimal for <span class="math">c &rarr; 1</span> under SETH/OVH when <span class="math">D = &omega;(log n)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Block-Max WAND (Lexical)</strong></td>
+                    <td><span class="math">O(&sum; |L<sub>t</sub>| / B<sub>skip</sub>)</span> empirical</td>
+                    <td><span class="math">O(N<sub>postings</sub>)</span></td>
+                    <td>100% Exact Top-<span class="math">k</span> BM25 (<span class="math">&Theta;(&sum;|L<sub>t</sub>|)</span> adversarial worst case)</td>
+                  </tr>
+                  <tr>
+                    <td><strong><span class="math">p</span>-Stable / Spherical LSH</strong></td>
+                    <td><span class="math">O(D n<sup>1/c<sup>2</sup></sup>)</span></td>
+                    <td><span class="math">O(n<sup>1 + 1/c<sup>2</sup></sup> + n D)</span></td>
+                    <td>Worst-case <span class="math">c</span>-ANN; tight O&rsquo;Donnell et al. data-independent lower bound</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Data-Dependent LSH (AR 2015)</strong></td>
+                    <td class="cell-optimal"><span class="math">O(D n<sup>1/(2c<sup>2</sup>&minus;1) + o(1)</sup>)</span></td>
+                    <td class="cell-optimal"><span class="math">O(n<sup>1 + 1/(2c<sup>2</sup>&minus;1)</sup> + n D)</span></td>
+                    <td class="cell-optimal">Optimal worst-case <span class="math">&ell;<sub>2</sub></span> <span class="math">c</span>-ANN matching Andoni-Razenshteyn lower bound</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Product Quantization (IVF-PQ)</strong></td>
+                    <td><span class="math">O(K D + n<sub>probe</sub> M)</span></td>
+                    <td><span class="math">O(n M + K D)</span> (<span class="math">M</span> bytes/vec)</td>
+                    <td>Bounded MSE quantization distortion; <span class="math">16&times;&ndash;64&times;</span> RAM compression</td>
+                  </tr>
+                  <tr>
+                    <td><strong>HNSW / Fast-Build Vamana</strong></td>
+                    <td><span class="math">O(D log n)</span> empirical; <span class="math">&Omega;(n)</span> worst</td>
+                    <td><span class="math">O(n (D + M log n))</span></td>
+                    <td>Admits <span class="math">&Omega;(n)</span> adversarial instances even under low doubling dim (Indyk-Xu 2023)</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Slow-Preprocessing Vamana (<span class="math">&alpha;</span>-RNG)</strong></td>
+                    <td class="cell-optimal"><span class="math">O(D &middot; &alpha;<sup>O(d<sub>int</sub>)</sup> log &Delta;)</span></td>
+                    <td class="cell-optimal"><span class="math">O(n D + n R)</span></td>
+                    <td class="cell-optimal">Provable <span class="math">((&alpha;+1)/(&alpha;&minus;1))</span>-ANN in <span class="math">O(log &Delta;)</span> steps (Indyk &amp; Xu 2023)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Rubinstein (STOC 2018) Fine-Grained OVH Lower Bound</span></div>
+                <p>
+                  Under the Orthogonal Vectors Hypothesis (implied by SETH), for every <span class="math">&delta; &gt; 0</span> there exists <span class="math">&epsilon;(&delta;) &gt; 0</span> such that <span class="math">(1+&epsilon;)</span>-approximate Bichromatic Closest Pair in <span class="math">D = &Theta;(log n)</span> dimensions cannot be solved in <span class="math">O(n<sup>2&minus;&delta;</sup>)</span> time with <span class="math">poly(n)</span> preprocessing.
+                </p>
+              </div>
+              <div class="card">
+                <h3>Indyk &amp; Xu (NeurIPS 2023) Proximity Graph Separation</h3>
+                <p>
+                  Proved that exact/slow-preprocessing DiskANN (<span class="math">&alpha;</span>-RNG over all <span class="math">n</span> candidates) guarantees <span class="math">O(log &Delta;)</span> greedy steps on doubling-dimension-<span class="math">d</span> datasets, whereas HNSW and sampled Vamana can be trapped in <span class="math">&Omega;(n)</span> steps.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare the last two rows of the table carefully: Indyk and Xu (2023) resolved a major open question by proving why Vamana's alpha-RNG rule works theoretically (distance decreases by factor 1/alpha at every greedy hop) while also constructing concrete counterexamples where HNSW's randomized layer sampling misses critical bridge edges.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: FAILURE MODES & COUNTEREXAMPLES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Failure Modes &amp; Counterexamples</span>
+              <h2>Retrieval Pathologies: Hubness, Disconnected Components &amp; Filter Collapse</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When WAND degrades to full scan, PQ suffers subspace correlation, and HNSW gets trapped</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: Global Upper-Bound Poisoning in WAND</span></div>
+                <p>
+                  <strong>Pathology:</strong> If a rare spam document repeats a common word 10,000 times (or has length <span class="math">|D| = 1</span>), global <span class="math">UB<sub>t</sub></span> spikes near its theoretical asymptote <span class="math">IDF(t)(k<sub>1</sub>+1)</span> even though 99.9% of documents have score <span class="math">&lt; 0.2 &middot; UB<sub>t</sub></span>. Classic WAND triggers false pivots continuously.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Block-Max WAND (BMW) and Variable-sized Block-Max WAND (VBMW) isolate outlier spikes inside a single 128-doc block.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: Correlated Coordinates Defeating Naive PQ</span></div>
+                <p>
+                  <strong>Pathology:</strong> Standard Product Quantization assumes the <span class="math">M</span> coordinate chunks are statistically independent. If energy concentrates along a rotated diagonal subspace, axis-aligned chunks suffer high quantization MSE.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> <strong>OPQ (Optimized Product Quantization)</strong> applies an orthogonal rotation <span class="math">R &isin; O(D)</span> before splitting into <span class="math">M</span> subspaces to equalize variance.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 3: Indyk-Xu Disconnected Clusters &amp; High-Churn Tombstones</span></div>
+                <p>
+                  <strong>Pathology 3A:</strong> In clustered datasets with two dense balls separated by distance <span class="math">&Delta; &#x226B; r</span>, degree-capped greedy insertion in HNSW/NSG can saturate all <span class="math">M</span> out-edges with intra-cluster neighbors, leaving zero inter-cluster bridge edges (<span class="math">0\%</span> recall when <span class="math">ep</span> lands in the opposite ball).
+                </p>
+                <p>
+                  <strong>Pathology 3B:</strong> Naive lazy deletion (marking deleted HNSW nodes as tombstones) disconnects routing hubs under streaming churn.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Two-pass Vamana <span class="math">&alpha;</span>-RNG pruning seeded from the global medoid, plus FreshDiskANN background <span class="math">&alpha;</span>-RNG neighborhood consolidation.
+                </p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Pre-Filtering vs. Post-Filtering Trap in Hybrid Vector Search</span></div>
+                <p>
+                  Applying a selective metadata predicate (<span class="math">1\%</span> selectivity) <em>after</em> top-<span class="math">k</span> HNSW search returns empty results; applying it <em>before</em> search shatters the HNSW graph into disconnected islands, requiring Filtered-DiskANN stitched graphs.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the hybrid filtering trap at the bottom right: in production vector databases (Milvus, Qdrant, Pinecone, pgvector), combining ANN graph traversal with SQL/metadata predicates is one of the hardest engineering problems because arbitrary boolean filters break graph connectivity.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: PYTHON IMPLEMENTATION ARCHITECTURE -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Pure Python 3 Implementation</span>
+              <h2>Companion Module: <code>ir_and_vector_search.py</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero-dependency implementations of BM25 + Block-Max WAND, SimHash/E2LSH, PQ ADC, HNSW &amp; Vamana</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.76rem;max-height:365px;overflow-y:auto;"><code>def robust_prune(
+    points: Sequence[Vector], v: int, candidates: Iterable[int],
+    alpha: float, max_degree: int, existing_neighbors: Sequence[int] = ()
+) -> List[int]:
+    """DiskANN / Vamana alpha-RNG RobustPrune (Subramanya et al. 2019)."""
+    pool: Set[int] = set(candidates) | set(existing_neighbors)
+    pool.discard(v)
+    new_neighbors: List[int] = []
+    while pool and len(new_neighbors) < max_degree:
+        # 1. Pick closest remaining candidate p_star to v
+        p_star = min(pool, key=lambda u: (l2_dist_sq(points[v], points[u]), u))
+        new_neighbors.append(p_star)
+        pool.remove(p_star)
+        # 2. Alpha-RNG cone pruning: remove p' if alpha * d(p*, p') <= d(v, p')
+        alpha_sq = alpha * alpha
+        to_remove = [
+            p_prime for p_prime in pool
+            if alpha_sq * l2_dist_sq(points[p_star], points[p_prime])
+            <= l2_dist_sq(points[v], points[p_prime])
+        ]
+        for p_prime in to_remove:
+            pool.remove(p_prime)
+    return new_neighbors</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Components in Repository</span></div>
+                <ul>
+                  <li><strong>Lexical Engine:</strong> <code>InvertedIndex</code> with Okapi BM25, <code>wand_search</code>, and <code>block_max_wand_search</code> verified for 100% score parity with exhaustive evaluation.</li>
+                  <li><strong>LSH &amp; Quantization:</strong> <code>SimHashIndex</code>, <code>E2LSHIndex</code>, and <code>ProductQuantizer</code> with <span class="math">M</span>-subspace <span class="math">k</span>-means and <span class="math">O(M)</span> Asymmetric Distance Computation (<code>adc_search</code>).</li>
+                  <li><strong>Proximity Graphs:</strong> <code>HNSWIndex</code> multi-layer beam router and <code>VamanaIndex</code> two-pass <span class="math">&alpha;</span>-RNG builder with PQ-assisted search.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Integrative Portfolio Project</h3>
+                <p>
+                  Explore <code>workspace/projects/11-vector-ann-and-lsh-router/</code> for end-to-end Recall-vs-QPS benchmarking and unit tests.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the robust_prune implementation: squaring both sides of alpha * d(p*, p') &le; d(v, p') compares alpha^2 * l2_dist_sq(p*, p') &le; l2_dist_sq(v, p'), avoiding expensive square roots inside the inner pruning loop!
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: INDUSTRIAL SYSTEMS & REAL-WORLD DEPLOYMENTS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance &amp; Production Engines</span>
+              <h2>Web Search Engines, Vector Databases &amp; RAG Infrastructure</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How Lucene, FAISS, DiskANN, and Qdrant deploy Branch 21 algorithms at billion-vector scale</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Apache Lucene / Elasticsearch &amp; Pisa (BM25 + BMW)</h3>
+                <p>
+                  Since <strong>Apache Lucene 8.0</strong>, Elasticsearch and OpenSearch default to Okapi BM25 coupled with <strong>Block-Max WAND (<code>BlockMaxConjunctionScorer</code>)</strong> over 128-document PForDelta blocks, delivering <span class="math">3&times;&ndash;10&times;</span> query speedups on boolean OR queries without precision loss.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. Meta FAISS &amp; Google ScaNN (PQ &amp; Anisotropic Quantization)</h3>
+                <p>
+                  Meta's <strong>FAISS</strong> (<code>IndexIVFPQ</code>, <code>IndexHNSWFlat</code>) and Google's <strong>ScaNN</strong> deploy Product Quantization with SIMD register-resident Look-Up Tables (4-bit PQ FastScan) to score millions of compressed vectors per second per CPU core.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. Microsoft DiskANN, Qdrant, Milvus &amp; pgvector</h3>
+                <p>
+                  Microsoft Bing and Azure Cosmos DB deploy <strong>DiskANN (Vamana + PQ)</strong> to serve billion-vector semantic search from NVMe SSDs on a single machine with <span class="math">&lt;10 ms</span> p99 latency, while <strong>Qdrant</strong>, <strong>Weaviate</strong>, and <strong>pgvector</strong> implement HNSW for LLM RAG pipelines.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Target Engineering Roles &amp; Skills</span></div>
+                <ul>
+                  <li><strong>Roles:</strong> Search &amp; Retrieval Infrastructure Engineer, Vector Database Kernel Architect, Applied ML Relevance Scientist.</li>
+                  <li><strong>Core Skills:</strong> SIMD ADC table lookups, hybrid BM25 + dense RRF fusion, and filtered HNSW/Vamana graph indexing.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Every major modern search stack—from Elasticsearch and Bing to FAISS and Qdrant—is built directly on the four algorithms in this lecture: BM25 + Block-Max WAND for sparse tokens, and PQ + HNSW/Vamana for dense embeddings.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE MASTERY QUIZZES 1-3 -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Interactive Mastery Quizzes</span>
+              <h2>Self-Assessment: Block-Max WAND, LSH Exponents &amp; DiskANN Vamana</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Click an option in each quiz card to verify your mathematical understanding</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> In WAND / Block-Max WAND with active cursors sorted by docID <span class="math">d(t<sub>1</sub>) &le; &hellip; &le; d(t<sub>m</sub>)</span> and pivot <span class="math">p</span> where <span class="math">&sum;<sub>i=1</sub><sup>p</sup> UB<sub>t<sub>i</sub></sub> &gt; &theta;</span>, why is it 100% safe to skip all documents <span class="math">D &lt; d(t<sub>p</sub>)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because posting lists are sorted by docID, no document D &lt; d(t_p) can appear in lists t_p..t_m. Thus its maximum possible score is at most the prefix sum UB_t1 + ... + UB_{t_{p-1}} &le; theta.">
+                  <span class="opt-letter">A</span> No document <span class="math">D &lt; d(t<sub>p</sub>)</span> can appear in lists <span class="math">t<sub>p</sub>,&hellip;,t<sub>m</sub></span>, so its score cannot exceed <span class="math">&sum;<sub>i=1</sub><sup>p&minus;1</sup> UB<sub>t<sub>i</sub></sub> &le; &theta;</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. WAND is an exact top-k retrieval algorithm, not a heuristic approximation that drops high-scoring documents.">
+                  <span class="opt-letter">B</span> WAND is an approximate heuristic that sacrifices recall for speed.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. BM25 scores do not decay monotonically with document ID.">
+                  <span class="opt-letter">C</span> Document IDs are sorted in strictly increasing order of BM25 score.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> Why does Asymmetric Distance Computation (ADC) in Product Quantization compute approximate <span class="math">&#x2113;<sub>2</sub></span> squared distances in <span class="math">O(M)</span> additions instead of <span class="math">O(D)</span> multiplications per vector?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Product Quantization partitions all D coordinates into M disjoint subspaces without discarding coordinates.">
+                  <span class="opt-letter">A</span> It keeps only the first <span class="math">M</span> coordinates and zeros out the remaining <span class="math">D &minus; M</span> coordinates.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Before scanning the database, ADC precomputes an M x K distance table from the unquantized query subvectors q^(m) to all K subspace centroids in O(K D) time, turning each vector evaluation into M table lookups.">
+                  <span class="opt-letter">B</span> It precomputes an <span class="math">M &times; K</span> lookup table of squared distances from unquantized query subvectors <span class="math">q<sup>(m)</sup></span> to all <span class="math">K</span> subspace centroids.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Quantizing the query (Symmetric Distance Computation) increases quantization error; ADC leaves the query unquantized.">
+                  <span class="opt-letter">C</span> It hashes every vector into a single 1-bit scalar parity check.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What is the geometric effect of setting <span class="math">&alpha; &gt; 1</span> (e.g., <span class="math">&alpha; = 1.2</span>) in DiskANN/Vamana&rsquo;s <code>RobustPrune</code> condition <span class="math">&alpha; &middot; d(p<sup>*</sup>, p') &le; d(v, p')</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Setting alpha &gt; 1 makes the pruning inequality easier to satisfy, pruning MORE redundant collinear edges.">
+                  <span class="opt-letter">A</span> It disables pruning and connects <span class="math">v</span> to a complete clique.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Vamana is a single-layer flat graph designed to avoid multi-layer SSD pointer chasing.">
+                  <span class="opt-letter">B</span> It duplicates nodes across <span class="math">O(log n)</span> hierarchical skip-list layers.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! When alpha &gt; 1, any candidate p_prime whose distance to v is at least alpha times its distance to p_star is pruned, guaranteeing at least 1/alpha multiplicative distance decay per hop and preserving long-range shortcuts.">
+                  <span class="opt-letter">C</span> It prunes candidates inside an enlarged exclusion cone around <span class="math">p<sup>*</sup></span>, enforcing <span class="math">1/&alpha;</span> distance reduction per hop and angularly diverse shortcuts.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review the three answers: WAND relies on docID sorting + prefix upper-bound sums, PQ ADC relies on precomputing query-to-centroid lookup tables, and Vamana alpha-RNG relies on alpha &gt; 1 cone pruning to guarantee multiplicative progress toward the query.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: VERIFIED PRIMARY BIBLIOGRAPHY -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature &middot; Verified Bibliography</span>
+              <h2>Canonical References with Active DOIs (`data/references.json`)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">100% primary peer-reviewed literature anchoring every theorem in Branch 21</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>Probabilistic IR, Block-Max Pruning &amp; LSH</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Indyk &amp; Motwani (1998)</strong> [<code>indyk1998approximate</code>]: <em>Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality.</em> STOC: 604&ndash;613. <a href="https://doi.org/10.1145/276698.276876" target="_blank" rel="noopener">doi:10.1145/276698.276876</a></li>
+                  <li><strong>Robertson &amp; Zaragoza (2009)</strong> [<code>robertson2009probabilistic</code>]: <em>The Probabilistic Relevance Framework: BM25 and Beyond.</em> Found. Trends Inf. Retr. 3(4): 333&ndash;389. <a href="https://doi.org/10.1561/1500000019" target="_blank" rel="noopener">doi:10.1561/1500000019</a></li>
+                  <li><strong>Ding &amp; Suel (2011)</strong> [<code>ding2011faster</code>]: <em>Faster Top-k Document Retrieval Using Block-Max Indexes.</em> SIGIR: 993&ndash;1002. <a href="https://doi.org/10.1145/2009916.2010048" target="_blank" rel="noopener">doi:10.1145/2009916.2010048</a></li>
+                  <li><strong>Andoni &amp; Razenshteyn (2015)</strong> [<code>andoni2015optimal</code>]: <em>Optimal Data-Dependent Hashing for Approximate Near Neighbors.</em> STOC: 793&ndash;801. <a href="https://doi.org/10.1145/2746539.2746555" target="_blank" rel="noopener">doi:10.1145/2746539.2746555</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>Product Quantization &amp; Proximity Graph ANN</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>J&eacute;gou, Douze &amp; Schmid (2011)</strong> [<code>jegou2011product</code>]: <em>Product Quantization for Nearest Neighbor Search.</em> IEEE TPAMI 33(1): 117&ndash;128. <a href="https://doi.org/10.1109/TPAMI.2010.57" target="_blank" rel="noopener">doi:10.1109/TPAMI.2010.57</a></li>
+                  <li><strong>Subramanya et al. (2019)</strong> [<code>subramanya2019diskann</code>]: <em>DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node.</em> NeurIPS 32. <a href="https://proceedings.neurips.cc/paper/2019/hash/093f65e080a295f8076b1c5722a46aa2-Abstract.html" target="_blank" rel="noopener">NeurIPS Proceedings</a></li>
+                  <li><strong>Malkov &amp; Yashunin (2020)</strong> [<code>malkov2020efficient</code>]: <em>Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs.</em> IEEE TPAMI 42(4): 824&ndash;836. <a href="https://doi.org/10.1109/TPAMI.2018.2889473" target="_blank" rel="noopener">doi:10.1109/TPAMI.2018.2889473</a></li>
+                  <li><strong>Indyk &amp; Xu (2023)</strong> [<code>indyk2023worstcase</code>]: <em>Worst-case Performance of Popular Approximate Nearest Neighbor Search Implementations: Guarantees and Limitations.</em> NeurIPS 36. <a href="https://arxiv.org/abs/2310.19126" target="_blank" rel="noopener">arXiv:2310.19126</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            All eight landmark citations are synchronized in data/references.json and docs/bibliography.md.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: FRONTIER RESEARCH CHALLENGES -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Level 5 &amp; Level 6 &middot; Frontier Research Challenges (Dossier 18A)</span>
+              <h2>Open ANN Frontiers &amp; Multiverse Connections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Closing the worst-case vs. empirical gap in dynamic, filtered, and out-of-distribution graph ANN</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 6 Frontier Dossier 18A &mdash; Graph-Based Vector ANN Guarantees</span></div>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>What Is Proven:</strong> Slow-preprocessing Vamana (<span class="math">O(n<sup>2</sup>)</span> exact <span class="math">&alpha;</span>-RNG construction) achieves <span class="math">((&alpha;+1)/(&alpha;&minus;1))</span>-ANN in <span class="math">O(&alpha;<sup>O(d)</sup> log &Delta;)</span> query steps under doubling dimension <span class="math">d</span>, whereas HNSW, NSG, and fast-build Vamana suffer <span class="math">&Omega;(n)</span> worst-case query instances (Indyk &amp; Xu 2023).</li>
+                  <li><strong>What Remains Open:</strong>
+                    1. Can a <em>subquadratic</em> <span class="math">O(n  polylog  n)</span> graph construction algorithm achieve provable polylogarithmic worst-case or smoothed query complexity?
+                    2. Can dynamic high-churn deletions maintain bounded degree and <span class="math">&alpha;</span>-RNG approximation guarantees without periodic global rebuilds or Out-Of-Distribution (OOD) query collapse?</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace Deliverables &amp; Study Path</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Sub-Branch 1:</strong> <code>03-beyond-tda/branches/21-information-retrieval-and-vector-search/03-ir-01-lexical-retrieval-bm25-and-wand-pruning/README.md</code></li>
+                  <li><strong>Sub-Branch 2:</strong> <code>03-beyond-tda/branches/21-information-retrieval-and-vector-search/03-ir-02-locality-sensitive-hashing-and-ann-bounds/README.md</code></li>
+                  <li><strong>Sub-Branch 3:</strong> <code>03-beyond-tda/branches/21-information-retrieval-and-vector-search/03-ir-03-proximity-graphs-hnsw-and-diskann/README.md</code></li>
+                  <li><strong>Python Module:</strong> <code>03-beyond-tda/branches/21-information-retrieval-and-vector-search/ir_and_vector_search.py</code></li>
+                  <li><strong>Integrative Project 11:</strong> <code>workspace/projects/11-vector-ann-and-lsh-router/</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Cross-Branch Multiverse Links</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Generalizes:</strong> Stage 02 (<code>02-embeddings</code> Johnson-Lindenstrauss &amp; Metric Spaces).</li>
+                  <li><strong>Shares Mathematics With:</strong> Stage 02 (<code>02-fine-grained</code> OVH/SETH) &amp; Branch 18 (<code>03-compbio-02</code> Text Indexing).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This concludes Branch 21. Students can run ir_and_vector_search.py and explore Integrative Project 11 (workspace/projects/11-vector-ann-and-lsh-router/) to benchmark BM25 WAND, LSH, and Vamana/HNSW locally.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

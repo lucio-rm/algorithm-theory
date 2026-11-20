@@ -108,6 +108,59 @@ class TestProject07RandNLA(unittest.TestCase):
         self.assertLessEqual(frob_q2, 1.02 * exact_frob + 1e-9)
         self.assertLessEqual(spec_q2, rsvd_q0.spectral_error(A) + 1e-9)
 
+    def test_empty_and_invalid_inputs_raise_value_error(self) -> None:
+        """Verify empty matrices, mismatched RHS lengths, and invalid target ranks raise ValueError."""
+        with self.assertRaises(ValueError):
+            p07.solve_exact_ols_qr([], [])
+        with self.assertRaises(ValueError):
+            p07.solve_exact_ols_qr([[1.0, 2.0], [3.0, 4.0]], [1.0])
+        with self.assertRaises(ValueError):
+            p07.solve_sketched_ols([], [], sketch_dim=4)
+        with self.assertRaises(ValueError):
+            p07.solve_sketched_ols([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]], [1.0, 2.0, 3.0], sketch_dim=1)
+        with self.assertRaises(ValueError):
+            p07.solve_sketch_and_precondition_ols([], [], sketch_dim=4)
+        with self.assertRaises(ValueError):
+            p07.solve_sketch_and_precondition_ols(
+                [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]], [1.0, 2.0, 3.0], sketch_dim=1
+            )
+        with self.assertRaises(ValueError):
+            p07.randomized_svd([], target_rank=2)
+        with self.assertRaises(ValueError):
+            p07.randomized_svd([[1.0, 2.0], [3.0, 4.0]], target_rank=0)
+        with self.assertRaises(ValueError):
+            p07.randomized_svd([[1.0, 2.0], [3.0, 4.0]], target_rank=1, oversampling=-1)
+
+    def test_rank_deficient_and_zero_matrix_svd(self) -> None:
+        """Verify all-zero and rank-deficient matrices produce orthonormal U and V_T without NaNs."""
+        zero_mat = p07.zeros(12, 8)
+        res_zero = p07.randomized_svd(zero_mat, target_rank=4, oversampling=2, power_iterations=1, seed=5)
+        for s in res_zero.Sigma:
+            self.assertAlmostEqual(s, 0.0, places=12)
+
+        utu_z = p07.matmul(p07.transpose(res_zero.U), res_zero.U)
+        vvt_z = p07.matmul(res_zero.V_T, p07.transpose(res_zero.V_T))
+        for i in range(4):
+            for j in range(4):
+                target = 1.0 if i == j else 0.0
+                self.assertAlmostEqual(utu_z[i][j], target, places=8)
+                self.assertAlmostEqual(vvt_z[i][j], target, places=8)
+
+        # Rank-2 axis-aligned matrix requested with target_rank=4
+        rank2_mat = p07.zeros(16, 10)
+        for i in range(16):
+            rank2_mat[i][0] = float(i + 1)
+            rank2_mat[i][1] = float((i % 5) - 2)
+        res_r2 = p07.randomized_svd(rank2_mat, target_rank=4, oversampling=4, power_iterations=2, seed=19)
+        self.assertAlmostEqual(res_r2.frobenius_error(rank2_mat), 0.0, places=8)
+        utu_r2 = p07.matmul(p07.transpose(res_r2.U), res_r2.U)
+        vvt_r2 = p07.matmul(res_r2.V_T, p07.transpose(res_r2.V_T))
+        for i in range(4):
+            for j in range(4):
+                target = 1.0 if i == j else 0.0
+                self.assertAlmostEqual(utu_r2[i][j], target, places=8)
+                self.assertAlmostEqual(vvt_r2[i][j], target, places=8)
+
 
 if __name__ == "__main__":
     unittest.main()

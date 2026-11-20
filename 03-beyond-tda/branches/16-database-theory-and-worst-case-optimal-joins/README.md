@@ -297,3 +297,47 @@ Refer to:
 - Progressive Hints: [`exercises/hints.md`](exercises/hints.md)
 - Complete Verified Solutions: [`exercises/solutions.md`](exercises/solutions.md)
 - Student Workspace: [`workspace/my-solutions/03-beyond-tda/03.16-database-theory-and-worst-case-optimal-joins.md`](../../../workspace/my-solutions/03-beyond-tda/03.16-database-theory-and-worst-case-optimal-joins.md)
+
+---
+
+## 12. Stage L — Industrial & Scientific Grounding
+
+- **Documented Systems**:
+  - *Graph & Knowledge-Graph Databases*: Commercial and research engines including **LogicBlox** (`Leapfrog Triejoin` origin, Veldhuizen 2014), **Umbra**, **KùzuDB**, and **DuckDB** multi-way graph/pattern extensions adopt WCOJ operators for cyclic subgraph queries (triangles, cliques, fraud rings) where binary hash joins choke on skew.
+  - *Sparse Tensor Algebra & Factorized ML*: Computing ridge regression, decision trees, or covariance Gram matrices $X^T X$ directly over normalized multi-table joins **without** materializing the wide flat join table via Olteanu–Závodný factorized rings (`F-IVM`).
+- **Relevant Engineering Roles & Required Skills**: Database Kernel / Query Optimizer Engineer, Distributed Graph Engine Architect; required skills include algebraic cost modeling, cache-aware trie layouts, hypertree width decomposition, and fine-grained skew mitigation.
+- **Reproducible Portfolio Project**: Benchmark `LeapfrogTrieJoin` against left-deep binary hash joins on synthetic $K_{\sqrt{N},\sqrt{N}}$ + cycle queries inside Python, plotting intermediate tuple blowup vs WCOJ `seek` count and verified AGM ceiling (see [`workspace/projects/08-wcoj-triangle-query-engine/`](../../../workspace/projects/08-wcoj-triangle-query-engine/README.md)).
+
+---
+
+## 13. Stage M — Cross-Multiverse Connections
+
+- **Prerequisites & Core TDA**: Uses tree representations from [`00-prerequisites/graph-foundations`](../../../00-prerequisites/graph-foundations/README.md) and linear programming duality from [`01-core-tda/linear-programming`](../../../01-core-tda/linear-programming/README.md).
+- **Advanced TDA**: Connects directly to bag width and parameterized complexity in [`02-advanced-tda/parameterized-algorithms-and-treewidth`](../../../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md), fine-grained conditional barriers in [`02-advanced-tda/fine-grained-complexity`](../../../02-advanced-tda/fine-grained-complexity/README.md), and dynamic update barriers in [`02-advanced-tda/dynamic-graph-algorithms-and-cell-probe`](../../../02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/README.md).
+
+---
+
+## 14. Stages N & O — Level 5 Doctoral Preparation & Level 6 Frontier Challenges
+
+- **Level 5 Doctoral Seminar Track** (see [`phd-pathways/README.md`](../../../04-research-frontier/phd-pathways/README.md)):
+  1. Formulate **submodular width** ($\text{subw}$) and prove why degree-splitting (PANDA-style information-theoretic decompositions) strictly outperforms static fractional hypertree width $\text{fhw}$ on the $4$-cycle and $k$-cycles.
+  2. Prove conditional lower bounds showing how $O(1)$ dynamic maintenance of cyclic conjunctive queries reduces from the Online Matrix-Vector Multiplication (OMv) / Triangle Detection conjectures (Exercise 7).
+  3. Extend the AGM/Shearer framework to queries with **functional dependencies** (FDs) and **cardinality degree constraints**, formulating Shannon vs polymatroid upper bounds.
+- **Level 6 Frontier Open Questions** (see [`open-problems/README.md`](../../../04-research-frontier/open-problems/README.md)):
+  - *Exact Characterization of Shannon-Inequality Join Output Bounds*: Determining when non-Shannon information inequalities (like Zhang–Yeung) tighten cardinality bounds for joins with arbitrary functional dependencies beyond polymatroid LP relaxations.
+  - *Instance-Optimal Join Execution*: Closing the gap between worst-case optimal algorithms (`AGM`), submodular-width output-sensitive algorithms, and *instance-optimal* algorithms (comparing work directly against the minimum certificate size of every specific database instance $\mathbf{D}$).
+
+---
+
+## 15. Stage P — Authoritative Verified Bibliography & Mastery Verification Checklist
+
+1. **Atserias, A., Grohe, M., & Marx, D. (2013 / FOCS 2008)**. *Size Bounds and Query Plans for Relational Joins*. SIAM Journal on Computing, 42(4):1737–1767. DOI: `10.1137/110859440`.
+2. **Ngo, H. Q., Porat, E., Ré, C., & Rudra, A. (2018 / PODS 2012)**. *Worst-case Optimal Join Algorithms*. Journal of the ACM, 65(3), Article 14, pp. 1–40. DOI: `10.1145/3180143` | arXiv: `1310.3314`.
+3. **Veldhuizen, T. L. (2014)**. *Leapfrog Triejoin: A Simple, Worst-Case Optimal Join Algorithm*. Proceedings of ICDT 2014, pp. 214–224. DOI: `10.5441/002/ICDT.2014.13` | arXiv: `1210.0481`.
+4. **Olteanu, D., & Závodný, J. (2015)**. *Size Bounds for Factorised Representations of Query Results*. ACM Transactions on Database Systems, 40(1), Article 2, pp. 1–44. DOI: `10.1145/2656335`.
+
+- [ ] Can prove Shearer's Entropy Lemma step-by-step using the chain rule and conditioning-reduces-entropy, and deduce the AGM inequality via uniform distribution entropy maximization.
+- [ ] Can construct the LP-dual Cartesian-box tightness instance realizing $\Omega(N^{\rho^*})$ join tuples.
+- [ ] Can trace `LeapfrogTrieJoin` + `LinearKeyIter.seek` on a cyclic schema and prove why Generalized Hölder's Inequality telescopes total work across all $n$ trie levels to $\tilde{O}(\operatorname{AGM}(\mathcal{H}, \mathbf{D}))$.
+- [ ] Can contrast Yannakakis acyclic linear time against $\text{fhw}$ tree decompositions and Olteanu–Závodný factorized widths $f(\mathcal{T})$.
+- [ ] Completed all 7 exercises in [`problems.md`](exercises/problems.md) and validated [`worst_case_optimal_joins.py`](worst_case_optimal_joins.py).

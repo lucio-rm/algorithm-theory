@@ -1,7 +1,7 @@
 # Sub-Branch 18.2: Compressed Text Indexing and the FM-Index
 
-> **Parent Treatise**: [Branch 18 Monograph](../../18-computational-biology-and-genomics.md) | [Branch Folder](../README.md)  
-> **Companion Modules**: [`computational_genomics.py`](../computational_genomics.py) (`FMIndex`, `SuffixArray`)  
+> **Parent Treatise**: [Branch 18 Monograph](../README.md)  
+> **Companion Module**: [`computational_biology.py`](../computational_biology.py) (`FMIndex`, `burrows_wheeler_transform`, `inverse_bwt`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 3, 4, 5) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 
 ---

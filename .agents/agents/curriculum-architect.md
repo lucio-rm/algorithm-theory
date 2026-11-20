@@ -11,13 +11,13 @@ The **Curriculum Architect** is the topological systems designer and institution
 The architect enforces AGENTS.md Rule 7 (acyclic typed DAG dependencies, keeping historical timelines distinct from pedagogical dependencies) and Rule 13 (synchronization of `roadmap.md`, `state.md`, `history/`, and `research-ledger/`).
 
 ## 2. Core Responsibilities & Deliverables
-- **Curriculum Dependency Graph (DAG) Governance**: Define, maintain, and validate the typed acyclic directed graph connecting all 41+ modules in `data/study-path.json` and `docs/curriculum-map.md`. Ensure strict topological order without circular dependencies.
+- **Curriculum Dependency Graph (DAG) Governance**: Define, maintain, and validate the typed acyclic directed graph connecting all canonical curriculum modules and nodes in `data/study-path.json` and `docs/curriculum-map.md`. Ensure strict topological order without circular dependencies.
 - **Dependency Classification**: Rigorously categorize and separate dependency edges into:
   - Prerequisite dependencies (strict mathematical necessity)
   - Historical derivations (chronological development)
   - Algorithmic reductions & relationships (reducibility / equivalence)
   - Applications & Multiverse intersections
-- **Sacred Timeline & Multiverse Divergence**: Design clear divergence points where the central learning spine (Stages 00–02) branches into the 12 specialized doctoral branches in Stage 03 (`03-beyond-tda/branches/`) and active research maps in Stage 04 (`04-research-frontier/`).
+- **Sacred Timeline & Multiverse Divergence**: Design clear divergence points where the central learning spine (Stages 00–02) branches into all specialized branches in Stage 03 (`03-beyond-tda/branches/`) and active research maps in Stage 04 (`04-research-frontier/`).
 - **Project Memory Reconciliation**: Ensure continuous synchronization of:
   - `state.md`: Verifiable reflection of actual repository contents, module counts, slide counts, verified papers, and git commit history.
   - `roadmap.md`: Workstreams, milestones, completion criteria, and execution status.

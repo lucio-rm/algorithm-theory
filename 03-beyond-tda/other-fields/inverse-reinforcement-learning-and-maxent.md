@@ -24,7 +24,7 @@ flowchart LR
 1. **Reward Ambiguity & Degeneracy**: The inverse problem is fundamentally ill-posed. The trivial degenerate reward function $R(s, a) \equiv 0$ makes *every* possible policy optimal. More generally, infinite families of reward functions yield the identical optimal policy.
 2. **Reward Shaping Invariance (Ng, Harada & Russell, 1999)**: Any potential-based transformation $R'(s, a, s') = R(s, a, s') + \gamma \Phi(s') - \Phi(s)$ leaves the set of optimal policies strictly invariant.
 3. **Suboptimality & Bounded Rationality**: Real human experts do not follow perfectly deterministic optimal policies; they exhibit stochastic noise, perceptual errors, and bounded rationality.
-4. **Maximum Entropy Principle (Ziebart et al., 2008)**: To resolve ambiguity without making arbitrary assumptions, **Brian Ziebart et al. (AAAI 2008)** invoked **Jaynes' Principle of Maximum Entropy** ([`03-beyond-tda/information-theory/`](../information-theory/README.md)). Under MaxEnt IRL, the probability of an expert trajectory is proportional to the exponential of its accumulated reward:
+4. **Maximum Entropy Principle (Ziebart et al., 2008)**: To resolve ambiguity without making arbitrary assumptions, **Brian Ziebart et al. (AAAI 2008)** invoked **Jaynes' Principle of Maximum Entropy** ([`03-beyond-tda/branches/08-information-theory-and-coding/`](../branches/08-information-theory-and-coding/README.md)). Under MaxEnt IRL, the probability of an expert trajectory is proportional to the exponential of its accumulated reward:
    $$P(\tau \mid \theta) = \frac{1}{Z(\theta)} \exp\left( R_\theta(\tau) \right)$$
    This ensures that any policy consistent with the observed feature expectations is chosen with maximum entropy (minimum unjustified bias).
 

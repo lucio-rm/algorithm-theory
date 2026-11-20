@@ -44,8 +44,8 @@ Hence $f$ is strictly submodular.
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import submodular_optimization as sub_mod
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "19-operations-research-and-combinatorial-optimization"))
+import combinatorial_optimization as sub_mod
 
 def solution_submodularity_verification():
     sets = [{0, 1}, {1, 2}, {2, 3}]
@@ -88,8 +88,8 @@ $$f(S_k) \ge \left( 1 - \frac{1}{e} \right) \text{OPT} \approx 0.632 \cdot \text
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import submodular_optimization as sub_mod
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "19-operations-research-and-combinatorial-optimization"))
+import combinatorial_optimization as sub_mod
 
 def solution_standard_greedy():
     sets = [{0, 1, 2}, {1, 3, 5}, {2, 4, 6}, {0, 3, 6}, {4, 5, 7}]
@@ -129,8 +129,8 @@ Lazy greedy outputs the exact identical sequence of elements as standard greedy,
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import submodular_optimization as sub_mod
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "19-operations-research-and-combinatorial-optimization"))
+import combinatorial_optimization as sub_mod
 
 def solution_lazy_greedy():
     sets = [{0, 1, 2}, {1, 3, 5}, {2, 4, 6}, {0, 3, 6}, {4, 5, 7}]
@@ -175,8 +175,8 @@ Thus submodular function minimization is equivalent to continuous convex optimiz
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import submodular_optimization as sub_mod
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "19-operations-research-and-combinatorial-optimization"))
+import combinatorial_optimization as sub_mod
 
 def solution_lovasz_extension():
     sets = [{0, 1}, {1, 2}, {0, 2}]
@@ -219,8 +219,8 @@ To maximize $f(S)$ subject to a matroid constraint $\mathcal{M} = (V, \mathcal{I
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import submodular_optimization as sub_mod
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "19-operations-research-and-combinatorial-optimization"))
+import combinatorial_optimization as sub_mod
 
 def solution_multilinear_extension():
     sets = [{0, 1}, {1, 2}]

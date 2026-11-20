@@ -79,8 +79,8 @@ In the De Bruijn Graph formulation (Idury-Waterman 1995, Pevzner et al. 2001), $
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import computational_genomics as cg
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "18-computational-biology-and-genomics"))
+import computational_biology as cg
 
 def solution_eulerian_assembly():
     dna = "ATGCAATGGCAT"
@@ -135,8 +135,8 @@ Because sorting groups identical prefixes together, the preceding characters in 
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import computational_genomics as cg
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "18-computational-biology-and-genomics"))
+import computational_biology as cg
 
 def solution_bwt_transform():
     text = "BANANA"
@@ -175,8 +175,8 @@ For any character $c$, the $i$-th occurrence of $c$ in the last column $L$ is fo
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import computational_genomics as cg
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "18-computational-biology-and-genomics"))
+import computational_biology as cg
 
 def solution_inverse_bwt():
     text = "BANANA"
@@ -221,8 +221,8 @@ Total query time is $O(m)$ independent of text size $n$.
 import sys
 import pathlib
 ROOT_PATH = pathlib.Path(__file__).resolve().parent.parent.parent.parent
-sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches"))
-import computational_genomics as cg
+sys.path.insert(0, str(ROOT_PATH / "03-beyond-tda" / "branches" / "18-computational-biology-and-genomics"))
+import computational_biology as cg
 
 def solution_fm_index():
     ref = "ACGTACGTTAGCTAACGT"

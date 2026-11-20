@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 25: String Algorithms, Pattern Matching &amp; Combinatorics on Words &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 25</span>
+        <span class="deck-title-bar">String Algorithms, Pattern Matching &amp; Combinatorics on Words</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & OVERVIEW -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 25 &middot; Disciplinary Code 03.25 &middot; Text Indexing &amp; Word Combinatorics</span>
+          <h1>String Algorithms, Pattern Matching &amp; Combinatorics on Words</h1>
+          <p class="lecture-subtitle">
+            Achieving optimal <span class="math">O(n + m)</span> pattern matching, <span class="math">O(n)</span> full-text suffix indexing, and <span class="math">O(1)</span> Longest Common Extension queries via KMP, Aho-Corasick automata, Ukkonen Suffix Trees, SA-IS Induced Sorting, Kasai LCP arrays, Duval Lyndon factorizations, and the Burrows-Wheeler Transform.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Stage 00 <code>00-ds</code> (Tries &amp; Trees), <code>00-sorting</code> (Radix Sort), and Core TDA <code>01-dp</code> &amp; <code>01-rand</code> (Rabin-Karp Fingerprints).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.25.1] Exact Linear Matching</h4>
+              <p>Knuth-Morris-Pratt prefix function <span class="math">&pi;</span>, Gusfield Z-boxes, Rabin-Karp rolling hashes, and Aho-Corasick dictionary failure automata.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.25.2] Suffix Trees &amp; SA-IS</h4>
+              <p>Ukkonen online <span class="math">O(n)</span> suffix trees, Nong-Zhang-Chan SA-IS induced sorting, and Kasai&rsquo;s <span class="math">O(n)</span> LCP array construction.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.25.3] Lyndon, BWT &amp; LCE</h4>
+              <p>Chen-Fox-Lyndon theorem, Duval&rsquo;s <span class="math">O(n)</span> factorization, Burrows-Wheeler LF-mapping, and <span class="math">&lang;O(n), O(1)&rang;</span> RMQ-based LCE.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 25: String Algorithms, Pattern Matching, and Combinatorics on Words. This branch provides the foundational linear-time text indexing and combinatorics-on-words machinery that directly unlocks Branch 08 (Information Theory / BWT Compression) and Branch 18 (Computational Biology / FM-Index and r-index Pangenomes).
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: CONCRETE PROBLEM & MOTIVATION -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Concrete Problem &amp; Motivation</span>
+              <h2>The <span class="math">&Theta;(n m)</span> Backtracking Trap &amp; <span class="math">&Theta;(n<sup>2</sup>)</span> Suffix Trie Explosion</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Eliminating redundant character re-comparisons in streaming search and compressing <span class="math">O(n<sup>2</sup>)</span> suffix paths into <span class="math">O(n)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Three Classical Text Processing Bottlenecks</span></div>
+                <ul>
+                  <li><strong>Quadratic Naive Matching:</strong> Searching <span class="math">P = a<sup>m&minus;1</sup>b</span> inside <span class="math">T = a<sup>n</sup></span> re-scans <span class="math">m</span> characters at every shift, taking <span class="math">&Theta;(n m)</span> time; searching <span class="math">k</span> dictionary patterns naively takes <span class="math">&Theta;(n &sum; m<sub>i</sub>)</span>.</li>
+                  <li><strong>Quadratic Suffix Trie &amp; Sorting Wall:</strong> An uncompressed trie of all <span class="math">n</span> suffixes of <span class="math">S</span> has <span class="math">&Theta;(n<sup>2</sup>)</span> nodes, and sorting <span class="math">n</span> suffixes via naive string comparisons takes <span class="math">&Theta;(n<sup>2</sup> log n)</span> character operations.</li>
+                  <li><strong>Dynamic Programming LCE Bottleneck:</strong> Answering <span class="math">q</span> Longest Common Prefix queries <span class="math">LCE(i, j)</span> on arbitrary suffix pairs naively costs <span class="math">&Theta;(q &middot; n)</span>.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Linear-Time String Design Principles</span></div>
+                <p>
+                  Amortize pointer advances via <strong>proper border self-overlaps</strong> (<span class="math">&pi;[q]</span> and Z-boxes), induce full suffix order from <strong>Leftmost S-type (LMS)</strong> substrings in <span class="math">O(n)</span> time, and reduce <span class="math">LCE(i, j)</span> to <span class="math">O(1)</span> <strong>Range Minimum Queries (RMQ)</strong> over Kasai&rsquo;s <span class="math">LCP</span> array!
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Longest Common Extension LCE Query Reduced to Constant-Time RMQ over Kasai LCP Array">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">LCE(i, j) = &lang;O(n), O(1)&rang; Duality: RMQ over Kasai LCP Array on S = &quot;banana&#36;&quot;</text>
+
+                  <!-- Top Table: Suffix Array SA and Kasai LCP Array for "banana$" -->
+                  <!-- Columns r = 0..6 at x = 95, 155, 215, 275, 335, 395, 455 -->
+                  <rect x="20" y="38" width="500" height="84" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.3" />
+                  <text x="52" y="56" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Rank r</text>
+                  <text x="52" y="76" text-anchor="middle" fill="var(--accent-primary)" font-size="8.5" font-weight="bold">SA[r]</text>
+                  <text x="52" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Suffix</text>
+                  <text x="52" y="114" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">LCP[r]</text>
+
+                  <!-- r=0: SA=6, "$" -->
+                  <text x="105" y="56" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">0</text>
+                  <text x="105" y="76" text-anchor="middle" fill="var(--svg-text)" font-size="9">6</text>
+                  <text x="105" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">&#36;</text>
+                  <text x="105" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">&minus;</text>
+
+                  <!-- r=1: SA=5, "a$", LCP[0]=0 -->
+                  <text x="165" y="56" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">1</text>
+                  <text x="165" y="76" text-anchor="middle" fill="var(--svg-text)" font-size="9">5</text>
+                  <text x="165" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">a&#36;</text>
+                  <text x="165" y="114" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">1</text>
+
+                  <!-- r=2: SA=3, "ana$", LCP[2]=3 (Highlighted query start i=3) -->
+                  <rect x="200" y="42" width="52" height="76" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="226" y="56" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">2</text>
+                  <text x="226" y="76" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">3 (i)</text>
+                  <text x="226" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">ana&#36;</text>
+                  <text x="226" y="114" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">3 ★</text>
+
+                  <!-- r=3: SA=1, "anana$", LCP[3]=0 (Highlighted query end j=1) -->
+                  <rect x="260" y="42" width="56" height="76" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="288" y="56" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">3</text>
+                  <text x="288" y="76" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">1 (j)</text>
+                  <text x="288" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">anana&#36;</text>
+                  <text x="288" y="114" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">0</text>
+
+                  <!-- r=4: SA=0, "banana$", LCP[4]=0 -->
+                  <text x="350" y="56" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">4</text>
+                  <text x="350" y="76" text-anchor="middle" fill="var(--svg-text)" font-size="9">0</text>
+                  <text x="350" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">banana&#36;</text>
+                  <text x="350" y="114" text-anchor="middle" fill="var(--accent-rose)" font-size="9">0</text>
+
+                  <!-- r=5: SA=4, "na$", LCP[5]=2 -->
+                  <text x="415" y="56" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">5</text>
+                  <text x="415" y="76" text-anchor="middle" fill="var(--svg-text)" font-size="9">4</text>
+                  <text x="415" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">na&#36;</text>
+                  <text x="415" y="114" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">2</text>
+
+                  <!-- r=6: SA=2, "nana$" -->
+                  <text x="475" y="56" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">6</text>
+                  <text x="475" y="76" text-anchor="middle" fill="var(--svg-text)" font-size="9">2</text>
+                  <text x="475" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">nana&#36;</text>
+                  <text x="475" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">&minus;</text>
+
+                  <!-- Bottom Box: Constant-Time RMQ Identity -->
+                  <rect x="20" y="132" width="500" height="64" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="270" y="152" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">LCE Theorem: For any i &ne; j with r_i = ISA[i] &lt; r_j = ISA[j]:</text>
+                  <text x="270" y="170" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">LCE(i, j) = min_{r_i &le; k &lt; r_j} LCP[k] &emsp; (Example: LCE(3, 1) = LCP[2] = 3 = |&quot;ana&quot;|)</text>
+                  <text x="270" y="186" text-anchor="middle" fill="var(--text-secondary)" font-size="8">Bender-Farach-Colton Cartesian-Tree &plusmn;1 RMQ answers min in O(1) time after O(n) preprocessing!</text>
+                </svg>
+                <div class="diagram-caption">Figure 25.1: Longest Common Extension <span class="math">LCE(i, j)</span> reduced to <span class="math">O(1)</span> Range Minimum Query over Kasai&rsquo;s <span class="math">LCP</span> array on <span class="math">S = &ldquo;banana&#36;&rdquo;</span>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at Figure 25.1: because the Suffix Array SA is lexicographically sorted, the longest common prefix of any two suffixes S[i..] and S[j..] equals the minimum adjacent LCP value between their ranks ISA[i] and ISA[j]. Coupled with Bender-Farach-Colton O(1) RMQ, we can compare ANY two substrings of length L in O(1) time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: WORKED NUMERICAL WALKTHROUGH -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &amp; C &middot; Worked Numerical Walkthrough</span>
+              <h2>Hand Trace: KMP Prefix Table, SA-IS L/S Classification &amp; BWT LF-Map</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Tracing <span class="math">&pi;</span>-table border jumps, LMS bucket induction, and backward BWT reconstruction</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>1. KMP Prefix Function <span class="math">&pi;</span> &amp; Z-Array</h3>
+                <p>
+                  For pattern <span class="math">P = &ldquo;ababaca&rdquo;</span> (<span class="math">m = 7</span>):
+                </p>
+                <ul>
+                  <li><span class="math">P[0..6] = [a, b, a, b, a, c, a]</span></li>
+                  <li><span class="math">&pi;[0..6] = [0, 0, 1, 2, 3, 0, 1]</span></li>
+                  <li>At <span class="math">i=5</span> (<span class="math">'c' &ne; P[3]='b'</span>), KMP falls back along border chain <span class="math">j = &pi;[2] = 1</span> (<span class="math">'c' &ne; P[1]='b'</span>) &rarr; <span class="math">j = &pi;[0] = 0</span>.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>2. Duval Lyndon Factorization Trace</span></div>
+                <p>
+                  On <span class="math">S = &ldquo;bbababaab&rdquo;</span>, Duval&rsquo;s 3-pointer loop (<span class="math">i, j, k</span>) emits non-increasing Lyndon words in <span class="math">O(n)</span> comparisons and <span class="math">O(1)</span> space:
+                  <span class="math">&ldquo;b&rdquo; &ge; &ldquo;b&rdquo; &ge; &ldquo;ab&rdquo; &ge; &ldquo;ab&rdquo; &ge; &ldquo;aab&rdquo;</span>.
+                </p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Index <span class="math">i</span></th>
+                    <th><span class="math">S = &ldquo;banana&#36;&rdquo;</span></th>
+                    <th>SA-IS Type (<span class="math">S</span> vs <span class="math">L</span>) &amp; LMS ★</th>
+                    <th>Sorted Suffix <span class="math">SA[i]</span></th>
+                    <th><span class="math">F</span> (First)</th>
+                    <th><span class="math">L = BWT[i]</span></th>
+                    <th>LF-Map <span class="math">LF(i)</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>0</strong></td>
+                    <td><code>b</code></td>
+                    <td><strong>L-type</strong> (<span class="math">&ldquo;banana&#36;&rdquo; &gt; &ldquo;anana&#36;&rdquo;</span>)</td>
+                    <td><code>6: &#36;</code></td>
+                    <td><code>&#36;</code></td>
+                    <td><code>a</code> (<span class="math">a<sub>0</sub></span>)</td>
+                    <td><span class="math">C['a'] + 0 = 1</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>1</strong></td>
+                    <td><code>a</code></td>
+                    <td><strong>S-type ★ (LMS)</strong> (<span class="math">t[0]=L, t[1]=S</span>)</td>
+                    <td><code>5: a&#36;</code></td>
+                    <td><code>a</code></td>
+                    <td><code>n</code> (<span class="math">n<sub>0</sub></span>)</td>
+                    <td><span class="math">C['n'] + 0 = 5</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>2</strong></td>
+                    <td><code>n</code></td>
+                    <td><strong>L-type</strong> (<span class="math">&ldquo;nana&#36;&rdquo; &gt; &ldquo;ana&#36;&rdquo;</span>)</td>
+                    <td><code>3: ana&#36;</code></td>
+                    <td><code>a</code></td>
+                    <td><code>n</code> (<span class="math">n<sub>1</sub></span>)</td>
+                    <td><span class="math">C['n'] + 1 = 6</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>3</strong></td>
+                    <td><code>a</code></td>
+                    <td><strong>S-type ★ (LMS)</strong> (<span class="math">t[2]=L, t[3]=S</span>)</td>
+                    <td><code>1: anana&#36;</code></td>
+                    <td><code>a</code></td>
+                    <td><code>b</code> (<span class="math">b<sub>0</sub></span>)</td>
+                    <td><span class="math">C['b'] + 0 = 4</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>4</strong></td>
+                    <td><code>n</code></td>
+                    <td><strong>L-type</strong> (<span class="math">&ldquo;na&#36;&rdquo; &gt; &ldquo;a&#36;&rdquo;</span>)</td>
+                    <td><code>0: banana&#36;</code></td>
+                    <td><code>b</code></td>
+                    <td><code>&#36;</code> (<span class="math">&#36;<sub>0</sub></span>)</td>
+                    <td><span class="math">C['&#36;'] + 0 = 0</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>5</strong></td>
+                    <td><code>a</code></td>
+                    <td><strong>L-type</strong> (<span class="math">&ldquo;a&#36;&rdquo; &gt; &ldquo;&#36;&rdquo;</span>)</td>
+                    <td><code>4: na&#36;</code></td>
+                    <td><code>n</code></td>
+                    <td><code>a</code> (<span class="math">a<sub>1</sub></span>)</td>
+                    <td><span class="math">C['a'] + 1 = 2</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>6</strong></td>
+                    <td class="cell-optimal"><code>&#36;</code></td>
+                    <td class="cell-optimal"><strong>S-type ★ (LMS)</strong> (<span class="math">t[5]=L, t[6]=S</span>)</td>
+                    <td class="cell-optimal"><code>2: nana&#36;</code></td>
+                    <td class="cell-optimal"><code>n</code></td>
+                    <td class="cell-optimal"><code>a</code> (<span class="math">a<sub>2</sub></span>)</td>
+                    <td class="cell-optimal"><span class="math">C['a'] + 2 = 3</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Follow the LF-Map column in the table backwards starting from row 0 (where SA[0]=6 is "&#36;"): L[0]='a' -> LF(0)=1; L[1]='n' -> LF(1)=5; L[5]='a' -> LF(5)=2; L[2]='n' -> LF(2)=6; L[6]='a' -> LF(6)=3; L[3]='b' -> LF(3)=4; L[4]='&#36;'. Reversing the emitted characters reconstructs "banana&#36;" in O(n) time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: CORE MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &amp; E &middot; Core Mathematical Foundations</span>
+              <h2>Border Lattice, Kasai&rsquo;s <span class="math">h &minus; 1</span> Inequality &amp; Chen-Fox-Lyndon Theorem</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Three structural invariants that turn quadratic string problems into linear <span class="math">O(n)</span> scans</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Border Enumeration Lemma (Knuth-Morris-Pratt 1977)</span></div>
+                <p>
+                  A string <span class="math">u</span> is a <em>proper border</em> of <span class="math">P[0..q]</span> if <span class="math">u</span> is both a proper prefix and proper suffix. The longest proper border has length <span class="math">&pi;[q]</span>, and iterating <span class="math">&pi;(q), &pi;(&pi;(q)), &hellip;, 0</span> enumerates <strong>all</strong> proper borders of <span class="math">P[0..q]</span> in decreasing order of length.
+                </p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Chen-Fox-Lyndon Unique Factorization Theorem (1958; Duval 1983)</span></div>
+                <p>
+                  A non-empty string <span class="math">w</span> is a <strong>Lyndon word</strong> if <span class="math">w</span> is strictly lexicographically smaller than all of its proper suffixes (equivalently, strictly smaller than all its non-trivial cyclic rotations). Every string <span class="math">S &isin; &Sigma;<sup>+</sup></span> admits a <strong>unique</strong> factorization into non-increasing Lyndon words:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">S = w<sub>1</sub> w<sub>2</sub> &hellip; w<sub>k</sub> &emsp; with w<sub>1</sub> &ge;<sub>lex</sub> w<sub>2</sub> &ge;<sub>lex</sub> &hellip; &ge;<sub>lex</sub> w<sub>k</sub></span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Duval Three-Pointer Lyndon Word Factorization and Run-Length BWT Clustering">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Duval (1983) O(n) Lyndon Factorization State Machine &amp; Run-Length BWT Clustering</text>
+
+                  <!-- Top Panel: Duval's 3-Region Decomposition S = [ Factored w1..wm | Pre-Lyndon u^r v | Unscanned ] -->
+                  <rect x="18" y="38" width="504" height="84" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.3" />
+                  <text x="270" y="54" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Duval Loop Invariant: Active Prefix S[i..k] = w<tspan baseline-shift="super" font-size="7.5">r</tspan> v (w is Lyndon, v is proper prefix of w)</text>
+
+                  <!-- Prefix Factored Block (x=30..162) -->
+                  <rect x="30" y="64" width="132" height="32" rx="5" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                  <text x="96" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Emitted: w1 &ge; w2</text>
+
+                  <!-- Active Pre-Lyndon Block S[i..k] = w + w + v (x=170..410) -->
+                  <rect x="170" y="64" width="84" height="32" rx="5" fill="rgba(96, 165, 250, 0.16)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                  <text x="212" y="84" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Lyndon w</text>
+
+                  <rect x="256" y="64" width="84" height="32" rx="5" fill="rgba(96, 165, 250, 0.16)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                  <text x="298" y="84" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Lyndon w</text>
+
+                  <rect x="342" y="64" width="66" height="32" rx="5" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <text x="375" y="84" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Prefix v</text>
+
+                  <!-- Unscanned Tail (x=416..508) -->
+                  <rect x="416" y="64" width="92" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="3 2" />
+                  <text x="462" y="84" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Tail S[k..]</text>
+
+                  <!-- Three pointers i, j, k -->
+                  <text x="174" y="112" text-anchor="middle" fill="var(--accent-primary)" font-size="8.5" font-weight="bold">&uarr; i (start)</text>
+                  <text x="322" y="112" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">&uarr; j = k &minus; |w|</text>
+                  <text x="418" y="112" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">&uarr; k (probe)</text>
+
+                  <!-- Bottom Panel: Three Cases on S[k] vs S[j] & Run-Length BWT Connection -->
+                  <rect x="18" y="130" width="504" height="66" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <text x="270" y="147" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">1) S[k] == S[j]: extend period (j++, k++) &ensp;|&ensp; 2) S[k] &gt; S[j]: merge into new Lyndon word (j = i, k++)</text>
+                  <text x="270" y="164" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">3) S[k] &lt; S[j]: emit all r copies of Lyndon word w = S[i..i+|w|], advance i += r&middot;|w| in O(n) total time!</text>
+                  <text x="270" y="182" text-anchor="middle" fill="var(--text-secondary)" font-size="8">Application: Minimum cyclic rotation of X is the last Lyndon factor starting &lt; |X| in Duval(X + X)!</text>
+                </svg>
+                <div class="diagram-caption">Figure 25.2: Duval&rsquo;s (1983) <span class="math">O(n)</span>-time, <span class="math">O(1)</span>-space Lyndon word factorization maintains periodic pre-Lyndon buffer <span class="math">w<sup>r</sup> v</span> via pointers <span class="math">(i, j, k)</span>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how Duval's algorithm immediately gives an O(n)-time, O(1)-extra-space algorithm for Lexicographically Minimal String Rotation: concatenate S + S, run Duval's Lyndon factorization, and return the unique Lyndon factor that starts before index |S| and reaches or crosses index |S|!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUB-BRANCH 1 DEEP DIVE (KMP, Z, RABIN-KARP & AHO-CORASICK) -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.25.1 &middot; Deep Dive</span>
+              <h2>Exact Linear Pattern Matching: KMP, Z-Boxes &amp; Aho-Corasick</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Single-pattern <span class="math">O(n+m)</span> matching and multi-pattern <span class="math">O(n + &sum; |P<sub>i</sub>| + z)</span> dictionary automata</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Amortized Potential <span class="math">&Phi; = j</span> in KMP &amp; Aho-Corasick</h3>
+                <p>
+                  In both KMP and Aho-Corasick, let <span class="math">&Phi;</span> be the depth of the current automaton state <span class="math">u</span>:
+                </p>
+                <ul>
+                  <li>Each text character <span class="math">T[i]</span> increments depth <span class="math">&Phi;</span> by <strong>at most <span class="math">+1</span></strong> (<span class="math">n</span> times total).</li>
+                  <li>Every failure transition <span class="math">u &larr; fail(u)</span> goes to a <em>strictly shorter proper suffix</em>, decreasing <span class="math">&Phi; &ge; 0</span> by <strong>at least <span class="math">&minus;1</span></strong>.</li>
+                  <li>Hence total failure transitions across the entire text scan is bounded by <span class="math">&le; n</span>!</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Dictionary Output Links (<span class="math">O(z)</span> Match Reporting)</span></div>
+                <p>
+                  In Aho-Corasick, a shorter dictionary pattern <span class="math">&ldquo;he&rdquo;</span> may be a proper suffix of <span class="math">&ldquo;she&rdquo;</span>. Precomputing <code>output_link(u)</code> to the nearest ancestor on the failure chain that is a pattern terminal reports all <span class="math">z</span> matches in <span class="math">O(z)</span> time without traversing non-terminal failure chains.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="KMP Prefix Function Automaton and Aho-Corasick Multi-Pattern Failure Trie">
+                <defs>
+                  <marker id="arr-k25-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary)" />
+                  </marker>
+                  <marker id="arr-f25-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-rose)" />
+                  </marker>
+                  <marker id="arr-o25-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Top Panel: KMP Automaton on P = "ABABC" -->
+                <rect x="18" y="18" width="564" height="106" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="36" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">1. Knuth-Morris-Pratt Automaton on P = &quot;ABABC&quot; (&pi; = [0, 0, 1, 2, 0], &le; 2n Comparisons)</text>
+
+                <!-- 6 KMP states q=0..5 at y=74, x = 65, 155, 245, 335, 425, 515 -->
+                <line x1="81" y1="74" x2="135" y2="74" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-k25-1)" />
+                <text x="108" y="66" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">A</text>
+                <line x1="171" y1="74" x2="225" y2="74" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-k25-1)" />
+                <text x="198" y="66" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">B</text>
+                <line x1="261" y1="74" x2="315" y2="74" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-k25-1)" />
+                <text x="288" y="66" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">A</text>
+                <line x1="351" y1="74" x2="405" y2="74" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-k25-1)" />
+                <text x="378" y="66" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">B</text>
+                <line x1="441" y1="74" x2="495" y2="74" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-k25-1)" />
+                <text x="468" y="66" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">C</text>
+
+                <!-- Failure arcs: q=3 -> q=1 (pi[2]=1), q=4 -> q=2 (pi[3]=2) -->
+                <path d="M 335 90 Q 245 120, 159 92" fill="none" stroke="var(--accent-rose)" stroke-width="1.7" stroke-dasharray="4 2" marker-end="url(#arr-f25-1)" />
+                <text x="245" y="115" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">&pi;[2] = 1</text>
+                <path d="M 425 90 Q 335 120, 249 92" fill="none" stroke="var(--accent-rose)" stroke-width="1.7" stroke-dasharray="4 2" marker-end="url(#arr-f25-1)" />
+                <text x="362" y="115" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">&pi;[3] = 2</text>
+
+                <circle cx="65" cy="74" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" /><text x="65" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">0</text>
+                <circle cx="155" cy="74" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" /><text x="155" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">1</text>
+                <circle cx="245" cy="74" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" /><text x="245" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">2</text>
+                <circle cx="335" cy="74" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" /><text x="335" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">3</text>
+                <circle cx="425" cy="74" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" /><text x="425" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">4</text>
+                <circle cx="515" cy="74" r="16" fill="rgba(52, 211, 153, 0.20)" stroke="var(--accent-emerald)" stroke-width="2.4" /><text x="515" y="78" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">5★</text>
+
+                <!-- Bottom Panel: Aho-Corasick Automaton for {"he", "she", "his", "hers"} -->
+                <rect x="18" y="134" width="564" height="144" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="152" text-anchor="middle" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">2. Aho-Corasick Automaton for {&quot;he&quot;, &quot;she&quot;, &quot;his&quot;}: Solid = Trie, Dashed Rose = Fail, Emerald = Output Link</text>
+
+                <!-- Root (55, 212) -->
+                <circle cx="55" cy="212" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="55" y="216" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">root</text>
+
+                <!-- Upper branch: root -> "h"(155, 182) -> "he"★(265, 182) -> "his" via "hi"(265, 242) -> "his"★(375, 242) -->
+                <!-- Wait, let's put "h" branch at y=182: h(155,182) -> he★(270,182), and h(155,182) -> hi(270,212) -> his★(385,212) -->
+                <!-- And lower branch: root -> "s"(155, 246) -> "sh"(270, 246) -> "she"★(385, 246) -->
+                <line x1="70" y1="205" x2="140" y2="184" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="102" y="186" fill="var(--svg-text)" font-size="8.5" font-weight="bold">h</text>
+                <line x1="170" y1="182" x2="252" y2="182" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="210" y="175" fill="var(--svg-text)" font-size="8.5" font-weight="bold">e</text>
+                <line x1="170" y1="186" x2="255" y2="210" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="210" y="207" fill="var(--svg-text)" font-size="8.5" font-weight="bold">i</text>
+                <line x1="285" y1="212" x2="368" y2="212" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="326" y="205" fill="var(--svg-text)" font-size="8.5" font-weight="bold">s</text>
+
+                <line x1="70" y1="219" x2="140" y2="244" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="102" y="242" fill="var(--svg-text)" font-size="8.5" font-weight="bold">s</text>
+                <line x1="170" y1="246" x2="255" y2="246" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="210" y="240" fill="var(--svg-text)" font-size="8.5" font-weight="bold">h</text>
+                <line x1="285" y1="246" x2="368" y2="246" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="326" y="240" fill="var(--svg-text)" font-size="8.5" font-weight="bold">e</text>
+
+                <!-- Failure link sh(270,246) -> h(155,182) -->
+                <path d="M 258 236 L 169 191" fill="none" stroke="var(--accent-rose)" stroke-width="1.7" stroke-dasharray="4 2" marker-end="url(#arr-f25-1)" />
+                <!-- Failure + Output link she★(385,246) -> he★(270,182) -->
+                <path d="M 374 236 L 285 191" fill="none" stroke="var(--accent-emerald)" stroke-width="2.2" marker-end="url(#arr-o25-1)" />
+
+                <circle cx="155" cy="182" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.8" /><text x="155" y="186" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">h</text>
+                <circle cx="270" cy="182" r="15" fill="rgba(52, 211, 153, 0.20)" stroke="var(--accent-emerald)" stroke-width="2.2" /><text x="270" y="186" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">he★</text>
+                <circle cx="270" cy="212" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.6" /><text x="270" y="216" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">hi</text>
+                <circle cx="385" cy="212" r="15" fill="rgba(52, 211, 153, 0.20)" stroke="var(--accent-emerald)" stroke-width="2.2" /><text x="385" y="216" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">his★</text>
+
+                <circle cx="155" cy="246" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.8" /><text x="155" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">s</text>
+                <circle cx="270" cy="246" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.8" /><text x="270" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">sh</text>
+                <circle cx="385" cy="246" r="15" fill="rgba(52, 211, 153, 0.20)" stroke="var(--accent-emerald)" stroke-width="2.2" /><text x="385" y="250" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">she★</text>
+
+                <!-- Legend / Invariant box on far right (x=418..570) -->
+                <rect x="416" y="172" width="154" height="92" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.2" />
+                <text x="493" y="190" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">BFS Failure Construction</text>
+                <text x="493" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="8">fail(&quot;sh&quot;) = &quot;h&quot;</text>
+                <text x="493" y="222" text-anchor="middle" fill="var(--accent-emerald)" font-size="8" font-weight="bold">fail(&quot;she&quot;) = &quot;he&quot;★</text>
+                <text x="493" y="238" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">Reaching &quot;she&quot;★ emits both</text>
+                <text x="493" y="252" text-anchor="middle" fill="var(--text-secondary)" font-size="7.5">&quot;she&quot; and output-link &quot;he&quot;!</text>
+              </svg>
+              <div class="diagram-caption">Figure 25.3: Knuth-Morris-Pratt border fallback automaton on <span class="math">&ldquo;ABABC&rdquo;</span> (top) and Aho-Corasick multi-pattern failure and output-link automaton (bottom).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the green arrow from "she" to "he" in the bottom panel of Figure 25.3: that edge is simultaneously a failure link (because "he" is the longest proper suffix of "she" in the trie) AND a dictionary output link (because "he" is itself a terminal pattern in the dictionary), allowing Aho-Corasick to emit both matches in O(1) time per hit!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SUB-BRANCH 2 DEEP DIVE (SUFFIX TREES & SA-IS INDUCED SORTING) -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.25.2 &middot; Deep Dive</span>
+              <h2>Ukkonen Online Suffix Trees &amp; SA-IS Linear-Time Induced Sorting</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Compressing suffix trees via <span class="math">[l, r]</span> edge intervals and inducing full suffix order from <span class="math">&le; n/2</span> LMS positions</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Ukkonen&rsquo;s Three <span class="math">O(n)</span> Tricks (1995)</h3>
+                <ol>
+                  <li><strong>Implicit Global Leaf End <span class="math">e</span>:</strong> Every leaf edge <span class="math">[l, e]</span> extends automatically in <span class="math">O(1)</span> time when phase <span class="math">i</span> increments <span class="math">e &larr; i</span>.</li>
+                  <li><strong>Showstopper Rule 3:</strong> As soon as active suffix <span class="math">S[j..i]</span> is already present in the tree, stop the phase immediately!</li>
+                  <li><strong>Suffix Links <span class="math">s(c&alpha;) = &alpha;</span>:</strong> Traverse between internal nodes in <span class="math">O(1)</span> amortized skip-count hops.</li>
+                </ol>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>SA-IS Induced Sorting (Nong-Zhang-Chan 2011)</span></div>
+                <p>
+                  Classify <span class="math">i</span> as <strong>S-type</strong> (<span class="math">S[i..] &lt; S[i+1..]</span>) or <strong>L-type</strong> (<span class="math">S[i..] &gt; S[i+1..]</span>). Inside every character bucket <span class="math">c</span>, all L-type suffixes precede all S-type suffixes! Moreover, at most <span class="math">n/2</span> indices are <strong>LMS</strong> (<span class="math">t[i&minus;1]=L, t[i]=S</span>), giving recurrence <span class="math">T(n) &le; T(n/2) + O(n) = O(n)</span>.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Ukkonen Compressed Suffix Tree with Suffix Links versus SA-IS L and S Bucket Induced Sorting">
+                <defs>
+                  <marker id="arr-s25-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-amber)" />
+                  </marker>
+                  <marker id="arr-i25-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left Panel: Compressed Suffix Tree for "banana$" with Suffix Links -->
+                <rect x="18" y="18" width="286" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="161" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">1. Suffix Tree for &quot;banana&#36;&quot; (&le; 2n Nodes)</text>
+
+                <!-- Root (161, 64) -->
+                <circle cx="161" cy="64" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="161" y="68" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">R</text>
+
+                <!-- 4 branches from Root: "$"(45,130), "a"(118,130), "banana$"(195,130), "na"(255,130) -->
+                <line x1="150" y1="72" x2="52" y2="122" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="86" y="92" fill="var(--text-secondary)" font-size="8.5">&#36;</text>
+                <rect x="34" y="122" width="32" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" /><text x="50" y="137" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">6</text>
+
+                <line x1="156" y1="76" x2="118" y2="120" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="126" y="98" fill="var(--accent-emerald)" font-size="9" font-weight="bold">a</text>
+                <circle cx="118" cy="132" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" /><text x="118" y="136" text-anchor="middle" fill="var(--accent-emerald)" font-size="8" font-weight="bold">&quot;a&quot;</text>
+
+                <line x1="167" y1="76" x2="195" y2="122" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="198" y="102" fill="var(--text-secondary)" font-size="8">banana&#36;</text>
+                <rect x="179" y="122" width="32" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" /><text x="195" y="137" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">0</text>
+
+                <line x1="173" y1="72" x2="255" y2="120" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="232" y="92" fill="var(--accent-teal)" font-size="9" font-weight="bold">na</text>
+                <circle cx="255" cy="132" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" /><text x="255" y="136" text-anchor="middle" fill="var(--accent-teal)" font-size="8" font-weight="bold">&quot;na&quot;</text>
+
+                <!-- Children of "a"(118,132): leaf 5 ("$") at (76,192) and internal "ana"(148,192) -->
+                <line x1="110" y1="142" x2="80" y2="182" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="84" y="164" fill="var(--text-secondary)" font-size="8">&#36;</text>
+                <rect x="64" y="182" width="30" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" /><text x="79" y="197" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">5</text>
+
+                <line x1="125" y1="142" x2="152" y2="180" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="148" y="164" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">na</text>
+                <circle cx="155" cy="192" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" /><text x="155" y="196" text-anchor="middle" fill="var(--accent-emerald)" font-size="7.5" font-weight="bold">&quot;ana&quot;</text>
+
+                <!-- Children of "ana"(155,192): leaf 3 ("$") and leaf 1 ("na$") -->
+                <line x1="146" y1="204" x2="125" y2="236" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <rect x="110" y="236" width="28" height="20" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" /><text x="124" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">3</text>
+                <line x1="164" y1="204" x2="185" y2="236" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <rect x="171" y="236" width="28" height="20" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" /><text x="185" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">1</text>
+
+                <!-- Children of "na"(255,132): leaf 4 ("$") and leaf 2 ("na$") -->
+                <line x1="246" y1="144" x2="230" y2="182" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <rect x="216" y="182" width="28" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" /><text x="230" y="197" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">4</text>
+                <line x1="264" y1="144" x2="278" y2="182" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <rect x="264" y="182" width="28" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" /><text x="278" y="197" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">2</text>
+
+                <!-- Suffix links: "ana"(155,192) -> "na"(255,132) -> "a"(118,132) -> R(161,64) -->
+                <path d="M 169 188 Q 210 165, 243 140" fill="none" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-s25-2)" />
+                <path d="M 242 132 L 134 132" fill="none" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-s25-2)" />
+                <text x="188" y="126" text-anchor="middle" fill="var(--accent-amber)" font-size="7.5" font-weight="bold">s(&quot;na&quot;)=&quot;a&quot;</text>
+
+                <!-- Right Panel: SA-IS Bucket Structure & 3-Pass Induced Sorting -->
+                <rect x="316" y="18" width="266" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="449" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">2. SA-IS Induced Sorting (O(n) Time)</text>
+
+                <!-- Character Bucket c Partitioned into [ L-Type Head -> | <- S-Type Tail ] -->
+                <rect x="330" y="52" width="238" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.4" />
+                <text x="449" y="68" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Bucket for Character c: L-Type &lt; S-Type</text>
+                <rect x="340" y="76" width="106" height="24" rx="4" fill="rgba(245, 158, 11, 0.18)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                <text x="393" y="92" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">L-Type (Head &rarr;)</text>
+                <rect x="452" y="76" width="106" height="24" rx="4" fill="rgba(52, 211, 153, 0.18)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="505" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">(&larr; Tail) S-Type ★</text>
+
+                <!-- 3 Passes of Induced Sorting -->
+                <rect x="330" y="120" width="238" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                <text x="449" y="137" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Pass 1: Seed Sorted LMS Suffixes ★</text>
+                <text x="449" y="153" text-anchor="middle" fill="var(--svg-text)" font-size="8">Insert &le; n/2 LMS indices at S-tails of buckets</text>
+
+                <rect x="330" y="172" width="238" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                <text x="449" y="189" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Pass 2: Left-to-Right Induce L-Types</text>
+                <text x="449" y="205" text-anchor="middle" fill="var(--svg-text)" font-size="8">If SA[r]=i &gt; 0 &amp; t[i&minus;1]==L: append i&minus;1 at L-head</text>
+
+                <rect x="330" y="224" width="238" height="44" rx="6" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="449" y="241" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Pass 3: Right-to-Left Induce S-Types</text>
+                <text x="449" y="257" text-anchor="middle" fill="var(--svg-text)" font-size="8">If SA[r]=i &gt; 0 &amp; t[i&minus;1]==S: prepend i&minus;1 at S-tail</text>
+              </svg>
+              <div class="diagram-caption">Figure 25.4: Ukkonen&rsquo;s compressed Suffix Tree with suffix links <span class="math">s(&ldquo;ana&rdquo;) &rarr; &ldquo;na&rdquo; &rarr; &ldquo;a&rdquo;</span> (left) vs. Nong-Zhang-Chan SA-IS 3-pass bucket induction (right).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Understand why SA-IS Pass 2 and Pass 3 work: in Pass 2 (scanning SA left-to-right), whenever we see SA[r] = i whose predecessor i-1 is L-type, S[i-1..] = c + S[i..] is strictly LARGER than S[i..], so i-1 belongs further to the RIGHT in the array than r, meaning our left-to-right scan reaches it in time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: SUB-BRANCH 3 DEEP DIVE (BURROWS-WHEELER TRANSFORM & LF-MAPPING) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.25.3 &middot; Deep Dive</span>
+              <h2>Burrows-Wheeler Transform (BWT), LF-Mapping &amp; Backward Search</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why cyclic rotation sorting groups identical contexts into compressible runs AND enables <span class="math">O(m)</span> substring counting</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>BWT Definition &amp; Rank Invariance (1994)</h3>
+                <p>
+                  Given <span class="math">S[0..n&minus;1]</span> ending in unique sentinel <span class="math">&#36;</span>, sort all cyclic rotations to form matrix <span class="math">M</span> (equivalently via Suffix Array <span class="math">SA</span>):
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">BWT[i] = L[i] = S[(SA[i] &minus; 1) mod n]</span>
+                </div>
+                <p>
+                  <strong>LF-Property:</strong> The <span class="math">k</span>-th occurrence of character <span class="math">c</span> in last column <span class="math">L</span> corresponds to the <strong>exact same text character</strong> as the <span class="math">k</span>-th occurrence of <span class="math">c</span> in first column <span class="math">F</span>!
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Unlocking FM-Index &amp; <span class="math">r</span>-Index (Branch 18)</span></div>
+                <p>
+                  Because <span class="math">LF(i) = C[L[i]] + Occ(L[i], i)</span> can be evaluated in <span class="math">O(1)</span> time via a Wavelet Tree / rank dictionary over <span class="math">L</span>, BWT simultaneously compresses repetitive text into <span class="math">r</span> equal-letter runs and counts occurrences of pattern <span class="math">P[0..m&minus;1]</span> in <span class="math">O(m)</span> time!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Burrows-Wheeler Transform Sorted Cyclic Rotation Matrix and LF-Mapping Inversion">
+                <defs>
+                  <marker id="arr-b25-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">Burrows-Wheeler Transform Matrix M on &quot;banana&#36;&quot; &amp; Order-Preserving LF-Mapping</text>
+
+                <!-- Left Panel: Sorted Cyclic Rotations M with First Column F and Last Column L = BWT -->
+                <rect x="18" y="38" width="320" height="240" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="178" y="56" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">1. Sorted Cyclic Rotations: BWT = &quot;annb&#36;aa&quot;</text>
+
+                <!-- Column Headers -->
+                <text x="42" y="74" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-weight="bold">Row</text>
+                <text x="82" y="74" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">F (First)</text>
+                <text x="175" y="74" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Middle Context</text>
+                <text x="276" y="74" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">L = BWT</text>
+
+                <!-- Highlight boxes around F column (x=62..102) and L column (x=250..302) -->
+                <rect x="62" y="80" width="42" height="162" rx="4" fill="rgba(45, 212, 191, 0.12)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <rect x="250" y="80" width="52" height="162" rx="4" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+
+                <!-- 7 rows at y = 96, 118, 140, 162, 184, 206, 228 -->
+                <text x="42" y="96" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">0</text>
+                <text x="83" y="96" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">&#36;0</text>
+                <text x="175" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="9">b a n a n</text>
+                <text x="276" y="96" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">a0</text>
+
+                <text x="42" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">1</text>
+                <text x="83" y="118" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">a0</text>
+                <text x="175" y="118" text-anchor="middle" fill="var(--text-secondary)" font-size="9">&#36; b a n a</text>
+                <text x="276" y="118" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">n0 ★</text>
+
+                <text x="42" y="140" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">2</text>
+                <text x="83" y="140" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">a1</text>
+                <text x="175" y="140" text-anchor="middle" fill="var(--text-secondary)" font-size="9">n a &#36; b a</text>
+                <text x="276" y="140" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">n1 ★</text>
+
+                <text x="42" y="162" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">3</text>
+                <text x="83" y="162" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">a2</text>
+                <text x="175" y="162" text-anchor="middle" fill="var(--text-secondary)" font-size="9">n a n a &#36;</text>
+                <text x="276" y="162" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">b0</text>
+
+                <text x="42" y="184" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">4</text>
+                <text x="83" y="184" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">b0</text>
+                <text x="175" y="184" text-anchor="middle" fill="var(--text-secondary)" font-size="9">a n a n a</text>
+                <text x="276" y="184" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">&#36;0</text>
+
+                <text x="42" y="206" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">5</text>
+                <text x="83" y="206" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">n0</text>
+                <text x="175" y="206" text-anchor="middle" fill="var(--text-secondary)" font-size="9">a &#36; b a n</text>
+                <text x="276" y="206" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">a1 ★</text>
+
+                <text x="42" y="228" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">6</text>
+                <text x="83" y="228" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">n1</text>
+                <text x="175" y="228" text-anchor="middle" fill="var(--text-secondary)" font-size="9">a n a &#36; b</text>
+                <text x="276" y="228" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">a2 ★</text>
+
+                <!-- LF-Mapping Arrows from L to F: a0(row 0) -> a0(row 1), n0(row 1) -> n0(row 5) -->
+                <path d="M 250 93 Q 168 104, 106 115" fill="none" stroke="var(--accent-emerald)" stroke-width="1.8" stroke-dasharray="3 2" marker-end="url(#arr-b25-3)" />
+                <path d="M 250 115 Q 175 162, 106 203" fill="none" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="3 2" marker-end="url(#arr-b25-3)" />
+
+                <text x="178" y="262" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Notice Runs in L: &quot;nn&quot; and &quot;aa&quot; cluster together!</text>
+
+                <!-- Right Panel: LF-Mapping Formula & O(n) Inversion Chain -->
+                <rect x="350" y="38" width="232" height="240" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="466" y="56" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">2. LF-Mapping &amp; Backward Reconstruction</text>
+
+                <rect x="364" y="68" width="204" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="466" y="85" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">Exact LF-Map Formula</text>
+                <text x="466" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">LF(r) = C[L[r]] + rank(L[r], r)</text>
+                <text x="466" y="117" text-anchor="middle" fill="var(--text-secondary)" font-size="8">C = [&#36;:0, a:1, b:4, n:5]</text>
+
+                <rect x="364" y="136" width="204" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                <text x="466" y="152" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">O(n) Backward Walk from Row 0 (&#36;):</text>
+                <text x="466" y="168" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">r=0 &rarr; L[0]=&apos;a&apos; &rarr; LF(0)=1</text>
+                <text x="466" y="183" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">r=1 &rarr; L[1]=&apos;n&apos; &rarr; LF(1)=5 &rarr; L[5]=&apos;a&apos;</text>
+                <text x="466" y="198" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">r=2 &rarr; L[2]=&apos;n&apos; &rarr; r=6(&apos;a&apos;) &rarr; r=3(&apos;b&apos;)</text>
+
+                <rect x="364" y="218" width="204" height="48" rx="6" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="466" y="236" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Why Order is Preserved (LF Lemma)</text>
+                <text x="466" y="252" text-anchor="middle" fill="var(--svg-text)" font-size="8">Right-contexts of c in L are sorted in F!</text>
+              </svg>
+              <div class="diagram-caption">Figure 25.5: Burrows-Wheeler Transform matrix <span class="math">M</span> on <span class="math">&ldquo;banana&#36;&rdquo;</span> (left) and order-preserving <span class="math">LF</span>-mapping <span class="math">(a<sub>0</sub>, a<sub>1</sub>, a<sub>2</sub>) &harr; (a<sub>0</sub>, a<sub>1</sub>, a<sub>2</sub>)</span> enabling <span class="math">O(n)</span> lossless inversion (right).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the bottom right box of Figure 25.5 for the 1-sentence proof of the LF-Mapping Lemma: take any two rows in L that both end with the character 'a' (say rows 0, 5, 6). Their relative top-to-bottom order in L is determined by their rows' prefixes (the right-context immediately following 'a'). When you shift 'a' cyclicly to the front column F, those two rows both start with 'a' followed by the exact same sorted right-contexts—so their relative order in F is identical!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: COMPLETE STEP-BY-STEP THEOREM PROOF -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Complete Step-by-Step Proof</span>
+              <h2>Proofs: Kasai&rsquo;s <span class="math">h &minus; 1</span> LCP Theorem &amp; KMP <span class="math">2n</span> Potential Bound</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why Longest Common Prefix decreases by at most 1 in text order and KMP never exceeds <span class="math">2n</span> comparisons</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 25.1 (Kasai et al. 2001 — <span class="math">O(n)</span> LCP Array Construction)</span></div>
+                <p>
+                  Let <span class="math">r = ISA[i]</span> be the suffix array rank of <span class="math">S[i..]</span> and <span class="math">h = LCP[r] = lcp(S[i..], S[SA[r+1]..])</span>. If <span class="math">h &gt; 0</span>, then for the next text position <span class="math">i + 1</span> (<span class="math">r' = ISA[i+1]</span>):
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">LCP[ISA[i + 1]] &ge; LCP[ISA[i]] &minus; 1 = h &minus; 1</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Step-by-Step Proof</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.82rem;">
+                  <li><strong>Drop First Character:</strong> Let <span class="math">j = SA[r + 1]</span>. Since <span class="math">lcp(S[i..], S[j..]) = h &gt; 0</span>, both suffixes start with the same character <span class="math">S[i] = S[j]</span>, and removing that character yields <span class="math">lcp(S[i+1..], S[j+1..]) = h &minus; 1</span>.</li>
+                  <li class="fragment"><strong>Lexicographic Preservation:</strong> Because <span class="math">S[i..] &lt;<sub>lex</sub> S[j..]</span> and <span class="math">S[i] = S[j]</span>, we have <span class="math">S[i+1..] &lt;<sub>lex</sub> S[j+1..]</span>, so <span class="math">r' = ISA[i+1] &lt; ISA[j+1]</span>.</li>
+                  <li class="fragment"><strong>Adjacent Rank Dominance:</strong> By the LCE-RMQ identity, the LCP of <span class="math">S[i+1..]</span> with its immediate successor <span class="math">SA[r'+1]</span> is at least its LCP with any later suffix <span class="math">S[j+1..]</span>: <span class="math">LCP[r'] &ge; lcp(S[i+1..], S[j+1..]) = h &minus; 1</span>.</li>
+                  <li class="fragment"><strong>Amortized <span class="math">O(n)</span> Complexity:</strong> Since <span class="math">h</span> decreases by at most 1 per step (<span class="math">n</span> times) and never exceeds <span class="math">n</span>, <span class="math">h</span> can be incremented at most <span class="math">2n</span> times total!</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 25.2 (Knuth-Morris-Pratt 1977 — <span class="math">&le; 2n</span> Character Comparisons)</span></div>
+                <p>
+                  During KMP search of pattern <span class="math">P[0..m&minus;1]</span> in text <span class="math">T[0..n&minus;1]</span>, the inner failure loop <code>while j &gt; 0 and T[i] != P[j]: j = pi[j-1]</code> executes at most <span class="math">n</span> times total, and total character comparisons is at most <span class="math">2n</span>.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Amortized Potential Proof</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.82rem;">
+                  <li><strong>Potential Function:</strong> Define potential <span class="math">&Phi;<sub>i</sub> = j</span> (current matched prefix length) before processing <span class="math">T[i]</span>, with <span class="math">&Phi;<sub>0</sub> = 0</span> and <span class="math">&Phi;<sub>i</sub> &ge; 0</span> always.</li>
+                  <li class="fragment"><strong>Strict Decrease on Fallback:</strong> Because <span class="math">&pi;[j&minus;1] &le; j &minus; 1 &lt; j</span> is the length of a <em>proper</em> prefix of <span class="math">P[0..j&minus;1]</span>, each iteration of the inner <code>while</code> loop decreases <span class="math">j</span> by at least <span class="math">1</span> (<span class="math">&Delta;&Phi; &le; &minus;1</span>).</li>
+                  <li class="fragment"><strong>Bounded Increase:</strong> In each of the <span class="math">n</span> outer loop steps, <code>if T[i] == P[j]: j += 1</code> increases <span class="math">j</span> by at most <span class="math">+1</span>. Summing over all <span class="math">n</span> steps gives <span class="math">#(while steps) &le; n &minus; &Phi;<sub>n</sub> &le; n</span>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that Theorem 25.1 (Kasai) and Theorem 25.2 (KMP) share the exact same amortized potential structure: a non-negative integer state (h in Kasai, j in KMP) that changes in one direction by at most 1 per outer loop step and moves strictly in the opposite direction on every inner loop step, bounding total inner loop work by O(n)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity &amp; Lower Bounds</span>
+              <h2>String &amp; Suffix Data Structure Complexity Matrix</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Comparing <span class="math">O(n)</span> online/offline suffix structures, alphabet dependence, and bytes per character</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm / Structure</th>
+                    <th>Preprocessing Time</th>
+                    <th>Query / Search Time</th>
+                    <th>Space Overhead</th>
+                    <th>Alphabet Assumption</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>KMP / Gusfield Z-Algorithm</strong></td>
+                    <td><span class="math">&Theta;(m)</span></td>
+                    <td><span class="math">&Theta;(n)</span> (<span class="math">&le; 2n</span> comps)</td>
+                    <td><span class="math">&Theta;(m)</span> words</td>
+                    <td>General equality alphabet</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Aho-Corasick Automaton (<span class="math">k</span> patterns)</strong></td>
+                    <td><span class="math">&Theta;(M log |&Sigma;|)</span> (<span class="math">M = &sum; m<sub>i</sub></span>)</td>
+                    <td><span class="math">&Theta;(n + z)</span> (<span class="math">z</span> matches)</td>
+                    <td><span class="math">&Theta;(M)</span> trie nodes</td>
+                    <td>Ordered / Integer <span class="math">&Sigma;</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ukkonen Online Suffix Tree</strong></td>
+                    <td><span class="math">&Theta;(n log |&Sigma;|)</span> or <span class="math">&Theta;(n)</span></td>
+                    <td><span class="math">O(m + occ)</span></td>
+                    <td><span class="math">~20n&ndash;40n</span> bytes (<span class="math">&le; 2n</span> nodes)</td>
+                    <td>Online left-to-right streaming</td>
+                  </tr>
+                  <tr>
+                    <td><strong>DC3 / Skew Suffix Array (KSB 2006)</strong></td>
+                    <td><span class="math">&Theta;(n)</span> (<span class="math">T(n)=T(2n/3)+O(n)</span>)</td>
+                    <td><span class="math">O(m + log n + occ)</span> w/ LCP</td>
+                    <td><span class="math">4n&ndash;8n</span> bytes</td>
+                    <td>Integer alphabet <span class="math">[1..n<sup>O(1)</sup>]</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>SA-IS Induced Sorting (NZC 2011)</strong></td>
+                    <td class="cell-optimal"><span class="math">&Theta;(n)</span> (<span class="math">T(n)&le;T(n/2)+O(n)</span>)</td>
+                    <td class="cell-optimal"><span class="math">O(m + log n + occ)</span> w/ LCP</td>
+                    <td class="cell-optimal"><span class="math">4n</span> bytes + <span class="math">1 bit/char</span></td>
+                    <td class="cell-optimal">Integer alphabet <span class="math">[1..n]</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Kasai LCP + Bender-Farach-Colton RMQ</strong></td>
+                    <td class="cell-optimal"><span class="math">&Theta;(n)</span></td>
+                    <td class="cell-optimal"><span class="math">O(1)</span> per <span class="math">LCE(i, j)</span> query!</td>
+                    <td class="cell-optimal"><span class="math">&Theta;(n)</span> words</td>
+                    <td class="cell-optimal">Any ranked Suffix Array</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Duval Lyndon Factorization</strong></td>
+                    <td><span class="math">&Theta;(n)</span> (<span class="math">&le; 2n</span> comps)</td>
+                    <td>Unique <span class="math">w<sub>1</sub> &ge; &hellip; &ge; w<sub>k</sub></span></td>
+                    <td><span class="math">O(1)</span> auxiliary variables!</td>
+                    <td>Totally ordered <span class="math">&Sigma;</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Comparison-Model <span class="math">&Omega;(n log n)</span> vs. Integer-Alphabet <span class="math">O(n)</span> Suffix Sorting</span></div>
+                <p>
+                  If the alphabet <span class="math">&Sigma;</span> supports only general <span class="math">&lt;</span> comparisons of arbitrary real keys, sorting <span class="math">n</span> length-1 suffixes reduces from comparison sorting and requires <span class="math">&Omega;(n log n)</span> time. SA-IS and DC3 achieve <span class="math">O(n)</span> by exploiting integer alphabets <span class="math">&Sigma; &sube; [1..n<sup>c</sup>]</span> via bucket radix sorting!
+                </p>
+              </div>
+              <div class="card">
+                <h3>Rivest (1977) <span class="math">&Omega;(n)</span> Worst-Case String Matching Lower Bound</h3>
+                <p>
+                  Every deterministic exact string matching algorithm must inspect at least <span class="math">n &minus; m + 1</span> text characters in the worst case (and <span class="math">&Omega;(n/m)</span> on average, matched by Boyer-Moore / BNDM).
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare DC3 (Karkkainen-Sanders 2006) against SA-IS (Nong-Zhang-Chan 2011) in the table: DC3 recurses on 2/3 of the suffixes (i mod 3 != 0), giving work factor 1 + 2/3 + 4/9 + ... = 3n, whereas SA-IS recurses on Leftmost S-type (LMS) positions, which can never be adjacent and thus make up at most 1/2 of the string (often ~1/3 in practice)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: FAILURE MODES & COUNTEREXAMPLES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Failure Modes &amp; Counterexamples</span>
+              <h2>String Pathologies: Missing Sentinels, Rolling-Hash Collisions &amp; Unlinked Output Chains</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Four classic bugs that silently break Suffix Trees, Rabin-Karp, Aho-Corasick, and SA-IS</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: Implicit Suffix Tree without Unique Sentinel <span class="math">&#36;</span></span></div>
+                <p>
+                  <strong>Pathology:</strong> On <span class="math">S = &ldquo;abab&rdquo;</span> without a terminal sentinel <span class="math">&#36; &notin; &Sigma;</span>, suffixes <span class="math">&ldquo;ab&rdquo;</span> and <span class="math">&ldquo;b&rdquo;</span> are proper prefixes of <span class="math">&ldquo;abab&rdquo;</span> and <span class="math">&ldquo;bab&rdquo;</span>. They end silently inside the middle of edges rather than at leaves, breaking leaf-count occurrence queries!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Always append a unique lexicographically smallest sentinel <span class="math">&#36; &lt; min(&Sigma;)</span> so no suffix is a prefix of another suffix.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: Rabin-Karp <span class="math">&Theta;(n m)</span> Spurious Collision Flood</span></div>
+                <p>
+                  <strong>Pathology:</strong> Using a fixed power-of-2 modulus <span class="math">2<sup>64</sup></span> (or fixed small prime <span class="math">q</span>) allows an adversary to craft Thue-Morse or polynomial-multiple strings that trigger hash collisions at every offset, degrading Las Vegas verification to <span class="math">&Theta;(n m)</span>!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Sample a random prime <span class="math">q &isin; [2, n m<sup>2</sup>]</span> (or random base <span class="math">r &isin; &#120125;<sub>p</sub></span>) at initialization so collision probability is <span class="math">&le; m/p</span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 3: Aho-Corasick Without Output Links (<span class="math">&Theta;(n &middot; m)</span> Slowdown)</span></div>
+                <p>
+                  <strong>Pathology:</strong> Consider dictionary <span class="math">{a<sup>k</sup>, a<sup>k&minus;1</sup>b}</span> on text <span class="math">T = a<sup>n</sup></span> where only <span class="math">a<sup>k</sup></span> matches, or walking the full failure chain <span class="math">u &rarr; fail(u) &rarr; &hellip; &rarr; root</span> at every text index to check for sub-matches: the failure chain has depth <span class="math">m</span>, inflating runtime from <span class="math">O(n + z)</span> back to <span class="math">&Theta;(n m)</span>!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Compress failure chains during BFS into direct <code>output_link[u]</code> pointers that jump strictly between terminal match states in <span class="math">O(1)</span> time per emitted match.
+                </p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>SA-IS LMS Substring Equality Pitfall</span></div>
+                <p>
+                  During SA-IS recursive naming, two adjacent LMS substrings are equal <strong>if and only if</strong> they have identical length, identical characters, AND identical S/L type vectors at every offset! Omitting the S/L type check merges distinct reduced ranks.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the SA-IS LMS Substring Equality Pitfall at the bottom right: it is the single most common bug when implementing SA-IS from scratch. Two LMS substrings of the same characters can differ in whether their final character is followed by an L-type or S-type continuation, so comparing their (char, type) pairs is essential.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: PYTHON IMPLEMENTATION ARCHITECTURE -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Pure Python 3 Implementation</span>
+              <h2>Companion Module: <code>string_algorithms.py</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero-dependency implementations of KMP, Z, Aho-Corasick, Ukkonen, SA-IS, Kasai LCP, RMQ-LCE, Duval &amp; BWT</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.75rem;max-height:365px;overflow-y:auto;"><code>def kasai_lcp_array(s: str, sa: Sequence[int]) -> List[int]:
+    """Compute Kasai et al. (2001) LCP array in O(n) time."""
+    n = len(s)
+    if n <= 1:
+        return []
+    rank = [0] * n
+    for r, idx in enumerate(sa):
+        rank[idx] = r
+    lcp = [0] * (n - 1)
+    h = 0
+    for i in range(n):
+        r = rank[i]
+        if r == n - 1:
+            h = 0
+            continue
+        j = sa[r + 1]
+        while i + h < n and j + h < n and s[i + h] == s[j + h]:
+            h += 1
+        lcp[r] = h
+        if h > 0:
+            h -= 1  # Theorem 25.1: LCP[ISA[i+1]] >= h - 1
+    return lcp
+
+def duval_lyndon_factorization(s: str) -> List[str]:
+    """Duval (1983) O(n)-time, O(1)-space Chen-Fox-Lyndon factorization."""
+    n, i, factors = len(s), 0, []
+    while i < n:
+        j, k = i, i + 1
+        while k < n and s[j] <= s[k]:
+            j = i if s[j] < s[k] else j + 1
+            k += 1
+        step = k - j
+        while i <= j:
+            factors.append(s[i : i + step])
+            i += step
+    return factors</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Components in Repository</span></div>
+                <ul>
+                  <li><strong>Exact Matching:</strong> <code>kmp_search</code>, <code>z_algorithm</code>, <code>rabin_karp_search</code>, and <code>AhoCorasick</code> with BFS failure + dictionary output links.</li>
+                  <li><strong>Suffix &amp; LCE Indexing:</strong> <code>UkkonenSuffixTree</code> (<span class="math">O(n)</span> online), <code>sais_suffix_array</code>, <code>dc3_suffix_array</code>, <code>kasai_lcp</code>, and <code>LCEIndex</code> (<span class="math">&lang;O(n), O(1)&rang;</span> Bender-Farach-Colton <span class="math">&plusmn;1</span> RMQ).</li>
+                  <li><strong>Word Combinatorics:</strong> <code>duval_lyndon_factorization</code>, <code>min_cyclic_rotation</code>, <code>bwt_transform</code>, and <code>bwt_inverse</code>.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Integrative Portfolio Project 09</h3>
+                <p>
+                  Explore <code>workspace/projects/09-suffix-and-dp-sequence-engine/</code> for full sequence indexing benchmarks and unit tests.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at how compact both Kasai's O(n) LCP construction and Duval's O(n) Lyndon factorization are: 20 lines of pure Python each, driven entirely by their mathematical invariants (h >= h - 1 and pre-Lyndon periodicity k - j).
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: INDUSTRIAL SYSTEMS & REAL-WORLD DEPLOYMENTS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance &amp; Production Engines</span>
+              <h2>Intrusion Detection, Code Search, Compression &amp; Genomics</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How Snort/Suricata, Yori/divsufsort, bzip2, and Bowtie2/BWA deploy Branch 25 algorithms</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Cloudflare, Snort, Suricata &amp; ClamAV (Aho-Corasick)</h3>
+                <p>
+                  Network Intrusion Detection Systems (<strong>Suricata</strong>, <strong>Snort</strong>), antivirus scanners (<strong>ClamAV</strong>), and <strong>Cloudflare WAF</strong> compile tens of thousands of exploit signatures into cache-aligned Aho-Corasick / Hyperscan DFA tables to scan 100Gbps packet streams in a single pass.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. Yuta Mori&rsquo;s <code>libdivsufsort</code> / <code>libsais</code> &amp; Code Search</h3>
+                <p>
+                  <strong><code>libsais</code></strong> and <strong><code>libdivsufsort</code></strong> implement Nong-Zhang-Chan SA-IS induced sorting at <span class="math">&gt;200 MB/s</span> on a single CPU core, powering full-text substring indices in source-code search engines, binary diff tools (<code>bsdiff</code>, Chromium Courgette), and LLM dataset deduplication (SuffixArray dedup).
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. <code>bzip2</code> Compression &amp; BWA / Bowtie2 Pangenome Aligners</h3>
+                <p>
+                  <strong><code>bzip2</code></strong> applies the Burrows-Wheeler Transform followed by Move-to-Front and Run-Length Huffman coding, while <strong>BWA-MEM2</strong>, <strong>Bowtie2</strong>, and <strong>MONI</strong> build FM-indices and Run-Length BWT (<span class="math">r</span>-index) over SA-IS suffix arrays to align billions of DNA reads in RAM.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Target Engineering Roles &amp; Skills</span></div>
+                <ul>
+                  <li><strong>Roles:</strong> Core Search &amp; Text-Indexing Engineer, Network Security DPI Engine Architect, LLM Training-Corpus Deduplication &amp; Genomics Engineer.</li>
+                  <li><strong>Core Skills:</strong> Induced suffix sorting, SIMD automaton transitions, and BWT/FM-index wavelet trees.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the modern LLM connection in Card 2: Lee et al. (ACL 2022, "Deduplicating Training Data Makes Language Models Better") use SA-IS Suffix Arrays and Kasai LCP arrays to find and remove exact duplicate substrings across terabytes of LLM pretraining corpora (C4, The Pile) in linear time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE MASTERY QUIZZES 1-3 -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Interactive Mastery Quizzes</span>
+              <h2>Self-Assessment: KMP/Aho-Corasick, SA-IS &amp; Kasai LCP / BWT</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Click an option in each quiz card to verify your mathematical understanding</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Why does the inner failure loop in Knuth-Morris-Pratt (<code>while j &gt; 0 and T[i] != P[j]: j = pi[j-1]</code>) execute at most <span class="math">n</span> times across the entire length-<span class="math">n</span> text scan?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Using the potential function Phi = j >= 0, each of the n outer loop iterations increments j by at most 1, while every fallback j = pi[j-1] strictly decreases j by at least 1. Thus total fallbacks cannot exceed n.">
+                  <span class="opt-letter">A</span> Potential <span class="math">&Phi; = j &ge; 0</span> increases by at most <span class="math">+1</span> per text character (<span class="math">n</span> times) and strictly decreases by at least <span class="math">1</span> on every <span class="math">j &larr; &pi;[j&minus;1]</span> step.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. pi[j-1] can be positive (for example pi = [0, 0, 1, 2, 3]), so the while loop can run O(m) times on a single character, but O(n) amortized across all n characters.">
+                  <span class="opt-letter">B</span> <span class="math">&pi;[j&minus;1]</span> is always <span class="math">0</span>, so the loop executes at most once per character.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. KMP works for any pattern over any alphabet, including highly repetitive patterns like a^{m-1}b.">
+                  <span class="opt-letter">C</span> KMP assumes all characters in pattern <span class="math">P</span> are distinct.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> In Nong-Zhang-Chan SA-IS linear-time Suffix Array construction, why does recursive problem reduction on Leftmost S-type (LMS) positions satisfy <span class="math">n<sub>LMS</sub> &le; n / 2</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. SA-IS is 100% deterministic and retains all LMS positions to induce the exact suffix array.">
+                  <span class="opt-letter">A</span> SA-IS randomly discards half of the string suffixes via coin flips.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By definition, position i is LMS iff t[i] == S and t[i-1] == L. Therefore, two LMS positions can never be adjacent (at least one L-type position must separate them), guaranteeing at most floor(n/2) LMS positions.">
+                  <span class="opt-letter">B</span> An index <span class="math">i</span> is LMS iff <span class="math">t[i&minus;1] = L</span> and <span class="math">t[i] = S</span>, so two LMS positions can never be adjacent.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Dividing into mod-3 positions is the DC3 / Skew algorithm (which recurses on 2n/3), not SA-IS.">
+                  <span class="opt-letter">C</span> It selects only even indices <span class="math">i mod 2 == 0</span> regardless of character values.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What key invariant allows Kasai&rsquo;s algorithm to compute the entire <span class="math">LCP[0..n&minus;2]</span> array from <span class="math">SA</span> in <span class="math">O(n)</span> time instead of <span class="math">&Theta;(n<sup>2</sup>)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Traversal in sorted SA rank order does not bound LCP decay; Kasai traverses in text order i = 0, 1, ..., n-1.">
+                  <span class="opt-letter">A</span> It processes suffixes in sorted rank order <span class="math">r = 0, 1, &hellip;, n&minus;1</span> where <span class="math">LCP[r]</span> is monotone increasing.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LCP values can be as large as n-1 on repetitive strings like a^n.">
+                  <span class="opt-letter">B</span> Every <span class="math">LCP[r]</span> is bounded above by <span class="math">O(log |&Sigma;|)</span> on all strings.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Walking in text order i = 0..n-1, removing the first character from S[i..] and its SA neighbor S[j..] preserves their common prefix of length h - 1 and their relative lexicographic order, so LCP[ISA[i+1]] >= LCP[ISA[i]] - 1.">
+                  <span class="opt-letter">C</span> Processing suffixes in text order <span class="math">i = 0..n&minus;1</span> guarantees <span class="math">LCP[ISA[i+1]] &ge; LCP[ISA[i]] &minus; 1</span>, so matched length <span class="math">h</span> decreases at most <span class="math">n</span> times.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review the three answers: amortized potential Phi = j in KMP, non-adjacency of Leftmost S-type (LMS) positions in SA-IS, and text-order h - 1 preservation in Kasai's LCP theorem.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: VERIFIED PRIMARY BIBLIOGRAPHY -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature &middot; Verified Bibliography</span>
+              <h2>Canonical References with Active DOIs (`data/references.json`)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">100% primary peer-reviewed literature anchoring every theorem in Branch 25</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card" style="font-size:0.81rem;">
+                <h3>Exact Pattern Matching &amp; Suffix Trees</h3>
+                <ul style="font-size:0.79rem;gap:0.32rem;">
+                  <li><strong>Aho &amp; Corasick (1975)</strong> [<code>aho1975efficient</code>]: <em>Efficient String Matching: An Aid to Bibliographic Search.</em> Commun. ACM 18(6): 333&ndash;340. <a href="https://doi.org/10.1145/360825.360855" target="_blank" rel="noopener">doi:10.1145/360825.360855</a></li>
+                  <li><strong>Knuth, Morris &amp; Pratt (1977)</strong> [<code>knuth1977fast</code>]: <em>Fast Pattern Matching in Strings.</em> SIAM J. Comput. 6(2): 323&ndash;350. <a href="https://doi.org/10.1137/0206024" target="_blank" rel="noopener">doi:10.1137/0206024</a></li>
+                  <li><strong>Karp &amp; Rabin (1987)</strong> [<code>karp1987efficient</code>]: <em>Efficient Randomized Pattern-Matching Algorithms.</em> IBM J. Res. Dev. 31(2): 249&ndash;260. <a href="https://doi.org/10.1147/rd.312.0249" target="_blank" rel="noopener">doi:10.1147/rd.312.0249</a></li>
+                  <li><strong>Ukkonen (1995)</strong> [<code>ukkonen1995online</code>]: <em>On-line Construction of Suffix Trees.</em> Algorithmica 14(3): 249&ndash;260. <a href="https://doi.org/10.1007/BF01206331" target="_blank" rel="noopener">doi:10.1007/BF01206331</a></li>
+                  <li><strong>Gusfield (1997)</strong> [<code>gusfield1997algorithms</code>]: <em>Algorithms on Strings, Trees, and Sequences.</em> Cambridge Univ. Press. <a href="https://doi.org/10.1017/CBO9780511574931" target="_blank" rel="noopener">doi:10.1017/CBO9780511574931</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card" style="font-size:0.81rem;">
+                <h3>Suffix Arrays, LCP/RMQ &amp; Burrows-Wheeler Transform</h3>
+                <ul style="font-size:0.79rem;gap:0.32rem;">
+                  <li><strong>Burrows &amp; Wheeler (1994)</strong> [<code>burrows1994block</code>]: <em>A Block-sorting Lossless Data Compression Algorithm.</em> DEC SRC Research Report 124. <a href="https://www.hpl.hp.com/techreports/Compaq-DEC/SRC-RR-124.pdf" target="_blank" rel="noopener">SRC-RR-124 PDF</a></li>
+                  <li><strong>Bender &amp; Farach-Colton (2000)</strong> [<code>bender2000lca</code>]: <em>The LCA Problem Revisited.</em> LATIN 2000: 88&ndash;94. <a href="https://doi.org/10.1007/10719839_9" target="_blank" rel="noopener">doi:10.1007/10719839_9</a></li>
+                  <li><strong>Kasai, Lee, Arimura, Arikawa &amp; Park (2001)</strong> [<code>kasai2001linear</code>]: <em>Linear-Time Longest-Common-Prefix Computation in Suffix Arrays and Its Applications.</em> CPM 2001: 181&ndash;192. <a href="https://doi.org/10.1007/3-540-48194-X_17" target="_blank" rel="noopener">doi:10.1007/3-540-48194-X_17</a></li>
+                  <li><strong>K&auml;rkk&auml;inen, Sanders &amp; Burkhardt (2006)</strong> [<code>karkkainen2006linear</code>]: <em>Linear Work Suffix Array Construction (DC3).</em> J. ACM 53(6): 918&ndash;936. <a href="https://doi.org/10.1145/1217856.1217858" target="_blank" rel="noopener">doi:10.1145/1217856.1217858</a></li>
+                  <li><strong>Nong, Zhang &amp; Chan (2011)</strong> [<code>nong2011two</code>]: <em>Two Efficient Algorithms for Linear Time Suffix Array Construction (SA-IS).</em> IEEE Trans. Comput. 60(10): 1471&ndash;1484. <a href="https://doi.org/10.1109/TC.2010.188" target="_blank" rel="noopener">doi:10.1109/TC.2010.188</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            All ten primary citations are verified in data/references.json and docs/bibliography.md.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: FRONTIER RESEARCH CHALLENGES -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Level 5 &amp; Level 6 &middot; Frontier Research Challenges</span>
+              <h2>Open String &amp; Compressed Indexing Frontiers &amp; Multiverse Links</h2>
+            </div>
+            <span class="slide-KeyTakeaway">From <span class="math">O(r)</span>-space Run-Length BWT and Kempa-Kociumaka String Synchronizing Sets to Dynamic LCE</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 5 &amp; Level 6 Open Research Challenges</span></div>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Frontier 1 &mdash; <span class="math">O(r)</span> Compressed Text Indexing &amp; <span class="math">&delta;</span>-Measure Space Lower Bounds:</strong> Gagie, Navarro, and Prezza (J. ACM 2020, <span class="math">r</span>-index) and Kempa-Kociumaka (STOC 2019/2020, String Synchronizing Sets) showed how to support <span class="math">O(m + occ)</span> pattern queries in <span class="math">O(r)</span> words where <span class="math">r</span> is the number of BWT runs. Closing the time-space trade-offs down to the substring complexity measure <span class="math">&delta; &le; &gamma; &le; r</span> without <span class="math">polylog(n)</span> query slowdowns remains open.</li>
+                  <li><strong>Frontier 2 &mdash; Optimal Deterministic Dynamic LCE &amp; Sublinear Edit Distance:</strong> Closing the gap between randomized Karp-Rabin dynamic strings and deterministic worst-case <span class="math">O(log n / log log n)</span> dynamic LCE updates under cut-and-paste operations.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace Deliverables &amp; Study Path</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Sub-Branch 1:</strong> <code>03-beyond-tda/branches/25-string-algorithms-and-suffix-structures/01-exact-matching-kmp-z-and-aho-corasick/README.md</code></li>
+                  <li><strong>Sub-Branch 2:</strong> <code>03-beyond-tda/branches/25-string-algorithms-and-suffix-structures/02-suffix-trees-ukkonen-and-sa-is/README.md</code></li>
+                  <li><strong>Sub-Branch 3:</strong> <code>03-beyond-tda/branches/25-string-algorithms-and-suffix-structures/03-lyndon-words-bwt-and-lce-queries/README.md</code></li>
+                  <li><strong>Python Module:</strong> <code>03-beyond-tda/branches/25-string-algorithms-and-suffix-structures/string_algorithms.py</code></li>
+                  <li><strong>Integrative Project 09:</strong> <code>workspace/projects/09-suffix-and-dp-sequence-engine/</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Cross-Branch Multiverse Links</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Prerequisite Of:</strong> Branch 18 (<code>03-compbio-02</code> Compressed Text Indexing, FM-Index &amp; Pangenomes).</li>
+                  <li><strong>Shares Mathematics With:</strong> Branch 08 (<code>03-info-01</code> Source Coding) &amp; Branch 21 (<code>03-ir-01</code>).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This concludes Branch 25. Run string_algorithms.py and explore Integrative Project 09 (workspace/projects/09-suffix-and-dp-sequence-engine/) to test Ukkonen's Suffix Tree, SA-IS, Kasai LCP, and BWT LF-mapping locally.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

@@ -59,6 +59,18 @@ Consider **Edit Distance** (Levenshtein 1965): computing the minimum number of i
 
 ## 3. New Mathematical Concepts Introduced
 
+### 3.0 Symbol Table & Formal Notation
+
+| Symbol | Domain / Type | Formal Definition |
+| :--- | :--- | :--- |
+| $n, m$ | $\mathbb{Z}_{>0}$ | Input size (number of variables $n$, clauses $m$, vertices $n$, or string length $n$). |
+| $k, d$ | $\mathbb{Z}_{>0}$ | Clause width in $k$-SAT; vector ambient dimension $d$ in Orthogonal Vectors (OV). |
+| $s_k$ | $[0, 1]$ | Infimum exponent $\delta$ such that $k$-CNF SAT can be solved in $O(2^{\delta n})$ deterministic or randomized time. |
+| $A, B \subset \{0,1\}^d$ | Finite sets of size $N$ | Two collections of $N$ Boolean vectors in the Orthogonal Vectors problem. |
+| $\langle a, b \rangle$ | $\mathbb{Z}_{\ge 0}$ | Inner product $\sum_{r=1}^d a_r b_r$ over $\mathbb{Z}$; $a \perp b \iff \langle a, b \rangle = 0$. |
+| $(A, T_A) \le_{\text{FGR}} (B, T_B)$ | Reduction relation | Fine-grained reduction showing sub-$T_B$ algorithms for $B$ yield sub-$T_A$ algorithms for $A$. |
+| $A \star B$ | $\mathbb{R}^{n \times n}$ | $(\min, +)$ tropical matrix product $(A \star B)_{ij} = \min_{k \in [n]} (A_{ik} + B_{kj})$. |
+
 ### 3.1 The "Big Three" Fine-Grained Hypotheses
 
 1. **Strong Exponential Time Hypothesis (SETH — Impagliazzo & Paturi, 2001)**:
@@ -109,6 +121,17 @@ Given two sets $A, B \subset \{0, 1\}^d$ of size $|A| = |B| = N$, decide whether
    - This holds if and only if the full assignment $(\alpha, \beta) \in \{0, 1\}^n$ satisfies all $m$ clauses of $\Phi$!
 6. If OV can be solved in $O(N^{2 - \epsilon}) = O((2^{n/2})^{2 - \epsilon}) = O(2^{(1 - \epsilon/2)n})$ time, then $k$-SAT is solved in $O(2^{(1 - \delta)n})$ time for all $k$, refuting SETH. $\blacksquare$
 
+#### Worked Numerical Trace: 3-SAT $\to$ OV on $n=4$ Variables, $m=3$ Clauses
+Consider $\Phi = C_1 \land C_2 \land C_3$ where $C_1 = (x_1 \lor \neg x_2 \lor x_3)$, $C_2 = (\neg x_1 \lor x_2 \lor \neg x_4)$, and $C_3 = (x_2 \lor x_3 \lor x_4)$.
+Split into $V_1 = \{x_1, x_2\}$ and $V_2 = \{x_3, x_4\}$ ($N = 2^2 = 4$ partial assignments each, dimension $d = m = 3$):
+- **Left vectors $a(\alpha)$** (coordinate $j$ is $0$ iff $\alpha$ already satisfies $C_j$, else $1$):
+  - $\alpha = (0,0) \mapsto (0, 0, 1)$, $\alpha = (0,1) \mapsto (1, 0, 0)$, $\alpha = (1,0) \mapsto (0, 1, 1)$, $\alpha = (1,1) \mapsto (0, 0, 0)$.
+- **Right vectors $b(\beta)$**:
+  - $\beta = (0,0) \mapsto (1, 0, 1)$, $\beta = (0,1) \mapsto (1, 1, 0)$, $\beta = (1,0) \mapsto (0, 0, 0)$, $\beta = (1,1) \mapsto (0, 1, 0)$.
+- **Orthogonality Check**:
+  - Pair $\alpha = (1, 0)$ with $\beta' = (0, 1)$: $\langle (0, 1, 1), (1, 1, 0) \rangle = 0\cdot 1 + 1\cdot 1 + 1\cdot 0 = 1 \ne 0$ (clause $C_2$ fails under $(1,0,0,1)$).
+  - Pair $\alpha = (1, 0)$ with $\beta = (1, 0)$: $\langle (0, 1, 1), (0, 0, 0) \rangle = 0$ (all 3 clauses satisfied by $(1, 0, 1, 0)$!).
+
 ### 4.2 OV to Edit Distance Lower Bound (Backurs & Indyk, 2015)
 
 **Theorem 4.3 (Backurs & Indyk, *STOC* 2015).** *Unless SETH is false, computing the Edit Distance between two strings of length $N$ requires $\Omega(N^{2 - o(1)})$ time.*
@@ -124,6 +147,15 @@ Given two sets $A, B \subset \{0, 1\}^d$ of size $|A| = |B| = N$, decide whether
 **Theorem 4.4 (Williams & Williams, *FOCS* 2010 / *J. ACM* 2018).** *All-Pairs Shortest Paths (APSP) is subcubically equivalent to the Negative Weight Triangle problem:*
 $$\text{APSP} \equiv_{\text{subcubic}} \text{Negative-Weight Triangle}$$
 *An $O(n^{3 - \epsilon})$ algorithm for finding a negative weight triangle exists if and only if an $O(n^{3 - \delta})$ algorithm exists for APSP.*
+
+*Proof (Step-by-Step Equivalence via $(\min, +)$ Distance Product).*
+1. **$(\min, +)$ Product Equivalence**: First, APSP on an $n$-vertex graph is subcubically equivalent to computing the tropical $(\min, +)$ product $C = A \star B$ of two $n \times n$ matrices ($C_{ij} = \min_k (A_{ik} + B_{kj})$):
+   - *Forward*: Repeatedly squaring the weight matrix $W$ under $\star$ for $\lceil \log_2 n \rceil$ rounds solves APSP in $O(T_\star(n) \log n)$ time.
+   - *Reverse*: Given $A, B$, build a $3$-layer DAG $I \to K \to J$ with edge weights $A_{ik}$ and $B_{kj}$ (shifted by $+M$ to remove negative weights); APSP directly reads $C_{ij}$ between $I$ and $J$.
+2. **APSP $\implies$ Negative-Weight Triangle**: Given an undirected/directed weighted graph $G = (V, E, w)$, compute the $(\min, +)$ product $W^2 = W \star W$ in $T_{\text{APSP}}(n)$ time, giving the minimum 2-hop distance $(W^2)_{uv} = \min_x (w(u,x) + w(x,v))$. Checking whether $\min_{u,v} ((W^2)_{uv} + w(v,u)) < 0$ takes $O(n^2)$ time and detects a negative triangle iff one exists.
+3. **Negative-Weight Triangle $\implies$ $(\min, +)$ Product (and APSP)**: Suppose Negative-Weight Triangle runs in $O(n^{3 - \epsilon})$ time. Partition $A$ and $B$ into $n / L$ blocks of size $L = n^\alpha$ (for $\alpha \in (0, 1)$ to be tuned) so computing $A \star B$ reduces to $(n/L)^2$ subproblems of size $L$ or via binary search on matrix entries:
+   - By maintaining upper/lower bounds on each entry $C_{ij}$ over $O(\log(n M))$ binary-search rounds (and using Williams–Williams' matrix-sparsification / batching into $n^{1 - \gamma}$ buckets), each query asks whether $A_{ik} + B_{kj} < T_{ij}$, which is an edge-weight condition $A_{ik} + B_{kj} - T_{ij} < 0$ — literally a **negative-weight triangle** $(i \to k \to j \to i)$ in a tripartite graph with edge weights $A_{ik}, B_{kj}, -T_{ij}$!
+   - Replacing exact value search with randomized/deterministic bucket-peeling over $O(n^{2 + \gamma})$ candidate triples isolates every true minimum $C_{ij}$ in $O(n^{3 - \delta})$ total time for $\delta = \Omega(\epsilon)$, establishing full subcubic equivalence. $\blacksquare$
 
 ---
 
@@ -153,7 +185,10 @@ $$\text{APSP} \equiv_{\text{subcubic}} \text{Negative-Weight Triangle}$$
    - 3SUM can be solved in $O(n^2 \frac{(\log \log n)^2}{\log^2 n})$ time (Baran, Demaine & Pătrașcu 2008).
    - APSP can be solved in $O(n^3 \frac{(\log \log n)^3}{\log^2 n})$ time (Williams 2014).
    These shave polylogarithmic factors without beating $n^{2 - \epsilon}$ or $n^{3 - \epsilon}$, so they remain fully consistent with the conjectures.
-3. **Average-Case Divergence**: 3SUM and Orthogonal Vectors can be solved in linear or near-linear time on uniform random inputs; fine-grained hardness resides exclusively in worst-case instances.
+3. **Average-Case Divergence & Constant-Dimension Counterexample**: 3SUM and Orthogonal Vectors can be solved in linear or near-linear time on uniform random inputs; fine-grained hardness resides exclusively in worst-case instances. Furthermore, if OV dimension is constant ($d = O(1)$ rather than $d = \omega(\log N)$), there are at most $2^d = O(1)$ distinct binary vectors in $A$ and $B$: deduplicating each set and testing all $2^{2d} = O(1)$ pairs solves OV in $O(N)$ linear time! Thus the $d = \omega(\log N)$ growth assumption in Section 5 is strictly necessary for SETH hardness.
+
+### Reference Implementation Correspondence ([`algorithm.py`](algorithm.py))
+The companion module implements the split-and-list $k$-SAT $\to$ OV reducer, exact $O(n^2)$ Edit Distance dynamic programming, Pătrașcu's sub-bucketing 3SUM-to-Convolution-3SUM map (Audit U11-1), and $(\min, +)$ tropical matrix multiplication vs. Negative-Weight Triangle detection.
 
 ---
 
@@ -172,7 +207,7 @@ $$\text{APSP} \equiv_{\text{subcubic}} \text{Negative-Weight Triangle}$$
 
 - **Dynamic Graph Algorithms ([`02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/`](../dynamic-graph-algorithms-and-cell-probe/README.md))**: The OMv conjecture provides matching lower bounds for fully dynamic reachability.
 - **Dynamic Flows ([`02-advanced-tda/dynamic-and-nearly-linear-flows/`](../dynamic-and-nearly-linear-flows/README.md))**: Chen et al.'s $m^{1+o(1)}$ flow algorithm proves that static max-flow is NOT fine-grained hard, separating static flows from OMv dynamic flows.
-- **Information Theory ([`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/README.md))**: Communication complexity of Set Disjointness underlies the hardness of Orthogonal Vectors.
+- **Information Theory ([`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md))**: Communication complexity of Set Disjointness underlies the hardness of Orthogonal Vectors.
 
 ---
 

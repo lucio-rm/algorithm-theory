@@ -45,6 +45,19 @@ In the legacy corpus (`unidad_20_guia` Ex. 17), a fabricated theorem attributed 
 
 ## 3. New Mathematical Concepts Introduced
 
+### 3.0 Symbol Table & Formal Notation
+
+| Symbol | Domain / Type | Formal Definition |
+| :--- | :--- | :--- |
+| $n, d$ | $\mathbb{Z}_{>0}$ | Graph vertex count (or distribution support size) $n$, and bounded maximum degree $d$. |
+| $\epsilon, \gamma \in (0, 1)$ | Real tolerance | Proximity parameter ($\epsilon$-far threshold) and Szemerédi regularity parameter $\gamma$. |
+| $\Pi$ | Subset of graphs/objects | Target structural property (e.g., Bipartiteness, Triangle-Freeness, Monotonicity). |
+| $\operatorname{dist}(G, \Pi)$ | $[0, 1]$ | Normalized edit distance to $\Pi$: $\frac{\min_{G' \in \Pi} |E(G) \triangle E(G')|}{n^2}$ (dense) or $\frac{\cdot}{d n}$ (bounded-degree). |
+| $C_u$ | Subset of $V$ | Connected component of vertex $u \in V$; $c(G)$ is the exact count of connected components. |
+| $B \in \mathbb{Z}_{>0}$ | Threshold | Truncated BFS exploration budget $B = \lceil 2 / \epsilon \rceil$. |
+| $d(A, B)$ | $[0, 1]$ | Edge density $\frac{e(A, B)}{|A||B|}$ between disjoint vertex subsets $A, B \subseteq V$. |
+| $\|P\|_2, \|P - Q\|_1$ | $\mathbb{R}_{\ge 0}$ | Euclidean ($\ell_2$) norm $\sqrt{\sum_x P(x)^2}$ and total variation ($\ell_1$) distance $\sum_x |P(x) - Q(x)|$. |
+
 ### 3.1 Graph Query Models and Distance Metrics
 
 1. **Dense Graph Model (Adjacency Matrix Model — GGR 1998)**:
@@ -108,6 +121,15 @@ $$\sum_{u \in V} \frac{1}{|C_u|} = \sum_{i=1}^c \sum_{u \in K_i} \frac{1}{|K_i|}
 - Combining both bounds via the triangle inequality yields $|\hat{c}(G) - c(G)| \le \epsilon n$.
 - Runtime per sample is at most $d \cdot B = O(d/\epsilon)$. For $s = O(1/\epsilon^2)$ samples, total time is $O(d/\epsilon^3)$ (or $O(d/\epsilon^2)$ with sharper variance bounds). $\blacksquare$
 
+#### Worked Numerical Trace: CRT Component Estimator
+Suppose $G$ has $n = 8$ vertices partitioned into $4$ connected components: $K_1 = \{0\}$ (size $1$), $K_2 = \{1, 2\}$ (size $2$), $K_3 = \{3, 4\}$ (size $2$), and $K_4 = \{5, 6, 7\}$ (size $3$). True count: $c(G) = 4$.
+Set $\epsilon = 0.7$, giving truncation threshold $B = \lceil 2 / 0.7 \rceil = 3$.
+- Vertices in $K_1$ contribute $\beta(0) = 1/1 = 1$.
+- Vertices in $K_2, K_3$ have $|C_u| = 2 < B$, contributing $\beta(u) = 1/2$ each (sum $4 \times 1/2 = 2$).
+- Vertices in $K_4$ have $|C_u| = 3 \ge B$, so BFS aborts at $B=3$ and sets $\beta(u) = 0$.
+- Exact truncated expectation: $\mathbb{E}[\hat{c}(G)] = \sum_{u \in V} \beta(u) = 1 + 2 + 0 = 3$.
+- Deterministic truncation bias: $|c(G) - \mathbb{E}[\hat{c}(G)]| = |4 - 3| = 1 \le 8 \cdot (0.7 / 2) = 2.8 < \epsilon n$.
+
 ### 4.2 Dense Graph Bipartiteness Testing (Goldreich, Goldwasser & Ron, 1998)
 
 **Algorithm (GGR Bipartiteness Tester)**:
@@ -117,10 +139,13 @@ $$\sum_{u \in V} \frac{1}{|C_u|} = \sum_{i=1}^c \sum_{u \in K_i} \frac{1}{|K_i|}
 
 **Theorem 4.3.** *The GGR tester has 1-sided error: if $G$ is bipartite, it always accepts. If $G$ is $\epsilon$-far from bipartite, it rejects with probability at least $2/3$, using $O\left(\frac{\log^2(1/\epsilon)}{\epsilon^4}\right)$ queries.*
 
-*Proof Sketch.*
-- If $G$ is bipartite, every induced subgraph $G[S]$ is bipartite, so the tester never rejects.
-- If $G$ is $\epsilon$-far from bipartite, every 2-partition $V = V_1 \sqcup V_2$ contains at least $\epsilon n^2$ violating edges.
-- A random sample $S$ of size $\tilde{O}(1/\epsilon^2)$ acts as a "sketch": by uniform convergence and Chernoff bounds, $S$ captures vertices from all substantial dense clusters. With probability $\ge 2/3$, $S$ contains an odd cycle, causing the 2-coloring test on $G[S]$ to fail. $\blacksquare$
+*Proof (Step-by-Step via Iterative Partition Conditioning).*
+1. **Completeness**: Any induced subgraph $G[S]$ of a bipartite graph admits the restriction of the global 2-coloring, so $G[S]$ is always bipartite and the tester accepts with probability $1$.
+2. **Soundness Setup**: Suppose $G$ is $\epsilon$-far from bipartite. Split the random sample $S = U_1 \sqcup U_2$ into a small seed set $U_1$ of size $t = O(\epsilon^{-1} \log(1/\epsilon))$ and a greedy extension set $U_2$ of size $m = O(\epsilon^{-2} \log(1/\epsilon))$.
+3. **High-Degree Cover by $U_1$**: Call a vertex $v \in V$ *heavy* if $\deg_G(v) \ge \frac{\epsilon}{4} n$. Since any vertex outside the neighborhood $N(U_1)$ must miss all $t$ uniform draws from $U_1$, the probability that any fixed heavy vertex $v$ avoids $N(U_1)$ is at most $(1 - \epsilon/4)^t \le e^{-\epsilon t / 4} \le \epsilon / 16$. By Markov's inequality, with probability $\ge 5/6$, at most $\frac{3}{8} \epsilon n$ heavy vertices lie outside $N(U_1)$.
+4. **Canonical Induced 2-Partition**: Fix any 2-coloring $\chi : U_1 \to \{1, 2\}$ of $G[U_1]$ (if none exists, $G[S]$ already rejects!). This forces a partition $(A_\chi, B_\chi)$ on $N(U_1)$: put $v \in A_\chi$ if $v$ has a neighbor colored $2$ in $U_1$, and $v \in B_\chi$ if $v$ has a neighbor colored $1$ (if $v$ has neighbors of *both* colors, placing $v$ in $S$ yields an immediate odd cycle!).
+5. **Witnessing Violating Edges in $U_2$**: Because $G$ is $\epsilon$-far from bipartite, *every* partition $(A_\chi, B_\chi)$ leaves at least $\epsilon n^2$ edges uncolored (violating edges inside $A_\chi \times A_\chi$ or $B_\chi \times B_\chi$, after accounting for at most $\frac{\epsilon}{4} n^2$ edges incident to low-degree vertices and $\frac{3\epsilon}{8} n^2$ edges incident to uncovered heavy vertices, leaving $\ge \frac{3\epsilon}{8} n^2$ violating edges inside $N(U_1)$). Sampling $m = \Theta(\epsilon^{-1} t) = \tilde{O}(\epsilon^{-2})$ pairs in $U_2$ hits at least one violating edge for a fixed $\chi$ with failure probability $\le (1 - \frac{3\epsilon}{8})^m < 2^{-t} / 6$.
+6. **Union Bound over Colorings**: Union-bounding over all at most $2^t$ candidate 2-colorings $\chi$ of $U_1$ shows that with probability $\ge 2/3$, *every* 2-coloring of $U_1$ fails on $G[U_1 \cup U_2]$, so the tester rejects. $\blacksquare$
 
 ### 4.3 Distribution Uniformity Testing via Collision Statistics
 
@@ -129,9 +154,20 @@ Given black-box sample access to an unknown probability distribution $P$ over do
 **Definition 4.4 (Collision Statistic).** Given $m$ independent samples $X_1, \dots, X_m \sim P$:
 $$C = \sum_{1 \le i < j \le m} \mathbf{1}[X_i = X_j]$$
 Notice $\mathbb{E}[C] = \binom{m}{2} \sum_{x=1}^n P(x)^2 = \binom{m}{2} \|P\|_2^2$.
-- If $P = \mathcal{U}_n$, $\|P\|_2^2 = \sum_{x=1}^n (1/n)^2 = 1/n$, so $\mathbb{E}[C] = \binom{m}{2} \frac{1}{n}$.
-- If $\|P - \mathcal{U}_n\|_1 \ge \epsilon$, Cauchy–Schwarz implies $\|P\|_2^2 \ge \frac{1}{n} + \frac{\epsilon^2}{n}$.
-- Setting $m = \Theta(\sqrt{n}/\epsilon^2)$ makes the gap $\binom{m}{2} \frac{\epsilon^2}{n}$ significantly exceed the standard deviation $\sigma(C) \approx \sqrt{2} \binom{m}{2} \frac{1}{n}$, allowing separation with high probability.
+
+**Theorem 4.5 (Collision Gap & Sample Bound).** *If $\|P - \mathcal{U}_n\|_1 \ge \epsilon$, then $\|P\|_2^2 \ge \frac{1 + \epsilon^2}{n}$, and $m = \Theta(\sqrt{n}/\epsilon^2)$ samples suffice to distinguish $P = \mathcal{U}_n$ from $\|P - \mathcal{U}_n\|_1 \ge \epsilon$ with probability $\ge 2/3$.*
+
+*Proof.*
+1. **$\ell_1 \to \ell_2$ Gap via Cauchy–Schwarz**: Let $\Delta(x) = P(x) - \frac{1}{n}$, so $\sum_{x=1}^n \Delta(x) = 0$ and $\sum_{x=1}^n |\Delta(x)| = \|P - \mathcal{U}_n\|_1 \ge \epsilon$. Expanding $\|P\|_2^2$:
+   $$\|P\|_2^2 = \sum_{x=1}^n \left(\frac{1}{n} + \Delta(x)\right)^2 = \frac{1}{n} + \frac{2}{n}\underbrace{\sum_{x=1}^n \Delta(x)}_{=0} + \|\Delta\|_2^2 = \frac{1}{n} + \|\Delta\|_2^2.$$
+   By Cauchy–Schwarz on $\Delta$ and the all-ones vector $\mathbf{1} \in \mathbb{R}^n$, $\epsilon^2 \le \|\Delta\|_1^2 = \langle |\Delta|, \mathbf{1} \rangle^2 \le \|\Delta\|_2^2 \cdot n$, giving $\|\Delta\|_2^2 \ge \frac{\epsilon^2}{n}$ and hence $\|P\|_2^2 \ge \frac{1 + \epsilon^2}{n}$.
+2. **Expectation & Variance Separation**: Under $\mathcal{U}_n$, $\mu_0 = \binom{m}{2} \frac{1}{n}$ and $\operatorname{Var}(C) \le \binom{m}{2}\frac{1}{n} + 6\binom{m}{3}\frac{1}{n^2}$ (Poisson/pairwise-collision variance). Under $\epsilon$-far $P$, $\mu_P \ge \binom{m}{2}\frac{1+\epsilon^2}{n}$, giving signal gap $\mu_P - \mu_0 \ge \binom{m}{2}\frac{\epsilon^2}{n}$. Choosing $m = \Theta(\sqrt{n}/\epsilon^2)$ makes $(\mu_P - \mu_0)^2 \gg \operatorname{Var}(C)$, separating the hypotheses via Chebyshev's inequality. $\blacksquare$
+
+#### Worked Numerical Trace: Collision Statistic
+For $n = 4$:
+- Uniform $P = (1/4, 1/4, 1/4, 1/4)$: $\|P\|_2^2 = 4(1/16) = 0.25$.
+- Biased $Q = (1/2, 1/6, 1/6, 1/6)$: $\|Q - \mathcal{U}_4\|_1 = |1/2 - 1/4| + 3|1/6 - 1/4| = 0.5 = \epsilon$, and $\|Q\|_2^2 = (1/2)^2 + 3(1/6)^2 = \frac{1}{4} + \frac{1}{12} = \frac{1}{3} \approx 0.3333 \ge \frac{1 + 0.5^2}{4} = 0.3125$.
+With $m = 100$ samples ($\binom{100}{2} = 4{,}950$ pairs), $\mathbb{E}_{\mathcal{U}}[C] = 1{,}237.5$ whereas $\mathbb{E}_Q[C] = 1{,}650.0$ — a clear $+412.5$ collision gap!
 
 ---
 
@@ -160,7 +196,10 @@ Notice $\mathbb{E}[C] = \binom{m}{2} \sum_{x=1}^n P(x)^2 = \binom{m}{2} \|P\|_2^
 
 1. **Tower-Type Query Complexity for General Subgraph Freeness**: Applying Szemerédi's Regularity Lemma yields upper bounds that grow as an iterated tower of twos $\text{Tower}(1/\epsilon) = 2^{2^{\dots^2}}$, making testers of theoretical rather than practical relevance for arbitrary induced subgraphs.
 2. **Dense vs Bounded-Degree Separation**: Bipartiteness is testable in $O(1/\epsilon^4)$ queries on dense graphs, but requires $\Omega(\sqrt{n})$ queries in the bounded-degree model (Goldreich & Ron 1999).
-3. **Insensitivity to Small Structures**: In the dense model, a graph can contain an odd cycle of length 3 that is deleted by removing 1 edge; this is $\epsilon$-close to bipartite for $\epsilon > 1/n^2$, so the tester will accept with high probability.
+3. **Insensitivity to Small Structures (Promise-Region Counterexample)**: In the dense model, consider $G = K_{n/2, n/2} \cup e$, a complete bipartite graph on $n = 1000$ vertices with a single extra edge $e$ inside one part (creating odd triangles). Deleting $1$ edge makes $G$ bipartite, so $\operatorname{dist}(G, \text{Bipartite}) = \frac{1}{1000^2} = 10^{-6} \ll \epsilon = 0.01$: $G$ is **not** bipartite, yet a constant-query $\epsilon$-tester accepts with probability $\ge 1 - O(1/\epsilon^4 n^2) \approx 0.999$, because property testers only separate $\Pi$ from the $\epsilon$-far region.
+
+### Reference Implementation Correspondence ([`algorithm.py`](algorithm.py))
+The companion module implements the CRT truncated-BFS component estimator, dense GGR bipartiteness tester, $O(\frac{1}{\epsilon}\log n)$ 1D array monotonicity tester, and collision-based uniformity tester.
 
 ---
 
@@ -181,7 +220,7 @@ Notice $\mathbb{E}[C] = \binom{m}{2} \sum_{x=1}^n P(x)^2 = \binom{m}{2} \|P\|_2^
 
 - **Streaming Algorithms ([`02-advanced-tda/streaming-algorithms-and-linear-sketches/`](../streaming-algorithms-and-linear-sketches/README.md))**: Both paradigms process massive inputs under sublinear resource constraints; streaming restricts space, whereas property testing restricts time and queries.
 - **Metric Embeddings ([`02-advanced-tda/metric-embeddings-bourgain-and-frt/`](../metric-embeddings-bourgain-and-frt/README.md))**: Testing metric properties (e.g., whether a finite metric embeds into $\ell_2$ or a tree) uses sublinear metric sampling.
-- **Information Theory ([`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/README.md))**: Lower bounds for distribution testing (Paninski 2008) are derived via Le Cam's two-point method and mutual information bounds.
+- **Information Theory ([`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md))**: Lower bounds for distribution testing (Paninski 2008) are derived via Le Cam's two-point method and mutual information bounds.
 
 ---
 

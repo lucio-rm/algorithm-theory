@@ -485,6 +485,8 @@ def solve_exact_ols_qr(A: Sequence[Sequence[float]], b: Sequence[float]) -> OLSR
     """
     t0 = time.perf_counter()
     m, d = matrix_shape(A)
+    if m == 0 or d == 0:
+        raise ValueError("Input matrix A cannot be empty")
     if len(b) != m:
         raise ValueError(f"RHS length {len(b)} != row count {m}")
     Q, R = householder_qr(A)
@@ -518,6 +520,8 @@ def solve_sketched_ols(
     """
     t0 = time.perf_counter()
     m, d = matrix_shape(A)
+    if m == 0 or d == 0:
+        raise ValueError("Input matrix A cannot be empty")
     if len(b) != m:
         raise ValueError(f"RHS length {len(b)} != row count {m}")
     if sketch_dim < d:
@@ -569,8 +573,12 @@ def solve_sketch_and_precondition_ols(
     """
     t0 = time.perf_counter()
     m, d = matrix_shape(A)
+    if m == 0 or d == 0:
+        raise ValueError("Input matrix A cannot be empty")
     if len(b) != m:
         raise ValueError(f"RHS length {len(b)} != row count {m}")
+    if sketch_dim < d:
+        raise ValueError(f"sketch_dim ({sketch_dim}) must be >= d ({d})")
 
     if method == "countsketch":
         SA = CountSketchEmbedder(m, sketch_dim, seed=seed).sketch_matrix(A)
@@ -723,15 +731,20 @@ def randomized_svd(
             v_col = matvec(B_T, u_col)
             V_T.append([val / s for val in v_col])
         else:
-            # Orthonormalize zero-singular direction against prior V_T rows
-            vec = [1.0 if r == j else 0.0 for r in range(n)]
-            for prev in V_T:
-                proj = dot(vec, prev)
-                vec = [vi - proj * pi for vi, pi in zip(vec, prev)]
-            nrm = vec_norm(vec)
-            if nrm > 1e-12:
-                V_T.append([vi / nrm for vi in vec])
-            else:
+            # Orthonormalize zero-singular direction against prior V_T rows (2-pass MGS)
+            added = False
+            for cand_idx in range(n):
+                vec = [1.0 if r == cand_idx else 0.0 for r in range(n)]
+                for _ in range(2):
+                    for prev in V_T:
+                        proj = dot(vec, prev)
+                        vec = [vi - proj * pi for vi, pi in zip(vec, prev)]
+                nrm = vec_norm(vec)
+                if nrm > 1e-12:
+                    V_T.append([vi / nrm for vi in vec])
+                    added = True
+                    break
+            if not added:
                 V_T.append([0.0] * n)
 
     elapsed = time.perf_counter() - t0

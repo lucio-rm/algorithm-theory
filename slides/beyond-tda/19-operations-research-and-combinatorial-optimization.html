@@ -98,6 +98,25 @@
                   <li><strong>Central Paths &amp; SDD Laplacians:</strong> Repelling iterates from polytope walls via <span class="math">&minus;&mu; &sum; ln x<sub>j</sub></span> solves LPs in <span class="math">O(&radic;n log(1/&epsilon;))</span> Newton steps &mdash; powering <span class="math">m<sup>1+o(1)</sup></span> max-flow.</li>
                 </ol>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Diminishing Returns Submodular Curve vs Klee-Minty Boundary Walk">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Submodular Diminishing Returns</text>
+                  <line x1="45" y1="122" x2="230" y2="122" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="45" y1="50" x2="45" y2="122" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <path d="M 45 122 Q 100 62 225 54" fill="none" stroke="var(--accent-emerald)" stroke-width="2.8" />
+                  <text x="145" y="138" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Greedy &ge; (1 - 1/e) OPT</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Simplex Wall vs. IPM Central Path</text>
+                  <polygon points="315,118 355,58 465,58 495,118" fill="rgba(96,165,250,0.10)" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <polyline points="315,118 355,58 465,58" fill="none" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="4 2" />
+                  <path d="M 405 110 Q 430 85 465 58" fill="none" stroke="var(--accent-emerald)" stroke-width="2.8" />
+                  <text x="397" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="8.2">Simplex: 2^n corners vs IPM: O(&radic;n log 1/&epsilon;)</text>
+                </svg>
+                <div class="diagram-caption">Figure 19.0: Discrete diminishing returns (left) and interior-point barrier path bypassing polytope corners (right).</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -151,6 +170,22 @@
                 <p style="font-size:0.84rem;">
                   Each <span class="math">&mu; &gt; 0</span> defines a unique analytic center <span class="math">x*(&mu;)</span> on the smooth central path satisfying perturbed KKT complementarity <span class="math">X s = &mu; 1</span>, tracked via damped Newton steps as <span class="math">&mu; &darr; 0</span>.
                 </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 140" role="img" aria-label="Continuous Greedy Trajectory over Matroid Polytope P(M)">
+                  <rect x="5" y="5" width="530" height="130" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <polygon points="45,115 45,35 165,35 235,95 235,115" fill="rgba(45, 212, 191, 0.14)" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="125" y="95" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Matroid Polytope P(M)</text>
+                  <path d="M 45 115 Q 115 70 198 64" fill="none" stroke="var(--accent-amber)" stroke-width="2.8" />
+                  <circle cx="45" cy="115" r="4.5" fill="var(--accent-primary)" />
+                  <circle cx="198" cy="64" r="5" fill="var(--accent-emerald)" />
+                  <rect x="265" y="20" width="255" height="100" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                  <text x="392" y="42" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Continuous Greedy + Pipage</text>
+                  <text x="392" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">dx/dt = argmax_{v &isin; P(M)} &lang;v, &nabla;F(x)&rang;</text>
+                  <text x="392" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.8" font-weight="bold">F(x(1)) &ge; (1 - 1/e) OPT</text>
+                  <text x="392" y="104" text-anchor="middle" fill="var(--text-muted)" font-size="8">Pipage rounding moves to vertex with 0 loss</text>
+                </svg>
+                <div class="diagram-caption">Figure 19.1b: Continuous Greedy flow inside matroid polytope P(M) followed by lossless Pipage rounding.</div>
               </div>
             </div>
           </div>
@@ -321,7 +356,7 @@
               <span class="slide-tag">Stage D &middot; Algorithm &amp; Pure Python</span>
               <h2>Lov&aacute;sz Extension Subgradient &amp; Minoux Lazy Greedy Heap</h2>
             </div>
-            <span class="slide-KeyTakeaway">Direct excerpts from <code>03-beyond-tda/branches/submodular_optimization.py</code></span>
+            <span class="slide-KeyTakeaway">Direct excerpts from <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py</code></span>
           </div>
           <div class="slide-body col-60-40">
             <pre class="code-block"><code>def lovasz_extension(f: SubmodularFunction, x: Sequence[float]) -&gt; Tuple[float, List[float]]:
@@ -370,7 +405,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
             </div>
           </div>
           <aside class="notes">
-            Point out one subtle detail when evaluating lovasz_extension: for unconstrained set functions where f(&empty;) &ne; 0, base shifts are handled by subtracting f(&empty;) so that the extension remains positively homogeneous, matching the normalized implementation in submodular_optimization.py.
+            Point out one subtle detail when evaluating lovasz_extension: for unconstrained set functions where f(&empty;) &ne; 0, base shifts are handled by subtracting f(&empty;) so that the extension remains positively homogeneous, matching the normalized implementation in combinatorial_optimization.py.
           </aside>
         </section>
 
@@ -613,6 +648,27 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
                   Minoux&rsquo;s Lazy Greedy heap correctness critically relies on <span class="math">&Delta;(e | A) &ge; &Delta;(e | B)</span>. If <span class="math">f</span> is even slightly supermodular (synergistic complementarity), stale priority bounds become invalid and skip true maximizers!
                 </p>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 155" role="img" aria-label="Non-Monotone Max-Cut K3 Counterexample vs Double Greedy">
+                  <rect x="5" y="5" width="530" height="145" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="118" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">K_3 Triangle Cut Collapse (k=3)</text>
+                  <circle cx="137" cy="58" r="9" fill="var(--accent-rose)" />
+                  <circle cx="95" cy="102" r="9" fill="var(--accent-rose)" />
+                  <circle cx="179" cy="102" r="9" fill="var(--accent-rose)" />
+                  <line x1="130" y1="64" x2="101" y2="95" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="144" y1="64" x2="173" y2="95" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="104" y1="102" x2="170" y2="102" stroke="var(--border-strong)" stroke-width="2" />
+                  <text x="137" y="126" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">S = V &rArr; Cut = 0 (OPT = 2)</text>
+
+                  <rect x="275" y="18" width="245" height="118" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">BFNS Randomized Double Greedy</text>
+                  <text x="397" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">Grow X_i &uarr; from &empty; &amp; shrink Y_i &darr; from V</text>
+                  <text x="397" y="88" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.2" font-weight="bold">E[f(X_n)] &ge; &frac12; OPT (Tight!)</text>
+                  <text x="397" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="8">Matches Feige-Mirrokni-Vondr&aacute;k 1/2 barrier</text>
+                </svg>
+                <div class="diagram-caption">Figure 19.3: Unconstrained forward greedy collapses on non-monotone K_3 Max-Cut; Double Greedy achieves tight 1/2.</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -840,8 +896,8 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
               <div class="card">
                 <h3>Workspace &amp; Verification Files</h3>
                 <ul style="font-size:0.87rem;">
-                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization.md</code></li>
-                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/submodular_optimization.py</code></li>
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/README.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py</code></li>
                   <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/exercises/</code></li>
                   <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.19-operations-research-and-combinatorial-optimization.md</code></li>
                 </ul>
@@ -856,7 +912,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
             </div>
           </div>
           <aside class="notes">
-            Run python3 03-beyond-tda/branches/submodular_optimization.py to verify lovasz_extension, lazy_greedy_submodular_maximization, and submodularity checks before tackling the Level 5-6 adaptive complexity and IPM exercises.
+            Run python3 03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py to verify lovasz_extension, lazy_greedy_submodular_maximization, and submodularity checks before tackling the Level 5-6 adaptive complexity and IPM exercises.
           </aside>
         </section>
 

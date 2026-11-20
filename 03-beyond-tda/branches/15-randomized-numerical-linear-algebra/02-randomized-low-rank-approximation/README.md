@@ -1,7 +1,7 @@
 # Sub-Branch 15.2 — Randomized Low-Rank Approximation
 
-> **Parent Treatise**: [Branch 15 Monograph](../../15-randomized-numerical-linear-algebra.md) | [Branch Folder](../README.md)  
-> **Companion Modules**: [`randomized_nla.py`](../randomized_nla.py) (`RandomizedSVD`, `qr_decomposition`, `jacobi_symmetric_eigen`) | [`randomized_linear_algebra.py`](../randomized_linear_algebra.py)  
+> **Parent Treatise**: [Branch 15 Monograph](../README.md)  
+> **Companion Module**: [`randomized_linear_algebra.py`](../randomized_linear_algebra.py) (`RandomizedSVD`, `qr_decomposition`, `jacobi_symmetric_eigen`, `randomized_range_finder`, `randomized_svd`)  
 > **Exercises**: [`problems.md`](../exercises/problems.md) (Exercises 4–5, 7) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 
 ---
@@ -82,16 +82,16 @@ Consider $A = \begin{pmatrix} 2 & 2 & 1 \\ 1 & 1 & -2 \\ 2 & 2 & 0 \end{pmatrix}
 
 ## 6. Structural Failure Modes & Python Correspondence
 
-1. **Unstabilized Power Iteration**: Computing $(AA^T)^q A \Omega$ without intermediate QR squashes small singular vectors below machine epsilon $2^{-53}$ once $(\sigma_k/\sigma_1)^{2q+1} < 10^{-16}$. Both `RandomizedSVD` ([`randomized_nla.py`](../randomized_nla.py)) and `randomized_range_finder` ([`randomized_linear_algebra.py`](../randomized_linear_algebra.py)) re-orthonormalize at every $A^T Q$ and $A \tilde{Q}$ step.
+1. **Unstabilized Power Iteration**: Computing $(AA^T)^q A \Omega$ without intermediate QR squashes small singular vectors below machine epsilon $2^{-53}$ once $(\sigma_k/\sigma_1)^{2q+1} < 10^{-16}$. Both `RandomizedSVD` and `randomized_range_finder` in [`randomized_linear_algebra.py`](../randomized_linear_algebra.py) re-orthonormalize at every $A^T Q$ and $A \tilde{Q}$ step.
 2. **Oversampling $p \le 1$**: At $p = 1$, $\mathbb{E}[1/\chi^2(2)] = \infty$ creates heavy-tailed instability; $p \ge 5$ is used by default in `RandomizedSVD(oversampling=5)`.
 3. **Uniform Sampling on Localized Rank-1 Spikes**: Uniform column sampling misses $A = e_1 e_1^T$ completely unless importance weights use statistical leverage scores $\ell_j^{(k)}$.
-4. **Python Implementation Walkthrough**: Inspect `qr_decomposition`, `jacobi_symmetric_eigen`, and `RandomizedSVD` (`.decompose`, `.low_rank_approximation`, `.reconstruction_relative_error`) in [`randomized_nla.py`](../randomized_nla.py).
+4. **Python Implementation Walkthrough**: Inspect `qr_decomposition`, `jacobi_symmetric_eigen`, and `RandomizedSVD` (`.decompose`, `.low_rank_approximation`, `.reconstruction_relative_error`) in [`randomized_linear_algebra.py`](../randomized_linear_algebra.py).
 
 ---
 
 ## 7. Connections, Readings & Sub-Branch Mastery Check
 
-- **Related Branch**: [`../exercises/problems.md`](../exercises/problems.md) (Exercises 4–5, 7) | [`19-operations-research-and-combinatorial-optimization.md`](../../19-operations-research-and-combinatorial-optimization.md).
+- **Related Branch**: [`../exercises/problems.md`](../exercises/problems.md) (Exercises 4–5, 7) | [`19-operations-research-and-combinatorial-optimization`](../../19-operations-research-and-combinatorial-optimization/README.md).
 - **Verified References**: Halko, Martinsson & Tropp (2011, DOI `10.1137/090771806`); Mahoney (2011, DOI `10.1561/2200000035`); Clarkson & Woodruff (2013, DOI `10.1145/2488608.2488620`).
 - **Mastery Check**:
   - [ ] Prove Eckart–Young–Mirsky optimality for $\|\cdot\|_2$ via nullspace dimension intersection $\dim\ker(M) + (k+1) > n$.

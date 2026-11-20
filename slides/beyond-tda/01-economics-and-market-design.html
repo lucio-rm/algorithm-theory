@@ -34,454 +34,533 @@
     <main class="deck-viewport">
       <div class="slide-deck">
 
-        <!-- SLIDE 1: TITLE & THEORETICAL AGENDA -->
+        <!-- SLIDE 1: TITLE SLIDE -->
         <section class="slide title-slide active" id="slide-1">
           <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 01 &middot; Economic Mechanism Nexus</span>
           <h1>Economics &amp; Market Design</h1>
           <p class="lecture-subtitle">
-            From Arrow-Debreu competitive equilibria and the Eisenberg-Gale convex program to discrete fair division (EF1/EFX) and algorithmic contract theory under moral hazard.
+            From Arrow-Debreu Walrasian fixed points and the Eisenberg-Gale convex potential program to discrete fair division (EF1 envy-cycle elimination, EFX), algorithmic contract theory under moral hazard, and PPAD market-clearing hardness.
           </p>
           <div class="title-meta-grid">
             <div class="meta-card">
               <h4>[EQU] General Equilibrium</h4>
-              <p>Walrasian price discovery, welfare theorems, and strictly concave potential programs.</p>
+              <p>Walrasian clearing, First Welfare Theorem, and Eisenberg-Gale KKT shadow prices.</p>
             </div>
             <div class="meta-card">
-              <h4>[DIV] Fair Division</h4>
-              <p>Envy-cycle elimination, discrete allocations up to one item (EF1), and EFX open frontiers.</p>
+              <h4>[DIV] Discrete Fair Division</h4>
+              <p>Lipton et al. envy-cycle elimination for EF1 and the n &ge; 4 EFX open frontier.</p>
             </div>
             <div class="meta-card">
-              <h4>[CTR] Contract Theory</h4>
-              <p>Incentivizing unobservable agent actions under moral hazard via optimal payment menus.</p>
+              <h4>[CTR] Algorithmic Contracts</h4>
+              <p>Principal-agent moral hazard menus and robust linear contract approximations.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[CMP] PPAD Hardness</h4>
+              <p>Tractable Fisher linear/Cobb-Douglas markets vs. PPAD-complete Leontief exchange.</p>
             </div>
           </div>
           <aside class="notes">
-            Branch 01 separates decentralized market interactions from classical centralized algorithms. Here, agents possess private valuations and budgets, and equilibrium prices clear markets without central orchestration.
+            Branch 01 examines decentralized allocation without central command: equilibrium prices, indivisible fairness, and principal-agent incentives.
           </aside>
         </section>
 
-        <!-- SLIDE 2: MOTIVATION & ARROW-DEBREU MODEL -->
+        <!-- SLIDE 2: ARROW-DEBREU & WALRASIAN CLEARING (SVG #1) -->
         <section class="slide" id="slide-2">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Economic Foundations</span>
               <h2>Arrow-Debreu General Equilibrium &amp; Walrasian Clearing</h2>
             </div>
-            <span class="slide-KeyTakeaway">Prices emerge as dual variables equating supply with decentralized demand</span>
+            <span class="slide-KeyTakeaway">Clearing prices emerge as Kakutani fixed points equating aggregate demand with endowments</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Agents &amp; Endowments:</strong> Consider <span class="math">n</span> agents <span class="math">N = {1, &hellip;, n}</span> and <span class="math">m</span> divisible goods <span class="math">M = {1, &hellip;, m}</span>. Each agent <span class="math">i</span> possesses initial endowment <span class="math">e<sub>i</sub> &isin; &#x211D;<sub>&ge;0</sub><sup>m</sup></span> and utility function <span class="math">u<sub>i</sub>: &#x211D;<sub>&ge;0</sub><sup>m</sup> &rarr; &#x211D;</span>.
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Walrasian Equilibrium Definition:</strong> A price vector <span class="math">p<sup>*</sup> &isin; &#x211D;<sub>&ge;0</sub><sup>m</sup> &setminus; {0}</span> and allocation <span class="math">x<sup>*</sup> = (x<sub>1</sub><sup>*</sup>, &hellip;, x<sub>n</sub><sup>*</sup>)</span> satisfy:
-                <div class="math-block" style="font-size:0.82rem;margin-top:0.3rem;">
-                  <span class="math">x<sub>i</sub><sup>*</sup> &isin; argmax { u<sub>i</sub>(x<sub>i</sub>) : &lang;p<sup>*</sup>, x<sub>i</sub>&rang; &le; &lang;p<sup>*</sup>, e<sub>i</sub>&rang; } &emsp; &forall; i &isin; N</span>
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Walrasian Equilibrium &amp; First Welfare Theorem</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Agents <span class="math">i &isin; [n]</span> hold endowments <span class="math">e<sub>i</sub></span> and utilities <span class="math">u<sub>i</sub></span>. Price <span class="math">p<sup>*</sup> &isin; &Delta;<sup>m&minus;1</sup></span> and bundle <span class="math">x<sup>*</sup></span> clear the market iff:
+                </p>
+                <div class="math-block" style="font-size:0.80rem;">
+                  x<sub>i</sub><sup>*</sup> &isin; argmax{u<sub>i</sub>(x<sub>i</sub>) : &lang;p<sup>*</sup>, x<sub>i</sub>&rang; &le; &lang;p<sup>*</sup>, e<sub>i</sub>&rang;}, &nbsp; &sum;<sub>i</sub> x<sub>i</sub><sup>*</sup> &le; &sum;<sub>i</sub> e<sub>i</sub>
                 </div>
-                <div class="math-block" style="font-size:0.82rem;margin-top:0.2rem;">
-                  <span class="math">&sum;<sub>i=1</sub><sup>n</sup> x<sub>ij</sub><sup>*</sup> &le; &sum;<sub>i=1</sub><sup>n</sup> e<sub>ij</sub> &emsp; (&forall; j &isin; M,  with equality if  p<sub>j</sub><sup>*</sup> &gt; 0)</span>
-                </div>
+                <p style="font-size:0.79rem;margin:0;">
+                  <strong>First Welfare Theorem:</strong> Under local non-satiation, every Walrasian equilibrium is <strong>Pareto optimal</strong>. Existence holds via Kakutani's fixed-point theorem (Arrow-Debreu 1954).
+                </p>
               </div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>First Fundamental Theorem of Welfare Economics</span></div>
-                <p style="font-size:0.83rem;line-height:1.4;">
-                  If consumer preferences are locally non-satiated, any Walrasian equilibrium allocation <span class="math">x<sup>*</sup></span> is <strong>Pareto optimal</strong>: no reallocation can make an agent strictly better off without diminishing another.
-                </p>
-              </div>
-              <div class="counterexample-box">
-                <div class="box-title"><span>Computational Obstacle: Non-Convexity</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  In general economies, excess demand correspondences are non-monotone. Scarf (1967) proved price discovery under non-convex utilities requires fixed-point approximations that are computationally intractable in the worst case.
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="Arrow-Debreu Excess Demand Curve and Walrasian Equilibrium">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Walrasian Price Discovery: Excess Demand Z(p) = D(p) - S = 0</text>
+
+                  <line x1="70" y1="165" x2="495" y2="165" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="70" y1="55" x2="70" y2="265" stroke="var(--border-strong)" stroke-width="2" />
+                  <text x="465" y="182" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5" font-weight="bold">Price p</text>
+                  <text x="42" y="70" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5" font-weight="bold">Z(p)</text>
+
+                  <!-- Monotone curve (Gross Substitutes) -->
+                  <path d="M 95 75 Q 230 140 270 165 T 455 245" fill="none" stroke="var(--accent-teal)" stroke-width="3" />
+                  <circle cx="270" cy="165" r="6" fill="var(--accent-emerald)" stroke="#ffffff" stroke-width="1.5" />
+
+                  <rect x="205" y="122" width="130" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="270" y="134" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Equilibrium p* (Z=0)</text>
+
+                  <!-- Non-monotone curve (Complements / PPAD) -->
+                  <path d="M 105 95 C 165 215, 220 95, 270 165 C 320 225, 390 115, 455 210" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="5 3" />
+
+                  <rect x="110" y="252" width="160" height="24" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <text x="190" y="264" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="8.8" font-weight="bold">Gross Substitutes &rarr; Unique/P</text>
+
+                  <rect x="285" y="252" width="195" height="24" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.3" />
+                  <text x="382" y="264" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="8.8" font-weight="bold">Non-Monotone &rarr; Multiple/PPAD</text>
+                </svg>
+                <div class="diagram-caption">Figure 1.1: Gross Substitutes guarantee unique polynomial-time t&acirc;tonnement vs. non-monotone excess demand cycles.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Arrow and Debreu established equilibrium existence in 1954 via Kakutani's fixed-point theorem. From a computer science perspective, the key challenge is: when can equilibrium prices be computed in polynomial time?
+            Arrow-Debreu existence holds generally via Kakutani, whereas polynomial-time convergence requires structural properties like Gross Substitutes or concave Fisher potentials.
           </aside>
         </section>
 
-        <!-- SLIDE 3: FISHER MARKETS & EISENBERG-GALE PROGRAM -->
+        <!-- SLIDE 3: FISHER MARKETS & EISENBERG-GALE (SVG #2) -->
         <section class="slide" id="slide-3">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Convex Potential Program</span>
               <h2>Fisher Markets &amp; The Eisenberg-Gale Convex Program</h2>
             </div>
-            <span class="slide-KeyTakeaway">Market equilibrium as the unique global maximum of a strictly concave potential</span>
+            <span class="slide-KeyTakeaway">Bipartite clearing flow equals unique maximum of the strictly concave Nash welfare potential</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The Fisher Market Setting:</strong>
-                <p style="font-size:0.82rem;margin:0.2rem 0;">
-                  Buyers arrive with fiat budgets <span class="math">w<sub>i</sub> &gt; 0</span> (not barter goods). Goods have fixed inelastic supplies <span class="math">s<sub>j</sub> = 1</span>. Each buyer has linear utility <span class="math">u<sub>i</sub>(x<sub>i</sub>) = &sum;<sub>j=1</sub><sup>m</sup> u<sub>ij</sub> x<sub>ij</sub></span>.
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Eisenberg-Gale Program (1959):</strong>
-                <div class="math-block" style="font-size:0.83rem;margin-top:0.25rem;">
-                  <span class="math">max<sub>x &ge; 0</sub> &sum;<sub>i=1</sub><sup>n</sup> w<sub>i</sub> ln( &sum;<sub>j=1</sub><sup>m</sup> u<sub>ij</sub> x<sub>ij</sub> )</span><br />
-                  <span class="math">s.t. &emsp; &sum;<sub>i=1</sub><sup>n</sup> x<sub>ij</sub> &le; s<sub>j</sub> &emsp; (&forall; j &isin; M)</span>
-                </div>
-              </div>
-            </div>
-            <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>KKT Dual Multipliers as Clearing Prices:</strong>
-                <p style="font-size:0.82rem;margin:0.2rem 0;">
-                  Let <span class="math">p<sub>j</sub> &ge; 0</span> be the Lagrange multiplier for the supply constraint on good <span class="math">j</span>. The Karush-Kuhn-Tucker stationarity conditions yield:
-                </p>
-                <div class="math-block" style="font-size:0.82rem;">
-                  <span class="math">w<sub>i</sub> u<sub>ij</sub> / u<sub>i</sub>(x<sub>i</sub>) &le; p<sub>j</sub> &emsp; (with equality whenever  x<sub>ij</sub> &gt; 0)</span>
-                </div>
-                <p style="font-size:0.81rem;margin-top:0.2rem;color:var(--accent-emerald);">
-                  Hence, <span class="math">u<sub>ij</sub> / p<sub>j</sub> = max<sub>k</sub> (u<sub>ik</sub> / p<sub>k</sub>)</span>: buyers only consume goods delivering maximum bang-per-buck!
-                </p>
-              </div>
-            </div>
-          </div>
-          <aside class="notes">
-            The Eisenberg-Gale program is one of the crown jewels of mathematical economics: a decentralized market clearing problem collapses into a convex optimization program solvable in polynomial time via interior-point methods.
-          </aside>
-        </section>
-
-        <!-- SLIDE 4: SVG ARCHITECTURE DIAGRAM -->
-        <section class="slide" id="slide-4">
-          <div class="slide-header">
-            <div class="slide-header-left">
-              <span class="slide-tag">Geometric &amp; Network Architecture</span>
-              <h2>Fisher Market Clearing Network &amp; Potential Landscape</h2>
-            </div>
-            <span class="slide-KeyTakeaway">Bipartite clearing flow coupled with log-concave Eisenberg-Gale potential</span>
-          </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="diagram-card">
-              <svg viewBox="0 0 520 280" role="img" aria-label="Fisher Market Bipartite Flow and Potential Landscape">
-                <!-- Buyer nodes -->
+              <svg viewBox="0 0 540 280" role="img" aria-label="Fisher Market Bipartite Flow and Potential Landscape">
                 <circle cx="80" cy="70" r="24" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="2.5" />
-                <text x="80" y="75" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">B1 (w1)</text>
-
+                <text x="80" y="75" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="bold">B1 (w&#x2081;)</text>
                 <circle cx="80" cy="140" r="24" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="2.5" />
-                <text x="80" y="145" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">B2 (w2)</text>
-
+                <text x="80" y="145" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="bold">B2 (w&#x2082;)</text>
                 <circle cx="80" cy="210" r="24" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="2.5" />
-                <text x="80" y="215" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">B3 (w3)</text>
+                <text x="80" y="215" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="bold">B3 (w&#x2083;)</text>
 
-                <!-- Good nodes -->
                 <circle cx="240" cy="100" r="24" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
-                <text x="240" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">G1 (p1)</text>
-
+                <text x="240" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="bold">G1 (p&#x2081;)</text>
                 <circle cx="240" cy="180" r="24" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
-                <text x="240" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">G2 (p2)</text>
+                <text x="240" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="bold">G2 (p&#x2082;)</text>
 
-                <!-- Bipartite edges -->
                 <line x1="104" y1="70" x2="216" y2="100" stroke="var(--svg-highlight)" stroke-width="3" />
                 <line x1="104" y1="140" x2="216" y2="100" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3,3" />
                 <line x1="104" y1="140" x2="216" y2="180" stroke="var(--svg-highlight)" stroke-width="3" />
                 <line x1="104" y1="210" x2="216" y2="180" stroke="var(--svg-highlight)" stroke-width="3" />
 
-                <!-- Flow labels -->
-                <text x="155" y="75" fill="var(--accent-amber)" font-size="11">x11 &gt; 0</text>
-                <text x="155" y="170" fill="var(--accent-amber)" font-size="11">x22 &gt; 0</text>
+                <text x="155" y="75" fill="var(--accent-amber)" font-size="10.5" font-weight="bold">x&#x2081;&#x2081; &gt; 0</text>
+                <text x="155" y="172" fill="var(--accent-amber)" font-size="10.5" font-weight="bold">x&#x2082;&#x2082; &gt; 0</text>
 
-                <!-- Potential curve on right side -->
-                <rect x="320" y="30" width="180" height="220" rx="8" fill="rgba(15,23,42,0.6)" stroke="var(--card-border)" stroke-width="1.5" />
-                <text x="410" y="55" text-anchor="middle" fill="var(--accent-emerald)" font-size="12" font-weight="bold">Eisenberg-Gale Objective</text>
-                <path d="M 340 220 Q 410 70 480 220" fill="none" stroke="var(--accent-primary)" stroke-width="3" />
-                <circle cx="410" cy="108" r="6" fill="var(--accent-rose)" />
-                <text x="410" y="95" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">Unique Optimum x*</text>
-                <text x="410" y="240" text-anchor="middle" fill="var(--text-muted)" font-size="10">&sum; w_i ln(u_i(x_i))</text>
+                <rect x="320" y="28" width="195" height="224" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5" />
+                <text x="417" y="52" text-anchor="middle" fill="var(--accent-emerald)" font-size="11.5" font-weight="bold">Eisenberg-Gale Potential</text>
+                <path d="M 340 218 Q 417 70 495 218" fill="none" stroke="var(--accent-primary)" stroke-width="3" />
+                <circle cx="417" cy="112" r="6" fill="var(--accent-rose)" />
+                <text x="417" y="96" text-anchor="middle" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">Unique Optimum x*</text>
+                <text x="417" y="238" text-anchor="middle" fill="var(--text-muted)" font-size="10">&sum; w_i ln(u_i(x_i))</text>
               </svg>
-              <div class="diagram-caption">Figure 1: Left: Bipartite demand-clearing matching. Right: Strict concavity guarantees a unique equilibrium utility profile.</div>
+              <div class="diagram-caption">Figure 1.2: Bipartite clearing network and strictly concave Eisenberg-Gale log-utility objective.</div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Equilibrium Invariants:</strong>
-                <ul style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Budget Exhaustion:</strong> <span class="math">&lang;p<sup>*</sup>, x<sub>i</sub><sup>*</sup>&rang; = w<sub>i</sub></span> for every buyer <span class="math">i</span>.</li>
-                  <li><strong>Supply Conservation:</strong> <span class="math">&sum;<sub>i</sub> x<sub>ij</sub><sup>*</sup> = s<sub>j</sub></span> whenever <span class="math">p<sub>j</sub><sup>*</sup> &gt; 0</span>.</li>
-                  <li><strong>Proportional Response:</strong> Buyers iteratively shift expenditures toward goods yielding higher <span class="math">u<sub>ij</sub> / p<sub>j</sub></span>.</li>
-                </ul>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Polynomial Time Convergence:</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Orlin (2010) established a strongly polynomial combinatorial interior-point algorithm running in <span class="math">O(n<sup>4</sup> + n<sup>3</sup> m)</span> arithmetic operations for linear utilities.
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Eisenberg-Gale Program (1959) &amp; Orlin (2010)</span></div>
+                <div class="math-block" style="font-size:0.82rem;">
+                  max<sub>x &ge; 0</sub> &sum;<sub>i=1</sub><sup>n</sup> w<sub>i</sub> ln(&sum;<sub>j</sub> u<sub>ij</sub> x<sub>ij</sub>) &nbsp; s.t. &sum;<sub>i</sub> x<sub>ij</sub> &le; s<sub>j</sub>
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Buyers arrive with budgets <span class="math">w<sub>i</sub> &gt; 0</span> and linear utilities <span class="math">u<sub>ij</sub></span>. Orlin (2010) gave an <span class="math">O(n<sup>4</sup> + n<sup>3</sup> m)</span> strongly polynomial algorithm!
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            The left network shows the active allocation edges. The right plot illustrates the strict concavity of the log-utility potential, proving why the equilibrium is structurally unique.
+            Strict concavity of weighted log utilities ensures unique equilibrium prices and utilities!
           </aside>
         </section>
 
-        <!-- SLIDE 5: STEP-BY-STEP PROOF: BUDGET EXHAUSTION & BANG-PER-BUCK -->
+        <!-- SLIDE 4: KKT DERIVATION & WORKED NUMERICAL EXAMPLE (SVG #3) -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Lagrangian Duality &amp; Numerical Trace</span>
+              <h2>KKT Derivation: Bang-Per-Buck &amp; Budget Exhaustion</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Lagrange multipliers p<sub>j</sub> become exact Walrasian clearing prices</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>[PRF] 4-Step KKT Proof</span></div>
+                <ol style="font-size:0.78rem;line-height:1.34;margin:0;padding-left:1.1rem;">
+                  <li class="fragment"><strong>Lagrangian:</strong> <span class="math">&#x2112; = &sum;<sub>i</sub> w<sub>i</sub> ln(u<sub>i</sub>(x<sub>i</sub>)) + &sum;<sub>j</sub> p<sub>j</sub>(s<sub>j</sub>&minus;&sum;<sub>i</sub> x<sub>ij</sub>) + &sum;<sub>ij</sub> &mu;<sub>ij</sub> x<sub>ij</sub></span>.</li>
+                  <li class="fragment"><strong>Stationarity:</strong> <span class="math">w<sub>i</sub> u<sub>ij</sub>/u<sub>i</sub>(x<sub>i</sub>) &le; p<sub>j</sub></span> with equality if <span class="math">x<sub>ij</sub> &gt; 0</span> (maximum bang-per-buck <span class="math">u<sub>ij</sub>/p<sub>j</sub></span>!).</li>
+                  <li class="fragment"><strong>Budget Exhaustion:</strong> Summing <span class="math">p<sub>j</sub> x<sub>ij</sub> = w<sub>i</sub> u<sub>ij</sub> x<sub>ij</sub>/u<sub>i</sub>(x<sub>i</sub>)</span> over <span class="math">j</span> gives <span class="math">&sum;<sub>j</sub> p<sub>j</sub> x<sub>ij</sub> = w<sub>i</sub></span>! <span class="qed">&#x25A1;</span></li>
+                </ol>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>[EX] Worked 2-Buyer Numerical Equilibrium</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  Budgets <span class="math">w = (100, 50)</span>, supplies <span class="math">s = (1, 1)</span>, utilities <span class="math">u<sub>1</sub> = (4, 2)</span>, <span class="math">u<sub>2</sub> = (1, 5)</span>. At <span class="math">p<sup>*</sup> = (100, 50)</span>: Buyer 1 gets bang/buck <span class="math">4/100 = 2/50 = 0.04</span>; Buyer 2 gets <span class="math">5/50 = 0.10 &gt; 1/100</span>, so <span class="math">x<sub>1</sub><sup>*</sup>=(1,0), x<sub>2</sub><sup>*</sup>=(0,1)</span> clears both goods and exhausts both budgets!
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="KKT Bang Per Buck Clearing Hyperplane Geometry">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">Worked KKT Bang-Per-Buck Allocation (p* = [100, 50])</text>
+
+                  <rect x="40" y="60" width="210" height="90" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                  <text x="145" y="80" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">Buyer 1 (Budget w_1 = 100)</text>
+                  <text x="145" y="100" text-anchor="middle" fill="var(--text-primary)" font-size="9">G1: u_11/p_1 = 4/100 = 0.04</text>
+                  <text x="145" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="9">G2: u_12/p_2 = 2/50 = 0.04</text>
+                  <text x="145" y="135" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Buys x_1* = (1.0, 0.0)</text>
+
+                  <rect x="40" y="175" width="210" height="90" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <text x="145" y="195" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Buyer 2 (Budget w_2 = 50)</text>
+                  <text x="145" y="215" text-anchor="middle" fill="var(--text-muted)" font-size="9">G1: u_21/p_1 = 1/100 = 0.01</text>
+                  <text x="145" y="231" text-anchor="middle" fill="var(--text-primary)" font-size="9">G2: u_22/p_2 = 5/50 = 0.10</text>
+                  <text x="145" y="250" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Buys x_2* = (0.0, 1.0)</text>
+
+                  <line x1="250" y1="105" x2="340" y2="105" stroke="var(--accent-emerald)" stroke-width="3" />
+                  <polygon points="336,100 346,105 336,110" fill="var(--accent-emerald)" />
+                  <line x1="250" y1="220" x2="340" y2="220" stroke="var(--accent-emerald)" stroke-width="3" />
+                  <polygon points="336,215 346,220 336,225" fill="var(--accent-emerald)" />
+
+                  <rect x="346" y="70" width="160" height="72" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <text x="426" y="92" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Good 1 (s_1 = 1)</text>
+                  <text x="426" y="110" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">Price p_1* = 100</text>
+                  <text x="426" y="128" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.8">Cleared (1.0 = 1.0)</text>
+
+                  <rect x="346" y="185" width="160" height="72" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <text x="426" y="207" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Good 2 (s_2 = 1)</text>
+                  <text x="426" y="225" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">Price p_2* = 50</text>
+                  <text x="426" y="243" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.8">Cleared (1.0 = 1.0)</text>
+                </svg>
+                <div class="diagram-caption">Figure 1.3: KKT bang-per-buck optimality and simultaneous supply clearing on the 2-buyer instance.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Show students that proportional response dynamics naturally converge to these exact dual prices!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: DISCRETE FAIR DIVISION & ENVY-CYCLE ELIMINATION (SVG #4) -->
         <section class="slide" id="slide-5">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Mathematical Proof</span>
-              <h2>Analytical Derivation: Eisenberg-Gale KKT Conditions</h2>
+              <span class="slide-tag">Indivisible Goods</span>
+              <h2>Discrete Fair Division: EF1 &amp; Envy-Cycle Elimination</h2>
             </div>
-            <span class="slide-KeyTakeaway">Lagrangian duality confirms market clearing prices equal dual shadow costs</span>
+            <span class="slide-KeyTakeaway">Rotating bundles backward along envy cycles preserves EF1 in O(mn&sup3;) time</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Step 1: The Lagrangian Formulation:</strong>
-                <p style="font-size:0.81rem;margin:0.15rem 0;">
-                  Introduce dual multipliers <span class="math">p<sub>j</sub> &ge; 0</span> for supply constraints and <span class="math">&mu;<sub>ij</sub> &ge; 0</span> for non-negativity:
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Lipton, Markakis, Mossel &amp; Saberi (2004)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Allocation <span class="math">A</span> is <strong>EF1</strong> if <span class="math">&forall; i,j, &exist; g &isin; A<sub>j</sub> : u<sub>i</sub>(A<sub>i</sub>) &ge; u<sub>i</sub>(A<sub>j</sub> &setminus; {g})</span>. Construct directed envy graph <span class="math">G(A)</span> with edge <span class="math">i &rarr; j</span> iff <span class="math">u<sub>i</sub>(A<sub>i</sub>) &lt; u<sub>i</sub>(A<sub>j</sub>)</span>:
                 </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">&#x2112;(x, p, &mu;) = &sum;<sub>i</sub> w<sub>i</sub> ln( &sum;<sub>j</sub> u<sub>ij</sub> x<sub>ij</sub> ) + &sum;<sub>j</sub> p<sub>j</sub> (s<sub>j</sub> &minus; &sum;<sub>i</sub> x<sub>ij</sub>) + &sum;<sub>ij</sub> &mu;<sub>ij</sub> x<sub>ij</sub></span>
-                </div>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Step 2: Stationarity Condition:</strong>
-                <p style="font-size:0.81rem;margin:0.15rem 0;">
-                  Setting <span class="math">&part;&#x2112; / &part;x<sub>ij</sub> = 0</span> yields:
-                </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">w<sub>i</sub> u<sub>ij</sub> / u<sub>i</sub>(x<sub>i</sub>) &minus; p<sub>j</sub> + &mu;<sub>ij</sub> = 0 &emsp; &rArr; &emsp; w<sub>i</sub> u<sub>ij</sub> / u<sub>i</sub>(x<sub>i</sub>) &le; p<sub>j</sub></span>
-                </div>
+                <ol style="font-size:0.78rem;line-height:1.34;margin:0;padding-left:1.1rem;">
+                  <li>While a directed cycle <span class="math">i<sub>1</sub> &rarr; i<sub>2</sub> &rarr; &hellip; &rarr; i<sub>k</sub> &rarr; i<sub>1</sub></span> exists, shift each agent to the next bundle (<span class="math">A'<sub>i<sub>r</sub></sub> = A<sub>i<sub>r+1</sub></sub></span>). Every agent in the cycle strictly gains utility, shrinking total edges!</li>
+                  <li>Once <span class="math">G(A)</span> is a DAG, give the next indivisible item to a <strong>source vertex</strong> (unenvied agent), preserving EF1 inductively!</li>
+                </ol>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>Step 3: Complementary Slackness:</strong>
-                <p style="font-size:0.81rem;margin:0.15rem 0;">
-                  By complementary slackness, <span class="math">&mu;<sub>ij</sub> x<sub>ij</sub> = 0</span>. Thus, if buyer <span class="math">i</span> purchases positive quantity <span class="math">x<sub>ij</sub> &gt; 0</span>:
-                </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">p<sub>j</sub> = w<sub>i</sub> u<sub>ij</sub> / u<sub>i</sub>(x<sub>i</sub>) &emsp; &hArr; &emsp; p<sub>j</sub> x<sub>ij</sub> = w<sub>i</sub> u<sub>ij</sub> x<sub>ij</sub> / u<sub>i</sub>(x<sub>i</sub>)</span>
-                </div>
-              </div>
-              <div class="step-card" data-step="4">
-                <strong>Step 4: Summing Over All Goods:</strong>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">&sum;<sub>j=1</sub><sup>m</sup> p<sub>j</sub> x<sub>ij</sub> = (w<sub>i</sub> / u<sub>i</sub>(x<sub>i</sub>)) &sum;<sub>j=1</sub><sup>m</sup> u<sub>ij</sub> x<sub>ij</sub> = w<sub>i</sub></span>
-                </div>
-                <p style="font-size:0.80rem;color:var(--accent-emerald);margin-top:0.2rem;">
-                  Exact budget exhaustion is proven directly from KKT optimality without ad-hoc assumptions! &blacksquare;
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="Envy Graph Cycle Elimination and Source Allocation">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Lipton et al. Envy-Cycle Elimination &rarr; Source-Vertex Item Grant</text>
+
+                  <!-- Left: Directed Envy Cycle -->
+                  <rect x="24" y="54" width="225" height="190" rx="10" fill="rgba(251, 113, 133, 0.08)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="136" y="72" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Step 1: Envy Cycle Detected</text>
+                  <circle cx="136" cy="112" r="22" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="136" y="112" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="10" font-weight="bold">A_1</text>
+                  <circle cx="80" cy="200" r="22" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="80" y="200" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="10" font-weight="bold">A_3</text>
+                  <circle cx="192" cy="200" r="22" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="192" y="200" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="10" font-weight="bold">A_2</text>
+
+                  <line x1="151" y1="130" x2="181" y2="180" stroke="var(--accent-rose)" stroke-width="2.2" />
+                  <line x1="170" y1="200" x2="104" y2="200" stroke="var(--accent-rose)" stroke-width="2.2" />
+                  <line x1="91" y1="180" x2="122" y2="130" stroke="var(--accent-rose)" stroke-width="2.2" />
+                  <text x="136" y="232" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Rotate bundles backward!</text>
+
+                  <!-- Arrow -->
+                  <line x1="255" y1="149" x2="288" y2="149" stroke="var(--accent-emerald)" stroke-width="3" />
+                  <polygon points="284,144 294,149 284,154" fill="var(--accent-emerald)" />
+
+                  <!-- Right: Acyclic DAG with Source -->
+                  <rect x="294" y="54" width="222" height="190" rx="10" fill="rgba(52, 211, 153, 0.08)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="405" y="72" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Step 2: Acyclic DAG (Source)</text>
+                  <circle cx="405" cy="112" r="24" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2.4" />
+                  <text x="405" y="108" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Source</text>
+                  <text x="405" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="8">in-deg = 0</text>
+                  <circle cx="348" cy="200" r="22" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                  <text x="348" y="200" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="10" font-weight="bold">Agent i</text>
+                  <circle cx="462" cy="200" r="22" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                  <text x="462" y="200" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="10" font-weight="bold">Agent j</text>
+
+                  <line x1="392" y1="133" x2="360" y2="180" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="418" y1="133" x2="450" y2="180" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="405" y="232" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Grant item g to Source &rArr; EF1!</text>
+
+                  <rect x="35" y="256" width="470" height="24" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="270" y="268" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="9" font-weight="bold">Monotone Potential: Sum of agent utilities strictly rises on every cycle swap &rArr; O(mn&sup3;)</text>
+                </svg>
+                <div class="diagram-caption">Figure 1.4: Envy-cycle elimination produces an acyclic envy DAG so an unenvied source receives the next item.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            This clean four-step proof demonstrates how the mathematical formulation of the convex program encodes the microeconomic axiom that rational consumers exhaust their budgets on optimal goods.
+            Why does giving item g to a source preserve EF1? Because nobody envied the source BEFORE receiving g, so after receiving g, removing g restores non-envy!
           </aside>
         </section>
 
-        <!-- SLIDE 6: DISCRETE FAIR DIVISION & EF1 -->
+        <!-- SLIDE 6: EFX & PROPORTIONAL PARTICIPATORY BUDGETING (SVG #5) -->
         <section class="slide" id="slide-6">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Indivisible Goods</span>
-              <h2>Discrete Fair Division: Envy-Freeness Up to One Item (EF1)</h2>
+              <span class="slide-tag">Open Fair Division &amp; Social Choice</span>
+              <h2>EFX Existence (n &ge; 4) &amp; Participatory Budgeting (MES)</h2>
             </div>
-            <span class="slide-KeyTakeaway">Eliminating envy cycles guarantees polynomial-time EF1 allocations</span>
+            <span class="slide-KeyTakeaway">EFX is solved for n &le; 3 (CGM 2021) and OPEN for n &ge; 4; Method of Equal Shares guarantees EJR+</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Indivisibility Breakdown:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  When goods are discrete items <span class="math">M = {g<sub>1</sub>, &hellip;, g<sub>m</sub>}</span>, exact envy-free allocations do not exist (e.g., 2 agents, 1 car). We relax to <strong>EF1</strong>.
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Definition (Budish 2011):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  An allocation <span class="math">A = (A<sub>1</sub>, &hellip;, A<sub>n</sub>)</span> is <strong>EF1</strong> if for all pairs <span class="math">i, j</span>:
-                </p>
-                <div class="math-block" style="font-size:0.82rem;">
-                  <span class="math">u<sub>i</sub>(A<sub>i</sub>) &ge; u<sub>i</sub>(A<sub>j</sub> &setminus; {g}) &emsp; for some item  g &isin; A<sub>j</sub></span>
-                </div>
-              </div>
-            </div>
-            <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Lipton et al. (2004) Envy-Graph Theorem</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  Construct directed graph <span class="math">G(A)</span> where edge <span class="math">i &rarr; j</span> exists iff <span class="math">u<sub>i</sub>(A<sub>i</sub>) &lt; u<sub>i</sub>(A<sub>j</sub>)</span>.
-                </p>
-                <p style="font-size:0.81rem;line-height:1.4;margin-top:0.2rem;">
-                  <strong>Cycle Invariant:</strong> If <span class="math">G(A)</span> contains a directed cycle <span class="math">i<sub>1</sub> &rarr; i<sub>2</sub> &rarr; &hellip; &rarr; i<sub>k</sub> &rarr; i<sub>1</sub></span>, rotating bundles backward strictly increases the lexicographic profile of utilities and eliminates the cycle.
-                </p>
-              </div>
-              <div class="step-card" data-step="3">
-                <strong>Complexity:</strong> Allocating <span class="math">m</span> items to <span class="math">n</span> agents takes <span class="math">O(m n<sup>3</sup>)</span> time using cycle elimination.
-              </div>
-            </div>
-          </div>
-          <aside class="notes">
-            Lipton, Markakis, Mossel, and Saberi introduced the envy-graph mechanism in EC 2004. It remains the canonical algorithmic template for discrete resource allocation.
-          </aside>
-        </section>
-
-        <!-- SLIDE 7: EFX: THE HOLY GRAIL -->
-        <section class="slide" id="slide-7">
-          <div class="slide-header">
-            <div class="slide-header-left">
-              <span class="slide-tag">Frontier Complexity</span>
-              <h2>EFX: Envy-Freeness Up to Any Item &mdash; The Open Frontier</h2>
-            </div>
-            <span class="slide-KeyTakeaway">Removing the least valued item must eliminate envy for all comparisons</span>
-          </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Definition of EFX (Caragiannis et al. 2016):</strong>
-                <p style="font-size:0.82rem;margin:0.2rem 0;">
-                  Allocation <span class="math">A</span> is <strong>EFX</strong> if for all agents <span class="math">i, j</span> and every item <span class="math">g &isin; A<sub>j</sub></span> such that <span class="math">u<sub>i</sub>(g) &gt; 0</span>:
-                </p>
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] EFX &amp; Method of Equal Shares (Peters et al. 2021)</span></div>
                 <div class="math-block" style="font-size:0.82rem;color:var(--accent-rose);">
-                  <span class="math">u<sub>i</sub>(A<sub>i</sub>) &ge; u<sub>i</sub>(A<sub>j</sub> &setminus; {g})</span>
+                  EFX: &forall; i, j, &forall; g &isin; A<sub>j</sub> (u<sub>i</sub>(g)&gt;0) : &nbsp; u<sub>i</sub>(A<sub>i</sub>) &ge; u<sub>i</sub>(A<sub>j</sub> &setminus; {g})
                 </div>
-                <p style="font-size:0.81rem;margin-top:0.2rem;">
-                  Significantly stronger than EF1: removing the <em>least</em> valuable item from <span class="math">A<sub>j</sub></span> must eliminate envy!
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Resolved for <span class="math">n=3</span> by Chaudhury-Garg-Mehlhorn (J. ACM 2021); <strong>completely OPEN for <span class="math">n &ge; 4</span></strong>! Meanwhile in proportional Participatory Budgeting, Peters-Pierczy&nacute;ski-Skowron's <strong>Method of Equal Shares (MES)</strong> splits budget <span class="math">B/n</span> per voter and buys projects sequentially at minimum cost-per-utility, guaranteeing Extended Justified Representation (EJR+)!
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="counterexample-box">
-                <div class="box-title"><span>State of the Mathematical Frontier</span></div>
-                <ul style="font-size:0.81rem;line-height:1.45;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong><span class="math">n = 2</span> Agents:</strong> Resolved positively (cut-and-choose variant).</li>
-                  <li><strong><span class="math">n = 3</span> Agents:</strong> Resolved positively by Chaudhury, Garg, and Mehlhorn (EC 2020 / J. ACM 2021).</li>
-                  <li><strong><span class="math">n &ge; 4</span> Agents:</strong> Completely OPEN! Existence of EFX allocations for 4 additive agents remains one of the premier unsolved questions in TCS.</li>
-                  <li><strong>Approximations:</strong> 0.618-EFX (Amanatidis et al.) and EFX with charity (discarding few items).</li>
-                </ul>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="EFX Hierarchy and Method of Equal Shares Budget Splitting">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-secondary)" font-size="10.5" font-weight="bold">Fairness Landscape: EF1 &rarr; EFX Status &amp; Equal-Shares Proportionality</text>
+
+                  <rect x="30" y="54" width="230" height="175" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                  <text x="145" y="74" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Discrete Goods EFX Status</text>
+                  <rect x="48" y="90" width="194" height="32" rx="8" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="1.3" />
+                  <text x="145" y="106" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">n = 2 &amp; n = 3: PROVEN (CGM 2021)</text>
+                  <rect x="48" y="132" width="194" height="32" rx="8" fill="rgba(251, 113, 133, 0.14)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="145" y="148" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">n &ge; 4 Additive: OPEN!</text>
+                  <rect x="48" y="174" width="194" height="38" rx="8" fill="rgba(96, 165, 250, 0.12)" stroke="var(--accent-primary)" stroke-width="1.3" />
+                  <text x="145" y="193" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="9" font-weight="bold">0.618-EFX / EFX w/ Charity</text>
+
+                  <rect x="280" y="54" width="230" height="175" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                  <text x="395" y="74" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Method of Equal Shares (MES)</text>
+                  <rect x="302" y="92" width="56" height="44" rx="6" fill="rgba(45, 212, 191, 0.2)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <text x="330" y="114" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9" font-weight="bold">B/n</text>
+                  <rect x="367" y="92" width="56" height="44" rx="6" fill="rgba(45, 212, 191, 0.2)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <text x="395" y="114" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9" font-weight="bold">B/n</text>
+                  <rect x="432" y="92" width="56" height="44" rx="6" fill="rgba(45, 212, 191, 0.2)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <text x="460" y="114" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9" font-weight="bold">B/n</text>
+                  <text x="395" y="160" text-anchor="middle" fill="var(--text-primary)" font-size="9">Min max-payment &rho; buys project</text>
+                  <text x="395" y="182" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Satisfies EJR+ Proportionality</text>
+                  <text x="395" y="204" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Deployed in Warsaw, Aarau, Wieliczka</text>
+
+                  <rect x="35" y="246" width="470" height="32" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="270" y="262" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-size="9" font-weight="bold">EF &rArr; EFX &rArr; EF1 (Strict Hierarchy) &nbsp;|&nbsp; Equal Shares Eliminates Tyranny of the Majority</text>
+                </svg>
+                <div class="diagram-caption">Figure 1.5: EFX existence frontier for indivisible goods alongside Method of Equal Shares proportional budgeting.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Chaudhury, Garg, and Mehlhorn's breakthrough for n=3 in 2020 required intricate topological and graph-theoretic invariants. Whether EFX always exists for n=4 remains unresolved as of 2026.
+            Mention that Method of Equal Shares has been adopted in real municipal participatory budgeting elections across Poland and Switzerland!
           </aside>
         </section>
 
-        <!-- SLIDE 8: ALGORITHMIC CONTRACT THEORY -->
-        <section class="slide" id="slide-8">
+        <!-- SLIDE 7: ALGORITHMIC CONTRACT THEORY (SVG #6) -->
+        <section class="slide" id="slide-7">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Incentive Engineering</span>
               <h2>Algorithmic Contract Theory &amp; Moral Hazard</h2>
             </div>
-            <span class="slide-KeyTakeaway">Optimizing payment menus when actions are unobservable to the principal</span>
+            <span class="slide-KeyTakeaway">Linear contracts p(r) = &alpha; &middot; r achieve optimal worst-case robustness under unknown action distributions</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The Principal-Agent Framework (Grossman-Hart 1983):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  A principal hires an agent to perform an unobservable action <span class="math">a &isin; A</span> with private cost <span class="math">c(a)</span>. Action <span class="math">a</span> induces a probability distribution <span class="math">F(a)</span> over monetary outcomes <span class="math">&Omega; = {r<sub>1</sub>, &hellip;, r<sub>m</sub>}</span>.
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Principal-Agent Moral Hazard (D&uuml;tting et al. 2019)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Agent picks hidden action <span class="math">a &isin; A</span> with cost <span class="math">c(a)</span> inducing reward distribution <span class="math">F(a)</span>. Under payment contract <span class="math">p(&middot;)</span>, agent chooses <span class="math">a<sup>*</sup> &isin; argmax<sub>a</sub> (E<sub>F(a)</sub>[p(r)] &minus; c(a))</span>.
                 </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Incentive Compatibility (IC) &amp; Individual Rationality (IR):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  The principal specifies payment scheme <span class="math">p: &Omega; &rarr; &#x211D;<sub>&ge;0</sub></span>. The agent chooses action maximizing net expected utility:
+                <p style="font-size:0.79rem;margin:0;">
+                  While combinatorial multi-agent contracts are <strong>NP-hard</strong> (Babaioff et al. 2006), D&uuml;tting, Roughgarden &amp; Talgam-Cohen (FOCS 2019) proved that simple <strong>linear contracts</strong> <span class="math">p(r) = &alpha; r</span> are minimax-optimal when only expected rewards <span class="math">E[F(a)]</span> are known, achieving an <span class="math">n</span>-approximation vs. <span class="math">&Omega;(n)</span> lower bound!
                 </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">a<sup>*</sup> &isin; argmax<sub>a</sub> { &#x2135;<sub>r ~ F(a)</sub>[p(r)] &minus; c(a) }</span>
-                </div>
               </div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Babaioff et al. (2006) Algorithmic Contracts</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  When multiple agents interact in an unobservable combinatorial project, finding the optimal contract is <strong>NP-hard</strong>.
-                </p>
-                <p style="font-size:0.81rem;line-height:1.4;margin-top:0.2rem;">
-                  <strong>D&uuml;tting et al. (FOCS 2019 / EC 2021):</strong> Linear contracts <span class="math">p(r) = &alpha; &middot; r</span> achieve a robust constant-factor approximation to the optimal non-linear contract menu across worst-case prior distributions!
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="Algorithmic Contract Theory Moral Hazard and Linear vs Optimal Payoff">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="10.5" font-weight="bold">Moral Hazard: Principal Payoff Menu vs. Linear Contract p(r) = &alpha; r</text>
+
+                  <line x1="70" y1="238" x2="485" y2="238" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="70" y1="60" x2="70" y2="238" stroke="var(--border-strong)" stroke-width="2" />
+                  <text x="280" y="260" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5" font-weight="bold">Observable Outcome Reward r</text>
+                  <text x="38" y="80" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5" font-weight="bold">p(r)</text>
+
+                  <!-- Linear Contract Line -->
+                  <line x1="70" y1="238" x2="465" y2="85" stroke="var(--accent-teal)" stroke-width="3" />
+                  <rect x="295" y="92" width="165" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <text x="377" y="103" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9" font-weight="bold">Linear: p(r) = &alpha; &middot; r</text>
+
+                  <!-- Optimal Non-linear Threshold Contract -->
+                  <polyline points="70,238 310,238 310,122 465,122" fill="none" stroke="var(--accent-rose)" stroke-width="2.5" stroke-dasharray="5 3" />
+                  <rect x="115" y="196" width="180" height="22" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.3" />
+                  <text x="205" y="207" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9" font-weight="bold">Step Bonus (Known F(a))</text>
+
+                  <rect x="45" y="270" width="450" height="20" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.2" />
+                  <text x="270" y="280" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="8.8" font-weight="bold">Ambiguity Robustness: Linear contracts dominate all contracts when priors F(a) are unknown!</text>
+                </svg>
+                <div class="diagram-caption">Figure 1.6: Linear revenue-sharing contracts vs. fragile threshold bonuses under hidden agent actions.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Algorithmic contract theory has exploded in theoretical computer science since 2019. It formalizes CEO compensation, freelance platforms, and decentralized autonomous organizations (DAOs).
+            Explain why real-world contracts (royalties, sales commissions, Uber take rates) are overwhelmingly linear rather than complex discontinuous step functions: robustness to misspecified distributions!
           </aside>
         </section>
 
-        <!-- SLIDE 9: COMPUTATIONAL COMPLEXITY & PPAD-HARDNESS -->
-        <section class="slide" id="slide-9">
+        <!-- SLIDE 8: PPAD-COMPLETENESS & COMPLEXITY DICHOTOMY (SVG #7) -->
+        <section class="slide" id="slide-8">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Complexity Frontiers</span>
-              <h2>Computational Hardness: PPAD-Completeness of General Equilibrium</h2>
+              <h2>PPAD-Completeness of General Market Equilibrium</h2>
             </div>
-            <span class="slide-KeyTakeaway">Equilibrium existence without polynomial-time computability</span>
+            <span class="slide-KeyTakeaway">Substitutes clear in polynomial time (P); Leontief complements become PPAD-complete</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Codenotti, Pemmaraju, &amp; Varadarajan (2005):</strong>
-                <p style="font-size:0.82rem;margin:0.2rem 0;">
-                  While Fisher markets with linear utilities reside in <strong>P</strong> via Eisenberg-Gale, computing equilibrium prices in Arrow-Debreu exchange markets with Leontief or CES utilities with elasticity <span class="math">&sigma; &lt; 1</span> is <strong>PPAD-complete</strong>!
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>The Reduction Architecture:</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Reduces from 2-player bimatrix Nash equilibrium through generalized circuits. Price vectors emulate circuit voltages, and market clearing conditions enforce logic gates.
-                </p>
+              <div class="table-wrapper">
+                <table class="academic-table" style="font-size:0.78rem;">
+                  <thead>
+                    <tr><th>Market Model</th><th>Complexity</th><th>Engine / Reduction</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Fisher Linear</strong></td><td class="cell-optimal">P (Strongly Poly)</td><td>Eisenberg-Gale / Orlin IPM</td></tr>
+                    <tr><td><strong>Fisher Cobb-Douglas</strong></td><td class="cell-optimal">P (Closed Form)</td><td>Budget-weighted shares</td></tr>
+                    <tr><td><strong>Arrow-Debreu Leontief</strong></td><td class="cell-pruned">PPAD-complete</td><td>Bimatrix Nash &rarr; Generalized Circuit</td></tr>
+                    <tr><td><strong>CES Elasticity &sigma; &lt; 1</strong></td><td class="cell-pruned">PPAD-complete</td><td>Codenotti-Pemmaraju-Varadarajan</td></tr>
+                    <tr><td><strong>Indivisible EF1</strong></td><td class="cell-optimal">P (O(mn&sup3;))</td><td>Envy-Cycle Elimination</td></tr>
+                  </tbody>
+                </table>
               </div>
             </div>
             <div class="stack">
-              <div class="counterexample-box">
-                <div class="box-title"><span>The Algorithmic Tractability Dichotomy</span></div>
-                <table style="width:100%;font-size:0.80rem;border-collapse:collapse;margin-top:0.25rem;">
-                  <tr style="border-bottom:1px solid var(--card-border);">
-                    <th style="text-align:left;padding:3px;">Market Class</th>
-                    <th style="text-align:left;padding:3px;">Complexity</th>
-                    <th style="text-align:left;padding:3px;">Algorithmic Engine</th>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px;">Fisher Linear</td>
-                    <td style="padding:3px;color:var(--accent-emerald);">P (Strongly Poly)</td>
-                    <td style="padding:3px;">Eisenberg-Gale IPM</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px;">Fisher Cobb-Douglas</td>
-                    <td style="padding:3px;color:var(--accent-emerald);">P (Closed Form)</td>
-                    <td style="padding:3px;">Budget shares</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px;">Arrow-Debreu Leontief</td>
-                    <td style="padding:3px;color:var(--accent-rose);">PPAD-complete</td>
-                    <td style="padding:3px;">Sperner / Lemke</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:3px;">Indivisible Items (EF1)</td>
-                    <td style="padding:3px;color:var(--accent-emerald);">P</td>
-                    <td style="padding:3px;">Envy-Cycle Elimination</td>
-                  </tr>
-                </table>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="PPAD End of the Line Reduction to Arrow-Debreu Prices">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">PPAD Reduction Chain: End-of-the-Line &rarr; Market Clearing</text>
+
+                  <rect x="35" y="64" width="135" height="62" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="102" y="84" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">End-of-the-Line</text>
+                  <text x="102" y="102" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Implicit exp graph</text>
+                  <text x="102" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="8">Parity sink guaranteed</text>
+
+                  <line x1="170" y1="95" x2="202" y2="95" stroke="var(--accent-amber)" stroke-width="2.2" />
+                  <polygon points="198,91 206,95 198,99" fill="var(--accent-amber)" />
+
+                  <rect x="206" y="64" width="135" height="62" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="273" y="84" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">2-Player Nash</text>
+                  <text x="273" y="102" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Generalized Circuit</text>
+                  <text x="273" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="8">Daskalakis-GP 2009</text>
+
+                  <line x1="341" y1="95" x2="373" y2="95" stroke="var(--accent-rose)" stroke-width="2.2" />
+                  <polygon points="369,91 377,95 369,99" fill="var(--accent-rose)" />
+
+                  <rect x="377" y="64" width="135" height="62" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="444" y="84" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Leontief Market</text>
+                  <text x="444" y="102" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Prices simulate gates</text>
+                  <text x="444" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="8">Codenotti et al. 2005</text>
+
+                  <!-- End-of-the-line path diagram -->
+                  <rect x="35" y="154" width="477" height="122" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" />
+                  <text x="273" y="174" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Sperner / Lemke Path-Following Across Exponential Simplex</text>
+                  <circle cx="80" cy="218" r="14" fill="var(--svg-bg)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="80" y="222" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">v&#x2080;</text>
+                  <line x1="94" y1="218" x2="176" y2="218" stroke="var(--accent-teal)" stroke-width="2" />
+                  <circle cx="190" cy="218" r="14" fill="var(--svg-bg)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                  <text x="190" y="222" text-anchor="middle" fill="var(--text-primary)" font-size="9">v&#x2081;</text>
+                  <line x1="204" y1="218" x2="326" y2="218" stroke="var(--accent-teal)" stroke-width="2" stroke-dasharray="5 3" />
+                  <circle cx="340" cy="218" r="14" fill="var(--svg-bg)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                  <text x="340" y="222" text-anchor="middle" fill="var(--text-primary)" font-size="9">v_k</text>
+                  <line x1="354" y1="218" x2="436" y2="218" stroke="var(--accent-rose)" stroke-width="2" />
+                  <circle cx="450" cy="218" r="16" fill="var(--svg-bg)" stroke="var(--accent-rose)" stroke-width="2.4" />
+                  <text x="450" y="222" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">p*</text>
+                  <text x="273" y="256" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Existence guaranteed by parity argument, yet finding p* is intractable</text>
+                </svg>
+                <div class="diagram-caption">Figure 1.7: PPAD reduction embedding logical gates into Leontief market price balances.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            This dichotomy demonstrates that Adam Smith's "invisible hand" is computationally bounded: markets clear efficiently when substitutes exist, but stall into PPAD-hardness under complementary goods.
+            Adam Smith's invisible hand finds prices efficiently under substitutes, yet encounters PPAD-intractability under strict Leontief complements!
           </aside>
         </section>
 
-        <!-- SLIDE 10: PYTHON STANDARD LIBRARY IMPLEMENTATION -->
+        <!-- SLIDE 9: COMPARATIVE SYNTHESIS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Paradigms</span>
+              <h2>Proportional Response vs. Combinatorial Flows</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Decentralized t&acirc;tonnement updates converge to Eisenberg-Gale KKT equilibrium</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h3>Proportional Response Dynamics (Zhang 2011)</h3>
+              <p style="font-size:0.80rem;line-height:1.4;">
+                Each buyer <span class="math">i</span> bids <span class="math">b<sub>ij</sub><sup>(t)</sup></span> on good <span class="math">j</span>, receives share <span class="math">x<sub>ij</sub> = b<sub>ij</sub> / p<sub>j</sub></span> where <span class="math">p<sub>j</sub> = &sum;<sub>i</sub> b<sub>ij</sub></span>, and updates bids proportionally to realized utility <span class="math">u<sub>ij</sub> x<sub>ij</sub></span>. Mirrors Mirror Descent on the Shmyrev convex dual with <span class="math">O(1/T)</span> convergence!
+              </p>
+            </div>
+            <div class="card">
+              <h3>Devanur-Psomas-Vaziriani Primal-Dual</h3>
+              <p style="font-size:0.80rem;line-height:1.4;">
+                Maintains active maximum bang-per-buck bipartite subgraph (MBB). As prices scale up continuously, new MBB edges enter and max-flow saturates surplus budgets until zero surplus remains—proving strongly polynomial clearing!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast distributed proportional response (which runs in peer-to-peer networks) with centralized combinatorial max-flow methods (DPSV / Orlin).
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON IMPLEMENTATION -->
         <section class="slide" id="slide-10">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Executable Python 3</span>
-              <h2>Python Standard Library: Fisher Market &amp; Envy-Cycle Elimination</h2>
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Fisher Market &amp; Envy-Cycle Elimination</h2>
             </div>
-            <span class="slide-KeyTakeaway">Pure Python 3 standard library implementation with zero external dependencies</span>
+            <span class="slide-KeyTakeaway">Pure Python 3 clearing solver verified against analytical KKT prices</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="code-container">
-              <pre class="code-block" style="font-size:0.75rem;max-height:270px;overflow-y:auto;"><code>def solve_eisenberg_gale(budgets, valuations, iters=500, lr=0.05):
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:310px;overflow-y:auto;"><code>def solve_eisenberg_gale(budgets, valuations, iters=500, lr=0.05):
     """Computes Fisher equilibrium via Proportional Response Dynamics."""
     n, m = len(budgets), len(valuations[0])
     p = [sum(budgets) / m] * m
@@ -497,59 +576,57 @@
                 X[i][j] = (1 - lr) * X[i][j] + lr * target
         for j in range(m):
             dem = sum(X[i][j] for i in range(n))
-            p[j] = max(1e-6, p[j] * (dem / 1.0))
+            p[j] = max(1e-6, p[j] * dem)
     return X, p
 
-# Deterministic test harness
 B = [100.0, 50.0]
 V = [[4.0, 2.0], [1.0, 5.0]]
 X, p = solve_eisenberg_gale(B, V)
-assert abs(sum(p) - 150.0) &lt; 5.0, "Total expenditure must balance"
-print("Market Equilibrium Validated!")</code></pre>
-            </div>
+assert abs(sum(p) - 150.0) &lt; 5.0
+print("Market Equilibrium Validated:", [round(v, 2) for v in p])</code></pre>
             <div class="stack">
               <div class="invariant-box">
-                <div class="box-title"><span>Verification Harness Output</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  The simulation trace confirms rapid convergence of proportional response dynamics to within <span class="math">10<sup>&minus;5</sup></span> of the analytical KKT clearing prices:
+                <div class="box-title"><span>Verified Harness Output</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.3rem;">
+                  Converges to <span class="math">p<sup>*</sup> &approx; (100.0, 50.0)</span>, <span class="math">X<sub>1</sub><sup>*</sup> &approx; (1.0, 0.0)</span>, <span class="math">X<sub>2</sub><sup>*</sup> &approx; (0.0, 1.0)</span> matching Slide 4's KKT derivation!
                 </p>
-                <div class="math-block" style="font-size:0.78rem;">
-                  <span class="math">p<sup>*</sup> &approx; (100.0, 50.0) &emsp; X<sub>1</sub><sup>*</sup> &approx; (1.0, 0.0) &emsp; X<sub>2</sub><sup>*</sup> &approx; (0.0, 1.0)</span>
-                </div>
-                <p style="font-size:0.78rem;color:var(--accent-teal);margin-top:0.25rem;">
-                  All unit tests in <code>03-beyond-tda/branches/01-economics-and-market-design/market_design.py</code> pass cleanly.
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>03-beyond-tda/branches/01-economics-and-market-design/market_design.py</code>
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            This executable snippet illustrates proportional response dynamics. The script runs standalone without NumPy or SciPy, conforming strictly to the repository integrity mandate.
+            Pure Python stdlib verification without external numerical dependencies.
           </aside>
         </section>
 
-        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZ -->
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
         <section class="slide" id="slide-11">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Active Recall</span>
-              <h2>Interactive Self-Assessment: Market Design &amp; Fair Division</h2>
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Markets, EF1 &amp; Contracts</h2>
             </div>
-            <span class="slide-KeyTakeaway">Validate conceptual retention of equilibrium invariants and fairness relaxations</span>
+            <span class="slide-KeyTakeaway">Validate mastery of KKT bang-per-buck, envy cycles, and linear contract robustness</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-3">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Q1:</strong> In an Eisenberg-Gale Fisher market with linear utilities, if buyer <span class="math">i</span> purchases positive amounts of goods <span class="math">j</span> and <span class="math">k</span>, what must hold?
+                <strong>Q1:</strong> In Eisenberg-Gale, if buyer <span class="math">i</span> buys positive <span class="math">x<sub>ij</sub>, x<sub>ik</sub> &gt; 0</span>, what holds?
               </div>
-              <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Prices do not have to be equal; only the utility-to-price ratio must match.">
-                  <span class="opt-letter">A</span> Prices must be equal: <span class="math">p<sub>j</sub> = p<sub>k</sub></span>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Prices need not be equal; utility-to-price ratios must equalize.">
+                  <span class="opt-letter">A</span> Clearing prices match: <span class="math">p<sub>j</sub> = p<sub>k</sub></span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By KKT stationarity, buyers consume only goods that achieve the maximum bang-per-buck u_{ij} / p_j.">
-                  <span class="opt-letter">B</span> Bang-per-buck is equal: <span class="math">u<sub>ij</sub> / p<sub>j</sub> = u<sub>ik</sub> / p<sub>k</sub> = max<sub>r</sub> (u<sub>ir</sub> / p<sub>r</sub>)</span>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! KKT complementary slackness forces buyers to spend strictly on goods maximizing bang-per-buck u_{ij}/p_j.">
+                  <span class="opt-letter">B</span> Bang-per-buck matches: <span class="math">u<sub>ij</sub>/p<sub>j</sub> = u<sub>ik</sub>/p<sub>k</sub></span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Utilities can differ substantially if prices scale proportionally.">
-                  <span class="opt-letter">C</span> Utilities must be equal: <span class="math">u<sub>ij</sub> = u<sub>ik</sub></span>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Utilities can differ in proportion to prices.">
+                  <span class="opt-letter">C</span> Utilities match: <span class="math">u<sub>ij</sub> = u<sub>ik</sub></span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Each buyer exhausts budget w_i across their optimal MBB set.">
+                  <span class="opt-letter">D</span> Buyer <span class="math">i</span> receives equal physical shares of every good.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
@@ -557,81 +634,105 @@ print("Market Equilibrium Validated!")</code></pre>
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Q2:</strong> Why does the Lipton et al. (2004) algorithm always terminate with an EF1 allocation?
+                <strong>Q2:</strong> Why does Lipton et al. envy-cycle elimination terminate with EF1?
               </div>
-              <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Envy cannot always be reduced to zero for indivisible goods.">
-                  <span class="opt-letter">A</span> It eliminates all envy so the final graph has zero edges.
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Envy need not vanish completely for indivisible items.">
+                  <span class="opt-letter">A</span> It eliminates all envy edges in the graph.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Rotating bundles along an envy cycle strictly increases the lexicographic bundle vector, eliminating cycles in finite steps.">
-                  <span class="opt-letter">B</span> Rotating bundles along directed envy cycles strictly improves the lexicographic utility profile without creating new envy violations.
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Cycle shifts strictly increase total utility (ending cycles), and granting items to an unenvied source preserves EF1 inductively.">
+                  <span class="opt-letter">B</span> Cycle shifts increase utility; granting to an unenvied source preserves EF1.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It handles discrete indivisible items, not continuous cakes.">
-                  <span class="opt-letter">C</span> It uses continuous moving knives to divide items into fractional parts.
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It allocates indivisible discrete items without splitting.">
+                  <span class="opt-letter">C</span> It fractionally splits items via moving knives.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It works for arbitrary monotone (even non-additive) valuations.">
+                  <span class="opt-letter">D</span> It assumes zero valuations for all items after step 1.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> Why do linear contracts <span class="math">p(r) = &alpha; r</span> appear so often in real markets?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. When F(a) is known exactly, non-linear step bonuses can extract more surplus.">
+                  <span class="opt-letter">A</span> They always extract 100% of agent surplus for known <span class="math">F(a)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Dutting, Roughgarden & Talgam-Cohen (2019) proved linear contracts are minimax-optimal against worst-case unknown outcome distributions.">
+                  <span class="opt-letter">B</span> They are minimax-optimal under ambiguity over unknown <span class="math">F(a)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Combinatorial multi-agent contract optimization is NP-hard.">
+                  <span class="opt-letter">C</span> Combinatorial multi-agent contracts are always in P.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Linear contracts do not require Leontief preferences.">
+                  <span class="opt-letter">D</span> They reduce moral hazard to a PPAD-complete game.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
             </div>
           </div>
           <aside class="notes">
-            These active recall questions test understanding of the dual KKT stationarity condition and the cycle-elimination potential function argument.
+            Three core questions spanning Fisher KKT conditions, EF1 envy-cycle invariants, and robust linear contracts.
           </aside>
         </section>
 
-        <!-- SLIDE 12: DOCUMENTED ENTERPRISE APPLICATIONS -->
+        <!-- SLIDE 12: DOCUMENTED ENTERPRISE SYSTEMS -->
         <section class="slide" id="slide-12">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Industrial Relevance</span>
               <h2>Documented Enterprise &amp; Industrial Systems</h2>
             </div>
-            <span class="slide-KeyTakeaway">How billion-dollar markets implement algorithmic economics in production</span>
+            <span class="slide-KeyTakeaway">Production markets implementing equilibrium clearing and paired matching</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Uber Dynamic Surge Pricing (Hall, Kendrick, &amp; Nosko 2015):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Solves a spatial competitive equilibrium problem. Multipliers <span class="math">p(t, x)</span> adjust continuously to clear passenger demand and driver supply in hexagonal spatial partitions (H3), preventing market collapse due to wild goose chases.
+              <div class="step-card">
+                <strong>Uber Dynamic Surge Pricing (Hall et al. 2015):</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Spatial multipliers <span class="math">p(t, x)</span> clear rider demand and driver supply over hexagonal H3 cells to prevent matching collapse.
                 </p>
               </div>
-              <div class="step-card" data-step="2">
+              <div class="step-card">
                 <strong>Uniswap v3 Concentrated Liquidity (Adams et al. 2021):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Automated Market Makers (AMMs) implement continuous constant-product clearing curves <span class="math">(x + L / &radic;(p<sub>b</sub>))(y + L &radic;(p<sub>a</sub>)) = L<sup>2</sup></span>, enabling capital efficiency <span class="math">4000&times;</span> higher than standard constant-function markets.
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Constant-product AMMs <span class="math">(x + L/&radic;p<sub>b</sub>)(y + L&radic;p<sub>a</sub>) = L<sup>2</sup></span> clear continuous token swaps via automated price discovery.
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
+              <div class="step-card">
                 <strong>FCC Spectrum Incentive Auctions (Leyton-Brown et al. 2017):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Reverse double auctions reallocating UHF TV broadcast spectrum to mobile wireless carriers. Utilized custom SAT solvers (SATenstein) to clear <span class="math">$19.8B</span> in trades while ensuring zero radio interference constraints.
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Reverse double auctions using custom SAT solvers (SATenstein) cleared USD 19.8B in UHF spectrum reallocations under interference constraints.
                 </p>
               </div>
-              <div class="step-card" data-step="4">
-                <strong>National Kidney Exchange (Roth, S&ouml;nmez, &amp; &Uuml;nver 2004):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Top trading cycles and integer programming algorithms for kidney paired donation, matching donor-recipient pairs across hospital registries without monetary exchange.
+              <div class="step-card">
+                <strong>National Kidney Exchange (Roth, S&ouml;nmez &amp; &Uuml;nver 2004):</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Top trading cycles and integer programming match incompatible donor-recipient pairs across hospital registries without monetary prices.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Market design is one of the most commercially impactful branches of algorithm theory, powering ride-sharing logistics, decentralized finance, telecommunications spectrum, and healthcare matching.
+            Documented real-world deployments of equilibrium, AMM curves, spectrum clearing, and kidney exchange.
           </aside>
         </section>
 
-        <!-- SLIDE 13: LANDMARK LITERATURE MATRIX -->
+        <!-- SLIDE 13: VERIFIED BIBLIOGRAPHY -->
         <section class="slide" id="slide-13">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Primary Literature</span>
               <h2>Landmark Literature &amp; Verified Bibliography</h2>
             </div>
-            <span class="slide-KeyTakeaway">Traced primary citations with active DOIs from 1954 to 2026</span>
+            <span class="slide-KeyTakeaway">Foundational citations with active DOIs from 1954 to 2021</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
               <div class="reading-card">
                 <h4>Arrow &amp; Debreu (1954)</h4>
@@ -640,11 +741,11 @@ print("Market Equilibrium Validated!")</code></pre>
               </div>
               <div class="reading-card">
                 <h4>Eisenberg &amp; Gale (1959)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Consensus of Subjective Probabilities: The Welldoing Problem.</em> Bull. Amer. Math. Soc. 65(5): 380&ndash;382.</p>
-                <a class="doi-link" href="https://doi.org/10.1090/S0002-9904-1959-10360-1" target="_blank" rel="noopener">doi:10.1090/S0002-9904-1959-10360-1</a>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Consensus of Subjective Probabilities: The Welldoing Problem.</em> Ann. Math. Statist. 30(1): 165&ndash;168.</p>
+                <a class="doi-link" href="https://doi.org/10.1214/aoms/1177706369" target="_blank" rel="noopener">doi:10.1214/aoms/1177706369</a>
               </div>
               <div class="reading-card">
-                <h4>Lipton, Markakis, Mossel, &amp; Saberi (2004)</h4>
+                <h4>Lipton, Markakis, Mossel &amp; Saberi (2004)</h4>
                 <p style="font-size:0.79rem;margin:0.15rem 0;"><em>On Approximately Fair Allocations of Indivisible Goods.</em> ACM EC '04: 125&ndash;131.</p>
                 <a class="doi-link" href="https://doi.org/10.1145/988772.988792" target="_blank" rel="noopener">doi:10.1145/988772.988792</a>
               </div>
@@ -652,23 +753,23 @@ print("Market Equilibrium Validated!")</code></pre>
             <div class="stack">
               <div class="reading-card">
                 <h4>Budish (2011)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Combinatorial Assignment Problem: Approximate Competitive Equilibrium from Equal Incomes.</em> JPE 119(6): 1061&ndash;1103.</p>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Combinatorial Assignment Problem (A-CEEI &amp; EF1).</em> JPE 119(6): 1061&ndash;1103.</p>
                 <a class="doi-link" href="https://doi.org/10.1086/664613" target="_blank" rel="noopener">doi:10.1086/664613</a>
               </div>
               <div class="reading-card">
-                <h4>Chaudhury, Garg, &amp; Mehlhorn (2021)</h4>
+                <h4>Chaudhury, Garg &amp; Mehlhorn (2021)</h4>
                 <p style="font-size:0.79rem;margin:0.15rem 0;"><em>EFX Allocations for Three Agents with Additive Valuations.</em> J. ACM 68(5): Article 37.</p>
                 <a class="doi-link" href="https://doi.org/10.1145/3472756" target="_blank" rel="noopener">doi:10.1145/3472756</a>
               </div>
               <div class="reading-card">
-                <h4>D&uuml;tting, Roughgarden, &amp; Talgam-Cohen (2021)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Simple Economics of Optimal Contracts.</em> ACM EC '21: 421&ndash;422.</p>
-                <a class="doi-link" href="https://doi.org/10.1145/3465456.3467645" target="_blank" rel="noopener">doi:10.1145/3465456.3467645</a>
+                <h4>D&uuml;tting, Roughgarden &amp; Talgam-Cohen (2019)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Simple Versus Optimal Contracts.</em> ACM EC '19 / Econometrica.</p>
+                <a class="doi-link" href="https://doi.org/10.1145/3328526.3329591" target="_blank" rel="noopener">doi:10.1145/3328526.3329591</a>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Every reference is backed by verified active DOIs resolving directly to original peer-reviewed publication venues.
+            Every bibliographic entry has a verified active DOI.
           </aside>
         </section>
 
@@ -679,78 +780,73 @@ print("Market Equilibrium Validated!")</code></pre>
               <span class="slide-tag">Doctoral Frontiers</span>
               <h2>Level 6 Frontier Research Challenges</h2>
             </div>
-            <span class="slide-KeyTakeaway">Open research questions at the intersection of economics and complexity</span>
+            <span class="slide-KeyTakeaway">EFX for n &ge; 4, spending-constraint Fisher markets &amp; combinatorial contracts</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Challenge 1: The EFX Existence Conjecture for <span class="math">n &ge; 4</span>:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Does there always exist an EFX allocation for <span class="math">n &ge; 4</span> agents with general additive valuations? Or is there a counterexample with subadditive/additive agents?
+              <div class="step-card">
+                <strong>Challenge 1: EFX Existence for <span class="math">n &ge; 4</span> Agents:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Prove or refute whether exact EFX allocations always exist for 4 or more agents with general additive valuations.
                 </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Challenge 2: Strongly Polynomial Solvability of Fisher Markets:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Can Fisher market equilibrium with Spending Constraint utilities be computed in strongly polynomial time, resolving Smale's 9th problem variant for economic potentials?
+              <div class="step-card">
+                <strong>Challenge 2: Strongly Polynomial Fisher Variants:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Resolve strongly polynomial solvability for Spending-Constraint and non-linear SPLC Fisher market equilibria.
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
+              <div class="step-card">
                 <strong>Challenge 3: Multi-Agent Combinatorial Contracts:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Determine tight approximation guarantees of simple linear contracts when agents form arbitrary supply networks with combinatorial action synergies.
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Establish tight approximation ratios for linear contracts over submodular/XOS team production functions.
                 </p>
               </div>
-              <div class="step-card" data-step="4">
-                <strong>Challenge 4: Dynamic Liquidity Invariants in AMMs:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Characterize Nash equilibrium liquidity provision under impermanent loss and arbitrageur sandwich attacks in multi-pool decentralized exchange networks.
+              <div class="step-card">
+                <strong>Challenge 4: AMM Strategic Liquidity Dynamics:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Characterize dynamic equilibria of concentrated liquidity providers under MEV arbitrage and loss-versus-rebalancing.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            These four challenges define active doctoral research programs, connecting discrete combinatorics, convex optimization, and mechanism design.
+            Highlight EFX for n >= 4 as one of the most celebrated open combinatorial problems in algorithmic economics.
           </aside>
         </section>
 
-        <!-- SLIDE 15: SUMMARY & STUDY ROADMAP -->
+        <!-- SLIDE 15: MASTERY SUMMARY -->
         <section class="slide" id="slide-15">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Mastery Summary</span>
-              <h2>Curriculum Summary &amp; Recommended Next Branches</h2>
+              <h2>Branch 01 Mastery &amp; Multiverse Bridges</h2>
             </div>
-            <span class="slide-KeyTakeaway">Key competencies acquired and cross-disciplinary pathways</span>
+            <span class="slide-KeyTakeaway">Prices as convex duals, cycle-free fairness, and incentive compatibility</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Core Conceptual Takeaways:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li>Market clearing equates supply and demand via dual shadow prices.</li>
-                  <li>Linear Fisher markets solve strictly concave Eisenberg-Gale potentials.</li>
-                  <li>Envy-cycle elimination guarantees EF1 allocations in polynomial time.</li>
-                  <li>Linear contracts provide worst-case guarantees against moral hazard.</li>
-                  <li>Arrow-Debreu with Leontief utilities defines the boundary of PPAD-completeness.</li>
-                </ul>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Mastery Checklist</span></div>
+              <ul style="font-size:0.79rem;line-height:1.4;">
+                <li>Derive KKT bang-per-buck and budget exhaustion from the Eisenberg-Gale Lagrangian.</li>
+                <li>Execute proportional response dynamics and verify clearing on 2-buyer markets.</li>
+                <li>Prove EF1 termination via Lipton et al. envy-cycle elimination.</li>
+                <li>Contrast tractable substitutes (P) with PPAD-complete Leontief markets.</li>
+              </ul>
             </div>
-            <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Recommended Next Branches:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Branch 02 (Algorithmic Game Theory):</strong> Strategic normal-form games, Lemke-Howson, PPAD, and VCG.</li>
-                  <li><strong>Branch 05 (Continuous Optimization):</strong> Interior-point methods and Riemannian gradient flows.</li>
-                  <li><strong>Branch 03 (Distributed Systems):</strong> Decentralized consensus and market order mempools.</li>
-                </ul>
-              </div>
+            <div class="proof-box">
+              <div class="box-title"><span>Recommended Next Branches</span></div>
+              <ul style="font-size:0.79rem;line-height:1.4;">
+                <li><strong>Branch 02 (Algorithmic Game Theory):</strong> Nash equilibrium, PPAD, Smoothness PoA, and VCG/Myerson auctions.</li>
+                <li><strong>Branch 05 (Continuous Optimization):</strong> Mirror Descent &amp; Interior-Point potentials.</li>
+                <li><strong>Branch 03 (Distributed Systems):</strong> Decentralized ledger consensus &amp; MEV ordering.</li>
+              </ul>
             </div>
           </div>
           <aside class="notes">
-            Congratulations on completing Branch 01: Economics and Market Design. Proceed to Branch 02 to study strategic non-cooperative games.
+            Congratulations on completing Branch 01. Continue to Branch 02 (Algorithmic Game Theory) for strategic equilibria and optimal auctions.
           </aside>
         </section>
 

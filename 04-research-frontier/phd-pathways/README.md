@@ -24,8 +24,29 @@ flowchart LR
 ```
 
 ### 1.1 Core Research Deliverables (Levels 5 & 6)
-- **Level 5 Doctoral Assignments**: See [`level-5-doctoral-thesis-assignments.md`](level-5-doctoral-thesis-assignments.md) for 10 comprehensive doctoral thesis assignments across Tracks 1–7 following the 15-point specification.
-- **Level 6 Frontier Dossiers**: See [`../open-problems/level-6-frontier-dossiers.md`](../open-problems/level-6-frontier-dossiers.md) for 10 exhaustive research dossiers investigating unresolved scientific questions following the 14-point specification.
+- **Level 5 Doctoral Assignments**: See [`level-5-doctoral-thesis-assignments.md`](level-5-doctoral-thesis-assignments.md) for **18 comprehensive doctoral thesis assignments** across Tracks 1–7 and Stage 03 Branches following the 15-point specification (`#assignment-1`..`#assignment-18`).
+- **Level 6 Frontier Dossiers**: See [`../open-problems/level-6-frontier-dossiers.md`](../open-problems/level-6-frontier-dossiers.md) for **18 exhaustive research dossiers** investigating unresolved scientific questions following the 14-point specification (`#dossier-1`..`#dossier-18`).
+
+| # | Level 5 Doctoral Thesis Assignment (15-Point Specification) | Primary Track / Stage 03 Branch | Paired Level 6 Frontier Research Dossier (14-Point Specification) |
+| :-: | :--- | :--- | :--- |
+| **01** | [Assignment 1: Input-Sparsity Subspace Embeddings & Randomized Low-Rank Approximation](level-5-doctoral-thesis-assignments.md#assignment-1) | Branch 15 (RandNLA) | [Dossier 1: Deterministic Input-Sparsity Low-Rank Matrix Approximation](../open-problems/level-6-frontier-dossiers.md#dossier-1-deterministic-input-sparsity-low-rank-matrix-approximation) |
+| **02** | [Assignment 2: Worst-Case Optimal Joins, AGM Bounds & Hypertree Width](level-5-doctoral-thesis-assignments.md#assignment-2) | Branch 16 (Database Theory) | [Dossier 2: Dynamic Worst-Case Optimal Joins vs. the OMv Conjecture](../open-problems/level-6-frontier-dossiers.md#dossier-2-dynamic-worst-case-optimal-joins-vs-the-omv-conjecture) |
+| **03** | [Assignment 3: Asymptotically Optimal Sampling-Based Motion Planning ($\text{RRT}^* / \text{PRM}^* / \text{FMT}^*$)](level-5-doctoral-thesis-assignments.md#assignment-3) | Branch 17 (Algorithmic Robotics) | [Dossier 3: Kinodynamic Canny-Reif Polytope Barrier & Optimal Non-Holonomic Planning](../open-problems/level-6-frontier-dossiers.md#dossier-3-kinodynamic-canny-reif-polytope-barrier-and-optimal-non-holonomic-planning) |
+| **04** | [Assignment 4: Run-Length Compressed Pangenome Indexing & Sequence-to-Graph Alignment](level-5-doctoral-thesis-assignments.md#assignment-4) | Branch 18 (Computational Genomics) | [Dossier 4: Subquadratic Exact Edit Distance & Pangenome Alignment vs. SETH](../open-problems/level-6-frontier-dossiers.md#dossier-4-subquadratic-exact-edit-distance-and-pangenome-alignment-vs-seth) |
+| **05** | [Assignment 5: Continuous Greedy, Multilinear Extensions & Matroid Contention Resolution](level-5-doctoral-thesis-assignments.md#assignment-5) | Branch 19 (Operations Research) | [Dossier 5: Adaptive Submodular Maximization vs. Value Oracle Barrier](../open-problems/level-6-frontier-dossiers.md#dossier-5-adaptive-submodular-maximization-vs-value-oracle-barrier) |
+| **06** | [Assignment 6: $\ell_1$-Interior Point Methods & Dynamic Min-Ratio Cycle Flows](level-5-doctoral-thesis-assignments.md#assignment-6) | Track 1 (Graph & Continuous Algorithms) | [Dossier 6: Strongly Polynomial Linear Programming (Smale's 9th Problem)](../open-problems/level-6-frontier-dossiers.md#dossier-6-strongly-polynomial-linear-programming-smales-9th-problem) |
+| **07** | [Assignment 7: Catalytic Tree Evaluation & $\sqrt{t \log t}$-Space Deterministic Time Simulation](level-5-doctoral-thesis-assignments.md#assignment-7) | Track 2 (Space Complexity) | [Dossier 8: Eliminating Catalytic Space ($\text{CL} = \text{L}$) & $\text{CBPL} = \text{CL}$ Extensions](../open-problems/level-6-frontier-dossiers.md#dossier-8-eliminating-catalytic-space-cl--l-and-cbpl--cl-extensions) |
+| **08** | [Assignment 8: Fine-Grained SETH/OMv Reductions & Laser-Method Matrix Multiplication Bounds](level-5-doctoral-thesis-assignments.md#assignment-8) | Track 5 (Complexity & Fine-Grained) | [Dossier 7: Matrix Multiplication Exponent $\omega = 2$ & the Laser Method Barrier](../open-problems/level-6-frontier-dossiers.md#dossier-7-matrix-multiplication-exponent-omega--2-and-the-laser-method-barrier) |
+| **09** | [Assignment 9: Algebraic Proof Complexity, Sum-Check & Transparent Polynomial IOPs (FRI)](level-5-doctoral-thesis-assignments.md#assignment-9) | Branch 10 (Proof Complexity) & Track 5 | [Dossier 9: Unconditional Super-Polynomial Lower Bounds for Depth-3 Threshold Circuits ($\text{NP} \not\subseteq \text{TC}^0$)](../open-problems/level-6-frontier-dossiers.md#dossier-9-unconditional-super-polynomial-lower-bounds-for-depth-3-threshold-circuits-np-not-subseteq-tc0) |
+| **10** | [Assignment 10: Good Quantum LDPC Codes, Left-Right Cayley Complexes & High-Dimensional Expanders](level-5-doctoral-thesis-assignments.md#assignment-10) | Track 3 (HDX & Coding Theory) | [Dossier 10: The Quantum PCP Conjecture & High-Dimensional Coboundary Expansion](../open-problems/level-6-frontier-dossiers.md#dossier-10-the-quantum-pcp-conjecture-and-high-dimensional-coboundary-expansion) |
+| **11** | [Assignment 11: Dynamic Optimality of Binary Search Trees & Splay/Greedy Geometry](level-5-doctoral-thesis-assignments.md#assignment-11) | Track 4 (Modern Data Structures) | [Dossier 11: The Dynamic Optimality Conjecture for Binary Search Trees](../open-problems/level-6-frontier-dossiers.md#dossier-11-the-dynamic-optimality-conjecture-for-binary-search-trees) |
+| **12** | [Assignment 12: Unique Games Conjecture, High-Dimensional Expanders & Grassmann Expansion](level-5-doctoral-thesis-assignments.md#assignment-12) | Stage 02 (`02-sdp-sos`) & Track 5 | [Dossier 12: Khot's Unique Games Conjecture & Optimal Inapproximability](../open-problems/level-6-frontier-dossiers.md#dossier-12-khot-s-unique-games-conjecture-and-optimal-inapproximability) |
+| **13** | [Assignment 13: Polynomial Identity Testing (PIT), Algebraic Derandomization & VP vs VNP](level-5-doctoral-thesis-assignments.md#assignment-13) | Stage 01 (`01-rand`) & Track 5 | [Dossier 13: Deterministic Polynomial Identity Testing & Algebraic Circuit Lower Bounds](../open-problems/level-6-frontier-dossiers.md#dossier-13-deterministic-polynomial-identity-testing-and-algebraic-circuit-lower-bounds) |
+| **14** | [Assignment 14: Envy-Free Allocation of Indivisible Goods (EFX) & Participatory Budgeting (MES/EJR)](level-5-doctoral-thesis-assignments.md#assignment-14) | Branch 01 (Economics & Market Design) | [Dossier 14: Existence of EFX Allocations for General Monotone Valuations](../open-problems/level-6-frontier-dossiers.md#dossier-14-existence-of-efx-allocations-for-general-monotone-valuations) |
+| **15** | [Assignment 15: Uncertified DAG-BFT Consensus Latency vs Optimal Asynchronous VABA](level-5-doctoral-thesis-assignments.md#assignment-15) | Branch 03 (Distributed Consensus) | [Dossier 15: Asynchronous Byzantine Consensus & DAG-BFT Latency Barriers](../open-problems/level-6-frontier-dossiers.md#dossier-15-asynchronous-byzantine-consensus-and-dag-bft-latency-barriers) |
+| **16** | [Assignment 16: Propositional Proof Complexity, Bounded-Depth Frege & Algebraic IPS Lower Bounds](level-5-doctoral-thesis-assignments.md#assignment-16) | Branch 10 (Proof Complexity) & Track 5 | [Dossier 16: Super-Polynomial Lower Bounds for $\text{AC}^0[p]$-Frege & $\text{TC}^0$-Frege](../open-problems/level-6-frontier-dossiers.md#dossier-16-super-polynomial-lower-bounds-for-ac0-p-frege-and-tc0-frege) |
+| **17** | [Assignment 17: Overlap Gap Property (OGP) & Low-Degree Polynomial Barriers in Random Optimization](level-5-doctoral-thesis-assignments.md#assignment-17) | Branch 11 (Statistical Physics) | [Dossier 17: The Statistical-to-Computational Gap & Overlap Gap Property Universality](../open-problems/level-6-frontier-dossiers.md#dossier-17-the-statistical-to-computational-gap-and-overlap-gap-property-universality) |
+| **18** | [Assignment 18: Equality Saturation (E-Graphs), Treewidth-Parameterized Extraction & Polyhedral Farkas Scheduling](level-5-doctoral-thesis-assignments.md#assignment-18) | Branch 20 (`03-compilers`) & Applied Frontiers | [Dossier 18: Parameterized Complexity of Optimal E-Graph Extraction & Non-Affine Polyhedral Compilation](../open-problems/level-6-frontier-dossiers.md#dossier-18-parameterized-complexity-of-optimal-e-graph-extraction-and-non-affine-polyhedral-compilation) |
 
 ---
 
@@ -86,7 +107,7 @@ flowchart LR
 
 ### 2. Graduate Coursework (Stages 02–03)
 - [`02.09 Fine-Grained Complexity`](../../02-advanced-tda/fine-grained-complexity/): Time-space trade-offs, pebbling games.
-- [`03.03 Computability Theory`](../../03-beyond-tda/computability-theory/): Oracle separations, relativization.
+- [`03.14 Computability Theory and Mathematical Logic`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/): Oracle separations, relativization.
 - [`03.04 Spectral Graph Theory`](../../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md): Expander graphs, zig-zag product, spectral gap.
 
 ### 3. Required Graduate Mathematics
@@ -125,7 +146,7 @@ flowchart LR
 
 ### 2. Graduate Coursework (Stages 02–03)
 - [`02.01 Matroids & Greedy Invariants`](../../02-advanced-tda/matroid-and-submodular-optimization/): Matroid bases, independent sets, rank functions.
-- [`03.02 Information Theory`](../../03-beyond-tda/information-theory/): Entropy, mutual information, channel capacity, LDPC codes.
+- [`03.08 Information Theory and Coding`](../../03-beyond-tda/branches/08-information-theory-and-coding/): Entropy, mutual information, channel capacity, LDPC codes.
 - [`03.04 Spectral Graph Theory`](../../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md): Expander mixing lemma, Cheeger bounds, Alon-Boppana bound.
 - [`03.07 Quantum Computation`](../../04-research-frontier/research-areas/quantum-algorithms-and-counting-complexity.md): Qubits, stabilizer formalism, CSS quantum codes.
 
@@ -204,7 +225,7 @@ flowchart LR
 
 ### 2. Graduate Coursework (Stages 02–03)
 - [`02.09 Fine-Grained Complexity`](../../02-advanced-tda/fine-grained-complexity/): ETH, SETH, 3SUM hypothesis, APSP conjecture.
-- [`03.03 Computability Theory`](../../03-beyond-tda/computability-theory/): Oracle relativization, arithmetization ($\text{IP} = \text{PSPACE}$).
+- [`03.14 Computability Theory and Mathematical Logic`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/): Oracle relativization, arithmetization ($\text{IP} = \text{PSPACE}$).
 - [`04.5 Complexity Barriers`](../research-areas/complexity-barriers-and-circuit-lower-bounds.md): Natural proofs, algebrization, meta-complexity.
 
 ### 3. Required Graduate Mathematics
@@ -278,8 +299,8 @@ flowchart LR
 - [`01.09 Randomized Algorithms`](../../01-core-tda/randomized-algorithms/): Chernoff bounds, martingales, Wald's identity, conditional expectations.
 
 ### 2. Graduate Coursework (Stages 02–03)
-- [`03.04 Evolutionary Algorithms`](../../03-beyond-tda/evolutionary-algorithms/): Genetic algorithms, Differential Evolution, CMA-ES, Simulated Annealing, Ant Colony Optimization.
-- [`03.01 Algorithmic Game Theory`](../../03-beyond-tda/algorithmic-game-theory/): No-regret learning, multi-agent dynamics.
+- [`03.12 Evolutionary and Nature-Inspired Search`](../../03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/): Genetic algorithms, Differential Evolution, CMA-ES, Simulated Annealing, Ant Colony Optimization.
+- [`03.02 Algorithmic Game Theory`](../../03-beyond-tda/branches/02-algorithmic-game-theory/): No-regret learning, multi-agent dynamics.
 - [`04.01 Evolutionary & Metaheuristic Complexity`](../research-areas/evolutionary-and-metaheuristic-complexity.md): Additive/multiplicative drift, black-box complexity.
 
 ### 3. Required Graduate Mathematics

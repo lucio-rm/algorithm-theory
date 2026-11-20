@@ -1,7 +1,7 @@
 # Algorithmic Operations Research & Combinatorial Optimization — Standardized Exercise Set (`problems.md`)
 
 **Branch**: `03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization`  
-**Companion Implementation**: `../submodular_optimization.py`  
+**Companion Implementation**: `../combinatorial_optimization.py`  
 **Distribution**: Exactly 7 problems across the 7-tier pedagogical scale (`Level 0`: 1, `Level 1`: 1, `Level 2`: 1, `Level 3`: 1, `Level 4`: 1, `Level 5`: 1, `Level 6`: 1).  
 **Instructions**: Attempt each problem independently and record your derivations in `workspace/my-solutions/03-beyond-tda/` before consulting [`hints.md`](hints.md) and [`solutions.md`](solutions.md).
 

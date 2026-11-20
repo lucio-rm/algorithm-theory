@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 import random
-from typing import List, Tuple, Optional, Callable
+from typing import List, Tuple, Optional, Callable, Sequence
 
 Matrix = List[List[float]]
 Vector = List[float]
@@ -61,20 +61,23 @@ def mat_vec(A: Matrix, x: Vector) -> Vector:
     return res
 
 
-def transpose(A: Matrix) -> Matrix:
-    r, c = len(A), len(A[0])
+def transpose(A: Sequence[Sequence[float]]) -> Matrix:
+    r = len(A)
+    c = len(A[0]) if r > 0 else 0
+    if r == 0 or c == 0:
+        return []
     return [[A[i][j] for i in range(r)] for j in range(c)]
 
 
-def dot(u: Vector, v: Vector) -> float:
+def dot(u: Sequence[float], v: Sequence[float]) -> float:
     return sum(a * b for a, b in zip(u, v))
 
 
-def norm(u: Vector) -> float:
+def norm(u: Sequence[float]) -> float:
     return math.sqrt(sum(x * x for x in u))
 
 
-def frobenius_norm(A: Matrix) -> float:
+def frobenius_norm(A: Sequence[Sequence[float]]) -> float:
     return math.sqrt(sum(val * val for row in A for val in row))
 
 
@@ -329,6 +332,294 @@ def randomized_svd(A: Matrix, k: int, p: int = 5, power_iters: int = 1, seed: Op
 
 
 # ---------------------------------------------------------------------------
+# 5. Object-Oriented Sketching & Randomized SVD Wrappers (Unified API)
+# ---------------------------------------------------------------------------
+
+def dot_product(u: Sequence[float], v: Sequence[float]) -> float:
+    """Computes standard Euclidean inner product <u, v>."""
+    if len(u) != len(v):
+        raise ValueError(f"Dimension mismatch: {len(u)} != {len(v)}")
+    return sum(a * b for a, b in zip(u, v))
+
+
+def vector_norm(u: Sequence[float]) -> float:
+    """Computes Euclidean L2 norm ||u||_2."""
+    return math.sqrt(dot_product(u, u))
+
+
+def matrix_shape(A: Sequence[Sequence[float]]) -> Tuple[int, int]:
+    """Returns (rows, cols) of matrix A."""
+    m = len(A)
+    n = len(A[0]) if m > 0 else 0
+    return m, n
+
+
+def matrix_multiply(A: Sequence[Sequence[float]], B: Sequence[Sequence[float]]) -> Matrix:
+    """Computes matrix multiplication C = A * B."""
+    m, k1 = matrix_shape(A)
+    k2, n = matrix_shape(B)
+    if k1 != k2:
+        raise ValueError(f"Shape mismatch in matrix multiplication: ({m}, {k1}) x ({k2}, {n})")
+    B_T = transpose(B)
+    return [[dot_product(A[i], B_T[j]) for j in range(n)] for i in range(m)]
+
+
+def matrix_vector_multiply(A: Sequence[Sequence[float]], v: Sequence[float]) -> Vector:
+    """Computes matrix-vector product y = A * v."""
+    m, n = matrix_shape(A)
+    if n != len(v):
+        raise ValueError(f"Shape mismatch: matrix cols {n} != vector length {len(v)}")
+    return [dot_product(row, v) for row in A]
+
+
+def qr_decomposition(A: Sequence[Sequence[float]]) -> Tuple[Matrix, Matrix]:
+    """Computes thin QR decomposition of m x k matrix A (m >= k) with reorthogonalization."""
+    m, k = matrix_shape(A)
+    if m < k:
+        raise ValueError("Gram-Schmidt requires m >= k for column basis")
+
+    Q: Matrix = [[0.0] * k for _ in range(m)]
+    R: Matrix = [[0.0] * k for _ in range(k)]
+
+    for j in range(k):
+        v = [A[i][j] for i in range(m)]
+        for i in range(j):
+            r_ij = sum(Q[r][i] * A[r][j] for r in range(m))
+            R[i][j] = r_ij
+            for r in range(m):
+                v[r] -= r_ij * Q[r][i]
+        for i in range(j):
+            correction = sum(Q[r][i] * v[r] for r in range(m))
+            R[i][j] += correction
+            for r in range(m):
+                v[r] -= correction * Q[r][i]
+
+        norm_v = math.sqrt(sum(x * x for x in v))
+        if norm_v < 1e-13:
+            norm_v = 1.0
+        R[j][j] = norm_v
+        for r in range(m):
+            Q[r][j] = v[r] / norm_v
+
+    return Q, R
+
+
+def jacobi_symmetric_eigen(
+    M: Sequence[Sequence[float]], max_iter: int = 100, tol: float = 1e-12
+) -> Tuple[Vector, Matrix]:
+    """Computes descending spectral decomposition M = V * diag(eigenvalues) * V^T."""
+    n, cols = matrix_shape(M)
+    if n != cols:
+        raise ValueError("Matrix must be square")
+
+    A = [[float(M[i][j]) for j in range(n)] for i in range(n)]
+    V = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+
+    for _ in range(max_iter):
+        max_val = 0.0
+        p, q = 0, 1
+        for i in range(n):
+            for j in range(i + 1, n):
+                if abs(A[i][j]) > max_val:
+                    max_val = abs(A[i][j])
+                    p, q = i, j
+        if max_val < tol:
+            break
+
+        app, aqq, apq = A[p][p], A[q][q], A[p][q]
+        theta = 0.5 * math.atan2(2.0 * apq, aqq - app)
+        c = math.cos(theta)
+        s = math.sin(theta)
+
+        for i in range(n):
+            if i != p and i != q:
+                a_ip, a_iq = A[i][p], A[i][q]
+                A[i][p] = A[p][i] = c * a_ip - s * a_iq
+                A[i][q] = A[q][i] = s * a_ip + c * a_iq
+
+        A[p][p] = c * c * app - 2.0 * s * c * apq + s * s * aqq
+        A[q][q] = s * s * app + 2.0 * s * c * apq + c * c * aqq
+        A[p][q] = A[q][p] = 0.0
+
+        for i in range(n):
+            v_ip, v_iq = V[i][p], V[i][q]
+            V[i][p] = c * v_ip - s * v_iq
+            V[i][q] = s * v_ip + c * v_iq
+
+    eigenvalues = [A[i][i] for i in range(n)]
+    indices = sorted(range(n), key=lambda idx: eigenvalues[idx], reverse=True)
+    return [eigenvalues[i] for i in indices], [[V[r][i] for i in indices] for r in range(n)]
+
+
+class JohnsonLindenstrauss:
+    """Gaussian Random Projection embedding Pi in R^{k x d} with Pi_{ij} ~ N(0, 1/k)."""
+
+    def __init__(self, input_dim: int, target_dim: int, seed: Optional[int] = None):
+        self.d = input_dim
+        self.k = target_dim
+        self.rng = random.Random(seed)
+        scale = 1.0 / math.sqrt(self.k)
+        self.matrix: Matrix = [
+            [self.rng.gauss(0.0, scale) for _ in range(self.d)] for _ in range(self.k)
+        ]
+
+    def project(self, v: Sequence[float]) -> Vector:
+        if len(v) != self.d:
+            raise ValueError(f"Vector dim {len(v)} != projection input dim {self.d}")
+        return [dot_product(row, v) for row in self.matrix]
+
+    def project_matrix(self, A: Sequence[Sequence[float]]) -> Matrix:
+        return [self.project(row) for row in A]
+
+    def verify_distance_preservation(
+        self, u: Sequence[float], v: Sequence[float], epsilon: float
+    ) -> Tuple[bool, float, float]:
+        diff_orig = [a - b for a, b in zip(u, v)]
+        true_dist_sq = dot_product(diff_orig, diff_orig)
+        u_proj = self.project(u)
+        v_proj = self.project(v)
+        diff_proj = [a - b for a, b in zip(u_proj, v_proj)]
+        proj_dist_sq = dot_product(diff_proj, diff_proj)
+        if true_dist_sq == 0.0:
+            return proj_dist_sq == 0.0, 0.0, 0.0
+        ratio = proj_dist_sq / true_dist_sq
+        return (1.0 - epsilon) <= ratio <= (1.0 + epsilon), true_dist_sq, proj_dist_sq
+
+
+class CountSketch:
+    """Clarkson-Woodruff sparse linear hashing sketch in O(nnz) time."""
+
+    def __init__(self, input_dim: int, sketch_size: int, seed: Optional[int] = None):
+        self.d = input_dim
+        self.k = sketch_size
+        self.rng = random.Random(seed)
+        self.h = [self.rng.randint(0, self.k - 1) for _ in range(self.d)]
+        self.s = [self.rng.choice([-1.0, 1.0]) for _ in range(self.d)]
+
+    def sketch_vector(self, x: Sequence[float]) -> Vector:
+        if len(x) != self.d:
+            raise ValueError(f"Vector dim {len(x)} != sketch input dim {self.d}")
+        sketch = [0.0] * self.k
+        for j in range(self.d):
+            val = x[j]
+            if val != 0.0:
+                sketch[self.h[j]] += self.s[j] * val
+        return sketch
+
+    def sketch_matrix(self, A: Sequence[Sequence[float]]) -> Matrix:
+        return [self.sketch_vector(row) for row in A]
+
+    def estimate_inner_product(self, u: Sequence[float], v: Sequence[float]) -> float:
+        return dot_product(self.sketch_vector(u), self.sketch_vector(v))
+
+
+class SubsampledRandomizedHadamardTransform:
+    """SRHT projection Pi = sqrt(d/k) * S * H * D running in O(d log d) time."""
+
+    def __init__(self, input_dim: int, target_dim: int, seed: Optional[int] = None):
+        p = 1
+        while p < input_dim:
+            p *= 2
+        self.d_padded = p
+        self.d_orig = input_dim
+        self.k = target_dim
+        self.rng = random.Random(seed)
+        self.D = [self.rng.choice([-1.0, 1.0]) for _ in range(self.d_padded)]
+        self.sample_indices = sorted(self.rng.sample(range(self.d_padded), self.k))
+        self.scaling = math.sqrt(self.d_padded / self.k) / math.sqrt(self.d_padded)
+
+    @staticmethod
+    def fwht(x: List[float]) -> List[float]:
+        h = 1
+        a = x[:]
+        n = len(a)
+        while h < n:
+            for i in range(0, n, h * 2):
+                for j in range(i, i + h):
+                    u, v = a[j], a[j + h]
+                    a[j] = u + v
+                    a[j + h] = u - v
+            h *= 2
+        return a
+
+    def transform(self, x: Sequence[float]) -> Vector:
+        padded = list(x) + [0.0] * (self.d_padded - len(x))
+        Dx = [val * sign for val, sign in zip(padded, self.D)]
+        HDx = self.fwht(Dx)
+        return [HDx[idx] * self.scaling for idx in self.sample_indices]
+
+
+class RandomizedSVD:
+    """Randomized SVD (Halko, Martinsson, Tropp 2011) with power iterations."""
+
+    def __init__(
+        self,
+        target_rank: int,
+        oversampling: int = 5,
+        power_iterations: int = 2,
+        seed: Optional[int] = None,
+    ):
+        self.k = target_rank
+        self.p = oversampling
+        self.q = power_iterations
+        self.l = target_rank + oversampling
+        self.rng = random.Random(seed)
+
+    def decompose(self, A: Sequence[Sequence[float]]) -> Tuple[Matrix, Vector, Matrix]:
+        m, n = matrix_shape(A)
+        effective_l = min(self.l, m, n)
+        effective_k = min(self.k, effective_l)
+
+        Omega = [[self.rng.gauss(0.0, 1.0) for _ in range(effective_l)] for _ in range(n)]
+        Y = matrix_multiply(A, Omega)
+        Q, _ = qr_decomposition(Y)
+
+        A_T = transpose(A)
+        for _ in range(self.q):
+            Y_tilde = matrix_multiply(A_T, Q)
+            Q, _ = qr_decomposition(Y_tilde)
+            Y = matrix_multiply(A, Q)
+            Q, _ = qr_decomposition(Y)
+
+        B = matrix_multiply(transpose(Q), A)
+        B_T = transpose(B)
+        M = matrix_multiply(B, B_T)
+        evals, U_tilde = jacobi_symmetric_eigen(M)
+
+        sigma_vals = [math.sqrt(max(0.0, ev)) for ev in evals[:effective_k]]
+        U_full = matrix_multiply(Q, U_tilde)
+        U = [[U_full[i][j] for j in range(effective_k)] for i in range(m)]
+
+        V_T: Matrix = []
+        for j in range(effective_k):
+            s = sigma_vals[j]
+            if s > 1e-12:
+                u_tilde_col = [U_tilde[r][j] for r in range(effective_l)]
+                v_j = matrix_vector_multiply(B_T, u_tilde_col)
+                V_T.append([val / s for val in v_j])
+            else:
+                V_T.append([0.0] * n)
+
+        return U, sigma_vals, V_T
+
+    def low_rank_approximation(self, A: Sequence[Sequence[float]]) -> Matrix:
+        U, Sigma, V_T = self.decompose(A)
+        m = len(U)
+        k = len(Sigma)
+        U_sigma = [[U[i][j] * Sigma[j] for j in range(k)] for i in range(m)]
+        return matrix_multiply(U_sigma, V_T)
+
+    def reconstruction_relative_error(self, A: Sequence[Sequence[float]]) -> float:
+        A_k = self.low_rank_approximation(A)
+        m, n = matrix_shape(A)
+        diff = [[A[i][j] - A_k[i][j] for j in range(n)] for i in range(m)]
+        f_norm_A = frobenius_norm(A)
+        if f_norm_A == 0.0:
+            return 0.0
+        return frobenius_norm(diff) / f_norm_A
+
+
+# ---------------------------------------------------------------------------
 # Self-Test Verification Suite
 # ---------------------------------------------------------------------------
 
@@ -390,23 +681,3 @@ def run_self_tests():
 
 if __name__ == "__main__":
     run_self_tests()
-
-try:
-    import sys
-    from pathlib import Path
-    _parent_dir = str(Path(__file__).resolve().parent.parent)
-    if _parent_dir not in sys.path:
-        sys.path.insert(0, _parent_dir)
-    from randomized_nla import (
-        JohnsonLindenstrauss,
-        CountSketch as CountSketchClass,
-        SubsampledRandomizedHadamardTransform,
-        RandomizedSVD as RandomizedSVDClass,
-    )
-    CountSketch = CountSketchClass
-    RandomizedSVD = RandomizedSVDClass
-except ImportError as e:
-    import logging
-    logging.getLogger(__name__).debug("Companion randomized_nla module could not be imported: %s", e)
-    CountSketch = None  # type: ignore[assignment]
-    RandomizedSVD = None  # type: ignore[assignment]

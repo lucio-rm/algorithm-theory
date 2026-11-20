@@ -39,493 +39,692 @@
           <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 04 &middot; Quantum Algorithmic Nexus</span>
           <h1>Quantum Computation &amp; Information</h1>
           <p class="lecture-subtitle">
-            From qubit state spaces and unitary transformations to Shor's period-finding, Grover's quadratic search optimality, fault-tolerant surface codes, and the MIP* = RE boundary.
+            Unitary evolution over complex Hilbert spaces, the Quantum Fourier Transform and Shor's factoring, Grover's geometric amplitude amplification and the BBBV &Omega;(&radic;N) barrier, stabilizer surface codes, query lower bounds, and MIP* = RE.
           </p>
           <div class="title-meta-grid">
             <div class="meta-card">
-              <h4>[QFT] Quantum Fourier Transform</h4>
-              <p>Period finding in polynomial time <span class="math">O(n<sup>2</sup>)</span> breaking RSA and discrete logarithms.</p>
+              <h4>[QTM] Hilbert Space &amp; Universal Gates</h4>
+              <p>Bloch sphere SU(2) rotations, Born rule, entanglement, and Solovay-Kitaev {H, T, CNOT} universality.</p>
             </div>
             <div class="meta-card">
-              <h4>[QEC] Topological Surface Codes</h4>
-              <p>Stabilizer error correction codes protecting non-local logical qubits against decoherence.</p>
+              <h4>[QFT] Period Finding &amp; Search</h4>
+              <p>O(n&sup2;) QFT butterflies, Shor's order finding, Grover 2D rotation, and BBBV optimality.</p>
             </div>
             <div class="meta-card">
-              <h4>[CMP] Quantum Complexity &amp; QMA</h4>
-              <p>Local Hamiltonian problem, Kitaev's clock construction, and nonlocal game undecidability.</p>
+              <h4>[QEC] Topological Stabilizer Codes</h4>
+              <p>Gottesman Pauli stabilizers, Kitaev toric/surface codes, and fault-tolerant thresholds.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[QMA] Query Bounds &amp; MIP* = RE</h4>
+              <p>Polynomial/adversary query bounds, k-Local Hamiltonians, and nonlocal game undecidability.</p>
             </div>
           </div>
           <aside class="notes">
-            Branch 04 focuses strictly on quantum information theory and algorithms. Classical computational algebra and lattice cryptography are separated into dedicated Branch 07.
+            Branch 04 covers quantum computation and quantum information theory, bridging linear-algebraic kinematics with complexity barriers (BBBV, QMA, MIP* = RE).
           </aside>
         </section>
 
-        <!-- SLIDE 2: QUBITS & UNITARY EVOLUTION -->
+        <!-- SLIDE 2: QUBIT HILBERT SPACES & UNIVERSAL GATES -->
         <section class="slide" id="slide-2">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Quantum State Space</span>
-              <h2>Qubit Hilbert Spaces &amp; Unitary Evolution</h2>
+              <span class="slide-tag">Quantum Kinematics &amp; Operators</span>
+              <h2>Qubit Hilbert Spaces, Entanglement &amp; Universal Gates</h2>
             </div>
-            <span class="slide-KeyTakeaway">State vectors inhabit complex projective Hilbert space evolved by unitary operators</span>
+            <span class="slide-KeyTakeaway">Closed evolution is strictly unitary (U&dagger;U = I); entanglement defies tensor factorization</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Pure State Superposition:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  A single qubit state <span class="math">|&psi;&rang; &isin; &#x2102;<sup>2</sup></span> is a unit vector:
-                </p>
-                <div class="math-block" style="font-size:0.82rem;">
-                  <span class="math">|&psi;&rang; = &alpha;|0&rang; + &beta;|1&rang; &emsp; with  |&alpha;|<sup>2</sup> + |&beta;|<sup>2</sup> = 1</span>
-                </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Quantum Postulates &amp; Density Operators</span></div>
+                <ul style="font-size:0.79rem;line-height:1.38;margin:0;padding-left:1.1rem;">
+                  <li><strong>Pure State:</strong> Unit vector <span class="math">|&psi;&rang; &isin; &#x2102;<sup>2<sup>n</sup></sup></span> with <span class="math">&lang;&psi;|&psi;&rang; = 1</span>.</li>
+                  <li><strong>Unitary Evolution:</strong> <span class="math">|&psi;'&rang; = U|&psi;&rang;</span> (<span class="math">U<sup>&dagger;</sup>U = I</span>). Linearity enforces the <strong>No-Cloning Theorem</strong> (Wootters-Zurek 1982).</li>
+                  <li><strong>Born Measurement:</strong> Projectors <span class="math">{P<sub>m</sub>}</span> yield <span class="math">m</span> with probability <span class="math">&lang;&psi;|P<sub>m</sub>|&psi;&rang;</span>.</li>
+                  <li><strong>Mixed States:</strong> <span class="math">&rho; = &sum; p<sub>i</sub> |&psi;<sub>i</sub>&rang;&lang;&psi;<sub>i</sub>|</span>; pure iff <span class="math">Tr(&rho;<sup>2</sup>) = 1</span>.</li>
+                </ul>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Unitary Operations:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Evolution is governed by linear operators <span class="math">U</span> preserving the inner product: <span class="math">U<sup>&dagger;</sup>U = I</span>.
+              <div class="invariant-box">
+                <div class="box-title"><span>[EX] Bell Entanglement &amp; CHSH Violation</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  <span class="math">|&Phi;<sup>+</sup>&rang; = (|00&rang; + |11&rang;)/&radic;2 &ne; |a&rang; &otimes; |b&rang;</span> violates the classical Bell-CHSH correlation bound <span class="math">2</span>, attaining Tsirelson's quantum maximum <span class="math">2&radic;2 &approx; 2.828</span>.
                 </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">H = (1/&radic;2)[[1, 1], [1, -1]], &emsp; X = [[0, 1], [1, 0]], &emsp; Z = [[1, 0], [0, -1]]</span>
-                </div>
               </div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Entanglement &amp; The Bell Basis</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  For composite systems <span class="math">&#x2102;<sup>2</sup> &otimes; &#x2102;<sup>2</sup></span>, entangled states cannot be factored into tensor product states:
-                </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">|&Phi;<sup>+</sup>&rang; = (1/&radic;2)(|00&rang; + |11&rang;) &ne; |&phi;<sub>1</sub>&rang; &otimes; |&phi;<sub>2</sub>&rang;</span>
-                </div>
-                <p style="font-size:0.79rem;margin-top:0.2rem;color:var(--accent-teal);">
-                  Non-local correlations violate Bell-CHSH inequalities (<span class="math">2&radic;2 &gt; 2</span> Tsirelson bound).
+              <div class="table-wrapper">
+                <table class="academic-table" style="font-size:0.78rem;">
+                  <thead>
+                    <tr><th>Gate</th><th>Matrix</th><th>Action / Role</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>H (Hadamard)</strong></td><td><span class="math">(1/&radic;2)[[1,1],[1,&minus;1]]</span></td><td>Superposition: <span class="math">|0&rang;&mapsto;|+&rang;, |1&rang;&mapsto;|&minus;&rang;</span></td></tr>
+                    <tr><td><strong>S (Phase)</strong></td><td><span class="math">diag(1, i)</span></td><td>Quarter Z-rotation (<span class="math">&pi;/2</span>); Clifford group</td></tr>
+                    <tr><td><strong>T (&pi;/8 Gate)</strong></td><td><span class="math">diag(1, e<sup>i&pi;/4</sup>)</span></td><td>Non-Clifford gate unlocking universality</td></tr>
+                    <tr><td><strong>CNOT</strong></td><td><span class="math">|0&rang;&lang;0|&otimes;I + |1&rang;&lang;1|&otimes;X</span></td><td>Two-qubit entangler</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>[THM] Solovay-Kitaev Universality</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  The discrete gate set <span class="math">{H, T, CNOT}</span> approximates any unitary to precision <span class="math">&epsilon;</span> using only <span class="math">O(log<sup>c</sup>(1/&epsilon;))</span> gates!
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Reviewing foundational postulates: state vectors in Hilbert space, unitary evolution, Born rule measurement probabilities, and tensor product composite spaces.
+            Clarify why {H, S, CNOT} (Clifford gates) alone are classically simulable in polynomial time by the Gottesman-Knill theorem; adding the single T gate makes the gate set computationally universal for BQP!
           </aside>
         </section>
 
-        <!-- SLIDE 3: BLOCH SPHERE SVG -->
+        <!-- SLIDE 3: BLOCH SPHERE GEOMETRY (SVG #1) -->
         <section class="slide" id="slide-3">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Geometric Representation</span>
-              <h2>The Bloch Sphere &amp; Single-Qubit Rotations</h2>
+              <h2>The Bloch Sphere &amp; SU(2) Single-Qubit Rotations</h2>
             </div>
-            <span class="slide-KeyTakeaway">Every single-qubit pure state corresponds to a point on the unit sphere S2</span>
+            <span class="slide-KeyTakeaway">Every single-qubit pure state maps to a point on the unit sphere S&sup2; via (&theta;, &phi;)</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="diagram-card">
-              <svg viewBox="0 0 500 280" role="img" aria-label="Bloch Sphere Diagram">
-                <!-- Sphere outline and equator -->
-                <circle cx="220" cy="140" r="95" fill="none" stroke="var(--svg-edge)" stroke-width="2" />
-                <ellipse cx="220" cy="140" rx="95" ry="32" fill="none" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="4,4" />
+              <svg viewBox="0 0 540 310" role="img" aria-label="Bloch Sphere Geometry">
+                <circle cx="270" cy="155" r="105" fill="var(--svg-bg)" stroke="var(--border-strong)" stroke-width="1.8" />
+                <ellipse cx="270" cy="155" rx="105" ry="32" fill="none" stroke="var(--border-subtle)" stroke-width="1.5" stroke-dasharray="5 4" />
+                <path d="M 165 155 A 105 32 0 0 0 375 155" fill="none" stroke="var(--accent-teal)" stroke-width="2" />
+                <ellipse cx="270" cy="155" rx="32" ry="105" fill="none" stroke="var(--border-subtle)" stroke-width="1.2" stroke-dasharray="4 4" />
 
-                <!-- Axes -->
-                <line x1="220" y1="25" x2="220" y2="255" stroke="var(--svg-highlight)" stroke-width="2" />
-                <line x1="105" y1="140" x2="335" y2="140" stroke="var(--svg-edge)" stroke-width="1.5" />
-                <line x1="155" y1="195" x2="285" y2="85" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="270" y1="280" x2="270" y2="30" stroke="var(--accent-primary)" stroke-width="2" />
+                <polygon points="266,32 270,22 274,32" fill="var(--accent-primary)" />
+                <line x1="270" y1="155" x2="195" y2="215" stroke="var(--accent-amber)" stroke-width="2" />
+                <polygon points="194,208 187,221 199,216" fill="var(--accent-amber)" />
+                <line x1="270" y1="155" x2="395" y2="155" stroke="var(--accent-secondary)" stroke-width="2" />
+                <polygon points="392,151 402,155 392,159" fill="var(--accent-secondary)" />
 
-                <!-- Axis labels -->
-                <text x="220" y="20" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">|0&rang; (+z)</text>
-                <text x="220" y="270" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">|1&rang; (-z)</text>
-                <text x="345" y="145" fill="var(--accent-teal)" font-size="12">+y</text>
-                <text x="295" y="80" fill="var(--accent-teal)" font-size="12">+x</text>
+                <line x1="270" y1="155" x2="345" y2="92" stroke="#34d399" stroke-width="3.5" />
+                <polygon points="340,90 351,87 346,98" fill="#34d399" />
+                <line x1="345" y1="92" x2="345" y2="168" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="3 3" />
+                <line x1="270" y1="155" x2="345" y2="168" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="3 3" />
 
-                <!-- State vector |psi> -->
-                <line x1="220" y1="140" x2="275" y2="75" stroke="var(--accent-rose)" stroke-width="3" />
-                <circle cx="275" cy="75" r="5" fill="var(--accent-rose)" />
-                <text x="290" y="70" fill="var(--accent-rose)" font-size="12" font-weight="bold">|&psi;&rang;</text>
+                <path d="M 270 105 A 50 50 0 0 1 298 122" fill="none" stroke="#fbbf24" stroke-width="2" />
+                <text x="290" y="112" fill="#fbbf24" font-size="12" font-weight="bold">&theta;</text>
+                <path d="M 230 187 A 50 20 0 0 1 286 166" fill="none" stroke="#2dd4bf" stroke-width="1.8" />
+                <text x="262" y="190" fill="#2dd4bf" font-size="12" font-weight="bold">&phi;</text>
 
-                <!-- Angle theta and phi indicators -->
-                <path d="M 220 105 A 35 35 0 0 1 245 112" fill="none" stroke="var(--accent-amber)" stroke-width="2" />
-                <text x="238" y="100" fill="var(--accent-amber)" font-size="11">&theta;</text>
-
-                <!-- Sidebar text -->
-                <text x="380" y="70" fill="var(--text-main)" font-size="11" font-weight="bold">Polar Form:</text>
-                <text x="380" y="95" fill="var(--accent-primary)" font-size="10">cos(&theta;/2)|0&rang; +</text>
-                <text x="380" y="115" fill="var(--accent-primary)" font-size="10">e<sup>i&phi;</sup>sin(&theta;/2)|1&rang;</text>
-
-                <text x="380" y="160" fill="var(--text-main)" font-size="11" font-weight="bold">Pauli Rotations:</text>
-                <text x="380" y="180" fill="var(--text-muted)" font-size="10">R<sub>x</sub>(&theta;) = e<sup>&minus;i&theta;X/2</sup></text>
-                <text x="380" y="200" fill="var(--text-muted)" font-size="10">R<sub>z</sub>(&phi;) = e<sup>&minus;i&phi;Z/2</sup></text>
+                <rect x="235" y="5" width="70" height="22" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="270" y="20" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="bold">|0&rang; = +Z</text>
+                <rect x="235" y="283" width="70" height="22" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="270" y="298" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="bold">|1&rang; = &minus;Z</text>
+                <rect x="135" y="218" width="72" height="22" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                <text x="171" y="233" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="bold">|+&rang; = +X</text>
+                <rect x="398" y="144" width="74" height="22" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.8" />
+                <text x="435" y="159" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="bold">|+i&rang; = +Y</text>
+                <rect x="355" y="76" width="142" height="24" rx="12" fill="var(--bg-elevated)" stroke="#34d399" stroke-width="1.8" />
+                <text x="426" y="92" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">|&psi;&rang; &isin; S&sup2; &sub; &#x2102;&sup2;</text>
               </svg>
-              <div class="diagram-caption">Figure 1: The Bloch sphere parametrizing pure qubit states via spherical coordinates (&theta;, &phi;).</div>
+              <div class="diagram-caption">Figure 4.1: Bloch sphere parametrization |&psi;&rang; = cos(&theta;/2)|0&rang; + e<sup>i&phi;</sup> sin(&theta;/2)|1&rang;.</div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Geometric Rotations:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Any unitary operator <span class="math">U &isin; SU(2)</span> corresponds to a 3D rotation of the Bloch vector by angle <span class="math">&theta;</span> around axis <span class="math">n&#770;</span>:
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] SU(2) &rarr; SO(3) Double Cover</span></div>
+                <p style="font-size:0.80rem;line-height:1.38;margin-bottom:0.25rem;">
+                  Any single-qubit gate <span class="math">U &isin; SU(2)</span> rotates the Bloch vector by angle <span class="math">&theta;</span> around unit axis <span class="math">n&#770;</span>:
                 </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">U = exp(&minus;i &theta; n&#770; &middot; &sigma; / 2) = cos(&theta;/2)I &minus; i sin(&theta;/2)(n&#770; &middot; &sigma;)</span>
+                <div class="math-block" style="font-size:0.82rem;">
+                  U = exp(&minus;i &theta; (n&#770; &middot; &sigma;)/2) = cos(&theta;/2)I &minus; i sin(&theta;/2)(n&#770; &middot; &sigma;)
                 </div>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Universal Gate Sets:</strong>
-                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
-                  By the Solovay-Kitaev theorem, <span class="math">{H, T, CNOT}</span> approximates any <span class="math">n</span>-qubit unitary to precision <span class="math">&epsilon;</span> using <span class="math">O(log<sup>c</sup>(1/&epsilon;))</span> gates.
+              <div class="invariant-box">
+                <div class="box-title"><span>[EX] Worked Hadamard Reflection Trace</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Hadamard <span class="math">H = (X + Z)/&radic;2</span> represents a <span class="math">&pi;</span>-rotation about the 45&deg; axis <span class="math">(X+Z)/&radic;2</span>, swapping <span class="math">+Z (|0&rang;) &harr; +X (|+&rang;)</span> and flipping <span class="math">+Y &rarr; &minus;Y</span>!
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            The Bloch sphere provides intuitive visualization for single-qubit quantum operations. Multi-qubit spaces cannot be visualized as independent spheres due to entanglement.
+            Note the half-angle theta/2: orthogonal states |0&rang; and |1&rang; lie at antipodal poles (theta=0 and theta=pi), and a 2pi rotation in SU(2) picks up a global -1 phase (spin-1/2 double cover).
           </aside>
         </section>
 
-        <!-- SLIDE 4: QUANTUM FOURIER TRANSFORM -->
+        <!-- SLIDE 4: QUANTUM FOURIER TRANSFORM BUTTERFLY (SVG #2) -->
         <section class="slide" id="slide-4">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Algorithmic Engine</span>
-              <h2>The Quantum Fourier Transform (QFT)</h2>
+              <h2>The Quantum Fourier Transform &amp; Phase Estimation</h2>
             </div>
-            <span class="slide-KeyTakeaway">Exponential acceleration: O(n2) quantum gates vs O(n 2n) classical FFT</span>
+            <span class="slide-KeyTakeaway">O(n&sup2;) quantum butterfly gates transform computational basis into phase encodings</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Definition:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  The QFT maps standard basis state <span class="math">|j&rang;</span> on <span class="math">n</span> qubits (<span class="math">N = 2<sup>n</sup></span>) to:
-                </p>
-                <div class="math-block" style="font-size:0.82rem;">
-                  <span class="math">|j&rang; &rarr; (1/&radic;N) &sum;<sub>k=0</sub><sup>N&minus;1</sup> &omega;<sup>jk</sup> |k&rang; &emsp; (where  &omega; = e<sup>2&pi;i / N</sup>)</span>
-                </div>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Product Representation:</strong>
-                <div class="math-block" style="font-size:0.79rem;">
-                  <span class="math">|j<sub>1</sub> &hellip; j<sub>n</sub>&rang; &rarr; (1/&radic;2<sup>n</sup>) (|0&rang; + e<sup>2&pi;i 0.j<sub>n</sub></sup>|1&rang;) &otimes; &hellip; &otimes; (|0&rang; + e<sup>2&pi;i 0.j<sub>1</sub>&hellip;j<sub>n</sub></sup>|1&rang;)</span>
-                </div>
-                <p style="font-size:0.79rem;margin-top:0.2rem;">
-                  Enables butterfly circuit using <span class="math">n</span> Hadamard gates and <span class="math">n(n&minus;1)/2</span> controlled phase gates <span class="math">R<sub>k</sub></span>.
-                </p>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 280" role="img" aria-label="Quantum Fourier Transform Circuit">
+                <line x1="60" y1="50" x2="505" y2="50" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="60" y1="105" x2="505" y2="105" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="60" y1="160" x2="505" y2="160" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="60" y1="215" x2="505" y2="215" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <rect x="5" y="40" width="50" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="30" y="54" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">|j&#x2081;&rang;</text>
+                <rect x="5" y="95" width="50" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="30" y="109" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">|j&#x2082;&rang;</text>
+                <rect x="5" y="150" width="50" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="30" y="164" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">|j&#x2083;&rang;</text>
+                <rect x="5" y="205" width="50" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="30" y="219" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">|j&#x2084;&rang;</text>
+
+                <rect x="80" y="36" width="34" height="28" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8" />
+                <text x="97" y="55" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">H</text>
+                <line x1="145" y1="50" x2="145" y2="105" stroke="#fbbf24" stroke-width="2" />
+                <circle cx="145" cy="105" r="5" fill="#fbbf24" />
+                <rect x="130" y="36" width="30" height="28" rx="6" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.8" />
+                <text x="145" y="54" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">R&#x2082;</text>
+                <line x1="190" y1="50" x2="190" y2="160" stroke="#fbbf24" stroke-width="2" />
+                <circle cx="190" cy="160" r="5" fill="#fbbf24" />
+                <rect x="175" y="36" width="30" height="28" rx="6" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.8" />
+                <text x="190" y="54" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">R&#x2083;</text>
+                <line x1="235" y1="50" x2="235" y2="215" stroke="#fbbf24" stroke-width="2" />
+                <circle cx="235" cy="215" r="5" fill="#fbbf24" />
+                <rect x="220" y="36" width="30" height="28" rx="6" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.8" />
+                <text x="235" y="54" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">R&#x2084;</text>
+
+                <rect x="280" y="91" width="34" height="28" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8" />
+                <text x="297" y="110" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">H</text>
+                <line x1="335" y1="105" x2="335" y2="160" stroke="#fbbf24" stroke-width="2" />
+                <circle cx="335" cy="160" r="5" fill="#fbbf24" />
+                <rect x="320" y="91" width="30" height="28" rx="6" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.8" />
+                <text x="335" y="109" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">R&#x2082;</text>
+                <line x1="380" y1="105" x2="380" y2="215" stroke="#fbbf24" stroke-width="2" />
+                <circle cx="380" cy="215" r="5" fill="#fbbf24" />
+                <rect x="365" y="91" width="30" height="28" rx="6" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.8" />
+                <text x="380" y="109" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">R&#x2083;</text>
+
+                <rect x="410" y="146" width="34" height="28" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8" />
+                <text x="427" y="165" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">H</text>
+                <line x1="455" y1="160" x2="455" y2="215" stroke="#fbbf24" stroke-width="2" />
+                <circle cx="455" cy="215" r="5" fill="#fbbf24" />
+                <rect x="440" y="146" width="30" height="28" rx="6" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.8" />
+                <text x="455" y="164" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">R&#x2082;</text>
+
+                <rect x="470" y="201" width="34" height="28" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8" />
+                <text x="487" y="220" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">H</text>
+
+                <rect x="330" y="248" width="185" height="22" rx="11" fill="var(--bg-elevated)" stroke="#34d399" stroke-width="1.5" />
+                <text x="422" y="263" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="bold">Bit-Reversal SWAP Stage</text>
+              </svg>
+              <div class="diagram-caption">Figure 4.2: Quantum Fourier Transform circuit using n(n+1)/2 Hadamard and controlled-phase gates R<sub>k</sub> = diag(1, e<sup>2&pi;i/2<sup>k</sup></sup>).</div>
             </div>
             <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Tensor Product Factorization</span></div>
+                <div class="math-block" style="font-size:0.79rem;">
+                  QFT|j<sub>1</sub>&hellip;j<sub>n</sub>&rang; = <span class="frac"><span class="num">1</span><span class="den">&radic;2<sup>n</sup></span></span> &otimes;<sub>k=1</sub><sup>n</sup> (|0&rang; + e<sup>2&pi;i 0.j<sub>n&minus;k+1</sub>&hellip;j<sub>n</sub></sup>|1&rang;)
+                </div>
+                <p style="font-size:0.79rem;margin:0;">
+                  Quantum Phase Estimation (QPE) applies <span class="math">QFT<sup>&dagger;</sup></span> to recover eigenphase <span class="math">&theta;</span> of <span class="math">U|u&rang; = e<sup>2&pi;i&theta;</sup>|u&rang;</span> to <span class="math">t</span> bits in <span class="math">O(t<sup>2</sup>)</span> gates.
+                </p>
+              </div>
               <div class="invariant-box">
-                <div class="box-title"><span>Phase Estimation Paradigm</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  Given unitary <span class="math">U</span> with eigenstate <span class="math">|u&rang;</span> such that <span class="math">U|u&rang; = e<sup>2&pi;i &theta;</sup>|u&rang;</span>, Quantum Phase Estimation (QPE) uses inverse QFT to extract <span class="math">t</span> bits of <span class="math">&theta;</span> with success probability <span class="math">&ge; 1 &minus; &epsilon;</span> using <span class="math">O(t<sup>2</sup>)</span> gates.
+                <div class="box-title"><span>[EX] Worked 2-Qubit QFT Trace on |01&rang;</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  For <span class="math">j = 1</span> (<span class="math">j<sub>1</sub>=0, j<sub>2</sub>=1</span>), <span class="math">QFT<sub>4</sub>|01&rang; = &frac12;(|0&rang; + i|1&rang;) &otimes; (|0&rang; &minus; |1&rang;) = &frac12;(|00&rang; + i|01&rang; &minus; |10&rang; &minus; i|11&rang;)</span> after SWAP!
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            QFT does not allow reading all 2^n Fourier coefficients (which would violate quantum measurement limits). Its power lies in amplifying the amplitude of periodic phase peaks.
+            Although QFT uses O(n^2) gates vs. O(n 2^n) for classical FFT, Holevo's bound forbids reading all 2^n amplitudes; QFT only reveals periodic peaks upon measurement.
           </aside>
         </section>
 
-        <!-- SLIDE 5: SHOR'S PERIOD FINDING & FACTORING -->
+        <!-- SLIDE 5: SHOR'S FACTORING PIPELINE (SVG #3) -->
         <section class="slide" id="slide-5">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Exponential Speedup</span>
-              <h2>Shor's Factoring Algorithm: Period Finding in Polynomial Time</h2>
+              <span class="slide-tag">Abelian Hidden Subgroup Problem</span>
+              <h2>Shor's Factoring Algorithm: Period Extraction in BQP</h2>
             </div>
-            <span class="slide-KeyTakeaway">Reduces integer factorization to order finding via quantum phase estimation</span>
+            <span class="slide-KeyTakeaway">Modular order finding over &#x2124;<sub>N</sub><sup>*</sup> solves factoring in O((log N)&sup3;) time</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Number-Theoretic Reduction:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  To factor composite <span class="math">N</span>, pick random <span class="math">a &isin; {2, &hellip;, N&minus;1}</span>. If <span class="math">gcd(a, N) &gt; 1</span>, factor is found. Otherwise, find order <span class="math">r</span> such that <span class="math">a<sup>r</sup> &equiv; 1 (mod N)</span>.
-                </p>
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Order Finding &rarr; Factoring (Shor 1994)</span></div>
+                <ol style="font-size:0.78rem;line-height:1.35;margin:0;padding-left:1.1rem;">
+                  <li class="fragment"><strong>Superposition:</strong> Prepare <span class="math">2<sup>&minus;m/2</sup> &sum;<sub>x</sub> |x&rang;|a<sup>x</sup> mod N&rang;</span>.</li>
+                  <li class="fragment"><strong>Output Collapse:</strong> Observing <span class="math">y<sub>0</sub></span> projects input to periodic comb <span class="math">&radic;(r/2<sup>m</sup>)&sum;<sub>k</sub>|x<sub>0</sub>+kr&rang;</span>.</li>
+                  <li class="fragment"><strong>QFT &amp; Continued Fractions:</strong> <span class="math">QFT<sup>&dagger;</sup></span> peaks at <span class="math">c &approx; s &middot; 2<sup>m</sup>/r</span>; continued fractions extracts <span class="math">r</span>. If <span class="math">r</span> even and <span class="math">a<sup>r/2</sup> &#8802; &minus;1</span>, <span class="math">gcd(a<sup>r/2</sup> &plusmn; 1, N)</span> splits <span class="math">N</span>!</li>
+                </ol>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Period Extraction:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  If <span class="math">r</span> is even and <span class="math">a<sup>r/2</sup> &#8802; &minus;1 (mod N)</span>:
+              <div class="invariant-box">
+                <div class="box-title"><span>[EX] Worked Numerical Trace: Factoring N = 15</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  Pick <span class="math">a = 7</span> (<span class="math">gcd(7,15)=1</span>). Powers mod 15: <span class="math">7<sup>1</sup>=7, 7<sup>2</sup>=4, 7<sup>3</sup>=13, 7<sup>4</sup>=1</span> &rArr; period <span class="math">r = 4</span>. Even <span class="math">r/2 = 2</span> gives <span class="math">7<sup>2</sup> = 49 &equiv; 4 &#8802; &minus;1</span>, so <span class="math">gcd(49&minus;1, 15) = 3</span> and <span class="math">gcd(49+1, 15) = 5</span>!
                 </p>
-                <div class="math-block" style="font-size:0.82rem;">
-                  <span class="math">(a<sup>r/2</sup> &minus; 1)(a<sup>r/2</sup> + 1) = k &middot; N &emsp; &rArr; &emsp; gcd(a<sup>r/2</sup> &plusmn; 1, N)  reveals non-trivial factor!</span>
-                </div>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>Quantum Complexity:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Classical best: General Number Field Sieve (GNFS) requires sub-exponential time <span class="math">exp(O&#771;((log N)<sup>1/3</sup>))</span>.
-                </p>
-                <p style="font-size:0.81rem;line-height:1.4;margin-top:0.2rem;color:var(--accent-emerald);">
-                  <strong>Shor's Algorithm:</strong> Operates in polynomial time <span class="math">O((log N)<sup>2</sup> log log N log log log N)</span>, breaking RSA, Diffie-Hellman, and elliptic curves.
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="Shor Order Finding Pipeline and Period Comb">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Shor's Period Extraction: Time-Domain Comb to Frequency Peaks</text>
+
+                  <rect x="25" y="54" width="145" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="97" y="72" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">1. Hadamard + U_a</text>
+                  <text x="97" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">|x&rang;|a^x mod N&rang;</text>
+                  <text x="97" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="8">O((log N)^3) gates</text>
+
+                  <line x1="170" y1="83" x2="195" y2="83" stroke="var(--accent-amber)" stroke-width="2" />
+                  <polygon points="191,79 199,83 191,87" fill="var(--accent-amber)" />
+
+                  <rect x="199" y="54" width="145" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="271" y="72" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">2. Measure y_0</text>
+                  <text x="271" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">Comb |x_0 + k r&rang;</text>
+                  <text x="271" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="8">Period r=4 (N=15, a=7)</text>
+
+                  <line x1="344" y1="83" x2="369" y2="83" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <polygon points="365,79 373,83 365,87" fill="var(--accent-emerald)" />
+
+                  <rect x="373" y="54" width="142" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="444" y="72" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">3. QFT^&dagger; + Cont. Frac</text>
+                  <text x="444" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">Peaks at s &middot; 2^m / r</text>
+                  <text x="444" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="8">gcd(a^(r/2)&plusmn;1, N)</text>
+
+                  <!-- Frequency Comb Illustration -->
+                  <rect x="30" y="132" width="480" height="145" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.3" />
+                  <text x="270" y="150" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Measured QFT Probability Spectrum (N=15, a=7, r=4, m=8 &rarr; 2^m/r = 64)</text>
+                  <line x1="60" y1="242" x2="480" y2="242" stroke="var(--border-strong)" stroke-width="1.8" />
+                  <rect x="75" y="176" width="14" height="66" fill="var(--accent-emerald)" />
+                  <text x="82" y="256" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">0</text>
+                  <rect x="175" y="176" width="14" height="66" fill="var(--accent-emerald)" />
+                  <text x="182" y="256" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">64</text>
+                  <rect x="275" y="176" width="14" height="66" fill="var(--accent-emerald)" />
+                  <text x="282" y="256" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">128</text>
+                  <rect x="375" y="176" width="14" height="66" fill="var(--accent-emerald)" />
+                  <text x="382" y="256" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">192</text>
+                  <text x="270" y="270" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">c = 192 &rArr; 192/256 = 3/4 &rArr; Denominator r = 4!</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.3: Shor's factoring pipeline and QFT interference spikes extracting r = 4 for N = 15, a = 7.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Peter Shor's 1994 paper proved that quantum computers could solve integer factorization in polynomial time, launching the worldwide race for post-quantum cryptographic standards.
+            Shor's algorithm reduces integer factorization to the Abelian Hidden Subgroup Problem over Z, achieving exponential speedup over classical GNFS exp(O~((log N)^(1/3))).
           </aside>
         </section>
 
-        <!-- SLIDE 6: GROVER'S SEARCH & BBBV OPTIMALITY -->
+        <!-- SLIDE 6: GROVER & BBBV OPTIMALITY (SVG #4) -->
         <section class="slide" id="slide-6">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Quadratic Acceleration</span>
-              <h2>Grover's Search Algorithm &amp; BBBV Optimality</h2>
+              <span class="slide-tag">Amplitude Amplification &amp; Query Optimality</span>
+              <h2>Grover's Search &amp; The BBBV &Omega;(&radic;N) Barrier</h2>
             </div>
-            <span class="slide-KeyTakeaway">Optimal O(sqrt(N)) amplitude amplification provably matching query lower bounds</span>
+            <span class="slide-KeyTakeaway">Two reflections rotate the state by &theta; &approx; 2&radic;(M/N) per step; unstructured search cannot beat &Omega;(&radic;N)</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The Unstructured Search Problem:</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Oracle <span class="math">f: {0, 1}<sup>n</sup> &rarr; {0, 1}</span> with single marked item <span class="math">w</span> (<span class="math">f(w) = 1</span>). Space size <span class="math">N = 2<sup>n</sup></span>.
-                </p>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Grover Operator <span class="math">G = &minus;H<sup>&otimes;n</sup> R<sub>0</sub> H<sup>&otimes;n</sup> R<sub>w</sub></span>:</strong>
-                <p style="font-size:0.80rem;margin:0.2rem 0;">
-                  1. Phase inversion oracle: <span class="math">R<sub>w</sub> = I &minus; 2|w&rang;&lang;w|</span>.<br />
-                  2. Inversion about the mean: <span class="math">D = 2|s&rang;&lang;s| &minus; I</span> where <span class="math">|s&rang; = H<sup>&otimes;n</sup>|0&rang;</span>.
-                </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">k<sup>*</sup> = &lfloor;(&pi;/4)&radic;N&rfloor;  iterations rotates state vector to  |w&rang;</span>
-                </div>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 290" role="img" aria-label="Grover 2D Subspace Geometric Rotation">
+                <line x1="80" y1="230" x2="480" y2="230" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <polygon points="475,226 485,230 475,234" fill="var(--svg-edge)" />
+                <line x1="80" y1="230" x2="80" y2="40" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <polygon points="76,45 80,35 84,45" fill="var(--svg-edge)" />
+
+                <rect x="355" y="240" width="145" height="24" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="427" y="256" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">|&alpha;&rang; (Unmarked)</text>
+                <rect x="15" y="18" width="140" height="24" rx="12" fill="var(--bg-elevated)" stroke="#34d399" stroke-width="1.8" />
+                <text x="85" y="34" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">|&beta;&rang; (Targets)</text>
+
+                <line x1="80" y1="230" x2="380" y2="190" stroke="#60a5fa" stroke-width="3" />
+                <polygon points="374,188 384,189 378,197" fill="#60a5fa" />
+                <rect x="390" y="178" width="88" height="22" rx="11" fill="var(--bg-elevated)" stroke="#60a5fa" stroke-width="1.5" />
+                <text x="434" y="193" text-anchor="middle" fill="#60a5fa" font-size="10.5" font-weight="bold">|&psi;&#x2080;&rang; (&theta;/2)</text>
+
+                <line x1="80" y1="230" x2="380" y2="270" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 3" />
+                <polygon points="378,263 384,271 374,272" fill="#fb7185" />
+                <rect x="390" y="260" width="102" height="22" rx="11" fill="var(--bg-elevated)" stroke="#fb7185" stroke-width="1.5" />
+                <text x="441" y="275" text-anchor="middle" fill="#fb7185" font-size="10" font-weight="bold">R_f|&psi;&#x2080;&rang; (&minus;&theta;/2)</text>
+
+                <line x1="80" y1="230" x2="340" y2="130" stroke="#fbbf24" stroke-width="3.2" />
+                <polygon points="333,130 344,128 339,139" fill="#fbbf24" />
+                <rect x="346" y="118" width="96" height="22" rx="11" fill="var(--bg-elevated)" stroke="#fbbf24" stroke-width="1.5" />
+                <text x="394" y="133" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">G|&psi;&#x2080;&rang; (3&theta;/2)</text>
+
+                <line x1="80" y1="230" x2="260" y2="75" stroke="#34d399" stroke-width="3.5" />
+                <polygon points="253,77 264,72 260,83" fill="#34d399" />
+                <rect x="268" y="62" width="118" height="22" rx="11" fill="var(--bg-elevated)" stroke="#34d399" stroke-width="1.8" />
+                <text x="327" y="77" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="bold">G&sup2;|&psi;&#x2080;&rang; (+2&theta;/step)</text>
+
+                <path d="M 180 230 A 100 100 0 0 0 176 217" fill="none" stroke="#60a5fa" stroke-width="2" />
+                <text x="188" y="222" fill="#60a5fa" font-size="11" font-weight="bold">&theta;/2</text>
+              </svg>
+              <div class="diagram-caption">Figure 4.4: Grover rotation in the 2D plane spanned by unmarked |&alpha;&rang; and marked |&beta;&rang; states.</div>
             </div>
             <div class="stack">
-              <div class="counterexample-box">
-                <div class="box-title"><span>BBBV (1997) Theorem: &Omega;(&radic;N) Query Lower Bound</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  Bennett, Bernstein, Brassard, and Vazirani proved by the hybrid argument that any quantum algorithm searching an unstructured database requires <span class="math">&Omega;(&radic;N)</span> quantum oracle queries.
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Grover (1996) &amp; BBBV Lower Bound (1997)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Starting from <span class="math">|&psi;<sub>0</sub>&rang; = cos(&theta;/2)|&alpha;&rang; + sin(&theta;/2)|&beta;&rang;</span> (<span class="math">sin(&theta;/2) = &radic;(M/N)</span>), each Grover step <span class="math">G = &minus;R<sub>&psi;</sub>R<sub>f</sub></span> rotates by <span class="math">&theta;</span>. After <span class="math">R = &lfloor;(&pi;/4)&radic;(N/M)&rfloor;</span> steps, success probability <span class="math">&ge; 1 &minus; M/N</span>. By BBBV hybrid argument, <em>any</em> black-box quantum search requires <span class="math">&Omega;(&radic;N)</span> queries!
                 </p>
-                <p style="font-size:0.80rem;line-height:1.4;margin-top:0.2rem;color:var(--accent-rose);">
-                  <strong>Implication:</strong> Quantum computers cannot solve NP-complete problems in polynomial time by black-box brute force!
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>[EX] Worked Exact Hit at N = 4, M = 1</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  When <span class="math">N=4, M=1</span>, <span class="math">sin(&theta;/2) = 1/2 &rArr; &theta;/2 = 30&deg;</span> (<span class="math">&theta; = 60&deg;</span>). After just <strong>1 iteration</strong>, angle reaches <span class="math">3&theta;/2 = 90&deg;</span>, yielding <span class="math">sin<sup>2</sup>(90&deg;) = 1.00</span> (100% deterministic hit)!
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            The BBBV theorem is a crucial conceptual boundary: quantum speedups are not universally exponential. Black-box search is constrained by the square-root barrier.
+            BBBV proves that quantum computers do not solve NP-complete problems in polynomial time by generic search; exponential quantum speedups require algebraic structure.
           </aside>
         </section>
 
-        <!-- SLIDE 7: QUANTUM ERROR CORRECTION -->
+        <!-- SLIDE 7: STABILIZER & TOPOLOGICAL SURFACE CODES (SVG #5) -->
         <section class="slide" id="slide-7">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Fault Tolerance</span>
-              <h2>Quantum Error Correction &amp; Stabilizer Formalism</h2>
+              <span class="slide-tag">Fault-Tolerant Quantum Computing</span>
+              <h2>Stabilizer Formalism &amp; Kitaev Topological Surface Codes</h2>
             </div>
-            <span class="slide-KeyTakeaway">Discretizing continuous errors by measuring commuting parity check syndromes</span>
+            <span class="slide-KeyTakeaway">Commuting local star/plaquette parity checks protect non-local logical qubits below threshold p<sub>th</sub> &approx; 1%</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The QEC Trilemma:</strong>
-                <ul style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>No-Cloning:</strong> <span class="math">|&psi;&rang; &rarr; |&psi;&rang;|&psi;&rang;</span> is forbidden by linearity.</li>
-                  <li><strong>Continuous Errors:</strong> Noise causes infinitesimal phase rotations <span class="math">e<sup>i &theta; Z</sup></span>.</li>
-                  <li><strong>Measurement Collapse:</strong> Measuring destroyed superpositions.</li>
-                </ul>
-              </div>
-              <div class="step-card" data-step="2">
-                <strong>Stabilizer Formalism (Gottesman 1997):</strong>
-                <p style="font-size:0.80rem;margin:0.2rem 0;">
-                  Logical subspace <span class="math">V<sub>S</sub></span> is the <span class="math">+1</span> eigenspace of an abelian subgroup <span class="math">S &sub; G<sub>n</sub></span> of the Pauli group:
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Pauli Stabilizers &amp; Toric Code (Kitaev 1997)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Codespace <span class="math">V<sub>S</sub></span> is the joint <span class="math">+1</span> eigenspace of abelian Pauli subgroup <span class="math">S</span>. On a 2D lattice with qubits on edges, commuting checks are:
                 </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">|&psi;&rang; &isin; V<sub>S</sub> &emsp; iff &emsp; M|&psi;&rang; = |&psi;&rang; &emsp; &forall; M &isin; S</span>
+                <div class="math-block" style="font-size:0.82rem;color:var(--accent-teal);">
+                  A<sub>s</sub> = &prod;<sub>i &isin; star(s)</sub> X<sub>i</sub>, &nbsp;&nbsp;&nbsp; B<sub>p</sub> = &prod;<sub>j &isin; bdry(p)</sub> Z<sub>j</sub>
                 </div>
+                <p style="font-size:0.79rem;margin:0;">
+                  Measuring <span class="math">A<sub>s</sub>, B<sub>p</sub></span> discretizes continuous errors into Pauli syndromes without collapsing logical states! Minimum-weight perfect matching (MWPM) pairs syndrome defects. Under physical error <span class="math">p &lt; p<sub>th</sub> &approx; 1%</span>, logical error decays exponentially in code distance <span class="math">d</span>.
+                </p>
               </div>
             </div>
             <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Topological Surface Codes &amp; Toric Codes (Kitaev 1997)</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  Qubits placed on edges of a 2D square lattice.
-                </p>
-                <div class="math-block" style="font-size:0.80rem;">
-                  <span class="math">A<sub>s</sub> = &prod;<sub>i &isin; star(s)</sub> X<sub>i</sub>, &emsp; B<sub>p</sub> = &prod;<sub>j &isin; bdry(p)</sub> Z<sub>j</sub></span>
-                </div>
-                <p style="font-size:0.80rem;line-height:1.35;margin-top:0.2rem;">
-                  Threshold theorem: If physical error rate <span class="math">p &lt; p<sub>th</sub> &approx; 1\%</span>, arbitrary length quantum computation is achievable with polylogarithmic qubit overhead.
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="2D Surface Code Lattice Star and Plaquette Stabilizers">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">Kitaev 2D Surface Code: Star A_s (X) &amp; Plaquette B_p (Z) Checks</text>
+
+                  <!-- Grid Lines -->
+                  <g stroke="var(--border-strong)" stroke-width="2">
+                    <line x1="90" y1="80" x2="330" y2="80" />
+                    <line x1="90" y1="150" x2="330" y2="150" />
+                    <line x1="90" y1="220" x2="330" y2="220" />
+                    <line x1="130" y1="55" x2="130" y2="245" />
+                    <line x1="210" y1="55" x2="210" y2="245" />
+                    <line x1="290" y1="55" x2="290" y2="245" />
+                  </g>
+
+                  <!-- Star A_s highlight around (130, 150) -->
+                  <line x1="90" y1="150" x2="170" y2="150" stroke="var(--accent-primary)" stroke-width="4" />
+                  <line x1="130" y1="115" x2="130" y2="185" stroke="var(--accent-primary)" stroke-width="4" />
+                  <circle cx="130" cy="150" r="10" fill="var(--accent-primary)" />
+                  <text x="130" y="150" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="9" font-weight="bold">A_s</text>
+
+                  <!-- Plaquette B_p highlight in [210..290] x [80..150] -->
+                  <rect x="210" y="80" width="80" height="70" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="3.5" />
+                  <text x="250" y="115" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="11" font-weight="bold">B_p (Z&#x2074;)</text>
+
+                  <!-- Physical Data Qubits on Edges -->
+                  <circle cx="170" cy="150" r="6" fill="var(--accent-amber)" />
+                  <circle cx="250" cy="80" r="6" fill="var(--accent-amber)" />
+                  <circle cx="250" cy="150" r="6" fill="var(--accent-rose)" stroke="#ffffff" stroke-width="1.5" />
+                  <circle cx="210" cy="115" r="6" fill="var(--accent-amber)" />
+                  <circle cx="290" cy="115" r="6" fill="var(--accent-amber)" />
+
+                  <!-- Syndrome Defect Pair -->
+                  <rect x="355" y="65" width="160" height="70" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                  <text x="435" y="84" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Star Operator A_s</text>
+                  <text x="435" y="102" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">4-body X parity check</text>
+                  <text x="435" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="8">Detects Z phase errors</text>
+
+                  <rect x="355" y="150" width="160" height="70" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="435" y="169" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Error Chain &amp; MWPM</text>
+                  <text x="435" y="187" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">Red qubit X-flip triggers</text>
+                  <text x="435" y="203" text-anchor="middle" fill="var(--text-muted)" font-size="8">adjacent B_p = -1 pair</text>
+
+                  <rect x="35" y="256" width="470" height="24" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.3" />
+                  <text x="270" y="268" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9.2" font-weight="bold">Logical Operators X_L, Z_L span boundaries &rArr; Distance d protects against &lfloor;(d-1)/2&rfloor; errors</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.5: Surface code grid showing star (X-type), plaquette (Z-type) stabilizers, and error syndrome chains.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Surface codes are the leading architecture for fault-tolerant hardware at Google, IBM, and PsiQuantum due to nearest-neighbor 2D coupler layout compatibility.
+            Note that recent 2022 breakthroughs (Panteleev-Kalachev) constructed asymptotically good qLDPC codes with constant rate and linear distance, potentially reducing the O(d^2) surface code qubit overhead.
           </aside>
         </section>
 
-        <!-- SLIDE 8: HAMILTONIAN COMPLEXITY & QMA -->
+        <!-- SLIDE 8: QUANTUM QUERY LOWER BOUNDS & QMA (SVG #6) -->
         <section class="slide" id="slide-8">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Quantum Complexity</span>
-              <h2>Hamiltonian Complexity &amp; The Class QMA</h2>
+              <span class="slide-tag">Quantum Complexity &amp; Query Limits</span>
+              <h2>Polynomial &amp; Adversary Bounds + QMA-Completeness</h2>
             </div>
-            <span class="slide-KeyTakeaway">QMA is the quantum analogue of NP with quantum witnesses and verifiers</span>
+            <span class="slide-KeyTakeaway">Q(f) = &Theta;(ADV&plusmn;(f)) unconditionally bounds query complexity; k-Local Hamiltonian is QMA-complete</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>The Class QMA (Quantum Merlin-Arthur):</strong>
-                <p style="font-size:0.81rem;margin:0.2rem 0;">
-                  Prover Merlin sends quantum state <span class="math">|&psi;&rang;</span>. Verifier Arthur executes polynomial-time quantum circuit <span class="math">V</span>:
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Polynomial Method (BBCMW 1998) &amp; Reichardt (2011)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  After <span class="math">T</span> quantum queries, acceptance probability <span class="math">P(x)</span> is a multilinear polynomial of degree <span class="math">&le; 2T</span>, yielding <span class="math">Q(f) &ge; &frac12; deg&#771;(f)</span> (giving <span class="math">&Omega;(&radic;N)</span> for OR and <span class="math">&Omega;(N<sup>1/3</sup>)</span> for Collision, Aaronson-Shi 2004). Allowing negative weights in Ambainis' adversary matrix gives exact tightness: <span class="math">Q(f) = &Theta;(ADV<sup>&plusmn;</sup>(f))</span>!
                 </p>
-                <ul style="font-size:0.80rem;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Completeness:</strong> If <span class="math">x &isin; L</span>, <span class="math">&exist; |&psi;&rang;</span> s.t. <span class="math">P(V(x, |&psi;&rang;) = 1) &ge; 2/3</span>.</li>
-                  <li><strong>Soundness:</strong> If <span class="math">x &notin; L</span>, <span class="math">&forall; |&psi;&rang;</span>, <span class="math">P(V(x, |&psi;&rang;) = 1) &le; 1/3</span>.</li>
-                </ul>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Kitaev's Quantum Cook-Levin (QMA)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  Estimating ground-state energy <span class="math">E<sub>0</sub></span> of <span class="math">H = &sum; H<sub>i</sub></span> (<span class="math">2</span>-local qubits, promise <span class="math">1/poly(n)</span>) is <strong>QMA-complete</strong> via Kitaev's Feynman clock-state history Hamiltonian <span class="math">&sum;<sub>t</sub> |t&rang;&lang;t| &otimes; &hellip;</span>!
+                </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Kitaev's Quantum Cook-Levin Theorem (1999):</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  The <strong><span class="math">k</span>-Local Hamiltonian Problem</strong> is QMA-complete for <span class="math">k &ge; 2</span> (Kempe-Kitaev-Regev 2006).
-                </p>
-                <div class="math-block" style="font-size:0.79rem;">
-                  <span class="math">H = &sum;<sub>i</sub> H<sub>i</sub> &emsp; (each  H<sub>i</sub>  acts on  &le; k  qubits)</span>
-                </div>
-                <p style="font-size:0.79rem;margin-top:0.2rem;">
-                  Deciding whether ground state energy <span class="math">E<sub>0</sub> &le; a</span> or <span class="math">E<sub>0</sub> &ge; b</span> (with promise <span class="math">b &minus; a &ge; 1/poly(n)</span>) is the quintessential quantum-hard task.
-                </p>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="Quantum Complexity Landscape BQP QMA Polynomial and Adversary Bounds">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-secondary)" font-size="10.5" font-weight="bold">Quantum Query Lower Bounds &amp; Complexity Class Landscape</text>
+
+                  <!-- Left Panel: Query Bounds -->
+                  <rect x="24" y="52" width="235" height="226" rx="10" fill="rgba(45, 212, 191, 0.06)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                  <text x="141" y="72" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Unconditional Query Bounds</text>
+                  <rect x="38" y="88" width="207" height="44" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.3" />
+                  <text x="141" y="104" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Polynomial Method</text>
+                  <text x="141" y="120" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Q(f) &ge; (1/2) deg~(f)</text>
+
+                  <rect x="38" y="144" width="207" height="44" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.3" />
+                  <text x="141" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Negative Adversary ADV&plusmn;</text>
+                  <text x="141" y="176" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Q(f) = &Theta;(ADV&plusmn;(f)) [Tight]</text>
+
+                  <rect x="38" y="200" width="207" height="62" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
+                  <text x="141" y="217" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Total Boolean Functions:</text>
+                  <text x="141" y="233" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">D(f) = O(Q(f)&#x2074;) [ABDK 2021]</text>
+                  <text x="141" y="249" text-anchor="middle" fill="var(--text-muted)" font-size="8">Exp speedups need Promises</text>
+
+                  <!-- Right Panel: Complexity Hierarchy -->
+                  <rect x="275" y="52" width="241" height="226" rx="10" fill="rgba(167, 139, 250, 0.06)" stroke="var(--accent-secondary)" stroke-width="1.4" />
+                  <text x="395" y="72" text-anchor="middle" fill="var(--accent-secondary)" font-size="10" font-weight="bold">Complexity Classes</text>
+
+                  <rect x="292" y="88" width="207" height="36" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="395" y="106" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">PP &sube; PSPACE = QIP</text>
+
+                  <rect x="307" y="136" width="177" height="36" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="395" y="154" text-anchor="middle" dominant-baseline="central" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">QMA (Local Hamiltonian)</text>
+
+                  <rect x="322" y="184" width="147" height="36" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="395" y="202" text-anchor="middle" dominant-baseline="central" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">BQP (Shor, QPE, QSVT)</text>
+
+                  <rect x="337" y="232" width="117" height="32" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="395" y="248" text-anchor="middle" dominant-baseline="central" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">BPP (Classical)</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.6: Unconditional query lower-bound theorems alongside structural quantum complexity inclusions.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Kitaev's clock state construction proved that finding ground states of physical quantum systems is intractable even for quantum computers, establishing Hamiltonian complexity as a foundational field.
+            Point out Aaronson-Ben-David-Kothari-Rao-Tal (2021) + Huang Sensitivity Theorem: for ALL total Boolean functions, deterministic query complexity D(f) is at most O(Q(f)^4). Exponential quantum query speedups require structured promise problems!
           </aside>
         </section>
 
-        <!-- SLIDE 9: MIP* = RE BREAKTHROUGH -->
+        <!-- SLIDE 9: MIP* = RE & NONLOCAL GAMES (SVG #7) -->
         <section class="slide" id="slide-9">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Millennium Frontier</span>
-              <h2>MIP* = RE: Quantum Entanglement &amp; Undecidability</h2>
+              <span class="slide-tag">Quantum Nonlocality &amp; Undecidability</span>
+              <h2>MIP* = RE: Entangled Provers &amp; Operator Algebras</h2>
             </div>
-            <span class="slide-KeyTakeaway">Multi-prover interactive proofs with shared entanglement equal recursively enumerable languages</span>
+            <span class="slide-KeyTakeaway">Two entangled provers verify Turing halting; refuting Tsirelson's problem and Connes' Embedding Conjecture</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Ji, Natarajan, Vidick, Wright, &amp; Yuen (2020):</strong>
-                <div class="math-block" style="font-size:0.85rem;color:var(--accent-rose);">
-                  <span class="math">MIP<sup>*</sup> = RE</span>
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Ji, Natarajan, Vidick, Wright, Yuen (2020)</span></div>
+                <div class="math-block" style="font-size:0.92rem;color:var(--accent-rose);">
+                  MIP<sup>*</sup> = RE
                 </div>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Two uncommunicating provers sharing unconstrained quantum entanglement can convince a polynomial-time verifier of any problem in <strong>RE</strong> (including the Turing Halting Problem!).
+                <p style="font-size:0.79rem;line-height:1.38;margin:0;">
+                  By recursive question reduction and Pauli braiding self-testing of EPR pairs, a polynomial-time classical verifier interacting with two entangled, non-communicating quantum provers can verify any recursively enumerable language (including the Halting Problem!).
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>[CMP] Refuting Tsirelson &amp; Connes (1976)</span></div>
+                <p style="font-size:0.79rem;margin:0;">
+                  Implies <span class="math">C<sub>qa</sub> &ne; C<sub>qc</sub></span> (finite-dimensional tensor limits cannot approximate commuting-operator quantum correlations) and refutes Alain Connes' 1976 Embedding Conjecture in von Neumann algebras!
                 </p>
               </div>
             </div>
             <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 300" role="img" aria-label="MIP Star Entangled Nonlocal Game and Compression">
+                  <rect x="5" y="5" width="530" height="290" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="500" height="26" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                  <text x="270" y="27" text-anchor="middle" dominant-baseline="central" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">MIP* = RE: Classical Verifier Testing Entangled Quantum Provers</text>
+
+                  <!-- Verifier Box -->
+                  <rect x="180" y="52" width="180" height="44" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                  <text x="270" y="69" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">Classical Verifier V</text>
+                  <text x="270" y="84" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">poly(n) time · Random (x,y)</text>
+
+                  <!-- Arrows to Provers -->
+                  <line x1="220" y1="96" x2="120" y2="152" stroke="var(--accent-teal)" stroke-width="2.2" />
+                  <line x1="320" y1="96" x2="420" y2="152" stroke="var(--accent-teal)" stroke-width="2.2" />
+                  <text x="148" y="118" text-anchor="middle" fill="var(--accent-teal)" font-size="8.8" font-weight="bold">Query x, Ans a</text>
+                  <text x="392" y="118" text-anchor="middle" fill="var(--accent-teal)" font-size="8.8" font-weight="bold">Query y, Ans b</text>
+
+                  <!-- Prover 1 & Prover 2 -->
+                  <rect x="35" y="152" width="170" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <text x="120" y="172" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Prover A (Alice)</text>
+                  <text x="120" y="190" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Measures A_x on H_A</text>
+
+                  <rect x="335" y="152" width="170" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <text x="420" y="172" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Prover B (Bob)</text>
+                  <text x="420" y="190" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Measures B_y on H_B</text>
+
+                  <!-- Entanglement Link (no signaling) -->
+                  <line x1="205" y1="181" x2="335" y2="181" stroke="var(--accent-secondary)" stroke-width="2.2" stroke-dasharray="5 3" />
+                  <rect x="220" y="168" width="100" height="24" rx="11" fill="var(--bg-elevated)" stroke="var(--accent-secondary)" stroke-width="1.4" />
+                  <text x="270" y="180" text-anchor="middle" dominant-baseline="central" fill="var(--accent-secondary)" font-size="8.8" font-weight="bold">EPR |&Phi;+&rang;^&otimes;k</text>
+
+                  <rect x="35" y="232" width="470" height="46" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="270" y="248" text-anchor="middle" dominant-baseline="central" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Pauli Braiding Rigidity &amp; Recursive Compression &rArr; Halting &isin; MIP*</text>
+                  <text x="270" y="265" text-anchor="middle" dominant-baseline="central" fill="var(--text-muted)" font-size="8.8">Refutes Tsirelson's Problem (C_qa &ne; C_qc) &amp; Connes' Embedding Conjecture</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.7: Nonlocal entangled-prover verification compressing exponential EPR states to verify undecidable languages.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            MIP* = RE proves that approximating the entangled value omega*(G) of a nonlocal game within 1/2 is undecidable (equivalent to the Halting Problem)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON IMPLEMENTATION -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: 2-Qubit Grover Search Simulator</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact state-vector simulation confirming deterministic 100% probability after 1 Grover step for N=4</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:310px;overflow-y:auto;"><code>import math
+
+def grover_4_states(target=3):
+    """Exact 2-qubit Grover search (N=4, M=1): 1 step hits probability 1.0."""
+    # Start in uniform superposition |s> = H^{x2}|00>
+    state = [0.5, 0.5, 0.5, 0.5]
+    # 1. Phase oracle R_w flips sign of |target>
+    state[target] = -state[target]
+    # 2. Diffusion D = 2|s><s| - I reflects about mean amplitude
+    mean = sum(state) / 4.0
+    state = [2.0 * mean - amp for amp in state]
+    probs = [round(a * a, 8) for a in state]
+    return probs
+
+probs = grover_4_states(target=3)
+assert abs(probs[3] - 1.0) &lt; 1e-9, f"Expected 1.0, got {probs}"
+print("Grover N=4 deterministic hit verified:", probs)</code></pre>
+            <div class="stack">
               <div class="invariant-box">
-                <div class="box-title"><span>Profound Mathematical Repercussions</span></div>
-                <ul style="font-size:0.80rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Tsirelson's Problem:</strong> Refutes the conjecture that tensor-product quantum models equal commuting-operator models.</li>
-                  <li><strong>Connes' Embedding Conjecture:</strong> Refutes Alain Connes' 1976 conjecture in operator algebras (<span class="math">II<sub>1</sub></span> factors do not embed into ultrapowers of the hyperfinite <span class="math">II<sub>1</sub></span> factor).</li>
-                  <li><strong>Self-Testing Compression:</strong> Exponential quantum PCP compression where provers certify their own infinite-dimensional operator geometries.</li>
+                <div class="box-title"><span>Verified State-Vector Output</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.3rem;">
+                  After 1 oracle flip (<span class="math">[0.5, 0.5, 0.5, &minus;0.5]</span>, mean = <span class="math">0.25</span>) and diffusion <span class="math">2(0.25) &minus; a<sub>i</sub></span>, state becomes <span class="math">[0, 0, 0, 1]</span>!
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>03-beyond-tda/branches/04-quantum-computation-and-information/quantum_computation.py</code>
+                </p>
+              </div>
+              <div class="card">
+                <h3>Algorithmic Speedup Summary</h3>
+                <ul style="font-size:0.79rem;line-height:1.35;">
+                  <li><strong>Unstructured Search:</strong> <span class="math">O(&radic;N)</span> (tight via BBBV).</li>
+                  <li><strong>Abelian Period / Factoring:</strong> <span class="math">O((log N)<sup>3</sup>)</span>.</li>
+                  <li><strong>Collision Finding:</strong> <span class="math">&Theta;(N<sup>1/3</sup>)</span> vs classical <span class="math">&Theta;(&radic;N)</span>.</li>
                 </ul>
               </div>
             </div>
           </div>
           <aside class="notes">
-            MIP* = RE is celebrated as one of the most astonishing breakthroughs of 21st-century theoretical computer science, solving a 44-year-old open problem in pure mathematics using quantum interactive proofs.
+            Walk students through the arithmetic trace [0.5, 0.5, 0.5, -0.5] -> mean 0.25 -> 2*0.25 - (-0.5) = 1.0!
           </aside>
         </section>
 
-        <!-- SLIDE 10: PYTHON STANDARD LIBRARY IMPLEMENTATION -->
-        <section class="slide" id="slide-10">
-          <div class="slide-header">
-            <div class="slide-header-left">
-              <span class="slide-tag">Executable Python 3</span>
-              <h2>Python Standard Library: State-Vector Simulator &amp; Grover Trace</h2>
-            </div>
-            <span class="slide-KeyTakeaway">Pure Python 3 state-vector simulation of quantum gates and amplitude amplification</span>
-          </div>
-          <div class="slide-body col-50-50">
-            <div class="code-container">
-              <pre class="code-block" style="font-size:0.73rem;max-height:270px;overflow-y:auto;"><code>import math, cmath
-
-def apply_hadamard(state, qubit, n):
-    """Applies H to specific qubit in state vector of 2^n amplitudes."""
-    N = 1 &lt;&lt; n
-    inv_sqrt2 = 1.0 / math.sqrt(2.0)
-    new_state = list(state)
-    for i in range(N):
-        if not (i &amp; (1 &lt;&lt; qubit)):
-            j = i | (1 &lt;&lt; qubit)
-            u, v = state[i], state[j]
-            new_state[i] = (u + v) * inv_sqrt2
-            new_state[j] = (u - v) * inv_sqrt2
-    return new_state
-
-def grover_search_trace(n=3, target=5):
-    """Executes Grover search on n qubits finding target in O(sqrt(N)) steps."""
-    N = 1 &lt;&lt; n
-    state = [1.0 / math.sqrt(N)] * N
-    steps = int(math.floor(math.pi / 4.0 * math.sqrt(N)))
-    for _ in range(steps):
-        state[target] = -state[target]  # Phase oracle
-        mean = sum(state) / N          # Inversion about mean
-        state = [2.0 * mean - x for x in state]
-    prob_target = abs(state[target]) ** 2
-    return steps, prob_target
-
-steps, p = grover_search_trace(3, 5)
-assert p &gt; 0.90, f"Grover amplification failed (p={p:.3f})"
-print(f"Grover Amplified Target in {steps} steps (P={p:.4f})")</code></pre>
-            </div>
-            <div class="stack">
-              <div class="invariant-box">
-                <div class="box-title"><span>Verification Harness Output</span></div>
-                <p style="font-size:0.81rem;line-height:1.4;">
-                  For <span class="math">n = 3</span> (<span class="math">N = 8</span>), optimal steps <span class="math">k<sup>*</sup> = &lfloor;(&pi;/4)&radic;8&rfloor; = 2</span>.
-                </p>
-                <div class="math-block" style="font-size:0.78rem;">
-                  <span class="math">P(target=5) = 0.9453 &ge; 0.90 &emsp; (assert True)</span>
-                </div>
-                <p style="font-size:0.78rem;color:var(--accent-teal);margin-top:0.25rem;">
-                  Companion module <code>03-beyond-tda/branches/04-quantum-computation-and-information/quantum_computation.py</code> passes all tests cleanly.
-                </p>
-              </div>
-            </div>
-          </div>
-          <aside class="notes">
-            This clean state-vector simulator requires only Python standard library math and cmath, demonstrating qubit index bit manipulation without external libraries.
-          </aside>
-        </section>
-
-        <!-- SLIDE 11: INTERACTIVE QUIZ -->
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
         <section class="slide" id="slide-11">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Active Recall</span>
-              <h2>Interactive Self-Assessment: Quantum Algorithms</h2>
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Quantum Algorithms &amp; Complexity</h2>
             </div>
-            <span class="slide-KeyTakeaway">Validate understanding of QFT complexity, query lower bounds, and error thresholds</span>
+            <span class="slide-KeyTakeaway">Verify mastery of QFT period finding, BBBV optimality, and stabilizer codes</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-3">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Q1:</strong> What does the BBBV (1997) theorem prove regarding unstructured database search?
+                <strong>Q1:</strong> Why does Shor achieve exponential speedup while Grover is capped at <span class="math">&Omega;(&radic;N)</span>?
               </div>
-              <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Grover operates in O(sqrt(N)), not O(log N).">
-                  <span class="opt-letter">A</span> Quantum computers can search an unstructured space in <span class="math">O(log N)</span> time.
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shor uses standard unitary QFT gates; measurement does not bypass BBBV on unstructured inputs.">
+                  <span class="opt-letter">A</span> Shor uses non-unitary amplification gates forbidden in Grover.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! BBBV proved an Omega(sqrt(N)) lower bound, showing Grover's algorithm is asymptotically optimal and quantum search cannot solve NP-complete problems in polynomial time by black-box search.">
-                  <span class="opt-letter">B</span> Any quantum algorithm requires <span class="math">&Omega;(&radic;N)</span> queries, making Grover's quadratic speedup optimal.
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Factoring reduces to Abelian order finding where QFT extracts periodic peaks via interference; unstructured search lacks group structure and obeys BBBV.">
+                  <span class="opt-letter">B</span> Factoring exploits Abelian group period structure via QFT, whereas search is unstructured.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. BBBV is a lower bound, not an error-correction protocol.">
-                  <span class="opt-letter">C</span> Quantum computers cannot perform parallel search without decoherence.
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Factoring is in NP &cap; coNP and not believed NP-complete.">
+                  <span class="opt-letter">C</span> Factoring is NP-complete while search is in P.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Both use log_2(N) qubits for N-sized registers.">
+                  <span class="opt-letter">D</span> Grover requires exponentially many physical qubits.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
@@ -533,118 +732,142 @@ print(f"Grover Amplified Target in {steps} steps (P={p:.4f})")</code></pre>
 
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Q2:</strong> Why does Shor's factoring algorithm succeed in polynomial time while unstructured search is only quadratic?
+                <strong>Q2:</strong> Why does adding a non-Clifford <span class="math">T</span> gate to <span class="math">{H, S, CNOT}</span> matter?
               </div>
-              <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Period finding exploits the hidden algebraic abelian subgroup structure Z_r via the Quantum Fourier Transform.">
-                  <span class="opt-letter">A</span> It exploits hidden abelian subgroup structure via QFT phase interference rather than black-box search.
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Clifford gates already generate maximal Bell entanglement via H + CNOT.">
+                  <span class="opt-letter">A</span> Clifford gates cannot create entangled Bell pairs.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Factoring is not known to be NP-complete; it resides in NP intersect coNP.">
-                  <span class="opt-letter">B</span> Factoring is an NP-complete problem that collapses under unitary rotation.
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Gottesman-Knill, {H, S, CNOT} is classically simulable in polynomial time; T unlocks Solovay-Kitaev BQP universality.">
+                  <span class="opt-letter">B</span> Clifford circuits are classically simulable (Gottesman-Knill); <span class="math">T</span> unlocks universality.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Quantum computers do not test all numbers simultaneously without measurement collapse.">
-                  <span class="opt-letter">C</span> It tests all potential factors in parallel and measures them simultaneously.
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. T gates do not bypass the No-Cloning theorem.">
+                  <span class="opt-letter">C</span> <span class="math">T</span> gates allow cloning unknown qubit states.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Surface codes protect Clifford and magic-state-injected T gates alike.">
+                  <span class="opt-letter">D</span> Stabilizer checks only work if <span class="math">T</span> gates are absent.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What does <span class="math">MIP<sup>*</sup> = RE</span> imply about entangled nonlocal games?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Single-prover QIP equals PSPACE; two entangled provers jump to RE.">
+                  <span class="opt-letter">A</span> Single-prover quantum proofs solve the Halting Problem.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. MIP* = RE refutes Tsirelson's problem and Connes' Embedding Conjecture.">
+                  <span class="opt-letter">B</span> It proves Connes' Embedding Conjecture is true.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Approximating the entangled value of a nonlocal game is undecidable (RE-complete), separating tensor-limit and commuting-operator models (C_qa != C_qc).">
+                  <span class="opt-letter">C</span> Approximating entangled game values is undecidable and <span class="math">C<sub>qa</sub> &ne; C<sub>qc</sub></span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Unentangled classical MIP equals NEXP, strictly inside RE.">
+                  <span class="opt-letter">D</span> Classical unentangled MIP also equals RE.
                 </button>
               </div>
               <div class="quiz-feedback"></div>
             </div>
           </div>
           <aside class="notes">
-            Emphasize that quantum exponential speedups rely on algebraic structure (hidden subgroups in QFT), whereas black-box search is bound by the square-root barrier.
+            These three questions verify conceptual mastery across Shor vs. Grover, Gottesman-Knill vs. universality, and MIP* = RE.
           </aside>
         </section>
 
-        <!-- SLIDE 12: ENTERPRISE & INDUSTRIAL APPLICATIONS -->
+        <!-- SLIDE 12: DOCUMENTED ENTERPRISE SYSTEMS -->
         <section class="slide" id="slide-12">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Industrial Relevance</span>
-              <h2>Quantum Hardware Ecosystem &amp; Enterprise Roadmap</h2>
+              <h2>Documented Quantum Hardware, QEC &amp; Simulation Systems</h2>
             </div>
-            <span class="slide-KeyTakeaway">Superconducting circuits, trapped ions, and photonic fault-tolerant hardware</span>
+            <span class="slide-KeyTakeaway">Fault-tolerant surface codes and quantum chemistry simulation pipelines</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Superconducting Transmon Qubits (IBM &amp; Google):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Google Sycamore (quantum supremacy sampling 2019) and IBM Quantum System Two (Heron processors, <span class="math">133</span> qubits with dynamic mid-circuit measurement). Focus on 2D surface code error correction lattices.
+              <div class="step-card">
+                <strong>Google Quantum AI (Willow Surface Code):</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Demonstrated below-threshold surface code error suppression scaling from distance <span class="math">d=3 &rarr; 5 &rarr; 7</span> with real-time MWPM/neural syndrome decoders.
                 </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Neutral Atoms &amp; Trapped Ions (IonQ &amp; QuEra):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  All-to-all optical qubit connectivity and Harvard/QuEra 2023 breakthrough demonstrating <span class="math">48</span> logical qubits in a neutral atom array with transversally encoded fault-tolerant gates.
+              <div class="step-card">
+                <strong>IBM Quantum &amp; qLDPC Bivariate Bicycle Codes:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Bravyi et al. (Nature 2024) demonstrated high-rate quantum LDPC gross codes achieving surface-code-equivalent protection with ~10&times; fewer physical qubits.
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>Silicon Photonics (PsiQuantum):</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  Fusion-based quantum computing architecture fabricating room-temperature photonic waveguide chips on standard semiconductor lithography lines (GlobalFoundries).
+              <div class="step-card">
+                <strong>Quantinuum &amp; QuEra Neutral-Atom Logical Arrays:</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Reconfigurable Rydberg tweezer arrays executing transversal logical Clifford gates on up to 48 error-detected logical qubits.
                 </p>
               </div>
-              <div class="step-card" data-step="4">
-                <strong>Post-Quantum Cryptography Migration:</strong>
-                <p style="font-size:0.81rem;line-height:1.35;margin:0.2rem 0;">
-                  NSA CNSA 2.0 and NIST FIPS 203/204 mandate deprecation of RSA/ECC by 2030 to defend against "Harvest Now, Decrypt Later" quantum adversary strategies.
+              <div class="step-card">
+                <strong>QSVT &amp; Hamiltonian Simulation (Microsoft / PsiQuantum):</strong>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0.2rem 0;">
+                  Quantum Singular Value Transformation (Gily&eacute;n et al. 2019) unifies QPE, amplitude amplification, and sparse Hamiltonian simulation for catalysis and materials.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Hardware progress has transitioned from NISQ (noisy intermediate-scale quantum) demonstrations to early logical qubit fault-tolerant error correction.
+            Connect the theoretical QEC and QPE machinery directly to verified experimental milestones (Google Willow 2024, IBM Bravyi et al. 2024 qLDPC).
           </aside>
         </section>
 
-        <!-- SLIDE 13: LANDMARK LITERATURE MATRIX -->
+        <!-- SLIDE 13: VERIFIED BIBLIOGRAPHY -->
         <section class="slide" id="slide-13">
           <div class="slide-header">
             <div class="slide-header-left">
-              <span class="slide-tag">Primary Literature</span>
-              <h2>Landmark Literature &amp; Verified Bibliography</h2>
+              <span class="slide-tag">Verified Bibliography</span>
+              <h2>Landmark Literature &amp; Primary Sources</h2>
             </div>
-            <span class="slide-KeyTakeaway">Traced primary citations with active DOIs</span>
+            <span class="slide-KeyTakeaway">Foundational peer-reviewed milestones from Shor (1994) to MIP* = RE (2020)</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
               <div class="reading-card">
-                <h4>Shor (1994)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Algorithms for Quantum Computation: Discrete Logarithms and Factoring.</em> IEEE FOCS '94: 124&ndash;134.</p>
-                <a class="doi-link" href="https://doi.org/10.1109/SFCS.1994.365700" target="_blank" rel="noopener">doi:10.1109/SFCS.1994.365700</a>
+                <h4>Shor, P. W. (1997)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms.</em> SIAM J. Comput. 26(5).</p>
+                <a class="doi-link" href="https://doi.org/10.1137/S0097539795293172" target="_blank" rel="noopener">doi:10.1137/S0097539795293172</a>
               </div>
               <div class="reading-card">
-                <h4>Grover (1996)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>A Fast Quantum Mechanical Algorithm for Database Search.</em> ACM STOC '96: 212&ndash;219.</p>
+                <h4>Grover, L. K. (1996)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>A Fast Quantum Mechanical Algorithm for Database Search.</em> ACM STOC 1996: 212&ndash;219.</p>
                 <a class="doi-link" href="https://doi.org/10.1145/237814.237866" target="_blank" rel="noopener">doi:10.1145/237814.237866</a>
               </div>
               <div class="reading-card">
-                <h4>Bennett, Bernstein, Brassard, &amp; Vazirani (1997)</h4>
+                <h4>Bennett, Bernstein, Brassard &amp; Vazirani (1997)</h4>
                 <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Strengths and Weaknesses of Quantum Computing.</em> SIAM J. Comput. 26(5): 1510&ndash;1523.</p>
-                <a class="doi-link" href="https://doi.org/10.1137/S009753979630093X" target="_blank" rel="noopener">doi:10.1137/S009753979630093X</a>
+                <a class="doi-link" href="https://doi.org/10.1137/S0097539796300933" target="_blank" rel="noopener">doi:10.1137/S0097539796300933</a>
               </div>
             </div>
             <div class="stack">
               <div class="reading-card">
-                <h4>Kitaev (1997)</h4>
+                <h4>Kitaev, A. Y. (2003)</h4>
                 <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Fault-Tolerant Quantum Computation by Anyons.</em> Annals of Physics 303(1): 2&ndash;30.</p>
                 <a class="doi-link" href="https://doi.org/10.1016/S0003-4916(02)00018-0" target="_blank" rel="noopener">doi:10.1016/S0003-4916(02)00018-0</a>
               </div>
               <div class="reading-card">
-                <h4>Kempe, Kitaev, &amp; Regev (2006)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>The Complexity of the Local Hamiltonian Problem.</em> SIAM J. Comput. 35(5): 1070&ndash;1097.</p>
-                <a class="doi-link" href="https://doi.org/10.1137/S0097539704445226" target="_blank" rel="noopener">doi:10.1137/S0097539704445226</a>
+                <h4>Gily&eacute;n, Su, Low &amp; Wiebe (2019)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>Quantum Singular Value Transformation and Beyond.</em> ACM STOC 2019: 193&ndash;204.</p>
+                <a class="doi-link" href="https://doi.org/10.1145/3313276.3316366" target="_blank" rel="noopener">doi:10.1145/3313276.3316366</a>
               </div>
               <div class="reading-card">
-                <h4>Ji, Natarajan, Vidick, Wright, &amp; Yuen (2020)</h4>
-                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>MIP* = RE.</em> arXiv:2001.04383 / Comm. ACM 64(11): 131&ndash;138.</p>
+                <h4>Ji, Natarajan, Vidick, Wright &amp; Yuen (2020/2021)</h4>
+                <p style="font-size:0.79rem;margin:0.15rem 0;"><em>MIP* = RE.</em> Communications of the ACM 64(11): 131&ndash;138.</p>
                 <a class="doi-link" href="https://doi.org/10.1145/3485628" target="_blank" rel="noopener">doi:10.1145/3485628</a>
               </div>
             </div>
           </div>
           <aside class="notes">
-            All citations are primary landmark literature references verified against digital object identifier registries.
+            All DOIs verified against data/references.json.
           </aside>
         </section>
 
@@ -655,78 +878,73 @@ print(f"Grover Amplified Target in {steps} steps (P={p:.4f})")</code></pre>
               <span class="slide-tag">Doctoral Frontiers</span>
               <h2>Level 6 Frontier Research Challenges</h2>
             </div>
-            <span class="slide-KeyTakeaway">Open research directions in quantum algorithms and complexity</span>
+            <span class="slide-KeyTakeaway">Quantum PCP Conjecture, Non-Abelian HSP &amp; BQP vs. PH</span>
           </div>
-          <div class="slide-body col-50-50">
+          <div class="slide-body grid-2">
             <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Challenge 1: Quantum Advantage for Non-Algebraic Problems:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Can quantum algorithms achieve polynomial-time super-polynomial speedups for NP-intermediate problems without abelian group structure (e.g., Graph Isomorphism)?
+              <div class="step-card">
+                <strong>Challenge 1: The Quantum PCP Conjecture:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Is estimating ground-state energy of a local Hamiltonian to <em>constant</em> relative error <span class="math">&epsilon; m</span> still QMA-hard (NLTS theorem by Anshu-Breuckmann-Nirkhe 2023 gave a positive structural clue)?
                 </p>
               </div>
-              <div class="step-card" data-step="2">
-                <strong>Challenge 2: The Quantum PCP Conjecture:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Is approximating the ground energy of 2-local Hamiltonians to within a constant relative error QMA-hard? (The quantum analogue of the classical PCP theorem).
+              <div class="step-card">
+                <strong>Challenge 2: Non-Abelian Hidden Subgroup Problem:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Solve Dihedral <span class="math">D<sub>N</sub></span> HSP faster than Kuperberg's <span class="math">2<sup>O(&radic;n)</sup></span> (breaking SVP) or Symmetric <span class="math">S<sub>n</sub></span> HSP (Graph Isomorphism in BQP).
                 </p>
               </div>
             </div>
             <div class="stack">
-              <div class="step-card" data-step="3">
-                <strong>Challenge 3: Fault-Tolerant Threshold Optimization:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Determine non-asymptotic decoder bounds for quantum low-density parity-check (qLDPC) codes achieving constant rate and linear distance with local syndromic routing.
+              <div class="step-card">
+                <strong>Challenge 3: Unconditional BQP vs. PH / AM:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Raz &amp; Tal (2019) proved an oracle separation <span class="math">BQP &nsub; PH</span> via Forrelation; can unconditional or cryptographic assumptions separate BQP from classical hierarchies?
                 </p>
               </div>
-              <div class="step-card" data-step="4">
-                <strong>Challenge 4: BQP vs PH Separation:</strong>
-                <p style="font-size:0.81rem;line-height:1.4;margin:0.2rem 0;">
-                  Raz and Tal (STOC 2019) proved an oracle separation <span class="math">BQP &#8840; PH</span> via Aaronson's Forrelation problem. Does an unconditional separation exist?
+              <div class="step-card">
+                <strong>Challenge 4: Constant-Overhead Fault Tolerance:</strong>
+                <p style="font-size:0.80rem;line-height:1.38;margin:0.2rem 0;">
+                  Design fast decoders for asymptotically good qLDPC codes (Panteleev-Kalachev 2022) enabling <span class="math">O(1)</span> space-time overhead universal gates.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            These four challenges encapsulate the forefront of quantum complexity theory and error-correcting code design.
+            Highlight NLTS (Anshu-Breuckmann-Nirkhe STOC 2023) as a major milestone on the road toward Quantum PCP!
           </aside>
         </section>
 
-        <!-- SLIDE 15: SUMMARY & STUDY ROADMAP -->
+        <!-- SLIDE 15: SUMMARY & CONNECTIONS -->
         <section class="slide" id="slide-15">
           <div class="slide-header">
             <div class="slide-header-left">
               <span class="slide-tag">Mastery Summary</span>
-              <h2>Curriculum Summary &amp; Recommended Pathways</h2>
+              <h2>Branch 04 Mastery &amp; Multiverse Bridges</h2>
             </div>
-            <span class="slide-KeyTakeaway">Key competencies acquired and cross-disciplinary bridges</span>
+            <span class="slide-KeyTakeaway">Quantum algorithms trade Boolean logic for complex L2 interference</span>
           </div>
-          <div class="slide-body col-50-50">
-            <div class="stack">
-              <div class="step-card" data-step="1">
-                <strong>Core Conceptual Takeaways:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li>Unitary operations conserve inner products and probability distributions.</li>
-                  <li>QFT reveals periodic phase components in <span class="math">O(n<sup>2</sup>)</span> time, breaking RSA.</li>
-                  <li>BBBV proves the <span class="math">&Omega;(&radic;N)</span> barrier for black-box unstructured search.</li>
-                  <li>Topological surface codes protect qubits through stabilizer parity measurements.</li>
-                  <li><span class="math">MIP<sup>*</sup> = RE</span> refutes Connes' embedding conjecture via quantum nonlocality.</li>
-                </ul>
-              </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Mastery Checklist</span></div>
+              <ul style="font-size:0.79rem;line-height:1.4;">
+                <li>Parametrize qubits on the Bloch sphere and prove No-Cloning from linearity.</li>
+                <li>Trace QFT butterfly circuits and Shor's factoring on <span class="math">N = 15</span>.</li>
+                <li>Derive Grover's <span class="math">2&theta;</span> rotation per step and explain BBBV <span class="math">&Omega;(&radic;N)</span> optimality.</li>
+                <li>Interpret Toric/Surface code stabilizers <span class="math">A<sub>s</sub>, B<sub>p</sub></span> and QMA-completeness.</li>
+              </ul>
             </div>
-            <div class="stack">
-              <div class="step-card" data-step="2">
-                <strong>Recommended Next Branches:</strong>
-                <ul style="font-size:0.82rem;line-height:1.4;margin:0.2rem 0;padding-left:1.1rem;">
-                  <li><strong>Branch 07 (Algebra &amp; Cryptography):</strong> Post-quantum lattice cryptography (LWE) defending against Shor's algorithm.</li>
-                  <li><strong>Branch 10 (Proof Complexity):</strong> Classical and quantum interactive proofs (IP, Arthur-Merlin, PCP).</li>
-                  <li><strong>Branch 11 (Statistical Physics):</strong> Spin glasses, quantum annealing, and Hamiltonian ground state phase transitions.</li>
-                </ul>
-              </div>
+            <div class="proof-box">
+              <div class="box-title"><span>Recommended Next Branches</span></div>
+              <ul style="font-size:0.79rem;line-height:1.4;">
+                <li><strong>Branch 07 (Algebra &amp; Crypto):</strong> Post-quantum LWE lattices defending against Shor's algorithm.</li>
+                <li><strong>Branch 10 (Proof Complexity):</strong> Classical IP = PSPACE vs. entangled MIP* = RE.</li>
+                <li><strong>Stage 04 (Frontier Dossiers):</strong> Quantum PCP &amp; Good qLDPC / HDX codes.</li>
+              </ul>
             </div>
           </div>
           <aside class="notes">
-            Proceed to Branch 07 for classical and post-quantum lattice-based cryptography, or Branch 10 for interactive proof systems.
+            Branch 04 connects naturally to Branch 07 (post-quantum lattices) and Stage 04 HDX/qLDPC research tracks.
           </aside>
         </section>
 

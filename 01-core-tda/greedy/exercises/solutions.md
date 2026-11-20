@@ -87,6 +87,12 @@ def minimize_max_lateness(jobs: list[tuple[float, float, str]]) -> tuple[float, 
         schedule.append((jid, start, finish, lateness))
         curr_time = finish
     return max_lat, schedule
+
+if __name__ == "__main__":
+    jobs = [(2.0, 5.0, "J1"), (4.0, 7.0, "J2"), (1.0, 4.0, "J3"), (3.0, 11.0, "J4"), (5.0, 9.0, "J5")]
+    max_lat, sched = minimize_max_lateness(jobs)
+    assert max_lat == 4.0
+    assert [row[0] for row in sched] == ["J3", "J1", "J2", "J5", "J4"]
 ```
 Time complexity: dominated by sorting $O(n \log n)$; linear scan is $O(n)$. Total time: $O(n \log n)$.
 
@@ -138,6 +144,27 @@ Time complexity: dominated by sorting $O(n \log n)$; linear scan is $O(n)$. Tota
    $$W_{\mathcal{O}'} - W_{\mathcal{O}} = w_i p_j - w_j p_i = -(w_j p_i - w_i p_j) < 0$$
    Swapping strictly decreases the total cost, contradicting the optimality of $\mathcal{O}$.
    Hence any optimal schedule must follow Smith's rule. $\blacksquare$
+
+```python
+import itertools
+
+def verify_smith_rule() -> None:
+    jobs = [(3, 2), (2, 4), (5, 3), (1, 1)]  # (weight, processing_time)
+    smith_order = sorted(jobs, key=lambda jp: jp[0] / jp[1], reverse=True)
+    def weighted_comp(order):
+        t = 0
+        total = 0
+        for w, p in order:
+            t += p
+            total += w * t
+        return total
+    smith_cost = weighted_comp(smith_order)
+    opt_cost = min(weighted_comp(perm) for perm in itertools.permutations(jobs))
+    assert smith_cost == opt_cost
+
+if __name__ == "__main__":
+    verify_smith_rule()
+```
 
 ---
 

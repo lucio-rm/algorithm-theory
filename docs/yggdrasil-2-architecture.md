@@ -1,8 +1,8 @@
 # Yggdrasil 2.0 Architecture Specification & Visual Remediation Record
 
 **Document**: `docs/yggdrasil-2-architecture.md`  
-**Component**: [`index.html`](../index.html) & [`scripts/build_yggdrasil_2.py`](../scripts/build_yggdrasil_2.py)  
-**Canonical Data Sources**: [`data/study-path.json`](../data/study-path.json) (`112` nodes, `137` typed edges) & [`data/timeline.json`](../data/timeline.json) (`55` historical & contemporary milestones)
+**Component**: [`index.html`](../index.html), [`scripts/build_yggdrasil_2.py`](../scripts/build_yggdrasil_2.py), [`scripts/view_a_universe.py`](../scripts/view_a_universe.py), [`scripts/view_b_templates.py`](../scripts/view_b_templates.py)  
+**Canonical Data Sources**: [`data/study-path.json`](../data/study-path.json) (`145` nodes, `484` typed edges) & [`data/timeline.json`](../data/timeline.json) (`55` historical & contemporary milestones)
 
 ---
 
@@ -45,3 +45,17 @@ Yggdrasil 2.0 implements a unified 5-tab architecture backed directly by `data/s
 
 - **Theme Awareness**: A centralized SVG palette helper `getSvgThemePalette()` checks `document.documentElement.getAttribute('data-theme') === 'light'` and maps card fills (`#ffffff` vs `#0c1324`), card selected fills (`#eff6ff` vs `#0f172a`), primary text (`#0f172a` vs `#f8fafc`), secondary text (`#475569` vs `#94a3b8`), and grid lines (`rgba(15, 23, 42, 0.08)` vs `rgba(255, 255, 255, 0.04)`). `toggleTheme()` re-renders the active view immediately so switching themes updates every rendered SVG without reload.
 - **Viewport Contracts**: Verified in Chromium at `1920x1080`, `1440x900`, `1366x768`, `1024x768`, and `390x844` with `document.documentElement.scrollWidth <= window.innerWidth`, `0` horizontal overflow on mobile, `0` clipped SVG card text bounds, `0` DOM `<rect>` intersections across View 2 & View 3, and `0` console/page errors.
+
+---
+
+## 5. Mission 15 Architecture Upgrade (View A Fullscreen Universe & View B Master Study Journey)
+
+To support **145 curriculum nodes** and **484 typed edges** across **25 Stage 03 branches**, **76 sub-branches**, and **9 connected `other-fields/` monographs** without label shrinkage or flat text walls, Mission 15 refactored [`scripts/build_yggdrasil_2.py`](../scripts/build_yggdrasil_2.py) into modular view generators:
+
+- **View A (`scripts/view_a_universe.py`) — Yggdrasil Fullscreen Universe**:
+  - Locks `#view-overview.active` and `.ygg-fullscreen-root` strictly inside `100vh` (`min-height: 0; overflow: hidden;` flex hierarchy) with native Fullscreen API support plus `.is-pseudo-fullscreen` fallback and `Escape` exit.
+  - Combines progressive semantic depth modes (`Overview`, `+ Monographs`, `Full (145)`, `Subtree Focus`) with inline descendant counts (`+N`), collision-free `.ygg-hud-top` flex HUD row, collapsible left/right control and node dossier drawers, live viewport minimap, cursor-centered wheel zoom, pointer drag-pan, interactive toggling across all 8 typed relationship classes (`360` `PREREQUISITE_OF`, `76` `SPECIALIZES_IN`, plus `48` cross-disciplinary rationales), and readable focused subtree scaling (`24px` focus title font, compact `140px` vertical tiering, asymmetric HUD clearance padding).
+- **View B (`scripts/view_b_templates.py`) — Complete Algorithmic Universe & Master Study Journey**:
+  - Replaces static checklist cards with a dependency-aware 145-node personal mastery program persisted in `localStorage` (plus JSON export/import/reset) strictly enforcing a **non-inflated 145-node denominator** across the 7 stage tiers (`5 + 9 + 11 + 25 + 76 + 9 + 10`), live topological prerequisite readiness notifications (`Ready to Study`), Common Foundational Trunk + 7 Divergence Points, filterable 145-node interactive SVG DAG, 7 Parallel Tracks matrix, 12 Integration Milestones, 30 Branch Checkpoints, and 18 Level-5 + 18 Level-6 Doctoral items.
+- **Canonical DAG Certification (`scripts/validate_master_journey.py`)**:
+  - Enforces strict Kahn-sort acyclicity, `1..145` unique `recommendedOrder` sequencing, bidirectional `prerequisites`/`unlocks` symmetry, `1:1` synchronization across all `484` typed relationships, resource link validity, and exact HTML anchor verification (`#assignment-k`, `<a id="dossier-k-...">`).

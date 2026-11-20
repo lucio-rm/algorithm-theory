@@ -1,7 +1,7 @@
 # Sub-Branch 18.1: Sequence Alignment and Profile HMMs
 
-> **Parent Treatise**: [Branch 18 Monograph](../../18-computational-biology-and-genomics.md) | [Branch Folder](../README.md)  
-> **Companion Modules**: [`computational_genomics.py`](../computational_genomics.py) (`GotohAlignment`, `ProfileHMM`)  
+> **Parent Treatise**: [Branch 18 Monograph](../README.md)  
+> **Companion Module**: [`computational_biology.py`](../computational_biology.py) (`needleman_wunsch`, `smith_waterman_affine`, `viterbi_decode`)  
 > **Exercise Suite**: [`problems.md`](../exercises/problems.md) (Exercises 1, 2) | [`hints.md`](../exercises/hints.md) | [`solutions.md`](../exercises/solutions.md)
 
 ---

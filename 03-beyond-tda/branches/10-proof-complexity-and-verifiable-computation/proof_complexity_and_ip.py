@@ -1048,3 +1048,140 @@ if __name__ == "__main__":
     )
 
     print("All Proof Complexity and Interactive Proofs self-tests PASSED successfully!")
+
+
+@dataclass(frozen=True)
+class PlonkishGate:
+    """Row selector coefficients (qL, qR, qO, qM, qC) enforcing qL*a + qR*b + qO*c + qM*a*b + qC = 0."""
+
+    q_l: int
+    q_r: int
+    q_o: int
+    q_m: int
+    q_c: int
+
+
+class PlonkishCircuit:
+    """
+    PLONKish arithmetization (Gabizon-Williamson-Ciobotaru 2019) over prime field F_p
+    with subgroup domain H = {omega^0, ..., omega^{n-1}} and permutation copy-constraint
+    grand product Z(X).
+    """
+
+    def __init__(
+        self,
+        p: int,
+        omega: int,
+        gates: Sequence[PlonkishGate],
+        copy_classes: Sequence[Sequence[Tuple[int, int]]],
+        k1: int = 2,
+        k2: int = 3,
+    ) -> None:
+        self.p = p
+        self.n = len(gates)
+        self.omega = omega
+        self.gates = list(gates)
+        self.k1 = k1
+        self.k2 = k2
+        assert pow(omega, self.n, p) == 1, "omega must have order dividing n"
+
+        # Precompute subgroup elements H and coset tags for wire columns 0, 1, 2
+        self.domain = [pow(omega, i, p) for i in range(self.n)]
+        cosets = [1, k1, k2]
+        self.tag_id: Dict[Tuple[int, int], int] = {
+            (col, row): (cosets[col] * self.domain[row]) % p
+            for col in range(3)
+            for row in range(self.n)
+        }
+        # Build wiring permutation sigma from disjoint equivalence classes of (col, row)
+        self.sigma: Dict[Tuple[int, int], Tuple[int, int]] = {
+            (col, row): (col, row) for col in range(3) for row in range(self.n)
+        }
+        for eq_cls in copy_classes:
+            if len(eq_cls) >= 2:
+                for idx, pos in enumerate(eq_cls):
+                    self.sigma[pos] = eq_cls[(idx + 1) % len(eq_cls)]
+
+    def check_gates(self, a: Sequence[int], b: Sequence[int], c: Sequence[int]) -> bool:
+        for i, g in enumerate(self.gates):
+            lhs = (
+                g.q_l * a[i]
+                + g.q_r * b[i]
+                + g.q_o * c[i]
+                + g.q_m * a[i] * b[i]
+                + g.q_c
+            ) % self.p
+            if lhs != 0:
+                return False
+        return True
+
+    def verify_copy_constraints(
+        self,
+        a: Sequence[int],
+        b: Sequence[int],
+        c: Sequence[int],
+        beta: int,
+        gamma: int,
+    ) -> Tuple[bool, List[int]]:
+        """Computes permutation grand product Z[0..n]; returns (Z[n] == 1 mod p, Z)."""
+        wires = [list(a), list(b), list(c)]
+        z_acc = [1]
+        for row in range(self.n):
+            num = 1
+            den = 1
+            for col in range(3):
+                val = wires[col][row]
+                id_tag = self.tag_id[(col, row)]
+                sig_tag = self.tag_id[self.sigma[(col, row)]]
+                num = (num * (val + beta * id_tag + gamma)) % self.p
+                den = (den * (val + beta * sig_tag + gamma)) % self.p
+            if den == 0:
+                raise ValueError("Challenge hit zero denominator; resample beta/gamma")
+            step = (num * pow(den, self.p - 2, self.p)) % self.p
+            z_acc.append((z_acc[-1] * step) % self.p)
+        return z_acc[-1] == 1, z_acc
+
+
+def _run_plonk_tests() -> None:
+    # Prime p = 101, subgroup size n = 4, primitive 4th root omega = 10 (10^4 = 1 mod 101)
+    # Prove y = x^3 + x + 5 for x = 3 (v1 = x*x = 9, v2 = v1*x = 27, s = v2 + x = 30, y = s + 5 = 35):
+    # Row 0: a0*b0 = c0 -> 3 * 3 = 9        (mul gate: qM=1, qO=-1)
+    # Row 1: a1*b1 = c1 -> 9 * 3 = 27       (mul gate: qM=1, qO=-1)
+    # Row 2: a2+b2 = c2 -> 27 + 3 = 30      (add gate: qL=1, qR=1, qO=-1)
+    # Row 3: a3+5  = c3 -> 30 + 5 = 35      (const-add gate: qL=1, qO=-1, qC=5)
+    gates = [
+        PlonkishGate(0, 0, -1, 1, 0),
+        PlonkishGate(0, 0, -1, 1, 0),
+        PlonkishGate(1, 1, -1, 0, 0),
+        PlonkishGate(1, 0, -1, 0, 5),
+    ]
+    # Copy constraints:
+    # - x shared across (0,0), (1,0), (1,1), (1,2)
+    # - v1 shared across (2,0) and (0,1)
+    # - v2 shared across (2,1) and (0,2)
+    # - s  shared across (2,2) and (0,3)
+    copies = [
+        [(0, 0), (1, 0), (1, 1), (1, 2)],
+        [(2, 0), (0, 1)],
+        [(2, 1), (0, 2)],
+        [(2, 2), (0, 3)],
+    ]
+    circ = PlonkishCircuit(p=101, omega=10, gates=gates, copy_classes=copies, k1=2, k2=3)
+    a = [3, 9, 27, 30]
+    b = [3, 3, 3, 0]
+    c = [9, 27, 30, 35]
+    assert circ.check_gates(a, b, c)
+    ok_perm, z_acc = circ.verify_copy_constraints(a, b, c, beta=17, gamma=29)
+    assert ok_perm and z_acc[0] == 1 and z_acc[-1] == 1
+
+    # Cheating prover satisfies row 3 separately (changes a3=10, c3=15 -> 10+5=15) breaking wiring s!
+    bad_a = [3, 9, 27, 10]
+    bad_c = [9, 27, 30, 15]
+    assert circ.check_gates(bad_a, b, bad_c)  # Local gates pass!
+    bad_ok, _ = circ.verify_copy_constraints(bad_a, b, bad_c, beta=17, gamma=29)
+    assert not bad_ok, "Broken wiring copy constraint must be caught by grand product!"
+    print("[PASS] PLONKish custom gates & permutation grand-product wiring checks verified.")
+
+
+if __name__ == "__main__":
+    _run_plonk_tests()

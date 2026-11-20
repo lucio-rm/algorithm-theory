@@ -149,5 +149,5 @@ $$\text{NEXP} \not\subset \text{ACC}^0 \quad \text{and} \quad \text{NQP} = \text
 
 1. **[`01-core-tda/reductions-and-complexity/`](../../01-core-tda/reductions-and-complexity/)**: Master $\text{P}, \text{NP}, \text{co-NP}, \text{PSPACE}, \text{EXP}$, Cook-Levin, and the Polynomial Hierarchy.
 2. **[`02-advanced-tda/fine-grained-complexity/`](../../02-advanced-tda/fine-grained-complexity/)**: Study Williams's $O(2^n / \sqrt{n})$ Orthogonal Vectors / MAX-2-SAT algorithm using the polynomial method—this is the exact algorithmic engine behind $\text{NEXP} \not\subset \text{ACC}^0$!
-3. **[`03-beyond-tda/computability-theory/`](../../03-beyond-tda/computability-theory/)**: Review Turing machine diagonalization, oracle Turing machines $\le_T$, and the Time/Space Hierarchy Theorems.
-4. **[`03-beyond-tda/information-theory/`](../../03-beyond-tda/information-theory/)**: Study Kolmogorov complexity $K(x)$ and the Incompressibility Method.
+3. **[`03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/`](../../03-beyond-tda/branches/14-computability-theory-and-mathematical-logic/README.md)**: Review Turing machine diagonalization, oracle Turing machines $\le_T$, and the Time/Space Hierarchy Theorems.
+4. **[`03-beyond-tda/branches/08-information-theory-and-coding/`](../../03-beyond-tda/branches/08-information-theory-and-coding/README.md)**: Study Kolmogorov complexity $K(x)$ and the Incompressibility Method.

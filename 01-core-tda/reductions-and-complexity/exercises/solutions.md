@@ -66,6 +66,65 @@ SCC partition:
   Setting $x_4 = \text{True}$ satisfies clause 4 $(x_2 \lor x_4)$ and clause 5 $(\neg x_4 \lor \neg x_1)$.
   **Satisfying assignment**: $(x_1, x_2, x_3, x_4) = (\text{False}, \text{True}, \text{False}, \text{True})$. $\blacksquare$
 
+```python
+def verify_2sat_implication_scc() -> None:
+    # Clauses on x1..x4 represented as (lit_a, lit_b) where literal i>0 is x_i, i<0 is ~x_|i|
+    clauses = [(1, 2), (-1, 3), (-2, -3), (2, 4), (-4, -1), (1, -3)]
+    lits = [1, -1, 2, -2, 3, -3, 4, -4]
+    adj: dict[int, list[int]] = {l: [] for l in lits}
+    for a, b in clauses:
+        adj[-a].append(b)
+        adj[-b].append(a)
+
+    # Tarjan's SCC algorithm
+    idx = 0
+    indices: dict[int, int] = {}
+    lowlink: dict[int, int] = {}
+    stack: list[int] = []
+    on_stack: set[int] = set()
+    sccs: list[list[int]] = []
+
+    def strongconnect(v: int) -> None:
+        nonlocal idx
+        indices[v] = lowlink[v] = idx
+        idx += 1
+        stack.append(v)
+        on_stack.add(v)
+        for w in adj[v]:
+            if w not in indices:
+                strongconnect(w)
+                lowlink[v] = min(lowlink[v], lowlink[w])
+            elif w in on_stack:
+                lowlink[v] = min(lowlink[v], indices[w])
+        if lowlink[v] == indices[v]:
+            comp = []
+            while True:
+                w = stack.pop()
+                on_stack.remove(w)
+                comp.append(w)
+                if w == v:
+                    break
+            sccs.append(comp)
+
+    for l in lits:
+        if l not in indices:
+            strongconnect(l)
+
+    comp_id = {l: cid for cid, comp in enumerate(sccs) for l in comp}
+    for v in [1, 2, 3, 4]:
+        assert comp_id[v] != comp_id[-v]
+    # Tarjan outputs SCCs in reverse topological order (sinks first): x_v is True iff comp_id[v] < comp_id[-v]
+    assign = {v: comp_id[v] < comp_id[-v] for v in [1, 2, 3, 4]}
+    assert all(
+        (assign[abs(a)] if a > 0 else not assign[abs(a)])
+        or (assign[abs(b)] if b > 0 else not assign[abs(b)])
+        for a, b in clauses
+    )
+
+if __name__ == "__main__":
+    verify_2sat_implication_scc()
+```
+
 ---
 
 ## Level 1 — Standard Baseline Implementation & Verifiers
@@ -101,6 +160,34 @@ SCC partition:
      - Add $x, y, z$ to their respective sets.
   4. Accept if all $n$ triples process without conflict and all elements of $X, Y, Z$ are marked.
 - **Verification Time**: $O(n)$ steps after $O(|T|)$ setup: $O(|T| + n)$ time. $\blacksquare$
+
+```python
+def verify_np_verifiers() -> None:
+    def verify_subset_sum(S: list[int], W: int, idx_cert: list[int]) -> bool:
+        return len(set(idx_cert)) == len(idx_cert) and all(0 <= i < len(S) for i in idx_cert) and sum(S[i] for i in idx_cert) == W
+
+    def verify_ham_cycle(n: int, edges: set[tuple[int, int]], cert: list[int]) -> bool:
+        if len(cert) != n or len(set(cert)) != n:
+            return False
+        return all(((cert[i], cert[(i + 1) % n]) in edges or (cert[(i + 1) % n], cert[i]) in edges) for i in range(n))
+
+    def verify_3dm(n: int, triples: set[tuple[int, int, int]], cert: list[tuple[int, int, int]]) -> bool:
+        if len(cert) != n or any(t not in triples for t in cert):
+            return False
+        return len({t[0] for t in cert}) == len({t[1] for t in cert}) == len({t[2] for t in cert}) == n
+
+    assert verify_subset_sum([3, 7, 1, 8, 4], 12, [1, 2, 4])
+    assert not verify_subset_sum([3, 7, 1, 8, 4], 12, [1, 1])
+    edges = {(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)}
+    assert verify_ham_cycle(4, edges, [0, 1, 2, 3])
+    assert not verify_ham_cycle(4, edges, [0, 2, 1, 3])
+    triples = {(0, 0, 0), (1, 1, 1), (0, 1, 0)}
+    assert verify_3dm(2, triples, [(0, 0, 0), (1, 1, 1)])
+    assert not verify_3dm(2, triples, [(0, 0, 0), (0, 1, 0)])
+
+if __name__ == "__main__":
+    verify_np_verifiers()
+```
 
 ---
 
@@ -146,6 +233,49 @@ Let $C$ be a clause in a general SAT formula. We construct an equivalent set of 
 
 Since each clause is replaced by at most $O(k)$ clauses and $O(k)$ variables, the reduction runs in $O(|x|)$ time and preserves satisfiability. $\blacksquare$
 
+```python
+import itertools
+
+def verify_clause_splitting_e3sat() -> None:
+    def split_clause(lits: list[int], next_aux: int) -> tuple[list[tuple[int, int, int]], int]:
+        if len(lits) == 1:
+            a, y1, y2 = lits[0], next_aux, next_aux + 1
+            return [(a, y1, y2), (a, y1, -y2), (a, -y1, y2), (a, -y1, -y2)], next_aux + 2
+        if len(lits) == 2:
+            a, b, y = lits[0], lits[1], next_aux
+            return [(a, b, y), (a, b, -y)], next_aux + 1
+        if len(lits) == 3:
+            return [(lits[0], lits[1], lits[2])], next_aux
+        out = []
+        k = len(lits)
+        ys = list(range(next_aux, next_aux + k - 3))
+        out.append((lits[0], lits[1], ys[0]))
+        for j in range(1, k - 3):
+            out.append((-ys[j - 1], lits[j + 1], ys[j]))
+        out.append((-ys[-1], lits[-2], lits[-1]))
+        return out, next_aux + k - 3
+
+    for cl in [[1], [1, -2], [1, 2, -3, 4], [1, -2, 3, -4, 5]]:
+        e3_clauses, top_var = split_clause(cl, 10)
+        assert all(len(set(abs(x) for x in c)) == 3 for c in e3_clauses)
+        orig_vars = sorted({abs(x) for x in cl})
+        aux_vars = sorted({abs(x) for c in e3_clauses for x in c if abs(x) >= 10})
+        for orig_vals in itertools.product([False, True], repeat=len(orig_vars)):
+            env0 = dict(zip(orig_vars, orig_vals))
+            orig_sat = any((env0[abs(l)] if l > 0 else not env0[abs(l)]) for l in cl)
+            e3_sat = any(
+                all(
+                    any(((env0 | dict(zip(aux_vars, av)))[abs(l)] if l > 0 else not (env0 | dict(zip(aux_vars, av)))[abs(l)]) for l in c)
+                    for c in e3_clauses
+                )
+                for av in itertools.product([False, True], repeat=len(aux_vars))
+            )
+            assert orig_sat == e3_sat
+
+if __name__ == "__main__":
+    verify_clause_splitting_e3sat()
+```
+
 ---
 
 ### Solution 5: Half-Clique from Clique via Vertex Padding
@@ -173,6 +303,42 @@ We consider three cases:
 
 In all cases, $G'$ has size polynomial in $n$ and is constructed in $O(n^2)$ time. This completes the proof that Half-Clique is NP-complete. $\blacksquare$
 
+```python
+import itertools
+
+def verify_clique_to_half_clique() -> None:
+    def has_clique(n: int, edges: set[tuple[int, int]], k: int) -> bool:
+        return any(
+            all((min(u, v), max(u, v)) in edges for u, v in itertools.combinations(sub, 2))
+            for sub in itertools.combinations(range(n), k)
+        )
+
+    def reduce_clique_to_half_clique(n: int, edges: set[tuple[int, int]], k: int):
+        new_edges = set(edges)
+        if k == n // 2 and n % 2 == 0:
+            return n, new_edges
+        if k < n / 2:
+            add = n - 2 * k
+            new_n = n + add
+            for u in range(n, new_n):
+                for v in range(new_n):
+                    if u != v:
+                        new_edges.add((min(u, v), max(u, v)))
+            return new_n, new_edges
+        add = 2 * k - n
+        return n + add, new_edges
+
+    # Test k < n/2, k == n/2, and k > n/2 on a 6-vertex graph with max clique 3
+    G_edges = {(0, 1), (1, 2), (0, 2), (2, 3), (3, 4), (4, 5)}
+    for k in [2, 3, 4]:
+        n2, e2 = reduce_clique_to_half_clique(6, G_edges, k)
+        assert n2 % 2 == 0
+        assert has_clique(6, G_edges, k) == has_clique(n2, e2, n2 // 2)
+
+if __name__ == "__main__":
+    verify_clique_to_half_clique()
+```
+
 ---
 
 ### Solution 6: Dominating Set from Vertex Cover via Edge-to-Vertex Gadgets
@@ -196,6 +362,36 @@ Let $\langle G = (V, E), k \rangle$ be an instance of Vertex Cover. We construct
   For every edge $e = (u, v) \in E$, the auxiliary vertex $w_e$ must be dominated by $D'$.
   Since $w_e \notin D'$, at least one of $u$ or $v$ must be in $D'$.
   Therefore, $D'$ covers every edge $e \in E$, forming a valid vertex cover of size $\le k$. $\blacksquare$
+
+```python
+import itertools
+
+def verify_vc_to_dominating_set() -> None:
+    n = 5
+    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (1, 3)]  # no isolated vertices; min VC = 2 ({1, 3})
+    V2 = list(range(n + len(edges)))
+    adj2: dict[int, set[int]] = {v: set() for v in V2}
+    for u, v in edges:
+        adj2[u].add(v); adj2[v].add(u)
+    for idx, (u, v) in enumerate(edges):
+        w = n + idx
+        adj2[u].add(w); adj2[w].add(u)
+        adj2[v].add(w); adj2[w].add(v)
+
+    for k in [1, 2, 3]:
+        has_vc = any(
+            all(u in S or v in S for u, v in edges)
+            for S in itertools.combinations(range(n), k)
+        )
+        has_ds = any(
+            all((v in D) or any(nb in D for nb in adj2[v]) for v in V2)
+            for D in itertools.combinations(V2, k)
+        )
+        assert has_vc == has_ds
+
+if __name__ == "__main__":
+    verify_vc_to_dominating_set()
+```
 
 ---
 
@@ -249,6 +445,38 @@ Without loss of generality, let $T \in B$ (designating $B$ as "False" and $A$ as
   - $K_j$ cannot be entirely in $A$, because $T \in B$.
   - For $K_j$ not to be entirely in $B$, at least one element of $\{l_{j,1}, l_{j,2}, l_{j,3}\}$ must belong to $A$ (i.e., must be True).
 Thus, $S$ can be split if and only if $\Phi$ is satisfiable. $\blacksquare$
+
+```python
+import itertools
+
+def verify_3sat_to_set_splitting() -> None:
+    def check_equiv(n_vars: int, clauses: list[tuple[int, int, int]]) -> None:
+        sat = any(
+            all(
+                any((assign[abs(l) - 1] if l > 0 else not assign[abs(l) - 1]) for l in cl)
+                for cl in clauses
+            )
+            for assign in itertools.product([False, True], repeat=n_vars)
+        )
+        elems = [l for i in range(1, n_vars + 1) for l in (i, -i)] + ["T"]
+        subsets = [{i, -i} for i in range(1, n_vars + 1)] + [{a, b, c, "T"} for a, b, c in clauses]
+        # Fix "T" in B without loss of generality
+        other = [e for e in elems if e != "T"]
+        split_ok = False
+        for bits in itertools.product([0, 1], repeat=len(other)):
+            A = {e for e, b in zip(other, bits) if b == 1}
+            B = set(elems) - A
+            if all(not (sub <= A or sub <= B) for sub in subsets):
+                split_ok = True
+                break
+        assert sat == split_ok
+
+    check_equiv(3, [(1, 2, 3), (-1, -2, 3), (-1, 2, -3)])  # satisfiable
+    check_equiv(2, [(1, 1, 2), (1, 1, -2), (-1, -1, 2), (-1, -1, -2)])  # unsatisfiable
+
+if __name__ == "__main__":
+    verify_3sat_to_set_splitting()
+```
 
 ---
 
@@ -305,6 +533,26 @@ An algorithm is polynomial-time only if its runtime is polynomial in the *bit le
 If Subset Sum were strongly NP-complete, it would remain NP-complete even when all numbers are encoded in unary ($1^W$). In unary, the input length is $N \ge W$, so $W \le N$.
 The dynamic program would then run in $O(n W) \le O(n N) \le O(N^2)$ time, which is polynomial in the input size.
 Solving an NP-complete problem in true polynomial time would prove $\mathbf{P} = \mathbf{NP}$.
+
+```python
+def verify_subset_sum_pseudo_poly_dp() -> None:
+    S = [3, 34, 4, 12, 5, 2]
+    for W, expected in [(9, True), (30, False), (15, True)]:
+        dp = [False] * (W + 1)
+        dp[0] = True
+        for val in S:
+            for s in range(W, val - 1, -1):
+                if dp[s - val]:
+                    dp[s] = True
+        brute = any(
+            sum(S[i] for i in range(len(S)) if (mask >> i) & 1) == W
+            for mask in range(1 << len(S))
+        )
+        assert dp[W] == brute == expected
+
+if __name__ == "__main__":
+    verify_subset_sum_pseudo_poly_dp()
+```
 
 #### 3. Implication for 3-Partition
 Because 3-Partition is strongly NP-complete, it cannot be solved in pseudo-polynomial time $O(\text{poly}(n, B))$ unless $\mathbf{P} = \mathbf{NP}$. Any pseudo-polynomial dynamic program would automatically become a true polynomial-time algorithm under unary encoding. $\blacksquare$

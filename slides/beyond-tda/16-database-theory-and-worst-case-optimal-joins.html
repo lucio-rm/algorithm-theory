@@ -102,6 +102,31 @@
                   For a <span class="math">k</span>-clique query <span class="math">K<sub>k</sub></span>, binary joins degrade to <span class="math">&Omega;(N<sup>k&minus;1</sup>)</span> while WCOJ meets the tight <span class="math">O(N<sup>k/2</sup> log N)</span> AGM bound.
                 </p>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Two-Star Binary Join Blowup vs Tight N^(3/2) Triangle Bound">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="16" width="235" height="132" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="34" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Two-Star Instance (|Q_&Delta;| = 0)</text>
+                  <circle cx="137" cy="82" r="14" fill="var(--svg-bg)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="137" y="86" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">b=0</text>
+                  <line x1="65" y1="54" x2="124" y2="75" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="65" y1="82" x2="123" y2="82" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="65" y1="110" x2="124" y2="89" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="150" y1="75" x2="210" y2="54" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="151" y1="82" x2="210" y2="82" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="150" y1="89" x2="210" y2="110" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="85" y="130" text-anchor="middle" fill="var(--accent-primary)" font-size="8.5">N edges R</text>
+                  <text x="190" y="130" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">N edges S</text>
+
+                  <rect x="275" y="16" width="245" height="132" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="34" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Binary Join vs. WCOJ Runtime</text>
+                  <text x="397" y="64" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">(R &bowtie; S) &bowtie; T: &Theta;(N&sup2;) wedges!</text>
+                  <text x="397" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Leapfrog Triejoin: O(N^{3/2} log N)</text>
+                  <text x="397" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Checks T(A, C) simultaneously</text>
+                  <text x="397" y="133" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Zero N&sup2; intermediate table!</text>
+                </svg>
+                <div class="diagram-caption">Figure 16.0: Adversarial two-star instance triggering quadratic intermediate blowup in binary plans.</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -157,6 +182,30 @@
                 <p>
                   For <span class="math">H<sub>&Delta;</sub></span> with edges <span class="math">{A,B}, {B,C}, {A,C}</span>, setting <span class="math">x<sub>AB</sub> = x<sub>BC</sub> = x<sub>AC</sub> = 1/2</span> covers every vertex with sum <span class="math">1/2 + 1/2 = 1</span>, giving <span class="math">&rho;<sup>*</sup>(H<sub>&Delta;</sub>) = 3/2</span>.
                 </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Integral vs Fractional Edge Cover on Triangle Hypergraph">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <circle cx="135" cy="36" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="135" y="40" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">A</text>
+                  <circle cx="65" cy="126" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="65" y="130" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">B</text>
+                  <circle cx="205" cy="126" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="205" y="130" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">C</text>
+                  <line x1="124" y1="49" x2="76" y2="113" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <line x1="81" y1="126" x2="189" y2="126" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <line x1="146" y1="49" x2="194" y2="113" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <text x="80" y="75" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">x=1/2</text>
+                  <text x="192" y="75" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">x=1/2</text>
+                  <text x="135" y="144" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">x=1/2</text>
+
+                  <rect x="255" y="20" width="265" height="125" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="387" y="42" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Shearer &amp; Fractional Cover</text>
+                  <text x="387" y="68" text-anchor="middle" fill="var(--text-primary)" font-size="9">Integral cover &rho;(H_&Delta;) = 2 &rarr; N&sup2;</text>
+                  <text x="387" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Fractional &rho;*(H_&Delta;) = 3/2 &rarr; N^{3/2}</text>
+                  <text x="387" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">H(A,B,C) &le; &frac12;H(A,B) + &frac12;H(B,C) + &frac12;H(A,C)</text>
+                </svg>
+                <div class="diagram-caption">Figure 16.1b: Fractional edge weights 1/2 on each relation edge lower the triangle bound from N&sup2; to N^{3/2}.</div>
               </div>
             </div>
           </div>
@@ -374,7 +423,7 @@ def leapfrog_search(iterators):
               <div class="card">
                 <h3>Verified Module Path</h3>
                 <p>
-                  Implemented in <code>03-beyond-tda/branches/worst_case_optimal_joins.py</code> with Dual Simplex AGM bound solver <code>compute_agm_bound()</code>.
+                  Implemented in <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py</code> with Dual Simplex AGM bound solver <code>compute_agm_bound()</code>.
                 </p>
               </div>
             </div>
@@ -620,6 +669,28 @@ def leapfrog_search(iterators):
                   Aggregates (<span class="math">COUNT, SUM</span>) and ridge regression over joins run directly on <span class="math">O(N)</span> factorized representations without ever materializing <span class="math">O(N<sup>k</sup>)</span> flat tuples.
                 </p>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Flat N^2 Cartesian Skew vs O(N) Factorized F-Tree">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Flat Tuple Listing: &Omega;(N&sup2;)</text>
+                  <text x="137" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">(a=0, b_1, c_1), (a=0, b_1, c_2)...</text>
+                  <text x="137" y="84" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">(a=0, b_2, c_1), (a=0, b_2, c_2)...</text>
+                  <text x="137" y="114" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Redundant Cartesian product</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Factorized F-Tree: O(N)</text>
+                  <circle cx="397" cy="64" r="14" fill="var(--svg-bg)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <text x="397" y="68" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">a=0</text>
+                  <line x1="386" y1="75" x2="342" y2="104" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="408" y1="75" x2="452" y2="104" stroke="var(--accent-teal)" stroke-width="2" />
+                  <rect x="295" y="104" width="94" height="26" rx="7" fill="var(--svg-bg)" stroke="var(--accent-teal)" />
+                  <text x="342" y="121" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">{b_1..b_N}</text>
+                  <rect x="405" y="104" width="94" height="26" rx="7" fill="var(--svg-bg)" stroke="var(--accent-teal)" />
+                  <text x="452" y="121" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">{c_1..c_N}</text>
+                </svg>
+                <div class="diagram-caption">Figure 16.3: Factorized F-trees compress Cartesian skew from &Omega;(N&sup2;) down to O(N).</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -850,8 +921,8 @@ def leapfrog_search(iterators):
               <div class="card">
                 <h3>Workspace &amp; Verification Files</h3>
                 <ul style="font-size:0.87rem;">
-                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins.md</code></li>
-                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/worst_case_optimal_joins.py</code></li>
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/README.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py</code></li>
                   <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/exercises/</code></li>
                   <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.16-database-theory-and-worst-case-optimal-joins.md</code></li>
                 </ul>
@@ -866,7 +937,7 @@ def leapfrog_search(iterators):
             </div>
           </div>
           <aside class="notes">
-            Run python3 03-beyond-tda/branches/worst_case_optimal_joins.py to observe Leapfrog Triejoin and the Dual Simplex AGM solver executing on the triangle query locally.
+            Run python3 03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py to observe Leapfrog Triejoin and the Dual Simplex AGM solver executing on the triangle query locally.
           </aside>
         </section>
 

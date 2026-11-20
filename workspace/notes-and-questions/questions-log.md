@@ -498,7 +498,7 @@ Every question follows a standardized 5-level pedagogical progression designed t
 
 #### [Q-018] Algorithmic Game Theory: PPAD-Completeness and Lemke-Howson Paths
 - **Date**: 2026-11-06
-- **Context**: [`03-beyond-tda/branches/01-economics-and-algorithmic-game-theory.md`](../../03-beyond-tda/branches/01-economics-and-algorithmic-game-theory.md)
+- **Context**: [`03-beyond-tda/branches/02-algorithmic-game-theory/`](../../03-beyond-tda/branches/02-algorithmic-game-theory/README.md)
 - **Question**: Why cannot the problem of computing a Nash equilibrium in a two-player general-sum bimatrix game be NP-complete unless $\mathbf{NP} = \mathbf{co\text{-}NP}$, and how does the Lemke-Howson algorithm define the complexity class PPAD?
 - **Student Intuition & Trap**: Students assume that because finding a Nash equilibrium is computationally hard, it must be NP-complete. They overlook that decision problems in NP may have empty solution sets, whereas Nash's Theorem (1950) guarantees that *every* finite game has at least one Nash equilibrium.
 - **Progressive Mathematical Derivation**:
@@ -528,7 +528,7 @@ Every question follows a standardized 5-level pedagogical progression designed t
 
 #### [Q-019] Quantum Computation: The BBBV $\Omega(\sqrt{N})$ Query Lower Bound
 - **Date**: 2026-11-06
-- **Context**: [`03-beyond-tda/branches/03-physics-and-quantum-computation.md`](../../03-beyond-tda/branches/03-physics-and-quantum-computation.md)
+- **Context**: [`03-beyond-tda/branches/04-quantum-computation-and-information/`](../../03-beyond-tda/branches/04-quantum-computation-and-information/README.md)
 - **Question**: Why can Grover's quantum search algorithm achieve a quadratic speedup $O(\sqrt{N})$ for unstructured database search, but provably cannot achieve an exponential speedup $O(\operatorname{poly} \log N)$?
 - **Student Intuition & Trap**: Students often believe that quantum computers evaluate all $2^n$ inputs simultaneously in superposition, and thus should solve brute-force search in $O(1)$ or $O(n)$ steps. They forget that measurement collapses the state vector, destroying unamplified amplitudes.
 - **Progressive Mathematical Derivation**:

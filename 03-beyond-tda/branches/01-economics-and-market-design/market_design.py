@@ -9,8 +9,10 @@ Pure Python 3 implementation with zero external dependencies.
 """
 
 from __future__ import annotations
+from dataclasses import dataclass
+from fractions import Fraction
 import math
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 
 class FisherMarket:
@@ -458,5 +460,112 @@ def run_tests() -> None:
     print("All market design algorithms, Fisher markets, and EF1 tests passed successfully!")
 
 
+class ParticipatoryBudgetingMES:
+    """
+    Exact-rational Method of Equal Shares (MES) for Participatory Budgeting
+    (Peters, Pierczynski, and Skowron, NeurIPS 2021) with EJR-1 certification.
+    """
+
+    @staticmethod
+    def run_mes(
+        costs: Sequence[int],
+        utilities: Sequence[Sequence[int]],
+        budget: int,
+    ) -> Tuple[List[int], List[Fraction]]:
+        """
+        Executes Method of Equal Shares over exact Fractions.
+        Returns `(selected_project_indices, remaining_voter_budgets)`.
+        """
+        n_voters = len(utilities)
+        n_projects = len(costs)
+        b = [Fraction(budget, n_voters) for _ in range(n_voters)]
+        remaining = set(range(n_projects))
+        selected: List[int] = []
+
+        while remaining:
+            best_p: Optional[int] = None
+            best_rho: Optional[Fraction] = None
+            for p in sorted(remaining):
+                c_p = Fraction(costs[p])
+                supporters = [(b[i] / utilities[i][p], i) for i in range(n_voters) if utilities[i][p] > 0]
+                if sum(b[i] for _, i in supporters) < c_p:
+                    continue
+                supporters.sort(key=lambda item: item[0])
+                active_w = sum(Fraction(utilities[i][p]) for _, i in supporters)
+                capped = Fraction(0)
+                rho_p: Optional[Fraction] = None
+                for thresh, i in supporters:
+                    if capped + thresh * active_w >= c_p:
+                        rho_p = (c_p - capped) / active_w
+                        break
+                    capped += b[i]
+                    active_w -= Fraction(utilities[i][p])
+                if rho_p is not None and (best_rho is None or rho_p < best_rho):
+                    best_rho = rho_p
+                    best_p = p
+
+            if best_p is None or best_rho is None:
+                break
+            selected.append(best_p)
+            remaining.remove(best_p)
+            for i in range(n_voters):
+                if utilities[i][best_p] > 0:
+                    pay = min(b[i], best_rho * utilities[i][best_p])
+                    b[i] -= pay
+
+        return selected, b
+
+    @staticmethod
+    def verify_ejr_1_approval(
+        costs: Sequence[int],
+        approvals: Sequence[Sequence[int]],
+        budget: int,
+        selected: Sequence[int],
+    ) -> bool:
+        """
+        Exhaustively verifies Extended Justified Representation up to one project (EJR-1)
+        for small-to-medium approval PB instances (|C| <= 14).
+        """
+        n_voters = len(approvals)
+        n_projects = len(costs)
+        sel_set = set(selected)
+        if sum(costs[p] for p in selected) > budget:
+            return False
+
+        for mask in range(1, 1 << n_projects):
+            T = [p for p in range(n_projects) if (mask >> p) & 1]
+            cost_T = sum(costs[p] for p in T)
+            cohesive_S = [i for i in range(n_voters) if all(approvals[i][p] > 0 for p in T)]
+            if cost_T <= Fraction(len(cohesive_S) * budget, n_voters):
+                satisfied = any(
+                    sum(1 for p in sel_set if approvals[i][p] > 0) >= len(T) - 1
+                    for i in cohesive_S
+                )
+                if not satisfied:
+                    return False
+        return True
+
+
+def _run_mes_tests() -> None:
+    # 10 voters, budget 100, 4 projects:
+    # Voters 0..5 (60%) approve {0, 1} (costs 30, 30); Voters 6..9 (40%) approve {2, 3} (costs 40, 50)
+    costs = [30, 30, 40, 50]
+    approvals = [[1, 1, 0, 0] for _ in range(6)] + [[0, 0, 1, 1] for _ in range(4)]
+    selected, rem = ParticipatoryBudgetingMES.run_mes(costs, approvals, budget=100)
+    assert set(selected) == {0, 1, 2}, f"Expected proportional outcome {{0, 1, 2}}, got {selected}"
+    assert sum(rem) == Fraction(0)
+    assert ParticipatoryBudgetingMES.verify_ejr_1_approval(costs, approvals, 100, selected)
+
+    # Anti-majority test: 6 voters approve costly {0} (cost 70), 4 voters approve {1, 2} (costs 20, 20)
+    # 6 voters' equal share is 60 < 70, while 4 voters own 40 >= 20+20 -> MES funds {1, 2}!
+    costs2 = [70, 20, 20]
+    approvals2 = [[1, 0, 0] for _ in range(6)] + [[0, 1, 1] for _ in range(4)]
+    sel2, _ = ParticipatoryBudgetingMES.run_mes(costs2, approvals2, budget=100)
+    assert set(sel2) == {1, 2}, f"Expected minority-protected {{1, 2}}, got {sel2}"
+    assert ParticipatoryBudgetingMES.verify_ejr_1_approval(costs2, approvals2, 100, sel2)
+    print("Participatory Budgeting MES and EJR-1 verification PASSED!")
+
+
 if __name__ == "__main__":
     run_tests()
+    _run_mes_tests()

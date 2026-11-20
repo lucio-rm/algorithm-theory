@@ -105,6 +105,34 @@
                   Regression and rank-<span class="math">k</span> approximation collapse from <span class="math">&Theta;(m n<sup>2</sup>)</span> down to input-sparsity time <span class="math">O(nnz(A) + poly(k / &epsilon;))</span> in 1&ndash;2 streaming passes.
                 </p>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 190" role="img" aria-label="Classical mn2 Wall vs O(nnz(A)) Sketching Pipeline">
+                  <rect x="5" y="5" width="530" height="180" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="14" width="145" height="62" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="92" y="36" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">Sparse A (m &times; n)</text>
+                  <text x="92" y="54" text-anchor="middle" fill="var(--text-secondary)" font-size="9">nnz(A) &ll; m &middot; n</text>
+
+                  <line x1="165" y1="45" x2="205" y2="45" stroke="var(--accent-teal)" stroke-width="2.2" />
+                  <polygon points="201,41 209,45 201,49" fill="var(--accent-teal)" />
+
+                  <rect x="209" y="14" width="135" height="62" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="276" y="36" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">CountSketch S</text>
+                  <text x="276" y="54" text-anchor="middle" fill="var(--text-secondary)" font-size="9">1 hash/nnz &rarr; O(nnz)</text>
+
+                  <line x1="344" y1="45" x2="384" y2="45" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                  <polygon points="380,41 388,45 380,49" fill="var(--accent-emerald)" />
+
+                  <rect x="388" y="14" width="132" height="62" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="454" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Tiny SA (k &times; n)</text>
+                  <text x="454" y="54" text-anchor="middle" fill="var(--text-secondary)" font-size="9">QR/SVD in poly(k/&epsilon;)</text>
+
+                  <rect x="20" y="96" width="500" height="74" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.3" />
+                  <text x="270" y="116" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Classical QR/SVD: &Theta;(m n&sup2;) flops + dense Householder fill-in</text>
+                  <text x="270" y="138" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Sketch-and-Solve: O(nnz(A) + d&sup3;/&epsilon;&sup2;) in 1 streaming pass!</text>
+                  <text x="270" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">(1 &plusmn; &epsilon;) spectral guarantee across all vectors in range(A)</text>
+                </svg>
+                <div class="diagram-caption">Figure 15.0: Input-sparsity sketch compression vs. dense classical factorization.</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -154,9 +182,26 @@
                 <p>
                   <strong>JL Lemma (1984):</strong> <span class="math">N</span> points in <span class="math">&#x211D;<sup>d</sup></span> embed into <span class="math">k = O(&epsilon;<sup>&minus;2</sup> ln N)</span> dimensions preserving pairwise squared distances within <span class="math">(1 &plusmn; &epsilon;)</span>.
                 </p>
-                <p style="margin-top:0.35rem;">
+                <p>
                   <strong>Hanson-Wright:</strong> Sub-Gaussian quadratic forms <span class="math">X<sup>T</sup> M X</span> concentrate exponentially with tails controlled by <span class="math">&#x2225;M&#x2225;<sub>F</sub></span> and <span class="math">&#x2225;M&#x2225;<sub>2</sub></span>.
                 </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Epsilon Net Covering Unit Sphere of W for OSE Proof">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <circle cx="115" cy="82" r="56" fill="rgba(96, 165, 250, 0.12)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <circle cx="78" cy="48" r="4" fill="var(--accent-amber)" /><circle cx="152" cy="48" r="4" fill="var(--accent-amber)" />
+                  <circle cx="62" cy="90" r="4" fill="var(--accent-amber)" /><circle cx="168" cy="90" r="4" fill="var(--accent-amber)" />
+                  <circle cx="115" cy="136" r="4" fill="var(--accent-amber)" /><circle cx="115" cy="26" r="4" fill="var(--accent-amber)" />
+                  <text x="115" y="84" text-anchor="middle" fill="var(--text-primary)" font-size="9.5" font-weight="bold">S^{d-1} &sub; W</text>
+                  <rect x="200" y="20" width="320" height="125" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                  <text x="360" y="42" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Forall-Subspace via &epsilon;-Net Union Bound</text>
+                  <text x="360" y="66" text-anchor="middle" fill="var(--text-primary)" font-size="9">1. Cover unit sphere S^{d-1} with |N| &le; (3/&epsilon;)^d net points</text>
+                  <text x="360" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="9">2. JL holds for all N points w.p. 1 - &delta; if k = O(d log(1/&epsilon;)/&epsilon;&sup2;)</text>
+                  <text x="360" y="110" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">3. Triangle inequality extends to all infinite x &isin; W!</text>
+                  <text x="360" y="130" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Eckart-Young benchmark: ||A - A_k||_F = (&sum;_{j&gt;k} &sigma;_j&sup2;)^{1/2}</text>
+                </svg>
+                <div class="diagram-caption">Figure 15.1b: Discretizing the unit sphere of W into a finite &epsilon;-net to prove OSE norm preservation.</div>
               </div>
             </div>
           </div>
@@ -374,13 +419,13 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
               <div class="card">
                 <h3>Verified Module Path</h3>
                 <p>
-                  Executed in <code>03-beyond-tda/branches/randomized_nla.py</code>: verifies JL distortion, CountSketch, SRHT butterfly transform, and rank-3 SVD relative error <span class="math">&lt; 10<sup>&minus;4</sup></span>.
+                  Executed in <code>03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py</code>: verifies JL distortion, CountSketch, SRHT butterfly transform, and rank-3 SVD relative error <span class="math">&lt; 10<sup>&minus;4</sup></span>.
                 </p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            This snippet reflects the actual pure Python 3 module in 03-beyond-tda/branches/randomized_nla.py. Notice how CountSketch avoids allocating a dense projection matrix and how Jacobi rotations compute the small SVD without NumPy.
+            This snippet reflects the actual pure Python 3 module in 03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py. Notice how CountSketch avoids allocating a dense projection matrix and how Jacobi rotations compute the small SVD without NumPy.
           </aside>
         </section>
 
@@ -631,6 +676,32 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
                   For any rank-<span class="math">k</span> orthonormal right basis <span class="math">V<sub>k</sub> &isin; &#x211D;<sup>n &times; k</sup></span>, the column leverage scores satisfy <span class="math">&sum;<sub>j=1</sub><sup>n</sup> &ell;<sub>j</sub> = &#x2225;V<sub>k</sub>&#x2225;<sub>F</sub><sup>2</sup> = Tr(V<sub>k</sub><sup>T</sup> V<sub>k</sub>) = k</span>, giving valid importance probabilities <span class="math">p<sub>j</sub> = &ell;<sub>j</sub> / k</span>.
                 </p>
               </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Uniform Sampling Missing Spike vs Leverage Score Importance Sampling">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Uniform Sampling Misses Spike</text>
+                  <rect x="42" y="54" width="16" height="68" fill="var(--accent-rose)" />
+                  <rect x="72" y="116" width="16" height="6" fill="var(--text-muted)" />
+                  <rect x="102" y="116" width="16" height="6" fill="var(--text-muted)" />
+                  <rect x="132" y="116" width="16" height="6" fill="var(--text-muted)" />
+                  <rect x="162" y="116" width="16" height="6" fill="var(--text-muted)" />
+                  <rect x="192" y="116" width="16" height="6" fill="var(--text-muted)" />
+                  <text x="137" y="138" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5">Miss prob 1 - k/n &rarr; 100% error!</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Leverage Sampling p_j = ||(V_k)_j||&sup2;/k</text>
+                  <rect x="305" y="54" width="20" height="68" fill="var(--accent-emerald)" />
+                  <text x="315" y="49" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">p=1</text>
+                  <rect x="345" y="112" width="16" height="10" fill="var(--accent-teal)" />
+                  <rect x="375" y="112" width="16" height="10" fill="var(--accent-teal)" />
+                  <rect x="405" y="112" width="16" height="10" fill="var(--accent-teal)" />
+                  <rect x="435" y="112" width="16" height="10" fill="var(--accent-teal)" />
+                  <rect x="465" y="112" width="16" height="10" fill="var(--accent-teal)" />
+                  <text x="397" y="138" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5">Captures heavy spikes deterministically</text>
+                </svg>
+                <div class="diagram-caption">Figure 15.3: High-coherence spike matrices defeat uniform sampling, whereas leverage-score probabilities capture critical columns.</div>
+              </div>
             </div>
           </div>
           <aside class="notes">
@@ -861,8 +932,8 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
               <div class="card">
                 <h3>Workspace &amp; Verification Files</h3>
                 <ul style="font-size:0.87rem;">
-                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/15-randomized-numerical-linear-algebra.md</code></li>
-                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/randomized_nla.py</code></li>
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/15-randomized-numerical-linear-algebra/README.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py</code></li>
                   <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/15-randomized-numerical-linear-algebra/exercises/</code></li>
                   <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.15-randomized-numerical-linear-algebra.md</code></li>
                 </ul>
@@ -877,7 +948,7 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
             </div>
           </div>
           <aside class="notes">
-            Congratulations on completing Branch 15: Randomized Numerical Linear Algebra. Run python3 03-beyond-tda/branches/randomized_nla.py to verify every algorithm locally before solving the Level 0-6 exercises.
+            Congratulations on completing Branch 15: Randomized Numerical Linear Algebra. Run python3 03-beyond-tda/branches/15-randomized-numerical-linear-algebra/randomized_linear_algebra.py to verify every algorithm locally before solving the Level 0-6 exercises.
           </aside>
         </section>
 

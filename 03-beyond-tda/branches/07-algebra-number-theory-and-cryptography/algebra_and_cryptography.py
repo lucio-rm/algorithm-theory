@@ -17,10 +17,11 @@ Adheres strictly to AGENTS.md rules: pure standard library, exact rational arith
 zero floating-point drift, full type annotations, verified self-tests.
 """
 
+from dataclasses import dataclass
 from fractions import Fraction
 import math
 import random
-from typing import List, Tuple, Union
+from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 
 VectorQ = List[Fraction]
@@ -462,3 +463,363 @@ if __name__ == "__main__":
     print(f"[PASS] LWE Toy Cryptosystem encrypted and decrypted bitstring {test_bits} with 100% fidelity.")
 
     print("All Algebra & Cryptography self-tests PASSED successfully!")
+
+
+# ==============================================================================
+# 6. Groebner Bases (Buchberger), Cantor-Zassenhaus EDF, & FIPS 203 ML-KEM NTT
+# ==============================================================================
+
+Monomial = Tuple[int, ...]
+RationalPoly = Dict[Monomial, Fraction]
+
+
+def _monomial_key(m: Monomial, order: str = "grevlex") -> Tuple[int, ...]:
+    if order == "lex":
+        return m
+    if order == "grevlex":
+        # Larger total degree first; ties broken by smaller exponent from right (revlex)
+        return (sum(m),) + tuple(-x for x in reversed(m))
+    raise ValueError(f"Unsupported monomial order: {order}")
+
+
+def _poly_clean(p: RationalPoly) -> RationalPoly:
+    return {m: c for m, c in p.items() if c != 0}
+
+
+def _leading_term(p: RationalPoly, order: str = "grevlex") -> Tuple[Monomial, Fraction]:
+    lm = max(p.keys(), key=lambda m: _monomial_key(m, order))
+    return lm, p[lm]
+
+
+def _poly_add_scaled(
+    p: RationalPoly, q: RationalPoly, scalar: Fraction, shift: Monomial
+) -> RationalPoly:
+    res = dict(p)
+    for m, c in q.items():
+        nm = tuple(a + b for a, b in zip(m, shift))
+        res[nm] = res.get(nm, Fraction(0)) + scalar * c
+        if res[nm] == 0:
+            del res[nm]
+    return res
+
+
+def poly_reduce(
+    f: RationalPoly, basis: Sequence[RationalPoly], order: str = "grevlex"
+) -> RationalPoly:
+    """Multivariate polynomial division algorithm returning remainder modulo `basis`."""
+    p = _poly_clean(f)
+    rem: RationalPoly = {}
+    while p:
+        lm_p, lc_p = _leading_term(p, order)
+        reduced = False
+        for g in basis:
+            if not g:
+                continue
+            lm_g, lc_g = _leading_term(g, order)
+            if all(a >= b for a, b in zip(lm_p, lm_g)):
+                shift = tuple(a - b for a, b in zip(lm_p, lm_g))
+                p = _poly_add_scaled(p, g, -lc_p / lc_g, shift)
+                reduced = True
+                break
+        if not reduced:
+            rem[lm_p] = rem.get(lm_p, Fraction(0)) + lc_p
+            del p[lm_p]
+    return _poly_clean(rem)
+
+
+def s_polynomial(
+    f: RationalPoly, g: RationalPoly, order: str = "grevlex"
+) -> RationalPoly:
+    """Computes Buchberger's S-polynomial S(f, g)."""
+    lm_f, lc_f = _leading_term(f, order)
+    lm_g, lc_g = _leading_term(g, order)
+    gamma = tuple(max(a, b) for a, b in zip(lm_f, lm_g))
+    shift_f = tuple(c - a for a, c in zip(lm_f, gamma))
+    shift_g = tuple(c - b for b, c in zip(lm_g, gamma))
+    zero = (0,) * len(gamma)
+    term_f = _poly_add_scaled({}, f, Fraction(1) / lc_f, shift_f)
+    return _poly_add_scaled(term_f, g, -Fraction(1) / lc_g, shift_g)
+
+
+def buchberger_groebner_basis(
+    generators: Sequence[RationalPoly], order: str = "grevlex"
+) -> List[RationalPoly]:
+    """
+    Computes a monic Groebner basis satisfying Buchberger's S-polynomial criterion.
+    """
+    G: List[RationalPoly] = []
+    for g in generators:
+        cg = _poly_clean(g)
+        if cg:
+            _, lc = _leading_term(cg, order)
+            G.append({m: c / lc for m, c in cg.items()})
+
+    pairs = [(i, j) for i in range(len(G)) for j in range(i + 1, len(G))]
+    while pairs:
+        i, j = pairs.pop(0)
+        rem = poly_reduce(s_polynomial(G[i], G[j], order), G, order)
+        if rem:
+            _, lc = _leading_term(rem, order)
+            norm_rem = {m: c / lc for m, c in rem.items()}
+            idx = len(G)
+            G.append(norm_rem)
+            for k in range(idx):
+                pairs.append((k, idx))
+    return G
+
+
+def _fp_trim(a: List[int], p: int) -> List[int]:
+    res = [c % p for c in a]
+    while res and res[-1] == 0:
+        res.pop()
+    return res
+
+
+def _fp_poly_mul(a: List[int], b: List[int], p: int) -> List[int]:
+    if not a or not b:
+        return []
+    out = [0] * (len(a) + len(b) - 1)
+    for i, ca in enumerate(a):
+        for j, cb in enumerate(b):
+            out[i + j] = (out[i + j] + ca * cb) % p
+    return _fp_trim(out, p)
+
+
+def _fp_poly_divmod(a: List[int], b: List[int], p: int) -> Tuple[List[int], List[int]]:
+    r = _fp_trim(a, p)
+    b = _fp_trim(b, p)
+    if not b:
+        raise ZeroDivisionError("Division by zero polynomial")
+    deg_b = len(b) - 1
+    inv_lb = pow(b[-1], p - 2, p)
+    q = [0] * max(0, len(r) - deg_b)
+    while len(r) - 1 >= deg_b and r:
+        shift = (len(r) - 1) - deg_b
+        coeff = (r[-1] * inv_lb) % p
+        q[shift] = coeff
+        for i in range(deg_b + 1):
+            r[shift + i] = (r[shift + i] - coeff * b[i]) % p
+        r = _fp_trim(r, p)
+    return _fp_trim(q, p), r
+
+
+def _fp_poly_gcd(a: List[int], b: List[int], p: int) -> List[int]:
+    a, b = _fp_trim(a, p), _fp_trim(b, p)
+    while b:
+        _, r = _fp_poly_divmod(a, b, p)
+        a, b = b, r
+    if a:
+        inv_l = pow(a[-1], p - 2, p)
+        a = [(c * inv_l) % p for c in a]
+    return a
+
+
+def _fp_poly_powmod(base: List[int], exp: int, mod: List[int], p: int) -> List[int]:
+    res = [1]
+    cur = _fp_poly_divmod(base, mod, p)[1]
+    e = exp
+    while e > 0:
+        if e & 1:
+            res = _fp_poly_divmod(_fp_poly_mul(res, cur, p), mod, p)[1]
+        cur = _fp_poly_divmod(_fp_poly_mul(cur, cur, p), mod, p)[1]
+        e >>= 1
+    return res
+
+
+def cantor_zassenhaus_edf(
+    f: List[int], d: int, p: int, rng: Optional[random.Random] = None
+) -> List[List[int]]:
+    """
+    Cantor-Zassenhaus Equal-Degree Factorization (1981) over F_p[X] (p odd).
+    Splits squarefree monic `f` into its irreducible degree-d factors.
+    """
+    if p <= 2:
+        raise ValueError("Cantor-Zassenhaus requires odd prime p")
+    rng = rng or random.Random(2026)
+    f = _fp_trim(f, p)
+    if not f:
+        return []
+    inv_l = pow(f[-1], p - 2, p)
+    f = [(c * inv_l) % p for c in f]
+    if len(f) - 1 == d:
+        return [f]
+
+    factors: List[List[int]] = []
+    stack = [f]
+    exp = (p**d - 1) // 2
+    while stack:
+        cur = stack.pop()
+        deg = len(cur) - 1
+        if deg == d:
+            factors.append(cur)
+            continue
+        while True:
+            a = [rng.randrange(p) for _ in range(deg)]
+            a = _fp_trim(a, p)
+            if not a:
+                continue
+            g = _fp_poly_gcd(cur, a, p)
+            if 0 < len(g) - 1 < deg:
+                q, _ = _fp_poly_divmod(cur, g, p)
+                stack.extend([g, q])
+                break
+            ap = _fp_poly_powmod(a, exp, cur, p)
+            # Compute a^{(p^d - 1)/2} - 1 mod cur
+            ap_minus_1 = list(ap) if ap else [0]
+            ap_minus_1[0] = (ap_minus_1[0] - 1) % p
+            g2 = _fp_poly_gcd(cur, ap_minus_1, p)
+            if 0 < len(g2) - 1 < deg:
+                q2, _ = _fp_poly_divmod(cur, g2, p)
+                stack.extend([g2, q2])
+                break
+    return sorted(factors, key=lambda poly: tuple(reversed(poly)))
+
+
+@dataclass(frozen=True)
+class MLKEMParams:
+    """NIST FIPS 203 ML-KEM (Module-LWE over Z_3329[X]/(X^256 + 1)) parameters."""
+
+    name: str
+    n: int
+    q: int
+    k: int
+    eta1: int
+    eta2: int
+    du: int
+    dv: int
+
+
+MLKEM_512 = MLKEMParams("ML-KEM-512", n=256, q=3329, k=2, eta1=3, eta2=2, du=10, dv=4)
+MLKEM_768 = MLKEMParams("ML-KEM-768", n=256, q=3329, k=3, eta1=2, eta2=2, du=11, dv=5)
+MLKEM_1024 = MLKEMParams("ML-KEM-1024", n=256, q=3329, k=4, eta1=2, eta2=2, du=11, dv=5)
+
+
+class MLKEMIncompleteNTT:
+    """
+    FIPS 203 7-layer Incomplete NTT over R_q = Z_3329[X]/(X^256 + 1).
+    Since 3329 - 1 = 13 * 256, Z_3329^x has primitive 256th root zeta = 17
+    (no 512th root), factoring X^256 + 1 into 128 quadratic blocks X^2 - zeta^{2*br7(i)+1}.
+    """
+
+    Q = 3329
+    N = 256
+    ZETA = 17
+
+    @staticmethod
+    def bit_rev_7(x: int) -> int:
+        r = 0
+        for _ in range(7):
+            r = (r << 1) | (x & 1)
+            x >>= 1
+        return r
+
+    @classmethod
+    def zetas(cls) -> List[int]:
+        return [pow(cls.ZETA, cls.bit_rev_7(i), cls.Q) for i in range(128)]
+
+    @classmethod
+    def ntt(cls, f: Sequence[int]) -> List[int]:
+        if len(f) != cls.N:
+            raise ValueError(f"Expected degree < {cls.N}")
+        a = [x % cls.Q for x in f]
+        zs = cls.zetas()
+        k = 1
+        length = 128
+        while length >= 2:
+            start = 0
+            while start < cls.N:
+                zeta = zs[k]
+                k += 1
+                for j in range(start, start + length):
+                    t = (zeta * a[j + length]) % cls.Q
+                    a[j + length] = (a[j] - t) % cls.Q
+                    a[j] = (a[j] + t) % cls.Q
+                start += 2 * length
+            length //= 2
+        return a
+
+    @classmethod
+    def inv_ntt(cls, f_hat: Sequence[int]) -> List[int]:
+        if len(f_hat) != cls.N:
+            raise ValueError(f"Expected length {cls.N}")
+        a = [x % cls.Q for x in f_hat]
+        zs = cls.zetas()
+        k = 127
+        length = 2
+        while length <= 128:
+            start = 0
+            while start < cls.N:
+                zeta = zs[k]
+                k -= 1
+                for j in range(start, start + length):
+                    t = a[j]
+                    a[j] = (t + a[j + length]) % cls.Q
+                    a[j + length] = (zeta * (a[j + length] - t)) % cls.Q
+                start += 2 * length
+            length *= 2
+        inv_128 = pow(128, cls.Q - 2, cls.Q)  # 3303 mod 3329
+        return [(x * inv_128) % cls.Q for x in a]
+
+    @classmethod
+    def multiply_ntt(cls, a_hat: Sequence[int], b_hat: Sequence[int]) -> List[int]:
+        """Multiplies 128 quadratic residues modulo X^2 - gamma_i in NTT domain."""
+        zs = cls.zetas()
+        c_hat = [0] * cls.N
+        for i in range(128):
+            gamma = zs[64 + i // 2]
+            if i % 2 == 1:
+                gamma = (-gamma) % cls.Q
+            a0, a1 = a_hat[2 * i], a_hat[2 * i + 1]
+            b0, b1 = b_hat[2 * i], b_hat[2 * i + 1]
+            c_hat[2 * i] = (a0 * b0 + a1 * b1 * gamma) % cls.Q
+            c_hat[2 * i + 1] = (a0 * b1 + a1 * b0) % cls.Q
+        return c_hat
+
+    @classmethod
+    def schoolbook_negacyclic(cls, a: Sequence[int], b: Sequence[int]) -> List[int]:
+        res = [0] * cls.N
+        for i, ca in enumerate(a):
+            for j, cb in enumerate(b):
+                idx = i + j
+                if idx < cls.N:
+                    res[idx] = (res[idx] + ca * cb) % cls.Q
+                else:
+                    res[idx - cls.N] = (res[idx - cls.N] - ca * cb) % cls.Q
+        return res
+
+
+def _run_m1_extensions_tests() -> None:
+    # 1. Buchberger Groebner Basis verification on Cox-Little-O'Shea pair:
+    # g1 = x^3 - 2*x*y, g2 = x^2*y - 2*y^2 + x
+    g1: RationalPoly = {(3, 0): Fraction(1), (1, 1): Fraction(-2)}
+    g2: RationalPoly = {(2, 1): Fraction(1), (0, 2): Fraction(-2), (1, 0): Fraction(1)}
+    gb = buchberger_groebner_basis([g1, g2], order="grevlex")
+    for i in range(len(gb)):
+        for j in range(i + 1, len(gb)):
+            assert poly_reduce(s_polynomial(gb[i], gb[j], "grevlex"), gb, "grevlex") == {}
+
+    # 2. Cantor-Zassenhaus EDF over F_11[X]: (X^2 + 1)(X^2 + X + 4) [both irreducible mod 11]
+    # Check: mod 11, squares are {0,1,3,4,5,9}. x^2+1 has -1=10 (non-square);
+    # x^2+x+4 disc = 1-16=-15=7 (non-square!).
+    f1 = [1, 0, 1]  # 1 + X^2
+    f2 = [4, 1, 1]  # 4 + X + X^2
+    prod = _fp_poly_mul(f1, f2, 11)
+    split = cantor_zassenhaus_edf(prod, d=2, p=11, rng=random.Random(7))
+    assert len(split) == 2 and sorted(split) == sorted([f1, f2]), f"CZ failed: {split}"
+
+    # 3. FIPS 203 ML-KEM 7-layer incomplete NTT identity check
+    assert pow(MLKEMIncompleteNTT.ZETA, 128, MLKEMIncompleteNTT.Q) == MLKEMIncompleteNTT.Q - 1
+    assert pow(MLKEMIncompleteNTT.ZETA, 256, MLKEMIncompleteNTT.Q) == 1
+    rng = random.Random(203)
+    p1 = [rng.randrange(MLKEM_768.q) for _ in range(MLKEM_768.n)]
+    p2 = [rng.randrange(MLKEM_768.q) for _ in range(MLKEM_768.n)]
+    assert MLKEMIncompleteNTT.inv_ntt(MLKEMIncompleteNTT.ntt(p1)) == p1
+    ntt_prod = MLKEMIncompleteNTT.inv_ntt(
+        MLKEMIncompleteNTT.multiply_ntt(MLKEMIncompleteNTT.ntt(p1), MLKEMIncompleteNTT.ntt(p2))
+    )
+    assert ntt_prod == MLKEMIncompleteNTT.schoolbook_negacyclic(p1, p2)
+    print("[PASS] Buchberger Groebner basis, Cantor-Zassenhaus EDF, and FIPS 203 ML-KEM NTT verified.")
+
+
+if __name__ == "__main__":
+    _run_m1_extensions_tests()

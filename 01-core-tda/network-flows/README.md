@@ -2,7 +2,7 @@
 
 **Stage**: `01-core-tda` (Core Theory of Algorithms)  
 **Prerequisites**: [`00.3 Graph Foundations`](../../00-prerequisites/graph-foundations/README.md), [`01.02 Greedy Algorithms`](../greedy/README.md), [`01.05 Linear Programming`](../linear-programming/README.md)  
-**Unlocks**: [`01.07 Reductions & Complexity`](../reductions-and-complexity/README.md), [`02.05 Dynamic & Nearly-Linear-Time Network Flows`](../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md), [`03.01 Algorithmic Game Theory`](../../03-beyond-tda/algorithmic-game-theory/README.md)
+**Unlocks**: [`01.07 Reductions & Complexity`](../reductions-and-complexity/README.md), [`02.05 Dynamic & Nearly-Linear-Time Network Flows`](../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md), [`03.02 Algorithmic Game Theory`](../../03-beyond-tda/branches/02-algorithmic-game-theory/README.md)
 
 ---
 

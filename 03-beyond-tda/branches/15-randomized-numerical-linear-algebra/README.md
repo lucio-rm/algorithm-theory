@@ -1,8 +1,7 @@
 # Branch 15 — Randomized Numerical Linear Algebra (RandNLA)
 
 > **Position in Curriculum**: Stage 03 (Beyond Core TDA) — Branch 15  
-> **Parent Treatise**: [`15-randomized-numerical-linear-algebra.md`](../15-randomized-numerical-linear-algebra.md)  
-> **Primary Companion Module**: [`randomized_nla.py`](randomized_nla.py) (plus standalone variant [`randomized_linear_algebra.py`](randomized_linear_algebra.py))  
+> **Primary Companion Module**: [`randomized_linear_algebra.py`](randomized_linear_algebra.py)  
 > **Exercise Suite**: [`problems.md`](exercises/problems.md) | [`hints.md`](exercises/hints.md) | [`solutions.md`](exercises/solutions.md)  
 > **Solution Workspace**: [`03.15-randomized-numerical-linear-algebra.md`](../../../workspace/my-solutions/03-beyond-tda/03.15-randomized-numerical-linear-algebra.md)  
 > **Sub-Branches**: [01 Sketching & Dimension Reduction](01-sketching-and-dimension-reduction/README.md) | [02 Randomized Low-Rank Approximation](02-randomized-low-rank-approximation/README.md) | [03 Laplacian Systems & Spectral Sparsification](03-laplacian-systems-and-spectral-graph-sparsification/README.md)
@@ -355,7 +354,7 @@ Let $A \in \mathbb{R}^{m \times n}$ with target rank $k$, oversampling $p = O(1)
 
 ## Stage J — Companion Pure Python Implementation Walkthrough
 
-The verified pure Python standard-library module [`randomized_nla.py`](randomized_nla.py) (replicated inside [`15-randomized-numerical-linear-algebra/randomized_nla.py`](randomized_nla.py) alongside the functional script [`randomized_linear_algebra.py`](randomized_linear_algebra.py)) builds every primitive from scratch without NumPy/SciPy:
+The verified pure Python standard-library module [`randomized_linear_algebra.py`](randomized_linear_algebra.py) builds every primitive from scratch without NumPy/SciPy (providing both functional helpers and unified OOP classes):
 
 - **Linear Algebra Core**: `dot_product(u, v)`, `vector_norm(v)`, `matrix_shape(A)`, `transpose(A)`, `matrix_multiply(A, B)`, `matrix_vector_multiply(A, v)`, `frobenius_norm(A)`, `qr_decomposition(A)` (Modified Gram–Schmidt returning thin $(Q, R)$ with zero-pivot tolerance $10^{-14}$), and `jacobi_symmetric_eigen(M)` (iterative Givens/Jacobi sweeps diagonalizing $M = B^T B$ within tolerance).
 - **`JohnsonLindenstrauss(input_dim, target_dim, seed=None)`**: Samples $\Pi_{ij} \sim \mathcal{N}(0, 1/k)$ using `random.gauss(0.0, 1.0 / math.sqrt(k))` (matching Theorem 1 scaling); `.project(v)` and `.project_matrix(X)` map vectors/matrices into $\mathbb{R}^k$, while `.verify_distance_preservation(vectors, eps)` evaluates pairwise relative distortions across all $\binom{N}{2}$ pairs.
@@ -381,7 +380,7 @@ The verified pure Python standard-library module [`randomized_nla.py`](randomize
 
 - **Prerequisites & Core TDA**: Built on linear algebra and probability from [`00-prerequisites/mathematical-foundations`](../../../00-prerequisites/mathematical-foundations/README.md) and concentration/hashing techniques from [`01-core-tda/randomized-algorithms`](../../../01-core-tda/randomized-algorithms/README.md).
 - **Advanced TDA**: Feeds directly into streaming linear sketches ([`02-advanced-tda/streaming-algorithms-and-linear-sketches`](../../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)), metric distortion ([`02-advanced-tda/metric-embeddings-bourgain-and-frt`](../../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)), and nearly-linear electrical-flow/Laplacian solvers ([`02-advanced-tda/dynamic-and-nearly-linear-flows`](../../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md)).
-- **Other Fields**: Connects to Cheeger bounds and spectral layouts ([`spectral-graph-theory-and-geometric-layouts.md`](../../other-fields/spectral-graph-theory-and-geometric-layouts.md)) and acts as an interior-point linear-system engine for Branch 19 ([`19-operations-research-and-combinatorial-optimization.md`](../19-operations-research-and-combinatorial-optimization.md)).
+- **Other Fields**: Connects to Cheeger bounds and spectral layouts ([`spectral-graph-theory-and-geometric-layouts.md`](../../other-fields/spectral-graph-theory-and-geometric-layouts.md)) and acts as an interior-point linear-system engine for Branch 19 ([`19-operations-research-and-combinatorial-optimization/README.md`](../19-operations-research-and-combinatorial-optimization/README.md)).
 
 ---
 
@@ -418,4 +417,4 @@ The verified pure Python standard-library module [`randomized_nla.py`](randomize
 - [ ] Can explain why HMT Theorem 10.5 splits $V^T \Omega = (\Omega_1, \Omega_2)$, why $p \ge 2$ is necessary for $\mathbb{E}[\|\Omega_1^\dagger\|_F^2] = k/(p-1) < \infty$, and how power iteration shrinks tail error via $t \mapsto t^{2q+1}$ convexity.
 - [ ] Can prove Foster's Theorem ($\sum_e w_e R_{\text{eff}}(e) = n - 1$) via orthogonal projector idempotence $\Pi_L^2 = \Pi_L$ and explain why effective-resistance sampling bounds $\|Y_j\|_2 = (n-1)/q$.
 - [ ] Can diagnose high-coherence failure ($e_1 e_1^T$) under uniform sampling and show how SRHT Hoeffding flattening prevents it.
-- [ ] Completed all 7 exercises in [`problems.md`](exercises/problems.md) and verified [`randomized_nla.py`](randomized_nla.py) against exact reference decompositions.
+- [ ] Completed all 7 exercises in [`problems.md`](exercises/problems.md) and verified [`randomized_linear_algebra.py`](randomized_linear_algebra.py) against exact reference decompositions.
