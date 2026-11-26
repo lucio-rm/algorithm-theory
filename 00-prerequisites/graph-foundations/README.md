@@ -36,3 +36,14 @@ This module provides exhaustive theoretical treatments, mathematical proofs, and
 - **Tarjan SCCs** $\longrightarrow$ 2-SAT linear time solver via implication graphs (`01.07`).
 - **Dijkstra & Bellman-Ford** $\longrightarrow$ Johnson's All-Pairs Shortest Path algorithm, Min-Cost Maximum Flow (`01.06`).
 - **Prim & Kruskal MST** $\longrightarrow$ Metric TSP 2-approximation (`01.08`), Steiner Trees, and Gomory-Hu cut trees (`02.08`).
+
+## 4. Mastery Verification Checklist
+
+Before advancing past Module `00.3`, verify every competency below without external notes:
+
+- [ ] **BFS Distance Monotonicity & 2-Coloring**: Prove that BFS visits vertices in non-decreasing shortest-hop distance and decides bipartiteness iff $G$ contains no odd cycle.
+- [ ] **DFS Timestamps & Edge Classification**: Prove the Parenthesis Theorem and White-Path Theorem, classify tree/back/forward/cross edges, and characterize DAGs via absence of back edges.
+- [ ] **Topological Sort & Tarjan SCCs**: Implement both Kahn's algorithm and DFS post-order reversal, and prove Tarjan's low-link stack invariant produces the reverse topological order of the condensation DAG in $O(V + E)$.
+- [ ] **Articulation Points & Bridges**: Derive Hopcroft–Tarjan's `low[v] >= disc[u]` and `low[v] > disc[u]` conditions (plus the root multi-child edge case) for undirected biconnectivity.
+- [ ] **Shortest Paths (Dijkstra vs. Bellman–Ford)**: Prove Dijkstra's settled-vertex cut invariant under $w(e) \ge 0$, construct a negative-edge counterexample where Dijkstra fails, and prove Bellman–Ford's $V$-th pass negative-cycle detection.
+- [ ] **MST Cut & Cycle Properties + Verification**: Prove both MST exchange properties, compare Prim vs. Kruskal complexity, solve all 15 problems in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md), and verify [`python/graph_algorithms.py`](python/graph_algorithms.py).

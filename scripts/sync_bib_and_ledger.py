@@ -1,372 +1,330 @@
 #!/usr/bin/env python3
 """
-Synchronizes docs/bibliography.md and research-ledger/ledger.md with data/references.json (217 entries).
-Ensures:
-- Exact numbering 1..217 across Stage 00..04 tables.
-- All 18 Stage 03 entries and 1 Stage 04 entry added to tables and detailed sections.
-- Bottom appended entries in ledger.md cleaned up.
-- Metrics in headers updated to 217.
+Synchronizes docs/bibliography.md, research-ledger/ledger.md, and
+research-ledger/README.md dynamically with data/references.json and checks
+parity with data/timeline.json.
+
+Usage:
+  python3 -B scripts/sync_bib_and_ledger.py          # Regenerates bibliography & ledger
+  python3 -B scripts/sync_bib_and_ledger.py --check  # Read-only parity & schema audit
 """
 
+import argparse
+from collections import Counter
 import json
 import pathlib
 import re
+import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+ROOT = SCRIPT_DIR.parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
 
-NEW_STAGE_03_IDS = [
-    "woodruff2014sketching",
-    "mahoney2011randomized",
-    "halko2011finding",
-    "clarkson2013low",
-    "atserias2013size",
-    "ngo2018worst",
-    "veldhuizen2014leapfrog",
-    "olteanu2015size",
-    "canny1987new",
-    "kavraki1996probabilistic",
-    "lavalle2001randomized",
-    "karaman2011sampling",
-    "pevzner2001eulerian",
-    "ferragina2000opportunistic",
-    "garrison2018variation",
-    "iwata2001combinatorial",
-    "schrijver2000combinatorial",
-    "calinescu2011maximizing"
+from generate_bibliography import (
+    STAGES,
+    build_bibliography_markdown,
+    format_authors_short,
+    format_cutoff_date,
+)
+
+REFS_PATH = ROOT / "data" / "references.json"
+TIMELINE_PATH = ROOT / "data" / "timeline.json"
+BIB_PATH = ROOT / "docs" / "bibliography.md"
+LEDGER_PATH = ROOT / "research-ledger" / "ledger.md"
+LEDGER_README_PATH = ROOT / "research-ledger" / "README.md"
+
+REQUIRED_REF_KEYS = {
+    "id", "title", "authors", "year", "venue", "type", "classification",
+    "epistemicStatus", "doi", "arxiv", "url", "stage", "category", "area",
+    "paradigm", "summary", "whyItMatters", "repo_link", "verification_date",
+    "access_date", "verification_source",
+}
+
+ALLOWED_TYPES = {
+    "paper", "book", "monograph", "survey", "preprint",
+    "proceedings", "phdthesis", "lecture_series",
+}
+
+ALLOWED_CLASSIFICATIONS = {
+    "Peer-Reviewed", "Preprint", "Survey / Monograph",
+    "Textbook", "Historical Landmark", "Reference",
+}
+
+ALLOWED_EPISTEMIC = {
+    "Proven Theorem", "Published Empirical Result",
+    "Open Conjecture / Barrier", "Exposition / Synthesis",
+}
+
+LEDGER_STAGE_TITLES = [
+    ("00-prerequisites", "Stage 00: Discrete Mathematics, Data Structures & Prerequisites"),
+    ("01-core-tda", "Stage 01: Core Algorithmic Paradigms (TDA Canon)"),
+    ("02-advanced-tda", "Stage 02: Advanced Algorithmic Paradigms"),
+    ("03-beyond-tda", "Stage 03: Beyond TDA & Multiverse Interdisciplinary Branches"),
+    ("04-research-frontier", "Stage 04: Research Frontier & Open Problems (2020–2026)"),
 ]
 
-NEW_STAGE_04_IDS = [
-    "aaronson2009algebrization"
-]
 
-def load_references():
-    with open(ROOT / "data" / "references.json", "r", encoding="utf-8") as f:
-        refs = json.load(f)
-    ref_map = {r["id"]: r for r in refs}
-    return refs, ref_map
+def pct(part: int, total: int) -> str:
+    return f"{(part / total * 100.0):.1f}%" if total else "0.0%"
 
-def format_author_short(authors):
-    if len(authors) == 1:
-        return authors[0]
-    elif len(authors) == 2:
-        return f"{authors[0]}, {authors[1]}"
-    else:
-        return f"{authors[0]} et al."
 
-def sync_bibliography(refs, ref_map):
-    bib_path = ROOT / "docs" / "bibliography.md"
-    content = bib_path.read_text(encoding="utf-8")
+def build_ledger_markdown(refs: list[dict]) -> str:
+    total = len(refs)
+    doi_cnt = sum(1 for r in refs if r.get("doi"))
+    arx_cnt = sum(1 for r in refs if r.get("arxiv"))
+    url_cnt = sum(1 for r in refs if r.get("url"))
 
-    # 1. Update header counts
-    content = re.sub(
-        r"Scope\*\*:\s*\d+\s*Primary Research Papers",
-        "Scope**: 217 Primary Research Papers",
-        content
+    cls_counts = Counter(r.get("classification", "") for r in refs)
+    ep_counts = Counter(r.get("epistemicStatus", "") for r in refs)
+    cutoff_human = format_cutoff_date(refs)
+
+    lines: list[str] = []
+    lines.append("# Master Research Ledger: Verified Scientific Publications (`research-ledger/ledger.md`)\n")
+    lines.append("**Repository**: `theory-of-algorithms`  ")
+    lines.append(f"**Indexed Records**: {total} Authenticated Scientific Publications  ")
+    lines.append("**Verification Standard**: Strict Crossref / Handle / arXiv Verification (Zero Hallucinated Citations)  ")
+    lines.append(f"**Temporal Horizon**: Classical Antiquity (c. 300 BCE) through {cutoff_human}  ")
+    lines.append(f"**Last Audited**: {cutoff_human}  \n")
+    lines.append("---\n")
+    lines.append("## 1. Executive Summary & Bibliographic Metrics\n")
+    lines.append("| Metric | Count | Percentage | Verification Status |")
+    lines.append("| :--- | :-: | :-: | :---: |")
+    lines.append(f"| **Total Primary Scientific References** | **{total}** | 100.0% | 100% Authenticated |")
+    lines.append(f"| **Active Digital Object Identifiers (DOIs)** | **{doi_cnt}** | {pct(doi_cnt, total)} | Resolves via doi.org |")
+    lines.append(f"| **Verified arXiv Identifiers** | **{arx_cnt}** | {pct(arx_cnt, total)} | Resolves via arxiv.org |")
+    lines.append(f"| **Canonical Publisher / Archive HTTPS URLs** | **{url_cnt}** | {pct(url_cnt, total)} | Direct HTTPS Links |")
+    lines.append(f"| **Peer-Reviewed Conference & Journal Papers** | **{cls_counts['Peer-Reviewed']}** | {pct(cls_counts['Peer-Reviewed'], total)} | STOC, FOCS, SODA, JACM, SICOMP, etc. |")
+    lines.append(f"| **Textbooks** | **{cls_counts['Textbook']}** | {pct(cls_counts['Textbook'], total)} | Canonical Graduate & Undergraduate Texts |")
+    lines.append(f"| **Surveys & Advanced Monographs** | **{cls_counts['Survey / Monograph']}** | {pct(cls_counts['Survey / Monograph'], total)} | FnT, Springer, Cambridge, SIAM, Princeton |")
+    lines.append(f"| **Historical Landmark Works (pre-1975)** | **{cls_counts['Historical Landmark']}** | {pct(cls_counts['Historical Landmark'], total)} | Foundational Computational Literature |")
+    lines.append(f"| **Verified Archival Preprints** | **{cls_counts['Preprint']}** | {pct(cls_counts['Preprint'], total)} | arXiv / ECCC / ePrint Verified |")
+    lines.append(f"| **Reference Standards & Technical Reports** | **{cls_counts['Reference']}** | {pct(cls_counts['Reference'], total)} | NIST / Technical Reports |")
+    lines.append(f"| **Proven Mathematical Theorems** | **{ep_counts['Proven Theorem']}** | {pct(ep_counts['Proven Theorem'], total)} | Rigorous Mathematical Proofs |")
+    lines.append(f"| **Exposition / Pedagogical Synthesis** | **{ep_counts['Exposition / Synthesis']}** | {pct(ep_counts['Exposition / Synthesis'], total)} | Textbooks, Surveys & Monographs |")
+    lines.append(f"| **Open Conjectures & Complexity Barriers** | **{ep_counts['Open Conjecture / Barrier']}** | {pct(ep_counts['Open Conjecture / Barrier'], total)} | Unresolved Computational Barriers |")
+    lines.append(f"| **Published Empirical Results** | **{ep_counts['Published Empirical Result']}** | {pct(ep_counts['Published Empirical Result'], total)} | Peer-Reviewed Experimental Benchmarks |")
+    lines.append("")
+    lines.append("---\n")
+    lines.append("## 2. Bibliographic Master Index\n")
+
+    stage_groups: dict[str, list[dict]] = {}
+    for s_key, _ in LEDGER_STAGE_TITLES:
+        group = [r for r in refs if r.get("stage") == s_key]
+        group.sort(key=lambda r: (r.get("year") or 0, r.get("id", "")))
+        stage_groups[s_key] = group
+
+    idx = 1
+    for s_key, s_title in LEDGER_STAGE_TITLES:
+        group = stage_groups[s_key]
+        lines.append(f"### {s_title} ({len(group)} Publications)\n")
+        lines.append("| # | Citation Key | Title | Authors | Year | Venue | Classification | Epistemic Status | Identifiers |")
+        lines.append("| :-: | :--- | :--- | :--- | :-: | :--- | :--- | :--- | :--- |")
+        for r in group:
+            auth_short = format_authors_short(r.get("authors", []))
+            venue_short = r.get("venue", "").split(",")[0].split("(")[0].strip()
+            cls = r.get("classification", "")
+            ep = r.get("epistemicStatus", "")
+            idents = []
+            if r.get("doi"):
+                idents.append(f"[DOI](https://doi.org/{r['doi']})")
+            if r.get("arxiv"):
+                arx = str(r["arxiv"]).replace("arXiv:", "").strip()
+                idents.append(f"[arXiv](https://arxiv.org/abs/{arx})")
+            if not idents and r.get("url"):
+                idents.append(f"[Link]({r['url']})")
+            ident_str = " · ".join(idents)
+            lines.append(
+                f"| {idx} | `[{r['id']}]` | **[{r['title']}](#{r['id']})** | {auth_short} | {r.get('year', '')} | {venue_short} | `{cls}` | `{ep}` | {ident_str} |"
+            )
+            idx += 1
+        lines.append("")
+
+    lines.append("---\n")
+    lines.append("## 3. Verified Bibliographic Records by Stage\n")
+
+    for s_key, s_title in LEDGER_STAGE_TITLES:
+        group = stage_groups[s_key]
+        lines.append(f"### {s_title}\n")
+        for r in group:
+            lines.append(f"#### <a id=\"{r['id']}\"></a>`[{r['id']}]` {r['title']}\n")
+            lines.append(f"- **Full Authors**: {', '.join(r.get('authors', []))}")
+            lines.append(f"- **Year**: {r.get('year', '')}")
+            lines.append(f"- **Archival Venue**: *{r.get('venue', '')}*")
+            if r.get("doi"):
+                lines.append(f"- **Digital Object Identifier (DOI)**: [`{r['doi']}`](https://doi.org/{r['doi']})")
+            else:
+                lines.append("- **Digital Object Identifier (DOI)**: None")
+            if r.get("arxiv"):
+                arx = str(r["arxiv"]).replace("arXiv:", "").strip()
+                lines.append(f"- **arXiv Record**: [`arXiv:{arx}`](https://arxiv.org/abs/{arx})")
+            else:
+                lines.append("- **arXiv Record**: None")
+            lines.append(f"- **Canonical URL**: [{r.get('url', '')}]({r.get('url', '')})")
+            lines.append(f"- **Normalized Type**: `{r.get('type', '')}` | **Classification**: `{r.get('classification', '')}`")
+            lines.append(f"- **Theoretical Epistemology**: `{r.get('epistemicStatus', '')}`")
+            lines.append(f"- **Area & Paradigm**: `{r.get('area', '')}` — *{r.get('paradigm', '')}* (`{r.get('category', '')}`)")
+            lines.append(f"- **Curriculum Module Link**: [`{r.get('repo_link', '')}`](../{r.get('repo_link', '')})")
+            lines.append(f"- **Theoretical Contribution & Significance**: {r.get('summary', '')}")
+            lines.append(f"- **Why It Matters**: {r.get('whyItMatters', '')}")
+            lines.append(
+                f"- **Verification Status**: Verified `{r.get('verification_date', '')}` (Accessed `{r.get('access_date', '')}`) via {r.get('verification_source', '')}."
+            )
+            lines.append("")
+
+    return "\n".join(lines).strip() + "\n"
+
+
+def update_ledger_readme(current_text: str, refs: list[dict]) -> str:
+    total = len(refs)
+    doi_cnt = sum(1 for r in refs if r.get("doi"))
+    arx_cnt = sum(1 for r in refs if r.get("arxiv"))
+    arx_pct = pct(arx_cnt, total)
+    text = current_text
+    text = re.sub(
+        r"\*\*Current State\*\*:\s*\d+\s*Verified Primary Scientific Works",
+        f"**Current State**: {total} Verified Primary Scientific Works",
+        text,
     )
-    content = re.sub(
-        r"catalogues\s+\*\*\d+\s+authoritative works\*\*",
-        "catalogues **217 authoritative works**",
-        content
+    text = re.sub(
+        r"Verified DOIs:\s*\*\*\d+\s*of\s*\d+\s*entries\*\*[^\n]*",
+        f"Verified DOIs: **{doi_cnt} of {total} entries** (all applicable published works; remaining books/reports/preprints carry explicit `doi: null` with verified `https://` URLs).",
+        text,
     )
-
-    parts_sec2 = content.split("### Stage 04: Research Frontier & PhD Breakthroughs (2020–2026)")
-
-    # Check if NEW_STAGE_03_IDS already in parts_sec2[0]
-    if "woodruff2014sketching" not in parts_sec2[0]:
-        s3_rows = []
-        for idx, rid in enumerate(NEW_STAGE_03_IDS):
-            r = ref_map[rid]
-            row_num = 138 + idx
-            auth_short = format_author_short(r["authors"])
-            venue = r["venue"].split(",")[0]
-            row = f"| {row_num} | `[{r['id']}]` | **[{r['title']}](#{r['id']})** | {auth_short} | {r['year']} | {venue} | `{r['type']}` | {r['category']} |"
-            s3_rows.append(row)
-
-        s3_rows_str = "\n".join(s3_rows) + "\n"
-        last_table_line_idx = parts_sec2[0].rfind("| 137 |")
-        end_of_line = parts_sec2[0].find("\n", last_table_line_idx)
-        parts_sec2[0] = parts_sec2[0][:end_of_line+1] + s3_rows_str + parts_sec2[0][end_of_line+1:]
-
-    def renumber_s4_table(match):
-        old_num = int(match.group(1))
-        new_num = old_num + 18
-        return f"| {new_num} | `["
-
-    sec3_heading_pos = parts_sec2[1].find("## 3. Detailed Bibliographic Entries")
-    s4_table_part = parts_sec2[1][:sec3_heading_pos]
-    rest_sec2_1 = parts_sec2[1][sec3_heading_pos:]
-
-    if "| 138 | `[" in s4_table_part:
-        s4_table_part = re.sub(r"\|\s*(\d+)\s*\|\s*`\[", renumber_s4_table, s4_table_part)
-
-    if "aaronson2009algebrization" not in s4_table_part:
-        r_aar = ref_map["aaronson2009algebrization"]
-        venue_short = r_aar["venue"].split(",")[0]
-        s4_row = f"| 217 | `[{r_aar['id']}]` | **[{r_aar['title']}](#{r_aar['id']})** | {format_author_short(r_aar['authors'])} | {r_aar['year']} | {venue_short} | `{r_aar['type']}` | {r_aar['category']} |\n"
-        last_s4_row = s4_table_part.rfind("| 216 |")
-        end_of_s4_line = s4_table_part.find("\n", last_s4_row)
-        s4_table_part = s4_table_part[:end_of_s4_line+1] + s4_row + s4_table_part[end_of_s4_line+1:]
-
-    parts_sec2[1] = s4_table_part + rest_sec2_1
-
-    s3_details = []
-    for rid in NEW_STAGE_03_IDS:
-        r = ref_map[rid]
-        doi_line = f"- **DOI**: [`{r['doi']}`](https://doi.org/{r['doi']})\n" if r.get("doi") else ""
-        arxiv_line = f"- **arXiv**: [`{r['arxiv']}`](https://arxiv.org/abs/{r['arxiv']})\n" if r.get("arxiv") else ""
-        authors_str = ", ".join(r["authors"])
-        entry = (
-            f"#### <a id=\"{r['id']}\"></a>[{r['id']}] {r['title']}\n"
-            f"- **Authors**: {authors_str}\n"
-            f"- **Year**: {r['year']}\n"
-            f"- **Venue / Publisher**: *{r['venue']}*\n"
-            f"{doi_line}"
-            f"{arxiv_line}"
-            f"- **Official Link**: [{r['url']}]({r['url']})\n"
-            f"- **Publication Type**: `{r['type'].capitalize()}` | **Category**: `{r['category']}`\n"
-            f"- **Repository Module**: [`{r['repo_link']}`](../{r['repo_link']})\n"
-            f"- **Summary & Theoretical Significance**: {r['summary']}\n\n"
-        )
-        s3_details.append(entry)
-
-    s3_details_str = "".join(s3_details)
-
-    if "woodruff2014sketching" not in parts_sec2[1]:
-        parts_sec2[1] = parts_sec2[1] + s3_details_str
-
-    if "aaronson2009algebrization" not in parts_sec2[2]:
-        r_aar = ref_map["aaronson2009algebrization"]
-        doi_line = f"- **DOI**: [`{r_aar['doi']}`](https://doi.org/{r_aar['doi']})\n" if r_aar.get("doi") else ""
-        arxiv_line = f"- **arXiv**: [`{r_aar['arxiv']}`](https://arxiv.org/abs/{r_aar['arxiv']})\n" if r_aar.get("arxiv") else ""
-        authors_str = ", ".join(r_aar["authors"])
-        aar_entry = (
-            f"#### <a id=\"{r_aar['id']}\"></a>[{r_aar['id']}] {r_aar['title']}\n"
-            f"- **Authors**: {authors_str}\n"
-            f"- **Year**: {r_aar['year']}\n"
-            f"- **Venue / Publisher**: *{r_aar['venue']}*\n"
-            f"{doi_line}"
-            f"{arxiv_line}"
-            f"- **Official Link**: [{r_aar['url']}]({r_aar['url']})\n"
-            f"- **Publication Type**: `{r_aar['type'].capitalize()}` | **Category**: `{r_aar['category']}`\n"
-            f"- **Repository Module**: [`{r_aar['repo_link']}`](../{r_aar['repo_link']})\n"
-            f"- **Summary & Theoretical Significance**: {r_aar['summary']}\n\n"
-        )
-        parts_sec2[2] = parts_sec2[2].rstrip() + "\n\n" + aar_entry
-
-    new_content = "### Stage 04: Research Frontier & PhD Breakthroughs (2020–2026)".join(parts_sec2)
-    bib_path.write_text(new_content, encoding="utf-8")
-    print("Successfully synchronized docs/bibliography.md")
-
-def sync_ledger(refs, ref_map):
-    ledger_path = ROOT / "research-ledger" / "ledger.md"
-    content = ledger_path.read_text(encoding="utf-8")
-
-    # 1. Strip off the trailing appended records if present
-    woodruff_pos = content.find("#### <a id=\"woodruff2014sketching\"></a>")
-    if woodruff_pos != -1:
-        # Check if this is the appended one after panteleev2022asymptotically
-        content = content[:woodruff_pos].rstrip() + "\n"
-
-    # 2. Update Header counts and Executive Summary table
-    content = re.sub(
-        r"Indexed Records\*\*:\s*\d+\s*Authenticated Scientific Publications",
-        "Indexed Records**: 217 Authenticated Scientific Publications",
-        content
+    text = re.sub(
+        r"Verified arXiv records:\s*\*\*\d+\s*entries\*\*\s*\([\d\.]+%\s*of\s*corpus\)",
+        f"Verified arXiv records: **{arx_cnt} entries** ({arx_pct} of corpus)",
+        text,
     )
-
-    content = re.sub(
-        r"\*\*Total Primary Scientific References\*\*\s*\|\s*\*\*\d+\*\*",
-        "**Total Primary Scientific References** | **217**",
-        content
+    text = re.sub(
+        r"Canonical URLs:\s*\*\*\d+\s*of\s*\d+\s*entries\*\*",
+        f"Canonical URLs: **{total} of {total} entries**",
+        text,
     )
-    content = re.sub(
-        r"\*\*Active Digital Object Identifiers \(DOIs\)\*\*\s*\|\s*\*\*\d+\*\*\s*\|\s*[\d\.]+%",
-        "**Active Digital Object Identifiers (DOIs)** | **199** | 91.7%",
-        content
+    text = re.sub(
+        r"Automated synchronization between `data/references\.json` and `docs/bibliography\.md` is maintained via `scripts/generate_bibliography\.py`\.",
+        "Automated synchronization across `data/references.json`, `docs/bibliography.md`, `research-ledger/ledger.md`, and `research-ledger/README.md` is maintained via `scripts/generate_bibliography.py` and `scripts/sync_bib_and_ledger.py` (`--check` supported).",
+        text,
     )
-    content = re.sub(
-        r"\*\*Verified arXiv Identifiers\*\*\s*\|\s*\*\*\d+\*\*\s*\|\s*[\d\.]+%",
-        "**Verified arXiv Identifiers** | **75** | 34.6%",
-        content
+    return text
+
+
+def validate_schema_and_timeline(refs: list[dict], tl: list[dict]) -> list[str]:
+    errors: list[str] = []
+    seen_ids: set[str] = set()
+    ref_map: dict[str, dict] = {}
+
+    for i, r in enumerate(refs):
+        rid = r.get("id")
+        if not rid:
+            errors.append(f"Reference index {i} missing 'id'")
+            continue
+        if rid in seen_ids:
+            errors.append(f"Duplicate reference id: {rid}")
+        seen_ids.add(rid)
+        ref_map[rid] = r
+
+        missing_keys = REQUIRED_REF_KEYS - set(r.keys())
+        if missing_keys:
+            errors.append(f"{rid}: missing required keys {sorted(missing_keys)}")
+        if r.get("type") not in ALLOWED_TYPES:
+            errors.append(f"{rid}: invalid type {r.get('type')!r}")
+        if r.get("classification") not in ALLOWED_CLASSIFICATIONS:
+            errors.append(f"{rid}: invalid classification {r.get('classification')!r}")
+        if r.get("epistemicStatus") not in ALLOWED_EPISTEMIC:
+            errors.append(f"{rid}: invalid epistemicStatus {r.get('epistemicStatus')!r}")
+        url = r.get("url") or ""
+        if not url.startswith("https://"):
+            errors.append(f"{rid}: non-HTTPS url {url!r}")
+        for f_k in ("area", "paradigm", "whyItMatters", "verification_date", "access_date", "verification_source"):
+            if not str(r.get(f_k, "")).strip():
+                errors.append(f"{rid}: empty {f_k}")
+        repo_link = (r.get("repo_link") or "").split("#", 1)[0]
+        if not repo_link or not (ROOT / repo_link).is_file():
+            errors.append(f"{rid}: missing repo_link file {r.get('repo_link')!r}")
+
+    for m in tl:
+        bk = m.get("bibKey")
+        if bk not in ref_map:
+            errors.append(f"Timeline {m.get('id')}: missing bibKey {bk!r} in references.json")
+            continue
+        r = ref_map[bk]
+        if m.get("doi") != r.get("doi") or m.get("source", {}).get("doi") != r.get("doi"):
+            errors.append(
+                f"Timeline {m.get('id')} ({bk}): DOI mismatch tl={m.get('doi')}/{m.get('source', {}).get('doi')} vs ref={r.get('doi')}"
+            )
+        tl_arx = m.get("source", {}).get("arxiv")
+        if tl_arx is not None and tl_arx != r.get("arxiv"):
+            errors.append(
+                f"Timeline {m.get('id')} ({bk}): arXiv mismatch tl={tl_arx} vs ref={r.get('arxiv')}"
+            )
+
+    return errors
+
+
+def run_check() -> int:
+    refs = json.loads(REFS_PATH.read_text(encoding="utf-8"))
+    tl = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    errors = validate_schema_and_timeline(refs, tl)
+
+    expected_bib = build_bibliography_markdown(refs)
+    actual_bib = BIB_PATH.read_text(encoding="utf-8") if BIB_PATH.is_file() else ""
+    if actual_bib != expected_bib:
+        errors.append("docs/bibliography.md is out of sync with data/references.json")
+
+    expected_ledger = build_ledger_markdown(refs)
+    actual_ledger = LEDGER_PATH.read_text(encoding="utf-8") if LEDGER_PATH.is_file() else ""
+    if actual_ledger != expected_ledger:
+        errors.append("research-ledger/ledger.md is out of sync with data/references.json")
+
+    actual_readme = LEDGER_README_PATH.read_text(encoding="utf-8") if LEDGER_README_PATH.is_file() else ""
+    expected_readme = update_ledger_readme(actual_readme, refs)
+    if actual_readme != expected_readme:
+        errors.append("research-ledger/README.md counts/metadata are out of sync with data/references.json")
+
+    if errors:
+        print(f"[CHECK FAILED] {len(errors)} error(s):")
+        for e in errors[:25]:
+            print(f"  - {e}")
+        return 1
+
+    doi_cnt = sum(1 for r in refs if r.get("doi"))
+    arx_cnt = sum(1 for r in refs if r.get("arxiv"))
+    print(
+        f"[CHECK PASSED] 100% parity across data/references.json ({len(refs)} entries, "
+        f"{doi_cnt} DOIs, {arx_cnt} arXivs), docs/bibliography.md, research-ledger/ledger.md, "
+        f"research-ledger/README.md, and data/timeline.json ({len(tl)} milestones)."
     )
-    content = re.sub(
-        r"\*\*Canonical Publisher / Archive URLs\*\*\s*\|\s*\*\*\d+\*\*",
-        "**Canonical Publisher / Archive URLs** | **217**",
-        content
+    return 0
+
+
+def run_sync() -> int:
+    refs = json.loads(REFS_PATH.read_text(encoding="utf-8"))
+    tl = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    errors = validate_schema_and_timeline(refs, tl)
+    if errors:
+        print(f"[SYNC ABORTED] Schema/timeline errors found ({len(errors)}):")
+        for e in errors[:25]:
+            print(f"  - {e}")
+        return 1
+
+    BIB_PATH.write_text(build_bibliography_markdown(refs), encoding="utf-8")
+    LEDGER_PATH.write_text(build_ledger_markdown(refs), encoding="utf-8")
+    readme_text = LEDGER_README_PATH.read_text(encoding="utf-8")
+    LEDGER_README_PATH.write_text(update_ledger_readme(readme_text, refs), encoding="utf-8")
+    print(
+        f"Successfully synchronized docs/bibliography.md, research-ledger/ledger.md, and "
+        f"research-ledger/README.md with {len(refs)} references."
     )
-    content = re.sub(
-        r"\*\*Peer-Reviewed Conference & Journal Papers\*\*\s*\|\s*\*\*\d+\*\*\s*\|\s*[\d\.]+%",
-        "**Peer-Reviewed Conference & Journal Papers** | **137** | 63.1%",
-        content
-    )
-    content = re.sub(
-        r"\*\*Canonical Surveys & Advanced Monographs\*\*\s*\|\s*\*\*\d+\*\*\s*\|\s*[\d\.]+%",
-        "**Canonical Surveys & Advanced Monographs** | **36** | 16.6%",
-        content
-    )
-    content = re.sub(
-        r"\*\*Historical Landmark Works \(pre-1975\)\*\*\s*\|\s*\*\*\d+\*\*\s*\|\s*[\d\.]+%",
-        "**Historical Landmark Works (pre-1975)** | **25** | 11.5%",
-        content
-    )
-    content = re.sub(
-        r"\*\*Verified Archival Preprints\*\*\s*\|\s*\*\*\d+\*\*\s*\|\s*[\d\.]+%",
-        "**Verified Archival Preprints** | **19** | 8.8%",
-        content
-    )
-    content = re.sub(
-        r"\*\*Fully Resolved Mathematical Theorems\*\*\s*\|\s*\*\*\d+\*\*\s*\|\s*[\d\.]+%",
-        "**Fully Resolved Mathematical Theorems** | **145** | 66.8%",
-        content
-    )
+    return 0
 
-    # 3. Update Stage header publication counts in Section 2
-    content = re.sub(
-        r"### Stage 03: Beyond TDA & Multiverse Interdisciplinary Branches \(\d+ Publications\)",
-        "### Stage 03: Beyond TDA & Multiverse Interdisciplinary Branches (81 Publications)",
-        content
-    )
-    content = re.sub(
-        r"### Stage 04: Research Frontier & Open Problems \(2020–2026\) \(\d+ Publications\)",
-        "### Stage 04: Research Frontier & Open Problems (2020–2026) (62 Publications)",
-        content
-    )
 
-    # 4. Tables and Details split
-    # There are two "### Stage 04: Research Frontier & Open Problems (2020–2026)" occurrences:
-    # one with (62 Publications) in Section 2, one without in Section 3
-    sec4_marker = "### Stage 04: Research Frontier & Open Problems (2020–2026)"
-    
-    # Split Section 2 Stage 03 table
-    # We find where Stage 03 table is: between "### Stage 03: Beyond TDA & Multiverse Interdisciplinary Branches (81 Publications)"
-    # and "### Stage 04: Research Frontier & Open Problems (2020–2026) (62 Publications)"
-    s3_heading = "### Stage 03: Beyond TDA & Multiverse Interdisciplinary Branches (81 Publications)"
-    s4_heading_sec2 = "### Stage 04: Research Frontier & Open Problems (2020–2026) (62 Publications)"
-    
-    idx_s3_head = content.find(s3_heading)
-    idx_s4_head_sec2 = content.find(s4_heading_sec2)
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Synchronize or check bibliography and research ledger.")
+    parser.add_argument("--check", action="store_true", help="Verify parity without modifying files.")
+    args = parser.parse_args()
+    return run_check() if args.check else run_sync()
 
-    s3_table_part = content[idx_s3_head:idx_s4_head_sec2]
-
-    if "woodruff2014sketching" not in s3_table_part:
-        # Build 18 table rows
-        s3_rows = []
-        for idx, rid in enumerate(NEW_STAGE_03_IDS):
-            r = ref_map[rid]
-            row_num = 138 + idx
-            auth_short = format_author_short(r["authors"])
-            venue_short = r["venue"].split(",")[0]
-            cls_type = "Survey / Monograph" if r["type"] in ["book", "monograph"] else "Peer-Reviewed"
-            status = "Proven Theorem"
-            ident = f"[DOI](https://doi.org/{r['doi']})" if r.get("doi") else f"[Link]({r['url']})"
-            row = f"| {row_num} | `[{r['id']}]` | **[{r['title']}](#{r['id']})** | {auth_short} | {r['year']} | {venue_short} | `{cls_type}` | `{status}` | {ident} |"
-            s3_rows.append(row)
-
-        s3_rows_str = "\n".join(s3_rows) + "\n"
-        last_s3_row = s3_table_part.rfind("| 137 |")
-        end_s3_line = s3_table_part.find("\n", last_s3_row)
-        s3_table_part = s3_table_part[:end_s3_line+1] + s3_rows_str + s3_table_part[end_s3_line+1:]
-        content = content[:idx_s3_head] + s3_table_part + content[idx_s4_head_sec2:]
-
-    # Now find Stage 04 table: between s4_heading_sec2 and "## 3. Verified Bibliographic Records by Stage"
-    sec3_heading_ledger = "## 3. Verified Bibliographic Records by Stage"
-    idx_s4_head_sec2 = content.find(s4_heading_sec2)
-    idx_sec3_head = content.find(sec3_heading_ledger)
-
-    s4_table_part = content[idx_s4_head_sec2:idx_sec3_head]
-    if "| 138 | `[" in s4_table_part:
-        def renumber_s4_ledger(match):
-            old_num = int(match.group(1))
-            new_num = old_num + 18
-            return f"| {new_num} | `["
-        s4_table_part = re.sub(r"\|\s*(\d+)\s*\|\s*`\[", renumber_s4_ledger, s4_table_part)
-
-    if "aaronson2009algebrization" not in s4_table_part:
-        r_aar = ref_map["aaronson2009algebrization"]
-        venue_short = r_aar["venue"].split(",")[0]
-        s4_row = f"| 217 | `[{r_aar['id']}]` | **[{r_aar['title']}](#{r_aar['id']})** | {format_author_short(r_aar['authors'])} | {r_aar['year']} | {venue_short} | `Peer-Reviewed` | `Proven Theorem` | [DOI](https://doi.org/{r_aar['doi']}) |\n"
-        last_s4_row = s4_table_part.rfind("| 216 |")
-        end_s4_line = s4_table_part.find("\n", last_s4_row)
-        s4_table_part = s4_table_part[:end_s4_line+1] + s4_row + s4_table_part[end_s4_line+1:]
-
-    content = content[:idx_s4_head_sec2] + s4_table_part + content[idx_sec3_head:]
-
-    # Now Section 3 Detailed Records:
-    # Stage 03 detailed records heading:
-    # "### Stage 03: Beyond TDA & Multiverse Interdisciplinary Branches"
-    # Stage 04 detailed records heading:
-    # "### Stage 04: Research Frontier & Open Problems (2020–2026)"
-    s3_det_heading = "### Stage 03: Beyond TDA & Multiverse Interdisciplinary Branches\n"
-    s4_det_heading = "### Stage 04: Research Frontier & Open Problems (2020–2026)\n"
-
-    # Find the occurrence of s3_det_heading in Section 3
-    idx_s3_det = content.find(s3_det_heading, content.find(sec3_heading_ledger))
-    idx_s4_det = content.find(s4_det_heading, idx_s3_det)
-
-    s3_det_part = content[idx_s3_det:idx_s4_det]
-
-    # Build Stage 03 detailed records
-    s3_det_records = []
-    for rid in NEW_STAGE_03_IDS:
-        r = ref_map[rid]
-        doi_line = f"- **Digital Object Identifier (DOI)**: [`{r['doi']}`](https://doi.org/{r['doi']})\n" if r.get("doi") else "- **Digital Object Identifier (DOI)**: None\n"
-        arxiv_line = f"- **arXiv Record**: [`arXiv:{r['arxiv']}`](https://arxiv.org/abs/{r['arxiv']})\n" if r.get("arxiv") else "- **arXiv Record**: None\n"
-        authors_str = ", ".join(r["authors"])
-        cls_type = "Survey / Monograph" if r["type"] in ["book", "monograph"] else "Peer-Reviewed"
-        entry = (
-            f"#### <a id=\"{r['id']}\"></a>`[{r['id']}]` {r['title']}\n\n"
-            f"- **Full Authors**: {authors_str}\n"
-            f"- **Year**: {r['year']}\n"
-            f"- **Archival Venue**: *{r['venue']}*\n"
-            f"{doi_line}"
-            f"{arxiv_line}"
-            f"- **Canonical URL**: [{r['url']}]({r['url']})\n"
-            f"- **Publication Type**: `{cls_type}`\n"
-            f"- **Theoretical Epistemology**: `Proven Theorem`\n"
-            f"- **Subject Category**: `{r['category']}`\n"
-            f"- **Curriculum Module Link**: [`{r['repo_link']}`](../{r['repo_link']})\n"
-            f"- **Theoretical Contribution & Significance**: {r['summary']}\n"
-            f"- **Verification Status**: Verified via CrossRef / DBLP / arXiv through November 2026. Active link confirmed.\n\n"
-        )
-        s3_det_records.append(entry)
-
-    s3_det_str = "".join(s3_det_records)
-
-    if "woodruff2014sketching" not in s3_det_part:
-        # Append before s4_det_heading
-        s3_det_part = s3_det_part.rstrip() + "\n\n" + s3_det_str
-        content = content[:idx_s3_det] + s3_det_part + content[idx_s4_det:]
-
-    # Now in Stage 04 detailed records, append aaronson2009algebrization if not present
-    idx_s4_det = content.find(s4_det_heading, idx_s3_det)
-    s4_det_part = content[idx_s4_det:]
-
-    if "aaronson2009algebrization" not in s4_det_part:
-        r_aar = ref_map["aaronson2009algebrization"]
-        doi_line = f"- **Digital Object Identifier (DOI)**: [`{r_aar['doi']}`](https://doi.org/{r_aar['doi']})\n" if r_aar.get("doi") else "- **Digital Object Identifier (DOI)**: None\n"
-        arxiv_line = f"- **arXiv Record**: [`arXiv:{r_aar['arxiv']}`](https://arxiv.org/abs/{r_aar['arxiv']})\n" if r_aar.get("arxiv") else "- **arXiv Record**: None\n"
-        authors_str = ", ".join(r_aar["authors"])
-        aar_entry = (
-            f"#### <a id=\"{r_aar['id']}\"></a>`[{r_aar['id']}]` {r_aar['title']}\n\n"
-            f"- **Full Authors**: {authors_str}\n"
-            f"- **Year**: {r_aar['year']}\n"
-            f"- **Archival Venue**: *{r_aar['venue']}*\n"
-            f"{doi_line}"
-            f"{arxiv_line}"
-            f"- **Canonical URL**: [{r_aar['url']}]({r_aar['url']})\n"
-            f"- **Publication Type**: `Peer-Reviewed`\n"
-            f"- **Theoretical Epistemology**: `Proven Theorem`\n"
-            f"- **Subject Category**: `{r_aar['category']}`\n"
-            f"- **Curriculum Module Link**: [`{r_aar['repo_link']}`](../{r_aar['repo_link']})\n"
-            f"- **Theoretical Contribution & Significance**: {r_aar['summary']}\n"
-            f"- **Verification Status**: Verified via CrossRef / ACM Digital Library through November 2026. Active link confirmed.\n\n"
-        )
-        content = content.rstrip() + "\n\n" + aar_entry
-
-    ledger_path.write_text(content, encoding="utf-8")
-    print("Successfully synchronized research-ledger/ledger.md")
 
 if __name__ == "__main__":
-    refs, ref_map = load_references()
-    sync_bibliography(refs, ref_map)
-    sync_ledger(refs, ref_map)
+    sys.exit(main())

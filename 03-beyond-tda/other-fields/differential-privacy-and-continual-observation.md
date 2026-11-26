@@ -18,6 +18,7 @@ flowchart TD
     B --> D["Gaussian Mechanism<br/>M(D) = f(D) + N(0, sigma^2 I)<br/>Approximate (eps, delta)-DP"]
     C --> E["Basic & Advanced Composition<br/>Dwork, Rothblum & Vadhan (2010)"]
     D --> F["Continual Observation Binary Tree<br/>O(log^{1.5} T) Cumulative Noise vs O(T)"]
+    D --> J["Modern Privacy Composition<br/>Moments Accountant · Rényi DP · Gaussian f-DP"]
     G["High-Sensitivity Functions (Graphs, Covariance)"] --> H["Smooth Sensitivity & Lipschitz Projections<br/>Nissim et al. (2007), Kasiviswanathan et al. (2013)"]
     G --> I["Analyze Gauss Covariance Mechanism<br/>Dwork et al. (STOC 2014)"]
 ```
@@ -58,12 +59,27 @@ $$\frac{p_{\mathcal{M}(D)}(z)}{p_{\mathcal{M}(D')}(z)} \le \exp\left( \frac{\Del
 $$\mathcal{M}(D) = f(D) + \mathcal{N}(0, \sigma^2 I_d), \qquad \sigma = \frac{\Delta_2 f}{\epsilon} \sqrt{2 \ln(1.25 / \delta)}$$
 *satisfies $(\epsilon, \delta)$-differential privacy.*
 
-### 2.3 Composition Theorems
+### 2.3 Composition Theorems & Modern Privacy Accounting (Moments, Rényi DP & $f$-DP)
 
 1. **Basic Composition**: If $\mathcal{M}_1, \dots, \mathcal{M}_k$ satisfy $(\epsilon, \delta)$-DP, their adaptive sequential composition satisfies $(k\epsilon, k\delta)$-DP.
 2. **Advanced Composition (Dwork, Rothblum & Vadhan, *FOCS* 2010)**: For any $\delta' > 0$, the $k$-fold adaptive composition of $(\epsilon, \delta)$-DP mechanisms satisfies $(\epsilon', k\delta + \delta')$-DP with:
    $$\epsilon' = \sqrt{2k \ln(1/\delta')} \cdot \epsilon + k \epsilon (e^\epsilon - 1) = O(\epsilon \sqrt{k \log(1/\delta')})$$
    bypassing the linear degradation of basic composition.
+3. **The Moments Accountant for DP-SGD (Abadi et al., *CCS* 2016, DOI `10.1145/2976749.2978318`)**:
+   In Differentially Private Stochastic Gradient Descent (DP-SGD), each mini-batch step samples records with probability $q$ and adds Gaussian noise $\mathcal{N}(0, \sigma^2 C^2 I)$ after clipping gradients to $\ell_2$-norm $C$. Advanced composition treats all $T$ steps as black-box $(\epsilon, \delta)$-DP primitives, incurring a loose $\sqrt{\ln(1/\delta)}$ factor inside every step. Instead, **Abadi et al. (2016)** track the **log-moment generating function (cumulant generating function)** of the privacy-loss random variable $L^{(t)} = \ln \frac{p_{\mathcal{M}_t(D)}(o)}{p_{\mathcal{M}_t(D')}(o)}$:
+   $$\alpha_{\mathcal{M}}(\lambda) \triangleq \max_{D \sim D'} \ln \mathbb{E}_{o \sim \mathcal{M}(D)}\!\left[ \exp\big(\lambda L(o)\big) \right] \quad (\lambda > 0).$$
+   By martingale factorization across $T$ adaptive steps, $\alpha_{\mathcal{M}_{1:T}}(\lambda) \le \sum_{t=1}^T \alpha_{\mathcal{M}_t}(\lambda)$ adds **strictly linearly**, and Markov's inequality converts back to $(\epsilon, \delta)$-DP via $\delta(\epsilon) \le \min_{\lambda > 0} \exp(\alpha_{\mathcal{M}_{1:T}}(\lambda) - \lambda \epsilon)$, shaving a full $\Theta(\sqrt{\log(T/\delta)})$ factor off Gaussian subsampled SGD.
+4. **Rényi Differential Privacy (RDP) (Mironov, *CSF* 2017, DOI `10.1109/CSF.2017.11`)**:
+   **Definition 2.6 ($\mathbf{(\alpha, \bar{\epsilon})}$-RDP)**: For order $\alpha \in (1, \infty)$, a randomized mechanism $\mathcal{M}$ satisfies **$(\alpha, \bar{\epsilon})$-Rényi differential privacy** if for all neighboring datasets $D \sim D'$:
+   $$D_\alpha\big(\mathcal{M}(D) \,\|\, \mathcal{M}(D')\big) \triangleq \frac{1}{\alpha - 1} \ln \mathbb{E}_{x \sim \mathcal{M}(D')}\!\left[ \left( \frac{p_{\mathcal{M}(D)}(x)}{p_{\mathcal{M}(D')}(x)} \right)^\alpha \right] \le \bar{\epsilon}.$$
+   - *Exact Gaussian RDP*: Adding $\mathcal{N}(0, \sigma^2 I)$ to a query of $\ell_2$-sensitivity $\Delta_2 f$ satisfies $(\alpha, \frac{\alpha (\Delta_2 f)^2}{2\sigma^2})$-RDP for **every** $\alpha > 1$ simultaneously.
+   - *Linear Adaptive Composition*: Sequential composition of $(\alpha, \bar{\epsilon}_1)$-RDP and $(\alpha, \bar{\epsilon}_2)$-RDP satisfies $(\alpha, \bar{\epsilon}_1 + \bar{\epsilon}_2)$-RDP.
+   - *RDP-to-$(\epsilon, \delta)$-DP Conversion*: Any $(\alpha, \bar{\epsilon})$-RDP mechanism satisfies $(\bar{\epsilon} + \frac{\ln(1/\delta)}{\alpha - 1}, \delta)$-DP for all $\delta \in (0, 1)$, cleanly unifying and generalizing the Moments Accountant via $\alpha = \lambda + 1$.
+5. **Gaussian & $f$-Differential Privacy ($f$-DP / GDP) (Dong, Roth & Su, *JRSSB* 2022, DOI `10.1111/rssb.12454`)**:
+   Rather than bounding single scalar divergences, **Dong, Roth, and Su (2022)** formulate privacy via Neyman–Pearson hypothesis testing between $H_0: D$ and $H_1: D'$:
+   - *Definition ($f$-DP)*: $\mathcal{M}$ is **$f$-differentially private** if for every rejection rule $\phi$ achieving Type-I error $\alpha = \mathbb{E}[\phi(\mathcal{M}(D))]$, its Type-II error $\beta = 1 - \mathbb{E}[\phi(\mathcal{M}(D'))]$ satisfies $\beta \ge f(\alpha)$, where $f: [0,1] \to [0,1]$ is a convex, continuous, non-increasing trade-off function ($f(\alpha) \le 1 - \alpha$).
+   - *Gaussian Differential Privacy ($\mu$-GDP)*: Defining $G_\mu(\alpha) \triangleq \Phi(\Phi^{-1}(1 - \alpha) - \mu)$ (the exact trade-off between $\mathcal{N}(0, 1)$ and $\mathcal{N}(\mu, 1)$), the Gaussian mechanism with noise $\sigma$ achieves exact $\mu$-GDP for $\mu = \Delta_2 f / \sigma$, and **exact lossless composition** across $k$ steps simply yields $\sqrt{\mu_1^2 + \dots + \mu_k^2}$-GDP!
+   - *Privacy Central Limit Theorem*: Under subsampling + iterative composition of general $f$-DP mechanisms in the small-step regime, the composed trade-off curve converges uniformly to $G_\mu$, giving an **exact asymptotic characterization** of DP-SGD strictly tighter than Rényi DP conversions.
 
 ---
 
@@ -220,5 +236,25 @@ The Analyze Gauss mechanism samples a symmetric Gaussian matrix $E \in \mathbb{S
 $$\sigma = \frac{2}{\epsilon} \sqrt{2 \ln(1.25 / \delta)}$$
 It releases $\mathcal{M}(D) = A(D) + E$.
 By the vector Gaussian mechanism theorem, because $\|A(D) - A(D')\|_F \le 2$, this preserves $(\epsilon, \delta)$-differential privacy unconditionally across all matrices, avoiding the singular density blowup of Wishart distributions. $\blacksquare$
+
+</details>
+
+---
+
+### Exercise 6 (Level 4 — Modern Accounting: Rényi DP & $\mu$-GDP Tight Composition)
+**Statement**: Suppose an algorithm composes $T = 100$ independent Gaussian mechanisms, each with sensitivity $\Delta_2 = 1$ and noise $\sigma = 20$.
+1. Compute the exact Rényi DP parameter $\bar{\epsilon}(\alpha)$ for the $100$-step composition and minimize $\bar{\epsilon}(\alpha) + \frac{\ln(1/\delta)}{\alpha - 1}$ over $\alpha > 1$ to obtain $(\epsilon, \delta)$-DP at $\delta = 10^{-5}$.
+2. Compute the exact $\mu$-GDP parameter $\mu_{\text{total}} = \sqrt{T} \cdot (\Delta_2 / \sigma)$ of Dong–Roth–Su (2022) and compare the exact $\mu$-GDP trade-off $\delta(\epsilon) = \Phi(-\epsilon/\mu + \mu/2) - e^\epsilon \Phi(-\epsilon/\mu - \mu/2)$ against the RDP conversion bound.
+
+<details>
+<summary>Complete Solution & Proof</summary>
+
+1. **Rényi DP Composition & Conversion (Mironov 2017)**:
+   Each Gaussian step satisfies $(\alpha, \frac{\alpha}{2 \sigma^2}) = (\alpha, \frac{\alpha}{800})$-RDP. Over $T = 100$ adaptive steps, linearity gives $\bar{\epsilon}_{\text{total}}(\alpha) = \frac{100 \alpha}{800} = \frac{\alpha}{8}$. Converting to $(\epsilon, \delta)$-DP at $\delta = 10^{-5}$ ($\ln(1/\delta) \approx 11.5129$):
+   $$\epsilon(\alpha) = \frac{\alpha}{8} + \frac{\ln(10^5)}{\alpha - 1}.$$
+   Setting $\frac{d\epsilon}{d\alpha} = \frac{1}{8} - \frac{\ln(10^5)}{(\alpha - 1)^2} = 0$ yields $\alpha^* = 1 + \sqrt{8 \ln(10^5)} \approx 1 + \sqrt{92.103} \approx 10.597$, giving:
+   $$\epsilon_{\text{RDP}} = \frac{1}{8} + \frac{2\sqrt{\ln(10^5)}}{\sqrt{8}} = 0.125 + \frac{1}{2}\sqrt{\frac{\ln(10^5)}{2}} \approx 0.125 + 2.399 = 2.524.$$
+2. **Exact $\mu$-GDP Composition (Dong, Roth & Su 2022)**:
+   Each step has $\mu_i = \Delta_2 / \sigma = 1 / 20 = 0.05$, so exact composition gives $\mu_{\text{total}} = \sqrt{100} \cdot 0.05 = 0.50$-GDP! By the Balle–Wang dual conversion of $G_{\mu}(\alpha)$ to $(\epsilon, \delta)$-DP, $\delta(\epsilon) = \Phi(-\frac{\epsilon}{\mu} + \frac{\mu}{2}) - e^\epsilon \Phi(-\frac{\epsilon}{\mu} - \frac{\mu}{2})$; at $\delta = 10^{-5}$ and $\mu = 0.5$, this yields $\epsilon_{\text{GDP}} \approx 2.18 < 2.524$, confirming that $f$-DP / GDP gives a strictly tighter $(\epsilon, \delta)$ guarantee than single-order RDP conversion. $\blacksquare$
 
 </details>

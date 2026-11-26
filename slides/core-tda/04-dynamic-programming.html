@@ -718,17 +718,22 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 dp_out[p] + w_down.get((r - 1, p, (i, j)), float("inf"))
                 for p in preds if p in dp_out
             )
-        # Phase 2: Intra-layer triangle cycle relaxation inside L_r
+        # Phase 2: Full intra-layer shortest-path relaxation inside L_r (handles paths >= 3 hops)
         dp_out = dict(dp_in)
-        for _ in range(2):  # 3-cycle local triangle relaxation
+        for _ in range(len(nodes_r) - 1):
+            updated = False
             for u in nodes_r:
                 for v, cost in w_intra.get((r, u), []):
-                    dp_out[v] = min(dp_out[v], dp_out[u] + cost)
+                    if dp_out[u] + cost &lt; dp_out[v]:
+                        dp_out[v] = dp_out[u] + cost
+                        updated = True
+            if not updated:
+                break
     return min(dp_out.values())</code></pre>
             </div>
           </div>
           <aside class="notes">
-            Walk through the two-phase recurrence in the code: Phase 1 crosses the DAG cut from layer r-1 to layer r in O(|L_r|) time (at most 3 parents per node). Phase 2 relaxes the intra-layer triangle edges inside layer L_r. Because each elementary triangle has 3 vertices, 2 relaxation passes propagate local triangle shortcuts in O(|L_r|) time, yielding Θ(k^3) = Θ(N) total time!
+            Walk through the two-phase recurrence in the code: Phase 1 crosses the DAG cut from layer r-1 to layer r in O(|L_r|) time (at most 3 parents per node). Phase 2 relaxes intra-layer edges across L_r until convergence (up to |L_r|-1 Bellman-Ford rounds or Dijkstra when intra-layer weights are non-negative), guaranteeing exact shortest paths even for detours spanning >= 3 triangles!
           </aside>
         </section>
 

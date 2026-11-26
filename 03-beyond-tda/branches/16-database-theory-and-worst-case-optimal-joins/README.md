@@ -310,10 +310,17 @@ Refer to:
 
 ---
 
-## 13. Stage M — Cross-Multiverse Connections
+## 13. Stage M — Cross-Multiverse Connections & Interdisciplinary Boundaries (R3(F))
 
-- **Prerequisites & Core TDA**: Uses tree representations from [`00-prerequisites/graph-foundations`](../../../00-prerequisites/graph-foundations/README.md) and linear programming duality from [`01-core-tda/linear-programming`](../../../01-core-tda/linear-programming/README.md).
-- **Advanced TDA**: Connects directly to bag width and parameterized complexity in [`02-advanced-tda/parameterized-algorithms-and-treewidth`](../../../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md), fine-grained conditional barriers in [`02-advanced-tda/fine-grained-complexity`](../../../02-advanced-tda/fine-grained-complexity/README.md), and dynamic update barriers in [`02-advanced-tda/dynamic-graph-algorithms-and-cell-probe`](../../../02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/README.md).
+1. **Why It Belongs**: Diverges from Treewidth DP (`02.02`) and LP Duality (`01.05`) when evaluating multi-way relational conjunctive queries over hypergraphs: pairwise join plans can suffer quadratic intermediate blowup even when the final output is small, necessitating information-theoretic output bounds (AGM) and worst-case optimal algorithms.
+2. **What Is Genuinely Algorithmic**: Yannakakis semi-join reduction on acyclic hypergraphs, Shearer's entropy lemma and LP fractional edge cover AGM bounds, Leapfrog Triejoin (`seek`-based multi-way intersection) and Generic Join optimality proofs, fractional hypertree width (`fhw`) and submodular width (`subw`), factorized representations (`d-trees`), and OMv-based dynamic join lower bounds.
+3. **Required Mathematical Foundations**: Hypergraphs and tree decompositions (`00.3`, `02.02`), LP Strong Duality (`01.05`), Shannon entropy chain rules (`03.08`), and fine-grained reductions (`02.11`).
+4. **Topics Belonging to a Separate Discipline**: SQL parser syntax nuances, write-ahead logging (WAL), MVCC lock-manager engineering, buffer-pool eviction heuristics, and cloud DBA configuration management belong to DBMS Systems Engineering rather than TDA.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Prerequisites & Core TDA*: Uses tree representations from [`00-prerequisites/graph-foundations`](../../../00-prerequisites/graph-foundations/README.md) and linear programming duality from [`01-core-tda/linear-programming`](../../../01-core-tda/linear-programming/README.md).
+   - *Advanced TDA*: Connects directly to bag width and parameterized complexity in [`02-advanced-tda/parameterized-algorithms-and-treewidth`](../../../02-advanced-tda/parameterized-algorithms-and-treewidth/README.md), fine-grained conditional barriers in [`02-advanced-tda/fine-grained-complexity`](../../../02-advanced-tda/fine-grained-complexity/README.md), and dynamic update barriers in [`02-advanced-tda/dynamic-graph-algorithms-and-cell-probe`](../../../02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/README.md).
+   - *Stage 03 Siblings*: Directly powers relational E-matching in `egglog` ([`20-compilers-and-polyhedral-optimization`](../20-compilers-and-polyhedral-optimization/README.md)), hybrid filtered vector search (`03.21`), and parallel query communication steps in `MPC` ([`27-distributed-and-parallel-graph-algorithms`](../27-distributed-and-parallel-graph-algorithms/README.md)).
+6. **What a Student Should Learn**: Prove the AGM inequality via Shearer's entropy lemma, construct tight LP-dual Cartesian instances, trace `LeapfrogTrieJoin` and prove its $\tilde{O}(\text{AGM})$ telescoping bound, contrast acyclic Yannakakis vs. $\text{fhw}$, and verify [`worst_case_optimal_joins.py`](worst_case_optimal_joins.py).
 
 ---
 

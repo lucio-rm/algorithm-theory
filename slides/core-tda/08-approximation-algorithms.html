@@ -290,18 +290,18 @@
                 <text x="487" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">R₁ (deg 1)</text>
                 <text x="487" y="238" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">k = 6 nodes</text>
 
-                <text x="290" y="274" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">Greedy picks R_k, then R_{k-1}, …, R_1 in descending degree order ⇒ ∑ ⌊k/i⌋ ≈ k ln k!</text>
+                <text x="290" y="274" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">With lexicographic tie-breaking (prefer Rᵢ over L) or Chvátal's weighted tie-free instance ⇒ Hₖ ≈ ln k</text>
               </svg>
-              <div class="diagram-caption">Figure 2: Bipartite harmonic trap <span class="math">G<sub>k</sub></span> where Greedy Max-Degree picks every bottom group <span class="math">R<sub>i</sub></span> while <span class="math">OPT = L</span>.</div>
+              <div class="diagram-caption">Figure 2: Bipartite harmonic trap <span class="math">G<sub>k</sub></span> vs. Chvátal's canonical tie-free weighted <span class="math">H<sub>n</sub></span> instance.</div>
             </div>
             <div class="stack">
               <div class="counterexample-box">
-                <div class="box-title"><span>Construction of Harmonic Graph G<sub>k</sub></span></div>
-                <p>Build a bipartite graph with top side <span class="math">L</span> (<span class="math">|L| = k</span>) and bottom side <span class="math">R = R<sub>1</sub> ∪ R<sub>2</sub> ∪ … ∪ R<sub>k</sub></span>:</p>
+                <div class="box-title"><span>Harmonic Graph G<sub>k</sub> &amp; Chvátal's Tie-Free Weighted Instance</span></div>
+                <p>For unweighted bipartite <span class="math">G<sub>k</sub></span> (<span class="math">|L| = k</span>, <span class="math">R<sub>i</sub></span> has <span class="math">⌊k/i⌋</span> nodes of degree <span class="math">i</span>), breaking ties in favor of <span class="math">R</span> sweeps <span class="math">R<sub>k</sub>, …, R<sub>1</sub></span> (size <span class="math">Θ(k log k)</span> vs. <span class="math">OPT = k</span>).</p>
                 <ul>
-                  <li>For each <span class="math">i ∈ {1, …, k}</span>, bucket <span class="math">R<sub>i</sub></span> has <span class="math">⌊k/i⌋</span> vertices, each connected to a disjoint group of <span class="math">i</span> vertices in <span class="math">L</span>.</li>
-                  <li>Initially, max degree in <span class="math">L</span> is at most <span class="math">k</span>, while <span class="math">R<sub>k</sub></span> has degree <span class="math">k</span>. Greedy picks <span class="math">R<sub>k</sub></span>, reducing all degrees in <span class="math">L</span> to <span class="math">≤ k − 1</span>!</li>
-                  <li>By induction, Greedy sweeps <span class="math">R<sub>k</sub>, R<sub>k−1</sub>, …, R<sub>1</sub></span> for a total of <span class="math">∑<sub>i=1</sub><sup>k</sup> ⌊k/i⌋ = Θ(k log k)</span> vertices, whereas <span class="math">OPT = |L| = k</span>.</li>
+                  <li><strong>Canonical Tie-Free Weighted Set Cover (Chvátal 1979):</strong> Let <span class="math">U = {e<sub>1</sub>, …, e<sub>n</sub>}</span>, singletons <span class="math">S<sub>j</sub> = {e<sub>j</sub>}</span> have cost <span class="math">c(S<sub>j</sub>) = 1/(n − j + 1)</span>, and <span class="math">S<sub>0</sub> = U</span> has cost <span class="math">1 + ε</span> (<span class="math">ε &gt; 0</span>).</li>
+                  <li>At step <span class="math">j</span> (<span class="math">n − j + 1</span> uncovered elements remain), <span class="math">S<sub>j</sub></span> has strictly smallest cost-per-element <span class="math">1/(n − j + 1) &lt; (1+ε)/(n − j + 1)</span>!</li>
+                  <li>Greedy picks <span class="math">S<sub>1</sub>, …, S<sub>n</sub></span> (total cost <span class="math">H<sub>n</sub></span>), while <span class="math">OPT = {S<sub>0</sub>}</span> costs <span class="math">1 + ε</span> ⇒ ratio <span class="math">H<sub>n</sub>/(1+ε) → H<sub>n</sub></span> with <strong>zero ties</strong>.</li>
                 </ul>
               </div>
               <div class="insight-box">
@@ -332,7 +332,7 @@
                 <div class="box-title"><span>Greedy Set Cover Algorithm &amp; Guarantee</span></div>
                 <p>Given universe <span class="math">U</span> (<span class="math">|U| = n</span>) and subsets <span class="math">S = {S<sub>1</sub>, …, S<sub>m</sub>}</span> with costs <span class="math">c(S<sub>i</sub>) &gt; 0</span>, repeatedly pick the set minimizing <strong>cost per newly covered element</strong>:</p>
                 <div class="math-block">
-                  <span class="math">S<sup>*</sup> = arg min<sub>S ∈ S</sub> <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> &nbsp;&nbsp;(where R = uncovered elements)</span>
+                  <span class="math">S<sub>g</sub> = arg min<sub>S ∈ 𝒮</sub> <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> &nbsp;&nbsp;(where R = uncovered elements)</span>
                 </div>
                 <p style="margin-top:0.35rem;">Then <span class="math">c(ALG) ≤ H<sub>d</sub> · OPT ≤ (ln n + 1) · OPT</span>, where <span class="math">d = max<sub>S</sub> |S|</span>.</p>
               </div>
@@ -343,7 +343,7 @@
             </div>
             <div class="proof-box stack">
               <div class="box-title"><span>Proof via Harmonic Price Bound (Press Space)</span></div>
-              <p class="fragment"><span class="step-badge">1</span><strong>Bound on Any Optimal Set <span class="math">S ∈ S<sup>*</sup></span>:</strong> Order the elements of <span class="math">S = {e<sub>1</sub>, e<sub>2</sub>, …, e<sub>k</sub>}</span> in the order they are covered by the Greedy algorithm.</p>
+              <p class="fragment"><span class="step-badge">1</span><strong>Bound on Any Optimal Set <span class="math">S ∈ 𝒮<sup>*</sup></span>:</strong> Order the elements of <span class="math">S = {e<sub>1</sub>, e<sub>2</sub>, …, e<sub>k</sub>}</span> in the order they are covered by the Greedy algorithm.</p>
               <p class="fragment"><span class="step-badge">2</span><strong>Greedy Choice Bound at Step Covering <span class="math">e<sub>j</sub></span>:</strong> Just before <span class="math">e<sub>j</sub></span> is covered, at least <span class="math">k − j + 1</span> elements of <span class="math">S</span> (<span class="math">{e<sub>j</sub>, …, e<sub>k</sub>}</span>) are still uncovered in <span class="math">R</span>. Since <span class="math">S</span> itself was a valid candidate, the minimum average cost picked by Greedy satisfies:</p>
               <div class="math-block fragment">
                 <span class="math">p(e<sub>j</sub>) ≤ <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> ≤ <span class="frac"><span class="num">c(S)</span><span class="den">k − j + 1</span></span></span>
@@ -599,10 +599,10 @@
                 <!-- Machine 2 (Bottleneck machine M_i) -->
                 <text x="55" y="124" text-anchor="end" fill="var(--accent-amber)" font-weight="bold" font-size="12">Mᵢ*</text>
                 <rect x="68" y="104" width="210" height="32" rx="4" fill="rgba(45, 212, 191, 0.22)" stroke="var(--accent-teal)" stroke-width="2" />
-                <text x="173" y="125" text-anchor="middle" fill="var(--accent-teal)" font-size="11.5" font-weight="bold">Load S ≤ (1/m) ∑_{k≠j*} t_k</text>
+                <text x="173" y="125" text-anchor="middle" fill="var(--accent-teal)" font-size="11.5" font-weight="bold">Load S ≤ (1/m) ∑<tspan dy="3" font-size="8.5">k≠j*</tspan><tspan dy="-3"> t</tspan><tspan dy="3" font-size="8.5">k</tspan></text>
 
                 <rect x="278" y="104" width="165" height="32" rx="4" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="2.5" />
-                <text x="360" y="125" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">Last Job t_{j*} ≤ OPT</text>
+                <text x="360" y="125" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">Last Job t<tspan dy="3" font-size="9">j*</tspan><tspan dy="-3"> ≤ OPT</tspan></text>
 
                 <!-- Machine 3 -->
                 <text x="55" y="176" text-anchor="end" fill="var(--svg-text)" font-weight="bold" font-size="12">Mₘ</text>
@@ -613,7 +613,7 @@
                 <text x="278" y="232" text-anchor="middle" fill="var(--accent-teal)" font-size="11.5" font-weight="bold">Start time S of j* (min load across all m machines)</text>
 
                 <line x1="443" y1="42" x2="443" y2="215" stroke="var(--accent-amber)" stroke-width="2" stroke-dasharray="5,3" />
-                <text x="443" y="255" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">Makespan L_max = S + t_{j*} ≤ (1 − 1/m)OPT + OPT</text>
+                <text x="443" y="255" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">Makespan Lₘₐₓ = S + t<tspan dy="3" font-size="9">j*</tspan><tspan dy="-3"> ≤ (1 − 1/m)OPT + OPT</tspan></text>
               </svg>
               <div class="diagram-caption">Figure 6: When bottleneck job <span class="math">j<sup>*</sup></span> is assigned to machine <span class="math">M<sub>i</sub></span>, <span class="math">M<sub>i</sub></span> had the minimum load <span class="math">S</span> among all <span class="math">m</span> machines.</div>
             </div>
@@ -702,23 +702,28 @@
 def knapsack_fptas(
     weights: list[int], values: list[int], capacity: int, eps: float
 ) -> tuple[int, list[int]]:
-    n = len(values)
-    v_max = max(values)
+    # Filter out items exceeding capacity so v_max <= OPT holds
+    valid = [(i, w, v) for i, (w, v) in enumerate(zip(weights, values)) if w <= capacity]
+    if not valid:
+        return 0, []
+    n = len(valid)
+    v_max = max(v for _, _, v in valid)
+    if v_max == 0:
+        return 0, []
     mu = (eps * v_max) / n  # Scaling quantum
-    scaled_v = [int(v // mu) for v in values]
-    max_sum_v = sum(scaled_v)
+    scaled = [(orig_i, w, int(v // mu)) for orig_i, w, v in valid]
+    max_sum_v = sum(sv for _, _, sv in scaled)
 
     # dp[v] = min weight to achieve scaled value v
     dp = [math.inf] * (max_sum_v + 1)
     dp[0] = 0
     parent = [(-1, -1)] * (max_sum_v + 1)
 
-    for i in range(n):
-        sv, w = scaled_v[i], weights[i]
+    for orig_i, w, sv in scaled:
         for v in range(max_sum_v, sv - 1, -1):
             if dp[v - sv] + w <= capacity and dp[v - sv] + w < dp[v]:
                 dp[v] = dp[v - sv] + w
-                parent[v] = (i, v - sv)
+                parent[v] = (orig_i, v - sv)
 
     best_sv = max(v for v in range(max_sum_v + 1) if dp[v] <= capacity)
     # Reconstruct selected items and return true original value
@@ -798,7 +803,7 @@ def knapsack_fptas(
             </div>
             <div class="stack">
               <div class="proof-box stack">
-                <div class="box-title"><span>Threshold Rounding: S = { v ∈ V : x_v* ≥ 1/2 }</span></div>
+                <div class="box-title"><span>Threshold Rounding: S = { v ∈ V : x<sub>v</sub><sup>*</sup> ≥ 1/2 }</span></div>
                 <p class="fragment"><span class="step-badge">1</span><strong>Feasibility:</strong> For every edge <span class="math">(u, v) ∈ E</span>, the LP constraint enforces <span class="math">x<sub>u</sub><sup>*</sup> + x<sub>v</sub><sup>*</sup> ≥ 1</span>. By Pigeonhole Principle, at least one of <span class="math">x<sub>u</sub><sup>*</sup>, x<sub>v</sub><sup>*</sup></span> must be <span class="math">≥ 1/2</span>, so <span class="math">S</span> covers every edge!</p>
                 <p class="fragment"><span class="step-badge">2</span><strong>Cost Factor ≤ 2:</strong> Every vertex <span class="math">v ∈ S</span> had <span class="math">x<sub>v</sub><sup>*</sup> ≥ 1/2</span>, so rounding <span class="math">x<sub>v</sub><sup>*</sup></span> up to <span class="math">1</span> increases <span class="math">x<sub>v</sub><sup>*</sup></span> by a factor of at most <span class="math">2</span> (<span class="math">1 ≤ 2 x<sub>v</sub><sup>*</sup></span>):</p>
                 <div class="math-block fragment">

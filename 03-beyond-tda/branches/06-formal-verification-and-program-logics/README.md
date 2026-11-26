@@ -100,6 +100,17 @@ This enables local reasoning: specifications and proofs only need to mention the
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Backtracking (`01.03`) and Reductions (`01.07`) by treating program invariants, state transitions, and logical specifications as algorithmic objects—deciding satisfiability (CDCL/SMT), computing fixed-point abstract semantics, and checking constructive proofs.
+2. **What Is Genuinely Algorithmic**: 2-watched-literal CDCL with 1-UIP conflict clause learning, Nelson–Oppen stably-infinite theory combination, Cousot–Cousot Galois-connection fixed-point iteration with widening/narrowing, Separation Logic Frame Rule reasoning, and IC3/PDR inductive invariant search.
+3. **Required Mathematical Foundations**: Propositional & first-order logic (`00.1`), complete lattices and Tarski fixed-point theorems (`00.1`), graph traversal and difference-constraint shortest paths (`00.3`), and NP-completeness reductions (`01.07`).
+4. **Topics Belonging to a Separate Discipline**: Compiler lexer/parser frontend engineering, IDE UX, philosophy of mathematical logic, and operational DevSecOps compliance workflows belong outside Theory of Algorithms.
+5. **Cross-Branch Knowledge Transfer**: Shares Nelson–Oppen congruence closure with Compilers & E-graphs (`03.20`), connects Curry–Howard type theory and Lean 4 mechanization with Computability & Logic (`03.14`), and feeds DRAT/LRAT proof-trace verification into Proof Complexity (`03.10`).
+6. **What a Student Should Learn**: Trace 1-UIP clause learning in CDCL, prove soundness of Nelson–Oppen combination and Abstract Interpretation Galois connections, verify loop invariants via Floyd–Hoare and Separation Logic Frame rules, and run [`formal_verification.py`](formal_verification.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Cousot, P., & Cousot, R. (1977)**. *Abstract interpretation: A unified lattice model for static analysis of programs*. **ACM POPL 1977**, 238–252. [DOI: 10.1145/512950.512973]
@@ -108,3 +119,13 @@ This enables local reasoning: specifications and proofs only need to mention the
 4. **De Moura, L., & Bjørner, N. (2008)**. *Z3: An efficient SMT solver*. **TACAS 2008**, 337–340. [DOI: 10.1007/978-3-540-78800-3_24]
 5. **Klein, G. et al. (2009)**. *seL4: Formal verification of an OS kernel*. **ACM SOSP 2009**, 207–220. [DOI: 10.1145/1629575.1629596]
 6. **Bradley, A. R. (2011)**. *SAT-based model checking without unrolling*. **VMCAI 2011**, 70–87. [DOI: 10.1007/978-3-642-18275-4_7]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can trace 2-watched-literal propagation, 1-UIP implication-graph conflict analysis, and non-chronological backjumping in CDCL SAT.
+- [ ] Can prove soundness and completeness of Nelson–Oppen theory combination for disjoint stably-infinite theories.
+- [ ] Can construct a Galois connection $(\alpha, \gamma)$ for interval/abstract interpretation and verify fixed-point soundness via Cousot–Cousot transfer functions.
+- [ ] Can apply the Separation Logic Frame Rule (`{P} C {Q} |- {P * R} C {Q * R}`) to pointer-mutating programs and prove heap-disjointness invariants.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`formal_verification.py`](formal_verification.py).

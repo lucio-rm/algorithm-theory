@@ -2,9 +2,9 @@
 
 **Repository**: `theory-of-algorithms`  
 **Branch**: `agent/theory-of-algorithms`  
-**Prior Baseline Commit**: `37b9eaf` (Preceded Mission 15 Finalization Commit)  
-**Last Updated**: November 20, 2026
-**Active Milestone**: Milestone 16 / Mission 15 — Yggdrasil Fullscreen Universe + Complete Master Study Journey (145 Nodes, 484 Relationships, 25 Branches, 76 Sub-Branches, 9 Connected Monographs, 486 Verified Exercise Blocks, 69 Slides, 325 References, 109 Tests across 11 Capstones, 6-Viewport Chromium Audit) — Completed
+**Latest Completed Baseline Commit**: `c3f2eeb` (Mission 15 Completion Commit; precedes Mission 16 Wave 1 Checkpoint)  
+**Last Updated**: November 26, 2026
+**Active Milestone**: Mission 16 (In Progress — **Wave 1 Checkpoint Verified**): 10 Specialists (`.agents/agents/`), Stage 03 Branches `26`–`27` (`27` branches total; pure Python + `30` verified exercise blocks + `12` oracle unit tests), Standardized R3(F) Checklists (`00` & `03`), Normalized Bibliography (`357` works, `320` DOIs, `115` arXiv IDs), Verified Academic Contacts (`91` living + `11` excluded), Enriched Capstones (`01`–`11` + `docs/projects-catalog.md`), Partial M4 Slide Engine/Deck Updates. *Waves 2–4 (153-node R4 `study-path.json`, Decks `26`–`27`, 56-day Two-Month Master Roadmap View B, R9 Audit) queued for next session.*
 
 ---
 
@@ -174,16 +174,17 @@
 | :--- | :--- | :---: |
 | **Language Consistency** | 100% English across all documentation, code, slides, and commits | PASSED |
 | **Programming Language** | Pure Python 3 standard library only (zero external dependencies) | PASSED |
-| **Presentations Format** | **69 standalone HTML decks** in `slides/` passing `scripts/validate_html.py` (0 `.pptx` files) | PASSED |
+| **Presentations Format** | **69 standalone HTML decks** in `slides/` passing `scripts/validate_html.py` (`0` `.pptx` files; `slides/shared/{slides.css,slides.js}` + `31` decks updated with partial M4 improvements; Decks `26`–`27` queued for Wave 2) | PASSED (Decks 26–27 Deferred) |
 | **Scope Contamination** | 0 occurrences in active theory, code, and presentations | PASSED |
-| **Exercise Distribution** | **Stages 00, 01, 02 & 03**: Complete multi-level problems across all Stage 00 (5 modules), Stage 01 (9 modules), Stage 02 (11 modules), and all 25 Stage 03 branches (`01`–`25`).<br>**Universal Exercise Certification**: 100% pass across all 50 audited modules (`486/486` Python blocks executed cleanly with zero warnings/placeholders via `scripts/verify_all_exercises.py`). | PASSED / STANDARDIZED |
+| **Exercise Distribution** | **Stages 00, 01, 02 & 03**: Complete multi-level problems across all Stage 00 (5 modules), Stage 01 (9 modules), Stage 02 (11 modules), and all **27** Stage 03 branches (`01`–`27`, `628` total problems).<br>**Universal Exercise Certification**: 100% pass across all **52 audited modules** (`516/516` Python blocks executed cleanly with zero warnings/placeholders via `scripts/verify_all_exercises.py`). | PASSED / STANDARDIZED |
 | **Markdown Relative Links** | 0 broken relative links across all markdown files (verified by `scripts/validate_structure.py`) | PASSED |
-| **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` across all slide decks and `index.html` | PASSED |
-| **Python Syntax & Unit Tests** | 100% pass rate in `tests/` (`56` unit tests across `test_all_algorithms.py` and `test_branches_20_25.py`) and `workspace/projects/test_all_projects.py` (`53` unit tests across `11` capstone projects), totaling **109 automated unit tests**, plus `486/486` executed exercise blocks and `145/145` Master Journey DAG validation. | PASSED |
+| **HTML / Presentation Integrity** | 0 errors reported by `scripts/validate_html.py` across all 69 slide decks and `index.html` | PASSED |
+| **Python Syntax & Unit Tests** | 100% pass rate in `tests/` (`74` unit tests across `test_all_algorithms.py`, `test_branches_20_25.py`, `test_branches_26_27.py`, and `test_m16_projects_and_contacts.py`) and `workspace/projects/test_all_projects.py` (`53` unit tests across `11` capstone projects), totaling **127 automated unit tests**, plus `516/516` executed exercise blocks and `145/145` Master Journey DAG validation. | PASSED |
 | **End-to-End Script Execution** | All companion scripts in Stages 00–03, `04-research-frontier/`, and `workspace/projects/` execute cleanly with exit code 0 | PASSED |
-| **Scientific Bibliography & Ledger** | **325 primary scientific works** indexed in `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md` (**295** with verified DOIs, **116** with arXiv identifiers, **325/325** with canonical URLs; `racke2008optimal` DOI aligned to `10.1145/1374376.1374415`). | PASSED |
-| **Dedicated Branch Trees** | **25 comprehensive branch trees** in `03-beyond-tda/branches/` (Branches `01`–`25`) with **76 sub-branches** plus **9 connected `other-fields/` monographs** integrated in `data/study-path.json`. | PASSED |
-| **Yggdrasil Fullscreen Universe & View B** | View A (`scripts/view_a_universe.py`: `100vh`/`100vw` Fullscreen API, collapsible drawers, semantic depth scaling, subtree auto-fit, 8 relationship overlays, minimap, `0` AABB collisions with `48.00px` min clearance across 146 Buchheim nodes) & View B (`scripts/view_b_templates.py`: 145-node non-inflated denominator, 6-state tracker, 7 tracks, 12 milestones, 30 checkpoints, 18 L5 + 18 L6 records), audited across 6 Chromium viewports. | PASSED |
+| **Scientific Bibliography & Ledger** | **357 primary scientific works** indexed in `data/references.json`, `docs/bibliography.md`, and `research-ledger/ledger.md` (**320** verified active DOIs, **115** verified active arXiv identifiers, **357/357** HTTPS canonical URLs, `100%` parity via `scripts/sync_bib_and_ledger.py --check`, aligned with `55` timeline milestones). | PASSED |
+| **Academic Contact Directory** | **91 verified living researchers** (`41` Argentine/LatAm + `50` International; `68` public emails with HTTP-200 sources, `23` `Email: Not publicly verified`, `0` guessed emails; `11` segregated excluded/memorial records) in `contacts/academic_contacts.{json,md}` and `docs/audit/mission-16-contact-verification-report.md`. | PASSED |
+| **Dedicated Branch Trees** | **27 comprehensive branch trees** in `03-beyond-tda/branches/` (Branches `01`–`27`, including `26` Algebraic Complexity & Tensor Rank and `27` Distributed & Parallel Graph Algorithms) + **9 connected `other-fields/` monographs**; R3(F) Interdisciplinary Boundaries & Mastery Checklists across Stages `00` and `03`. *`data/study-path.json` currently holds 145 nodes (76 sub-branches); expansion to 153 nodes & R4 schema migration queued for Wave 2.* | WAVE 1 PASSED |
+| **Yggdrasil Fullscreen Universe & View B** | View A (`scripts/view_a_universe.py`: 145-node baseline, `0` AABB collisions with `48.00px` min clearance across 146 Buchheim nodes) & View B (`scripts/view_b_templates.py`: Master Study Journey). *Wave 2–3 upgrade to 153-node View A and Two-Month 56-day Master Study Roadmap (`data/two-month-roadmap.json` + View B) queued for next session.* | BASELINE VALIDATED (M16 Waves 2–3 Pending) |
 | **Demographic Rarity & Tier Integrity** | Zero invented demographic population counts; Levels 0–5 defined strictly by pedagogical difficulty; Level 6 reserved as internal label for unresolved Frontier Research Challenges per `AGENTS.md` Rules 4 & 8. | PASSED |
 
 ---
@@ -192,26 +193,27 @@
 
 ```text
 theory-of-algorithms/
-├── .agents/                       # Permanent CLI-native agent specifications and procedural skills
-│   ├── agents/                   # 6 custom agents (research-scientist, mathematical-auditor, etc.)
-│   ├── skills/                   # 4 procedural skills (deep-topic-study, paper-investigation, etc.)
+├── .agents/                       # Permanent CLI-native agent specifications (10 specialists) and procedural skills (4)
+│   ├── agents/                   # 10 custom agents (research-scientist, research-bibliographer, independent-quality-auditor, etc.)
+│   ├── skills/                   # 4 procedural skills (deep-topic-study, paper-investigation, html-lecture-review, integrative-project-design)
 │   └── teamwork/                 # Teamwork coordination metadata and execution records
-├── 00-prerequisites/             # Stage 00: Foundations, Data Structures, Graphs, Elementary (5 modules)
+├── 00-prerequisites/             # Stage 00: Foundations, Data Structures, Graphs, Elementary (5 modules + R3(F) checklists)
 ├── 01-core-tda/                   # Stage 01: 9 Core TDA Paradigms (D&C, Greedy, Backtracking, DP, LP, Flows, etc.)
 ├── 02-advanced-tda/               # Stage 02: 11 Advanced Algorithmic Paradigms (Matroids, Treewidth, SDP, Flows, etc.)
-├── 03-beyond-tda/                 # Stage 03: 25 Dedicated Branch Trees in branches/ (76 sub-branches) + 9 other-fields/ monographs
+├── 03-beyond-tda/                 # Stage 03: 27 Dedicated Branch Trees in branches/ (01-27) + 9 other-fields/ monographs
 ├── 04-research-frontier/          # Stage 04: 7 Frontier Surveys, Landmark Papers, 18 L6 Open-Problem Dossiers, 18 L5 PhD Assignments
-├── data/                          # Structured JSON: references.json (325 papers), timeline.json (55), study-path.json (145 nodes, 484 edges)
-├── docs/                          # Architectural maps, industry dossiers, math audits, curriculum-map.md, bibliography.md (325)
-├── history/                       # Detailed iteration logs (0001 through 0019)
-├── python/                        # Reference algorithms, benchmarks, top-level package re-exports, examples/
-├── research-ledger/               # Canonical scientific publication ledger (README.md, ledger.md, audits/, 325 records)
-├── roadmap.md                     # Strategic project roadmap (Workstreams 1–8, Milestones M1–M16 / Mission 15)
-├── scripts/                       # View A/B generators, HTML/structure/master-journey/exercise/collision validators (+ archive/)
-├── slides/                        # 69 standalone offline HTML lecture presentations and shared presentation engine
-├── tests/                         # Master unit test suites (test_all_algorithms.py, test_branches_20_25.py; 56 tests)
+├── contacts/                      # Verified living academic contact directory (academic_contacts.json, academic_contacts.md)
+├── data/                          # Structured JSON: references.json (357 papers), timeline.json (55), study-path.json (145 nodes -> 153 queued Wave 2)
+├── docs/                          # Architectural maps, industry dossiers, projects-catalog.md, audit/ verification & contact reports, bibliography.md (357)
+├── history/                       # Detailed iteration logs (0001 through 0020)
+├── python/                        # Reference algorithms, benchmarks, top-level package re-exports, inspect_curriculum.py, examples/
+├── research-ledger/               # Canonical scientific publication ledger (README.md, ledger.md [357], coverage matrices, audits/)
+├── roadmap.md                     # Strategic project roadmap (Workstreams 1–8, Mission 16 Wave 1 Checkpoint + Waves 2–4 Queue)
+├── scripts/                       # View A/B generators, HTML/structure/master-journey/exercise/collision/bib-sync validators (+ archive/)
+├── slides/                        # 69 standalone offline HTML lecture presentations and shared presentation engine (Decks 26-27 queued Wave 2)
+├── tests/                         # Master unit test suites (test_all_algorithms.py, test_branches_20_25.py, test_branches_26_27.py, test_m16_projects_and_contacts.py; 74 tests)
 ├── workspace/                     # Dedicated Personal Student Lab (projects/, my-solutions/, notes-and-questions/, sandbox/)
-│   └── projects/                 # 11 Integrative practical projects (01-stream-telemetry through 11-vector-ann-and-lsh-router; 53 tests)
+│   └── projects/                 # 11 Integrative practical projects (01-11 enriched with R8 metadata & 100-pt rubrics; 53 tests)
 ├── index.html                     # Offline interactive root dashboard (Yggdrasil Tree Index, Roadmap, Timeline)
 ├── AGENTS.md                      # Permanent workspace rules and research integrity mandates
 ├── README.md                      # Primary repository documentation
@@ -257,6 +259,13 @@ theory-of-algorithms/
     - **View B Master Study Journey (`scripts/view_b_templates.py`)**: Dependency-aware 145-node personal study tracker with non-inflated denominator, 6-state `localStorage` mastery persistence + JSON export/import/reset, live prerequisite unlock notifications, Common Foundational Trunk + 7 Divergence Gates, 7 Parallel Tracks matrix, 12 Integration Milestones, 30 Checkpoints, and 18+18 Doctoral items.
     - **Repository Cleanliness, Mathematical Audit & 6-Viewport Browser Audit**: Consolidated legacy Stage 03 directories into `branches/` (`08`, `15`–`19`), archived `26` one-off migration scripts under `scripts/archive/`, added top-level directory READMEs (`docs/`, `data/`, `tests/`, `scripts/`, `python/examples/`, `workspace/my-solutions/`), repaired Branch 22 routing-algebra rigor (`strict monotonicity` vs `left-isotonicity`, `Dispute Wheel`), verified `486/486` exercise solution blocks across `50` modules, and verified `0` console errors, `0` external requests, and `0` horizontal/vertical viewport overflow across `2560x1440`, `1920x1080`, `1440x900`, `1366x768`, `1024x768`, and `390x844` in headless Chromium.
     - **Iteration Record**: Logged in [`history/0019-mission-15-yggdrasil-fullscreen-and-master-journey/report.md`](history/0019-mission-15-yggdrasil-fullscreen-and-master-journey/report.md).
+16. **Mission 16 — Wave 1 Checkpoint (Verified on Disk; Session Paused Early at User Request)**:
+    - **10-Specialist Roster**: Added `.agents/agents/research-bibliographer.md`, `.agents/agents/algorithm-implementation-testing-specialist.md`, and `.agents/agents/independent-quality-auditor.md`; verified all `10` definitions via `agy agent` and documented in [`docs/audit/mission-16-specialist-roster.md`](docs/audit/mission-16-specialist-roster.md).
+    - **Taxonomy, Branches `26–27` & R3(F) Checklists**: Evaluated 9 candidate areas in [`docs/missing-branches-investigation.md`](docs/missing-branches-investigation.md) and mapped 27 branches in [`research-ledger/mission-16-coverage-matrix.md`](research-ledger/mission-16-coverage-matrix.md); built Branches `26` (*Algebraic Complexity & Tensor Rank*) & `27` (*Distributed & Parallel Graph Algorithms*) with pure Python stdlib modules (`algebraic_complexity.py`, `distributed_graph_algorithms.py`), `12` oracle tests (`tests/test_branches_26_27.py`), and `30/30` verified exercise blocks (`516/516` across `52` modules); standardized R3(F) checklists across Stages `00` & `03`; updated `python/tools/inspect_curriculum.py` dynamic scanning.
+    - **Verified Bibliography & Academic Contacts**: Repaired/expanded `data/references.json` to `357` entries (`320` verified active DOIs, `115` active arXiv IDs, `357/357` HTTPS URLs), aligned `data/timeline.json` (`55`), replaced hardcoded `217`-entry scripts in `scripts/generate_bibliography.py` & `scripts/sync_bib_and_ledger.py`, regenerated `docs/bibliography.md` & `research-ledger/`, and built verified academic contacts in [`contacts/academic_contacts.json`](contacts/academic_contacts.json), [`contacts/academic_contacts.md`](contacts/academic_contacts.md), and [`docs/audit/mission-16-contact-verification-report.md`](docs/audit/mission-16-contact-verification-report.md) (`91` verified living researchers + `11` segregated excluded/memorial records).
+    - **Multi-Level Projects (`01–11`) & Partial M4 Slide Work**: Enriched all 11 capstone READMEs & `workspace/projects/README.md`, fixed branch docstrings in `consensus_engine.py` & `smt_engine.py`, published [`docs/projects-catalog.md`](docs/projects-catalog.md) (`20h` Two-Month Core Subset), added `tests/test_m16_projects_and_contacts.py` (`6` tests), and applied partial M4 upgrades across `slides/shared/{slides.css,slides.js}` and `31` decks.
+    - **Iteration Record**: Logged in [`history/0020-mission-16-wave1-checkpoint/report.md`](history/0020-mission-16-wave1-checkpoint/report.md).
+    - **Queued Next Session (Waves 2–4, Scripted Batch Priority)**: (1) R4 `153`-node `data/study-path.json` schema migration & `docs/curriculum-coverage-spec.md`; (2) R5 HTML decks `26–27` (`71` total) + systemic nav/SVG/fragment upgrades + audit reports; (3) R6/R7 View A (`153` nodes) & View B Two-Month 56-day Master Study Roadmap (`data/two-month-roadmap.json`, `docs/two-month-master-roadmap.md`, `index.html`, Chromium CDP audit); (4) R9 Independent Quality Audit.
 
 ### Victory Audit Remediation (Commits `d903ba8`, `877c7e9`)
 Following the initial delivery of Milestone 14, an adversarial Victory Audit identified two blocking discrepancies that were systematically remediated:

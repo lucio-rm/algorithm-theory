@@ -95,6 +95,17 @@ without cryptographic signatures. With digital signatures, consensus is possible
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Standard RAM algorithms assume a single synchronized clock and shared memory. At Graph Foundations (`00.3`) and Network Flows (`01.06`), partitioning computation across asynchronous, crash-prone, or Byzantine processors introduces fundamental impossibility theorems and quorum invariants.
+2. **What Is Genuinely Algorithmic**: Happened-before partial orders and Vector Clocks ($a \to b \iff V(a) < V(b)$), bivalent-configuration FLP impossibility proofs, quorum intersection safety proofs in Paxos/Raft, $n \ge 3f + 1$ Byzantine agreement bounds (`Lamport–Shostak–Pease`, `PBFT`, `HotStuff`), and Dijkstra's self-stabilizing ring invariants.
+3. **Required Mathematical Foundations**: Partial orders and lattice logic (`00.1`), graph connectivity and cuts (`00.3`), adversarial indistinguishability arguments (`01.07`), and basic probability for randomized asynchronous agreement (`01.09`).
+4. **Topics Belonging to a Separate Discipline**: OS kernel socket programming, TCP/IP packet-driver tuning, DevOps/SRE cluster deployment tooling (`systemd`, Terraform, Kubernetes YAML ops), and physical datacenter cabling belong to Systems Engineering rather than TDA.
+5. **Cross-Branch Knowledge Transfer**: Complements synchronous locality/bandwidth graph algorithms (`LOCAL`/`CONGEST`/`MPC`) in [`03.27 Distributed & Parallel Graph Algorithms`](../27-distributed-and-parallel-graph-algorithms/README.md) (whereas `03.03` studies asynchronous/Byzantine fault-tolerant state-machine replication, `03.27` studies synchronous graph locality and sublinear-memory `MPC`), and shares cryptographic quorums with `03.07` and shared-memory scheduling with `03.24`.
+6. **What a Student Should Learn**: Prove FLP impossibility via bivalent runs, prove the $3f+1$ Byzantine threshold, verify Raft safety via log-matching invariants, contrast asynchronous SMR (`03.03`) with synchronous `LOCAL`/`CONGEST` (`03.27`), and test protocols in [`distributed_consensus.py`](distributed_consensus.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Lamport, L. (1978)**. *Time, clocks, and the ordering of events in a distributed system*. **Communications of the ACM**, 21(7), 558–565. [DOI: 10.1145/359545.359563]
@@ -103,3 +114,13 @@ without cryptographic signatures. With digital signatures, consensus is possible
 4. **Castro, M., & Liskov, B. (2002)**. *Practical Byzantine fault tolerance and proactive recovery*. **ACM Transactions on Computer Systems**, 20(4), 398–461. [DOI: 10.1145/571637.571640]
 5. **Ongaro, D., & Ousterhout, J. (2014)**. *In search of an understandable consensus algorithm*. **USENIX ATC 2014**, 305–319.
 6. **Yin, M., Malkhi, D., Reiter, M. K., Gueta, G. G., & Abraham, I. (2019)**. *HotStuff: BFT consensus with linearity and responsiveness*. **ACM PODC 2019**, 347–356. [DOI: 10.1145/3293611.3331595]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove Vector Clock isomorphism ($a \to b \iff V(a) < V(b)$) and trace causal delivery vs. concurrent events.
+- [ ] Can reconstruct the Fischer–Lynch–Paterson (FLP) bivalence proof showing deterministic asynchronous consensus fails under one crash fault.
+- [ ] Can prove why crash-tolerant SMR requires $n \ge 2f + 1$ quorums (Paxos/Raft) while Byzantine agreement requires $n \ge 3f + 1$ (`PBFT`/`HotStuff`).
+- [ ] Can prove correctness of Dijkstra's self-stabilizing token ring and distinguish asynchronous SMR (`03.03`) from synchronous `LOCAL`/`CONGEST`/`MPC` ([`03.27`](../27-distributed-and-parallel-graph-algorithms/README.md)).
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`distributed_consensus.py`](distributed_consensus.py).

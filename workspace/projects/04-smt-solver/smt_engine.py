@@ -9,7 +9,7 @@ decision procedure combining a standalone Conflict-Driven Propositional SAT solv
 Quantifier-Free Linear Real Arithmetic (QF_LRA) and Farkas dual certification.
 
 Paradigms Integrated:
-- Stage 03 Branch 12: DPLL(T) architecture, Nelson-Oppen theory combination, conflict lemmas
+- Stage 03 Branch 06: DPLL(T) architecture, Nelson-Oppen theory combination, conflict lemmas
 - Stage 01: Simplex method, Bland's anti-cycling pivot rule, Farkas lemma
 - Stage 00: Two-watched-literals indexing, boolean constraint satisfaction
 """

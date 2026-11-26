@@ -460,8 +460,8 @@
               </div>
 
               <div class="insight-box">
-                <div class="box-title"><span>Degree-Based Acceleration</span></div>
-                <p>If <span class="math">deg(v) ≥ 3</span>, recurrence is <span class="math">T(n) ≤ T(n-1) + T(n-4)</span>, yielding <span class="math">O(1.3803<sup>n</sup>)</span>, drastically beating naive <span class="math">2<sup>n</sup></span>!</p>
+                <div class="box-title"><span>Degree-Based Acceleration (Requires Degree-2 Folding)</span></div>
+                <p>After exhausting Degree-0, Degree-1, Domination, and <strong>Degree-2 vertex folding</strong>, every remaining vertex has <span class="math">deg(v) ≥ 3</span>, giving recurrence <span class="math">T(n) ≤ T(n-1) + T(n-4)</span> ⇒ <span class="math">O(1.3803<sup>n</sup>)</span> (versus <span class="math">1.4656<sup>n</sup></span> on 2-regular graphs like <span class="math">C<sub>5</sub></span> without folding)!</p>
               </div>
             </div>
 
@@ -471,6 +471,7 @@
                 <ul class="clean-list">
                   <li class="fragment"><strong>Degree 0:</strong> Vertex has no edges. Always include in <span class="math">I</span>! <span class="math">α(G) = 1 + α(G  ∖  {v})</span>.</li>
                   <li class="fragment"><strong>Degree 1:</strong> Vertex <span class="math">u</span> with unique neighbor <span class="math">w</span>. Always optimal to take <span class="math">u</span> over <span class="math">w</span> (covers fewer conflicts).</li>
+                  <li class="fragment"><strong>Degree 2 Folding:</strong> If <span class="math">N(v) = {u, w}</span>: if <span class="math">(u,w) ∈ E</span>, pick <span class="math">v</span> and delete <span class="math">{v,u,w}</span>; if <span class="math">(u,w) ∉ E</span>, contract <span class="math">{u,v,w}</span> into <span class="math">z</span> with neighbors <span class="math">N(u) ∪ N(w)</span> and add <span class="math">+1</span> to <span class="math">α</span>.</li>
                   <li class="fragment"><strong>Domination:</strong> If <span class="math">N[u] ⊆ N[w]</span>, any independent set containing <span class="math">w</span> can safely swap <span class="math">w</span> for <span class="math">u</span>. Prune <span class="math">w</span>!</li>
                 </ul>
               </div>
@@ -864,8 +865,10 @@
     <span class="kw">return</span> bound
 
 <span class="kw">def</span> <span class="fn">knapsack_bnb</span>(values, weights, W):
-    <span class="cm"># Sort items descending by value density v_i / w_i</span>
-    items = sorted(zip(values, weights), key=<span class="kw">lambda</span> x: x[<span class="num">0</span>] / x[<span class="num">1</span>], reverse=<span class="kw">True</span>)
+    <span class="cm"># Require positive weights w_i &gt; 0 and sort descending by density v_i / w_i</span>
+    <span class="kw">if</span> <span class="fn">any</span>(w &lt;= <span class="num">0</span> <span class="kw">for</span> w <span class="kw">in</span> weights):
+        <span class="kw">raise</span> ValueError(<span class="st">"Item weights must be strictly positive"</span>)
+    items = <span class="fn">sorted</span>(<span class="fn">zip</span>(values, weights), key=<span class="kw">lambda</span> x: x[<span class="num">0</span>] / x[<span class="num">1</span>], reverse=<span class="kw">True</span>)
     root_bound = fractional_bound(<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>, items, W)
     <span class="cm"># Max-heap: store (-upper_bound, current_val, current_wt, level)</span>
     pq = [(-root_bound, <span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>)]

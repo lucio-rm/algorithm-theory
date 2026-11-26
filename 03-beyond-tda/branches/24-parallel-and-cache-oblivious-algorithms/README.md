@@ -265,14 +265,17 @@ The verified pure-Python standard-library module [`parallel_and_cache_oblivious.
 
 ---
 
-## Stage L — Cross-Multiverse Connections
+## Stage L — Cross-Multiverse Connections & Interdisciplinary Boundaries (R3(F))
 
-- **Prerequisites & Core TDA (`00-elementary`, `01-dyc`, `01-rand`)**: Generalizes comparison sorting lower bounds ([`00-prerequisites/elementary-algorithms`](../../../00-prerequisites/elementary-algorithms/README.md)) and Master-Theorem divide-and-conquer recurrences ([`01-core-tda/divide-and-conquer`](../../../01-core-tda/divide-and-conquer/README.md)) to the $(M, B)$ memory hierarchy and $(W, D)$ parallel DAG models.
-- **Stage 03 Sister Branches**:
-  - *Branch 16 ([`16-database-theory-and-worst-case-optimal-joins`](../16-database-theory-and-worst-case-optimal-joins/README.md))*: External $B$-trees and hash/sort-merge joins rely directly on `24.2`.
-  - *Branch 21 ([`21-information-retrieval-and-vector-search`](../21-information-retrieval-and-vector-search/README.md))*: `DiskANN/Vamana` co-locates vector coordinates and adjacency lists inside 4 KB SSD pages to achieve $O(1)$ page reads per graph hop (`24.2`).
-  - *Branch 23 ([`23-scientific-computing-and-pde-solvers`](../23-scientific-computing-and-pde-solvers/README.md))*: Parallel octree construction for FMM uses Blelloch prefix scans over Morton Z-order keys (`24.1`).
-- **Stage 04 Research Frontier**: Connects directly to [`04-research-frontier/modern-data-structures-and-online-optimization`](../../../04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md) and **Dossier 11** (Dynamic Optimality Conjecture for BSTs).
+1. **Why It Belongs**: Diverges from the sequential Word RAM model (`00.4`, `01.01`) when computation spans $P$ parallel processors or traverses an $(M, B)$ two-level memory hierarchy—making Work-Span $(W, D)$ scheduling, I/O block transfer complexity, and parameter-free cache-oblivious data layouts the primary algorithmic bottlenecks.
+2. **What Is Genuinely Algorithmic**: Brent's Work-Span scheduling theorem ($T_P \le \lfloor(W-D)/P\rfloor + D$), Blelloch work-efficient $O(n)$-work / $O(\log n)$-span up-sweep/down-sweep prefix scans vs. Hillis–Steele's $O(n \log n)$ work blowup, PRAM symmetry-breaking / parallel derandomization (`Ghaffari–Grunau–Rozhoň`), Aggarwal–Vitter external-memory sorting lower bound $\Omega(\frac{N}{B}\log_{M/B}\frac{N}{B})$, $B$-trees, van Emde Boas recursive tree layouts ($O(\log_B N)$ without knowing $B$), and tall-cache Funnelsort / cache-oblivious matrix transpose.
+3. **Required Mathematical Foundations**: Recurrence relations and Master Theorem (`00.1`, `01.01`), comparison sorting permutation trees (`00.4`), balanced search trees (`00.2`), and randomized concentration bounds (`01.09`).
+4. **Topics Belonging to a Separate Discipline**: CPU RTL cache-coherency protocols (MESI/MOESI), DRAM/NVMe hardware controllers, SIMD vector intrinsics, OS kernel thread schedulers, and CUDA warp-occupancy micro-tuning belong to Computer Architecture and Systems Engineering rather than TDA.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Prerequisites & Core TDA (`00-elementary`, `01-dyc`, `01-rand`)*: Generalizes comparison sorting lower bounds ([`00-prerequisites/elementary-algorithms`](../../../00-prerequisites/elementary-algorithms/README.md)) and divide-and-conquer recurrences ([`01-core-tda/divide-and-conquer`](../../../01-core-tda/divide-and-conquer/README.md)) to $(M, B)$ and $(W, D)$ models.
+   - *Stage 03 Sister Branches*: Branch 16 ([`16-database-theory-and-worst-case-optimal-joins`](../16-database-theory-and-worst-case-optimal-joins/README.md)) relies on external $B$-trees and external joins (`24.2`); Branch 21 ([`21-information-retrieval-and-vector-search`](../21-information-retrieval-and-vector-search/README.md)) co-locates SSD pages in `DiskANN/Vamana` (`24.2`); Branch 23 ([`23-scientific-computing-and-pde-solvers`](../23-scientific-computing-and-pde-solvers/README.md)) uses parallel prefix scans for Morton Z-order FMM octrees (`24.1`); Branch 27 ([`27-distributed-and-parallel-graph-algorithms`](../27-distributed-and-parallel-graph-algorithms/README.md)) contrasts shared-memory PRAM Work-Span (`24.1`) with sublinear-memory distributed `MPC` and `LOCAL`/`CONGEST` models.
+   - *Stage 04 Research Frontier*: Connects directly to [`04-research-frontier/modern-data-structures-and-online-optimization`](../../../04-research-frontier/research-areas/modern-data-structures-and-online-optimization.md) and **Dossier 11** (Dynamic Optimality Conjecture).
+6. **What a Student Should Learn**: Prove Brent's Theorem and Aggarwal–Vitter's I/O lower bound, trace Blelloch's scan and van Emde Boas recursive height splitting, explain why Funnelsort requires the tall-cache assumption $M = \Omega(B^2)$, and verify algorithms in [`parallel_and_cache_oblivious.py`](./parallel_and_cache_oblivious.py).
 
 ---
 

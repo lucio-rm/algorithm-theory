@@ -160,7 +160,7 @@
               <div class="proof-box">
                 <div class="box-title"><span>GW Geometric Proof</span></div>
                 <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
-                  Solve SDP: max &Sigma;<sub>(u,v)</sub> w<sub>uv</sub>(1 &minus; &langle;v<sub>u</sub>, v<sub>v</sub>&rangle;)/2 s.t. &Vert;v<sub>u</sub>&Vert;<sup>2</sup> = 1. Sample standard Gaussian <strong>r ~ N(0, I)</strong> and output S = {u : &langle;v<sub>u</sub>, r&rangle; &ge; 0}.
+                  For non-negative weights <span class="math">w<sub>uv</sub> &ge; 0</span>, solve SDP: max &Sigma;<sub>(u,v)</sub> w<sub>uv</sub>(1 &minus; &langle;v<sub>u</sub>, v<sub>v</sub>&rangle;)/2 s.t. &Vert;v<sub>u</sub>&Vert;<sup>2</sup> = 1. Sample standard Gaussian <strong>r ~ N(0, I)</strong> and output S = {u : &langle;v<sub>u</sub>, r&rangle; &ge; 0}.
                 </p>
                 <div class="math-block" style="font-size:0.82rem;">
                   Pr[sgn(&langle;v<sub>u</sub>, r&rangle;) &ne; sgn(&langle;v<sub>v</sub>, r&rangle;)] = &theta;<sub>uv</sub> / &pi;
@@ -384,7 +384,7 @@
             <div class="invariant-box">
               <div class="box-title"><span>Triangle K&#x2083; (OPT_cut = 2)</span></div>
               <ul class="clean-list" style="font-size:0.78rem;line-height:1.4;margin:0;">
-                <li>&bull; <strong>LP value:</strong> Set d<sub>uv</sub>=1 on all 3 edges? No, d<sub>12</sub>+d<sub>23</sub>+d<sub>13</sub> &le; 2 forces LP = 2? Wait: without triangle inequality (naive edge LP), LP = 3; with triangle LP = 2.</li>
+                <li>&bull; <strong>LP value:</strong> Naive Edge LP (without triangle cuts) sets <span class="math">d<sub>e</sub> = 1 &rArr; LP = 3</span>; Metric LP (with <span class="math">d<sub>12</sub> + d<sub>23</sub> + d<sub>13</sub> &le; 2</span>) achieves <span class="math">LP = 2 = OPT<sub>cut</sub></span> at <span class="math">d<sub>e</sub> = 2/3</span>.</li>
                 <li>&bull; <strong>SDP vectors:</strong> Place 3 unit vectors 120&deg; apart (&langle;v<sub>i</sub>, v<sub>j</sub>&rangle; = &minus;1/2). Each edge gets (1&minus;(&minus;1/2))/2 = 3/4 &rArr; <strong>SDP = 9/4 = 2.25</strong>!</li>
                 <li>&bull; <strong>GW random hyperplane:</strong> Every hyperplane cuts 2 of 3 edges &rArr; E[Cut] = 2 (ratio 2 / 2.25 = 8/9 &approx; <strong>0.8889 &ge; 0.87856</strong>!).</li>
               </ul>

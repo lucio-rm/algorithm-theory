@@ -106,6 +106,17 @@ Topological persistence diagrams are robust to metric noise, making TDA a reliab
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Divide-and-Conquer Closest Pair (`01.01`) and Metric Embeddings (`02.10`) when discrete point clouds carry Euclidean/metric geometry and multi-scale topological invariants (connected components, loops, voids) computed via exact combinatorial and linear-algebraic reductions.
+2. **What Is Genuinely Algorithmic**: Fortune's sweepline Voronoi diagrams, Bowyer–Watson Delaunay triangulation, exact $O(m^3)$ persistence boundary-matrix reduction (`Edelsbrunner–Letscher–Zomorodian`), Ripser cohomology clearing, bottleneck-distance stability proofs (`Cohen-Steiner et al.`), and Sinkhorn/Wasserstein diagram distances.
+3. **Required Mathematical Foundations**: Determinants and orientation predicates (`00.1`), simplicial complexes and $\mathbb{F}_2$ chain-group homology, metric spaces and Lipschitz functions (`02.10`), and graph/tree decompositions (`00.3`).
+4. **Topics Belonging to a Separate Discipline**: Pure homotopy theory and derived algebraic topology (spectral sequences, stable homotopy groups of spheres), CAD NURBS spline UI engineering, and commercial GIS cartography software belong outside TDA.
+5. **Cross-Branch Knowledge Transfer**: Shares Optimal Transport with Continuous Optimization (`03.05`), spatial BVH/kd-trees and proximity graphs with Robotics (`03.17`) and Vector IR (`03.21`), high-dimensional expanders/cohomology with `04-hdx`, and the standalone monograph [`computational-topology-and-persistent-homology.md`](../../other-fields/computational-topology-and-persistent-homology.md).
+6. **What a Student Should Learn**: Prove the empty-circle Delaunay duality theorem, execute boundary-matrix reduction to extract persistence barcodes, prove bottleneck stability, and verify geometric/topological primitives in [`geometry_and_tda.py`](geometry_and_tda.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Edelsbrunner, H., Letscher, D., & Zomorodian, A. (2002)**. *Topological persistence and simplification*. **Discrete & Computational Geometry**, 28(4), 511–533. [DOI: 10.1007/s00454-002-2885-2]
@@ -114,3 +125,13 @@ Topological persistence diagrams are robust to metric noise, making TDA a reliab
 4. **Fortune, S. (1987)**. *A sweepline algorithm for Voronoi diagrams*. **Algorithmica**, 2(1–4), 153–174. [DOI: 10.1007/BF01840357]
 5. **Carlsson, G. (2009)**. *Topology and data*. **Bulletin of the American Mathematical Society**, 46(2), 255–308. [DOI: 10.1090/S0273-0979-09-01249-X]
 6. **Singh, G., Mémoli, F., & Carlsson, G. (2007)**. *Topological methods for the analysis of high dimensional data sets and 3D object recognition*. **Eurographics Symposium on Point-Based Graphics**, 91–100.
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove exact geometric orientation and in-circle determinant predicates and verify Delaunay empty-circle optimality via Bowyer–Watson or Fortune's sweepline.
+- [ ] Can construct Vietoris–Rips simplicial filtrations and compute $\mathbb{F}_2$ boundary-matrix column reduction (`low(j)`) to read off persistence barcodes $(\text{birth}, \text{death})$.
+- [ ] Can prove the Cohen–Steiner bottleneck stability theorem ($d_B(\text{Dgm}(f), \text{Dgm}(g)) \le \|f - g\|_\infty$) for tame filtrations.
+- [ ] Can compute Wasserstein/Sinkhorn distances between persistence diagrams and verify cellular sheaf Laplacians.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`geometry_and_tda.py`](geometry_and_tda.py).

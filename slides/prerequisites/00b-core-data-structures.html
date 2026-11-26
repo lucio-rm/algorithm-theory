@@ -197,7 +197,7 @@
             <div class="invariant-box">
               <div class="box-title"><span>BST Structural Invariant &amp; Operations</span></div>
               <p style="font-size:0.79rem;line-height:1.4;margin-bottom:0.25rem;">
-                For every node x: keys(x.left) &lt; x.key &lt; keys(x.right). Search, predecessor, successor, and range queries [a, b] run in <strong>O(h + k)</strong> time.
+                Assuming distinct keys, for every node x: keys(x.left) &lt; x.key &lt; keys(x.right) (if duplicates allowed, fix &le; on left or &ge; on right consistently). Search, predecessor, successor, and range queries [a, b] run in <strong>O(h + k)</strong> time.
               </p>
               <ul class="clean-list" style="font-size:0.79rem;margin:0;">
                 <li>&bull; <strong>Case 1 (0 children):</strong> Remove leaf directly.</li>
@@ -348,7 +348,7 @@
                 <ul class="clean-list" style="font-size:0.79rem;line-height:1.4;margin:0;">
                   <li>&bull; <strong>Union by Rank:</strong> Attach shorter tree root under taller tree root (rank only increases by +1 on exact tie &rArr; tree height &le; &lfloor;log<sub>2</sub> n&rfloor;).</li>
                   <li>&bull; <strong>Path Compression:</strong> During <code>find(x)</code>, re-point every visited node on the root path directly to root <code>r</code>.</li>
-                  <li>&bull; <strong>Tarjan (1975):</strong> m operations take <strong>&Theta;(m &alpha;(n))</strong> time, where &alpha;(n) &le; 4 for n &le; 2<sup>65536</sup>!</li>
+                  <li>&bull; <strong>Tarjan (1975):</strong> m operations take <strong>&Theta;(m &alpha;(n))</strong> time, where &alpha;(n) &le; 4 for all n &le; A<sub>4</sub>(1) (note A<sub>4</sub>(0) = 2<sup>65536</sup> = 2&uarr;&uarr;4, while A<sub>4</sub>(1) &gt; 2&uarr;&uarr;2048 under CLRS A<sub>k+1</sub>(j) = A<sub>k</sub><sup>(j+1)</sup>(j))!</li>
                 </ul>
               </div>
               <div class="invariant-box">
@@ -443,7 +443,7 @@
               <div class="theorem-box">
                 <div class="box-title"><span>I/O Model Complexity</span></div>
                 <p style="font-size:0.79rem;line-height:1.4;margin-bottom:0.25rem;">
-                  Each node holds up to <strong>2t &minus; 1</strong> sorted keys in one contiguous B-byte disk/cache page. Tree height is bounded by <strong>h &le; log<sub>t</sub>((n+1)/2)</strong>.
+                  For minimum degree <strong>t &ge; 2</strong> and <strong>n &ge; 1</strong> keys, each non-root node holds t &minus; 1 .. 2t &minus; 1 keys in one contiguous B-byte disk/cache page. Counting minimum keys across edge-depth 0..h gives n &ge; 1 + 2(t&minus;1)&Sigma;<sub>i=0</sub><sup>h&minus;1</sup> t<sup>i</sup> = 2t<sup>h</sup> &minus; 1 &rArr; <strong>h &le; log<sub>t</sub>((n+1)/2)</strong>.
                 </p>
                 <p style="font-size:0.79rem;margin:0;">
                   With t = 512 and n = 10<sup>9</sup> keys, height is just <strong>&le; 4 page reads</strong> vs. ~30 pointer jumps in a binary tree!

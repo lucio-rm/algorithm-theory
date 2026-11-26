@@ -338,11 +338,17 @@ $$F(x(1)) \ge \left(1 - \frac{1}{e}\right) \operatorname{OPT}.$$
 
 ---
 
-## Stage L — Cross-Paradigm Connections to Core TDA
+## Stage L — Cross-Paradigm Connections & Interdisciplinary Boundaries (R3(F))
 
-1. **Greedy Algorithms & Matroids**: Edmonds' Matroid Greedy Theorem proves that discrete greedy finds the exact maximum weight independent set if and only if the constraint system is a matroid.
-2. **Linear Programming & Duality**: The base polytope $B(f)$ provides a complete polyhedral characterization of submodular functions, where subgradient descent on $\hat{f}(x)$ solves discrete minimization.
-3. **Network Flows**: Minimum cut capacity $c(S, V \setminus S)$ is a symmetric submodular function; Picard's theorem reduces maximum weight closure to minimum cuts.
+1. **Why It Belongs**: Diverges from Greedy/LP/Flows (`01.02`, `01.05`, `01.06`) and Matroids (`02.01`) into unified polyhedral combinatorial optimization—bridging strongly polynomial submodular minimization, continuous greedy multilinear relaxations, and modern nearly-linear interior-point methods.
+2. **What Is Genuinely Algorithmic**: Lovász extension convexity-iff-submodularity theorem, Schrijver/Orlin strongly polynomial submodular minimization, Nemhauser–Wolsey $(1-1/e)$ greedy and value-oracle lower bound, Vondrák–Călinescu Continuous Greedy + Pipage Rounding, Buchbinder–Feldman–Naor–Schwartz Double Greedy ($1/2$-approx), and Chen et al. $m^{1+o(1)}$ $\ell_1$-IPM flow framework.
+3. **Required Mathematical Foundations**: Matroid axioms and polymatroid base polytopes (`02.01`), LP Strong Duality and KKT conditions (`01.05`), Network Flows (`01.06`, `02.05`), and convex subgradients (`03.05`).
+4. **Topics Belonging to a Separate Discipline**: Commercial ERP software procurement, industrial supply-chain management, warehouse labor operations, and regulatory transport policy belong to Management Science and Industrial Operations rather than TDA.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Greedy & Matroids* ([`02-advanced-tda/matroid-and-submodular-optimization`](../../../02-advanced-tda/matroid-and-submodular-optimization/README.md)): Edmonds' theorem and continuous greedy share the exact polymatroid base polytope $B(f)$.
+   - *Linear Programming & Cutting Planes* ([`01-core-tda/linear-programming`](../../../01-core-tda/linear-programming/README.md), [`02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies`](../../../02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md)): Branch-and-cut, Chvátal–Gomory ranks, and Lovász extension subgradients unite discrete and continuous polytopes.
+   - *Network Flows & RandNLA* ([`02-advanced-tda/dynamic-and-nearly-linear-flows`](../../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md), [`15-randomized-numerical-linear-algebra`](../15-randomized-numerical-linear-algebra/README.md)): Minimum cut capacity is symmetric submodular, and IPMs invoke fast Laplacian/SDD linear solvers.
+6. **What a Student Should Learn**: Prove equivalence between submodularity and convexity of the Lovász extension $\hat{f}(x)$, prove the $(1-1/e)$ greedy and Continuous Greedy guarantees, construct the $K_3$/partition-matroid failure counterexamples, and verify solvers in [`combinatorial_optimization.py`](combinatorial_optimization.py).
 
 ---
 
@@ -361,3 +367,14 @@ $$F(x(1)) \ge \left(1 - \frac{1}{e}\right) \operatorname{OPT}.$$
 4. **Vondrák, J.** (2008). *Optimal approximation for submodular maximization via continuous greedy algorithm*. In Proc. 50th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2008), 67–74. DOI: `10.1109/FOCS.2008.20`.
 5. **Călinescu, G., Chekuri, C., Pál, M., & Vondrák, J.** (2011). *Maximizing a monotone submodular function subject to a matroid constraint*. SIAM Journal on Computing, 40(6), 1740–1766. DOI: `10.1137/080733991`.
 6. **Buchbinder, N., Feldman, M., Naor, J., & Schwartz, R.** (2015). *A tight linear time (1/2)-approximation for unconstrained submodular maximization*. SIAM Journal on Computing, 44(5), 1384–1402. DOI: `10.1137/130929205`.
+
+---
+
+## Stage O — Mastery Verification Checklist
+
+- [ ] Prove the equivalence between submodularity of $f: 2^V \to \mathbb{R}$ and convexity of its Lovász extension $\hat{f}: [0,1]^V \to \mathbb{R}$ via the Choquet integral representation.
+- [ ] Prove Nemhauser–Wolsey–Fisher's $(1 - 1/e)$ monotone greedy bound under a cardinality constraint and explain the value-oracle query lower bound.
+- [ ] Trace Minoux's Lazy Greedy submodular priority-queue pruning invariant and prove why non-monotone forward greedy fails on $K_3$ Max-Cut while Buchbinder et al. Double Greedy achieves $1/2$.
+- [ ] Derive the Continuous Greedy ODE $\frac{dx}{dt} = \mathbf{1}_{I(x)}$ over the multilinear extension $F(x)$ coupled with deterministic Pipage Rounding over matroid base polytopes.
+- [ ] Explain why Klee–Minty perturbed hypercubes cause exponential Simplex pivoting whereas logarithmic-barrier Interior Point Methods converge in $O(\sqrt{d}\log(1/\varepsilon))$ Newton steps.
+- [ ] Complete all 7 graded exercises in [`problems.md`](./exercises/problems.md) and verify [`combinatorial_optimization.py`](./combinatorial_optimization.py).

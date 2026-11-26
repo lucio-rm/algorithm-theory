@@ -31,3 +31,14 @@ This module provides an exhaustive mathematical analysis of the $\Omega(n \log n
 - **Divide and Conquer Sorting & Master Theorem** $\longrightarrow$ Advanced Divide and Conquer (`01.01`), Fast Fourier Transform (FFT) polynomial multiplication.
 - **Top-K & Streaming Heaps** $\longrightarrow$ Heavy Hitters and Count-Min Sketch in Streaming Algorithms (`02.09`).
 - **Decision Tree Lower Bounds** $\longrightarrow$ Adversary arguments and Information-Theoretic Lower Bounds across Advanced TDA (`02`).
+
+## 4. Mastery Verification Checklist
+
+Before advancing past Module `00.4`, verify every competency below without external notes:
+
+- [ ] **Monotone Binary Search Invariants**: Formulate loop invariants for first-true / last-true predicate search and unimodal peak finding without off-by-one or infinite-loop bugs on length-2 intervals.
+- [ ] **Comparative Sorting & Stack Depth**: Derive Merge Sort $\Theta(n \log n)$ recurrence, prove expected $O(n \log n)$ Quicksort via indicator comparisons $X_{ij}$, explain $O(\log n)$ tail-call stack optimization, and analyze in-place Heapsort.
+- [ ] **Decision-Tree $\Omega(n \log n)$ Lower Bound**: Prove that every deterministic (and randomized via Yao's minimax) comparison sort requires $\ge \lceil \log_2(n!) \rceil = \Omega(n \log n)$ comparisons using Stirling's approximation.
+- [ ] **Sorting Stability**: Define stability formally, construct an input where unstable sorting corrupts secondary keys, and explain how index augmentation stabilizes any unstable sort.
+- [ ] **Linear-Time Non-Comparative Sorting**: Prove correctness of LSD Radix Sort by induction on digit position (and explain why stability of the inner Counting Sort is mandatory) and derive $\Theta(n)$ expected Bucket Sort under uniform inputs.
+- [ ] **Selection & Verification**: Contrast $O(n)$ expected Quickselect against $O(n \log k)$-time / $O(k)$-space Min-Heap streaming Top-$K$, solve all 15 problems in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md), and verify [`python/sorting_and_searching.py`](python/sorting_and_searching.py).

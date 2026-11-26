@@ -127,7 +127,7 @@
               <p>For general matroid constraints <span class="math">S ∈ I</span>, combinatorial greedy only achieves <span class="math">1/2</span>. To recover <span class="math">1 - 1/e</span>:</p>
               <ol>
                 <li>Lift <span class="math">f</span> to its smooth <strong>Multilinear Extension</strong> <span class="math">F(x) = E<sub>R ∼ x</sub>[f(R)]</span> on the matroid polytope <span class="math">x ∈ P(M)</span>.</li>
-                <li>Integrate <span class="math">(dx / dt) = v^*(x(t))</span> where <span class="math">v^* = arg max<sub>v ∈ P(M)} ⟨ v, ∇ F(x) ⟩</span> along <span class="math">t ∈ [0, 1]</span>.</li>
+                <li>Integrate <span class="math">(dx / dt) = v<sup>*</sup>(x(t))</span> where <span class="math">v<sup>*</sup> = arg max<sub>v ∈ P(ℳ)</sub> ⟨ v, ∇ F(x) ⟩</span> along <span class="math">t ∈ [0, 1]</span>.</li>
                 <li>Round <span class="math">x(1) ∈ P(M)</span> losslessly to an integral basis via <strong>Pipage / Swap Rounding</strong>.</li>
               </ol>
             </div>
@@ -278,7 +278,7 @@
               </div>
               <div class="counterexample-box">
                 <div class="box-title"><span>Why Naive Move-to-Root Single Rotations Fail</span></div>
-                <p>Repeatedly rotating <span class="math">x</span> upward one step at a time (<code>Zig</code> only) on a degenerate chain leaves the chain depth <span class="math">Θ(n)</span>, causing <span class="math">Θ(n)</span> amortized time per access! The <strong>Zig-Zig step</strong> (<span class="math">r'(x) + r'(g) ≤ 2r'(x) - 2</span>) is essential to halve path lengths.</p>
+                <p>Repeatedly rotating <span class="math">x</span> upward one step at a time (<code>Zig</code> only) on a degenerate chain leaves the chain depth <span class="math">Θ(n)</span>, causing <span class="math">Θ(n)</span> amortized time per access! The <strong>Zig-Zig step</strong> satisfies <span class="math">r(x) + r'(g) ≤ 2r'(x) − 2</span> (by concavity of <span class="math">log<sub>2</sub></span> on <span class="math">s(x) + s'(g) ≤ s'(x)</span>), which is essential to halve path lengths.</p>
               </div>
             </div>
             <div class="stack">
@@ -390,7 +390,7 @@
                       <td><span class="math">O(k log n)</span> bits</td>
                     </tr>
                     <tr>
-                      <td>Point Frequency <span class="math">f<sub>i</sub> ≤ f<sub>i</sub> + ε \|f\|<sub>1</sub></span></td>
+                      <td>Point Frequency <span class="math">f̂<sub>i</sub> ≤ f<sub>i</sub> + ε ‖f‖<sub>1</sub></span></td>
                       <td>Count-Min Sketch (Cormode-Muthukrishnan)</td>
                       <td><span class="math">O((1 / ε) log (1 / δ) log n)</span></td>
                     </tr>
@@ -464,9 +464,9 @@ class CountMinSketch:
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Multiplicative Weights Update (MWU) Meta-Algorithm</span></div>
-                <p>Maintain weights <span class="math">w<sub>i</sub><sup>(t+1)</sup> = w<sub>i</sub><sup>(t)</sup>(1 - η · m<sub>i</sub><sup>(t)</sup>)</span> over <span class="math">N</span> experts/constraints with loss vectors <span class="math">m<sup>(t)</sup> ∈ [-1, 1]<sup>N</sup></span>. After <span class="math">T</span> rounds with <span class="math">η = √(ln N / T)</span>, average regret against the best fixed expert <span class="math">i^*</span> is:</p>
+                <p>Maintain weights <span class="math">w<sub>i</sub><sup>(t+1)</sup> = w<sub>i</sub><sup>(t)</sup>(1 - η · m<sub>i</sub><sup>(t)</sup>)</span> over <span class="math">N</span> experts/constraints with loss vectors <span class="math">m<sup>(t)</sup> ∈ [-1, 1]<sup>N</sup></span>. After <span class="math">T</span> rounds with <span class="math">η = √(ln N / T)</span>, average regret against the best fixed expert <span class="math">i<sup>*</sup></span> is:</p>
                 <div class="math-block">
-                  <span class="frac"><span class="num">1</span><span class="den">T</span></span> ∑<sub>t=1</sub><sup>T</sup> ⟨p<sup>(t)</sup>, m<sup>(t)</sup>⟩ ≤ <span class="frac"><span class="num">1</span><span class="den">T</span></span> ∑<sub>t=1</sub><sup>T</sup> m<sub>i*</sub><sup>(t)</sup> + 2<span class="math">√((ln N) / T)</span>
+                  <span class="frac"><span class="num">1</span><span class="den">T</span></span> ∑<sub>t=1</sub><sup>T</sup> ⟨p<sup>(t)</sup>, m<sup>(t)</sup>⟩ ≤ <span class="frac"><span class="num">1</span><span class="den">T</span></span> ∑<sub>t=1</sub><sup>T</sup> m<sub>i<sup>*</sup></sub><sup>(t)</sup> + 2<span class="math">√((ln N) / T)</span>
                 </div>
               </div>
               <div class="insight-box">

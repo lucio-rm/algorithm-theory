@@ -313,15 +313,16 @@ The self-contained standard-library module [`scicomp_and_pde_solvers.py`](./scic
 
 ---
 
-## Stage L — Cross-Multiverse Connections
+## Stage L — Cross-Multiverse Connections & Interdisciplinary Boundaries (R3(F))
 
-- **Core TDA (`01-dyc`)**: Spatial quadtree recursion in Barnes–Hut/FMM and two-level frequency splitting in Multigrid generalize classical divide-and-conquer recurrences ([`01-core-tda/divide-and-conquer`](../../../01-core-tda/divide-and-conquer/README.md)).
-- **Advanced TDA (`02-flows-ipm`)**: Nearly-linear SDD Laplacian solvers built from spectral sparsifiers and low-stretch spanning trees form the inner Newton system of electrical-flow interior-point algorithms ([`02-advanced-tda/dynamic-and-nearly-linear-flows`](../../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md)).
-- **Stage 03 Sister Branches**:
-  - *Branch 15 ([`15-randomized-numerical-linear-algebra`](../15-randomized-numerical-linear-algebra/README.md))*: Sub-branch `15.3` (Effective resistance & Spielman–Srivastava spectral sparsification) shares the exact SDD Laplacian mathematical foundation with `23.3`.
-  - *Branch 05 ([`05-continuous-optimization-and-manifolds`](../05-continuous-optimization-and-manifolds/README.md))*: Nonlinear conjugate gradient and Newton-Krylov interior-point methods directly invoke `23.3`.
-  - *Branch 09 ([`09-computational-geometry-and-tda`](../09-computational-geometry-and-tda/README.md))*: Spatial quadtrees and well-separated pair decompositions (Callahan–Kosaraju) underpin `23.1`.
-  - *Branch 24 ([`24-parallel-and-cache-oblivious-algorithms`](../24-parallel-and-cache-oblivious-algorithms/README.md))*: Parallel prefix scans (for Morton Z-order octrees) and cache-oblivious stencil/matrix layouts determine hardware throughput of FMM and Multigrid.
+1. **Why It Belongs**: Diverges from Divide-and-Conquer (`01.01`) and Electrical Flows (`02.05`) when dense $\Theta(N^2)$ continuous-kernel $N$-body couplings and ill-conditioned $\kappa = \Theta(h^{-2})$ discrete elliptic PDE linear systems demand hierarchical multiscale compression (`Barnes–Hut`/`FMM`) and multilevel subspace projection (`GMG`/`AMG`/`PCG`) to achieve optimal $O(N)$ or $\tilde{O}(m)$ complexity.
+2. **What Is Genuinely Algorithmic**: Spatial quadtree/octree MAC pruning ($w/R < \theta$), Greengard–Rokhlin complex/spherical `P2M/M2M/M2L/L2L/L2P` analytic truncation ($O(\eta^{p+1})$) on 27/189-box interaction lists, 1D/2D Poisson spectral conditioning and minimax $\omega^* = 2/3$ damped-Jacobi smoothing, Ruge–Stüben two-pass $C/F$ coarsening and Galerkin $P^T A P$, exact Xu–Zikatanov identity $\|E_{\text{TG}}\|_A^2 = 1 - 1/K_{\text{XZ}}$, Chebyshev min-max Conjugate Gradient bounds, and Gremban double-cover SDD-to-SDDM reductions.
+3. **Required Mathematical Foundations**: Divide-and-Conquer recurrences (`01.01`), sparse graphs and matrix norms (`00.1`, `00.3`), orthogonal projections and Chebyshev polynomials (`00.1`), and SDD graph Laplacians / electrical flows (`02.05`).
+4. **Topics Belonging to a Separate Discipline**: Continuum constitutive PDE physics (Navier–Stokes turbulence modeling, magnetohydrodynamics, Maxwell boundary geometry), finite-element CAD meshing software, and GPU/MPI vendor kernel instruction tuning belong to Applied Physics, Computational Mechanics, and HPC Systems Engineering rather than TDA.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Core & Advanced TDA*: Quadtree recursion and two-level frequency splitting generalize [`01-core-tda/divide-and-conquer`](../../../01-core-tda/divide-and-conquer/README.md); nearly-linear SDD Laplacian preconditioners serve as the inner linear solver of interior-point flows in [`02-advanced-tda/dynamic-and-nearly-linear-flows`](../../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md).
+   - *Stage 03 Sister Branches*: Branch 15 ([`15-randomized-numerical-linear-algebra`](../15-randomized-numerical-linear-algebra/README.md)) shares SDD spectral sparsifiers (`15.3`) and low-rank off-diagonal HODLR/$\mathcal{H}$-matrix compression; Branch 05 ([`05-continuous-optimization-and-manifolds`](../05-continuous-optimization-and-manifolds/README.md)) invokes Newton–Krylov PCG; Branch 09 ([`09-computational-geometry-and-tda`](../09-computational-geometry-and-tda/README.md)) shares spatial quadtrees and WSPD; Branch 24 ([`24-parallel-and-cache-oblivious-algorithms`](../24-parallel-and-cache-oblivious-algorithms/README.md)) supplies parallel Z-order octree scans and cache-oblivious stencil layouts.
+6. **What a Student Should Learn**: Derive 2D complex multipole expansions and truncation bounds, prove $\kappa(A_h) = \Theta(h^{-2})$ and $\omega^* = 2/3$ smoothing optimality, prove the exact XZ two-grid energy identity and CG Chebyshev rate, diagnose anisotropic and indefinite Helmholtz failures, and verify all solvers in [`scicomp_and_pde_solvers.py`](./scicomp_and_pde_solvers.py).
 
 ---
 

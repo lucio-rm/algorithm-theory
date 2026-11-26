@@ -100,6 +100,17 @@ A zk-SNARK (Zero-Knowledge Succinct Non-Interactive Argument of Knowledge) enabl
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Cook–Levin reductions and $\text{NP}$ certificates (`01.07`) by asking both how short deterministic static proofs can be (Proof Complexity) and how fast randomized, interactive, or spot-checkable verifiers ($\text{IP}$, $\text{PCP}$, zk-SNARKs/STARKs) can certify computation.
+2. **What Is Genuinely Algorithmic**: Cook–Reckhow p-simulation hierarchy, Haken's bottleneck and Ben-Sasson–Wigderson size-width resolution lower bounds, Lund–Fortnow–Karloff–Nisan / Shamir Sum-Check ($\text{IP} = \text{PSPACE}$), Dinur's expander-walk PCP gap amplification, FRI low-degree testing, and PLONKish arithmetic constraint checking.
+3. **Required Mathematical Foundations**: Propositional logic and resolution (`00.1`, `03.06`), finite-field polynomials and Schwartz–Zippel (`01.09`), expander graphs (`04-hdx`), and complexity classes (`01.07`).
+4. **Topics Belonging to a Separate Discipline**: Philosophical foundations of mathematical truth, blockchain tokenomics/governance economics, and smart-contract frontend web wallets belong outside TDA.
+5. **Cross-Branch Knowledge Transfer**: Supplies DRAT/LRAT proof-system foundations to Formal Verification (`03.06`), polynomial IOPs and finite-field arithmetic to Cryptography (`03.07`), $\text{MIP}^* = \text{RE}$ non-local games to Quantum Computation (`03.04`), and links to Algebraic Complexity (`03.26`) via arithmetization.
+6. **What a Student Should Learn**: Prove BSW size-width resolution lower bounds, trace Sum-Check for $\#\text{SAT}$ and $\text{TQBF}$, explain Dinur's PCP amplification steps, verify R1CS/PLONK/FRI constraints, and run [`proof_complexity_and_ip.py`](proof_complexity_and_ip.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Cook, S. A., & Reckhow, R. A. (1979)**. *The relative efficiency of propositional proof systems*. **Journal of Symbolic Logic**, 44(1), 36–50. [DOI: 10.2307/2273702]
@@ -108,3 +119,13 @@ A zk-SNARK (Zero-Knowledge Succinct Non-Interactive Argument of Knowledge) enabl
 4. **Arora, S., Lund, C., Motwani, R., Sudan, M., & Szegedy, M. (1998)**. *Proof verification and the hardness of approximation problems*. **Journal of the ACM**, 45(3), 501–555. [DOI: 10.1145/278298.278306]
 5. **Dinur, I. (2007)**. *The PCP theorem by gap amplification*. **Journal of the ACM**, 54(3), Article 12. [DOI: 10.1145/1236457.1236459]
 6. **Ji, Z., Natarajan, A., Vidick, T., Wright, J., & Yuen, H. (2021)**. *MIP* = RE*. **Communications of the ACM**, 64(11), 131–138. [DOI: 10.1145/3485628]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove Haken's bottleneck / Ben-Sasson–Wigderson size-width relation ($S(F) \ge \exp(\Omega((w(F) - w_0)^2 / n))$) for Resolution refutations of $\text{PHP}_n^{n+1}$.
+- [ ] Can trace Shamir's Sum-Check protocol for $\#\text{SAT}$ / $\text{TQBF}$ and bound soundness error via the Schwartz–Zippel lemma ($\text{IP} = \text{PSPACE}$).
+- [ ] Can explain Dinur's PCP gap amplification steps (preprocessing, expander walk powering, alphabet reduction) and their equivalence to hardness of approximation.
+- [ ] Can verify R1CS/PLONKish arithmetization constraints and trace FRI low-degree proximity folding rounds.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`proof_complexity_and_ip.py`](proof_complexity_and_ip.py).

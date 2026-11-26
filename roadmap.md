@@ -2,9 +2,9 @@
 
 **Repository**: `theory-of-algorithms`  
 **Working Branch**: `agent/theory-of-algorithms`  
-**Current Milestone**: Mission 15 — Yggdrasil Fullscreen Universe + Complete Master Study Journey (145 Nodes, 484 Relationships, 25 Branches, 76 Sub-Branches, 9 Connected Monographs, 69 Slides, 325 References, 486 Exercise Blocks, 109 Unit Tests across 11 Capstones, 6-Viewport Chromium Audit) — Completed  
+**Current Milestone**: Mission 16 (In Progress — **Wave 1 Checkpoint Verified**; follows Mission 15 commit `c3f2eeb`). Completed on disk: 10 specialist definitions, Branches `26`–`27` theory/Python/exercises (`30` blocks, `12` oracle tests), R3(F) Stage `00`/`03` checklists, normalized `357`-work bibliography, `91` verified living academic contacts, enriched Capstones `01`–`11` + `docs/projects-catalog.md`, and partial M4 HTML deck upgrades. Deferred to Waves 2–4: R4 `153`-node `study-path.json`, HTML decks `26`–`27` + full R5 pass, 56-day Two-Month Master Roadmap (View B), View A `153`-node update, and R9 Independent Audit.  
 **Authority**: Governed by [`AGENTS.md`](AGENTS.md) permanent workspace rules  
-**Last Updated**: November 20, 2026
+**Last Updated**: November 26, 2026
 
 ---
 
@@ -23,7 +23,7 @@ The curriculum is structured around a centralized pedagogical spine—the **Sacr
                 ┌────────────┴────────────┐
                 ▼                         ▼
    [Stage 02: Advanced TDA]    [Stage 03: Multiverse Nexus]
-   (11 Graduate Paradigms)     (25 Branches + 9 Monographs)
+   (11 Graduate Paradigms)     (27 Branches + 9 Monographs)
                 │                         │
                 └────────────┬────────────┘
                              │
@@ -38,22 +38,26 @@ The curriculum is structured around a centralized pedagogical spine—the **Sacr
 
 The project roadmap is organized into eight tightly coupled, non-overlapping workstreams:
 
-### Workstream 1: Agent Team & Reusable Skills Infrastructure (M1)
-- **Objective**: Establish permanent CLI-native multi-agent infrastructure under `.agents/agents/` and procedural skills under `.agents/skills/` conforming to Antigravity CLI version 1.5.2.
+### Workstream 1: Agent Team & Reusable Skills Infrastructure (M1 & Mission 16)
+- **Objective**: Establish permanent CLI-native multi-agent infrastructure under `.agents/agents/` and procedural skills under `.agents/skills/` conforming to Antigravity CLI.
 - **Components**:
-  - 6 Specialized Custom Agents:
+  - 10 Specialized Custom Agents (`6` initial M1 + `1` M13 `visualization-ux-engineer` + `3` Mission 16 specialists):
     1. `research-scientist`: Primary scientific literature, DOI resolution, and Level 6 frontier dossiers.
     2. `mathematical-auditor`: Adversarial audit of theorem statements, proofs, inequalities, and complexity bounds.
     3. `pedagogy-specialist`: 16-point intellectual staircases, progressive exercise scaffolding, and hint/solution separation.
     4. `curriculum-architect`: Topological dependency DAG, Sacred Timeline spine, Multiverse divergence, and project memory synchronization.
     5. `html-lecture-designer`: Offline HTML presentations, SVG visualizations, typography, and responsive UX.
     6. `industry-researcher`: Documented real-world industrial systems deployments without synthetic hiring statistics.
+    7. `visualization-ux-engineer`: Offline View A/B graph interfaces and Chromium CDP multi-viewport audits.
+    8. `research-bibliographer`: Primary bibliographic metadata verification, live DOI/arXiv normalization, and ledger synchronization.
+    9. `algorithm-implementation-testing-specialist`: Pure Python stdlib algorithms, oracle tests, and curriculum test automation.
+    10. `independent-quality-auditor`: Independent adversarial end-to-end verification across curriculum, code, HTML, contacts, and Git integrity.
   - 4 Procedural Skills:
     1. `deep-topic-study`: 16-point staircase construction (A through P).
     2. `paper-investigation`: Primary literature verification through November 2026 without hallucinated DOIs.
     3. `html-lecture-review`: Quality audit checklist for offline presentations and interactive dashboards.
     4. `integrative-project-design`: Cumulative practical projects with pure Python benchmarks and unit tests.
-- **Status**: **COMPLETED** (Milestone 1).
+- **Status**: **COMPLETED** (Milestone 1 initial roster; expanded to 10/10 in Mission 16 Wave 1).
 
 ### Workstream 2: Workspace Memory Reconciliation & Empirical Audit (M2)
 - **Objective**: Synchronize repository state, audit historical claims, establish permanent research ledgers, and enforce strict adherence to `AGENTS.md` rules.
@@ -243,8 +247,20 @@ The project roadmap is organized into eight tightly coupled, non-overlapping wor
                            │
                            ▼
 ┌────────────────────────────────────────────────────────┐
-│ M16/Mission 15: Yggdrasil Fullscreen Universe + 25     │ (Status: DONE)
+│ Mission 15 (M16 Base): Yggdrasil Fullscreen + 25       │ (Status: DONE — c3f2eeb)
 │ Branches (145 Nodes) + Master Study Journey View B     │
+└──────────────────────────┬─────────────────────────────┘
+                           │
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│ Mission 16 Wave 1 Checkpoint: 10 Specialists, Branches │ (Status: DONE — Verified)
+│ 26-27 (30 ex), 357 Refs, 91 Contacts, 11 Capstones     │
+└──────────────────────────┬─────────────────────────────┘
+                           │ (Next Session — Scripted Batch)
+                           ▼
+┌────────────────────────────────────────────────────────┐
+│ Mission 16 Waves 2-4: 153-Node R4 Schema, 71 Decks,    │ (Status: QUEUED)
+│ 56-Day Two-Month Roadmap View B & R9 Quality Audit     │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -268,6 +284,8 @@ The project roadmap is organized into eight tightly coupled, non-overlapping wor
 | **Milestone 14** | Algorithmic Universe Expansion (19 Branches, 112 Nodes, 137 Typed Relationships), Stages A–K Monographs & Pure Python Companions (RandNLA, WCOJ, Robotics, Genomics, Submodular Opt), 35 Multi-Level Exercises in `workspace/my-solutions/03-beyond-tda/` (352 verified code blocks in `scripts/verify_all_exercises.py`), 5 Standalone HTML Lecture Presentations (66 standalone presentations total), Level 5/6 Research Dossiers, and Yggdrasil 2.0 Multi-Scale Architecture with certified collision clearance (48.00px >= 32px threshold). | Full 6-gate test battery (47 algorithms tests, 25 project tests = 72 unit tests + 352 exercise blocks = 424 assertions, 66 HTML decks, 0 collisions in Yggdrasil tree audit) | **DONE** |
 | **Milestone 15** | Yggdrasil 2.0 Generator Finalization (modular legacy templates in `scripts/legacy_templates.py`, zero self-scraping), Dynamic Disciplines & Sub-Branches (19 branches, 58 sub-branches), Dynamic `.stats-ribbon` metrics (112 nodes, 352 solutions, 19 branches / 58 sub-branches, 66 slides, 137 relations / 8 types, 82 tests), View 1/2/3 Upgrades (2200x1160, 0 text clipping, pointer drag-pan, wheel zoom, dynamic minimap, 7 columns across 112 nodes with 0 DOM overlaps), Light Mode & Mobile fit, and 5-Viewport Headless Chromium Audit with 16 PNG screenshots. | Full 6-suite verification battery (49 master tests, 33 project tests across 8 projects = 82 unit tests + 352 exercise blocks, 0 Yggdrasil collisions) & 5-viewport Chromium audit (0 clipped texts, 0 overlaps, 0 overflow) | **DONE** |
 | **Mission 15 (M16)** | Fullscreen Yggdrasil Universe (`scripts/view_a_universe.py`), Master Study Journey (`scripts/view_b_templates.py`), 6 New Stage 03 Branches (`20–25`), Branch `01`/`07`/`10` upgrades, 145-node / 484-edge `data/study-path.json` (incl. 9 `03-of-*` monographs), 18 Level-5 + 18 Level-6 Frontier Dossiers, Capstones `09–11`, 69 HTML decks, 325 verified bibliography works, directory consolidation (`scripts/archive/`, `branches/`), and `scripts/validate_master_journey.py`. | All 7 automated verification gates (56 master tests + 53 project tests = 109 unit tests, 486/486 exercise blocks across 50 modules, 0 structural/HTML/collision/DAG errors) & 6-viewport CDP audit (`2560`–`390px`) | **DONE** |
+| **Mission 16 (Wave 1)** | 10-Specialist `.agents/agents/` roster, `docs/missing-branches-investigation.md`, `research-ledger/mission-16-coverage-matrix.md`, Stage 03 Branches `26–27` (monographs, sub-branches `01–03`, Python modules, `30/30` exercise blocks, `12` oracle unit tests), R3(F) checklists across Stages `00` & `03`, normalized `data/references.json` (`357` works, `320` DOIs, `115` arXiv IDs) + dynamic `scripts/sync_bib_and_ledger.py`, verified `contacts/academic_contacts.{json,md}` (`91` living + `11` excluded), enriched Capstones `01–11` + `docs/projects-catalog.md`, `tests/test_m16_projects_and_contacts.py`, and partial M4 slide updates. | All 8 verification gates passing (`74` master tests + `53` project tests = `127` unit tests, `516/516` exercise blocks across `52` modules, `sync_bib_and_ledger.py --check`, `0` structural/HTML/collision/DAG errors) | **WAVE 1 DONE** |
+| **Mission 16 (Waves 2–4)** | **Queued Next Session (Scripted Batch)**: R4 `153`-node `data/study-path.json` + `docs/curriculum-coverage-spec.md`, R5 `71` HTML decks (`26`–`27` + systemic nav/SVG/fragment upgrades + audit reports), R6/R7 View A (`153` nodes) & View B Two-Month 56-day Master Study Roadmap (`data/two-month-roadmap.json` + `docs/two-month-master-roadmap.md` + `index.html` + Chromium CDP audit), and R9 Independent Quality Audit. | `validate_master_journey.py`, `test_curriculum_coverage.py`, `validate_html.py`, `test_view_a_and_view_b.py`, Chromium CDP audit, `mission-16-independent-quality-audit.md` | **QUEUED** |
 
 ---
 
@@ -308,3 +326,4 @@ All contributions across all workstreams must strictly respect [`AGENTS.md`](AGE
 | 2026-11-15 | M14 | Victory Audit Remediation: synchronized `index.html` and `scripts/build_yggdrasil_2.py` with 112 nodes, 137 typed relationships, and 19 disciplines (commit `877c7e9`); completed Branch 15 exercises 3–7 problems and hints (commit `d903ba8`). Full Six-Gate validation battery certified. | Remediation Team (worker_frontend, worker_pedagogy, worker_release) | Verified via full 6-gate battery (47 master tests, 25 project tests, 352/352 exercise blocks, 0 collisions, 0 HTML/structural errors) |
 | 2026-11-15 | M15 | Yggdrasil 2.0 Generator Finalization & Headless Chromium 5-Viewport Audit: eliminated self-scraping via `scripts/legacy_templates.py`, derived 19 disciplines dynamically, implemented 6 dynamic `.stats-ribbon` metrics, upgraded View 1 (2200x1160, 10 stage 4 nodes, 0 text clipping), View 2 (pointer drag-pan, wheel zoom, dynamic minimap), View 3 (7 columns across 112 nodes, 0 DOM overlaps, intra-column curves, default rationale), light mode, and mobile 390x844 responsiveness. Certified all 6 test suites (82 unit tests across 8 projects, 352 exercises, 247 references). | Teamwork Worker M2 | Verified via 6-gate test suite and 5-viewport headless Chromium audit (0 errors, 16 PNG screenshots) |
 | 2026-11-20 | Mission 15 | Fullscreen Yggdrasil Universe (`view_a_universe.py`), Master Study Journey (`view_b_templates.py`), Branches 20–25 (`76` sub-branches, `69` HTML decks, `486` verified exercise blocks across `50` modules), `145`-node / `484`-edge `data/study-path.json` with `scripts/validate_master_journey.py`, `18` L5 + `18` L6 dossiers, Capstones `09–11`, `325`-work verified bibliography (`racke2008optimal` DOI fixed to `10.1145/1374376.1374415`), and repo cleanup (`scripts/archive/`, `branches/`). | Multi-Agent Team (7 Specialist Categories) & Main Coordinator | Verified via all 7 automated gates (`109` unit tests, `486/486` exercises, `0` HTML/structure/collision/DAG errors) and 6-viewport CDP browser audit (`0` console/network/overflow errors) |
+| 2026-11-26 | Mission 16 (Wave 1) | 10-Specialist `.agents/agents/` roster, Branches `26–27` (monographs, sub-branches `01–03`, Python modules, `30/30` exercises, `12` oracle tests), R3(F) Stage `00`/`03` checklists, normalized `357`-work bibliography (`320` DOIs, `115` arXivs) + dynamic `sync_bib_and_ledger.py`, verified `contacts/academic_contacts.{json,md}` (`91` living + `11` excluded), enriched Capstones `01–11` + `docs/projects-catalog.md`, `tests/test_m16_projects_and_contacts.py`, partial M4 slide updates, and `history/0020-mission-16-wave1-checkpoint/report.md`. Waves 2–4 queued for next session. | Main Coordinator & 4 Wave 1 Specialists (`m16-*`) | Verified via all 8 automated gates (`127` unit tests, `516/516` exercises, `sync_bib_and_ledger.py --check`, `0` HTML/structure/collision/DAG errors) |

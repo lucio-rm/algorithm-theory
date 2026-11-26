@@ -107,6 +107,17 @@ $$\varphi_i(v_i) = v_i - \frac{1 - F_i(v_i)}{f_i(v_i)}$$
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from LP Duality (`01.05`), Reductions (`01.07`), and Approximation (`01.08`) whenever inputs (valuations, routing choices, bids) are reported strategically by self-interested players rather than trusted inputs.
+2. **What Is Genuinely Algorithmic**: LP minimax duality (`Von Neumann`), $\text{PPAD}$-completeness via Sperner/Brouwer reductions (`Daskalakis–Goldberg–Papadimitriou`, `Chen–Deng`), $(\lambda, \mu)$-smoothness Price-of-Anarchy proofs (`Roughgarden`), VCG Groves characterization, Myerson's virtual-valuation ironed revenue maximization, and no-regret learning convergence to Coarse Correlated Equilibria.
+3. **Required Mathematical Foundations**: LP Strong Duality (`01.05`), total-search complexity `TFNP`/`PPAD` (`01.07`), multi-variable calculus and probability distributions (`00.1`), and potential functions for congestion games (`00.1`).
+4. **Topics Belonging to a Separate Discipline**: Experimental behavioral economics, human-subjects laboratory game experiments, antitrust jurisprudence, and auction house operational logistics belong to Microeconomics, Psychology, and Law rather than TDA.
+5. **Cross-Branch Knowledge Transfer**: Exports $(\lambda,\mu)$-smoothness and Multiplicative Weights / Regret Matching to Online Learning (`02.06`), Reinforcement Learning (`03.13`), and Network Routing (`03.22`), while sharing equilibrium computation with Market Design (`03.01`).
+6. **What a Student Should Learn**: Prove Von Neumann Minimax from LP duality, bound selfish routing PoA ($4/3$ for affine latencies), prove DSIC truthfulness of VCG and Myerson's lemma, trace Lemke–Howson pivoting, and verify equilibria in [`game_theory_algorithms.py`](game_theory_algorithms.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Nash, J. (1950)**. *Equilibrium points in n-person games*. **Proceedings of the National Academy of Sciences**, 36(1), 48–49. [DOI: 10.1073/pnas.36.1.48]
@@ -115,3 +126,13 @@ $$\varphi_i(v_i) = v_i - \frac{1 - F_i(v_i)}{f_i(v_i)}$$
 4. **Roughgarden, T., & Tardos, É. (2002)**. *How bad is selfish routing?* **Journal of the ACM**, 49(2), 236–259. [DOI: 10.1145/506147.506153]
 5. **Myerson, R. B. (1981)**. *Optimal auction design*. **Mathematics of Operations Research**, 6(1), 58–73. [DOI: 10.1287/moor.6.1.58]
 6. **Vickrey, W. (1961)**. *Counterspeculation, auctions, and competitive sealed tenders*. **Journal of Finance**, 16(1), 8–37. [DOI: 10.1111/j.1540-6261.1961.tb02789.x]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can derive Von Neumann's Minimax Theorem from LP Strong Duality and compute minimax strategies for zero-sum matrix games.
+- [ ] Can explain the Sperner-to-Nash $\text{PPAD}$-completeness reduction and trace Lemke–Howson pivoting on a $2$-player bimatrix game.
+- [ ] Can prove Roughgarden–Tardos's $4/3$ Price of Anarchy bound for affine non-atomic routing via $(\lambda, \mu)$-smoothness and construct Braess's Paradox.
+- [ ] Can prove DSIC truthfulness of the VCG mechanism and derive Myerson's virtual-valuation optimal auction and ironed reserve price.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`game_theory_algorithms.py`](game_theory_algorithms.py).

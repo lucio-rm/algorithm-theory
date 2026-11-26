@@ -112,7 +112,7 @@
 
                 <rect x="52" y="160" width="436" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
                 <text x="270" y="184" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Variant (hi - lo) shrinks strictly by &ge; &frac12; every iteration!</text>
-                <text x="270" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="9">Peak finding in unimodal array: P(i) := (A[i] &gt; A[i+1]) is monotone F..F T..T!</text>
+                <text x="270" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="9">Strict unimodal peak (hi = n&minus;1): P(i) := (A[i] &gt; A[i+1]) is F..F T..T (plateaus break!)</text>
               </svg>
               <div class="diagram-caption">Figure 00D.1: Half-open [lo, hi) invariant handles empty answers (lo == n) without boundary hacks.</div>
             </div>
@@ -356,7 +356,7 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Quickselect &amp; Bucket Sort</span></div>
                 <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.25rem;">
-                  <strong>Quickselect:</strong> Recurse into only ONE side of the partition &rArr; T(n) = T(3n/4) + O(n) = <strong>O(n) expected</strong> (or O(n) worst-case via Median-of-Medians!).<br/>
+                  <strong>Quickselect (Phase Expectation Proof):</strong> Define phase k when remaining size n<sub>k</sub> &isin; ((3/4)<sup>k+1</sup>n, (3/4)<sup>k</sup>n]. A uniform pivot falls in [n<sub>k</sub>/4, 3n<sub>k</sub>/4] with prob &ge; 1/2, so E[# steps in phase k] &le; 2, giving E[T(n)] &le; &Sigma;<sub>k&ge;0</sub> 2c(3/4)<sup>k</sup>n = <strong>8cn = O(n)</strong> (or deterministic O(n) via BFPRT)!<br/>
                   <strong>Bucket Sort:</strong> n uniform keys in [0, 1) across n buckets give E[&Sigma; B<sub>i</sub><sup>2</sup>] = &Theta;(n)!
                 </p>
               </div>
@@ -488,6 +488,8 @@ def first_true(n: int, pred) -&gt; int:
 def radix_sort_lsd(nums: list[int], base: int = 256) -&gt; list[int]:
     if not nums:
         return []
+    if any(x &lt; 0 for x in nums):
+        raise ValueError("LSD radix sort requires non-negative integers (or offset by -min)")
     arr = list(nums)
     mx, exp = max(arr), 1
     while mx // exp &gt; 0:
@@ -506,6 +508,8 @@ def radix_sort_lsd(nums: list[int], base: int = 256) -&gt; list[int]:
     return arr
 
 def streaming_top_k(stream, k: int) -&gt; list[int]:
+    if k &lt;= 0:
+        return []
     heap = []
     for x in stream:
         if len(heap) &lt; k:

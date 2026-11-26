@@ -13,9 +13,15 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+
+_EXERCISE_HEADING_RE = re.compile(
+    r"^#{2,4}\s+(?:<a\s+[^>]+></a>)?(?:Problem|Exercise)\s+\d+",
+    re.MULTILINE,
+)
 
 
 def load_study_path() -> dict:
@@ -36,11 +42,46 @@ def count_slides() -> int:
     return len(list((ROOT / "slides").glob("**/*.html"))) - 1  # exclude template
 
 
+def scan_exercise_counts() -> dict:
+    """Dynamically count exercise suites and problems across Stages 00–03."""
+    stage_dirs = {
+        "00": ROOT / "00-prerequisites",
+        "01": ROOT / "01-core-tda",
+        "02": ROOT / "02-advanced-tda",
+        "03": ROOT / "03-beyond-tda" / "branches",
+    }
+    stages: dict[str, dict[str, int]] = {}
+    total_suites = 0
+    total_exercises = 0
+    for sid, sdir in stage_dirs.items():
+        if not sdir.exists():
+            stages[sid] = {"suites": 0, "exercises": 0}
+            continue
+        files = sorted(sdir.glob("**/problems.md"))
+        count = sum(
+            len(_EXERCISE_HEADING_RE.findall(f.read_text(encoding="utf-8")))
+            for f in files
+        )
+        stages[sid] = {"suites": len(files), "exercises": count}
+        total_suites += len(files)
+        total_exercises += count
+    return {
+        "stages": stages,
+        "total_suites": total_suites,
+        "total_exercises": total_exercises,
+    }
+
+
 def print_summary():
     sp = load_study_path()
     nodes = sp.get("nodes", [])
     refs = load_references()
     slides_count = count_slides()
+    ex_stats = scan_exercise_counts()
+    breakdown = ", ".join(
+        f"S{sid}={info['exercises']} ({info['suites']})"
+        for sid, info in ex_stats["stages"].items()
+    )
 
     print("=" * 72)
     print(" THEORY OF ALGORITHMS — INTELLECTUAL INFRASTRUCTURE OVERVIEW")
@@ -48,7 +89,11 @@ def print_summary():
     print(f" Total Registered Curriculum Nodes:  {len(nodes)}")
     print(f" Master Bibliography Records:       {len(refs)} primary literature works")
     print(f" Interactive HTML Slide Decks:       {slides_count} standalone presentations")
-    print(f" Standardized Exercise Framework:    15 per topic (1 L0, 1 L1, 5 L2, 5 L4, 3 L5)")
+    print(
+        f" Standardized Exercise Suites:       {ex_stats['total_exercises']} problems across "
+        f"{ex_stats['total_suites']} suites (Stages 00–03)"
+    )
+    print(f"   • Stage Exercise Breakdown:       {breakdown}")
     print("-" * 72)
 
     stages = {}

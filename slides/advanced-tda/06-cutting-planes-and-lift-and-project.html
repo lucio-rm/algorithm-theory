@@ -461,15 +461,15 @@ a = [Fraction(5, 4), Fraction(-1, 4)]
 b = Fraction(11, 4)
 lhs, f0 = gomory_fractional_cut(a, b)
 assert lhs == [Fraction(1, 4), Fraction(3, 4)] and f0 == Fraction(3, 4)
-# Check fractional BFS (s1=0, s2=0) violates cut, integer (s1=3, s2=0) satisfies:
+# Check fractional BFS (s1=0, s2=0) violates cut, integer (x1=0, s1=3, s2=4) satisfies row &amp; cut:
 assert (lhs[0]*0 + lhs[1]*0) &lt; f0
-assert (lhs[0]*3 + lhs[1]*0) &gt;= f0
+assert (lhs[0]*3 + lhs[1]*4) &gt;= f0
 print("Valid Gomory cut coefficients:", [str(c) for c in lhs], "&gt;=", f0)</code></pre>
             <div class="stack">
               <div class="invariant-box">
                 <div class="box-title"><span>Verified Execution Trace</span></div>
                 <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
-                  Using Python's <code>fractions.Fraction</code> guarantees exact floor subtraction: <code>-1/4 - floor(-1/4) = +3/4</code>. At fractional BFS <code>(0, 0)</code>, LHS=<code>0 &lt; 3/4</code> (cut off!), while integer solution <code>x_1=0, s_1=3, s_2=0</code> satisfies <code>3/4 &ge; 3/4</code>!
+                  Using Python's <code>fractions.Fraction</code> guarantees exact floor subtraction: <code>-1/4 - floor(-1/4) = +3/4</code>. At fractional BFS <code>(0, 0)</code>, LHS=<code>0 &lt; 3/4</code> (cut off!), while integer solution <code>x_1=0, s_1=3, s_2=4</code> satisfies row <code>0 + (5/4)(3) - (1/4)(4) = 11/4</code> and cut <code>(1/4)(3) + (3/4)(4) = 15/4 &ge; 3/4</code>!
                 </p>
                 <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
                   Companion module: <code>02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/python/cutting_planes.py</code>

@@ -99,6 +99,17 @@ The top $\mu < \lambda$ individuals are selected to update:
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Greedy Local Search (`01.02`) and Randomized Algorithms (`01.09`) when objective landscapes are black-box, non-differentiable, or noisy, using Markov-chain drift analysis to prove rigorous expected hitting times and black-box complexity lower bounds.
+2. **What Is Genuinely Algorithmic**: Additive and multiplicative drift theorems (`He–Yao`, `Doerr et al.`), tight runtime proofs on $\text{OneMax}$, $\text{LeadingOnes}$, and $\text{Jump}_k$, unbiased black-box oracle lower bounds ($\Omega(n\log n)$), Hajek's cooling condition for Simulated Annealing, and CMA-ES covariance adaptation.
+3. **Required Mathematical Foundations**: Absorbing Markov chains, martingale/drift inequalities (`00.1`, `01.09`), and multivariate Gaussian covariance updates (`00.1`).
+4. **Topics Belonging to a Separate Discipline**: Molecular evolutionary biology, wet-lab genetics, animal behavior ethology, and unanalyzed "novelty metaphor" metaheuristics lacking runtime proofs or black-box baselines belong outside TDA.
+5. **Cross-Branch Knowledge Transfer**: Shares cooling schedules and Gibbs stationary distributions with Statistical Physics (`03.11`), query-oracle lower bounds with Sublinear Algorithms (`02.09`), and derivative-free covariance search with Continuous Optimization (`03.05`).
+6. **What a Student Should Learn**: Apply Additive and Multiplicative Drift Theorems to bound $(1+1)$-EA expected runtime, prove the Wolpert–Macready No Free Lunch theorem, contrast $\text{Jump}_k$ mutation vs. crossover gaps, and verify solvers in [`evolutionary_algorithms.py`](evolutionary_algorithms.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Wolpert, D. H., & Macready, W. G. (1997)**. *No free lunch theorems for optimization*. **IEEE Transactions on Evolutionary Computation**, 1(1), 67–82. [DOI: 10.1109/4235.585893]
@@ -107,3 +118,13 @@ The top $\mu < \lambda$ individuals are selected to update:
 4. **He, J., & Yao, X. (2001)**. *Drift analysis and average time complexity of evolutionary algorithms*. **Artificial Intelligence**, 127(1), 57–85. [DOI: 10.1016/S0004-3702(01)00058-3]
 5. **Kirkpatrick, S., Gelatt, C. D., & Vecchi, M. P. (1983)**. *Optimization by simulated annealing*. **Science**, 220(4598), 671–680. [DOI: 10.1126/science.220.4598.671]
 6. **Doerr, B., & Neumann, F. (Eds.). (2020)**. *Theory of Evolutionary Computation: Recent Developments in Discrete Optimization*. **Springer**.
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove the Wolpert–Macready No Free Lunch Theorem and state the exact distribution-uniformity assumption under which it holds.
+- [ ] Can apply the Additive and Multiplicative Drift Theorems to derive $\Theta(n \log n)$ runtime of $(1+1)$-EA on $\text{OneMax}$ and $\Theta(n^2)$ on $\text{LeadingOnes}$.
+- [ ] Can explain the exponential $\text{Jump}_k$ mutation bottleneck vs. polynomial crossover speedup and state Hajek's convergence criterion for Simulated Annealing.
+- [ ] Can trace CMA-ES rank-$\mu$ / evolution-path covariance matrix adaptation and Ant Colony pheromone update rules.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`evolutionary_algorithms.py`](evolutionary_algorithms.py).

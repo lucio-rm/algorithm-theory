@@ -105,6 +105,17 @@ $$u_i(A_i) \ge u_i(A_j) \quad \text{or} \quad \exists g \in A_j \text{ such that
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Core TDA assumes a single benevolent planner optimizing a fixed objective. At the Linear Programming (`01.05`) and Network Flow (`01.06`) junction, decentralization across budget-constrained agents turns shadow prices into Walrasian equilibria and discrete allocations into fair-division and contract-design problems.
+2. **What Is Genuinely Algorithmic**: Exact polynomial-time convex formulations (Eisenberg–Gale KKT multipliers), combinatorial envy-cycle elimination for EF1 (`Lipton–Markakis–Mossel–Saberi`), Chaudhury–Garg–Mehlhorn 3-agent EFX constructive algorithms, Scarf's lemma pivoting, and complexity separations (`PPAD`-completeness of Leontief exchange, hardness of combinatorial contracts).
+3. **Required Mathematical Foundations**: Convex optimization and KKT duality (`00.1`, `01.05`), bipartite matching and augmenting paths (`00.3`, `01.06`), Kakutani/Brouwer fixed-point theorems, and basic probability/expectation for moral-hazard principal-agent models (`00.1`, `01.09`).
+4. **Topics Belonging to a Separate Discipline**: Macroeconomic fiscal/monetary policy, empirical econometrics and causal inference on household surveys, behavioral psychology of bounded rationality, and institutional antitrust/regulatory law lie outside Theory of Algorithms.
+5. **Cross-Branch Knowledge Transfer**: Exports convex-dual pricing and multiplicative-weights market dynamics to Algorithmic Game Theory (`03.02`), online budget pacing (`02.06`), and Operations Research (`03.19`), while importing primal-dual optimization and matching theory from `01.05`/`01.06`.
+6. **What a Student Should Learn**: Derive Walrasian clearing prices from Eisenberg–Gale KKT duals, prove Pareto optimality (First Welfare Theorem), trace and prove termination of Envy-Cycle Elimination for EF1, formulate principal-agent LP contracts, and implement all three sub-branches in [`market_design.py`](market_design.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Arrow, K. J., & Debreu, G. (1954)**. *Existence of an equilibrium for a competitive economy*. **Econometrica**, 22(3), 265–290. [DOI: 10.2307/1907353]
@@ -113,3 +124,13 @@ $$u_i(A_i) \ge u_i(A_j) \quad \text{or} \quad \exists g \in A_j \text{ such that
 4. **Codenotti, B., Saberi, A., Varadarajan, K., & Ye, Y. (2005)**. *Leontief economies encode polynomial head-or-tails*. **SODA 2005**, 645–649.
 5. **Chaudhury, B. R., Garg, J., & Mehlhorn, K. (2020)**. *EFX exists for three agents*. **ACM EC 2020**, 1–19. [DOI: 10.1145/3391403.3399516]
 6. **Dütting, P., Roughgarden, T., & Talgam-Cohen, I. (2019)**. *Simple versus optimal contracts*. **ACM EC 2019**, 369–387. [DOI: 10.1145/3328526.3329589]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can formulate the Arrow–Debreu competitive equilibrium and prove the First Fundamental Theorem of Welfare Economics via local non-satiation.
+- [ ] Can derive clearing prices and bang-per-buck optimality directly from the KKT conditions of the Eisenberg–Gale Fisher-market convex program.
+- [ ] Can execute Lipton–Markakis–Mossel–Saberi Envy-Cycle Elimination and prove cycle removal preserves EF1 invariants and terminates in polynomial time.
+- [ ] Can compute optimal linear vs. non-linear contracts in a principal-agent moral-hazard instance via LP duality.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`market_design.py`](market_design.py).

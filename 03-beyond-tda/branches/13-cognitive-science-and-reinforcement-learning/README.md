@@ -99,6 +99,17 @@ This update is mathematically identical to the **Scaled Dot-Product Attention** 
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Dynamic Programming (`01.04`) and Randomized/Online Algorithms (`01.09`, `02.06`) when an agent learns policies sequentially under unknown transition kernels, bandit feedback, or associative energy landscapes.
+2. **What Is Genuinely Algorithmic**: Bellman $\gamma$-contraction fixed-point proofs for Value/Policy Iteration, UCB1 $O(\sqrt{KT\ln T})$ and EXP3 adversarial bandit regret bounds, modern dense Hopfield / attention energy convergence (`Ramsauer et al.`), MaxEnt IRL convex duals, and Whittle indexability in restless bandits.
+3. **Required Mathematical Foundations**: Banach fixed-point theorem in $\|\cdot\|_\infty$ (`00.1`), Hoeffding/Azuma concentration inequalities (`00.1`, `01.09`), convex conjugates and KL regularization (`03.05`, `03.08`).
+4. **Topics Belonging to a Separate Discipline**: Wet-lab neurophysiology (patch-clamp electrophysiology, fMRI neuroimaging protocols), clinical cognitive psychology, and neural-network engineering frameworks lacking regret or convergence guarantees belong outside TDA.
+5. **Cross-Branch Knowledge Transfer**: Shares Multiplicative Weights / EXP3 with Algorithmic Game Theory (`03.02`) and Online Learning (`02.06`), spin-glass energy landscapes with Statistical Physics (`03.11`), and feeds directly into the monographs [`stochastic-control-and-restless-bandits.md`](../../other-fields/stochastic-control-and-restless-bandits.md) and [`inverse-reinforcement-learning-and-maxent.md`](../../other-fields/inverse-reinforcement-learning-and-maxent.md).
+6. **What a Student Should Learn**: Prove Bellman optimality via $\|\cdot\|_\infty$ contraction, derive UCB1 and EXP3 minimax regret bounds, verify Hopfield/attention Lyapunov energy descent, and test agents in [`cognitive_and_rl.py`](cognitive_and_rl.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Sutton, R. S., & Barto, A. G. (2018)**. *Reinforcement Learning: An Introduction*. **MIT Press**, 2nd Edition.
@@ -107,3 +118,13 @@ This update is mathematically identical to the **Scaled Dot-Product Attention** 
 4. **Ramsauer, H. et al. (2020)**. *Hopfield networks is all you need*. **ICLR 2021**, arXiv:2008.02217.
 5. **Ziebart, B. D., Maas, A. L., Bagnell, J. A., & Dey, A. K. (2008)**. *Maximum entropy inverse reinforcement learning*. **AAAI 2008**, 1433–1438.
 6. **Whittle, P. (1988)**. *Restless bandits: Activity allocation in a changing world*. **Journal of Applied Probability**, 25(A), 287–298. [DOI: 10.2307/3214163]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove that the Bellman optimality operator $\mathcal{T}^*$ is a $\gamma$-contraction in $\|\cdot\|_\infty$ and deduce Value/Policy Iteration convergence.
+- [ ] Can derive the $O(\sqrt{KT \ln T})$ UCB1 stochastic regret bound via Hoeffding's inequality and the $O(\sqrt{KT \ln K})$ EXP3 adversarial regret bound.
+- [ ] Can verify Lyapunov energy descent for classical binary Hopfield networks and trace the CCCP equivalence between dense modern Hopfield updates and Transformer attention.
+- [ ] Can formulate MaxEnt Inverse Reinforcement Learning as convex dual feature-expectation matching and verify Whittle indexability conditions.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`cognitive_and_rl.py`](cognitive_and_rl.py).

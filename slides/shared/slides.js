@@ -63,9 +63,10 @@
     }
 
     ensureAuxiliaryDOM() {
-      // Ensure Notes Drawer exists
-      if (!document.getElementById('notes-drawer')) {
-        const drawer = document.createElement('div');
+      // Ensure Notes Drawer exists and has valid content/close controls
+      let drawer = document.getElementById('notes-drawer');
+      if (!drawer) {
+        drawer = document.createElement('div');
         drawer.id = 'notes-drawer';
         drawer.className = 'notes-drawer';
         drawer.innerHTML = `
@@ -76,13 +77,27 @@
           <div class="notes-drawer-content" id="notes-drawer-content"></div>
         `;
         document.body.appendChild(drawer);
+      } else if (!drawer.querySelector('#notes-drawer-content')) {
+        const legacyContent = drawer.querySelector('#notes-content, .notes-content');
+        if (legacyContent) {
+          legacyContent.id = 'notes-drawer-content';
+          legacyContent.classList.add('notes-drawer-content');
+        } else {
+          const contentEl = document.createElement('div');
+          contentEl.id = 'notes-drawer-content';
+          contentEl.className = 'notes-drawer-content';
+          drawer.appendChild(contentEl);
+        }
       }
 
       // Ensure Overview Modal exists
-      if (!document.getElementById('overview-modal')) {
-        const modal = document.createElement('div');
+      let modal = document.getElementById('overview-modal');
+      if (!modal) {
+        modal = document.createElement('div');
         modal.id = 'overview-modal';
         modal.className = 'overview-modal';
+        const staleGrid = document.getElementById('overview-grid');
+        if (staleGrid) staleGrid.remove();
         modal.innerHTML = `
           <div class="overview-top">
             <h2>Slide Overview Grid (${this.slides.length} Slides)</h2>
@@ -105,8 +120,8 @@
       this.progressEl = document.getElementById('progress-fill');
 
       this.notesDrawer = document.getElementById('notes-drawer');
-      this.notesContent = document.getElementById('notes-drawer-content');
-      this.btnCloseNotes = document.getElementById('btn-close-notes');
+      this.notesContent = document.getElementById('notes-drawer-content') || document.getElementById('notes-content');
+      this.btnCloseNotes = document.getElementById('btn-close-notes') || document.getElementById('btn-notes-close');
 
       this.overviewModal = document.getElementById('overview-modal');
       this.overviewGrid = document.getElementById('overview-grid');
@@ -263,7 +278,7 @@
         }
       };
 
-      walkTextNodes(this.container || document.body);
+      walkTextNodes(document.body);
     }
 
     buildOverviewCards() {
@@ -560,6 +575,15 @@
         } else if (e.key === 'n' || e.key === 'N') {
           e.preventDefault();
           this.toggleNotes();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          try {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen?.();
+            } else {
+              document.exitFullscreen?.();
+            }
+          } catch (_) {}
         } else if (e.key === 'Escape') {
           this.toggleOverview(false);
           this.toggleNotes(false);

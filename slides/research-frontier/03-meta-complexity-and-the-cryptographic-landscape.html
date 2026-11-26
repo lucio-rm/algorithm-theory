@@ -17,7 +17,7 @@
       <div class="toolbar-controls">
         <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
         <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
-        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <span class="slide-counter" id="slide-counter">1 / 13</span>
         <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
         <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
         <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
@@ -182,15 +182,15 @@
               <div class="theorem-box">
                 <div class="box-title"><span>[THM] Obstruction 2: The Natural Proofs Collision (Razborov-Rudich 1997)</span></div>
                 <p>
-                  A combinatorial property <span class="math">P</span> of Boolean truth tables is <em>Natural</em> against circuit class <span class="math">&Copf;</span> if:
+                  A combinatorial property <span class="math">P</span> of Boolean truth tables is <em>Natural</em> against circuit class <span class="math">&#x1D49E;</span> if:
                 </p>
                 <ul>
                   <li><strong>Constructivity:</strong> <span class="math">P &isin; P</span> (decidable in time <span class="math">poly(N) = 2<sup>O(n)</sup></span>).</li>
                   <li><strong>Largeness:</strong> At least <span class="math">1/2<sup>O(n)</sup></span> of all truth tables satisfy <span class="math">P</span>.</li>
-                  <li><strong>Usefulness:</strong> No family of functions in <span class="math">&Copf;</span> satisfies <span class="math">P</span>.</li>
+                  <li><strong>Usefulness:</strong> No family of functions in <span class="math">&#x1D49E;</span> satisfies <span class="math">P</span>.</li>
                 </ul>
                 <p>
-                  If strong pseudorandom function generators (PRFs) exist in <span class="math">&Copf;</span>, no Natural Proof can prove super-polynomial lower bounds against <span class="math">&Copf;</span>. If <span class="math">MCSP &isin; P</span>, <span class="math">MCSP</span> itself constitutes a Natural Property, destroying PRFs!
+                  If strong pseudorandom function generators (PRFs) exist in <span class="math">&#x1D49E;</span>, no Natural Proof can prove super-polynomial lower bounds against <span class="math">&#x1D49E;</span>. If <span class="math">MCSP &isin; P</span>, <span class="math">MCSP</span> itself constitutes a Natural Property, destroying PRFs!
                 </p>
               </div>
 
@@ -654,7 +654,7 @@
                   To bypass Baker-Gill-Solovay relativization, complexity theorists invented <strong>arithmetization</strong> (evaluating Boolean formulas as low-degree polynomials over finite fields &Fopf;), leading to <span class="math">IP = PSPACE</span> and <span class="math">MIP = NEXP</span>.
                 </p>
                 <p>
-                  Scott Aaronson and Avi Wigderson proved that arithmetization has its own fundamental limit: <em>Algebrization</em>. If an oracle <span class="math">A</span> is extended to a low-degree polynomial extension <span class="math">A</span>, there exist algebraic oracles where <span class="math">P^{A} = NP^{A}</span> and others where <span class="math">P^{B} &ne; NP^{B}</span>.
+                  Scott Aaronson and Avi Wigderson proved that arithmetization has its own fundamental limit: <em>Algebrization</em>. If an oracle <span class="math">A</span> is extended to a low-degree polynomial extension <span class="math">A&#771;</span>, there exist algebraic oracles where <span class="math">P<sup>A&#771;</sup> = NP<sup>A&#771;</sup></span> and others where <span class="math">P<sup>B&#771;</sup> &ne; NP<sup>B&#771;</sup></span>.
                 </p>
               </div>
 
@@ -798,7 +798,87 @@
         </section>
 
         <!-- =================================================================
-             SLIDE 10: INTERACTIVE ASSESSMENT QUIZ
+             SLIDE 10: PYTHON LABORATORY — EXACT MCSP & LEVIN KT COMPLEXITY
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[LAB] Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Exact MCSP DAG Search &amp; Levin <span class="math">Kt</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact gate-counting over {AND, OR} truth tables and time-bounded prefix-free compression</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <pre class="code-block" style="font-size:0.71rem;padding:0.55rem;line-height:1.3;"><code class="language-python">from collections import deque
+import math
+
+# 1. Exact MCSP over {AND, OR} DAGs with literals {0, 1, x0, ~x0, x1, ~x1}
+# 4-bit truth tables on (x0, x1): x0=0b0011(3), ~x0=12, x1=5, ~x1=10
+basis = (0, 15, 3, 12, 5, 10)
+mcsp_dist = {tt: 0 for tt in basis}
+seen_libs = {frozenset(basis)}
+q = deque([(frozenset(basis), 0)])
+while q and len(mcsp_dist) &lt; 16:
+    lib, g = q.popleft()
+    if g &gt;= 4: continue
+    items = sorted(lib)
+    for i in range(len(items)):
+        for j in range(i, len(items)):
+            for nxt in (items[i] &amp; items[j], items[i] | items[j]):
+                if nxt not in lib:
+                    mcsp_dist.setdefault(nxt, g + 1)
+                    nxt_lib = lib | {nxt}
+                    if nxt_lib not in seen_libs:
+                        seen_libs.add(nxt_lib)
+                        q.append((nxt_lib, g + 1))
+
+assert mcsp_dist[0b0001] == 1  # AND(x0, x1) = 1 gate
+assert mcsp_dist[0b0110] == 3  # XOR(x0, x1) = (x0 &amp; ~x1) | (~x0 &amp; x1) = 3 gates
+
+# 2. Bounded Levin Kt(x) = min_p { |p| + ceil(log2(steps)) }
+# Prefix-free 2-bit opcodes: 00=EMIT_0, 01=EMIT_1, 10+4bit=REPEAT_LAST(k+1), 11=HALT
+def run_vm(prog_bits: str, max_steps: int = 128):
+    out, i, steps = [], 0, 0
+    while i + 2 &lt;= len(prog_bits) and steps &lt; max_steps:
+        op = prog_bits[i:i + 2]; i += 2; steps += 1
+        if op == "00": out.append("0")
+        elif op == "01": out.append("1")
+        elif op == "10":
+            if i + 4 &gt; len(prog_bits) or not out: return None, steps
+            rep = int(prog_bits[i:i + 4], 2) + 1; i += 4
+            out.append(out[-1] * rep); steps += rep
+        else:
+            return "".join(out), steps
+    return None, steps
+
+def kt_cost(target: str, prog: str) -&gt; int:
+    out, steps = run_vm(prog)
+    assert out == target
+    return len(prog) + math.ceil(math.log2(max(1, steps)))
+
+kt_struct = kt_cost("0" * 16, "00" + "10" + "1110" + "11")  # 10 bits, 18 steps -&gt; Kt &lt;= 15
+kt_literal = kt_cost("0" * 16, "00" * 16 + "11")           # 34 bits, 17 steps -&gt; Kt = 39
+assert kt_struct &lt; kt_literal
+print(f"MCSP(AND)={mcsp_dist[1]}, MCSP(XOR)={mcsp_dist[6]}, Kt(&apos;0&apos;^16) &lt;= {kt_struct} &lt;&lt; {kt_literal}")</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Output</span></div>
+                <p style="font-size:0.84rem;">
+                  <code>MCSP(AND)=1, MCSP(XOR)=3, Kt('0'^16) &lt;= 15 &lt;&lt; 39</code>
+                </p>
+                <p style="font-size:0.82rem;">
+                  Notice how BFS over gate libraries models <strong>global gate sharing</strong> (reusing sub-circuits across a DAG) rather than formula trees, while Levin's <span class="math">Kt</span> separates structured <code>0<sup>16</sup></code> (<span class="math">Kt &le; 15</span>) from literal encoding (<span class="math">39</span>) in finite time.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This runnable snippet makes two abstract meta-complexity concepts concrete: (1) MCSP searches over DAGs rather than local clause gadgets, which is why flipping one truth-table bit changes global reuse; (2) Levin's Kt complexity is genuinely computable by bounding |p| + ceil(log2(steps)).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: INTERACTIVE ASSESSMENT QUIZ
              ================================================================= -->
         <section class="slide">
           <div class="slide-header">

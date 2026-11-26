@@ -8,7 +8,7 @@ over a simulated asynchronous network with arbitrary delay, packet loss,
 and network partition healing.
 
 Paradigms Integrated:
-- Stage 03 Branch 07: Raft consensus, quorum commit, leader election
+- Stage 03 Branch 03: Raft consensus, quorum commit, leader election
 - Stage 01: State machine invariants, log reconciliation
 - Stage 00: Priority queues, discrete-event simulation
 """

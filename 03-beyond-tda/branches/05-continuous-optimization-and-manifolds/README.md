@@ -96,6 +96,17 @@ Alternating updates $u \leftarrow \mu \oslash (K v)$ and $v \leftarrow \nu \osla
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from polyhedral Linear Programming (`01.05`) and SDP/SoS (`02.03`) when feasible sets become smooth curved Riemannian manifolds or Wasserstein probability spaces requiring first-order momentum, self-concordant barriers, and Bregman geometry.
+2. **What Is Genuinely Algorithmic**: Convergence-rate proofs for Gradient Descent ($O(1/k)$) and Nesterov acceleration ($O(1/k^2)$), Nemirovski–Nesterov $\nu$-self-concordant interior-point complexity $O(\sqrt{\nu}\ln(1/\varepsilon))$, Sinkhorn matrix scaling for entropic Optimal Transport, Riemannian retraction/vector-transport bounds, and oracle lower bounds ($\Omega(1/k^2)$).
+3. **Required Mathematical Foundations**: Multivariable calculus, convex analysis, Hessian/spectral conditioning (`00.1`), LP/SDP duality (`01.05`, `02.03`), and KL divergence/entropy (`03.08`).
+4. **Topics Belonging to a Separate Discipline**: Abstract differential topology (Stokes' theorem on general cohomology bundles), empirical deep-learning hyperparameter alchemy without convergence guarantees, and physical continuum mechanics belong outside TDA.
+5. **Cross-Branch Knowledge Transfer**: Provides continuous-greedy/IPM engines for Flows (`02.05`) and Combinatorial OR (`03.19`), Sinkhorn OT for Computational Geometry/TDA (`03.09`), and Mirror Descent / Natural Gradients for Online Convex Optimization (`other-fields/online-convex-optimization-and-mirror-descent.md`) and RL (`03.13`).
+6. **What a Student Should Learn**: Prove Nesterov $O(1/k^2)$ potential-function decay, verify self-concordance of the log-barrier, prove Sinkhorn's Hilbert-metric contraction, implement Riemannian/Sinkhorn solvers in [`continuous_optimization_and_info_geometry.py`](continuous_optimization_and_info_geometry.py), and evaluate oracle complexity trade-offs.
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Nesterov, Y. (1983)**. *A method of solving a convex programming problem with convergence rate $O(1/k^2)$*. **Soviet Mathematics Doklady**, 27(2), 372–376.
@@ -104,3 +115,13 @@ Alternating updates $u \leftarrow \mu \oslash (K v)$ and $v \leftarrow \nu \osla
 4. **Cuturi, M. (2013)**. *Sinkhorn distances: Light-speed computation of optimal transport*. **NeurIPS 2013**, 2292–2300.
 5. **Jordan, R., Kinderlehrer, D., & Otto, F. (1998)**. *The variational formulation of the Fokker-Planck equation*. **SIAM Journal on Mathematical Analysis**, 29(1), 1–17. [DOI: 10.1137/S0036141096303359]
 6. **Amari, S. I. (1998)**. *Natural gradient works efficiently in learning*. **Neural Computation**, 10(2), 251–276. [DOI: 10.1162/089976698300017746]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove $O(1/k)$ convergence for smooth convex gradient descent and $O(1/k^2)$ for Nesterov's Accelerated Gradient via Lyapunov potential arguments.
+- [ ] Can verify $\nu$-self-concordance of the logarithmic barrier and derive the $O(\sqrt{\nu}\ln(1/\varepsilon))$ damped-Newton iteration bound.
+- [ ] Can implement Riemannian exponential/retraction updates on matrix manifolds and compare Fisher-Rao natural gradient against Euclidean steepest descent.
+- [ ] Can derive Sinkhorn matrix scaling from entropic Optimal Transport duality and prove convergence in Hilbert's projective metric.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`continuous_optimization_and_info_geometry.py`](continuous_optimization_and_info_geometry.py).

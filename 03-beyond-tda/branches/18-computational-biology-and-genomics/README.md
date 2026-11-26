@@ -328,11 +328,18 @@ Assuming the Strong Exponential Time Hypothesis (SETH), there is no algorithm th
 
 ---
 
-## Stage L — Cross-Paradigm Connections to Core TDA
+## Stage L — Cross-Paradigm Connections & Interdisciplinary Boundaries (R3(F))
 
-1. **Dynamic Programming**: Needleman-Wunsch and Gotoh are foundational canonical examples of 2D grid dynamic programming, mirroring Shortest Paths in DAGs.
-2. **Graph Theory**: Eulerian circuit algorithms (Hierholzer) convert an NP-hard Hamiltonian path problem into a linear-time graph traversal.
-3. **Fine-Grained Complexity**: Backurs & Indyk's SETH reduction links string edit distance directly to 3-SAT and Orthogonal Vectors.
+1. **Why It Belongs**: Diverges from Dynamic Programming (`01.04`), Graph Eulerian Circuits (`00.3`), and Fine-Grained Complexity (`02.11`) when biological sequences (billions of base pairs with sequencing errors and genomic repeats) require affine-gap DP, succinct compressed indexing, and de Bruijn assembly graphs.
+2. **What Is Genuinely Algorithmic**: Needleman–Wunsch and Gotoh 3-state affine-gap $O(nm)$ DP (plus Hirschberg $O(\min(n,m))$-space divide-and-conquer), BWT + FM-index backward search in $O(m)$ time and $O(n H_k)$ compressed space, De Bruijn $k$-mer Eulerian assembly vs. NP-hard Shortest Common Superstring, HMM Viterbi/Forward–Backward, and Backurs–Indyk SETH $\Omega(n^{2-o(1)})$ edit-distance hardness.
+3. **Required Mathematical Foundations**: Dynamic programming DAGs (`01.04`), Eulerian trails and directed graphs (`00.3`), suffix structures (`03.25`), entropy bounds (`03.08`), and SETH/OV fine-grained reductions (`02.11`).
+4. **Topics Belonging to a Separate Discipline**: Wet-lab sequencing chemistry (PCR amplification, Illumina SBS fluorescence, Nanopore protein-pore biophysics), clinical diagnostic genomics, and cellular wet-lab protocols belong to Molecular Biology and Medicine.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Dynamic Programming (`01.04`)*: Needleman–Wunsch and Gotoh generalize DAG shortest paths to 2D edit lattices.
+   - *String Algorithms & Suffix Structures* ([`25-string-algorithms-and-suffix-structures`](../25-string-algorithms-and-suffix-structures/README.md)): Shares BWT/FM-index, $r$-index, and variation-graph matching bounds (`Equi et al.`).
+   - *Fine-Grained Complexity* ([`02-advanced-tda/fine-grained-complexity`](../../../02-advanced-tda/fine-grained-complexity/README.md)): Backurs–Indyk SETH reduction links edit distance directly to Orthogonal Vectors.
+   - *Vector & Sketch Indexing* ([`21-information-retrieval-and-vector-search`](../21-information-retrieval-and-vector-search/README.md)): MinHash and $k$-mer minimizers enable sublinear long-read overlap detection.
+6. **What a Student Should Learn**: Derive Gotoh's 3-matrix affine-gap recurrence, trace FM-index LF-mapping backward search, explain why De Bruijn Eulerian paths avoid NP-hard Hamiltonian OLC assembly (and how repeats/tips break them), and run [`computational_biology.py`](computational_biology.py).
 
 ---
 
@@ -351,3 +358,14 @@ Assuming the Strong Exponential Time Hypothesis (SETH), there is no algorithm th
 4. **Ferragina, P., & Manzini, G.** (2000). *Opportunistic data structures with applications*. In Proc. 41st IEEE Annual Symposium on Foundations of Computer Science (FOCS 2000), 390–398. DOI: `10.1109/SFCS.2000.892127`.
 5. **Backurs, A., & Indyk, P.** (2015). *Edit distance cannot be computed in strongly subquadratic time (unless SETH is false)*. In Proc. 47th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2015), 51–58. DOI: `10.1145/2746539.2746612`.
 6. **Garrison, E. et al.** (2018). *Variation graph toolkit improves read mapping by heeding human pangenome variation*. Nature Biotechnology, 36(9), 875–879. DOI: `10.1038/nbt.4227`.
+
+---
+
+## Stage O — Mastery Verification Checklist
+
+- [ ] Derive Needleman–Wunsch global alignment, Smith–Waterman local alignment, and Gotoh's 3-state $(M, I_x, I_y)$ affine-gap $O(nm)$ DP recurrence plus Hirschberg's $O(\min(n,m))$-space linear-space reconstruction.
+- [ ] Trace Burrows–Wheeler Transform (BWT) construction, `LF`-mapping rank preservation, and FM-index backward search in $O(m)$ query time.
+- [ ] Explain why Overlap-Layout-Consensus (Hamiltonian path) is NP-hard whereas de Bruijn $k$-mer graph assembly reduces to linear-time Eulerian path traversal, and diagnose repeat ambiguity vs. sequencing-error tips/bubbles.
+- [ ] Formulate Hidden Markov Model Viterbi decoding and Forward–Backward posteriors in log-space without underflow.
+- [ ] Reconstruct Backurs–Indyk's SETH $\Omega(n^{2-o(1)})$ Orthogonal Vectors-to-Edit Distance reduction and explain Equi et al.'s extension to sequence-to-DAG matching.
+- [ ] Complete all 7 graded exercises in [`problems.md`](./exercises/problems.md) and verify [`computational_biology.py`](./computational_biology.py).

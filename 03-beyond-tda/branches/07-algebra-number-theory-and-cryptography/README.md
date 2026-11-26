@@ -99,6 +99,17 @@ Given dimension $n$, modulus $q$, and error distribution $\chi = \lfloor \mathca
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Divide-and-Conquer arithmetic (`01.01`) and Randomized Algorithms (`01.09`) by exploiting rings, finite fields, ideals, and Euclidean lattices both for exact algebraic algorithms (primality, polynomial factorization, Gröbner bases) and for worst-case-to-average-case cryptographic hardness.
+2. **What Is Genuinely Algorithmic**: AKS deterministic primality testing, Cantor–Zassenhaus polynomial factorization, Buchberger/$F_4$ Gröbner basis reduction, LLL polynomial-time lattice basis reduction and Babai nearest-plane CVP, Regev's quantum/classical LWE reductions, NTT polynomial multiplication in ML-KEM, and Babai's quasi-polynomial Graph Isomorphism algorithm.
+3. **Required Mathematical Foundations**: Modular arithmetic, groups, rings, and finite fields (`00.1`), Gram–Schmidt orthogonalization and Euclidean norms (`00.1`), randomized polynomial identity testing (`01.09`), and complexity reductions (`01.07`).
+4. **Topics Belonging to a Separate Discipline**: Pure non-constructive algebraic number theory (class field theory, Langlands program), physical power/EM side-channel hardware shielding, and cryptographic key-management compliance policy lie outside TDA.
+5. **Cross-Branch Knowledge Transfer**: Arithmetic circuit complexity ($\mathbf{VP}$ vs. $\mathbf{VNP}$), bilinear tensor rank, and PIT are now housed in the dedicated sibling branch [`03.26 Algebraic Complexity & Tensor Rank`](../26-algebraic-complexity-and-tensor-rank/README.md) (`03.07` focuses on number theory, lattices, and cryptography, while `03.26` develops arithmetic circuits, border rank, and $\omega$); `03.07` also connects to Shor's factoring (`03.04`), SNARKs/STARKs (`03.10`), and lattice monographs ([`lattice-algorithms-and-cryptography.md`](../../other-fields/lattice-algorithms-and-cryptography.md)).
+6. **What a Student Should Learn**: Prove LLL basis length bounds and polynomial step count, trace Babai CVP and LWE encryption/decryption error bounds, verify Cantor–Zassenhaus and Buchberger S-polynomials, and run [`algebra_and_cryptography.py`](algebra_and_cryptography.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Lenstra, A. K., Lenstra, H. W., & Lovász, L. (1982)**. *Factoring polynomials with rational coefficients*. **Mathematische Annalen**, 261(4), 515–534. [DOI: 10.1007/BF01457454]
@@ -107,3 +118,13 @@ Given dimension $n$, modulus $q$, and error distribution $\chi = \lfloor \mathca
 4. **Babai, L. (2016)**. *Graph isomorphism in quasipolynomial time*. **STOC 2016**, 684–697. [DOI: 10.1145/2897518.2897542]
 5. **Gentry, C. (2009)**. *Fully homomorphic encryption using ideal lattices*. **STOC 2009**, 169–178. [DOI: 10.1145/1536414.1536440]
 6. **Valiant, L. G. (1979)**. *Completeness classes in algebra*. **STOC 1979**, 249–261. [DOI: 10.1145/800135.804419]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove LLL basis length bounds ($\|b_1\|_2 \le 2^{(n-1)/4} (\det \Lambda)^{1/n}$) and the $O(n^4 \log B)$ Lovász-swap potential termination proof.
+- [ ] Can execute Babai's nearest-plane CVP algorithm and analyze Regev's LWE decryption noise threshold under discrete Gaussian errors.
+- [ ] Can trace AKS polynomial congruence verification, Cantor–Zassenhaus equal-degree factorization, and Buchberger's S-polynomial criterion.
+- [ ] Can distinguish cryptographic/lattice reductions (`03.07`) from arithmetic circuit lower bounds and bilinear tensor rank ([`03.26`](../26-algebraic-complexity-and-tensor-rank/README.md)).
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`algebra_and_cryptography.py`](algebra_and_cryptography.py).

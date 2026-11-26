@@ -105,6 +105,17 @@ The proof introduced the **finite injury priority method**, where infinitely man
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Sits **upstream** of Stage 01 complexity theory (`01.07`) and Formal Verification (`03.06`): before measuring polynomial vs. exponential runtime, TDA must establish what problems are algorithmically decidable at all, how infinite-state reactive systems are decided ($\omega$-automata, Parity Games), and how proofs correspond to typed programs (Curry–Howard).
+2. **What Is Genuinely Algorithmic**: Universal Turing Machine simulation, Kleene's Recursion Theorem and quines, mapping reductions for undecidability and Rice's Theorem, Safra's determinization of Büchi automata, Calude et al.'s quasi-polynomial $O(n^{O(\log c)})$ Parity Game algorithm, and type checking in constructive dependent type theory.
+3. **Required Mathematical Foundations**: Cantor diagonalization, formal languages and finite automata (`00.1`), directed graph cycles and game attractors (`00.3`), and many-one reductions (`01.07`).
+4. **Topics Belonging to a Separate Discipline**: Pure set-theoretic forcing and large-cardinal hierarchy independence, continental philosophy of mind/Gödelian anti-mechanism debates, and IDE proof-assistant UX engineering lie outside TDA.
+5. **Cross-Branch Knowledge Transfer**: Provides decidability horizons and Curry–Howard/Lean 4 type-theoretic foundations to Formal Verification (`03.06`), underpins Cook–Reckhow proof systems in Proof Complexity (`03.10`), and bounds $\text{RE}$-completeness in Quantum Interactive Proofs (`03.04`, $\text{MIP}^* = \text{RE}$).
+6. **What a Student Should Learn**: Prove undecidability of the Halting Problem, Rice's Theorem, and Post's Correspondence Problem; distinguish $\Sigma_1^0$ from $\Pi_2^0$ in the Arithmetical Hierarchy; trace Zielonka/Calude Parity Game solvers; and run [`computability_and_logic.py`](computability_and_logic.py) and [`turing_machine.py`](turing_machine.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Turing, A. M. (1936)**. *On computable numbers, with an application to the Entscheidungsproblem*. **Proceedings of the London Mathematical Society**, 42(1), 230–265. [DOI: 10.1112/plms/s2-42.1.230]
@@ -113,3 +124,13 @@ The proof introduced the **finite injury priority method**, where infinitely man
 4. **Friedberg, R. M. (1957)**. *Two recursively enumerable sets of incomparable degrees of unsolvability*. **Proceedings of the National Academy of Sciences**, 43(2), 236–238. [DOI: 10.1073/pnas.43.2.236]
 5. **Büchi, J. R. (1962)**. *On a decision method in restricted second order arithmetic*. **Logic, Methodology and Philosophy of Science**, 1–11.
 6. **Calude, C. S., Jain, S., Khoussainov, B., Li, W., & Stephan, F. (2017)**. *Deciding parity games in quasipolynomial time*. **STOC 2017**, 252–263. [DOI: 10.1145/3055399.3055409]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove undecidability of $A_{\text{TM}}$ via Cantor diagonalization and construct mapping reductions proving Rice's Theorem and Post's Correspondence Problem undecidability.
+- [ ] Can classify $\Sigma_1^0$, $\Pi_1^0$, and $\Pi_2^0$ predicates in the Arithmetical Hierarchy (including totality $\text{ALL}_{\text{TM}}$) and construct a self-printing quine via Kleene's Recursion Theorem.
+- [ ] Can explain Safra's determinization of Büchi $\omega$-automata and trace Zielonka/Calude parity-game winning-region algorithms.
+- [ ] Can formalize propositions-as-types via the Curry–Howard correspondence in dependent type theory (Lean 4 / CIC).
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`computability_and_logic.py`](computability_and_logic.py) and [`turing_machine.py`](turing_machine.py).

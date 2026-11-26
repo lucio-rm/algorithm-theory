@@ -17,7 +17,7 @@
       <div class="toolbar-controls">
         <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
         <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
-        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <span class="slide-counter" id="slide-counter">1 / 13</span>
         <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
         <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
         <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
@@ -621,13 +621,13 @@
                   <rect x="420" y="185" width="105" height="26" rx="13" fill="var(--accent-secondary)" />
                   <text x="472" y="202" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">Integer Base S*</text>
                 </svg>
-                <div class="diagram-caption">Figure 7.1: Continuous Greedy integrates along the multilinear gradient <span class="math">&nabla;F(x(t))</span> in <span class="math">P(&#8466;)</span> from <span class="math">t = 0</span> to <span class="math">1</span>, followed by lossless pipage rounding.</div>
+                <div class="diagram-caption">Figure 7.1: Continuous Greedy integrates along the multilinear gradient <span class="math">&nabla;F(x(t))</span> in <span class="math">P(&#x2133;)</span> from <span class="math">t = 0</span> to <span class="math">1</span>, followed by lossless pipage rounding.</div>
               </div>
 
               <div class="proof-box stack">
                 <div class="box-title"><span>Calinescu et al. (2011) Continuous Greedy Steps</span></div>
                 <p class="fragment"><span class="step-badge">1</span><strong>Multilinear Extension:</strong> For <span class="math">x &isin; [0,1]<sup>V</sup></span>, draw independent sample <span class="math">R &sim; x</span> with <span class="math">Pr[i &isin; R] = x<sub>i</sub></span>. Define smooth function <span class="math">F(x) = E<sub>R&sim;x</sub>[f(R)]</span>.</p>
-                <p class="fragment"><span class="step-badge">2</span><strong>Differential Evolution:</strong> Along <span class="math">t &isin; [0,1]</span>, set <span class="math">(dx/dt) = v<sup>*</sup>(x(t))</span> where <span class="math">v<sup>*</sup> = arg max<sub>v &isin; P(&#8466;)</sub> &lang; v, &nabla; F(x) &rang;</span>. Since <span class="math">dF/dt &ge; OPT - F(x(t))</span>, solving the ODE guarantees <span class="math">F(x(1)) &ge; (1 - 1/e)OPT</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Differential Evolution:</strong> Along <span class="math">t &isin; [0,1]</span>, set <span class="math">(dx/dt) = v<sup>*</sup>(x(t))</span> where <span class="math">v<sup>*</sup> = arg max<sub>v &isin; P(&#x2133;)</sub> &lang; v, &nabla; F(x) &rang;</span>. Since <span class="math">dF/dt &ge; OPT - F(x(t))</span>, solving the ODE guarantees <span class="math">F(x(1)) &ge; (1 - 1/e)OPT</span>.</p>
                 <p class="fragment"><span class="step-badge">3</span><strong>Lossless Pipage / Swap Rounding:</strong> Exploit the fact that <span class="math">F</span> is convex along directional lines <span class="math">e<sub>i</sub> - e<sub>j</sub></span> within base faces to round <span class="math">x(1)</span> to an integral base without losing objective value! <span class="qed">&#8718;</span></p>
               </div>
             </div>
@@ -825,7 +825,87 @@
           </aside>
         </section>
 
-        <!-- SLIDE 10: INTERACTIVE ASSESSMENT QUIZ -->
+        <!-- SLIDE 10: PYTHON LABORATORY — SPECTRAL SWEEP-CUT & SUBMODULAR GREEDY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[LAB] Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Spectral Sweep-Cut &amp; Submodular Greedy</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verified Cheeger bound <span class="math">&lambda;<sub>2</sub>/2 &le; &phi;(S<sup>*</sup>) &le; &radic;(2&lambda;<sub>2</sub>)</span> and <span class="math">(1 - 1/e)</span> coverage guarantee</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <pre class="code-block" style="font-size:0.71rem;padding:0.55rem;line-height:1.3;"><code class="language-python">import math
+
+# 1. Normalized Laplacian Sweep-Cut &amp; Cheeger Inequality on Barbell (K4 - bridge - K4)
+n = 8
+edges = [(i, j) for c in (0, 4) for i in range(c, c + 4) for j in range(i + 1, c + 4)] + [(3, 4)]
+adj = [[0.0] * n for _ in range(n)]
+deg = [0] * n
+for u, v in edges:
+    adj[u][v] = adj[v][u] = 1.0
+    deg[u] += 1; deg[v] += 1
+inv_sqrt_d = [1.0 / math.sqrt(d) for d in deg]
+L = [[(1.0 if i == j else 0.0) - adj[i][j] * inv_sqrt_d[i] * inv_sqrt_d[j]
+      for j in range(n)] for i in range(n)]
+norm_v1 = math.sqrt(sum(deg))
+v1 = [math.sqrt(d) / norm_v1 for d in deg]
+
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def proj_perp_v1(vec):
+    c = dot(vec, v1)
+    out = [vi - c * ui for vi, ui in zip(vec, v1)]
+    nm = math.sqrt(dot(out, out))
+    return [z / nm for z in out]
+
+y = proj_perp_v1([(-1.0 if i &lt; 4 else 1.0) + 0.05 * i for i in range(n)])
+for _ in range(120):
+    y = proj_perp_v1([2.0 * y[i] - sum(L[i][j] * y[j] for j in range(n)) for i in range(n)])
+lambda_2 = sum(y[i] * sum(L[i][j] * y[j] for j in range(n)) for i in range(n))
+order = sorted(range(n), key=lambda i: y[i] * inv_sqrt_d[i])
+total_vol = sum(deg)
+best_phi, best_cut, in_S, vol_S = float("inf"), None, set(), 0
+for k in range(n - 1):
+    u = order[k]; in_S.add(u); vol_S += deg[u]
+    cut_edges = sum(1 for a, b in edges if (a in in_S) != (b in in_S))
+    phi = cut_edges / min(vol_S, total_vol - vol_S)
+    if phi &lt; best_phi: best_phi, best_cut = phi, frozenset(in_S)
+assert best_cut in (frozenset({0, 1, 2, 3}), frozenset({4, 5, 6, 7}))
+assert lambda_2 / 2.0 - 1e-9 &lt;= best_phi &lt;= math.sqrt(2.0 * lambda_2) + 1e-9
+
+# 2. Nemhauser-Wolsey Greedy on Maximum k-Coverage (k = 3)
+subsets = {0: {0, 1, 2}, 1: {2, 3, 4}, 2: {4, 5, 6}, 3: {0, 3, 6}, 4: {1, 4}}
+cov = lambda S: len(set().union(*(subsets[i] for i in S))) if S else 0
+chosen = set()
+for _ in range(3):
+    chosen.add(max((e for e in subsets if e not in chosen), key=lambda e: cov(chosen | {e}) - cov(chosen)))
+opt = max(cov({a, b, c}) for a in subsets for b in subsets for c in subsets)
+assert cov(chosen) &gt;= (1.0 - (1.0 - 1.0 / 3.0) ** 3) * opt - 1e-9
+print(f"lambda_2={lambda_2:.4f}, sweep phi={best_phi:.4f}, greedy={cov(chosen)}/{opt}")</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Output</span></div>
+                <p style="font-size:0.84rem;">
+                  <code>lambda_2=0.1134, sweep phi=0.0769, greedy=7/7</code>
+                </p>
+                <p style="font-size:0.82rem;">
+                  Power iteration on <span class="math">2I - &#8466;</span> orthogonal to <span class="math">v<sub>1</sub> = D<sup>1/2</sup>1 / &Vert;D<sup>1/2</sup>1&Vert;</span> converges to the Fiedler vector, whose prefix sweep recovers the exact barbell bridge cut <span class="math">&phi; = 1/13 &approx; 0.0769</span> inside Cheeger's window <span class="math">[0.0567, 0.4762]</span>.
+                </p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Companion Repository Code</span></div>
+                <p style="font-size:0.82rem;">
+                  See <code>02-advanced-tda/matroid-and-submodular-optimization/submodular_and_matroids.py</code> for lazy-greedy acceleration and matroid intersection routines.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out why shifted power iteration on 2I - L orthogonal to D^(1/2)1 finds the second smallest eigenvalue lambda_2: since L has spectrum in [0, 2], 2I - L reverses the eigenvalue order while keeping the eigenvectors identical, making lambda_2 the largest remaining eigenvalue after projecting out v_1.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE ASSESSMENT QUIZ -->
         <section class="slide">
           <div class="slide-header">
             <div class="slide-header-left">

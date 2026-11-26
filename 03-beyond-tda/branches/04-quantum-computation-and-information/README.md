@@ -101,6 +101,17 @@ The quantum analog of $\mathbf{NP}$ is $\mathbf{QMA}$ (Quantum Merlin-Arthur): M
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Divide-and-Conquer FFT (`01.01`) and Randomized Algorithms (`01.09`) by replacing classical probability distributions ($\ell_1$-normalized non-negative vectors) with complex probability amplitudes ($\ell_2$-normalized vectors in $(\mathbb{C}^2)^{\otimes n}$) evolving under unitary operators.
+2. **What Is Genuinely Algorithmic**: Quantum Fourier Transform circuit synthesis in $O(n^2)$ gates, Quantum Phase Estimation and Shor's factoring/discrete-log reduction, Grover's amplitude amplification and the BBBV $\Omega(\sqrt{N})$ hybrid lower bound, Pauli stabilizer CSS/Surface codes, QSVT polynomial matrix transformations, and $\text{QMA}$-completeness of $k$-Local Hamiltonian via Kitaev's clock construction.
+3. **Required Mathematical Foundations**: Complex linear algebra, Hermitian/unitary spectral decomposition (`00.1`), modular arithmetic and continued fractions (`03.07`), and complexity-theoretic reductions (`01.07`).
+4. **Topics Belonging to a Separate Discipline**: Dilution-refrigerator cryogenics, microwave transmon pulse calibration, laser trapping/ion-optics engineering, and quantum electrodynamics (QED) hardware noise physics belong to Experimental Physics and Electrical Engineering.
+5. **Cross-Branch Knowledge Transfer**: Drives post-quantum lattice cryptography (`03.07`) via Shor's algorithm, connects stabilizer QEC to LDPC/high-dimensional expander codes (`03.08`, `04-hdx`), and exports tensor-network/Hamiltonian reductions to Statistical Physics (`03.11`) and Proof Complexity (`03.10`, $\text{MIP}^* = \text{RE}$).
+6. **What a Student Should Learn**: Derive QFT and QPE circuits, prove Grover's rotation angle and BBBV $\Omega(\sqrt{N})$ optimality, check stabilizer commutators in CSS codes, explain Kitaev's history-state reduction, and run [`quantum_computation.py`](quantum_computation.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Shor, P. W. (1994)**. *Algorithms for quantum computation: Discrete logarithms and factoring*. **FOCS 1994**, 124–134. [DOI: 10.1109/SFCS.1994.365700]
@@ -109,3 +120,13 @@ The quantum analog of $\mathbf{NP}$ is $\mathbf{QMA}$ (Quantum Merlin-Arthur): M
 4. **Bennett, C. H., Bernstein, E., Brassard, G., & Vazirani, U. (1997)**. *Strengths and weaknesses of quantum computing*. **SIAM Journal on Computing**, 26(5), 1510–1523. [DOI: 10.1137/S009753979630093X]
 5. **Gilyén, A., Su, Y., Low, G. H., & Wiebe, N. (2019)**. *Quantum singular value transformation and beyond: Exponential improvements for quantum matrix arithmetics*. **STOC 2019**, 193–204. [DOI: 10.1145/3313276.3316366]
 6. **Panteleev, P., & Kalachev, G. (2022)**. *Asymptotically good quantum LDPC codes*. **IEEE Transactions on Information Theory**, 68(11), 7334–7349. [DOI: 10.1109/TIT.2022.3192275]
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can synthesize the $O(n^2)$-gate Quantum Fourier Transform and derive Quantum Phase Estimation precision bounds.
+- [ ] Can trace Shor's order-finding reduction via continued fractions and prove Grover's $O(\sqrt{N})$ angle-rotation bound plus BBBV $\Omega(\sqrt{N})$ optimality.
+- [ ] Can verify CSS stabilizer commutation conditions ($H_X H_Z^T = 0 \pmod 2$) and decode single-qubit Pauli errors on the 7-qubit Steane code.
+- [ ] Can construct Kitaev's clock Hamiltonian history-state reduction proving $\text{QMA}$-completeness of $k$-Local Hamiltonian.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`quantum_computation.py`](quantum_computation.py).

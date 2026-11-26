@@ -303,17 +303,16 @@ python3 -B 03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/compi
 
 ---
 
-## Stage L — Cross-Multiverse Connections
+## Stage L — Cross-Multiverse Connections & Interdisciplinary Boundaries (R3(F))
 
-- **Upstream Prerequisites**:
-  - [`00-prerequisites/data-structures`](../../../00-prerequisites/data-structures/README.md): Disjoint-Set Union-Find with path compression drives both Lengauer–Tarjan `eval/link` and E-graph congruence closure.
-  - [`00-prerequisites/graph-foundations`](../../../00-prerequisites/graph-foundations/README.md): DFS spanning-tree white-path theorem and topological sorting.
-  - [`01-core-tda/linear-programming`](../../../01-core-tda/linear-programming/README.md): LP Strong Duality and Farkas's Lemma directly underpin Feautrier scheduling.
-  - [`01-core-tda/reductions-and-complexity`](../../../01-core-tda/reductions-and-complexity/README.md): NP-completeness of $k$-coloring ($k \ge 3$), Set Cover $\le_p$ E-graph DAG extraction, and ILP scheduling.
-- **Sibling Stage 02 & Stage 03 Bridges**:
-  - [`02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies`](../../../02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md): Integer hulls and Gomory–Chvátal cuts tighten rational dependence polyhedra.
-  - [`03-beyond-tda/branches/06-formal-verification-and-program-logics`](../06-formal-verification-and-program-logics/README.md): Shares Nelson–Oppen congruence closure (`03-verif-01`) for SMT equality theories.
-  - [`03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins`](../16-database-theory-and-worst-case-optimal-joins/README.md): `egglog` (`[zhang2023better]`) compiles E-graph pattern matching directly into Worst-Case Optimal Joins (Generic Join)!
+1. **Why It Belongs**: Diverges from Graph Traversal (`00.3`), Linear Programming (`01.05`), and Reductions (`01.07`) when optimizing compilers must transform arbitrary control-flow and term graphs without losing semantic equivalence—converting cyclic term rewriting (`e-graphs`), affine loop-nest scheduling (`polyhedra`), and SSA interference coloring into exact algebraic and polyhedral algorithms.
+2. **What Is Genuinely Algorithmic**: Lengauer–Tarjan semidominator trees ($O(m \alpha(m, n))$), Cytron et al. iterated dominance frontier $\operatorname{DF}^+(S)$ SSA construction, chordality of strict-SSA interference graphs ($k$-coloring in linear time vs. general NP-completeness), Nelson–Oppen $O(m \log m)$ congruence closure with `egg` deferred rebuilding, Bellman–Ford vs. Set-Cover NP-hardness of cyclic E-graph extraction, and Affine Farkas Lemma / Feautrier / Pluto loop scheduling & tiling.
+3. **Required Mathematical Foundations**: DFS spanning trees and dominance posets (`00.3`), Disjoint-Set Union-Find (`00.2`), LP Strong Duality and Farkas's Lemma (`01.05`), chordal graphs and Set-Cover reductions (`01.07`), and lattice/integer hulls (`02.04`).
+4. **Topics Belonging to a Separate Discipline**: Hardware ISA microarchitecture (pipeline hazards, branch predictors, cache-associativity circuits), lexical parsing grammar design (LL/LR parser generators), runtime garbage collectors, and ABI/linker OS engineering belong to Computer Architecture and Systems Compilers rather than TDA.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Upstream Prerequisites*: [`00-prerequisites/data-structures`](../../../00-prerequisites/data-structures/README.md) (Union-Find with path compression drives Lengauer–Tarjan `eval/link` and congruence closure); [`00-prerequisites/graph-foundations`](../../../00-prerequisites/graph-foundations/README.md) (DFS white-path theorem and topological sorting); [`01-core-tda/linear-programming`](../../../01-core-tda/linear-programming/README.md) (LP duality and Farkas's Lemma power Feautrier scheduling); [`01-core-tda/reductions-and-complexity`](../../../01-core-tda/reductions-and-complexity/README.md) ($k$-coloring NP-completeness and Set Cover $\le_p$ E-graph DAG extraction).
+   - *Sibling Stage 02 & Stage 03 Bridges*: [`02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies`](../../../02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md) (integer hulls tighten dependence polyhedra); [`03-beyond-tda/branches/06-formal-verification-and-program-logics`](../06-formal-verification-and-program-logics/README.md) (Nelson–Oppen congruence closure in SMT); [`03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins`](../16-database-theory-and-worst-case-optimal-joins/README.md) (`egglog` `[zhang2023better]` compiles E-graph pattern matching into Generic Join WCOJ!).
+6. **What a Student Should Learn**: Compute Lengauer–Tarjan dominators and $\operatorname{DF}^+$ SSA placement, prove chordality of strict-SSA interference graphs, derive `egg`'s amortized congruence-rebuilding bound and DAG extraction hardness, synthesize affine schedules via Farkas multipliers, and verify implementations in [`compilers_and_polyhedral.py`](./compilers_and_polyhedral.py).
 
 ---
 

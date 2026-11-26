@@ -376,11 +376,17 @@ The verified pure Python standard-library module [`randomized_linear_algebra.py`
 
 ---
 
-## Stage L — Cross-Multiverse Connections
+## Stage L — Cross-Multiverse Connections & Interdisciplinary Boundaries (R3(F))
 
-- **Prerequisites & Core TDA**: Built on linear algebra and probability from [`00-prerequisites/mathematical-foundations`](../../../00-prerequisites/mathematical-foundations/README.md) and concentration/hashing techniques from [`01-core-tda/randomized-algorithms`](../../../01-core-tda/randomized-algorithms/README.md).
-- **Advanced TDA**: Feeds directly into streaming linear sketches ([`02-advanced-tda/streaming-algorithms-and-linear-sketches`](../../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)), metric distortion ([`02-advanced-tda/metric-embeddings-bourgain-and-frt`](../../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)), and nearly-linear electrical-flow/Laplacian solvers ([`02-advanced-tda/dynamic-and-nearly-linear-flows`](../../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md)).
-- **Other Fields**: Connects to Cheeger bounds and spectral layouts ([`spectral-graph-theory-and-geometric-layouts.md`](../../other-fields/spectral-graph-theory-and-geometric-layouts.md)) and acts as an interior-point linear-system engine for Branch 19 ([`19-operations-research-and-combinatorial-optimization/README.md`](../19-operations-research-and-combinatorial-optimization/README.md)).
+1. **Why It Belongs**: Diverges from Randomized Algorithms (`01.09`) and Matrix Linear Algebra (`00.1`) when dense or streaming matrices are too large for $O(nd^2)$ exact factorizations or $O(n^3)$ Laplacian solves, replacing exact deterministic passes with oblivious random embeddings and effective-resistance sampling.
+2. **What Is Genuinely Algorithmic**: Johnson–Lindenstrauss $\chi^2$ concentration, $O(\text{nnz}(A))$ Count-Sketch via $4$-wise independent signs, Subsampled Randomized Hadamard Transform (SRHT) coherence flattening, Halko–Martinsson–Tropp range-finder with power iterations, Spielman–Srivastava effective-resistance sparsification (`Foster's Theorem`), and Larsen–Nelson adaptive/nonlinear JL lower bounds.
+3. **Required Mathematical Foundations**: Linear algebra, SVD/Eckart–Young theorem, Courant–Fischer, PSD cones (`00.1`), Chernoff/Markov/matrix-Chernoff bounds (`01.09`), and graph Laplacians/electrical flows (`02.05`, [`spectral-graph-theory-and-geometric-layouts.md`](../../other-fields/spectral-graph-theory-and-geometric-layouts.md)).
+4. **Topics Belonging to a Separate Discipline**: Hardware-specific SIMD/BLAS-3/cuBLAS kernel tiling, floating-point IEEE-754 rounding micro-architecture, and pure infinite-dimensional Banach/Hilbert functional analysis belong outside TDA.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Upstream*: Linear algebra and probability (`00.1`), concentration/hashing ([`01-core-tda/randomized-algorithms`](../../../01-core-tda/randomized-algorithms/README.md)).
+   - *Advanced TDA*: Feeds directly into streaming linear sketches ([`02-advanced-tda/streaming-algorithms-and-linear-sketches`](../../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md)), metric distortion ([`02-advanced-tda/metric-embeddings-bourgain-and-frt`](../../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md)), and nearly-linear electrical-flow/Laplacian solvers ([`02-advanced-tda/dynamic-and-nearly-linear-flows`](../../../02-advanced-tda/dynamic-and-nearly-linear-flows/README.md)).
+   - *Stage 03 Siblings*: Connects to Cheeger bounds ([`spectral-graph-theory-and-geometric-layouts.md`](../../other-fields/spectral-graph-theory-and-geometric-layouts.md)), interior-point solvers in OR ([`19-operations-research-and-combinatorial-optimization/README.md`](../19-operations-research-and-combinatorial-optimization/README.md)), AMG/Krylov preconditioning (`03.23`), and OPQ/JL rotations (`03.21`).
+6. **What a Student Should Learn**: Derive the JL tail bound and Count-Sketch $4$-wise variance bound, prove HMT singular-value tail decay and Foster's effective-resistance identity, diagnose high-coherence sampling failures, and verify decompositions in [`randomized_linear_algebra.py`](randomized_linear_algebra.py).
 
 ---
 
@@ -406,7 +412,7 @@ The verified pure Python standard-library module [`randomized_linear_algebra.py`
 5. **Woodruff, D. P. (2014)**. *Sketching as a Tool for Numerical Linear Algebra*. Foundations and Trends in Theoretical Computer Science, 10(1–2):1–157. DOI: `10.1561/0400000060` | arXiv: `1411.4357`.
 6. **Spielman, D. A., & Teng, S.-H. (2014 / STOC 2004)**. *Nearly-Linear Time Algorithms for Graph Laplacians*. SIAM Journal on Computing, 43(3):845–873. DOI: `10.1137/090771430` | arXiv: `cs/0607105`.
 7. **Larsen, K. G., & Nelson, J. (2017)**. *Optimality of the Johnson-Lindenstrauss Lemma*. FOCS 2017, pp. 633–638. DOI: `10.1109/FOCS.2017.64` | arXiv: `1609.02094`.
-8. **Alman, J., Duan, R., Vassilevska Williams, V., Xu, Y., Xu, Z., & Zhou, R. (2025)**. *More Asymmetry Yields Faster Matrix Multiplication*. SODA 2025 (bounds $\omega < 2.37155$). DOI: `10.1137/1.9781611978322.63` | arXiv: `2404.16349`.
+8. **Alman, J., Duan, R., Vassilevska Williams, V., Xu, Y., Xu, Z., & Zhou, R. (2025)**. *More Asymmetry Yields Faster Matrix Multiplication*. SODA 2025 (bounds $\omega < 2.371339$). DOI: `10.1137/1.9781611978322.63` | arXiv: `2404.16349`.
 
 ---
 

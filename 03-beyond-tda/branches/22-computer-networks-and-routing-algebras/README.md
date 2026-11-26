@@ -268,17 +268,16 @@ python3 -B 03-beyond-tda/branches/22-computer-networks-and-routing-algebras/netw
 
 ---
 
-## Stage L — Cross-Multiverse Connections
+## Stage L — Cross-Multiverse Connections & Interdisciplinary Boundaries (R3(F))
 
-- **Upstream Prerequisites**:
-  - [`00-prerequisites/graph-foundations`](../../../00-prerequisites/graph-foundations/README.md): Classical Dijkstra and Bellman–Ford shortest-path invariants.
-  - [`01-core-tda/network-flows`](../../../01-core-tda/network-flows/README.md): Max-Flow Min-Cut and multicommodity flow congestion formulations.
-  - [`01-core-tda/linear-programming`](../../../01-core-tda/linear-programming/README.md): LP Duality, KKT conditions, and von Neumann's Minimax Theorem.
-  - [`02-advanced-tda/metric-embeddings-bourgain-and-frt`](../../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md): Fakcharoenphol–Rao–Talwar $O(\log n)$ probabilistic tree embeddings directly power Räcke's oblivious router!
-- **Sibling Stage 03 Bridges**:
-  - [`03-beyond-tda/branches/02-algorithmic-game-theory`](../02-algorithmic-game-theory/README.md): Selfish routing Price of Anarchy (`03-agt-03`) and BGP incentive compatibility.
-  - [`03-beyond-tda/branches/03-distributed-systems-and-consensus`](../03-distributed-systems-and-consensus/README.md): Asynchronous message passing and self-stabilizing network protocols.
-  - [`03-beyond-tda/branches/05-continuous-optimization-and-manifolds`](../05-continuous-optimization-and-manifolds/README.md): Bregman divergences, mirror descent, and primal-dual saddle-point dynamics.
+1. **Why It Belongs**: Diverges from Shortest Paths (`00.3`), Network Flows (`01.06`), and Metric Tree Embeddings (`02.10`) when routing policies break nonnegative additive triangle inequalities (requiring abstract path-vector algebras), congestion control couples decentralized rate updates to global convex duality, and oblivious traffic matrices must achieve $O(\log n)$-competitive throughput without knowing demands in advance.
+2. **What Is Genuinely Algorithmic**: Sobrinho's routing-algebra strict monotonicity and left-isotonicity necessity/sufficiency theorems, Griffin–Shepherd–Wilfong BGP Stable Paths Problem (Dispute Wheels and NP-completeness), Kelly Network Utility Maximization (NUM) KKT optimality and Bregman-quadratic Lyapunov stability, Kleinrock BDP optimality and BBR pacing, Valiant 2-phase Clos Fat-Tree load balancing, and Räcke's $O(\log n)$ oblivious routing via FRT trees + Multiplicative Weights Updates.
+3. **Required Mathematical Foundations**: Dijkstra and Bellman–Ford shortest-path invariants (`00.3`), Max-Flow Min-Cut and multicommodity flows (`01.06`), LP Duality, KKT conditions, and Minimax (`01.05`), and FRT probabilistic tree embeddings (`02.10`).
+4. **Topics Belonging to a Separate Discipline**: Switch/NIC ASIC silicon design, SerDes modulation and optical/RF physical-layer engineering, Linux kernel socket ring-buffers, and vendor CLI BGP/OSPF operational configuration belong to Hardware Networking and Infrastructure Operations rather than TDA.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Upstream Prerequisites*: [`00-prerequisites/graph-foundations`](../../../00-prerequisites/graph-foundations/README.md) (shortest-path relaxations); [`01-core-tda/network-flows`](../../../01-core-tda/network-flows/README.md) (multicommodity congestion flows); [`01-core-tda/linear-programming`](../../../01-core-tda/linear-programming/README.md) (LP Duality, KKT, Minimax); [`02-advanced-tda/metric-embeddings-bourgain-and-frt`](../../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md) (FRT $O(\log n)$ tree embeddings powering Räcke's router).
+   - *Sibling Stage 03 Bridges*: [`03-beyond-tda/branches/02-algorithmic-game-theory`](../02-algorithmic-game-theory/README.md) (selfish routing PoA and BGP incentives); [`03-beyond-tda/branches/03-distributed-systems-and-consensus`](../03-distributed-systems-and-consensus/README.md) (asynchronous message passing and self-stabilization); [`03-beyond-tda/branches/05-continuous-optimization-and-manifolds`](../05-continuous-optimization-and-manifolds/README.md) (Bregman divergences and primal-dual dynamics); [`03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms`](../27-distributed-and-parallel-graph-algorithms/README.md) (`CONGEST` bandwidth-constrained routing).
+6. **What a Student Should Learn**: Prove Sobrinho's algebraic routing criteria and Dispute-Wheel BGP oscillation constructions, derive Kelly NUM KKT stability and Valiant's factor-of-2 Fat-Tree bound, synthesize Räcke oblivious trees via MWU + FRT, and verify protocols in [`networks_and_routing.py`](./networks_and_routing.py).
 
 ---
 

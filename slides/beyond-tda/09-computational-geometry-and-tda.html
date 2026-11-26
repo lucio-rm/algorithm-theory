@@ -38,7 +38,7 @@
              SLIDE 1: TITLE & THEORETICAL AGENDA
              ================================================================= -->
         <section class="slide title-slide active" id="slide-1">
-          <span class="lecture-kicker">Stage IV · Multiverse Discipline 08 · Foundational &amp; Geometric Branches</span>
+          <span class="lecture-kicker">Stage IV · Multiverse Discipline 09 · Foundational &amp; Geometric Branches</span>
           <h1>Computational Geometry &amp; Topological Data Analysis</h1>
           <p class="lecture-subtitle">
             From Fortune's sweep-line Voronoi duality and Bowyer-Watson Delaunay triangulations, to simplicial filtrations (Vietoris-Rips vs. Cech), Z<sub>2</sub> boundary reduction for persistent homology barcodes, Bottleneck stability, and entropy-regularized Sinkhorn optimal transport.
@@ -393,12 +393,10 @@
                 <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
                   Let <span class="math">m = |K|</span> and let simplices be ordered according to the filtration: <span class="math">&sigma;<sub>1</sub>, &sigma;<sub>2</sub>, &hellip;, &sigma;<sub>m</sub></span>. Define the <span class="math">m &times; m</span> boundary matrix <span class="math">M</span> where <span class="math">M<sub>ij</sub> = 1</span> if <span class="math">&sigma;<sub>i</sub></span> is a codimension-1 face of <span class="math">&sigma;<sub>j</sub></span>, and 0 otherwise.
                 </p>
-                <div class="code-block" style="font-size:0.75rem;padding:0.4rem;line-height:1.3;">
-low(j) = max { i : M[i, j] == 1 }, or -1 if col j is empty
+                <pre class="code-block" style="font-size:0.75rem;padding:0.4rem;line-height:1.3;"><code>low(j) = max { i : M[i, j] == 1 }, or -1 if col j is empty
 for j = 1 to m:
     while low(j) != -1 and exists k &lt; j with low(k) == low(j):
-        col(j) = col(j) XOR col(k)   # Z_2 column operation
-                </div>
+        col(j) = col(j) XOR col(k)   # Z_2 column operation</code></pre>
                 <p style="font-size:0.78rem;line-height:1.35;margin:0;">
                   If <span class="math">low(j) = i &ne; &minus;1</span> after reduction, then simplex <span class="math">&sigma;<sub>j</sub></span> destroyed the topological class born at <span class="math">&sigma;<sub>i</sub></span>, yielding persistence pair <span class="math">[birth(&sigma;<sub>i</sub>), death(&sigma;<sub>j</sub>))</span>. If <span class="math">col(j)</span> reduces to 0 and <span class="math">j &notin; im(low)</span>, <span class="math">&sigma;<sub>j</sub></span> gives birth to an essential class with <span class="math">death = &infin;</span>.
                 </p>
@@ -753,11 +751,9 @@ for j = 1 to m:
                 <p style="font-size:0.78rem;line-height:1.3;margin-bottom:0.25rem;">
                   <strong>Underflow Prevention:</strong> For small <span class="math">&gamma; &to; 0</span>, <span class="math">K<sub>ij</sub> = exp(&minus;C<sub>ij</sub> / &gamma;)</span> underflows machine precision. We reparametrize dual potentials <span class="math">&alpha;<sub>i</sub> = &gamma; log u<sub>i</sub></span> and <span class="math">&beta;<sub>j</sub> = &gamma; log v<sub>j</sub></span>:
                 </p>
-                <div class="code-block" style="font-size:0.74rem;padding:0.4rem;line-height:1.3;">
-# Log-Sum-Exp Dual Update:
+                <pre class="code-block" style="font-size:0.74rem;padding:0.4rem;line-height:1.3;"><code># Log-Sum-Exp Dual Update:
 alpha[i] = gamma * log(p[i]) - gamma * LogSumExp_j( (beta[j] - C[i, j]) / gamma )
-beta[j]  = gamma * log(q[j]) - gamma * LogSumExp_i( (alpha[i] - C[i, j]) / gamma )
-                </div>
+beta[j]  = gamma * log(q[j]) - gamma * LogSumExp_i( (alpha[i] - C[i, j]) / gamma )</code></pre>
                 <p style="font-size:0.77rem;line-height:1.3;margin:0;">
                   By Birkhoff's contraction mapping theorem in Hilbert's projective metric, Sinkhorn scaling converges at a linear geometric rate:
                   <span class="math">||P<sup>(k)</sup> 1 &minus; p|| &le; C &kappa;<sup>k</sup></span> with contraction ratio <span class="math">&kappa; &lt; 1</span>.
@@ -852,64 +848,66 @@ beta[j]  = gamma * log(q[j]) - gamma * LogSumExp_i( (alpha[i] - C[i, j]) / gamma
           </div>
           <div class="slide-body col-50-50">
             <div class="stack">
-              <div class="code-block" style="font-size:0.71rem;padding:0.4rem;line-height:1.25;">
-# Vietoris-Rips Boundary Reduction in Pure Python:
-def compute_persistence(filtration, m):
-    # low_map: low row index -> reducing column index
-    low_map = {}
-    cols = [simplex_boundary(s) for s in filtration]
-    
-    for j in range(m):
-        while True:
-            l = max(cols[j]) if cols[j] else -1
-            if l == -1:
-                break
+              <pre class="code-block" style="font-size:0.71rem;padding:0.55rem;line-height:1.3;"><code class="language-python">from dataclasses import dataclass
+import math
+
+@dataclass(frozen=True)
+class Simplex:
+    vertices: tuple[int, ...]
+    birth: float
+    @property
+    def dim(self) -&gt; int: return len(self.vertices) - 1
+
+def compute_persistence(filtration: list[Simplex]) -&gt; list[tuple[int, float, float]]:
+    filtration = sorted(filtration, key=lambda s: (s.birth, s.dim, s.vertices))
+    idx_of = {s.vertices: i for i, s in enumerate(filtration)}
+    def boundary(s: Simplex) -&gt; set[int]:
+        if s.dim == 0:
+            return set()
+        v = s.vertices
+        return {idx_of[v[:i] + v[i + 1:]] for i in range(len(v))}
+    cols = [boundary(s) for s in filtration]
+    low_map: dict[int, int] = {}
+    for j in range(len(filtration)):
+        while cols[j]:
+            l = max(cols[j])
             if l not in low_map:
                 low_map[l] = j
                 break
-            # Z_2 symmetric difference (XOR)
             cols[j] ^= cols[low_map[l]]
-            
-    intervals = {}
+    intervals = []
     for l, j in low_map.items():
-        birth = filtration[l].birth
-        death = filtration[j].birth
-        dim = filtration[l].dimension
-        if birth &lt; death:
-            intervals.setdefault(dim, []).append((birth, death))
-    return intervals
-              </div>
+        sb, sd = filtration[l], filtration[j]
+        if sb.birth &lt; sd.birth:
+            intervals.append((sb.dim, sb.birth, sd.birth))
+    killed = set(low_map.keys())
+    for j, s in enumerate(filtration):
+        if j not in low_map.values() and j not in killed:
+            intervals.append((s.dim, s.birth, math.inf))
+    return intervals</code></pre>
             </div>
 
             <div class="stack">
-              <div class="code-block" style="font-size:0.71rem;padding:0.4rem;line-height:1.25;">
-# Log-Domain Stabilized Sinkhorn OT:
-def solve_sinkhorn(C, p, q, reg=0.1, max_iter=100):
+              <pre class="code-block" style="font-size:0.71rem;padding:0.55rem;line-height:1.3;"><code class="language-python">def solve_sinkhorn(C, p, q, reg=0.05, max_iter=300):
     n, m = len(p), len(q)
-    alpha = [0.0] * n
-    beta = [0.0] * m
-    log_p = [math.log(x) for x in p]
-    log_q = [math.log(y) for y in q]
-    
+    K = [[math.exp(-C[i][j] / reg) for j in range(m)] for i in range(n)]
+    u, v = [1.0] * n, [1.0] * m
     for _ in range(max_iter):
-        # Update alpha
-        for i in range(n):
-            terms = [(beta[j] - C[i][j]) / reg for j in range(m)]
-            max_t = max(terms)
-            lse = max_t + math.log(sum(math.exp(t - max_t) for t in terms))
-            alpha[i] = reg * log_p[i] - reg * lse
-        # Update beta
-        for j in range(m):
-            terms = [(alpha[i] - C[i][j]) / reg for i in range(n)]
-            max_t = max(terms)
-            lse = max_t + math.log(sum(math.exp(t - max_t) for t in terms))
-            beta[j] = reg * log_q[j] - reg * lse
-            
-    # Compute Transport Matrix P
-    P = [[math.exp((alpha[i] + beta[j] - C[i][j]) / reg) 
-          for j in range(m)] for i in range(n)]
-    return P
-              </div>
+        u = [p[i] / sum(K[i][j] * v[j] for j in range(m)) for i in range(n)]
+        v = [q[j] / sum(K[i][j] * u[i] for i in range(n)) for j in range(m)]
+    P = [[u[i] * K[i][j] * v[j] for j in range(m)] for i in range(n)]
+    return P, sum(P[i][j] * C[i][j] for i in range(n) for j in range(m))
+
+filt = [Simplex((0,), 0.0), Simplex((1,), 0.0), Simplex((2,), 0.0),
+        Simplex((0, 1), 1.0), Simplex((1, 2), 1.0), Simplex((0, 2), 1.0),
+        Simplex((0, 1, 2), 2.0)]
+pers = compute_persistence(filt)
+assert (0, 0.0, math.inf) in pers and pers.count((0, 0.0, 1.0)) == 2
+assert (1, 1.0, 2.0) in pers
+P, ot_cost = solve_sinkhorn([[0.0, 1.0], [1.0, 0.0]], [0.6, 0.4], [0.3, 0.7])
+assert max(abs(sum(P[i]) - p_i) for i, p_i in enumerate([0.6, 0.4])) &lt; 1e-8
+assert abs(ot_cost - 0.3) &lt; 1e-3
+print(f"Persistence intervals={len(pers)}, Sinkhorn OT={ot_cost:.4f}")</code></pre>
             </div>
           </div>
           <aside class="notes">
@@ -1145,24 +1143,6 @@ def solve_sinkhorn(C, p, q, reg=0.1, max_iter=100):
 
       </div>
     </main>
-
-    <!-- Slide Overview Grid Overlay -->
-    <div class="overview-overlay" id="overview-overlay">
-      <div class="overview-header">
-        <h3>Slide Overview Grid</h3>
-        <button type="button" class="tb-btn" id="btn-overview-close">Close [Esc]</button>
-      </div>
-      <div class="overview-grid" id="overview-grid"></div>
-    </div>
-
-    <!-- Speaker Notes Overlay Drawer -->
-    <div class="notes-drawer" id="notes-drawer">
-      <div class="notes-header">
-        <h4>Pedagogical &amp; Speaker Notes</h4>
-        <button type="button" class="tb-btn" id="btn-notes-close">Close [Esc]</button>
-      </div>
-      <div class="notes-content" id="notes-content"></div>
-    </div>
 
   </div>
 

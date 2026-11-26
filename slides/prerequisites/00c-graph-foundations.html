@@ -179,7 +179,7 @@
               <div class="invariant-box">
                 <div class="box-title"><span>Topological Sort Theorem</span></div>
                 <p style="font-size:0.78rem;margin:0;">
-                  In any DAG, every edge u&rarr;v has <strong>f[u] &gt; f[v]</strong>! Sorting by descending finish time yields a valid topological order in O(V+E) (matching Kahn's in-degree=0 queue).
+                  <strong>Proof (Parenthesis Theorem):</strong> For any edge u&rarr;v, at u's discovery u is GRAY. If v is WHITE, v becomes a descendant so [d[v],f[v]] &sub; [d[u],f[u]] &rArr; f[v] &lt; f[u]. If v is BLACK, f[v] &lt; d[u] &lt; f[u]. Since a DAG has no GRAY back edges, every edge has <strong>f[u] &gt; f[v]</strong>, so descending f[u] yields a valid topological order in O(V+E)!
                 </p>
               </div>
             </div>
@@ -298,7 +298,7 @@
               <div class="proof-box">
                 <div class="box-title"><span>Why Dijkstra Locks Optimal Distances (w &ge; 0)</span></div>
                 <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.25rem;">
-                  Suppose u is the first settled vertex whose settled dist[u] &gt; &delta;(s, u). Follow true shortest path s&rarr;&hellip;&rarr;x&rarr;y&rarr;&hellip;&rarr;u crossing settled set S at (x,y). Then dist[x]=&delta;(s,x) relaxed (x,y) so dist[y] &le; &delta;(s,y). Since weights &ge; 0, &delta;(s,y) &le; &delta;(s,u) &lt; dist[u], contradicting Dijkstra picking minimum u! &blacksquare;
+                  Suppose u is the first settled vertex whose settled dist[u] &gt; &delta;(s, u). Follow a true shortest path s&rarr;&hellip;&rarr;x&rarr;y&rarr;&hellip;&rarr;u at its first edge (x,y) leaving settled set S (x &isin; S, y &notin; S). When x settled, dist[x] = &delta;(s,x) relaxed (x,y), guaranteeing dist[y] &le; dist[x] + w(x,y) = &delta;(s,y). Since all weights &ge; 0, &delta;(s,y) &le; &delta;(s,u) &lt; dist[u], yet Dijkstra chose min-key u so dist[u] &le; dist[y] &le; &delta;(s,y)—contradiction! &blacksquare;
                 </p>
               </div>
               <div class="counterexample-box">

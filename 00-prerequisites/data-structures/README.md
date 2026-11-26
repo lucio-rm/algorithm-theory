@@ -23,3 +23,22 @@ This module translates and elevates the complete FIUBA *Algorithms and Data Stru
 - **[`exercises/problems.md`](exercises/problems.md)**: 15 graded exercises (`Level 0` to `Level 5`) adapting and extending the classic FIUBA AyED problems on stacks, queues, lists, hash tables, trees, and heaps.
 - **[`exercises/solutions.md`](exercises/solutions.md)**: Complete mathematical proofs, traces, complexity justifications, and Python implementations for all 15 problems.
 - **[`python/data_structures.py`](python/data_structures.py)**: Tested, standard-library-only Python 3 implementations of `DynamicStack`, `LinkedQueue`, `SinglyLinkedList`, `ChainedHashTable`, `OpenAddressingHashTable`, `BST`, `AVLTree`, `BinaryHeap`, and `DisjointSet`.
+
+## 3. Connections to Later Modules
+
+- **Dynamic Resizing & Potential Analysis** $\longrightarrow$ [`00-prerequisites/mathematical-foundations/`](../mathematical-foundations/) and [`02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/`](../../02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/)
+- **Universal Hashing & Load-Factor Bounds** $\longrightarrow$ [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/) and [`02-advanced-tda/streaming-algorithms-and-linear-sketches/`](../../02-advanced-tda/streaming-algorithms-and-linear-sketches/)
+- **Balanced Trees & B-Tree Disk Hierarchies** $\longrightarrow$ [`03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/`](../../03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/README.md) and [`03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/`](../../03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/README.md)
+- **Binary Heaps & Priority Queues** $\longrightarrow$ [`00-prerequisites/graph-foundations/`](../graph-foundations/) (Dijkstra & Prim) and [`00-prerequisites/elementary-algorithms/`](../elementary-algorithms/) (Heapsort & Top-$K$)
+- **Disjoint-Set Union-Find ($\alpha(n)$)** $\longrightarrow$ [`00-prerequisites/graph-foundations/`](../graph-foundations/) (Kruskal MST) and [`03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/`](../../03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/README.md) (E-graph congruence closure)
+
+## 4. Mastery Verification Checklist
+
+Before advancing past Module `00.2`, verify every competency below without external notes:
+
+- [ ] **ADTs & Representation Invariants**: Separate abstract interface contracts from concrete pointer/array invariants and prove preservation across every mutation operation.
+- [ ] **Dynamic Array Amortized Resizing**: Prove $O(1)$ amortized push/pop with $2\times$ expansion and $1/4$-threshold shrinking via $\Phi(D) = |2n - m|$ (and explain the thrashing counterexample when shrinking at $1/2$).
+- [ ] **Hashing & Collision Resolution**: Prove expected $O(1 + \alpha)$ lookup under Carter–Wegman universal hashing for `ChainedHashTable`, and explain `DELETED` tombstone handling and probe-sequence termination in `OpenAddressingHashTable`.
+- [ ] **BST Deletion & AVL Height Bound**: Trace 3-case Hibbard BST deletion and all four AVL rotations (`LL`, `RR`, `LR`, `RL`), and derive $h < 1.4404 \log_2(n + 2) - 0.328$ from the Fibonacci minimum-node recurrence $N(h) = N(h-1) + N(h-2) + 1$.
+- [ ] **Floyd's Linear-Time `heapify` & DSU**: Prove $\sum_{h=0}^{\lfloor \log_2 n \rfloor} \lceil n / 2^{h+1} \rceil O(h) = \Theta(n)$ for bottom-up heap construction, and trace union-by-rank plus path compression in `DisjointSet`.
+- [ ] **Exercise & Code Verification**: Solved all 15 problems in [`exercises/problems.md`](exercises/problems.md), audited proofs against [`exercises/solutions.md`](exercises/solutions.md), and verified [`python/data_structures.py`](python/data_structures.py) invariants.

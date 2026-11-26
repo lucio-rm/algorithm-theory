@@ -307,7 +307,7 @@
                 <h4>George Dantzig's Greedy Rule (1957)</h4>
                 <ol class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>1. Sort items by efficiency: <span class="math">(v<sub>1</sub> / w<sub>1</sub>) ≥ (v<sub>2</sub> / w<sub>2</sub>) ≥ … ≥ (v<sub>n</sub> / w<sub>n</sub>)</span>.</li>
-                  <li>2. Greedily pack whole items until item <span class="math">s</span> does not fit.</li>
+                  <li>2. Greedily pack whole items (assuming <span class="math">w<sub>i</sub> &gt; 0</span> and <span class="math">∑<sub>i=1</sub><sup>n</sup> w<sub>i</sub> &gt; W</span>) until split item <span class="math">s</span> does not fit.</li>
                   <li>3. Item <span class="math">s</span> is the <strong>critical item</strong> (split item).</li>
                   <li>4. Take a fraction <span class="math">(W - weight packed / w<sub>s</sub>)</span> of item <span class="math">s</span>.</li>
                 </ol>
@@ -426,19 +426,11 @@
               </div>
             </div>
             <div>
-              <div class="theorem-box">
-                <h4>Held-Karp Duality (1970)</h4>
-                <p style="font-size:0.85rem;">
-                  <strong>Observation:</strong> Every valid TSP tour is a 1-tree (it is a spanning subgraph with <span class="math">n</span> edges and exactly one cycle) where <strong>every vertex has degree exactly 2</strong>!
+              <div class="proof-box">
+                <div class="box-title"><span>[PRF] Held-Karp Lagrangian 1-Tree Lower Bound (1970)</span></div>
+                <p style="font-size:0.82rem;">
+                  Every TSP tour <span class="math">T</span> is a 1-tree where every vertex has degree <span class="math">2</span>. For any vertex multipliers <span class="math">π ∈ ℝ<sup>n</sup></span>, reweight each edge <span class="math">(u, v)</span> by <span class="math">w<sub>π</sub>(u, v) = w(u, v) + π<sub>u</sub> + π<sub>v</sub></span>. Since every vertex in tour <span class="math">T</span> has degree <span class="math">2</span>, <span class="math">w<sub>π</sub>(T) = w(T) + 2∑<sub>i</sub> π<sub>i</sub></span> is invariant up to the constant <span class="math">2∑ π<sub>i</sub></span>! Hence <span class="math">OPT<sub>TSP</sub>(w) ≥ min<sub>1-tree</sub> w<sub>π</sub> − 2∑<sub>i</sub> π<sub>i</sub></span>, computable in <span class="math">O(m log n)</span> per subgradient step. <span class="qed">∎</span>
                 </p>
-                <div class="card" style="margin-top:0.4rem; font-size:0.82rem; border-left:3px solid #10b981;">
-                  <strong>Lower Bound Property:</strong>
-                  Because a TSP tour is a constrained 1-tree:
-                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    weight(Minimum 1-Tree) ≤ weight(Optimal TSP Tour)
-                  </div>
-                  Computing a minimum 1-tree takes only <span class="math">O(m log n)</span> via Kruskal/Prim!
-                </div>
               </div>
               <div class="diagram-card" style="margin-top:0.45rem; padding:0.4rem;">
                 <svg viewBox="0 0 460 145" width="100%" height="122" role="img" aria-label="Held-Karp 1-Tree Construction on Vertex 1">

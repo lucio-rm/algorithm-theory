@@ -259,8 +259,8 @@
                 </ul>
               </div>
               <div class="insight-box">
-                <div class="box-title"><span>Asymmetry &amp; NP ∩ co-NP</span></div>
-                <p>If any single <span class="math">NPC</span> problem belongs to <span class="math">co-NP</span>, then <span class="math">NP = co-NP</span>. Problems in <span class="math">NP ∩ co-NP</span> (like Integer Factoring and Graph Isomorphism's decision cousins) are strong candidates for neither being in <span class="math">P</span> nor being <span class="math">NP-Complete</span> (Ladner's Theorem: if <span class="math">P ≠ NP</span>, <span class="math">NP-intermediate</span> problems exist).</p>
+                <div class="box-title"><span>Asymmetry &amp; NP-Intermediate Candidates</span></div>
+                <p>If any single <span class="math">NPC</span> problem belongs to <span class="math">co-NP</span>, then <span class="math">NP = co-NP</span>. Problems in <span class="math">NP ∩ co-NP</span> (like Integer Factoring) or <span class="math">NP ∩ co-AM</span> (like Graph Isomorphism, solvable in <span class="math">2<sup>O(log<sup>c</sup> n)</sup></span> via Babai 2016) are prime candidates for Ladner's <span class="math">NP-intermediate</span> regime (neither in <span class="math">P</span> nor <span class="math">NP-Complete</span> if <span class="math">P ≠ NP</span>).</p>
               </div>
             </div>
           </div>
@@ -477,7 +477,7 @@
                 <circle cx="201" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
                 <text x="201" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₅</text>
 
-                <text x="153" y="250" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">IS S = {v₁, v₄, v₅} (k=3) · VC V§ = {v₂, v₃} (n−k=2)</text>
+                <text x="153" y="250" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">IS S = {v₁, v₄, v₅} (k=3) · VC V ∖ S = {v₂, v₃} (n−k=2)</text>
 
                 <!-- Right: Complement Graph G-bar -->
                 <rect x="312" y="18" width="270" height="244" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
@@ -923,10 +923,10 @@
                 <text x="110" y="81" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="13">A ⊆ S (sum = W)</text>
                 <text x="280" y="81" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">S \ A (sum = Σ − W)</text>
 
-                <!-- Added element z -->
+                <!-- Added padding elements b1, b2 -->
                 <rect x="392" y="50" width="148" height="52" rx="6" fill="rgba(251, 191, 36, 0.22)" stroke="var(--accent-amber)" stroke-width="2.5" />
-                <text x="466" y="75" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="13">New item b</text>
-                <text x="466" y="93" text-anchor="middle" fill="var(--svg-text)" font-size="11">b = 2Σ − 2W (or |Σ−2W|)</text>
+                <text x="466" y="74" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="13">Pad items b₁, b₂</text>
+                <text x="466" y="93" text-anchor="middle" fill="var(--svg-text)" font-size="11">b₁ = 2Σ − W, b₂ = Σ + W</text>
 
                 <!-- Two equal halves below -->
                 <rect x="40" y="155" width="240" height="75" rx="8" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="2.5" />
@@ -944,7 +944,7 @@
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Theorem: Subset Sum ≤<sub>p</sub> Partition</span></div>
-                <p>Let <span class="math">Σ = ∑<sub>x ∈ S</sub> x</span>. Given Subset Sum instance <span class="math">(S, W)</span>, output <span class="math">S' = S ∪ {b<sub>1</sub>, b<sub>2</sub>}</span> where <span class="math">b<sub>1</sub> = 2Σ − W</span> and <span class="math">b<sub>2</sub> = Σ + W</span>:</p>
+                <p>Let <span class="math">Σ = ∑<sub>x ∈ S</sub> x</span> (assuming <span class="math">0 ≤ W ≤ Σ</span>; otherwise trivially NO). Given Subset Sum instance <span class="math">(S, W)</span>, output <span class="math">S' = S ∪ {b<sub>1</sub>, b<sub>2</sub>}</span> where <span class="math">b<sub>1</sub> = 2Σ − W</span> and <span class="math">b<sub>2</sub> = Σ + W</span>:</p>
                 <ul>
                   <li>Total sum is <span class="math">∑ S' = Σ + (2Σ − W) + (Σ + W) = 4Σ</span>, so any equal partition has half-sum <span class="math">2Σ</span>.</li>
                   <li>Since <span class="math">b<sub>1</sub> + b<sub>2</sub> = 3Σ &gt; 2Σ</span>, <span class="math">b<sub>1</sub></span> and <span class="math">b<sub>2</sub></span> must land in <strong>opposite</strong> bins.</li>

@@ -233,14 +233,14 @@
                 </p>
                 <ul class="clean-list" style="font-size:0.78rem;margin:0;">
                   <li>&bull; <strong>Case 1 (Leaves win):</strong> f(n) = O(n<sup>c<sub>crit</sub>&minus;&epsilon;</sup>) &rArr; &Theta;(n<sup>log<sub>b</sub> a</sup>).</li>
-                  <li>&bull; <strong>Case 2 (Tie):</strong> f(n) = &Theta;(n<sup>c<sub>crit</sub></sup> log<sup>k</sup> n) &rArr; &Theta;(n<sup>c<sub>crit</sub></sup> log<sup>k+1</sup> n).</li>
-                  <li>&bull; <strong>Case 3 (Root wins):</strong> f(n) = &Omega;(n<sup>c<sub>crit</sub>+&epsilon;</sup>) &amp; regular &rArr; &Theta;(f(n)).</li>
+                  <li>&bull; <strong>Case 2 (Tie):</strong> f(n) = &Theta;(n<sup>c<sub>crit</sub></sup> log<sup>k</sup> n) (k &ge; 0) &rArr; level sum &sum;<sub>j=0</sub><sup>log<sub>b</sub>n&minus;1</sup> (log n &minus; j log b)<sup>k</sup> = &Theta;(log<sup>k+1</sup> n) &rArr; &Theta;(n<sup>c<sub>crit</sub></sup> log<sup>k+1</sup> n).</li>
+                  <li>&bull; <strong>Case 3 (Root wins):</strong> f(n) = &Omega;(n<sup>c<sub>crit</sub>+&epsilon;</sup>) &amp; regularity a f(n/b) &le; c f(n) (c &lt; 1) &rArr; &sum; a<sup>j</sup> f(n/b<sup>j</sup>) &le; f(n)/(1&minus;c) = &Theta;(f(n)). <em>Counterexample if non-regular:</em> T(n) = 2T(n/2) + n<sup>1.5</sup>(2 + sin n).</li>
                 </ul>
               </div>
               <div class="insight-box">
-                <div class="box-title"><span>Akra-Bazzi (Uneven Splits)</span></div>
+                <div class="box-title"><span>Akra-Bazzi (Uneven Splits &amp; Perturbations)</span></div>
                 <p style="font-size:0.78rem;margin:0;">
-                  For T(n) = &Sigma; a<sub>i</sub> T(b<sub>i</sub> n) + g(n), solve &Sigma; a<sub>i</sub> b<sub>i</sub><sup>p</sup> = 1; then T(n) = &Theta;(n<sup>p</sup>(1 + &int;<sub>1</sub><sup>n</sup> g(u)/u<sup>p+1</sup> du)). Example: T(n)=T(n/3)+T(2n/3)+n gives p=1 &rArr; &Theta;(n log n)!
+                  For T(n) = &Sigma; a<sub>i</sub> T(b<sub>i</sub> n + h<sub>i</sub>(n)) + g(n) with perturbation |h<sub>i</sub>(x)| = O(x / log<sup>2</sup> x) (covering &lfloor;&middot;&rfloor;/&lceil;&middot;&rceil;), solve &Sigma; a<sub>i</sub> b<sub>i</sub><sup>p</sup> = 1; then T(n) = &Theta;(n<sup>p</sup>(1 + &int;<sub>1</sub><sup>n</sup> g(u)/u<sup>p+1</sup> du)). E.g., T(n)=T(&lfloor;n/3&rfloor;)+T(&lceil;2n/3&rceil;)+n &rArr; p=1 &rArr; &Theta;(n log n).
                 </p>
               </div>
             </div>
@@ -493,13 +493,15 @@
           <div class="slide-body grid-2">
             <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>import math
 
-def classify_master(a: int, b: float, d: float) -&gt; str:
-    """Classify T(n) = a T(n/b) + Theta(n^d)."""
+def classify_master(a: int, b: float, d: float, k: int = 0, regular: bool = True) -&gt; str:
+    """Classify T(n) = a T(n/b) + Theta(n^d * log^k n)."""
     c_crit = math.log(a, b)
     if d &lt; c_crit - 1e-9:
         return f"Case 1: Theta(n^{c_crit:.3f})"
     if abs(d - c_crit) &lt;= 1e-9:
-        return f"Case 2: Theta(n^{d:.3f} log n)"
+        return f"Case 2: Theta(n^{d:.3f} log^{k + 1} n)"
+    if not regular:
+        return "Case 3 inapplicable: regularity af(n/b) &lt;= cf(n) failed"
     return f"Case 3: Theta(n^{d:.3f})"
 
 def dynamic_table_potential_trace(ops: int):

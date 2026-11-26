@@ -516,8 +516,10 @@ Does $\omega = 2$?
   - Josh Alman & Virginia Vassilevska Williams (SODA 2021): $\omega < 2.3728596$.
   - Ran Duan, Hongxun Wu, Renfei Zhou (`[duan2022fast]`, FOCS 2022): $\omega < 2.37188$.
   - Virginia Vassilevska Williams et al. (`[williams2024new]`, SODA 2024): $\omega < 2.37156$.
-  - Josh Alman et al. (`[alman2025more]`, SODA 2025): Current world record:
-    $$\omega < 2.37155.$$
+  - Josh Alman et al. (`[alman2025more]`, SODA 2025): Peer-reviewed upper bound:
+    $$\omega < 2.371339.$$
+  - `[Preprint (arXiv)]` Emilien Dupont, Marvin Eisenberger, Borislav Kozlovskii, Abbas Mehrabian, Francisco J. R. Ruiz, Abigail See, Renfei Zhou, Josh Alman, Virginia Vassilevska Williams, and Matej Balog (`[dupont2026improving]`, arXiv:2608.16884, 2026): Latest preprint bound via Sinkhorn combination-loss optimization and AlphaEvolve:
+    $$\omega < 2.371177.$$
 
 ### 4. Known Structural Barriers & Impossibility Results
 1. **The Classical CW Laser Barrier**: Ambainis, Filmus, and Le Gall (`[ambainis2015fast]`, STOC 2015) proved that the classical laser method applied to powers of the Coppersmith-Winograd tensor cannot prove $\omega < 2.3078$.
@@ -525,13 +527,14 @@ Does $\omega = 2$?
 3. **The Group-Theoretic Barrier**: Cohn, Kleinberg, Szegedy, and Umans (2005) proposed realizing matrix multiplication via non-abelian group algebras. Blasiak et al. (2017) proved that abelian group constructions hit structural limits above $\omega \ge 2.11$.
 
 ### 5. Contemporary State-of-the-Art & Best Known Bounds (through Nov 2026)
-- **World Record Upper Bound**: $\omega < 2.37155$ (`[alman2025more]`, SODA 2025).
+- **Peer-Reviewed World Record Upper Bound**: $\omega < 2.371339$ (`[alman2025more]`, SODA 2025).
+- **Latest Preprint Bound (`[Preprint (arXiv)]`)**: $\omega < 2.371177$ (`[dupont2026improving]`, `arXiv:2608.16884`, Aug 2026).
 - **Dual Padding & Combination**: Williams et al. (`[williams2024new]`, SODA 2024) introduced dual padding to cancel negative diagonal cross-terms.
 - **Unconditional Lower Bound**: $\omega \ge 2$ trivially (input size is $2n^2$). No non-trivial lower bound $\omega \ge 2 + \varepsilon$ is known!
 - **Unresolved Frontier**: Breaking past the 2.168 tensor power barrier or discovering an entirely new tensor family.
 
 ### 6. Status Audit & Resolved vs. Open Boundary
-- **Resolved**: Exponent $\omega$ is strictly less than 2.37155. Laser method on CW tensor cannot reach 2.168 (`[ambainis2015fast]`).
+- **Resolved**: Exponent $\omega$ is strictly less than $2.371339$ (peer-reviewed, SODA 2025; and `< 2.371177` in `[Preprint (arXiv)]` `dupont2026improving`). Laser method on CW tensor cannot reach 2.168 (`[ambainis2015fast]`).
 - **Strictly Open**: Whether $\omega = 2$.
 
 ### 7. Theoretical Impact & Structural Consequences
@@ -561,8 +564,10 @@ Algebraic Complexity Model (arithmetic circuits over field $\mathbb{F}$ with uni
 - `[coppersmith1990matrix]`: Coppersmith & Winograd (JSC 1990), DOI: [`10.1016/S0747-7171(08)80013-2`](https://doi.org/10.1016/S0747-7171(08)80013-2).
 - `[ambainis2015fast]`: Ambainis et al. (STOC 2015), DOI: [`10.1145/2746539.2746554`](https://doi.org/10.1145/2746539.2746554).
 - `[alman2025more]`: Alman et al. (SODA 2025), DOI: [`10.1137/1.9781611978322.63`](https://doi.org/10.1137/1.9781611978322.63).
+- `[Preprint (arXiv)]` `[dupont2026improving]`: Dupont, Eisenberger, Kozlovskii, Mehrabian, Ruiz, See, Zhou, Alman, Vassilevska Williams, Balog (arXiv 2026), arXiv: [`2608.16884`](https://arxiv.org/abs/2608.16884).
 
 ### 14. Curriculum & Workspace Cross-Links
+- Branch 26 Core: [`26-algebraic-complexity-and-tensor-rank/`](../../03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/README.md).
 - Level 5 Assignment: [`level-5-doctoral-thesis-assignments.md#assignment-8`](../phd-pathways/level-5-doctoral-thesis-assignments.md#assignment-8).
 - Stage 01 Core: [`01-core-tda/divide-and-conquer/`](../../01-core-tda/divide-and-conquer/README.md).
 - Stage 04 Survey: [`04-research-frontier/open-problems/README.md`](README.md).
@@ -994,7 +999,7 @@ Arithmetic circuits and Algebraic Branching Programs (ABPs) over fields $\mathbb
 - `[schwartz1980fast]`: Schwartz (J. ACM 1980), DOI: [`10.1145/322217.322225`](https://doi.org/10.1145/322217.322225).
 - `[kabanets2004derandomizing]`: Kabanets & Impagliazzo (Comput. Complex. 2004), DOI: [`10.1007/s00037-004-0182-6`](https://doi.org/10.1007/s00037-004-0182-6).
 - `[valiant1979complexity]`: Valiant (TCS 1979), DOI: [`10.1016/0304-3975(79)90044-6`](https://doi.org/10.1016/0304-3975(79)90044-6).
-- `[burgisser2019no]`: Bürgisser, Ikenmeyer, Panova (JAMS 2019), DOI: [`10.1090/jams/911`](https://doi.org/10.1090/jams/911).
+- `[burgisser2019no]`: Bürgisser, Ikenmeyer, Panova (JAMS 2019), DOI: [`10.1090/jams/908`](https://doi.org/10.1090/jams/908).
 - `[limaye2021superpolynomial]`: Limaye, Srinivasan, Tavenas (FOCS 2021), DOI: [`10.1109/FOCS52979.2021.00083`](https://doi.org/10.1109/FOCS52979.2021.00083).
 - `[andrews2024constant]`: Andrews & Wigderson (FOCS 2024), DOI: [`10.1109/FOCS61266.2024.00138`](https://doi.org/10.1109/FOCS61266.2024.00138).
 - `[andrews2025algebraic]`: Andrews (CCC 2025), arXiv: [`2505.10675`](https://arxiv.org/abs/2505.10675).

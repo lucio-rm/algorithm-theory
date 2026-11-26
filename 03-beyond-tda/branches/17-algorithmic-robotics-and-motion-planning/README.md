@@ -291,11 +291,17 @@ $$\mathbb{P}\left(\lim_{n \to \infty} c_{\text{RRT}, n} > c^*\right) = 1.$$
 
 ---
 
-## Stage L — Cross-Paradigm Connections to Core TDA
+## Stage L — Cross-Paradigm Connections & Interdisciplinary Boundaries (R3(F))
 
-1. **Greedy & A\* Heuristics**: Informed RRT\* uses the current best path cost $c_{\text{best}}$ to restrict sampling to the prolate hyperspheroid $\{x \in \mathcal{C} : \|x - q_{\text{start}}\| + \|x - q_{\text{goal}}\| \le c_{\text{best}}\}$, acting as a continuous analogue of A\* admissible heuristic pruning.
-2. **Computational Geometry & Voronoi Diagrams**: RRT's exploration rate is mathematically identical to expanding the boundary of the Voronoi diagram of tree vertices, pulling the search tree toward large unoccupied Voronoi cells.
-3. **Continuous Optimization**: Trajectory optimization algorithms (CHOMP, TrajOpt) formulate collision avoidance as a continuous non-linear program, using sequential quadratic programming (SQP) and signed distance fields (SDF).
+1. **Why It Belongs**: Diverges from Shortest Paths (`00.3`), Randomized Algorithms (`01.09`), and Computational Geometry (`03.09`) when physical bodies move continuously through obstacle-cluttered configuration spaces $\mathcal{C}_{\text{free}}$ governed by semi-algebraic constraints and differential/non-holonomic dynamics.
+2. **What Is Genuinely Algorithmic**: Exact semi-algebraic roadmaps (`Canny` $(nd)^{O(k)}$), Reif's $\text{PSPACE}$-completeness proof for generalized 3D mover's problem, probabilistic completeness of PRM/RRT, Karaman–Frazzoli asymptotic optimality of PRM\*/RRT\* via $\gamma_{\text{RRT}^*}$ connection radii, Dubins/Reeds–Shepp geodesics, and iLQR/DDP trajectory optimization.
+3. **Required Mathematical Foundations**: Configuration-space topology and Euclidean/SE(3) geometry (`03.09`), A\*/Dijkstra graph search (`00.3`), probabilistic percolation/volume scaling (`01.09`), and $\text{PSPACE}$ reductions (`01.07`).
+4. **Topics Belonging to a Separate Discipline**: Servo motor PID firmware, LiDAR/IMU sensor electronics, actuator mechatronics, ROS middleware packaging, and mechanical CAD design belong to Mechanical/Electrical Engineering and Robotics Systems.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Greedy & A\* Heuristics*: Informed RRT\* restricts sampling to the prolate hyperspheroid $\{x \in \mathcal{C} : \|x - q_{\text{start}}\| + \|x - q_{\text{goal}}\| \le c_{\text{best}}\}$ as a continuous analogue of admissible heuristic pruning.
+   - *Computational Geometry & Voronoi Diagrams* ([`09-computational-geometry-and-tda`](../09-computational-geometry-and-tda/README.md)): RRT's exploration bias equals the Voronoi cell volume of tree vertices; Canny's roadmap shares semi-algebraic elimination with `03.07.01`.
+   - *Continuous Optimization* ([`05-continuous-optimization-and-manifolds`](../05-continuous-optimization-and-manifolds/README.md)): Trajectory optimization (CHOMP, iLQR) compiles collision avoidance into SQP and Riemannian manifold optimization.
+6. **What a Student Should Learn**: Formalize $\mathcal{C}$-space obstacles via Minkowski sums, prove why naive RRT is suboptimal w.p. $1$ while RRT\* is asymptotically optimal, explain Reif's $\text{PSPACE}$ construction and the narrow-passage volume trap, and verify planners in [`robotics_motion_planning.py`](robotics_motion_planning.py).
 
 ---
 
@@ -313,3 +319,14 @@ $$\mathbb{P}\left(\lim_{n \to \infty} c_{\text{RRT}, n} > c^*\right) = 1.$$
 3. **Kavraki, L. E., Švestka, P., Latombe, J.-C., & Overmars, M. H.** (1996). *Probabilistic roadmaps for path planning in high-dimensional configuration spaces*. IEEE Transactions on Robotics and Automation, 12(4), 566–580. DOI: `10.1109/70.508439`.
 4. **LaValle, S. M., & Kuffner, J. J.** (2001). *Randomized kinodynamic planning*. International Journal of Robotics Research, 20(5), 378–400. DOI: `10.1177/02783640122067453`.
 5. **Karaman, S., & Frazzoli, E.** (2011). *Sampling-based algorithms for optimal motion planning*. International Journal of Robotics Research, 30(7), 846–894. DOI: `10.1177/0278364911406761`.
+
+---
+
+## Stage O — Mastery Verification Checklist
+
+- [ ] Formalize configuration spaces $\mathcal{C}_{\text{free}} = \mathcal{C} \setminus \bigcup_i \mathcal{C}\text{-obs}_i$ via Minkowski sums and explain why $d$ rotational/translational degrees of freedom transform obstacle geometry into $\mathbb{R}^2 \times S^1$ or $\mathrm{SE}(3)$.
+- [ ] Explain Reif's PSPACE-completeness reduction for generalized 3D mover's problem and why Canny's semi-algebraic roadmap achieves $(nd)^{O(k)}$ single-exponential complexity.
+- [ ] Prove why naive RRT is almost surely suboptimal ($\mathbb{P}[\text{cost} = c^*] = 0$) while $\text{RRT}^*$ achieves asymptotic optimality via connection radius $\gamma_{\text{RRT}^*} (\log n / n)^{1/d}$ and tree rewiring.
+- [ ] Contrast holonomic Euclidean nearest-neighbor metrics against non-holonomic Dubins/Reeds–Shepp geodesics and diagnose the narrow-passage volume trap $\mu = O(\varepsilon^{d-1})$.
+- [ ] Derive the discrete-time Riccati backward pass in finite-horizon LQR / iLQR trajectory optimization and trace how control inputs stabilize non-linear dynamics.
+- [ ] Complete all 7 graded exercises in [`problems.md`](./exercises/problems.md) and verify all planners in [`robotics_motion_planning.py`](./robotics_motion_planning.py).

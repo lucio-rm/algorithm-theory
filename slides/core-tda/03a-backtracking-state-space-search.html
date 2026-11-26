@@ -566,15 +566,12 @@ def backtrack(row):
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• <strong>Degree 0:</strong> Vertex <span class="math">v</span> has no neighbors. Always include <span class="math">v</span>! <span class="math">⇒ S = S ∪ {v}</span>.</li>
                   <li>• <strong>Degree 1:</strong> Vertex <span class="math">v</span> has single neighbor <span class="math">u</span>. Always include <span class="math">v</span> over <span class="math">u</span>! (Discard <span class="math">u</span>).</li>
-                  <li>• <strong>Domination:</strong> If <span class="math">N(u) ⊆ N(v)</span>, discarding <span class="math">v</span> is always safe.</li>
+                  <li>• <strong>Degree 2 Folding:</strong> If <span class="math">N(v) = {u, w}</span> and <span class="math">(u, w) ∉ E</span>, contract <span class="math">{u, v, w}</span> to <span class="math">z</span> (<span class="math">N(z) = N(u) ∪ N(w)</span>) and add <span class="math">+1</span> to <span class="math">α</span> (eliminates <span class="math">C<sub>5</sub></span>!).</li>
+                  <li>• <strong>Domination:</strong> If <span class="math">N[u] ⊆ N[v]</span>, discarding <span class="math">v</span> is always safe.</li>
                 </ul>
-                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
-                  <strong>Branch on Maximum Degree Vertex:</strong>
-                  If all vertices have degree <span class="math">≥ 3</span>, pick <span class="math">v</span> with maximum degree <span class="math">d ≥ 3</span>:
-                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    T(n) ≤ T(n - 1) + T(n - 1 - d) ⇒ O(1.38^n)
-                  </div>
-                  Modern branch-and-reduce with folding achieves <span class="math">O(1.1996<sup>n</sup>)</span>!
+                <div class="proof-box fragment" style="margin-top:0.4rem; font-size:0.81rem;">
+                  <div class="box-title"><span>[PRF] Branch-and-Reduce Recurrence (<span class="math">deg(v) ≥ 3</span>)</span></div>
+                  <p>Once Degree 0/1/2 and Domination rules exhaustively reduce <span class="math">G</span>, every vertex satisfies <span class="math">d = deg(v) ≥ 3</span> (e.g., <span class="math">C<sub>5</sub></span> cannot persist). Branching on <span class="math">v</span> drops <span class="math">1</span> vertex on skip and <span class="math">d+1 ≥ 4</span> vertices on pick: <span class="math">T(n) ≤ T(n-1) + T(n-4)</span>. Solving <span class="math">x<sup>4</sup> = x<sup>3</sup> + 1</span> gives largest root <span class="math">x ≈ 1.3803</span> (<span class="math">O(1.3803<sup>n</sup>)</span>; folding + mirror branching reaches <span class="math">O(1.1996<sup>n</sup>)</span>). <span class="qed">∎</span></p>
                 </div>
               </div>
             </div>

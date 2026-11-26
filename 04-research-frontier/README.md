@@ -121,8 +121,8 @@ Theoretical computer science builds deep vertical towers of reductions and algeb
 
 ## 5. Recommended Entry Sequence for Stage 04
 
-1. Start with **[`research-areas/README.md`](research-areas/README.md)** to understand the six major research thrusts and how they connect to Stages 01–03.
-2. Read the six research area deep-dives in **[`research-areas/`](research-areas/)**, paying close attention to Question 3 (*Which classical paradigms are insufficient?*) and Question 4 (*What new techniques are being developed?*).
-3. Study the eight step-by-step mathematical reconstructions in **[`research-papers/paper-reading-notes.md`](research-papers/paper-reading-notes.md)** alongside the 50-paper catalogue in **[`research-papers/README.md`](research-papers/README.md)**.
+1. Start with **[`research-areas/README.md`](research-areas/README.md)** to understand the seven major research thrusts and how they connect to Stages 01–03.
+2. Read the seven research area deep-dives in **[`research-areas/`](research-areas/)**, paying close attention to Question 3 (*Which classical paradigms are insufficient?*) and Question 4 (*What new techniques are being developed?*).
+3. Study the eight step-by-step mathematical reconstructions in **[`research-papers/paper-reading-notes.md`](research-papers/paper-reading-notes.md)** alongside the 52-paper catalogue in **[`research-papers/README.md`](research-papers/README.md)**.
 4. Examine **[`open-problems/README.md`](open-problems/README.md)** to calibrate your intuition on what is solved versus what remains open, and what technical barriers block naive approaches.
 5. Select a specialization track in **[`phd-pathways/README.md`](phd-pathways/README.md)** and work through its starter research questions.

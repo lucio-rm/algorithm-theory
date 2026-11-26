@@ -30,4 +30,15 @@ Algorithm design is an exact mathematical science. An algorithm without a proof 
 - **Master Theorem & Akra-Bazzi** $\longrightarrow$ [`01-core-tda/divide-and-conquer/`](../../01-core-tda/divide-and-conquer/)
 - **Potential Functions & Amortized Analysis** $\longrightarrow$ [`00-prerequisites/data-structures/`](../data-structures/) and [`02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/`](../../02-advanced-tda/dynamic-graph-algorithms-and-cell-probe/)
 - **Indicator Variables & Chernoff Bounds** $\longrightarrow$ [`01-core-tda/randomized-algorithms/`](../../01-core-tda/randomized-algorithms/) and [`02-advanced-tda/streaming-algorithms-and-linear-sketches/`](../../02-advanced-tda/streaming-algorithms-and-linear-sketches/)
-- **PSD Matrices & Spectral Theorem** $\longrightarrow$ [`02-advanced-tda/convex-hierarchies-sdp-and-sos/`](../../02-advanced-tda/convex-hierarchies-sdp-and-sos/) and [`03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md`](../../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md)
+- **Linear Algebra Foundations for Spectral and Convex Algorithms** $\longrightarrow$ [`02-advanced-tda/convex-hierarchies-sdp-and-sos/`](../../02-advanced-tda/convex-hierarchies-sdp-and-sos/) and [`03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md`](../../03-beyond-tda/other-fields/spectral-graph-theory-and-geometric-layouts.md)
+
+## 4. Mastery Verification Checklist
+
+Before advancing past Module `00.1`, verify every competency below without external notes:
+
+- [ ] **Quantifier Negation & Logical Equivalence**: Negate nested $\forall/\exists$ statements cleanly and distinguish necessary vs. sufficient conditions when formulating theorem hypotheses.
+- [ ] **Induction & Three-Part Loop Invariants**: Prove correctness of iterative and recursive algorithms using Initialization, Maintenance, and Termination invariants alongside strong and structural induction.
+- [ ] **Asymptotics & Recurrence Solving**: Prove tight $\Theta(\cdot)$ bounds via substitution (including lower-order-term strengthening), recursion trees, all three Master Theorem cases, and Akra–Bazzi integration.
+- [ ] **Amortized Potential Method**: Construct valid non-negative potential functions $\Phi(D_i)$ satisfying $\Phi(D_0) = 0$ and $\hat{c}_i = c_i + \Phi(D_i) - \Phi(D_{i-1}) = O(1)$ for dynamic arrays and multi-pop stacks.
+- [ ] **Probabilistic & Spectral Tools**: Derive expectation/variance via indicator random variables, apply Markov/Chebyshev/Chernoff–Hoeffding bounds, and verify symmetric PSD characterizations ($\mathbf{x}^T A \mathbf{x} \ge 0 \iff \lambda_{\min}(A) \ge 0$) via Courant–Fischer.
+- [ ] **Exercise & Code Verification**: Solved all 15 problems in [`exercises/problems.md`](exercises/problems.md), audited proofs against [`exercises/solutions.md`](exercises/solutions.md), and ran `python3 -B 00-prerequisites/mathematical-foundations/python/math_and_recurrences.py`.

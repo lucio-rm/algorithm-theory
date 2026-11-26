@@ -267,17 +267,16 @@ python3 -B 03-beyond-tda/branches/21-information-retrieval-and-vector-search/ir_
 
 ---
 
-## Stage L — Cross-Multiverse Connections
+## Stage L — Cross-Multiverse Connections & Interdisciplinary Boundaries (R3(F))
 
-- **Upstream Prerequisites**:
-  - [`01-core-tda/randomized-algorithms`](../../../01-core-tda/randomized-algorithms/README.md): Chernoff bounds, Markov/Chebyshev inequalities, and universal/locality-sensitive hashing.
-  - [`02-advanced-tda/metric-embeddings-bourgain-and-frt`](../../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md): Metric distortion, doubling dimension, and Johnson–Lindenstrauss projections.
-  - [`02-advanced-tda/streaming-algorithms-and-linear-sketches`](../../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md): SimHash / Count-Sketch dimensionality reduction.
-  - [`02-advanced-tda/fine-grained-complexity`](../../../02-advanced-tda/fine-grained-complexity/README.md): OVH and SETH lower bounds for exact nearest neighbor and bichromatic closest pair.
-- **Sibling Stage 03 Bridges**:
-  - [`03-beyond-tda/branches/15-randomized-numerical-linear-algebra`](../15-randomized-numerical-linear-algebra/README.md): JL random projections and SRHT pre-rotations for OPQ (Optimized Product Quantization).
-  - [`03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins`](../16-database-theory-and-worst-case-optimal-joins/README.md): Hybrid vector search with structured relational metadata filtering.
-  - [`03-beyond-tda/branches/18-computational-biology-and-genomics`](../18-computational-biology-and-genomics/README.md): Minimizer / LSH sketching (`MinHash`) for high-throughput genomic sequence alignment.
+1. **Why It Belongs**: Diverges from Randomized Hashing (`01.09`), Metric Embeddings (`02.10`), and Fine-Grained Complexity (`02.11`) when massive high-dimensional vector collections and inverted document indexes require sublinear $(1+\varepsilon)$ / $c$-approximate nearest-neighbor retrieval and exact block-max pruning rather than quadratic all-pairs or brute-force scans.
+2. **What Is Genuinely Algorithmic**: Okapi BM25 term-saturation concavity, exact top-$k$ pruning invariants of WAND and Block-Max WAND (`Ding–Suel`), Indyk–Motwani $(r, cr, p_1, p_2)$-LSH amplification ($\rho = \frac{\ln(1/p_1)}{\ln(1/p_2)}$), E2LSH and Charikar SimHash collision laws, Andoni–Razenshteyn data-dependent spherical LSH, Asymmetric Distance Computation for Product Quantization, Vamana $\alpha$-RNG `RobustPrune` hop bounds (`Indyk–Xu`), and OVH/SETH exact ANN lower bounds.
+3. **Required Mathematical Foundations**: Probability concentration and randomized hashing (`01.09`), metric spaces, doubling dimension, and JL projections (`02.10`), linear sketches (`02.08`), and Orthogonal Vectors / SETH fine-grained reductions (`02.11`).
+4. **Topics Belonging to a Separate Discipline**: Neural bi-encoder/cross-encoder transformer training, RLHF relevance labeling, search UI/UX snippet rendering, query autocomplete NLP semantics, and distributed sharded cluster ops belong to Applied Machine Learning / NLP and Distributed Systems Engineering rather than TDA.
+5. **Cross-Branch Knowledge Transfer**:
+   - *Upstream Prerequisites*: [`01-core-tda/randomized-algorithms`](../../../01-core-tda/randomized-algorithms/README.md) (Chernoff bounds and universal/LSH families); [`02-advanced-tda/metric-embeddings-bourgain-and-frt`](../../../02-advanced-tda/metric-embeddings-bourgain-and-frt/README.md) (metric distortion, doubling dimension, JL projections); [`02-advanced-tda/streaming-algorithms-and-linear-sketches`](../../../02-advanced-tda/streaming-algorithms-and-linear-sketches/README.md) (SimHash / Count-Sketch dimensionality reduction); [`02-advanced-tda/fine-grained-complexity`](../../../02-advanced-tda/fine-grained-complexity/README.md) (OVH/SETH exact nearest-neighbor lower bounds).
+   - *Sibling Stage 03 Bridges*: [`03-beyond-tda/branches/15-randomized-numerical-linear-algebra`](../15-randomized-numerical-linear-algebra/README.md) (JL/SRHT rotations for OPQ); [`03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins`](../16-database-theory-and-worst-case-optimal-joins/README.md) (hybrid vector-relational join filtering); [`03-beyond-tda/branches/18-computational-biology-and-genomics`](../18-computational-biology-and-genomics/README.md) (MinHash / $k$-mer minimizers); [`03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms`](../24-parallel-and-cache-oblivious-algorithms/README.md) (SSD I/O-aware DiskANN adjacency layouts).
+6. **What a Student Should Learn**: Prove WAND/BMW pruning exactness, derive LSH $\rho$ amplification and Gaussian E2LSH / SimHash collision probabilities, trace Vamana's $\alpha$-RNG `RobustPrune` and Indyk–Xu's slow-build bound, construct OVH exact ANN hardness reductions, and verify implementations in [`ir_and_vector_search.py`](./ir_and_vector_search.py).
 
 ---
 

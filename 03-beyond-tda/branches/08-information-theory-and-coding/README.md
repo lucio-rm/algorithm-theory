@@ -101,6 +101,17 @@ In Yao's 2-party communication model, Alice holds $x \in \{0, 1\}^n$, Bob holds 
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Greedy Huffman coding (`01.02`) and Probability (`00.1`) to form the primary **unconditional lower-bound engine** of Theoretical Computer Science—governing comparison sorting, data compression, noisy-channel capacity, streaming space bounds, and communication complexity.
+2. **What Is Genuinely Algorithmic**: Huffman and Asymmetric Numeral Systems (ANS) coding, Arıkan Polar coding ($O(N\log N)$ encoding/SC decoding via channel polarization), Gallager LDPC belief propagation, Guruswami–Sudan algebraic list decoding, Yao's two-party communication complexity ($\text{DISJ}_n$, $\text{INDEX}_n$), and Kolmogorov incompressibility proofs.
+3. **Required Mathematical Foundations**: Discrete probability, conditional entropy, chain rules, Jensen's inequality (`00.1`), linear algebra over $\mathbb{F}_2$ (`00.1`), and bipartite expander graphs (`00.3`, `04-hdx`).
+4. **Topics Belonging to a Separate Discipline**: Analog RF carrier modulation, antenna hardware physics, amplifier thermal noise engineering, and multimedia perceptual codec standards (video psycho-visual tuning) belong to Electrical/RF Engineering.
+5. **Cross-Branch Knowledge Transfer**: Supplies Fano/Pinsker/Shearer/Yao lower bounds to Dynamic Graphs (`02.07`), Streaming (`02.08`), Sublinear Testing (`02.09`), Database WCOJ (`03.16`), and `CONGEST` distributed lower bounds (`03.27`), while feeding quantum LDPC/HDX codes into `03.04` and `04-hdx`.
+6. **What a Student Should Learn**: Prove Kraft's inequality, Shannon source/channel coding bounds, Fano's inequality, channel polarization martingale convergence, Yao's minimax communication lower bounds, and test encoders/decoders in [`information_and_coding.py`](information_and_coding.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Shannon, C. E. (1948)**. *A mathematical theory of communication*. **Bell System Technical Journal**, 27(3), 379–423. [DOI: 10.1002/j.1538-7305.1948.tb01338.x]
@@ -109,3 +120,13 @@ In Yao's 2-party communication model, Alice holds $x \in \{0, 1\}^n$, Bob holds 
 4. **Gallager, R. G. (1962)**. *Low-density parity-check codes*. **IRE Transactions on Information Theory**, 8(1), 21–28. [DOI: 10.1109/TIT.1962.1057683]
 5. **Cover, T. M., & Thomas, J. A. (2006)**. *Elements of Information Theory*. **John Wiley & Sons**, 2nd Edition.
 6. **Li, M., & Vitányi, P. (2019)**. *An Introduction to Kolmogorov Complexity and Its Applications*. **Springer**, 4th Edition.
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can prove Kraft's inequality, Shannon's Source Coding Theorem ($H(X) \le \bar{\ell} < H(X) + 1$), and optimality of Huffman prefix codes.
+- [ ] Can derive Fano's inequality, Pinsker's inequality, and Blahut–Arimoto alternating divergence minimization for channel capacity.
+- [ ] Can prove Bhattacharyya parameter polarization ($Z(W^-) + Z(W^+) \le 2Z(W)$) for Arıkan's $O(N\log N)$ Polar codes and trace Tanner-graph LDPC belief propagation.
+- [ ] Can prove Yao's $\Omega(n)$ randomized communication lower bound for Set Disjointness ($\text{DISJ}_n$) and apply Kolmogorov incompressibility.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`information_and_coding.py`](information_and_coding.py).

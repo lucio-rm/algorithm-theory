@@ -102,6 +102,17 @@ then the simple randomized resampling algorithm (repeatedly picking any currentl
 
 ---
 
+## 6.5 Interdisciplinary Boundaries (R3(F))
+
+1. **Why It Belongs**: Diverges from Randomized Algorithms (`01.09`) when combinatorial instances are drawn from random ensembles ($G(n, p)$, random $k$-SAT, Ising/spin glasses), revealing sharp algorithmic-vs-hardness phase transitions governed by Gibbs measures and solution-space clustering.
+2. **What Is Genuinely Algorithmic**: Moser–Tardos constructive Lovász Local Lemma resampling, Belief/Survey Propagation message passing, Glauber dynamics and path-coupling mixing-time bounds, Spectral Independence (`Anari–Liu–Oveis Gharan–Vinzant`), and Overlap Gap Property (OGP) obstructions to local/Lipschitz algorithms.
+3. **Required Mathematical Foundations**: Discrete probability, martingales, Markov chain reversibility and spectral gaps (`00.1`, `01.09`), and concentration/second-moment bounds (`01.09`).
+4. **Topics Belonging to a Separate Discipline**: Experimental condensed-matter laboratory physics (cryogenic magnetometry, neutron scattering), quantum field theory renormalization beyond discrete spin lattices, and non-rigorous heuristic replica tricks without mathematical bounds belong outside TDA.
+5. **Cross-Branch Knowledge Transfer**: Supplies Moser–Tardos derandomization and Markov chain mixing to Randomized Algorithms (`01.09`) and Matroids (`02.01`), OGP landscape geometry to Evolutionary Search (`03.12`), and spin-glass/Hopfield energies to Cognitive Science (`03.13`).
+6. **What a Student Should Learn**: Prove path-coupling mixing bounds for Glauber dynamics, execute and prove expected termination of Moser–Tardos LLL, derive the random $k$-SAT first/second-moment bounds and OGP barrier, and run [`statistical_physics_and_random_structures.py`](statistical_physics_and_random_structures.py).
+
+---
+
 ## 7. Verified Scientific Bibliography
 
 1. **Ding, J., Sly, A., & Sun, N. (2015)**. *Proof of the satisfiability conjecture for large k*. **Annals of Mathematics**, 182(2), 585–653. [DOI: 10.4007/annals.2015.182.2.4]
@@ -110,3 +121,13 @@ then the simple randomized resampling algorithm (repeatedly picking any currentl
 4. **Mézard, M., Parisi, G., & Zecchina, R. (2002)**. *Analytic and algorithmic solution of random satisfiability problems*. **Science**, 297(5582), 812–815. [DOI: 10.1126/science.1073287]
 5. **Anari, N., Liu, K., Oveis Gharan, S., & Vinzant, C. (2020)**. *Log-concave polynomials II: High-dimensional walks and counting bases of matroids*. **STOC 2020**, 1–14. [DOI: 10.1145/3357713.3384297]
 6. **Levin, D. A., & Peres, Y. (2017)**. *Markov Chains and Mixing Times*. **American Mathematical Society**, 2nd Edition.
+
+---
+
+## 8. Mastery Verification Checklist
+
+- [ ] Can formulate Gibbs measures, partition functions $Z(\beta)$, and Belief/Survey Propagation fixed-point equations on factor graphs.
+- [ ] Can prove expected $O(m)$ resampling termination of the Moser–Tardos constructive Lovász Local Lemma via coupling/witness trees.
+- [ ] Can prove rapid mixing of Glauber dynamics via Path Coupling and explain how Spectral Independence yields polynomial mixing bounds.
+- [ ] Can compute first- and second-moment satisfiability thresholds for random $k$-SAT and explain the Overlap Gap Property (OGP) obstruction.
+- [ ] Solved all 7 exercises in [`exercises/problems.md`](exercises/problems.md) against [`exercises/solutions.md`](exercises/solutions.md) and verified [`statistical_physics_and_random_structures.py`](statistical_physics_and_random_structures.py).

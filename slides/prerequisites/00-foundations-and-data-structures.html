@@ -214,14 +214,14 @@
               <div class="math-block">
                 Amortized Cost = <span class="frac"><span class="num">T(m)</span><span class="den">m</span></span>
               </div>
-              <p><em>Example:</em> Binary counter increments flip bit <span class="math">k</span> every <span class="math">2<sup>k</sup></span> steps: <span class="math">∑<sub>k=0</sub>^∞ ⌊ m/2<sup>k</sup> ⌋ &lt; 2m ⇒ O(1)</span>.</p>
+              <p><em>Example:</em> Binary counter increments flip bit <span class="math">k</span> every <span class="math">2<sup>k</sup></span> steps: <span class="math">∑<sub>k=0</sub><sup>∞</sup> ⌊ m/2<sup>k</sup> ⌋ &lt; 2m ⇒ O(1)</span>.</p>
             </div>
             <div class="card stack">
               <h3>2. Accounting (Banker's) Method</h3>
-              <p>Charge each operation an allocated fee <span class="math">c<sub>i</sub></span>. When <span class="math">c<sub>i</sub> &gt; c<sub>i</sub></span>, store the surplus as <strong>credit</strong> on specific data structure elements.</p>
+              <p>Charge each operation an allocated fee <span class="math">ĉ<sub>i</sub></span>. When <span class="math">ĉ<sub>i</sub> &gt; c<sub>i</sub></span>, store the surplus as <strong>credit</strong> on specific data structure elements.</p>
               <div class="invariant-box">
                 <div class="box-title"><span>Non-Negative Credit Rule</span></div>
-                <p>Total stored credit must satisfy <span class="math">∑<sub>i=1</sub><sup>m</sup> c<sub>i</sub> - ∑<sub>i=1</sub><sup>m</sup> c<sub>i</sub> ≥ 0</span> at every step <span class="math">m</span>.</p>
+                <p>Assuming <span class="math">Φ(D<sub>i</sub>) ≥ Φ(D<sub>0</sub>)</span> for all <span class="math">i</span>, total stored credit must satisfy <span class="math">∑<sub>i=1</sub><sup>m</sup> ĉ<sub>i</sub> − ∑<sub>i=1</sub><sup>m</sup> c<sub>i</sub> ≥ 0</span> at every step <span class="math">m</span>.</p>
               </div>
             </div>
             <div class="card stack">
@@ -274,9 +274,9 @@
             </div>
             <div class="proof-box stack">
               <div class="box-title"><span>Potential Proof (<span class="math">Φ = 2n - C</span>)</span></div>
-              <p class="fragment"><span class="step-badge">1</span><strong>Non-Expansion (<span class="math">n<sub>i</sub> ≤ C<sub>i-1</sub></span>):</strong> <span class="math">c<sub>i</sub> = 1</span> and <span class="math">ΔΦ = 2(n<sub>i-1</sub>+1) - C - (2n<sub>i-1</sub>-C) = 2</span>. Thus <span class="math">c<sub>i</sub> = 1 + 2 = 3</span>.</p>
+              <p class="fragment"><span class="step-badge">1</span><strong>Non-Expansion (<span class="math">n<sub>i</sub> ≤ C<sub>i-1</sub></span>):</strong> <span class="math">c<sub>i</sub> = 1</span> and <span class="math">ΔΦ = 2(n<sub>i-1</sub>+1) − C − (2n<sub>i-1</sub>−C) = 2</span>. Thus <span class="math">ĉ<sub>i</sub> = 1 + 2 = 3</span>.</p>
               <p class="fragment"><span class="step-badge">2</span><strong>Table Doubling (<span class="math">n<sub>i-1</sub> = C</span>, <span class="math">C<sub>i</sub> = 2C</span>):</strong> Actual cost to copy <span class="math">C</span> items and insert 1 is <span class="math">c<sub>i</sub> = C + 1</span>.</p>
-              <p class="fragment"><span class="step-badge">3</span><strong>Potential Drop:</strong> <span class="math">Φ(D<sub>i-1</sub>) = 2C - C = C</span>, while <span class="math">Φ(D<sub>i</sub>) = 2(C+1) - 2C = 2</span>. Hence <span class="math">c<sub>i</sub> = (C+1) + (2 - C) = 3 = O(1)</span>. <span class="qed">∎</span></p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Potential Drop:</strong> <span class="math">Φ(D<sub>i-1</sub>) = 2C − C = C</span>, while <span class="math">Φ(D<sub>i</sub>) = 2(C+1) − 2C = 2</span>. Hence <span class="math">ĉ<sub>i</sub> = (C+1) + (2 − C) = 3 = O(1)</span>. <span class="qed">∎</span></p>
             </div>
           </div>
           <aside class="notes">
@@ -305,7 +305,7 @@
                 <div class="math-block">
                   Pr<sub>h ∼ H</sub>[h(x) = h(y)] ≤ <span class="frac"><span class="num">1</span><span class="den">m</span></span>
                 </div>
-                <p>For any arbitrary set <span class="math">S</span> of <span class="math">n</span> keys, expected chain length for <span class="math">x</span> is <span class="math">1 + ∑<sub>y ∈ S  ∖  {x\</sub>} Pr[h(x)=h(y)] ≤ 1 + (n / m) = 1 + α = O(1)</span>.</p>
+                <p>For any arbitrary set <span class="math">S</span> of <span class="math">n</span> keys, expected chain length for <span class="math">x</span> is <span class="math">1 + ∑<sub>y ∈ S  ∖  {x}</sub> Pr[h(x)=h(y)] ≤ 1 + (n / m) = 1 + α = O(1)</span>.</p>
               </div>
             </div>
             <div class="stack">
@@ -388,8 +388,8 @@ class UniversalHashTable:
             </div>
             <div class="stack">
               <div class="theorem-box">
-                <div class="box-title"><span>AVL Fibonacci Height Bound</span></div>
-                <p>Minimum nodes in an AVL tree of height <span class="math">h</span> satisfies <span class="math">N(h) = 1 + N(h-1) + N(h-2) = F<sub>h+2</sub> - 1 ≥ φ<sup>h</sup> / √(5)</span>, proving <span class="math">h ≤ 1.44 log<sub>2</sub> n</span>.</p>
+                <div class="box-title"><span>AVL Fibonacci Height Bound (<span class="math">h(leaf) = 0, h(∅) = −1</span>)</span></div>
+                <p>With <span class="math">N(0) = 1, N(1) = 2</span>, minimum nodes in an AVL tree of height <span class="math">h</span> satisfies <span class="math">N(h) = 1 + N(h−1) + N(h−2) = F<sub>h+3</sub> − 1 ≥ φ<sup>h</sup></span> (since <span class="math">1 + φ<sup>h−1</sup> + φ<sup>h−2</sup> = 1 + φ<sup>h</sup> &gt; φ<sup>h</sup></span>), proving <span class="math">h ≤ ⌊log<sub>φ</sub> n⌋ &lt; 1.4404 log<sub>2</sub> n</span>.</p>
               </div>
               <div class="proof-box">
                 <div class="box-title"><span>Why Floyd's Build-Heap is <span class="math">O(n)</span>, Not <span class="math">O(n log n)</span></span></div>
@@ -425,7 +425,7 @@ class UniversalHashTable:
               </div>
               <div class="theorem-box">
                 <div class="box-title"><span>Theorem 0.3 (Tarjan 1975 — Inverse Ackermann Bound)</span></div>
-                <p>Any sequence of <span class="math">m</span> <code>find</code> and <span class="math">n-1</span> <code>union</code> operations on <span class="math">n</span> elements executes in <span class="math">O((m + n) α(n))</span> worst-case total time, where <span class="math">α(n) ≤ 4</span> for all <span class="math">n ≤ 2<sup>2^{10^{19729</sup>}}</span>.</p>
+                <p>Any sequence of <span class="math">m</span> <code>find</code> and <span class="math">n−1</span> <code>union</code> operations executes in <span class="math">O((m + n) α(n))</span> worst-case time. Under CLRS's Ackermann <span class="math">A<sub>0</sub>(j)=j+1, A<sub>k+1</sub>(j)=A<sub>k</sub><sup>(j+1)</sup>(j)</span> (<span class="math">A<sub>3</sub>(1)=2047</span>, <span class="math">A<sub>4</sub>(1) &gt; 2 ↑↑ 2048 ≫ 2<sup>65536</sup></span>), <span class="math">α(n) ≤ 4</span> for all <span class="math">n ≤ A<sub>4</sub>(1)</span>.</p>
               </div>
             </div>
             <pre class="code-block"><code class="language-python">class DisjointSetUnion:
@@ -572,7 +572,7 @@ class UniversalHashTable:
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Dijkstra's Settled-Set Invariant (<span class="math">w(e) ≥ 0</span>)</span></div>
-                <p>When vertex <span class="math">u ∉ S</span> with minimum tentative distance <span class="math">d[u]</span> is extracted from the priority queue and added to <span class="math">S</span>, <span class="math">d[u] = δ(s, u)</span> is permanently optimal because any alternative path leaving <span class="math">S</span> via <span class="math">x → y</span> already has length <span class="math">δ(s, y) ≥ d[u]</span> and subsequent edges have <span class="math">w ≥ 0</span>.</p>
+                <p>When vertex <span class="math">u ∉ S</span> with minimum <span class="math">d[u]</span> is extracted and added to <span class="math">S</span>, <span class="math">d[u] = δ(s, u)</span>: along any true shortest path crossing from <span class="math">x ∈ S</span> to <span class="math">y ∉ S</span>, relaxing <span class="math">(x, y)</span> when <span class="math">x</span> settled ensured <span class="math">d[y] ≤ d[x] + w(x, y) = δ(s, y)</span>. By <span class="math">w ≥ 0</span>, <span class="math">δ(s, y) ≤ δ(s, u)</span>, and min-heap choice gives <span class="math">d[u] ≤ d[y]</span>, forcing <span class="math">d[u] = δ(s, u)</span> (broken if <span class="math">w &lt; 0</span>, e.g. <span class="math">s→a(5), s→b(2), a→b(−4)</span>).</p>
               </div>
               <div class="table-wrapper">
                 <table class="academic-table">

@@ -34,3 +34,15 @@ Attempt all 15 problems under closed-book, timed conditions (recommended: 4 to 5
 
 - **[`problems.md`](problems.md)**: 15 cumulative problems structured by progressive difficulty (Levels 0 through 5), featuring progressive collapsible `<details>` hints.
 - **[`solutions.md`](solutions.md)**: Comprehensive reference solutions with airtight mathematical proofs, ASCII/Mermaid trace diagrams, and clean Python standard library implementations.
+
+---
+
+## 4. Diagnostic Readiness Mastery Checklist
+
+Before advancing to [`01-core-tda/`](../../01-core-tda/), verify that every readiness gate below has been satisfied:
+
+- [ ] **Closed-Book Timed Simulation**: Attempted all 15 exercises in [`problems.md`](problems.md) under timed, closed-book conditions (4–5 hours) before consulting hints or solutions.
+- [ ] **Quantitative Readiness Threshold**: Scored at least **10/15** (`Substantial Mastery`, ideally **13–15/15** `Stage 01 Ready`) on first-principles derivations, invariants, and traces.
+- [ ] **Proof-Rigor Self-Audit**: Checked every written proof against [`solutions.md`](solutions.md) for quantifier precision, base cases, potential non-negativity, and failure counterexamples.
+- [ ] **Remediation Loop Closed**: Mapped every missed or partial problem back to its source module (`00.1`–`00.4`) and re-solved the corresponding foundation exercises until passing.
+- [ ] **Executable Verification**: Executed the Python reference implementations in [`solutions.md`](solutions.md) and confirmed `python3 -B scripts/verify_all_exercises.py --stage 00` passes with zero errors.

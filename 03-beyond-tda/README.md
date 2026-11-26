@@ -23,11 +23,11 @@ flowchart TD
         TDA["Stages 01 & 02: Algorithm Design, Optimization & Complexity\n(D&C, Greedy, DP, LP/SDP, Flows, NP/FPT/Fine-Grained, Streaming, Sublinear, Embeddings)"]
     end
 
-    subgraph Sister["2. Canonical Multiverse Branches (03.01 – 03.25) & Connected Fields"]
-        S1["Strategic, Distributed & Economic Branches\n(03.01 Economics & Markets · 03.02 AGT · 03.03 Distributed Consensus)"]
-        S2["Continuous, Algebraic, Quantum & Physical Branches\n(03.04 Quantum · 03.05 Opt/Manifolds · 03.07 Crypto/Lattices · 03.09 Geom/TDA · 03.10 Proofs · 03.11 StatPhys · 03.15 RandNLA · 03.19 OR · 03.23 SciComp)"]
+    subgraph Sister["2. Canonical Multiverse Branches (03.01 – 03.27) & Connected Fields"]
+        S1["Strategic, Distributed & Economic Branches\n(03.01 Economics & Markets · 03.02 AGT · 03.03 Distributed Consensus · 03.27 Distributed/MPC Graphs)"]
+        S2["Continuous, Algebraic, Quantum & Physical Branches\n(03.04 Quantum · 03.05 Opt/Manifolds · 03.07 Crypto/Lattices · 03.09 Geom/TDA · 03.10 Proofs · 03.11 StatPhys · 03.15 RandNLA · 03.19 OR · 03.23 SciComp · 03.26 Algebraic Complexity)"]
         S3["Systems, Biological, Language & Cognitive Branches\n(03.12 Evolutionary · 03.13 CogSci/RL · 03.16 DB/WCOJ · 03.17 Robotics · 03.18 Genomics · 03.20 Compilers · 03.21 IR/ANN · 03.22 Networks · 03.24 Parallel/I/O · 03.25 Strings)"]
-        S4["Connected Theoretical Fields (other-fields/)\n(Spectral Graph Theory, Online Convex Opt, Tropical Geometry, Differential Privacy, Conformal Prediction, Restless Bandits, MaxEnt IRL)"]
+        S4["Connected Theoretical Fields (other-fields/)\n(Spectral Graph Theory, Online Convex Opt, Tropical Geometry, Differential Privacy, Conformal Prediction, Restless Bandits, MaxEnt IRL, Persistent Homology, Lattice Crypto)"]
     end
 
     U1 -->|"Defines decidability & logical foundations before time/space bounds"| TDA
@@ -44,18 +44,18 @@ flowchart TD
 1. **Upstream Foundational Disciplines (`03.08` Information Theory, `03.14` Computability & Logic, `03.06` Formal Verification)**:
    - **Computability Theory & Mathematical Logic (`03.14`)** sit *upstream* of complexity theory: before asking whether a problem belongs to $\text{P}$ or $\text{NP}$, one must ask whether any halting Turing machine can decide it at all (Diagonalization, Halting Problem, Rice's Theorem, Post's Correspondence Problem). Furthermore, **Constructive Type Theory (Curry–Howard, Lean 4)** and **Program Logics (`03.06`)** provide the formal foundation for mechanizing loop-invariant and structural-induction proofs across Stages 00–02.
    - **Information Theory & Communication Complexity (`03.08`)** provide the fundamental *unconditional lower-bound engine* of algorithm analysis: comparison sorting ($\Omega(n \log n)$ via Shannon entropy), statistical query lower bounds (via Fano's and Pinsker's inequalities), and streaming/data-structure lower bounds (via Yao's two-party and $t$-party Number-in-Hand communication complexity) all originate here.
-2. **Sister & Downstream Multiverse Branches (`03.01`–`03.25` & `other-fields/`)**:
+2. **Sister & Downstream Multiverse Branches (`03.01`–`03.27` & `other-fields/`)**:
    - **Algorithmic Game Theory (`03.02`) & Economics (`03.01`)** ask what happens when inputs to an optimization or flow algorithm are controlled by self-interested strategic agents—bridging LP duality (Zero-Sum Minimax, Eisenberg–Gale market equilibria), network flows (Roughgarden–Tardos selfish routing), and complexity ($\text{PPAD}$-completeness).
-   - **Intensive Algorithmic Systems & Applied Theory (`03.15`–`03.25`)** extend Core/Advanced TDA into numerical sketching (`03.15`), database WCOJ (`03.16`), motion planning (`03.17`), bioinformatics (`03.18`), operations research (`03.19`), polyhedral compilation & e-graphs (`03.20`), vector ANN (`03.21`), network routing algebras (`03.22`), multipole/multigrid PDE solvers (`03.23`), external-memory/parallel algorithms (`03.24`), and suffix/string algorithms (`03.25`).
-   - **Connected Theoretical Fields (`other-fields/`)** cover compact cross-disciplinary monographs (Spectral Graph Theory, Online Convex Optimization, Tropical Geometry, Differential Privacy, Conformal Prediction, Restless Bandits, MaxEnt IRL, Persistent Homology).
+   - **Intensive Algorithmic Systems, Algebraic & Distributed Graph Theory (`03.15`–`03.27`)** extend Core/Advanced TDA into numerical sketching (`03.15`), database WCOJ (`03.16`), motion planning (`03.17`), bioinformatics (`03.18`), operations research (`03.19`), polyhedral compilation & e-graphs (`03.20`), vector ANN (`03.21`), network routing algebras (`03.22`), multipole/multigrid PDE solvers (`03.23`), external-memory/parallel algorithms (`03.24`), suffix/string algorithms (`03.25`), algebraic circuit complexity & tensor rank (`03.26`), and synchronous `LOCAL`/`CONGEST`/`MPC` graph algorithms (`03.27`).
+   - **Connected Theoretical Fields (`other-fields/`)** cover 9 focused cross-disciplinary monographs (Spectral Graph Theory, Online Convex Optimization, Lattice Algorithms & Cryptography, Tropical Geometry, Differential Privacy, Conformal Prediction, Restless Bandits, MaxEnt IRL, Persistent Homology).
 
 ---
 
 ## 2. Directory Structure & Contents of `03-beyond-tda/`
 
-### 2.1 The 25 Canonical Multiverse Branches (`03-beyond-tda/branches/`)
+### 2.1 The 27 Canonical Multiverse Branches (`03-beyond-tda/branches/`)
 
-For students and researchers seeking complete intellectual mastery beyond classical core TDA, Stage 03 provides **25 structured, self-contained disciplinary branches** (`01`–`25`), each organized into a canonical directory containing a `README.md` treatise, specialized sub-branch modules, a verified pure-Python 3 stdlib companion implementation, and a multi-level `exercises/` suite (`problems.md`, `hints.md`, `solutions.md`).
+For students and researchers seeking complete intellectual mastery beyond classical core TDA, Stage 03 provides **27 structured, self-contained disciplinary branches** (`01`–`27`), each organized into a canonical directory containing a `README.md` treatise, specialized sub-branch modules, a verified pure-Python 3 stdlib companion implementation, and a multi-level `exercises/` suite (`problems.md`, `hints.md`, `solutions.md`).
 
 See the master architectural document: [`multiverse-algorithmic-branches.md`](multiverse-algorithmic-branches.md).
 
@@ -86,6 +86,8 @@ See the master architectural document: [`multiverse-algorithmic-branches.md`](mu
 | **03.23 Scientific Computing & PDE Solvers** | [`branches/23-scientific-computing-and-pde-solvers/`](branches/23-scientific-computing-and-pde-solvers/README.md) | [`scicomp_and_pde_solvers.py`](branches/23-scientific-computing-and-pde-solvers/scicomp_and_pde_solvers.py) | Barnes–Hut & Fast Multipole Method (FMM), Algebraic Multigrid & XZ identity, Krylov PCG preconditioning. |
 | **03.24 Parallel & Cache-Oblivious Alg.** | [`branches/24-parallel-and-cache-oblivious-algorithms/`](branches/24-parallel-and-cache-oblivious-algorithms/README.md) | [`parallel_and_cache_oblivious.py`](branches/24-parallel-and-cache-oblivious-algorithms/parallel_and_cache_oblivious.py) | Work-Span & Brent's theorem, Blelloch scan, Aggarwal–Vitter external memory lower bounds, cache-oblivious Funnelsort/vEB. |
 | **03.25 String Algorithms & Suffix Structures** | [`branches/25-string-algorithms-and-suffix-structures/`](branches/25-string-algorithms-and-suffix-structures/README.md) | [`string_algorithms.py`](branches/25-string-algorithms-and-suffix-structures/string_algorithms.py) | KMP/Z/Aho–Corasick automata, SA-IS & Kasai LCP, Ukkonen suffix trees, bidirectional BWT & palindromic EERTREE. |
+| **03.26 Algebraic Complexity & Tensor Rank** | [`branches/26-algebraic-complexity-and-tensor-rank/`](branches/26-algebraic-complexity-and-tensor-rank/README.md) | [`algebraic_complexity.py`](branches/26-algebraic-complexity-and-tensor-rank/algebraic_complexity.py) | Arithmetic circuits, Baur–Strassen gradients, $\mathbf{VP}$ vs. $\mathbf{VNP}$, tensor/border rank & $\omega$, PIT, LST lower bounds & GCT. |
+| **03.27 Distributed & Parallel Graph Alg.** | [`branches/27-distributed-and-parallel-graph-algorithms/`](branches/27-distributed-and-parallel-graph-algorithms/README.md) | [`distributed_graph_algorithms.py`](branches/27-distributed-and-parallel-graph-algorithms/distributed_graph_algorithms.py) | `LOCAL` (Cole–Vishkin, Linial, Luby, Rozhoň–Ghaffari), `CONGEST` (GHS/Kutten–Peleg, Das Sarma et al.), and `MPC` (graph exponentiation, GKU). |
 
 ### 2.2 Connected Theoretical Fields (`03-beyond-tda/other-fields/`)
 
@@ -110,4 +112,4 @@ See the master architectural document: [`multiverse-algorithmic-branches.md`](mu
 2. **Track B — Incentives, Markets & Strategic Optimization**:
    - Study [`03.02 Algorithmic Game Theory`](branches/02-algorithmic-game-theory/README.md) and [`03.01 Economics & Market Design`](branches/01-economics-and-market-design/README.md) after [`01-core-tda/linear-programming/`](../01-core-tda/linear-programming/) and [`01-core-tda/network-flows/`](../01-core-tda/network-flows/). Pair Multiplicative Weights with [`02-advanced-tda/online-and-learning-augmented-algorithms/`](../02-advanced-tda/online-and-learning-augmented-algorithms/).
 3. **Track C — Continuous, Algebraic, Systems & Applied Frontiers**:
-   - Select any branch across `03.03`–`03.25` or [`03-beyond-tda/other-fields/`](other-fields/README.md) according to your research specialization (see [`04-research-frontier/phd-pathways/`](../04-research-frontier/phd-pathways/)).
+   - Select any branch across `03.03`–`03.27` or [`03-beyond-tda/other-fields/`](other-fields/README.md) according to your research specialization (see [`04-research-frontier/phd-pathways/`](../04-research-frontier/phd-pathways/)).

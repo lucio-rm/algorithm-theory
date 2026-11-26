@@ -193,13 +193,13 @@
               <div class="theorem-box">
                 <div class="box-title"><span>1. 2D Harmonic Multipole Truncation Bound (Greengard &amp; Rokhlin 1987)</span></div>
                 <p>
-                  For charges <span class="math">{q<sub>j</sub>}</span> inside radius <span class="math">r</span> around <span class="math">z<sub>0</sub></span> and any target <span class="math">|z &minus; z<sub>0</sub>| = R &gt; r</span>, truncating <span class="math">&Phi;(z) = Q ln(z&minus;z_0) + &sum;_{k=1}^p a_k (z&minus;z_0)^{&minus;k}</span> at order <span class="math">p</span> with <span class="math">a_k = &sum;_j &minus;q_j (z_j&minus;z_0)^k / k</span> satisfies:
+                  For charges <span class="math">{q<sub>j</sub>}</span> inside radius <span class="math">r</span> around <span class="math">z<sub>0</sub></span> and any target <span class="math">|z &minus; z<sub>0</sub>| = R &gt; r</span>, truncating <span class="math">&Phi;(z) = Q ln(z &minus; z<sub>0</sub>) + &sum;<sub>k=1</sub><sup>p</sup> a<sub>k</sub> (z &minus; z<sub>0</sub>)<sup>&minus;k</sup></span> at order <span class="math">p</span> with <span class="math">a<sub>k</sub> = &sum;<sub>j</sub> &minus;q<sub>j</sub> (z<sub>j</sub> &minus; z<sub>0</sub>)<sup>k</sup> / k</span> satisfies:
                 </p>
                 <div class="math-block" style="font-size:0.84rem;">
                   <span class="math">|&Phi;(z) &minus; &Phi;<sub>p</sub>(z)| &le; ( &sum;<sub>j</sub> |q<sub>j</sub>| / (p + 1) ) &middot; ( (r/R)<sup>p+1</sup> / (1 &minus; r/R) )</span>
                 </div>
                 <p>
-                  For well-separated boxes (<span class="math">R/r &ge; 2</span>), choosing <span class="math">p = &lceil; log_2(1/&epsilon;) &rceil;</span> achieves accuracy <span class="math">&epsilon;</span>!
+                  For well-separated boxes (<span class="math">R/r &ge; 2</span>), choosing <span class="math">p = &lceil; log<sub>2</sub>(1/&epsilon;) &rceil;</span> achieves accuracy <span class="math">&epsilon;</span>!
                 </p>
               </div>
               <div class="theorem-box">
@@ -289,7 +289,7 @@
                 <div class="box-title"><span>Three Analytic Translation Operators</span></div>
                 <ol>
                   <li><strong>M2M (Upward):</strong> Shift child multipoles <span class="math">a<sub>k</sub></span> to parent center via binomial convolution.</li>
-                  <li><strong>M2L (Across Interaction List):</strong> Convert far-field multipole <span class="math">(z&minus;z_s)^{&minus;k}</span> into convergent local Taylor series <span class="math">b_l (z&minus;z_t)^l</span> inside target box.</li>
+                  <li><strong>M2L (Across Interaction List):</strong> Convert far-field multipole <span class="math">(z &minus; z<sub>s</sub>)<sup>&minus;k</sup></span> into convergent local Taylor series <span class="math">b<sub>l</sub> (z &minus; z<sub>t</sub>)<sup>l</sup></span> inside target box.</li>
                   <li><strong>L2L (Downward):</strong> Shift parent Taylor expansion to child center; evaluate at leaf particles + near neighbors.</li>
                 </ol>
               </div>
@@ -729,13 +729,13 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Krylov Subspace <span class="math">&Omega;(&radic;&kappa; log(1/&epsilon;))</span> Lower Bound</span></div>
                 <p>
-                  For any deterministic first-order / Krylov solver forming iterates in <span class="math">x<sub>0</sub> + span(b, Ab, &hellip;, A^{k&minus;1}b)</span>, there exists an SPD matrix <span class="math">A</span> with condition number <span class="math">&kappa;</span> requiring <span class="math">k = &Omega;(&radic;&kappa; log(1/&epsilon;))</span> matrix-vector products to reduce <span class="math">&#x2225;e<sub>k</sub>&#x2225;<sub>A</sub></span> by <span class="math">&epsilon;</span>.
+                  For any deterministic first-order / Krylov solver forming iterates in <span class="math">x<sub>0</sub> + span(b, Ab, &hellip;, A<sup>k&minus;1</sup>b)</span>, there exists an SPD matrix <span class="math">A</span> with condition number <span class="math">&kappa;</span> requiring <span class="math">k = &Omega;(&radic;&kappa; log(1/&epsilon;))</span> matrix-vector products to reduce <span class="math">&#x2225;e<sub>k</sub>&#x2225;<sub>A</sub></span> by <span class="math">&epsilon;</span>.
                 </p>
               </div>
               <div class="card">
                 <h3>3D Nested Dissection Fill-In Barrier</h3>
                 <p>
-                  A 3D <span class="math">n &times; n &times; n</span> grid (<span class="math">N = n<sup>3</sup></span>) has planar separator size <span class="math">&Theta;(n<sup>2</sup>) = &Theta;(N^{2/3})</span>. Eliminating the separator creates a dense <span class="math">N^{2/3} &times; N^{2/3}</span> Schur clique costing <span class="math">&Theta;((N^{2/3})^3) = &Theta;(N^2)</span> flops, making iterative AMG/PCG mandatory in 3D.
+                  A 3D <span class="math">n &times; n &times; n</span> grid (<span class="math">N = n<sup>3</sup></span>) has planar separator size <span class="math">&Theta;(n<sup>2</sup>) = &Theta;(N<sup>2/3</sup>)</span>. Eliminating the separator creates a dense <span class="math">N<sup>2/3</sup> &times; N<sup>2/3</sup></span> Schur clique costing <span class="math">&Theta;((N<sup>2/3</sup>)<sup>3</sup>) = &Theta;(N<sup>2</sup>)</span> flops, making iterative AMG/PCG mandatory in 3D.
                 </p>
               </div>
             </div>
@@ -770,7 +770,7 @@
                 <p>
                   <strong>Pathology:</strong> When wavenumber <span class="math">k</span> is large, <span class="math">A = L &minus; k<sup>2</sup> I</span> has both positive and negative eigenvalues around <span class="math">0</span>:
                   1) Jacobi/GS smoothers <strong>amplify</strong> modes with <span class="math">&lambda; &lt; 0</span>;
-                  2) Algebraically smooth modes (<span class="math">A e &approx; 0</span>) are geometrically oscillatory waves <span class="math">e^{i k &middot; x}</span> that cannot be represented on a coarse grid <span class="math">2h</span>!
+                  2) Algebraically smooth modes (<span class="math">A e &approx; 0</span>) are geometrically oscillatory waves <span class="math">e<sup>i k &middot; x</sup></span> that cannot be represented on a coarse grid <span class="math">2h</span>!
                 </p>
                 <p style="margin-top:0.35rem;color:var(--accent-emerald);">
                   <strong>Fix:</strong> Complex-shifted Laplacian preconditioning <span class="math">&minus;&Delta; &minus; (1 + i &beta;)k<sup>2</sup></span> + GMRES or sweeping PML preconditioners.

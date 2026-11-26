@@ -1,7 +1,7 @@
 # Research Ledger: Theoretical Computer Science (`research-ledger/README.md`)
 
 **Repository**: `theory-of-algorithms`  
-**Current State**: 325 Verified Primary Scientific Works  
+**Current State**: 357 Verified Primary Scientific Works  
 **Coverage**: Classical Antiquity (c. 300 BCE) through November 2026 Frontiers  
 **Canonical Data Store**: [`data/references.json`](../data/references.json)  
 **Human-Readable Bibliography**: [`docs/bibliography.md`](../docs/bibliography.md)  
@@ -36,9 +36,9 @@ To guarantee 100% scientific authenticity and prevent bibliographic hallucinatio
 
 1. **Identifier Resolution**:
    - Every modern paper must have a valid Digital Object Identifier (DOI) resolving via `https://doi.org/` or an official arXiv identifier resolving via `https://arxiv.org/abs/`.
-   - Verified DOIs: **295 of 325 entries** (100% of applicable modern published papers).
-   - Verified arXiv records: **116 entries** (35.7% of corpus).
-   - Canonical URLs: **325 of 325 entries** (100% coverage).
+   - Verified DOIs: **320 of 357 entries** (all applicable published works; remaining books/reports/preprints carry explicit `doi: null` with verified `https://` URLs).
+   - Verified arXiv records: **115 entries** (32.2% of corpus).
+   - Canonical URLs: **357 of 357 entries** (100% coverage).
 2. **Venue and Author Cross-Checking**:
    - Cross-referenced against the DBLP Computer Science Bibliography (`https://dblp.org/`) and publisher portals (ACM Digital Library, IEEE Xplore, SpringerLink, ScienceDirect, SIAM).
    - Author names, co-author lists, and publication years verified against official conference proceedings tables of contents.
@@ -52,7 +52,7 @@ To guarantee 100% scientific authenticity and prevent bibliographic hallucinatio
 
 ## 4. Maintenance and Synchronization
 
-- Automated synchronization between `data/references.json` and `docs/bibliography.md` is maintained via `scripts/generate_bibliography.py`.
+- Automated synchronization across `data/references.json`, `docs/bibliography.md`, `research-ledger/ledger.md`, and `research-ledger/README.md` is maintained via `scripts/generate_bibliography.py` and `scripts/sync_bib_and_ledger.py` (`--check` supported).
 - Whenever a new primary research paper is added, it must be validated by the `research-scientist` agent, checked by the `mathematical-auditor` agent, and recorded in both `data/references.json` and `research-ledger/ledger.md`.
 
 ---

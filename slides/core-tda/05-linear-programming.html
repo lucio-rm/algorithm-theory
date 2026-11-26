@@ -114,7 +114,7 @@
                 <ol>
                   <li><strong>Infeasible:</strong> <span class="math">P = ∅</span> (contradictory half-spaces).</li>
                   <li><strong>Unbounded:</strong> <span class="math">P</span> contains a ray <span class="math">x₀ + λ d</span> (<span class="math">λ → ∞</span>) with <span class="math">cᵀd &gt; 0</span>.</li>
-                  <li><strong>Finite Optimum:</strong> If <span class="math">P</span> has at least one vertex, the maximum <span class="math">z^* = max<sub>x∈P</sub> cᵀx</span> is attained at an <strong>extreme point (vertex)</strong> of <span class="math">P</span>.</li>
+                  <li><strong>Finite Optimum:</strong> If <span class="math">P</span> is feasible and bounded above in direction <span class="math">c</span> (and <span class="math">P</span> contains at least one vertex, e.g., when <span class="math">x ≥ 0</span>), the finite maximum <span class="math">z<sup>*</sup> = max<sub>x∈P</sub> cᵀx</span> is attained at an <strong>extreme point (vertex)</strong> of <span class="math">P</span>.</li>
                 </ol>
               </div>
               <div class="invariant-box">
@@ -257,13 +257,13 @@
             <div class="stack">
               <div class="counterexample-box">
                 <div class="box-title"><span>The Klee-Minty <span class="math">n</span>-Dimensional Polytope</span></div>
-                <p>For <span class="math">0 &lt; ε &lt; 1/2</span>, consider the slightly squashed <span class="math">n</span>-cube with <span class="math">n</span> variables and <span class="math">n</span> constraints:</p>
+                <p>Using Chvátal's 10-scaled parameterization, consider the slightly squashed <span class="math">n</span>-cube with <span class="math">n</span> variables and <span class="math">n</span> constraints:</p>
                 <div class="math-block">
                   <span class="math">max ∑<sub>j=1</sub><sup>n</sup> 10<sup>n-j</sup> xⱼ</span><br/>
                   <span class="math">s.t.  2 ∑<sub>j=1</sub><sup>i-1</sup> 10<sup>i-j</sup> xⱼ + xᵢ ≤ 100<sup>i-1</sup> (i = 1, …, n)</span><br/>
                   <span class="math">xⱼ ≥ 0</span>
                 </div>
-                <p>Under Dantzig's largest-coefficient rule (and most deterministic pivot rules), Simplex visits <strong>every single one of the <span class="math">2ⁿ</span> corners</strong> before reaching the optimum <span class="math">x^* = (0, 0, …, 100<sup>n-1</sup>)</span> in <span class="math">2ⁿ - 1</span> pivots!</p>
+                <p>Under Dantzig's largest-coefficient rule (and most deterministic pivot rules), Simplex visits <strong>every single one of the <span class="math">2ⁿ</span> corners</strong> before reaching the optimum <span class="math">x<sup>*</sup> = (0, 0, …, 100<sup>n-1</sup>)</span> in <span class="math">2ⁿ - 1</span> pivots!</p>
               </div>
             </div>
             <div class="stack">
@@ -277,12 +277,12 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>0</td><td><code>(0, 0, 0)</code></td><td>Start at origin</td></tr>
-                    <tr><td>1</td><td><code>(1, 0, 0)</code></td><td>Increases <span class="math">x₁</span> first</td></tr>
-                    <tr><td>2</td><td><code>(1, 80, 0)</code></td><td>Increases <span class="math">x₂</span></td></tr>
-                    <tr><td>3</td><td><code>(0, 100, 0)</code></td><td>Decreases <span class="math">x₁</span> back to 0</td></tr>
-                    <tr><td>4–6</td><td><code>(0,100,8000) → (1,80,8400) → (1,0,9800)</code></td><td>Traverses upper face</td></tr>
-                    <tr><td>7 (<span class="math">2³-1</span>)</td><td class="cell-optimal"><code>(0, 0, 10000)</code></td><td class="cell-optimal">Optimal after <span class="math">2³-1 = 7</span> steps!</td></tr>
+                    <tr><td>0</td><td><code>(0, 0, 0)</code></td><td>Start at origin (<span class="math">z = 0</span>)</td></tr>
+                    <tr><td>1</td><td><code>(1, 0, 0)</code></td><td>Increases <span class="math">x₁</span> first (<span class="math">z = 100</span>)</td></tr>
+                    <tr><td>2</td><td><code>(1, 80, 0)</code></td><td>Increases <span class="math">x₂</span> (<span class="math">z = 900</span>)</td></tr>
+                    <tr><td>3</td><td><code>(0, 100, 0)</code></td><td>Decreases <span class="math">x₁</span> back to 0 (<span class="math">z = 1000</span>)</td></tr>
+                    <tr><td>4–6</td><td><code>(0,100,8000) → (1,80,8200) → (1,0,9800)</code></td><td>Traverses upper face (<span class="math">z = 9000 → 9100 → 9900</span>)</td></tr>
+                    <tr><td>7 (<span class="math">2³-1</span>)</td><td class="cell-optimal"><code>(0, 0, 10000)</code></td><td class="cell-optimal">Optimal (<span class="math">z = 10000</span>) after <span class="math">2³-1 = 7</span> steps!</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -584,12 +584,12 @@
                 <p>Minimize <span class="math">∑<sub>v∈V</sub> x<sub>v</sub></span> subject to <span class="math">x<sub>u</sub> + x<sub>v</sub> ≥ 1</span> (<span class="math">∀ (u,v) ∈ E</span>) and <span class="math">x<sub>v</sub> ≥ 0</span>. On the complete graph <span class="math">Kₙ</span>:</p>
                 <div class="math-block">
                   <span class="math">OPT<sub>ILP</sub>(Kₙ) = n - 1 vs. OPT<sub>LP</sub>(Kₙ) = <span class="frac"><span class="num">n</span><span class="den">2</span></span></span><br/>
-                  <span class="math">Integrality Gap = sup<sub>I</sub> <span class="frac"><span class="num">OPT<sub>ILP</sub>(I)</span><span class="den">OPT_{LP}(I)</span></span> = <span class="frac"><span class="num">n - 1</span><span class="den">n / 2</span></span> = 2(1 - <span class="frac"><span class="num">1</span><span class="den">n</span></span>) → 2</span>
+                  <span class="math">Integrality Gap = sup<sub>I</sub> <span class="frac"><span class="num">OPT<sub>ILP</sub>(I)</span><span class="den">OPT<sub>LP</sub>(I)</span></span> = <span class="frac"><span class="num">n - 1</span><span class="den">n / 2</span></span> = 2(1 - <span class="frac"><span class="num">1</span><span class="den">n</span></span>) → 2</span>
                 </div>
               </div>
               <div class="insight-box">
                 <div class="box-title"><span>Threshold LP Rounding (<span class="math">2</span>-Approximation)</span></div>
-                <p>Select <span class="math">S = {v ∈ V : x<sub>v</sub>^* ≥ 1/2}</span>. Since <span class="math">x<sub>u</sub>^* + x<sub>v</sub>^* ≥ 1</span> for every edge, at least one endpoint has <span class="math">x^* ≥ 1/2</span> (valid cover), and <span class="math">|S| ≤ 2 ∑ x<sub>v</sub>^* = 2 · OPT<sub>LP</sub> ≤ 2 · OPT<sub>ILP</sub></span>!</p>
+                <p>Select <span class="math">S = {v ∈ V : x<sub>v</sub><sup>*</sup> ≥ 1/2}</span>. Since <span class="math">x<sub>u</sub><sup>*</sup> + x<sub>v</sub><sup>*</sup> ≥ 1</span> for every edge, at least one endpoint has <span class="math">x<sup>*</sup> ≥ 1/2</span> (valid cover), and <span class="math">|S| ≤ 2 ∑ x<sub>v</sub><sup>*</sup> = 2 · OPT<sub>LP</sub> ≤ 2 · OPT<sub>ILP</sub></span>!</p>
               </div>
             </div>
           </div>
@@ -634,8 +634,8 @@
                   <tr>
                     <td><strong>Interior-Point (Central Path)</strong><br/>(Karmarkar, 1984)</td>
                     <td>Follows smooth <strong>analytic central path</strong> <span class="math">-μ ∑ ln xⱼ</span> through strict interior</td>
-                    <td class="cell-optimal"><span class="math">O(n<sup>3.5</sup> L)</span> → <span class="math">O^*(n^ω L)</span></td>
-                    <td>Co-champions with Simplex in commercial solvers; current <span class="math">O^*(n<sup>2.37</sup> L)</span> (Cohen et al.)</td>
+                    <td class="cell-optimal"><span class="math">O(n<sup>3.5</sup> L)</span> → <span class="math">O<sup>*</sup>(n<sup>ω</sup> L)</span></td>
+                    <td>Co-champions with Simplex in commercial solvers; current <span class="math">O<sup>*</sup>(n<sup>2.37</sup> L)</span> (Cohen et al.)</td>
                   </tr>
                 </tbody>
               </table>
@@ -647,7 +647,7 @@
               </div>
               <div class="invariant-box">
                 <div class="box-title"><span>Log-Barrier Central Path Idea</span></div>
-                <p>Interior-Point replaces hard boundaries <span class="math">xⱼ ≥ 0</span> with a smooth barrier <span class="math">max cᵀx + μ ∑<sub>j=1</sub><sup>n</sup> ln(xⱼ)</span> and drives <span class="math">μ → 0^+</span> via Newton steps in <span class="math">O(√(n) L)</span> iterations.</p>
+                <p>Interior-Point replaces hard boundaries <span class="math">xⱼ ≥ 0</span> with a smooth barrier <span class="math">max cᵀx + μ ∑<sub>j=1</sub><sup>n</sup> ln(xⱼ)</span> and drives <span class="math">μ → 0<sup>+</sup></span> via Newton steps in <span class="math">O(√(n) L)</span> iterations.</p>
               </div>
             </div>
           </div>

@@ -54,7 +54,7 @@
             </div>
             <div class="meta-card">
               <h4>Key Algorithms</h4>
-              <p>Ford-Fulkerson, Edmonds-Karp <span class="math">O(VE<sup>2</sup>)</span>, Dinic <span class="math">O(V<sup>2E</sup>)</span></p>
+              <p>Ford-Fulkerson, Edmonds-Karp <span class="math">O(VE<sup>2</sup>)</span>, Dinic <span class="math">O(V<sup>2</sup> E)</span></p>
             </div>
             <div class="meta-card">
               <h4>Navigation &amp; Controls</h4>
@@ -352,7 +352,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Method vs. Concrete Algorithm</span></div>
-                <p>Ford-Fulkerson is a <em>meta-algorithm</em> because it leaves path selection unspecified. Using BFS yields Edmonds-Karp (<span class="math">O(VE<sup>2</sup>)</span>); using DFS on level graphs yields Dinic (<span class="math">O(V<sup>2E</sup>)</span>).</p>
+                <p>Ford-Fulkerson is a <em>meta-algorithm</em> because it leaves path selection unspecified. Using BFS yields Edmonds-Karp (<span class="math">O(VE<sup>2</sup>)</span>); using DFS on level graphs yields Dinic (<span class="math">O(V<sup>2</sup> E)</span>).</p>
               </div>
             </div>
 
@@ -510,10 +510,10 @@
             <div class="stack">
               <div class="counterexample-box">
                 <div class="box-title"><span>Zwick's 6-Node Counterexample (1995)</span></div>
-                <p>Let <span class="math">r = (√(5)-1 / 2) ≈ 0.618</span> (the golden ratio conjugate, where <span class="math">r<sup>2</sup> = 1 - r</span>).</p>
-                <p>In a 6-vertex network with edge capacities involving powers of <span class="math">r</span>, there exists an infinite sequence of augmenting paths such that:</p>
+                <p>Let <span class="math">r = (√5 − 1) / 2 ≈ 0.618</span> (the golden ratio conjugate, where <span class="math">r<sup>2</sup> = 1 − r</span>).</p>
+                <p>In a 6-vertex network with inner bridge capacities <span class="math">{1, r, r<sup>2</sup>}</span> and outer arc capacities <span class="math">M ≥ 4</span> (e.g., <span class="math">M = 4</span>, exceeding <span class="math">∑<sub>k≥0</sub> r<sup>k</sup> = r<sup>−2</sup> ≈ 2.618</span>), an adversarial sequence of augmenting paths satisfies:</p>
                 <div class="math-block">
-                  <span class="math">lim<sub>k → ∞</sub> |f<sub>k</sub>| = (1 / 4) · TrueMaxFlow</span>
+                  <span class="math">lim<sub>k → ∞</sub> |f<sub>k</sub>| = 1 + ∑<sub>j=0</sub><sup>∞</sup> r<sup>j</sup> = r<sup>−2</sup> + 1 ≈ 3.618 &lt; 2M + 1 = TrueMaxFlow</span>
                 </div>
                 <p>The algorithm runs for infinite iterations, never terminates, and converges to a value strictly less than the maximum flow!</p>
               </div>
@@ -558,7 +558,7 @@
                       <td><strong>Dinic</strong></td>
                       <td>Layered Level Graph + Blocking Flow</td>
                       <td><span class="math">O(V)</span> phases</td>
-                      <td class="cell-optimal"><span class="math">O(V<sup>2E</sup>)</span></td>
+                      <td class="cell-optimal"><span class="math">O(V<sup>2</sup> E)</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -670,7 +670,7 @@
                       <td><strong>General Networks</strong></td>
                       <td><span class="math">O(V)</span></td>
                       <td><span class="math">O(VE)</span></td>
-                      <td class="cell-optimal"><span class="math">O(V<sup>2E</sup>)</span></td>
+                      <td class="cell-optimal"><span class="math">O(V<sup>2</sup> E)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Unit Capacity Networks</strong></td>
@@ -815,7 +815,7 @@
                 <div class="box-title"><span>Standard Bipartite Matching Reduction</span></div>
                 <p>Given bipartite graph <span class="math">G = (L ∪ R, E)</span>:</p>
                 <ol class="clean-list">
-                  <li>Direct all edges from <span class="math">L</span> to <span class="math">R</span> with capacity <span class="math">1</span>.</li>
+                  <li>Direct all edges from <span class="math">L</span> to <span class="math">R</span> with capacity <span class="math">+∞</span> (or <span class="math">|L| + 1</span>) when extracting König min-cuts (capacity <span class="math">1</span> suffices for max matching alone).</li>
                   <li>Add source <span class="math">s</span> and arcs <span class="math">(s, u)</span> for all <span class="math">u ∈ L</span> with capacity <span class="math">1</span>.</li>
                   <li>Add sink <span class="math">t</span> and arcs <span class="math">(v, t)</span> for all <span class="math">v ∈ R</span> with capacity <span class="math">1</span>.</li>
                 </ol>
@@ -838,17 +838,17 @@
                   <span class="math">C^* ≜ (L ∩ T) ∪ (R ∩ S)</span>
                 </div>
                 <ul class="clean-list">
-                  <li class="fragment"><strong>Coverage:</strong> If edge <span class="math">(u, v) ∈ E</span> is uncovered (<span class="math">u ∈ S, v ∈ T</span>), infinite or unit capacity <span class="math">c(u, v)</span> crosses the cut, which would make <span class="math">c(S, T)</span> invalid!</li>
-                  <li class="fragment"><strong>Capacity Equality:</strong> <span class="math">c(S, T) = |L ∩ T| + |R ∩ S| = |C^*|</span>.</li>
+                  <li class="fragment"><strong>Coverage:</strong> Because every <span class="math">L → R</span> arc has capacity <span class="math">+∞</span> and <span class="math">c(S, T) ≤ |L| &lt; ∞</span>, no edge <span class="math">(u, v) ∈ E</span> can cross from <span class="math">L ∩ S</span> to <span class="math">R ∩ T</span>; hence every edge has either <span class="math">u ∈ L ∩ T</span> or <span class="math">v ∈ R ∩ S</span>!</li>
+                  <li class="fragment"><strong>Capacity Equality:</strong> <span class="math">c(S, T) = |L ∩ T| + |R ∩ S| = |C<sup>*</sup>|</span>.</li>
                 </ul>
                 <div class="math-block">
-                  <span class="math">Max Matching  |M^*| = Min Cut  c(S, T) = Min Vertex Cover  |C^*|</span>
+                  <span class="math">Max Matching  |M<sup>*</sup>| = Min Cut  c(S, T) = Min Vertex Cover  |C<sup>*</sup>|</span>
                 </div>
               </div>
 
               <div class="insight-box">
                 <div class="box-title"><span>Hall's Marriage Condition</span></div>
-                <p>Hall's Marriage Theorem (<span class="math">|N(X)| ≥ |X| \ ∀ X ⊆ L</span>) is an immediate consequence: if condition holds, no cut can have capacity <span class="math">< |L|</span>, so max flow is <span class="math">|L|</span>!</p>
+                <p>Hall's Marriage Theorem (<span class="math">|N(X)| ≥ |X|, ∀ X ⊆ L</span>) is an immediate consequence: if the condition holds, no finite cut <span class="math">(S, T)</span> has capacity <span class="math">&lt; |L|</span>, so max flow is <span class="math">|L|</span>!</p>
               </div>
             </div>
           </div>
