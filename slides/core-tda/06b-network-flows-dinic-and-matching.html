@@ -54,7 +54,7 @@
             </div>
             <div class="meta-card">
               <h4>Reductions &amp; Duality</h4>
-              <p>König's Theorem (<span class="math">|M^*| = |C^*|</span>), Hall's Marriage Theorem, Menger's Disjoint Paths, and Project Selection.</p>
+              <p>König's Theorem (<span class="math">|M<sup>*</sup>| = |C<sup>*</sup>|</span>), Hall's Marriage Theorem, Menger's Disjoint Paths, and Project Selection.</p>
             </div>
             <div class="meta-card">
               <h4>Navigation &amp; Controls</h4>
@@ -139,7 +139,7 @@
                   Given residual network <span class="math">G<sub>f</sub> = (V, E<sub>f</sub>)</span>, run BFS from <span class="math">s</span> to compute:
                 </p>
                 <div class="math-display">
-                  level(v) = dist_{G_f}(s, v) ∀ v ∈ V
+                  level(v) = dist<sub>G_f</sub>(s, v) ∀ v ∈ V
                 </div>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem;">
                   If <span class="math">level(t) = ∞</span>, no augmenting path exists; algorithm terminates with maximum flow.
@@ -385,7 +385,7 @@
                   Between successive phases <span class="math">k</span> and <span class="math">k+1</span>, the shortest path distance in the residual network strictly increases:
                 </p>
                 <div class="math-display">
-                  dist_{G_{f^{(k+1)}}}(s, t) ≥ dist_{G_{f^{(k)}}}(s, t) + 1
+                  dist<sub>G<sub>f<sup>(k+1)</sup></sub></sub>(s, t) ≥ dist<sub>G<sub>f<sup>(k)</sup></sub></sub>(s, t) + 1
                 </div>
                 <div class="proof-box fragment" style="margin-top:0.4rem;">
                   <strong>Proof intuition:</strong> A new path in <span class="math">G<sub>f<sup>(k+1)</sub></sup></span> must use at least one newly created backward residual arc <span class="math">(v, u)</span> where <span class="math">level(v) = level(u) + 1</span>. Hence the path must step backwards before progressing, forcing its length to exceed the previous phase distance.
@@ -472,13 +472,13 @@
               <div class="theorem-box fragment">
                 <h4>Integrality Theorem &amp; Correctness</h4>
                 <p>
-                  Since all capacities are integers (<span class="math">1</span>), there exists an integral maximum flow <span class="math">f^*</span> where <span class="math">f^*(e) ∈ {0, 1}</span> for every edge <span class="math">e</span>.
+                  Since all capacities are integers (<span class="math">1</span>), there exists an integral maximum flow <span class="math">f<sup>*</sup></span> where <span class="math">f<sup>*</sup>(e) ∈ {0, 1}</span> for every edge <span class="math">e</span>.
                 </p>
                 <div class="proof-box" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Matching Guarantee:</strong>
                   For each <span class="math">u ∈ L</span>, <span class="math">∑<sub>v ∈ R</sub> f(u, v) = f(s, u) ≤ 1</span>.
                   For each <span class="math">v ∈ R</span>, <span class="math">∑<sub>u ∈ L</sub> f(u, v) = f(v, t) ≤ 1</span>.
-                  Thus, edges with <span class="math">f(u, v) = 1</span> form a valid matching <span class="math">M</span> with <span class="math">|M| = |f^*|</span>!
+                  Thus, edges with <span class="math">f(u, v) = 1</span> form a valid matching <span class="math">M</span> with <span class="math">|M| = |f<sup>*</sup>|</span>!
                 </div>
               </div>
               <div class="card fragment" style="margin-top:0.6rem; border-left: 3px solid #6366f1;">
@@ -653,7 +653,7 @@
               <div class="theorem-box fragment">
                 <h4>Sufficiency (<span class="math">⇐</span>) via Min-Cut</h4>
                 <p style="font-size:0.88rem;">
-                  Suppose no matching of size <span class="math">|L|</span> exists. Then maximum flow <span class="math">|f^*| < |L|</span>.
+                  Suppose no matching of size <span class="math">|L|</span> exists. Then maximum flow <span class="math">|f<sup>*</sup>| < |L|</span>.
                 </p>
                 <div class="proof-box" style="margin-top:0.4rem; font-size:0.85rem;">
                   <ol class="clean-list">
@@ -768,7 +768,7 @@
                   Each node <span class="math">v</span> has a <strong>demand</strong> <span class="math">d(v)</span>:
                 </p>
                 <div class="math-display">
-                  ∑_{e ∈ in(v)} f(e) - ∑_{e ∈ out(v)} f(e) = d(v)
+                  ∑<sub>e ∈ in(v)</sub> f(e) - ∑<sub>e ∈ out(v)</sub> f(e) = d(v)
                 </div>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem;">
                   <span class="math">d(v) > 0</span>: sink/demand; <span class="math">d(v) < 0</span>: source/supply; <span class="math">d(v) = 0</span>: transit.
@@ -784,18 +784,18 @@
                   </li>
                   <li class="fragment"><strong>2. Adjust Demands:</strong> By routing <span class="math">l(e)</span> initially, node balances shift:
                     <div class="math-display" style="margin:0.2rem 0;">
-                      d'(v) = d(v) + ∑_{e ∈ in(v)} l(e) - ∑_{e ∈ out(v)} l(e)
+                      d'(v) = d(v) + ∑<sub>e ∈ in(v)</sub> l(e) - ∑<sub>e ∈ out(v)</sub> l(e)
                     </div>
                   </li>
                   <li class="fragment"><strong>3. Attach Super-Source &amp; Super-Sink:</strong>
                     <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem; font-size:0.85rem;">
-                      <li>• If <span class="math">d'(v) < 0</span>: add edge <span class="math">(S^*, v)</span> with capacity <span class="math">-d'(v)</span> (supply).</li>
-                      <li>• If <span class="math">d'(v) > 0</span>: add edge <span class="math">(v, T^*)</span> with capacity <span class="math">d'(v)</span> (demand).</li>
+                      <li>• If <span class="math">d'(v) < 0</span>: add edge <span class="math">(S<sup>*</sup>, v)</span> with capacity <span class="math">-d'(v)</span> (supply).</li>
+                      <li>• If <span class="math">d'(v) > 0</span>: add edge <span class="math">(v, T<sup>*</sup>)</span> with capacity <span class="math">d'(v)</span> (demand).</li>
                     </ul>
                   </li>
                 </ol>
                 <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
-                  <strong>Feasibility Condition:</strong> A feasible circulation exists if and only if the maximum <span class="math">S^* → T^*</span> flow saturates all edges leaving <span class="math">S^*</span>.
+                  <strong>Feasibility Condition:</strong> A feasible circulation exists if and only if the maximum <span class="math">S<sup>*</sup> → T<sup>*</sup></span> flow saturates all edges leaving <span class="math">S<sup>*</sup></span>.
                 </div>
               </div>
             </div>
@@ -827,7 +827,7 @@
                   <li>• Each project has revenue or cost <span class="math">w(u) ∈ ℝ</span>.</li>
                   <li>• A set <span class="math">A ⊆ P</span> is <strong>closed</strong> if <span class="math">u ∈ A ∧ (u → v) ⇒ v ∈ A</span>.</li>
                   <li>• <strong>Goal:</strong> Select a closed subset <span class="math">A</span> maximizing total profit:
-                    <div class="math-display" style="margin:0.2rem 0;">max_{A  closed} ∑_{u ∈ A} w(u)</div>
+                    <div class="math-display" style="margin:0.2rem 0;">max<sub>A  closed</sub> ∑<sub>u ∈ A</sub> w(u)</div>
                   </li>
                 </ul>
               </div>
@@ -850,7 +850,7 @@
                   <strong>Duality Equivalence:</strong>
                   For any cut <span class="math">(S, T)</span> of finite capacity, <span class="math">A = S  ∖  {s}</span> must be a valid closed set (infinite arcs cannot cross the cut).
                   <div class="math-display" style="margin:0.3rem 0;">
-                    c(S, T) = ∑_{u ∈ P^+} w(u) - ∑_{u ∈ A} w(u)
+                    c(S, T) = ∑<sub>u ∈ P<sup>+</sup></sub> w(u) - ∑<sub>u ∈ A</sub> w(u)
                   </div>
                   <p style="margin-top:0.2rem;">
                     Hence, <strong>minimizing cut capacity <span class="math">c(S, T)</span> directly maximizes net profit</strong>!
@@ -958,7 +958,7 @@ class Dinic:
                 <strong>Question 1:</strong> In Dinic's algorithm on a unit bipartite matching network with <span class="math">V</span> vertices and <span class="math">E</span> edges, what is the maximum number of phases before termination, and what is the overall running time?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="O(V^2 E) is the bound for general capacity networks, not unit networks.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="O(V² E) is the bound for general capacity networks, not unit networks.">
                   <strong>A.</strong> <span class="math">O(V)</span> phases, running in <span class="math">O(V<sup>2</sup> E)</span> time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In unit bipartite networks, distances strictly increase by at least 1 each phase. After sqrt(V) phases, any remaining paths are vertex-disjoint, bounding remaining paths to at most sqrt(V). Total phases: O(sqrt(V)), yielding O(E sqrt(V)) total time (Hopcroft-Karp bound).">

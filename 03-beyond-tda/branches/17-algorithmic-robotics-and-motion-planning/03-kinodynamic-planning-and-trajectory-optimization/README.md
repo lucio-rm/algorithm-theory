@@ -81,7 +81,7 @@ Candidate $LSL$ is vastly superior to $RSR$ ($3.807 \ll 11.570$)!
 
 | Paradigm | State Space | BVP Solver Required | Obstacle Representation | Solution Character |
 | :--- | :--- | :--- | :--- | :--- |
-| **Geometric RRT\*** | Configuration $\mathcal{C}$ | Metric distance $\|\cdot\|_2$ | Explicit or black-box | Piecewise linear |
+| **Geometric RRT\*** | Configuration $\mathcal{C}$ | Metric distance $\lVert \cdot \rVert_2$ | Explicit or black-box | Piecewise linear |
 | **Kinodynamic RRT** | State space $X = \mathcal{C} \times \dot{\mathcal{C}}$ | Forward simulation $\Delta t$ | Black-box simulation | Dynamically feasible |
 | **Direct Transcription (NLP)** | Discrete grid $t_0, \dots, t_N$ | Numerical ODE collocation | Signed Distance Field (SDF) | Locally optimal smooth |
 | **CHOMP / TrajOpt** | Waypoint trajectory $\xi$ | Covariant gradient / SQP | Convexified collision penalties | Fast local convergence |

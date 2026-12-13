@@ -362,13 +362,13 @@
                 <p>If all capacities <span class="math">c(e)</span> are integers, then:</p>
                 <ul class="clean-list">
                   <li class="fragment">Every augmentation bottleneck <span class="math">Δ</span> is an integer <span class="math">≥ 1</span>.</li>
-                  <li class="fragment">The algorithm terminates in at most <span class="math">|f^*|</span> augmentations.</li>
-                  <li class="fragment">The maximum flow <span class="math">f^*</span> is strictly <strong>integer-valued</strong> on all arcs: <span class="math">f^*(e) ∈ ℤ<sub>≥ 0</sub></span>.</li>
+                  <li class="fragment">The algorithm terminates in at most <span class="math">|f<sup>*</sup>|</span> augmentations.</li>
+                  <li class="fragment">The maximum flow <span class="math">f<sup>*</sup></span> is strictly <strong>integer-valued</strong> on all arcs: <span class="math">f<sup>*</sup>(e) ∈ ℤ<sub>≥ 0</sub></span>.</li>
                 </ul>
               </div>
 
               <div class="counterexample-box">
-                <div class="box-title"><span>Integer Worst-Case Complexity: <span class="math">O(E · |f^*|)</span></span></div>
+                <div class="box-title"><span>Integer Worst-Case Complexity: <span class="math">O(E · |f<sup>*</sup>|)</span></span></div>
                 <p>On a 4-node diamond graph with capacities 1000 on outer arcs and 1 on the middle bridge, naive DFS can alternate across the bridge 2000 times, augmenting by 1 each time!</p>
               </div>
             </div>
@@ -624,8 +624,8 @@
                     <tr>
                       <td><strong>Ford-Fulkerson</strong></td>
                       <td>Arbitrary (DFS)</td>
-                      <td><span class="math">|f^*|</span> (Integral) / <span class="math">∞</span> (Irrational)</td>
-                      <td><span class="math">O(E · |f^*|)</span></td>
+                      <td><span class="math">|f<sup>*</sup>|</span> (Integral) / <span class="math">∞</span> (Irrational)</td>
+                      <td><span class="math">O(E · |f<sup>*</sup>|)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Fattest Path</strong></td>
@@ -656,7 +656,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain the historical breakthrough: Jack Edmonds and Richard Karp in 1972 showed that simply replacing DFS with BFS guarantees strongly polynomial time O(V E^2).
+            Explain the historical breakthrough: Jack Edmonds and Richard Karp in 1972 showed that simply replacing DFS with BFS guarantees strongly polynomial time O(V E<sup>2</sup>).
           </aside>
         </section>
 
@@ -726,7 +726,7 @@
                 <div class="box-title"><span>Integral Flow Theorem</span></div>
                 <p>If all capacities <span class="math">c(e)</span> are integers, then:</p>
                 <ul class="clean-list">
-                  <li>There exists a maximum flow <span class="math">f^*</span> such that <span class="math">f^*(e) ∈ ℤ</span> for all <span class="math">e ∈ E</span>.</li>
+                  <li>There exists a maximum flow <span class="math">f<sup>*</sup></span> such that <span class="math">f<sup>*</sup>(e) ∈ ℤ</span> for all <span class="math">e ∈ E</span>.</li>
                   <li>Every augmentation in Ford-Fulkerson increases flow by an integer <span class="math">Δ ≥ 1</span>.</li>
                   <li>The minimum cut <span class="math">(S, T)</span> can be found by standard reachability search in <span class="math">O(V + E)</span> time.</li>
                 </ul>
@@ -772,8 +772,8 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Algorithm: Find-Min-Cut</span></div>
                 <ol class="clean-list">
-                  <li>Run Edmonds-Karp to compute maximum flow <span class="math">f^*</span>.</li>
-                  <li>Build final residual graph <span class="math">G<sub>f^*</sub></span>.</li>
+                  <li>Run Edmonds-Karp to compute maximum flow <span class="math">f<sup>*</sup></span>.</li>
+                  <li>Build final residual graph <span class="math">G<sub>f<sup>*</sup></sub></span>.</li>
                   <li>Run BFS or DFS starting at <span class="math">s</span>, following only edges with <span class="math">c<sub>f</sub>(u, v) > 0</span>.</li>
                   <li>Let <span class="math">S</span> be the set of all visited vertices. Let <span class="math">T = V  ∖  S</span>.</li>
                   <li>The cut <span class="math">(S, T)</span> is a minimum <span class="math">s</span>-<span class="math">t</span> cut!</li>

@@ -121,7 +121,7 @@ Consider a 2-link linear network with capacities $c_0 = 10, c_1 = 10$ shared by 
 | $\mathcal{A} = (\Sigma, L, \preceq, \otimes, e_0, \phi)$ | Sobrinho routing algebra: signatures $\Sigma$, edge labels $L$, total preorder $\preceq$, extension $\otimes: L \times \Sigma \to \Sigma$, identity $e_0$, invalid signature $\phi$. |
 | $(G, 0, \mathcal{P}, \Lambda)$ | Griffin–Shepherd–Wilfong BGP Stable Paths Problem instance with destination $0$, permitted simple paths $\mathcal{P}_u$, and strict nodal rankings $\le_u$. |
 | $\Pi = (\vec{u}, \vec{Q}, \vec{R})$ | Dispute Wheel of size $k \ge 2$: pivot nodes $u_0, \dots, u_{k-1}$ where each $u_i$ prefers indirect path $R_i Q_{i+1}$ over direct path $Q_i$. |
-| $R \in \{0, 1\}^{|E| \times |\mathcal{F}|},\, c \in \mathbb{R}_{>0}^{|E|}$ | Routing incidence matrix ($R_{lr} = 1 \iff l \in r$) and link capacity vector. |
+| $R \in \{0, 1\}^{\lvert E \rvert \times \lvert \mathcal{F} \rvert},\, c \in \mathbb{R}_{>0}^{\lvert E \rvert}$ | Routing incidence matrix ($R_{lr} = 1 \iff l \in r$) and link capacity vector. |
 | $U_r(x_r) = w_r \ln x_r,\, \mu_l \ge 0$ | Weighted log utility function for proportional fairness and dual link shadow price (Lagrange multiplier). |
 | $\mathrm{BtlBw},\, \mathrm{RTprop},\, \mathrm{BDP}$ | Bottleneck link bandwidth, minimum two-way propagation RTT, and Bandwidth-Delay Product $\mathrm{BtlBw} \times \mathrm{RTprop}$. |
 | $T_{\text{FRT}},\, d_T(u, v) \ge d_G(u, v)$ | Dominating hierarchical tree metric with $\mathbb{E}[d_T(u, v)] \le O(\log n) d_G(u, v)$. |
@@ -213,9 +213,9 @@ $$\forall x \text{ feasible } (x \neq x^*):\qquad \sum_{r=1}^{|\mathcal{F}|} w_r
 
 | Algorithm / Protocol | Time / Convergence Complexity | Space / State Complexity | Optimality & Competitive Ratio |
 | :--- | :--- | :--- | :--- |
-| **Generalized Algebraic Dijkstra** | $O((|E| + |V|)\log |V| \cdot T_\otimes)$ | $O(|V| + |E|)$ | Optimal on all graphs $\iff$ left-isotonic + monotone |
-| **Path-Vector / Generalized Bellman–Ford / SPVP** | $O(|V|\cdot |E| \cdot T_\otimes)$ | $O(|V|)$ per destination | Converges on all graphs $\iff$ strictly monotone; optimal if also left-isotonic; SPVP safe if Dispute-Wheel-free (sufficient, not necessary) |
-| **BGP Stable Paths Decision (SPP)** | **NP-complete** (3SAT $\le_p$ SPP) | $O(|V|)$ path state | Polynomial under Gao–Rexford valley-free hierarchy |
+| **Generalized Algebraic Dijkstra** | $O((\lvert E \rvert + \lvert V \rvert)\log \lvert V \rvert \cdot T_\otimes)$ | $O(\lvert V \rvert + \lvert E \rvert)$ | Optimal on all graphs $\iff$ left-isotonic + monotone |
+| **Path-Vector / Generalized Bellman–Ford / SPVP** | $O(\lvert V \rvert\cdot \lvert E \rvert \cdot T_\otimes)$ | $O(\lvert V \rvert)$ per destination | Converges on all graphs $\iff$ strictly monotone; optimal if also left-isotonic; SPVP safe if Dispute-Wheel-free (sufficient, not necessary) |
+| **BGP Stable Paths Decision (SPP)** | **NP-complete** (3SAT $\le_p$ SPP) | $O(\lvert V \rvert)$ path state | Polynomial under Gao–Rexford valley-free hierarchy |
 | **Kelly Primal-Dual NUM** | $O(1/\varepsilon)$ gradient steps (exponential local Lyapunov decay) | $O(1)$ per link ($\mu_l$) & per flow ($x_r$) | Exact global optimum of $\sum w_r \ln x_r$ ($0$ central coordination) |
 | **Valiant Two-Phase Load Balancing** | $O(1)$ per-packet random relay choice | $O(1)$ stateless or $O(N)$ flow table | **$2$-competitive** on all hose-model permutation demands |
 | **Räcke Oblivious Routing (FRT + MWU)** | $\tilde{O}(m^2 n)$ preprocessing; $O(1)$ table lookup | $O(n^2 m)$ routing table | **$O(\log n)$-competitive** on all multicommodity demands |

@@ -327,7 +327,7 @@
             </div>
           </div>
           <aside class="notes">
-            Review the derivation of the target dimension: setting 2 exp(-k eps^2 / 8) = 1/n^2 immediately gives k >= 16 ln n / eps^2. Notice that k is completely oblivious to d, which revolutionized database indexing and computational geometry.
+            Review the derivation of the target dimension: setting 2 exp(-k eps<sup>2</sup> / 8) = 1/n<sup>2</sup> immediately gives k >= 16 ln n / eps<sup>2</sup>. Notice that k is completely oblivious to d, which revolutionized database indexing and computational geometry.
           </aside>
         </section>
 
@@ -440,7 +440,7 @@
                 <ul class="clean-list">
                   <li><strong>D (Random Sign Flips):</strong> Diagonal <span class="math">d &times; d</span> matrix with <span class="math">D<sub>ii</sub> &isin; {-1, +1}</span> chosen uniformly at random. Time: <span class="math">O(d)</span>.</li>
                   <li><strong>H (Normalized Walsh-Hadamard):</strong> <span class="math">d &times; d</span> orthogonal transform <span class="math">H<sub>2m</sub> = <span class="frac"><span class="num">1</span><span class="den">&radic;2</span></span> [[H<sub>m</sub>, H<sub>m</sub>], [H<sub>m</sub>, -H<sub>m</sub>]]</span>. Applied in <span class="math">O(d log d)</span> time via Fast Walsh-Hadamard (FWHT).</li>
-                  <li><strong>P (Sparse Gaussian):</strong> <span class="math">k &times; d</span> matrix with sparsity <span class="math">q = O((log<sup>2</sup> n) / d)</span>. Only <span class="math">q d = O(log^2 n)</span> non-zeros per row! Time: <span class="math">O(k log^2 n)</span>.</li>
+                  <li><strong>P (Sparse Gaussian):</strong> <span class="math">k &times; d</span> matrix with sparsity <span class="math">q = O((log<sup>2</sup> n) / d)</span>. Only <span class="math">q d = O(log<sup>2</sup> n)</span> non-zeros per row! Time: <span class="math">O(k log<sup>2</sup> n)</span>.</li>
                 </ul>
                 <div class="math-block">
                   Total Time per Vector: O(d log d + k log<sup>2</sup> n) &Lt; O(k &middot; d)
@@ -652,17 +652,17 @@
             <div class="stack">
               <div class="card">
                 <h3>[APP 1] Buy-at-Bulk Network Design</h3>
-                <p><strong>Problem:</strong> Given multi-commodity demand pairs <span class="math">(s_i, t_i)</span> with demand <span class="math">d_i</span>, install capacity on network edges to route all demands. Cost of buying capacity <span class="math">x_e</span> on edge <span class="math">e</span> is concave subadditive <span class="math">f(e, x_e)</span> (economies of scale: bulk discounts).</p>
+                <p><strong>Problem:</strong> Given multi-commodity demand pairs <span class="math">(s<sub>i</sub>, t<sub>i</sub>)</span> with demand <span class="math">d<sub>i</sub></span>, install capacity on network edges to route all demands. Cost of buying capacity <span class="math">x_e</span> on edge <span class="math">e</span> is concave subadditive <span class="math">f(e, x_e)</span> (economies of scale: bulk discounts).</p>
                 <ul>
                   <li><strong>General Graphs:</strong> Strongly NP-hard and APX-hard (combines Steiner Forest and Congestion).</li>
-                  <li><strong>On Trees:</strong> There is a UNIQUE simple path between <span class="math">s_i</span> and <span class="math">t_i</span>! Flow on every edge is completely determined by summing subtree demands. Dynamic programming finds the exact optimum in <span class="math">O(n)</span> time!</li>
+                  <li><strong>On Trees:</strong> There is a UNIQUE simple path between <span class="math">s<sub>i</sub></span> and <span class="math">t<sub>i</sub></span>! Flow on every edge is completely determined by summing subtree demands. Dynamic programming finds the exact optimum in <span class="math">O(n)</span> time!</li>
                   <li><strong>FRT Lifting:</strong> Yields an <span class="math">O(log n)</span>-approximation on arbitrary networks!</li>
                 </ul>
               </div>
 
               <div class="card">
                 <h3>[APP 2] Group Steiner Tree</h3>
-                <p>Given groups of vertices <span class="math">g_1, &hellip;, g_k &sube; V</span>, find a minimum-cost tree connecting at least one vertex from each group. Garg, Konjevod &amp; Ravi (1998) + FRT solves Group Steiner on HSTs via dynamic programming in polylogarithmic time, lifting to an <span class="math">O(log<sup>2</sup> n log k)</span> approximation on general graphs.</p>
+                <p>Given groups of vertices <span class="math">g<sub>1</sub>, &hellip;, g<sub>k</sub> &sube; V</span>, find a minimum-cost tree connecting at least one vertex from each group. Garg, Konjevod &amp; Ravi (1998) + FRT solves Group Steiner on HSTs via dynamic programming in polylogarithmic time, lifting to an <span class="math">O(log<sup>2</sup> n log k)</span> approximation on general graphs.</p>
               </div>
             </div>
 
@@ -818,7 +818,7 @@
 
               <div class="invariant-box">
                 <div class="box-title"><span>[ORTHOGONAL] Independent Gaussian vs. Haar Measure</span></div>
-                <p>In practice, one can generate orthogonal columns via Gram-Schmidt (Haar measure over Stiefel manifold). However, by high-dimensional concentration of measure, independent Gaussians are already near-orthogonal with probability <span class="math">1 - 2^{-O(d)}</span>.</p>
+                <p>In practice, one can generate orthogonal columns via Gram-Schmidt (Haar measure over Stiefel manifold). However, by high-dimensional concentration of measure, independent Gaussians are already near-orthogonal with probability <span class="math">1 - 2<sup>-O(d)</sup></span>.</p>
               </div>
             </div>
           </div>
@@ -1067,7 +1067,7 @@
             <div class="stack">
               <div class="insight-box">
                 <div class="box-title"><span>[OPEN 1] The GNRS Conjecture (Gupta et al. 2004)</span></div>
-                <p>Can every planar graph (or <span class="math">K_r</span>-minor-free graph) metric be embedded into <span class="math">&ell;<sub>1</sub></span> with <strong>constant <span class="math">O(1)</span> distortion</strong>? Currently bounded by <span class="math">O(&radic;(log n))</span>. Settling this is one of the premier open problems in metric geometry!</p>
+                <p>Can every planar graph (or <span class="math">K<sub>r</sub></span>-minor-free graph) metric be embedded into <span class="math">&ell;<sub>1</sub></span> with <strong>constant <span class="math">O(1)</span> distortion</strong>? Currently bounded by <span class="math">O(&radic;(log n))</span>. Settling this is one of the premier open problems in metric geometry!</p>
               </div>
 
               <div class="insight-box">

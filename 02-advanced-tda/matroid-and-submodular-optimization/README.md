@@ -212,9 +212,9 @@ Consider a partition matroid on $E = \{a_1, a_2, b_1, b_2\}$ with two parts $P_1
 | Problem / Algorithm | Objective & Constraint | Approximation / Exactness | Time / Oracle Complexity | Space Complexity |
 | :--- | :--- | :--- | :--- | :--- |
 | **Rado–Edmonds Greedy** | Modular $\max_{S \in \mathcal{I}} w(S)$ | **Exact ($1$)** | $O(n \log n + n \cdot T_{\text{ind}})$ | $O(n)$ |
-| **Matroid Intersection** (Edmonds 1970; Cunningham 1986) | Cardinality $\max |I|$, $I \in \mathcal{I}_1 \cap \mathcal{I}_2$ | **Exact ($1$)** | $O(r^{1.5} n \cdot T_{\text{ind}})$ (Cunningham)<br>$\tilde{O}(n r \cdot T_{\text{ind}})$ (Blikstad 2021) | $O(n + r^2)$ |
-| **Nemhauser–Wolsey Greedy** | Monotone Submodular, $\|S\| \le k$ | **$1 - 1/e \approx 0.6321$** (Tight) | $O(n k \cdot T_{\text{val}})$ | $O(n)$ |
-| **Stochastic Greedy** (Mirzasoleiman et al. 2015) | Monotone Submodular, $\|S\| \le k$ | **$1 - 1/e - \epsilon$** (in expectation) | $O\big(n \log(1/\epsilon) \cdot T_{\text{val}}\big)$ | $O(n)$ |
+| **Matroid Intersection** (Edmonds 1970; Cunningham 1986) | Cardinality $\max \lvert I \rvert$, $I \in \mathcal{I}_1 \cap \mathcal{I}_2$ | **Exact ($1$)** | $O(r^{1.5} n \cdot T_{\text{ind}})$ (Cunningham)<br>$\tilde{O}(n r \cdot T_{\text{ind}})$ (Blikstad 2021) | $O(n + r^2)$ |
+| **Nemhauser–Wolsey Greedy** | Monotone Submodular, $\lVert S \rVert \le k$ | **$1 - 1/e \approx 0.6321$** (Tight) | $O(n k \cdot T_{\text{val}})$ | $O(n)$ |
+| **Stochastic Greedy** (Mirzasoleiman et al. 2015) | Monotone Submodular, $\lVert S \rVert \le k$ | **$1 - 1/e - \epsilon$** (in expectation) | $O\big(n \log(1/\epsilon) \cdot T_{\text{val}}\big)$ | $O(n)$ |
 | **Discrete Greedy on Matroid** (Fisher et al. 1978) | Monotone Submodular, $S \in \mathcal{I}$ | **$1/2 = 0.5$** (Tight) | $O(n^2 (T_{\text{val}} + T_{\text{ind}}))$ | $O(n)$ |
 | **Continuous Greedy + Pipage/Swap Rounding** (Calinescu et al. 2011) | Monotone Submodular, $S \in \mathcal{I}$ | **$1 - 1/e - o(1)$** (Tight) | $\tilde{O}(n^8)$ classic; $\tilde{O}(n r \epsilon^{-3})$ accelerated (Badanidiyuru & Vondrák 2014) | $O(n)$ |
 

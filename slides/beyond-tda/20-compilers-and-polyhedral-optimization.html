@@ -217,7 +217,7 @@
             </div>
           </div>
           <aside class="notes">
-            Trace step 2 carefully in the table: if step 1 had destructively overwritten a*2 with a&lt;&lt;1, rule 2 ((x*y)/z -&gt; x*(y/z)) would never have matched! Because E-graphs retain both e-nodes inside E-class c_3, rule 2 fires on the next iteration and collapses the entire expression to a.
+            Trace step 2 carefully in the table: if step 1 had destructively overwritten a*2 with a&lt;&lt;1, rule 2 ((x*y)/z -&gt; x*(y/z)) would never have matched! Because E-graphs retain both e-nodes inside E-class c<sub>3</sub>, rule 2 fires on the next iteration and collapses the entire expression to a.
           </aside>
         </section>
 
@@ -301,7 +301,7 @@
             </div>
           </div>
           <aside class="notes">
-            Notice how the Affine Farkas Lemma eliminates the universal quantifier &forall;x &isin; D: because D is defined by linear inequalities Ax + b &ge; 0, we equate the polynomial coefficients of x on both sides of psi(x) = lambda_0 + lambda^T(Ax + b), turning an infinite constraint set into a finite linear program.
+            Notice how the Affine Farkas Lemma eliminates the universal quantifier &forall;x &isin; D: because D is defined by linear inequalities Ax + b &ge; 0, we equate the polynomial coefficients of x on both sides of psi(x) = &lambda;<sub>0</sub> + lambda<sup>T</sup>(Ax + b), turning an infinite constraint set into a finite linear program.
           </aside>
         </section>
 
@@ -634,7 +634,7 @@
             </div>
           </div>
           <aside class="notes">
-            Walk through the 3 boxes on the right of Figure 20.5: because the identity holds identically for all x in R^d, we equate the linear coefficients of i and j and the scalar constant term. That immediately eliminates the loop variables (i, j) and yields a finite linear program over the schedule coefficients (u, w) and Farkas multipliers lambda &ge; 0!
+            Walk through the 3 boxes on the right of Figure 20.5: because the identity holds identically for all x in R<sup>d</sup>, we equate the linear coefficients of i and j and the scalar constant term. That immediately eliminates the loop variables (i, j) and yields a finite linear program over the schedule coefficients (u, w) and Farkas multipliers lambda &ge; 0!
           </aside>
         </section>
 
@@ -863,7 +863,7 @@
 # Exact rational Affine Farkas certificate verifier (fractions.Fraction):
 def verify_farkas_certificate(C, d, g, g0, lam, lam0) -> bool:
     # Verifies g == C^T lam and g0 == lam0 + d^T lam with lam >= 0, lam0 >= 0
-    if lam0 < 0 or any(v < 0 for v in lam):
+    if lam0 &lt; 0 or any(v &lt; 0 for v in lam):
         return False
     m, n = len(C), len(g)
     for j in range(n):

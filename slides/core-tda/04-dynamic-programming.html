@@ -659,7 +659,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <div class="box-title"><span>Structural Definition of the Pyramid Digraph</span></div>
                 <p>A <span class="math">k</span>-level triangular pyramid digraph <span class="math">G = (V, E)</span> is stratified into <span class="math">k</span> horizontal triangular lattices <span class="math">V = ⋃<sub>r=1</sub><sup>k</sup> L<sub>r</sub></span>:</p>
                 <div class="math-block">
-                  <span class="math">|L<sub>r</sub>| = <span class="frac"><span class="num">r(r + 1)</span><span class="den">2</span></span>, N = |V| = ∑_{r=1}^k |L<sub>r</sub>| = <span class="frac"><span class="num">k(k + 1)(k + 2)</span><span class="den">6</span></span></span>
+                  <span class="math">|L<sub>r</sub>| = <span class="frac"><span class="num">r(r + 1)</span><span class="den">2</span></span>, N = |V| = ∑<sub>r=1</sub>^k |L<sub>r</sub>| = <span class="frac"><span class="num">k(k + 1)(k + 2)</span><span class="den">6</span></span></span>
                 </div>
               </div>
               <div class="invariant-box">
@@ -673,7 +673,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
             </div>
           </div>
           <aside class="notes">
-            This is our signature multi-slide case study. At first glance, a student sees directed cycles inside every triangular layer L_r and fears that Dynamic Programming is impossible or requires exponential time O(N!). Point out the crucial structural insight: inter-layer edges only go strictly downward from L_r to L_{r+1}, so the quotient graph over layers is a clean 1D DAG.
+            This is our signature multi-slide case study. At first glance, a student sees directed cycles inside every triangular layer L<sub>r</sub> and fears that Dynamic Programming is impossible or requires exponential time O(N!). Point out the crucial structural insight: inter-layer edges only go strictly downward from L<sub>r</sub> to L<sub>r+1</sub>, so the quotient graph over layers is a clean 1D DAG.
           </aside>
         </section>
 
@@ -693,7 +693,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <p>To find the minimum-cost apex-to-base path (allowing at most one simple intra-layer traversal of cost <span class="math">δ<sub>r</sub>(u, v)</span> per layer <span class="math">L<sub>r</sub></span>):</p>
                 <div class="math-block">
                   <span class="math">DP<sub>in</sub>[r][u] = min<sub>p ∈ Pred</sub><sub>r-1</sub>(u) {  DP<sub>out</sub>[r-1][p] + w<sub>down</sub>(p, u)  }</span><br/>
-                  <span class="math">DP<sub>out</sub>[r][v] = min<sub>u ∈ L_r</sub> {  DP<sub>in</sub>[r][u] + δ<sub>r</sub>(u, v) + c<sub>cycle</sub>(L<sub>r</sub>  ∖  P<sub>u → v</sub>)  }</span>
+                  <span class="math">DP<sub>out</sub>[r][v] = min<sub>u ∈ L<sub>r</sub></sub> {  DP<sub>in</sub>[r][u] + δ<sub>r</sub>(u, v) + c<sub>cycle</sub>(L<sub>r</sub>  ∖  P<sub>u → v</sub>)  }</span>
                 </div>
               </div>
               <div class="proof-box">
@@ -706,7 +706,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
             </div>
             <div class="stack">
               <pre class="code-block"><code class="language-python">def solve_pyramid_dp(k: int, w_down: dict, w_intra: dict) -> float:
-    # Layer r has nodes (i, j) with i >= 0, j >= 0, i + j < r
+    # Layer r has nodes (i, j) with i >= 0, j >= 0, i + j &lt; r
     dp_out = {(0, 0): 0.0}  # Base case at apex L_1
     for r in range(2, k + 1):
         nodes_r = [(i, j) for i in range(r) for j in range(r - i)]
@@ -733,7 +733,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
             </div>
           </div>
           <aside class="notes">
-            Walk through the two-phase recurrence in the code: Phase 1 crosses the DAG cut from layer r-1 to layer r in O(|L_r|) time (at most 3 parents per node). Phase 2 relaxes intra-layer edges across L_r until convergence (up to |L_r|-1 Bellman-Ford rounds or Dijkstra when intra-layer weights are non-negative), guaranteeing exact shortest paths even for detours spanning >= 3 triangles!
+            Walk through the two-phase recurrence in the code: Phase 1 crosses the DAG cut from layer r-1 to layer r in O(|L<sub>r</sub>|) time (at most 3 parents per node). Phase 2 relaxes intra-layer edges across L<sub>r</sub> until convergence (up to |L<sub>r</sub>|-1 Bellman-Ford rounds or Dijkstra when intra-layer weights are non-negative), guaranteeing exact shortest paths even for detours spanning >= 3 triangles!
           </aside>
         </section>
 
@@ -760,7 +760,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <div class="box-title"><span>2. Hirschberg's Divide &amp; Conquer + DP (1975)</span></div>
                 <p>Run space-efficient forward DP from <span class="math">(0,0)</span> to middle row <span class="math">m/2</span>, and backward DP from <span class="math">(m,n)</span> to row <span class="math">m/2</span>. Find split column <span class="math">j*</span> minimizing:</p>
                 <div class="math-block">
-                  <span class="math">j^* = arg min<sub>0 ≤ j ≤ n</sub> {  DP<sub>fwd</sub>[m/2][j] + DP<sub>bwd</sub>[m/2][j]  }</span>
+                  <span class="math">j<sup>*</sup> = arg min<sub>0 ≤ j ≤ n</sub> {  DP<sub>fwd</sub>[m/2][j] + DP<sub>bwd</sub>[m/2][j]  }</span>
                 </div>
               </div>
             </div>
@@ -788,12 +788,12 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
               </div>
               <div class="proof-box">
                 <div class="box-title"><span>Geometric Series Runtime Proof</span></div>
-                <p>The two subproblems have areas <span class="math">(m / 2) j^*</span> and <span class="math">(m / 2)(n - j^*)</span>, summing to <span class="math">(1 / 2)mn</span>! Thus <span class="math">T(m, n) = ∑<sub>d=0</sub><sup>log m</sup> (mn / 2<sup>d</sup>) = 2mn = Θ(mn)</span> time and <span class="math">Θ(min(m, n))</span> space. <span class="qed">∎</span></p>
+                <p>The two subproblems have areas <span class="math">(m / 2) j<sup>*</sup></span> and <span class="math">(m / 2)(n - j<sup>*</sup>)</span>, summing to <span class="math">(1 / 2)mn</span>! Thus <span class="math">T(m, n) = ∑<sub>d=0</sub><sup>log m</sup> (mn / 2<sup>d</sup>) = 2mn = Θ(mn)</span> time and <span class="math">Θ(min(m, n))</span> space. <span class="qed">∎</span></p>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Hirschberg's algorithm is one of the most elegant syntheses of Divide &amp; Conquer and Dynamic Programming in computer science. In genomics, aligning two chromosomes of length 10^5 would require 40 GB for an O(mn) table, whereas Hirschberg uses less than 1 MB with only a 2x runtime factor!
+            Hirschberg's algorithm is one of the most elegant syntheses of Divide &amp; Conquer and Dynamic Programming in computer science. In genomics, aligning two chromosomes of length 10<sup>5</sup> would require 40 GB for an O(mn) table, whereas Hirschberg uses less than 1 MB with only a 2x runtime factor!
           </aside>
         </section>
 
@@ -848,7 +848,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                     <td><strong>Bellman-Ford Shortest Paths</strong></td>
                     <td>Edge budget <span class="math">i</span>, node <span class="math">v</span></td>
                     <td><span class="math">Θ(V²)</span></td>
-                    <td><span class="math">Θ(deg^-(v))</span></td>
+                    <td><span class="math">Θ(deg<sup>-</sup>(v))</span></td>
                     <td><span class="math">Θ(VE)</span></td>
                     <td><span class="math">Θ(V)</span></td>
                   </tr>
@@ -889,7 +889,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
             </div>
           </div>
           <aside class="notes">
-            Use this table as a master reference sheet. Point out the last row: in the Stratified Pyramid Digraph, rolling arrays across layers L_{r-1} and L_r reduce space from Θ(k^3) = Θ(N) down to the size of the largest single layer |L_k| = Θ(k^2) = Θ(N^{2/3}).
+            Use this table as a master reference sheet. Point out the last row: in the Stratified Pyramid Digraph, rolling arrays across layers L<sub>r-1</sub> and L<sub>r</sub> reduce space from Θ(k<sup>3</sup>) = Θ(N) down to the size of the largest single layer |L<sub>k</sub>| = Θ(k<sup>2</sup>) = Θ(N<sup>2/3</sup>).
           </aside>
         </section>
 
@@ -917,7 +917,7 @@ def weighted_intervals(intervals: list[tuple[int, int, int]]) -> int:
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="0/1 Knapsack is NP-complete (specifically, weakly NP-complete).">
                   <strong>C.</strong> Because 0/1 Knapsack is actually in <span class="math">P</span> and is not NP-hard.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Rolling arrays reduce space to O(W), which is still 2^50 words of memory and does not reduce the O(nW) time.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Rolling arrays reduce space to O(W), which is still 2⁵⁰ words of memory and does not reduce the O(nW) time.">
                   <strong>D.</strong> Because only space is exponential; rolling arrays reduce the runtime to <span class="math">O(n log W)</span>.
                 </button>
               </div>

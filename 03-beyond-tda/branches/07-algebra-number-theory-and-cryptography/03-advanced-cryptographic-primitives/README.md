@@ -20,7 +20,7 @@ Meanwhile, **Algebraic Circuit Complexity ($\mathbf{VP}$ vs. $\mathbf{VNP}$)** s
 | :--- | :--- |
 | $(\text{KeyGen}, \text{Enc}, \text{Dec}, \text{Eval})$ | Homomorphic encryption tuple with public evaluation key $\text{evk}$ and circuit $C$. |
 | $\text{SWHE}, \text{FHE}$ | Somewhat Homomorphic (bounded circuit depth) vs. Fully Homomorphic (unbounded depth). |
-| $e_1, e_2 \in \mathbb{Z}$ | Ciphertext noise terms ($|e_i| \le B$) masking the secret key in LWE/RLWE ciphertexts. |
+| $e_1, e_2 \in \mathbb{Z}$ | Ciphertext noise terms ($\lvert e_i \rvert \le B$) masking the secret key in LWE/RLWE ciphertexts. |
 | $\mathbf{VP}$ | Family of polynomial sequences $(f_n)$ of $\operatorname{poly}(n)$ degree computable by $\operatorname{poly}(n)$-size $\{+,\times\}$ circuits. |
 | $\mathbf{VNP}$ | Family $(g_n(x))$ expressible as $\sum_{w \in \{0,1\}^{m(n)}} f_n(x, w)$ for some $(f_n) \in \mathbf{VP}$. |
 | $\det(X),\, \operatorname{perm}(X)$ | Matrix determinant $\sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_i X_{i,\sigma(i)}$ vs. permanent $\sum_{\sigma \in S_n} \prod_i X_{i,\sigma(i)}$. |

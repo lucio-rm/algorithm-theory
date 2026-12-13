@@ -50,7 +50,7 @@
             </div>
             <div class="meta-card">
               <h4>Pruning Invariants</h4>
-              <p>Feasibility Pruning (Dead-End Detection) vs. Optimality Pruning (<span class="math">UB(u) ≤ z^*</span>)</p>
+              <p>Feasibility Pruning (Dead-End Detection) vs. Optimality Pruning (<span class="math">UB(u) ≤ z<sup>*</sup></span>)</p>
             </div>
             <div class="meta-card">
               <h4>Canonical Problems</h4>
@@ -121,7 +121,7 @@
                   <tr>
                     <td><strong>Branch-and-Bound</strong></td>
                     <td>Implicit Tree (DFS / Best-First)</td>
-                    <td>Dual Bound vs. Incumbent (<span class="math">UB ≤ z^*</span>)</td>
+                    <td>Dual Bound vs. Incumbent (<span class="math">UB ≤ z<sup>*</sup></span>)</td>
                     <td>Combinatorial Optimization (Knapsack, TSP, ILP)</td>
                     <td><span class="math">O(b<sup>d</sup>)</span> pruned</td>
                   </tr>
@@ -449,10 +449,10 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Branching Rule for Independent Set</span></div>
                 <p>Given graph <span class="math">G = (V, E)</span>, find largest <span class="math">I ⊆ V</span> with no adjacent vertices.</p>
-                <p>Select vertex <span class="math">v ∈ V</span> with maximum degree <span class="math">d = deg(v)</span>. In any independent set <span class="math">I^*</span>, either:</p>
+                <p>Select vertex <span class="math">v ∈ V</span> with maximum degree <span class="math">d = deg(v)</span>. In any independent set <span class="math">I<sup>*</sup></span>, either:</p>
                 <ol class="clean-list">
-                  <li><strong>Case 1 (<span class="math">v ∉ I^*</span>):</strong> Subproblem is <span class="math">G  ∖  {v}</span>. Graph size reduces by 1.</li>
-                  <li><strong>Case 2 (<span class="math">v ∈ I^*</span>):</strong> None of <span class="math">N(v)</span> can be in <span class="math">I^*</span>! Subproblem is <span class="math">G  ∖  ({v} ∪ N(v))</span>. Graph size reduces by <span class="math">1 + deg(v)</span>.</li>
+                  <li><strong>Case 1 (<span class="math">v ∉ I<sup>*</sup></span>):</strong> Subproblem is <span class="math">G  ∖  {v}</span>. Graph size reduces by 1.</li>
+                  <li><strong>Case 2 (<span class="math">v ∈ I<sup>*</sup></span>):</strong> None of <span class="math">N(v)</span> can be in <span class="math">I<sup>*</sup></span>! Subproblem is <span class="math">G  ∖  ({v} ∪ N(v))</span>. Graph size reduces by <span class="math">1 + deg(v)</span>.</li>
                 </ol>
                 <div class="math-block">
                   <span class="math">α(G) = max(α(G  ∖  {v}),   1 + α(G  ∖  ({v} ∪ N(v))))</span>
@@ -514,9 +514,9 @@
                     </div>
                   </li>
                   <li class="fragment">
-                    <strong>3. Fathom (Prune):</strong> Maintain global <strong>incumbent value</strong> <span class="math">z^*</span> (value of best feasible solution discovered so far). Discard <span class="math">S<sub>i</sub></span> if:
+                    <strong>3. Fathom (Prune):</strong> Maintain global <strong>incumbent value</strong> <span class="math">z<sup>*</sup></span> (value of best feasible solution discovered so far). Discard <span class="math">S<sub>i</sub></span> if:
                     <div class="math-block">
-                      <span class="math">UB(S<sub>i</sub>) ≤ z^*</span>
+                      <span class="math">UB(S<sub>i</sub>) ≤ z<sup>*</sup></span>
                     </div>
                   </li>
                 </ol>
@@ -534,8 +534,8 @@
                 <p>A subproblem node <span class="math">u</span> is fathomed (terminated) under exactly three conditions:</p>
                 <ul class="clean-list">
                   <li class="fragment"><strong>Condition 1 (Infeasibility):</strong> <span class="math">S<sub>u</sub></span> contains no feasible solutions (e.g., knapsack weight capacity exceeded).</li>
-                  <li class="fragment"><strong>Condition 2 (Optimality / Bound):</strong> <span class="math">UB(S<sub>u</sub>) ≤ z^*</span>. The theoretical ceiling of this branch cannot exceed our existing incumbent.</li>
-                  <li class="fragment"><strong>Condition 3 (Integrality / Natural Feasibility):</strong> The relaxation solution for <span class="math">S<sub>u</sub></span> is integer-feasible! If <span class="math">f(x<sub>relax</sub>) > z^*</span>, update incumbent <span class="math">z^* ← f(x<sub>relax</sub>)</span> and terminate <span class="math">u</span>.</li>
+                  <li class="fragment"><strong>Condition 2 (Optimality / Bound):</strong> <span class="math">UB(S<sub>u</sub>) ≤ z<sup>*</sup></span>. The theoretical ceiling of this branch cannot exceed our existing incumbent.</li>
+                  <li class="fragment"><strong>Condition 3 (Integrality / Natural Feasibility):</strong> The relaxation solution for <span class="math">S<sub>u</sub></span> is integer-feasible! If <span class="math">f(x<sub>relax</sub>) > z<sup>*</sup></span>, update incumbent <span class="math">z<sup>*</sup> ← f(x<sub>relax</sub>)</span> and terminate <span class="math">u</span>.</li>
                 </ul>
               </div>
 
@@ -575,22 +575,22 @@
                   <tr>
                     <td><strong>Decision Metric</strong></td>
                     <td>Boolean constraint satisfaction <span class="math">P(x<sub>k</sub>) ∈ {0, 1}</span></td>
-                    <td>Dual bound comparison <span class="math">UB(u) ≤ z^*</span></td>
+                    <td>Dual bound comparison <span class="math">UB(u) ≤ z<sup>*</sup></span></td>
                   </tr>
                   <tr>
                     <td><strong>Information Scope</strong></td>
                     <td>Local: only depends on partial vector <span class="math">x<sub>k</sub></span></td>
-                    <td>Global: depends on best incumbent <span class="math">z^*</span> found across <em>all</em> explored subtrees</td>
+                    <td>Global: depends on best incumbent <span class="math">z<sup>*</sup></span> found across <em>all</em> explored subtrees</td>
                   </tr>
                   <tr>
                     <td><strong>Dynamism</strong></td>
                     <td>Static: a partial assignment is illegal regardless of discovery order</td>
-                    <td>Dynamic: a node might survive early on, but gets pruned later once <span class="math">z^*</span> increases!</td>
+                    <td>Dynamic: a node might survive early on, but gets pruned later once <span class="math">z<sup>*</sup></span> increases!</td>
                   </tr>
                   <tr>
                     <td><strong>Search Order Impact</strong></td>
                     <td>Changes time to find <em>first</em> solution; tree size identical if finding <em>all</em> solutions</td>
-                    <td>Massive impact! Finding a great incumbent early raises <span class="math">z^*</span> and prunes vast future subtrees</td>
+                    <td>Massive impact! Finding a great incumbent early raises <span class="math">z<sup>*</sup></span> and prunes vast future subtrees</td>
                   </tr>
                   <tr>
                     <td><strong>Bounding Tool</strong></td>
@@ -604,7 +604,7 @@
             <div class="grid-2">
               <div class="insight-box">
                 <div class="box-title"><span>Why Incumbent Quality Dominates B&amp;B</span></div>
-                <p>In Branch-and-Bound, running a fast greedy heuristic at the root to seed <span class="math">z^*</span> with a high-quality initial feasible solution can prune 90% of the tree from the very first minute of search!</p>
+                <p>In Branch-and-Bound, running a fast greedy heuristic at the root to seed <span class="math">z<sup>*</sup></span> with a high-quality initial feasible solution can prune 90% of the tree from the very first minute of search!</p>
               </div>
 
               <div class="counterexample-box">
@@ -661,8 +661,8 @@
                   <li>Item 4: <span class="math">v<sub>4</sub> = 12, w<sub>4</sub> = 4 ⇒ ratio  3</span></li>
                 </ul>
                 <p><strong>Root Bound:</strong> Take item 1 (<span class="math">w=4</span>, rem <span class="math">W=6</span>). Take item 2 (<span class="math">w=6</span>, rem <span class="math">W=0</span>). All integer!</p>
-                <p><span class="math">UB(root) = 40 + 42 = 82</span>. This is integer feasible, so <span class="math">z^* = 82</span> immediately!</p>
-                <p>Every other branch with <span class="math">x<sub>1</sub> = 0</span> has <span class="math">UB ≤ 42 + (4 / 5)(25) = 62 ≤ z^*</span>. <strong>Pruned at depth 1!</strong></p>
+                <p><span class="math">UB(root) = 40 + 42 = 82</span>. This is integer feasible, so <span class="math">z<sup>*</sup> = 82</span> immediately!</p>
+                <p>Every other branch with <span class="math">x<sub>1</sub> = 0</span> has <span class="math">UB ≤ 42 + (4 / 5)(25) = 62 ≤ z<sup>*</sup></span>. <strong>Pruned at depth 1!</strong></p>
               </div>
 
               <div class="insight-box">
@@ -672,7 +672,7 @@
             </div>
           </div>
           <aside class="notes">
-            Walk through this numerical example slowly. Because items were presorted by efficiency ratio, the root relaxation gave 82 with exact integer values. Any branch forcing x_1=0 cannot possibly achieve more than 62. The entire left half of the tree is pruned instantly.
+            Walk through this numerical example slowly. Because items were presorted by efficiency ratio, the root relaxation gave 82 with exact integer values. Any branch forcing x<sub>1</sub>=0 cannot possibly achieve more than 62. The entire left half of the tree is pruned instantly.
           </aside>
         </section>
 
@@ -685,7 +685,7 @@
               <span class="slide-tag">Visualizing Optimization Search</span>
               <h2>Knapsack B&amp;B Tree &amp; Incumbent Fathoming</h2>
             </div>
-            <span class="slide-KeyTakeaway">Subtrees whose fractional bound falls below incumbent <span class="math">z^*</span> are terminated</span>
+            <span class="slide-KeyTakeaway">Subtrees whose fractional bound falls below incumbent <span class="math">z<sup>*</sup></span> are terminated</span>
           </div>
           <div class="slide-body col-60-40">
             <div class="diagram-card">
@@ -735,7 +735,7 @@
                 <text x="250" y="249" fill="var(--accent-rose)" font-size="9" font-weight="bold" text-anchor="middle">PRUNED: UB ≤ 82</text>
               </svg>
               <div class="diagram-caption">
-                Branch-and-Bound tree. Left branch finds incumbent <span class="math">z^* = 82</span>. Sibling branches calculate <span class="math">UB ≤ 65</span> and <span class="math">UB ≤ 62</span>; both fall below <span class="math">82</span> and are immediately fathomed.
+                Branch-and-Bound tree. Left branch finds incumbent <span class="math">z<sup>*</sup> = 82</span>. Sibling branches calculate <span class="math">UB ≤ 65</span> and <span class="math">UB ≤ 62</span>; both fall below <span class="math">82</span> and are immediately fathomed.
               </div>
             </div>
 
@@ -752,7 +752,7 @@
             </div>
           </div>
           <aside class="notes">
-            Emphasize the certificate of optimality: you do not need to check the remaining 13 leaves of the 2^4 tree because Dantzig's LP bound rigorously proves that no combination inside those subtrees can reach 82.
+            Emphasize the certificate of optimality: you do not need to check the remaining 13 leaves of the 2<sup>4</sup> tree because Dantzig's LP bound rigorously proves that no combination inside those subtrees can reach 82.
           </aside>
         </section>
 
@@ -773,7 +773,7 @@
                 <div class="box-title"><span>1. Depth-First Search (DFS)</span></div>
                 <p><strong>Queue Structure:</strong> LIFO Stack (recursion).</p>
                 <p><strong>Memory:</strong> <span class="math">O(d)</span> where <span class="math">d ≤ n</span> is tree depth. Ultra-compact.</p>
-                <p><strong>Advantage:</strong> Finds complete feasible solutions quickly, establishing an early incumbent <span class="math">z^*</span> to enable pruning.</p>
+                <p><strong>Advantage:</strong> Finds complete feasible solutions quickly, establishing an early incumbent <span class="math">z<sup>*</sup></span> to enable pruning.</p>
                 <p><strong>Disadvantage:</strong> Can dive deep into unpromising subtrees if bound is loose.</p>
               </div>
 
@@ -920,7 +920,7 @@
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> In a maximization Branch-and-Bound problem, our best known feasible solution (incumbent) has objective value <span class="math">z^* = 150</span>. We evaluate an active node <span class="math">u</span> and its continuous LP relaxation gives an optimal value of <span class="math">148.5</span>. What should the algorithm do?
+                <strong>Question 1:</strong> In a maximization Branch-and-Bound problem, our best known feasible solution (incumbent) has objective value <span class="math">z<sup>*</sup> = 150</span>. We evaluate an active node <span class="math">u</span> and its continuous LP relaxation gives an optimal value of <span class="math">148.5</span>. What should the algorithm do?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because LP relaxation is an admissible upper bound, no integer solution in u's subtree can exceed 148.5. Since 148.5 &le; 150, the node is fathomed (pruned) immediately!">
@@ -930,7 +930,7 @@
                   <strong>B.</strong> Round <span class="math">148.5</span> down to <span class="math">148</span> and branch on the most fractional variable.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incumbent z* is the value of the best feasible solution; it only updates when a better feasible solution (> 150) is discovered.">
-                  <strong>C.</strong> Update the incumbent to <span class="math">z^* = 148.5</span>.
+                  <strong>C.</strong> Update the incumbent to <span class="math">z<sup>*</sup> = 148.5</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Switching to DFS will not change the mathematical fact that all solutions in this subtree are &le; 148.5.">
                   <strong>D.</strong> Switch from Best-First to Depth-First search to explore <span class="math">u</span>'s children.

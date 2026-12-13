@@ -160,7 +160,7 @@ Let us trace $A = [2, 4, 1, 3, 5]$ by hand:
 | Problem | Naive Approach | Naive Time Complexity |
 | :--- | :--- | :--- |
 | **Counting Inversions** | Double nested loop checking $A[i] > A[j]$ for all $0 \le i < j < n$ | $\Theta(n^2)$ |
-| **2D Closest Pair of Points** | Compute Euclidean distance $\|p_i - p_j\|_2$ for all $\binom{n}{2}$ pairs | $\Theta(n^2)$ |
+| **2D Closest Pair of Points** | Compute Euclidean distance $\lVert p_i - p_j \rVert_2$ for all $\binom{n}{2}$ pairs | $\Theta(n^2)$ |
 | **$n$-Digit Integer Multiplication** | Grade-school column multiplication of $n$ digits by $n$ digits | $\Theta(n^2)$ |
 | **$n \times n$ Matrix Multiplication** | Definition $C_{ij} = \sum_{k=1}^n A_{ik} B_{kj}$ (8 block multiplications of size $n/2$) | $\Theta(n^3)$ |
 | **$k$-th Order Statistic (Selection)** | Sort the array completely via Merge Sort and return index $k$ | $\Theta(n \log n)$ |

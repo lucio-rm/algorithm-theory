@@ -27,7 +27,7 @@ The consensus engine operationalizes quorum intersection—for any two majoritie
 
 | Invariant | Formal Statement |
 | :--- | :--- |
-| **Election Safety** | At most one leader can be elected in any given term: $\|\{n \in V \mid \text{role}(n) = \text{LEADER} \land \text{term}(n) = t\}\| \le 1$. |
+| **Election Safety** | At most one leader can be elected in any given term: $\lVert \{n \in V \mid \text{role}(n) = \text{LEADER} \land \text{term}(n) = t\} \rVert \le 1$. |
 | **Leader Append-Only** | A leader never overwrites or truncates its own `LogEntry` prefix; it only appends new entries at monotonically increasing indices. |
 | **Log Matching Property** | If two logs contain an entry with identical `(index, term)`, then both logs are identical across all indices $1 \dots \text{index}$. |
 | **Leader Completeness** | If a `LogEntry` is committed in term $t$, that entry is present in the logs of every leader elected in terms $t' > t$ (enforced by up-to-date log checks in `RequestVote`). |

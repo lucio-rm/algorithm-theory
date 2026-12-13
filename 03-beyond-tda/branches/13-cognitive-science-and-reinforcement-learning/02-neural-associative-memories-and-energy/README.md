@@ -23,7 +23,7 @@ John Hopfield (1982) modeled this via an **energy landscape** over binary neuron
 | $W = \frac{1}{N}\sum_{\mu=1}^M x^\mu (x^\mu)^T - \frac{M}{N} I$ | Zero-diagonal symmetric Hebbian weight matrix ($W = W^T, \; W_{ii} = 0$). |
 | $E(s) = -\frac{1}{2} s^T W s$ | Classical Hopfield Lyapunov quadratic energy function. |
 | $\operatorname{lse}(\beta, z) = \beta^{-1} \ln\big(\sum_{\mu=1}^M e^{\beta z_\mu}\big)$ | Log-sum-exp smooth maximum with inverse temperature $\beta > 0$. |
-| $E_{\text{mod}}(\xi) = -\operatorname{lse}(\beta, X^T \xi) + \frac{1}{2}\|\xi\|_2^2$ | Modern Continuous Hopfield energy functional (Ramsauer et al., 2020) over $\xi \in \mathbb{R}^d$. |
+| $E_{\text{mod}}(\xi) = -\operatorname{lse}(\beta, X^T \xi) + \frac{1}{2}\lVert \xi \rVert_2^2$ | Modern Continuous Hopfield energy functional (Ramsauer et al., 2020) over $\xi \in \mathbb{R}^d$. |
 
 ---
 

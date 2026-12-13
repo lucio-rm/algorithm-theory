@@ -147,7 +147,7 @@
             </div>
           </div>
           <aside class="notes">
-            Make sure students distinguish PTAS vs FPTAS: in a PTAS, a runtime like O(n^{2/ε}) is polynomial for any fixed ε > 0, but for ε = 0.01 it becomes O(n^{200})—completely impractical! An FPTAS requires polynomial dependence on both n and 1/ε, such as O(n^3 / ε).
+            Make sure students distinguish PTAS vs FPTAS: in a PTAS, a runtime like O(n<sup>2/ε</sup>) is polynomial for any fixed ε > 0, but for ε = 0.01 it becomes O(n<sup>200</sup>)—completely impractical! An FPTAS requires polynomial dependence on both n and 1/ε, such as O(n<sup>3</sup> / ε).
           </aside>
         </section>
 
@@ -242,7 +242,7 @@
           <div class="slide-body col-60-40">
             <div class="diagram-card">
               <svg viewBox="0 0 580 290" role="img" aria-label="Bipartite Harmonic Graph Counterexample for Greedy Vertex Cover">
-                <text x="290" y="22" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Adversarial Bipartite Graph G_k (k = 6): Top L = OPT (size k), Bottom R = Decoys</text>
+                <text x="290" y="22" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Adversarial Bipartite Graph Gₖ (k = 6): Top L = OPT (size k), Bottom R = Decoys</text>
 
                 <!-- Top Layer L: k = 6 nodes (Optimal Vertex Cover) -->
                 <rect x="45" y="42" width="490" height="58" rx="8" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="2" />
@@ -370,11 +370,11 @@
           <div class="slide-body col-60-40">
             <div class="diagram-card">
               <svg viewBox="0 0 580 285" role="img" aria-label="Gap Amplification Reduction from Hamiltonian Cycle to General TSP">
-                <text x="290" y="24" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Gap Amplification: G = (V, E) → Complete Graph K_n with Huge Non-Edge Penalty</text>
+                <text x="290" y="24" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Gap Amplification: G = (V, E) → Complete Graph Kₙ with Huge Non-Edge Penalty</text>
 
                 <!-- Left: Graph G -->
                 <rect x="25" y="45" width="215" height="150" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
-                <text x="132" y="66" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="12">Complete Graph K_n Weights</text>
+                <text x="132" y="66" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="12">Complete Graph Kₙ Weights</text>
                 <line x1="75" y1="100" x2="185" y2="100" stroke="var(--accent-emerald)" stroke-width="3" />
                 <text x="130" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">w(e) = 1 if e ∈ E</text>
 
@@ -572,7 +572,7 @@
             </div>
           </div>
           <aside class="notes">
-            Historical note: Christofides-Serdyukov's 1.5 ratio stood completely unbroken for 44 years (1976–2020), until Karlin, Klein, and Oveis Gharan achieved 1.5 - 10^{-36} using random spanning trees!
+            Historical note: Christofides-Serdyukov's 1.5 ratio stood completely unbroken for 44 years (1976–2020), until Karlin, Klein, and Oveis Gharan achieved 1.5 - 10<sup>-36</sup> using random spanning trees!
           </aside>
         </section>
 
@@ -702,8 +702,8 @@
 def knapsack_fptas(
     weights: list[int], values: list[int], capacity: int, eps: float
 ) -> tuple[int, list[int]]:
-    # Filter out items exceeding capacity so v_max <= OPT holds
-    valid = [(i, w, v) for i, (w, v) in enumerate(zip(weights, values)) if w <= capacity]
+    # Filter out items exceeding capacity so v_max &lt;= OPT holds
+    valid = [(i, w, v) for i, (w, v) in enumerate(zip(weights, values)) if w &lt;= capacity]
     if not valid:
         return 0, []
     n = len(valid)
@@ -721,11 +721,11 @@ def knapsack_fptas(
 
     for orig_i, w, sv in scaled:
         for v in range(max_sum_v, sv - 1, -1):
-            if dp[v - sv] + w <= capacity and dp[v - sv] + w < dp[v]:
+            if dp[v - sv] + w &lt;= capacity and dp[v - sv] + w &lt; dp[v]:
                 dp[v] = dp[v - sv] + w
                 parent[v] = (orig_i, v - sv)
 
-    best_sv = max(v for v in range(max_sum_v + 1) if dp[v] <= capacity)
+    best_sv = max(v for v in range(max_sum_v + 1) if dp[v] &lt;= capacity)
     # Reconstruct selected items and return true original value
     chosen, cur = [], best_sv
     while cur > 0:
@@ -817,7 +817,7 @@ def knapsack_fptas(
             </div>
           </div>
           <aside class="notes">
-            Explain the significance of the integrality gap (2 - 2/n on K_n): it proves that NO rounding scheme that uses ONLY OPT_LP as its lower bound on this specific LP relaxation can ever achieve an approximation ratio better than 2!
+            Explain the significance of the integrality gap (2 - 2/n on K<sub>n</sub>): it proves that NO rounding scheme that uses ONLY OPT_LP as its lower bound on this specific LP relaxation can ever achieve an approximation ratio better than 2!
           </aside>
         </section>
 

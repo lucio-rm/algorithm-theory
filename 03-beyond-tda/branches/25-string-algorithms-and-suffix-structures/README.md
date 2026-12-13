@@ -236,8 +236,8 @@ Let $S = \text{"banana\$"}$ (indices $0..6$, with `$ < a < b < n`):
 | :--- | :--- | :--- | :--- | :--- |
 | **KMP / Z-Algorithm** | $\Theta(m)$ | $\Theta(n)$ ($\le 2n$ comps) | $\Theta(m)$ words | Equality-test $\Sigma$ |
 | **Rabin–Karp (Las Vegas)** | $\Theta(m)$ | $O(n + m)$ expected; $\Theta(nm)$ worst-case | $O(1)$ extra words | Integer $\Sigma \subseteq [0..p-1]$ |
-| **Aho–Corasick Automaton** | $\Theta(M \log |\Sigma|)$ ($\Theta(M)$ const $\Sigma$) | $\Theta(n + z)$ (with `dict_link`) | $\Theta(M)$ trie states | Ordered / Integer $\Sigma$ |
-| **Ukkonen Suffix Tree** | $\Theta(n \log |\Sigma|)$ ($\Theta(n)$ const $\Sigma$) | $O(m \log |\Sigma| + z)$ | $O(n)$ ($\sim 20n$–$40n$ B) | Online streaming $\Sigma$ |
+| **Aho–Corasick Automaton** | $\Theta(M \log \lvert \Sigma \rvert)$ ($\Theta(M)$ const $\Sigma$) | $\Theta(n + z)$ (with `dict_link`) | $\Theta(M)$ trie states | Ordered / Integer $\Sigma$ |
+| **Ukkonen Suffix Tree** | $\Theta(n \log \lvert \Sigma \rvert)$ ($\Theta(n)$ const $\Sigma$) | $O(m \log \lvert \Sigma \rvert + z)$ | $O(n)$ ($\sim 20n$–$40n$ B) | Online streaming $\Sigma$ |
 | **DC3 / Skew Suffix Array** | $\Theta(n)$ | $O(m \log n + z)$ ($O(m + \log n + z)$ w/ LCP) | $O(n)$ ($\sim 12n$ B) | Integer $[1..n^{O(1)}]$ |
 | **SA-IS Suffix Array** | $\Theta(n)$ ($\le n/2$ recursion) | $O(m + \log n + z)$ w/ LCP | $\sim 4n$–$5n$ bytes | Integer $[1..n]$ |
 | **Kasai LCP + BFC RMQ (`LCEIndex`)** | $\Theta(n)$ | **$O(1)$ per `LCE(i, j)`** | $\Theta(n)$ words | Any ranked SA |

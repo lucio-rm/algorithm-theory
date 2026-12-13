@@ -122,11 +122,11 @@ Given dimensions $P = \langle 10, 20, 5, 15, 30 \rangle$ for matrices $A_1(10 \t
   - $M[1][3] = \min \begin{cases} k=1: M[1][1] + M[2][3] + 10 \cdot 20 \cdot 15 = 0 + 1500 + 3000 = 4500 \\ k=2: M[1][2] + M[3][3] + 10 \cdot 5 \cdot 15 = 1000 + 0 + 750 = \mathbf{1750} \end{cases} \implies S[1][3] = 2$.
   - $M[2][4] = \min \begin{cases} k=2: M[2][2] + M[3][4] + 20 \cdot 5 \cdot 30 = 0 + 2250 + 3000 = 5250 \\ k=3: M[2][3] + M[4][4] + 20 \cdot 15 \cdot 30 = 1500 + 0 + 9000 = 10500 \end{cases} \implies M[2][4] = 5250, S[2][4] = 2$.
 - **Chain Length $l=4$**:
-  - $M[1][4] = \min \begin{cases} 
-    k=1: M[1][1] + M[2][4] + 10 \cdot 20 \cdot 30 = 0 + 5250 + 6000 = 11250 \\ 
-    k=2: M[1][2] + M[3][4] + 10 \cdot 5 \cdot 30 = 1000 + 2250 + 1500 = \mathbf{4750} \\ 
-    k=3: M[1][3] + M[4][4] + 10 \cdot 15 \cdot 30 = 1750 + 0 + 4500 = 6250 
-    \end{cases}$  
+  $$M[1][4] = \min \begin{cases}
+    k=1: & M[1][1] + M[2][4] + 10 \cdot 20 \cdot 30 = 0 + 5250 + 6000 = 11250 \\
+    k=2: & M[1][2] + M[3][4] + 10 \cdot 5 \cdot 30 = 1000 + 2250 + 1500 = \mathbf{4750} \\
+    k=3: & M[1][3] + M[4][4] + 10 \cdot 15 \cdot 30 = 1750 + 0 + 4500 = 6250
+  \end{cases}$$
   - Thus, $M[1][4] = \mathbf{4750}$ and $S[1][4] = 2$.
 
 #### 2. Cost and Split Matrices:
@@ -238,8 +238,8 @@ In a circular street, house 0 and house $n-1$ are adjacent. They cannot both be 
 1. **Case A (House 0 is NOT robbed)**: The robber can choose freely among houses $\{1, 2, \dots, n-1\}$. This is a linear instance on `houses[1:]`.
 2. **Case B (House $n-1$ is NOT robbed)**: The robber can choose freely among houses $\{0, 1, \dots, n-2\}$. This is a linear instance on `houses[:-1]`.
 
-The global optimum is:
-$$\text{OPT}_{\text{circular}} = \max(\text{rob\_linear}(\text{houses}[1:]), \text{rob\_linear}(\text{houses}[:-1]))$$
+The global optimum (handling the base cases $n = 0$ and $n = 1$ explicitly, since `houses[1:]` and `houses[:-1]` are empty when $n = 1$) is:
+$$\text{OPT}_{\text{circular}} = \begin{cases} 0 & \text{if } n = 0, \\ \text{houses}[0] & \text{if } n = 1, \\ \max\bigl(\text{rob\_linear}(\text{houses}[1:]),\, \text{rob\_linear}(\text{houses}[:-1])\bigr) & \text{if } n \ge 2. \end{cases}$$
 This requires exactly two passes of the linear solver: $O(n) + O(n) = O(n)$ time and $O(1)$ auxiliary space.
 
 ---
@@ -303,10 +303,10 @@ w(i, j) + \min_{i \le r \le j} \{e[i, r-1] + e[r+1, j]\} & \text{if } i \le j
 \end{cases}$$
 
 #### 3. Knuth's Monotonicity Optimization:
-*Theorem (Knuth 1971)*: If the cost function satisfies the **Quadrangle Inequality**:
-$$e[i, j] + e[i+1, j-1] \le e[i, j-1] + e[i+1, j]$$
-then the optimal split positions $r[i, j]$ are monotonic:
-$$r[i, j-1] \le r[i, j] \le r[i+1, j]$$
+*Theorem (Knuth 1971 / Yao 1980)*: Because the interval weight function $w(i, j)$ satisfies **monotonicity** on the lattice of intervals ($w(b, c) \le w(a, d)$ for $a \le b \le c \le d$) and the **Quadrangle Inequality** (with equality for cumulative probability sums):
+$$w(a, c) + w(b, d) \le w(a, d) + w(b, c) \qquad (a \le b \le c \le d),$$
+it follows inductively that the DP cost table $e[i, j]$ also satisfies the Quadrangle Inequality $e[i, j-1] + e[i+1, j] \le e[i, j] + e[i+1, j-1]$, and hence the optimal root indices $r[i, j]$ are monotonic:
+$$r[i, j-1] \le r[i, j] \le r[i+1, j].$$
 *Complexity Reduction*: Instead of testing all $r \in [i, j]$ ($j - i + 1$ candidates), we test only $r \in [r[i, j-1], r[i+1, j]]$. Summing over all intervals of fixed length $l$:
 $$\sum_{i=1}^{n - l + 1} (r[i+1, i+l-1] - r[i, i+l-2] + 1) = r[n-l+2, n] - r[1, l-1] + n - l + 1 \le n + n = O(n)$$
 Summing over all $n$ chain lengths $l = 1 \dots n$ yields total runtime:

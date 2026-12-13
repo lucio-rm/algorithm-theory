@@ -19,7 +19,7 @@ How do you find the lowest point of a convex valley in $10^6$ dimensions? Two fu
 | Symbol | Formal Definition |
 | :--- | :--- |
 | $f : \mathbb{R}^d \to \mathbb{R}$ | Differentiable convex objective with minimizer $x^* \in \arg\min_{x \in K} f(x)$. |
-| $L > 0,\, \mu \ge 0$ | Smoothness constant ($\|\nabla f(x) - \nabla f(y)\|_2 \le L\|x - y\|_2$) and strong convexity ($\ge \mu$). |
+| $L > 0,\, \mu \ge 0$ | Smoothness constant ($\lVert \nabla f(x) - \nabla f(y) \rVert_2 \le L\lVert x - y \rVert_2$) and strong convexity ($\ge \mu$). |
 | $\kappa = L / \mu$ | Condition number of strongly convex $L$-smooth function $f$. |
 | $F_\mu(x) = \langle c, x \rangle - \mu \sum_{j=1}^n \ln x_j$ | Primal logarithmic barrier objective for LP $\min \{c^T x : Ax = b, x \ge 0\}$ ($\mu > 0$). |
 | $D_\psi(x, y)$ | Bregman divergence $\psi(x) - \psi(y) - \langle \nabla \psi(y), x - y \rangle$ for mirror map $\psi$. |

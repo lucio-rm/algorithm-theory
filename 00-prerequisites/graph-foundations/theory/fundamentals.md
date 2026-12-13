@@ -423,6 +423,6 @@ flowchart TD
 | **Tarjan SCC** | Strongly Connected Components | Directed | $O(V + E)$ | $O(V)$ | Low-link root condition on stack |
 | **Hopcroft-Tarjan** | Cut Vertices & Bridges | Undirected | $O(V + E)$ | $O(V)$ | Subtree low-link condition |
 | **Dijkstra** | Single-Source Shortest Paths | Directed / Undirected, $w \ge 0$ | $O((V + E) \log V)$ | $O(V)$ | Greedy cut relaxation |
-| **Bellman-Ford** | SSSP & Negative Cycles | Directed / Undirected, General $w$ | $O(V \cdot E)$ | $O(V)$ | $|V|-1$ edge relaxation passes |
+| **Bellman-Ford** | SSSP & Negative Cycles | Directed / Undirected, General $w$ | $O(V \cdot E)$ | $O(V)$ | $\lvert V \rvert-1$ edge relaxation passes |
 | **Prim's MST** | Minimum Spanning Tree | Undirected Connected, Weighted | $O(E \log V)$ | $O(V + E)$ | Growing single cut priority queue |
 | **Kruskal's MST** | Minimum Spanning Tree | Undirected Connected, Weighted | $O(E \log V)$ | $O(V + E)$ | Global edge sort + Union-Find |

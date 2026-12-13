@@ -85,9 +85,9 @@ Start at $\text{"AC"}$:
 | Paradigm | Underlying Graph | Assembly Formulation | Computational Complexity | Sensitivity to Repeats |
 | :--- | :--- | :--- | :--- | :--- |
 | **Overlap-Layout-Consensus (OLC)** | Overlap Graph (read vertices) | Hamiltonian Path | NP-hard | High |
-| **De Bruijn Graph (DBG)** | $k$-mer Graph (edge-centric) | Eulerian Path | $O(|V| + |E|)$ (Linear!) | Repeats longer than $k$ cause branching |
-| **String Graph (Myers)** | Overlap Graph with transitive reduction | Bidirected traversal | $O(|E|)$ | Handles long reads efficiently |
-| **Variation Graph (vg)** | Sequence-labeled DAG with bubbles | Path-finding & Indexing | $O(m \log |V|)$ mapping | Unbiased population representation |
+| **De Bruijn Graph (DBG)** | $k$-mer Graph (edge-centric) | Eulerian Path | $O(\lvert V \rvert + \lvert E \rvert)$ (Linear!) | Repeats longer than $k$ cause branching |
+| **String Graph (Myers)** | Overlap Graph with transitive reduction | Bidirected traversal | $O(\lvert E \rvert)$ | Handles long reads efficiently |
+| **Variation Graph (vg)** | Sequence-labeled DAG with bubbles | Path-finding & Indexing | $O(m \log \lvert V \rvert)$ mapping | Unbiased population representation |
 
 ---
 

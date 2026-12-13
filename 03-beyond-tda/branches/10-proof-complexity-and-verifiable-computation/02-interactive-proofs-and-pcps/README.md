@@ -20,7 +20,7 @@ Two revolutionary theorems transformed theoretical computer science:
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $\langle P, V \rangle(x)$ | Interactive protocol between unbounded prover $P$ and $\operatorname{poly}(|x|)$-time randomized verifier $V$. |
+| $\langle P, V \rangle(x)$ | Interactive protocol between unbounded prover $P$ and $\operatorname{poly}(\lvert x \rvert)$-time randomized verifier $V$. |
 | $\mathbf{IP}$ | Languages decidable by $\langle P, V \rangle$ with completeness $\ge 2/3$ and soundness $\le 1/3$. |
 | $\mathbb{F}_p$ | Finite prime field of order $p$ chosen large enough ($p > 2 n d$) for Schwartz–Zippel soundness. |
 | $g(X_1, \dots, X_n)$ | $n$-variate polynomial over $\mathbb{F}_p$ of individual degree at most $d$ in each variable. |

@@ -32,7 +32,7 @@ flowchart TD
 | File | Description |
 | :--- | :--- |
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part theoretical treatise covering Greedy Stays Ahead, Exchange Arguments, Interval Scheduling, Interval Partitioning, Minimizing Maximum Lateness, Optimal Offline Caching (Belady), Huffman Coding, Fractional Knapsack, Dijkstra/Prim/Kruskal optimality, Matroid preview, and the **Counterexample Gallery**. |
-| [`exercises/problems.md`](exercises/problems.md) | 18 graded exercises spanning **Levels 0–5**, integrating FIUBA TDA guide/RPL/exam/TP1 problems with Kleinberg–Tardos and matroid challenges, equipped with progressive `<details>` hints. |
+| [`exercises/problems.md`](exercises/problems.md) | 15 graded exercises spanning **Levels 0–5**, integrating FIUBA TDA guide/RPL/exam/TP1 problems with Kleinberg–Tardos and matroid challenges, equipped with progressive `<details>` hints. |
 | [`exercises/solutions.md`](exercises/solutions.md) | Complete proofs (Stays Ahead, Exchange, Cut Property), explicit counterexamples for flawed heuristics, complexity analyses, and runnable Python 3 implementations for all 18 exercises. |
 | [`python/greedy_algorithms.py`](python/greedy_algorithms.py) | Pure-Python standard-library implementations of Interval Scheduling, Interval Partitioning, Minimize Max Lateness, Huffman Tree & Codec, Fractional Knapsack, Kruskal & Prim MST, Farthest-in-Future Caching, and Tree Minimum Dominating Set with built-in self-tests. |
 | [`references.md`](references.md) | Annotated bibliography of primary papers (Huffman 1952, Kruskal 1956, Prim 1957, Dijkstra 1959, Belady 1966, Edmonds 1971) and textbooks. |

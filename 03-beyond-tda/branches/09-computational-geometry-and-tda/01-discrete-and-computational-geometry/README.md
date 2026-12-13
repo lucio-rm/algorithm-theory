@@ -21,7 +21,7 @@ Instead of computing messy trigonometric angles (`atan2`) that suffer floating-p
 | $P = \{p_1, \dots, p_n\} \subset \mathbb{R}^2$ | Finite planar point set ($p_i = (x_i, y_i)$); $h$ denotes vertices on $\operatorname{conv}(P)$. |
 | $\operatorname{orient}(p, q, r)$ | Signed $2\times$ triangle area $(q_x - p_x)(r_y - p_y) - (q_y - p_y)(r_x - p_x)$ ($>0 \iff$ CCW left turn). |
 | $\operatorname{InCircle}(a, b, c, d)$ | $4 \times 4$ determinant testing whether $d$ lies strictly inside the circumcircle of CCW $\triangle abc$. |
-| $\operatorname{Vor}(P),\, V(p_i)$ | Voronoi diagram partitioning $\mathbb{R}^2$ into cells $V(p_i) = \{x \in \mathbb{R}^2 : \|x - p_i\|_2 \le \|x - p_j\|_2 \; \forall j\}$. |
+| $\operatorname{Vor}(P),\, V(p_i)$ | Voronoi diagram partitioning $\mathbb{R}^2$ into cells $V(p_i) = \{x \in \mathbb{R}^2 : \lVert x - p_i \rVert_2 \le \lVert x - p_j \rVert_2 \; \forall j\}$. |
 | $\operatorname{DT}(P)$ | Delaunay triangulation: planar straight-line dual of $\operatorname{Vor}(P)$ (empty circumcircle property). |
 
 ---

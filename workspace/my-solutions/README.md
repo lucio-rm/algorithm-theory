@@ -52,7 +52,7 @@ Use these templates to attempt each problem independently before consulting the 
 
 ---
 
-## Stage 03 — Beyond TDA Disciplinary Multiverse (25 Branches: `03.01`–`03.25`)
+## Stage 03 — Beyond TDA Disciplinary Multiverse (27 Branches: `03.01`–`03.27`)
 
 | Branch | Workspace Notebook | Discipline |
 | :--- | :--- | :--- |
@@ -81,3 +81,5 @@ Use these templates to attempt each problem independently before consulting the 
 | `03.23` | [`03-beyond-tda/03.23-scientific-computing-and-pde-solvers.md`](03-beyond-tda/03.23-scientific-computing-and-pde-solvers.md) | Scientific Computing, Fast Multipole & Multigrid PDE Solvers |
 | `03.24` | [`03-beyond-tda/03.24-parallel-and-cache-oblivious-algorithms.md`](03-beyond-tda/03.24-parallel-and-cache-oblivious-algorithms.md) | Parallel, External-Memory & Cache-Oblivious Algorithms |
 | `03.25` | [`03-beyond-tda/03.25-string-algorithms-and-suffix-structures.md`](03-beyond-tda/03.25-string-algorithms-and-suffix-structures.md) | String Algorithms, Pattern Matching & Combinatorics on Words |
+| `03.26` | [`03-beyond-tda/03.26-algebraic-complexity-and-tensor-rank.md`](03-beyond-tda/03.26-algebraic-complexity-and-tensor-rank.md) | Algebraic Complexity, Arithmetic Circuits & Tensor Rank |
+| `03.27` | [`03-beyond-tda/03.27-distributed-and-parallel-graph-algorithms.md`](03-beyond-tda/03.27-distributed-and-parallel-graph-algorithms.md) | Distributed & Massively Parallel Graph Algorithms (LOCAL, CONGEST & MPC) |

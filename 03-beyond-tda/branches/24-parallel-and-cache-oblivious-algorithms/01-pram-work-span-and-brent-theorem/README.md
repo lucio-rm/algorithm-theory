@@ -23,7 +23,7 @@ How do we design an algorithm once and guarantee that it runs fast whether execu
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $G = (V, E)$ | Computation DAG of unit-time tasks $V$ ($W = |V|$) and precedence edges $E$; longest path has $D$ vertices. |
+| $G = (V, E)$ | Computation DAG of unit-time tasks $V$ ($W = \lvert V \rvert$) and precedence edges $E$; longest path has $D$ vertices. |
 | $T_P$ | Execution time on $P$ processors; satisfies $\max(\lceil W/P \rceil, D) \le T_P \le \lfloor(W-D)/P\rfloor + D$. |
 | $S_P = T_1 / T_P$, $W / D$ | Speedup on $P$ processors ($S_P \le P$) and **Parallelism** $\bar{P} = W / D$ (max useful processor count). |
 | $\text{EREW} \subsetneq \text{CREW} \subsetneq \text{CRCW}$ | PRAM models: Exclusive/Concurrent Read, Exclusive/Concurrent Write (Common, Arbitrary, Priority). |

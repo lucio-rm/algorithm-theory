@@ -93,8 +93,8 @@ $$L = \text{BWT}(T) = \text{"ARD\$RCAAAABB"}.$$
 | :--- | :--- | :--- | :--- | :--- |
 | **Suffix Tree** | $O(n)$ (Ukkonen) | $\approx 30 - 45\,\text{bytes}$ | $\approx 120 - 150\,\text{GB}$ | $O(m)$ |
 | **Suffix Array** | $O(n)$ (SA-IS) | $4 - 8\,\text{bytes}$ | $\approx 16 - 24\,\text{GB}$ | $O(m \log n)$ |
-| **Compressed Suffix Array (CSA)** | $O(n)$ | $\approx 1.5 - 2.5\,\text{bytes}$ | $\approx 6 - 8\,\text{GB}$ | $O(m \log |\Sigma|)$ |
-| **FM-Index (with Wavelet Tree)** | $O(n)$ | $\approx 0.5 - 1.2\,\text{bytes}$ | $\approx 2.5 - 3.5\,\text{GB}$ | $O(m \log |\Sigma|)$ |
+| **Compressed Suffix Array (CSA)** | $O(n)$ | $\approx 1.5 - 2.5\,\text{bytes}$ | $\approx 6 - 8\,\text{GB}$ | $O(m \log \lvert \Sigma \rvert)$ |
+| **FM-Index (with Wavelet Tree)** | $O(n)$ | $\approx 0.5 - 1.2\,\text{bytes}$ | $\approx 2.5 - 3.5\,\text{GB}$ | $O(m \log \lvert \Sigma \rvert)$ |
 
 ---
 

@@ -33,8 +33,11 @@ Open any `.html` file directly in any modern browser (`file://` or local static 
 | `T` or **Theme Button** | Toggle between **Dark Mode** (deep slate/indigo) and **Light Mode** (clean university ivory/ink), persisted via `localStorage` |
 | `O` or **Overview Button** | Open the interactive **Slide Overview Grid** showing all slides and fragment counts for instant navigation |
 | `N` or **Notes Button** | Open the **Pedagogical & Speaker Notes Drawer** displaying lecture commentary, board tips, and common student pitfalls |
+| `F` | Toggle Fullscreen presentation mode |
+| **Touch Swipe** | Swipe left/right on touch screens to advance or return to the previous step/slide |
 | `Escape` | Close the Slide Overview Grid or Pedagogical Notes Drawer |
 | **Click Quiz Option** | Immediately verify self-assessment answers with mathematical explanations |
+| **`⌂ Dashboard`** | Return directly to the root interactive dashboard (`../../index.html`, View A & View B) |
 
 ---
 
@@ -102,9 +105,9 @@ Every slide deck includes dedicated `@media print` rules in `slides/shared/slide
 - [`advanced-tda/08-online-and-learning-augmented-algorithms.html`](advanced-tda/08-online-and-learning-augmented-algorithms.html) — **Lecture 08: Online Algorithms & Learning-Augmented Predictions** (Sleator-Tarjan competitive ratio & oblivious/adaptive adversaries, Ski Rental $2$ vs. $e/(e-1)$, LRU vs. Fiat's $2H_k$ Marker paging, $k$-Server WFA $2k-1$ & HST $O(\log^2 k)$, Purohit-Svitkina-Kumar $(1+\lambda, 1+1/\lambda)$ consistency-robustness Pareto frontier, and Lykouris-Vassilevska Williams predictive caching).
 - [`advanced-tda/09-sublinear-algorithms-and-property-testing.html`](advanced-tda/09-sublinear-algorithms-and-property-testing.html) — **Lecture 09: Sublinear-Time Algorithms & Property Testing** ($\epsilon$-far promise gap model, dense graph testing GGR $O(\text{poly}(1/\epsilon))$ & AFNS Regularity/Triangle Removal, Chazelle-Rubinfeld-Trevisan truncated BFS connected components & MST in $O(d \epsilon^{-3})$, Ergun et al. $O((1/\epsilon)\log n)$ array monotonicity, Paninski $O(\sqrt{n}/\epsilon^2)$ distribution uniformity, and BOT $\Omega(n)$ bounded-degree 3-colorability).
 
-### Stage IV: Beyond TDA — 25-Branch Multiverse Universe (`slides/beyond-tda/`)
+### Stage IV: Beyond TDA — 27-Branch Multiverse Universe (`slides/beyond-tda/`)
 
-Every branch of the 25-discipline algorithmic universe possesses a dedicated, offline presentation deck adhering to the `slides/shared/` presentation engine, featuring clean mathematical markup, 5–7 responsive SVG architectures, interactive quiz cards, and verified primary citations with active DOIs:
+Every branch of the 27-discipline algorithmic universe possesses a dedicated, offline presentation deck adhering to the `slides/shared/` presentation engine (71 standalone lecture decks repository-wide), featuring clean mathematical markup, responsive SVG architectures, interactive quiz cards, and verified primary citations with active DOIs:
 
 1. [`beyond-tda/01-economics-and-market-design.html`](beyond-tda/01-economics-and-market-design.html) — **Branch 01: Economics and Market Design**  
    *Topics*: Arrow-Debreu General Equilibrium model, Walrasian market clearing, First Fundamental Theorem of Welfare Economics, Fisher markets & the Eisenberg-Gale convex potential program, KKT dual price derivation and budget exhaustion, discrete fair division (EF1, EFX, Envy-Cycle Elimination), algorithmic contract theory under moral hazard, and industrial deployments (Uber dynamic pricing, Uniswap v3 concentrated liquidity AMMs, FCC spectrum incentive auctions, and National Kidney Exchange).
@@ -156,6 +159,10 @@ Every branch of the 25-discipline algorithmic universe possesses a dedicated, of
     *Topics*: Work-Span DAG model & Brent's scheduling theorem $T_P = \Theta(W/P + D)$, Blelloch work-efficient prefix scan ($O(n)$ work, $O(\log n)$ span), Cilk work-stealing, Aggarwal-Vitter external-memory $(N, M, B)$ I/O model & $\Theta((N/B)\log_{M/B}(N/B))$ sorting lower bound, $B$-Trees, Frigo-Leiserson-Prokop cache-oblivious model ($M = \Omega(B^2)$), recursive matrix transpose, van Emde Boas static tree layouts, and $k$-Funnelsort.
 25. [`beyond-tda/25-string-algorithms-and-suffix-structures.html`](beyond-tda/25-string-algorithms-and-suffix-structures.html) — **Branch 25: String Algorithms, Pattern Matching & Combinatorics on Words**  
     *Topics*: Knuth-Morris-Pratt (KMP) prefix function ($O(n+m)$, $\le 2n$ comparisons), Gusfield Z-algorithm, Rabin-Karp rolling-hash fingerprinting, Aho-Corasick multi-pattern failure & output-link automata, Ukkonen's online $O(n)$ Suffix Tree, DC3/Skew & Nong-Zhang-Chan SA-IS induced-sorting Suffix Arrays, Kasai's $O(n)$ LCP array, Bender-Farach-Colton $\langle O(n), O(1) \rangle$ RMQ-based LCE, Duval's $O(n)$ Lyndon word factorization, and invertible Burrows-Wheeler Transform (BWT) LF-mapping.
+26. [`beyond-tda/26-algebraic-complexity-and-tensor-rank.html`](beyond-tda/26-algebraic-complexity-and-tensor-rank.html) — **Branch 26: Algebraic Complexity & Tensor Rank**  
+    *Topics*: Arithmetic circuits ($\mathbf{VP}$ vs. $\mathbf{VNP}$, $p$-projections), Strassen division elimination, Baur-Strassen $\le 5L$ reverse-mode gradients, VSBR $O(\log^2 n)$ depth reduction, Berkowitz division-free determinant vs. Ryser permanent, Strassen rank-7 bilinear tensor factorization, Bini border rank & the $W$-tensor Zariski gap, Schönhage's Asymptotic Sum Inequality & Laser Method ($\omega < 2.371339$), Schwartz-Zippel PIT & Kabanets-Impagliazzo equivalence, GCT occurrence barriers (BIP 2019), and Limaye-Srinivasan-Tavenas (J. ACM 2025) constant-depth lower bounds.
+27. [`beyond-tda/27-distributed-and-parallel-graph-algorithms.html`](beyond-tda/27-distributed-and-parallel-graph-algorithms.html) — **Branch 27: Distributed & Massively Parallel Graph Algorithms**  
+    *Topics*: Synchronous `LOCAL`, `CONGEST`, and sublinear `MPC` ($S = O(n^\delta)$) models, Cole-Vishkin $O(\log^* n)$ deterministic coin tossing, Linial's $\Omega(\log^* n)$ neighborhood-graph lower bound & 1-round $O(\Delta^2)$ finite-field polynomial coloring, Luby's $O(\log n)$ randomized MIS & Rozhoň-Ghaffari deterministic network decomposition, synchronous GHS/Borůvka & Kutten-Peleg $O(D + \sqrt{n}\log^* n)$ MST, Das Sarma et al. $\tilde{\Omega}(\sqrt{n} + D)$ Set Disjointness lower bound, pipelined $O(D+k)$ multi-source BFS, and Andoni et al. sublinear-`MPC` graph exponentiation vs. the `1-vs-2-Cycle` barrier.
 
 
 ### Stage V: Research Frontier & Millennium Problems (`slides/research-frontier/`)

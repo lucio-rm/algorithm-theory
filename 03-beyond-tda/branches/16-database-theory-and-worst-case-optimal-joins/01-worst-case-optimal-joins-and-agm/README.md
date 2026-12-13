@@ -24,11 +24,11 @@ The **Atserias–Grohe–Marx (AGM) Inequality** (2008, 2013) proved that the ma
 | $\mathcal{V} = \{A_1, \dots, A_n\}$ | Set of attributes (variables) in the conjunctive query schema. |
 | $\mathcal{E} \subseteq 2^{\mathcal{V}}$ | Hyperedges representing relation schemas; each edge $e \in \mathcal{E}$ indexes relation $R_e$. |
 | $\mathcal{H} = (\mathcal{V}, \mathcal{E})$ | Relational query hypergraph. |
-| $\mathbf{D} = (R_e)_{e \in \mathcal{E}}$ | Database instance over hypergraph $\mathcal{H}$; $N = \max_{e \in \mathcal{E}} |R_e|$. |
+| $\mathbf{D} = (R_e)_{e \in \mathcal{E}}$ | Database instance over hypergraph $\mathcal{H}$; $N = \max_{e \in \mathcal{E}} \lvert R_e \rvert$. |
 | $Q(\mathbf{D}) = \big\{t \in \operatorname{dom}(\mathcal{V}) : \forall e \in \mathcal{E},\, \pi_e(t) \in R_e\big\}$ | Full natural join result of the conjunctive query. |
-| $x \in \mathbb{R}_{\ge 0}^{|\mathcal{E}|}$ | Fractional edge cover assignment satisfying $\sum_{e: v \in e} x_e \ge 1$ for all $v \in \mathcal{V}$. |
+| $x \in \mathbb{R}_{\ge 0}^{\lvert \mathcal{E} \rvert}$ | Fractional edge cover assignment satisfying $\sum_{e: v \in e} x_e \ge 1$ for all $v \in \mathcal{V}$. |
 | $\rho^*(\mathcal{H}) = \min \sum_{e \in \mathcal{E}} x_e$ | Fractional edge cover number of hypergraph $\mathcal{H}$. |
-| $\operatorname{AGM}(\mathcal{H}, \mathbf{D}) = \prod_{e \in \mathcal{E}} |R_e|^{x^*_e}$ | AGM upper bound on maximum possible join output size $|Q(\mathbf{D})|$. |
+| $\operatorname{AGM}(\mathcal{H}, \mathbf{D}) = \prod_{e \in \mathcal{E}} \lvert R_e \rvert^{x^*_e}$ | AGM upper bound on maximum possible join output size $\lvert Q(\mathbf{D}) \rvert$. |
 
 ### Fractional Edge Cover Linear Program
 $$\begin{aligned}

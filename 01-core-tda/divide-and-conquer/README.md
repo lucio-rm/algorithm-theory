@@ -35,7 +35,7 @@ flowchart LR
 | File | Description |
 | :--- | :--- |
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part theoretical treatise covering the Master Theorem proof, Akra–Bazzi, Counting Inversions, 2D Closest Pair (7-neighbor box geometry proof), Karatsuba, Strassen, BFPRT Median-of-Medians, and Cooley–Tukey FFT. |
-| [`exercises/problems.md`](exercises/problems.md) | 18 graded exercises spanning **Levels 0–5**, integrating FIUBA TDA guide/exam problems with classical textbook and research challenges, equipped with progressive `<details>` hints. |
+| [`exercises/problems.md`](exercises/problems.md) | 15 graded exercises spanning **Levels 0–5**, integrating FIUBA TDA guide/exam problems with classical textbook and research challenges, equipped with progressive `<details>` hints. |
 | [`exercises/solutions.md`](exercises/solutions.md) | Full mathematical derivations, induction/invariant proofs, Master/Akra–Bazzi complexity analyses, and runnable Python 3 implementations for all 18 exercises. |
 | [`python/divide_and_conquer.py`](python/divide_and_conquer.py) | Pure-Python standard-library implementations of Merge-and-Count Inversions, 2D Closest Pair, Karatsuba, Strassen ($2^k \times 2^k$), BFPRT Median-of-Medians, Recursive/Iterative FFT polynomial multiplication, and 1D/2D Peak Finding with built-in self-tests. |
 | [`references.md`](references.md) | Annotated bibliography of primary papers (Karatsuba 1962, Cooley–Tukey 1965, Strassen 1969, Bentley–Shamos 1976, BFPRT 1973, Akra–Bazzi 1998) and canonical textbooks. |

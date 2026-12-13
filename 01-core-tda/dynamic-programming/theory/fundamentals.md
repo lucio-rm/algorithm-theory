@@ -261,7 +261,7 @@ Therefore, $P_{ij}^*$ must be a shortest path. $\blacksquare$
 
 ## 11. Complexity Analysis Summary
 
-| Algorithm | State Space $|\mathcal{V}|$ | Transitions per State | Time Complexity | Auxiliary Space (Naive) | Auxiliary Space (Optimized) |
+| Algorithm | State Space $\lvert \mathcal{V} \rvert$ | Transitions per State | Time Complexity | Auxiliary Space (Naive) | Auxiliary Space (Optimized) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **0/1 Knapsack** | $n \times W$ | 2 | $\Theta(n W)$ | $\Theta(n W)$ | $\Theta(W)$ (In-place reverse) |
 | **Unbounded Knapsack** | $W$ | $n$ | $\Theta(n W)$ | $\Theta(W)$ | $\Theta(W)$ (Forward iteration) |

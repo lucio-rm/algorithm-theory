@@ -100,7 +100,7 @@ Total score: $2 - 3 + 2 = 1$.
 | **Smith-Waterman** | Local | Linear | $O(mn)$ | $O(\min(m, n))$ |
 | **Gotoh** | Global/Local | Affine ($g(k) = \alpha + k\beta$) | $O(mn)$ | $O(\min(m, n))$ |
 | **Naive Affine DP** | Global | Affine | $O(mn(m+n))$ | $O(mn)$ |
-| **Profile HMM Viterbi** | Probabilistic | State transitions | $O(L \cdot |M|)$ | $O(|M|)$ |
+| **Profile HMM Viterbi** | Probabilistic | State transitions | $O(L \cdot \lvert M \rvert)$ | $O(\lvert M \rvert)$ |
 
 ---
 

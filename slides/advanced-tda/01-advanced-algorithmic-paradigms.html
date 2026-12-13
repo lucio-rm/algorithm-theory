@@ -76,7 +76,7 @@
                 </div>
               </div>
               <div class="invariant-box">
-                <div class="box-title"><span>Augmenting Paths in the Exchange Bipartite Graph <span class="math">D<sub>M_1, M_2</sub>(I)</span></span></div>
+                <div class="box-title"><span>Augmenting Paths in the Exchange Bipartite Graph <span class="math">D<sub>M<sub>1</sub>, M<sub>2</sub></sub>(I)</span></span></div>
                 <p>Maintain <span class="math">I ∈ I<sub>1</sub> ∩ I<sub>2</sub></span>. Build directed bipartite graph between <span class="math">I</span> and <span class="math">E  ∖  I</span> representing valid single-element swaps in <span class="math">M<sub>1</sub></span> and <span class="math">M<sub>2</sub></span>. Shortest <span class="math">X<sub>1</sub> → X<sub>2</sub></span> augmenting path increases <span class="math">|I|</span> by 1 in polynomial independence-oracle calls!</p>
               </div>
             </div>
@@ -117,7 +117,7 @@
               </div>
               <div class="proof-box stack">
                 <div class="box-title"><span>Nemhauser-Wolsey (1978) <span class="math">1 - 1/e ≈ 0.632</span> Proof</span></div>
-                <p class="fragment"><span class="step-badge">1</span><strong>Marginal Deficit Bound:</strong> At step <span class="math">i</span>, by monotonicity and submodularity over <span class="math">O^* = {o<sub>1</sub>, …, o<sub>k</sub>}</span>, <span class="math">OPT - f(S<sub>i-1</sub>) ≤ ∑<sub>o ∈ O^*</sub> f(o | S<sub>i-1</sub>) ≤ k · max<sub>e</sub> f(e | S<sub>i-1</sub>)</span>.</p>
+                <p class="fragment"><span class="step-badge">1</span><strong>Marginal Deficit Bound:</strong> At step <span class="math">i</span>, by monotonicity and submodularity over <span class="math">O<sup>*</sup> = {o<sub>1</sub>, …, o<sub>k</sub>}</span>, <span class="math">OPT - f(S<sub>i-1</sub>) ≤ ∑<sub>o ∈ O<sup>*</sup></sub> f(o | S<sub>i-1</sub>) ≤ k · max<sub>e</sub> f(e | S<sub>i-1</sub>)</span>.</p>
                 <p class="fragment"><span class="step-badge">2</span><strong>Greedy Gain Recurrence:</strong> Since greedy picks <span class="math">e<sub>i</sub></span> maximizing marginal gain, <span class="math">f(S<sub>i</sub>) - f(S<sub>i-1</sub>) ≥ (1 / k)(OPT - f(S<sub>i-1</sub>))</span>.</p>
                 <p class="fragment"><span class="step-badge">3</span><strong>Geometric Contraction:</strong> Rearranging gives <span class="math">OPT - f(S<sub>k</sub>) ≤ (1 - (1 / k))<sup>k</sup> OPT ≤ (1 / e)OPT ⇒ f(S<sub>k</sub>) ≥ (1 - (1 / e))OPT</span>. <span class="qed">∎</span></p>
               </div>
@@ -160,7 +160,7 @@
                   <li><strong>Leaf (<span class="math">X<sub>t</sub> = ∅</span>):</strong> <span class="math">DP[t, ∅] = 0</span>.</li>
                   <li><strong>Introduce <span class="math">v ∉ X<sub>c</sub></span>:</strong> Check compatibility of <span class="math">v</span> with <span class="math">S ⊆ X<sub>c</sub></span>.</li>
                   <li><strong>Forget <span class="math">v ∈ X<sub>c</sub></span>:</strong> <span class="math">DP[t, S] = max(DP[c, S],  DP[c, S ∪ {v}])</span>.</li>
-                  <li><strong>Join (<span class="math">X<sub>t</sub> = X<sub>c_1</sub> = X<sub>c_2</sub></span>):</strong> <span class="math">DP[t, S] = DP[c<sub>1</sub>, S] + DP[c<sub>2</sub>, S] - w(S)</span>.</li>
+                  <li><strong>Join (<span class="math">X<sub>t</sub> = X<sub>c<sub>1</sub></sub> = X<sub>c<sub>2</sub></sub></span>):</strong> <span class="math">DP[t, S] = DP[c<sub>1</sub>, S] + DP[c<sub>2</sub>, S] - w(S)</span>.</li>
                 </ul>
               </div>
             </div>
@@ -230,15 +230,15 @@
                 <text x="115" y="30" fill="var(--accent-rose)" font-size="12" font-weight="bold">Random Hyperplane H = r^⊥</text>
                 <!-- Normal vector r -->
                 <line x1="230" y1="135" x2="295" y2="80" stroke="var(--accent-amber)" stroke-width="2.5" />
-                <text x="275" y="70" fill="var(--accent-amber)" font-size="12" font-weight="bold">r ∼ N(0, I_n)</text>
+                <text x="275" y="70" fill="var(--accent-amber)" font-size="12" font-weight="bold">r ∼ N(0, Iₙ)</text>
                 <!-- Vector v_i -->
                 <line x1="230" y1="135" x2="316" y2="75" stroke="var(--accent-primary)" stroke-width="3.5" />
                 <circle cx="316" cy="75" r="5" fill="var(--accent-primary)" />
-                <text x="355" y="75" fill="var(--accent-primary)" font-size="13" font-weight="bold">v_i (sign = +1)</text>
+                <text x="355" y="75" fill="var(--accent-primary)" font-size="13" font-weight="bold">vᵢ (sign = +1)</text>
                 <!-- Vector v_j -->
                 <line x1="230" y1="135" x2="316" y2="195" stroke="var(--accent-teal)" stroke-width="3.5" />
                 <circle cx="316" cy="195" r="5" fill="var(--accent-teal)" />
-                <text x="355" y="198" fill="var(--accent-teal)" font-size="13" font-weight="bold">v_j (sign = −1)</text>
+                <text x="355" y="198" fill="var(--accent-teal)" font-size="13" font-weight="bold">vⱼ (sign = −1)</text>
                 <!-- Angle arc θ_ij -->
                 <path d="M 272 105 A 52 52 0 0 1 272 165" fill="none" stroke="var(--svg-text)" stroke-width="2" />
                 <text x="292" y="140" fill="var(--svg-text)" font-size="13" font-weight="bold">θ_ij</text>
@@ -416,7 +416,7 @@
 
 class CountMinSketch:
     """Linear sketch estimating frequency f_x within +eps * ||f||_1."""
-    def __init__(self, width: int, depth: int, p: int = (1 << 31) - 1):
+    def __init__(self, width: int, depth: int, p: int = (1 &lt;&lt; 31) - 1):
         self.w, self.d, self.p = width, depth, p
         self.table = [[0] * width for _ in range(depth)]
         self.seeds = [
@@ -437,7 +437,7 @@ class CountMinSketch:
         return min(self.table[r][self._hash(r, x)] for r in range(self.d))</code></pre>
           </div>
           <aside class="notes">
-            Note that for F_k with k > 2, Indyk &amp; Woodruff (STOC 2005) proved a remarkable polynomial space threshold: F_0, F_1, F_2 take polylogarithmic space, whereas F_k (k > 2) requires Ω(n^{1 - 2/k}) space!
+            Note that for F<sub>k</sub> with k > 2, Indyk &amp; Woodruff (STOC 2005) proved a remarkable polynomial space threshold: F<sub>0</sub>, F<sub>1</sub>, F<sub>2</sub> take polylogarithmic space, whereas F<sub>k</sub> (k > 2) requires Ω(n<sup>1 - 2/k</sup>) space!
           </aside>
         </section>
 
@@ -456,7 +456,7 @@ class CountMinSketch:
                 <h3>The Metric Embedding Trilogy</h3>
                 <ul>
                   <li><strong>Johnson-Lindenstrauss Lemma (1984):</strong> Any <span class="math">n</span> points in <span class="math">ℓ<sub>2</sub><sup>D</sup></span> project via a random Gaussian matrix into <span class="math">k = O(ε<sup>-2</sup> log n)</span> dimensions with <span class="math">(1 ± ε)</span> distortion (dimension-free!).</li>
-                  <li><strong>Bourgain's Theorem (1985):</strong> Any <span class="math">n</span>-point metric space <span class="math">(X, d)</span> embeds into <span class="math">ℓ<sub>1</sub><sup>O(log^2 n)</sup></span> with distortion <span class="math">O(log n)</span> (tight for constant-degree expanders, Linial-London-Rabinovich 1995).</li>
+                  <li><strong>Bourgain's Theorem (1985):</strong> Any <span class="math">n</span>-point metric space <span class="math">(X, d)</span> embeds into <span class="math">ℓ<sub>1</sub><sup>O(log<sup>2</sup> n)</sup></span> with distortion <span class="math">O(log n)</span> (tight for constant-degree expanders, Linial-London-Rabinovich 1995).</li>
                   <li><strong>FRT Tree Embeddings (Fakcharoenphol-Rao-Talwar 2004):</strong> Any <span class="math">n</span>-point metric embeds into a distribution over dominating <strong>hierarchically well-separated trees (HSTs)</strong> with expected stretch <span class="math">O(log n)</span>, immediately yielding <span class="math">O(log n)</span>-approximations for Buy-at-Bulk Network Design and <span class="math">k</span>-Median!</li>
                 </ul>
               </div>
@@ -494,33 +494,33 @@ class CountMinSketch:
               <svg viewBox="0 0 600 265" role="img" aria-label="Fine-Grained Complexity Reduction Web">
                 <!-- Pillar 1: SETH -->
                 <rect x="20" y="25" width="165" height="50" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2.5" />
-                <text x="102" y="47" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">SETH (k-SAT 2^{(1-ε)n})</text>
+                <text x="102" y="47" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">SETH (k-SAT 2<tspan baseline-shift="super" font-size="75%">(1-ε)n</tspan>)</text>
                 <text x="102" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11">Impagliazzo-Paturi</text>
 
                 <line x1="102" y1="75" x2="102" y2="112" stroke="var(--accent-rose)" stroke-width="2.5" />
                 <rect x="20" y="112" width="165" height="48" rx="8" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
                 <text x="102" y="133" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">Orthogonal Vectors (OV)</text>
-                <text x="102" y="150" text-anchor="middle" fill="var(--text-muted)" font-size="11">No O(n^{2-ε} poly(d))</text>
+                <text x="102" y="150" text-anchor="middle" fill="var(--text-muted)" font-size="11">No O(n<tspan baseline-shift="super" font-size="75%">2-ε</tspan> poly(d))</text>
 
                 <line x1="102" y1="160" x2="102" y2="195" stroke="var(--svg-edge)" stroke-width="2.5" />
                 <rect x="15" y="195" width="175" height="52" rx="8" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
                 <text x="102" y="216" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="11.5">Edit Distance, LCS, Fréchet</text>
-                <text x="102" y="234" text-anchor="middle" fill="var(--accent-primary)" font-size="11">Ω(n^{2-o(1)}) Lower Bound</text>
+                <text x="102" y="234" text-anchor="middle" fill="var(--accent-primary)" font-size="11">Ω(n<tspan baseline-shift="super" font-size="75%">2-o(1)</tspan>) Lower Bound</text>
 
                 <!-- Pillar 2: 3SUM -->
                 <rect x="218" y="25" width="165" height="50" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.5" />
                 <text x="300" y="47" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="13">3SUM Conjecture</text>
-                <text x="300" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11">a + b + c = 0 no O(n^{2-ε})</text>
+                <text x="300" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11">a + b + c = 0 no O(n<tspan baseline-shift="super" font-size="75%">2-ε</tspan>)</text>
 
                 <line x1="300" y1="75" x2="300" y2="195" stroke="var(--accent-amber)" stroke-width="2.5" />
                 <rect x="215" y="195" width="170" height="52" rx="8" fill="var(--bg-tertiary)" stroke="var(--accent-amber)" stroke-width="2" />
                 <text x="300" y="216" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="11.5">Collinear Points, Geom.</text>
-                <text x="300" y="234" text-anchor="middle" fill="var(--accent-amber)" font-size="11">Ω(n^{2-o(1)}) Lower Bound</text>
+                <text x="300" y="234" text-anchor="middle" fill="var(--accent-amber)" font-size="11">Ω(n<tspan baseline-shift="super" font-size="75%">2-o(1)</tspan>) Lower Bound</text>
 
                 <!-- Pillar 3: APSP -->
                 <rect x="415" y="25" width="165" height="50" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2.5" />
                 <text x="497" y="47" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">APSP Conjecture</text>
-                <text x="497" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11">No O(n^{3-ε}) ( Min-Plus ⊗ )</text>
+                <text x="497" y="64" text-anchor="middle" fill="var(--text-muted)" font-size="11">No O(n<tspan baseline-shift="super" font-size="75%">3-ε</tspan>) ( Min-Plus ⊗ )</text>
 
                 <line x1="497" y1="75" x2="497" y2="195" stroke="var(--accent-teal)" stroke-width="2.5" />
                 <rect x="410" y="195" width="175" height="52" rx="8" fill="var(--bg-tertiary)" stroke="var(--accent-teal)" stroke-width="2" />
@@ -541,7 +541,7 @@ class CountMinSketch:
             </div>
           </div>
           <aside class="notes">
-            Connect this directly to Lecture 04 (Dynamic Programming): students often ask "Can we improve O(n^2) Edit Distance or O(n^3) Floyd-Warshall to O(n^{1.5})?" Fine-grained complexity proves that doing so would refute SETH or the APSP conjecture!
+            Connect this directly to Lecture 04 (Dynamic Programming): students often ask "Can we improve O(n<sup>2</sup>) Edit Distance or O(n<sup>3</sup>) Floyd-Warshall to O(n<sup>1.5</sup>)?" Fine-grained complexity proves that doing so would refute SETH or the APSP conjecture!
           </aside>
         </section>
 
@@ -604,7 +604,7 @@ class CountMinSketch:
                 <tbody>
                   <tr>
                     <td><strong>Matroid Intersection</strong></td>
-                    <td>Exchange Directed Graph <span class="math">D<sub>M_1, M_2</sub>(I)</span></td>
+                    <td>Exchange Directed Graph <span class="math">D<sub>M<sub>1</sub>, M<sub>2</sub></sub>(I)</span></td>
                     <td>Exact poly-time min-max <span class="math">min<sub>U</sub> (r<sub>1</sub>(U)+r<sub>2</sub>(E ∖  U))</span></td>
                     <td>Bipartite Matching, Arborescences</td>
                   </tr>
@@ -668,7 +668,7 @@ class CountMinSketch:
                 1. In the Goemans-Williamson SDP algorithm for MAX-CUT, suppose two unit vectors <span class="math">v<sub>i</sub>, v<sub>j</sub> ∈ S<sup>n-1</sup></span> in the optimal SDP solution are <strong>antipodal</strong> (<span class="math">⟨ v<sub>i</sub>, v<sub>j</sub> ⟩ = -1</span>, angle <span class="math">θ<sub>ij</sub> = π</span>). What is the probability that a uniformly random hyperplane through the origin separates <span class="math">v<sub>i</sub></span> and <span class="math">v<sub>j</sub></span>?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="0.87856 is the worst-case ratio min_{θ} (2θ/π)/(1 - cos θ) achieved at θ ≈ 2.33 radians (133.6°), not at θ = π.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="0.87856 is the worst-case ratio min_(θ) (2θ/π)/(1 - cos θ) achieved at θ ≈ 2.33 radians (133.6°), not at θ = π.">
                   <strong>A.</strong> Approximately <span class="math">0.87856</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Since θ_ij = π, Pr[sgn(⟨v_i, r⟩) ≠ sgn(⟨v_j, r⟩)] = θ_ij / π = π / π = 1 (with probability 1, any hyperplane not containing v_i puts v_i and −v_i on opposite sides).">
@@ -695,7 +695,7 @@ class CountMinSketch:
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Counting output cells only applies if the algorithm must print the entire n × n table; computing the scalar distance outputs a single integer.">
                   <strong>B.</strong> Because writing the <span class="math">n × n</span> DP matrix always requires <span class="math">Ω(n<sup>2</sup>)</span> output bits.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Williams' OV Lemma and Backurs-Indyk (STOC 2015), an O(n^{2-ε}) Edit Distance algorithm solves Orthogonal Vectors in O(N^{2-ε}) time, which in turn solves k-SAT in O(2^{(1-δ)n}) time, refuting SETH!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Williams' OV Lemma and Backurs-Indyk (STOC 2015), an O(n^(2-ε)) Edit Distance algorithm solves Orthogonal Vectors in O(N^(2-ε)) time, which in turn solves k-SAT in O(2^((1-δ)n)) time, refuting SETH!">
                   <strong>C.</strong> Because a sub-quadratic reduction embeds Orthogonal Vectors (OV) into string alignment gadgets, which would solve <span class="math">k</span>-SAT in <span class="math">2<sup>(1-δ)n</sup></span> time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The cell-probe lower bound for static string distance is not Ω(n²).">
@@ -706,7 +706,7 @@ class CountMinSketch:
             </div>
           </div>
           <aside class="notes">
-            In Question 1, note the beautiful consequence: if G is bipartite, MAX-CUT = |E|, all optimal SDP vectors satisfy v_i = -v_j across the bipartition (θ_ij = π), and Goemans-Williamson recovers the exact bipartite cut with probability 1!
+            In Question 1, note the beautiful consequence: if G is bipartite, MAX-CUT = |E|, all optimal SDP vectors satisfy v<sub>i</sub> = -v_j across the bipartition (θ_ij = π), and Goemans-Williamson recovers the exact bipartite cut with probability 1!
           </aside>
         </section>
 

@@ -20,12 +20,12 @@ Every particle in a gravitational galaxy or electrostatic plasma pulls or pushes
 | Symbol | Formal Definition |
 | :--- | :--- |
 | $z_j = x_j + i y_j \in \mathbb{C}$, $q_j \in \mathbb{R}$ | 2D complex coordinate and charge/mass of particle $j \in \{1, \dots, N\}$. |
-| $\Phi(z_i) = \sum_{j \neq i} q_j \ln|z_i - z_j|$ | Exact 2D harmonic potential at particle $i$, equal to $\operatorname{Re}\sum_{j \neq i} q_j \ln(z_i - z_j)$. |
-| $\mathbf{F}(z_i) = \nabla_{z_i} \Phi(z_i)$ | Force/field $\sum_{j \neq i} q_j \frac{(x_i - x_j, y_i - y_j)}{|z_i - z_j|^2} = \big(\operatorname{Re} \Phi'(z_i), -\operatorname{Im} \Phi'(z_i)\big)$. |
+| $\Phi(z_i) = \sum_{j \neq i} q_j \ln\lvert z_i - z_j \rvert$ | Exact 2D harmonic potential at particle $i$, equal to $\operatorname{Re}\sum_{j \neq i} q_j \ln(z_i - z_j)$. |
+| $\mathbf{F}(z_i) = \nabla_{z_i} \Phi(z_i)$ | Force/field $\sum_{j \neq i} q_j \frac{(x_i - x_j, y_i - y_j)}{\lvert z_i - z_j \rvert^2} = \big(\operatorname{Re} \Phi'(z_i), -\operatorname{Im} \Phi'(z_i)\big)$. |
 | $\theta \in (0, 1)$ | Barnes–Hut MAC threshold ($w / R < \theta$). |
 | $a_0, a_1, \dots, a_p \in \mathbb{C}$ | Order-$p$ multipole coefficients about box center $z_0$: $a_0 = \sum q_j$, $a_k = -\sum \frac{q_j (z_j - z_0)^k}{k}$. |
 | $c_0, c_1, \dots, c_p \in \mathbb{C}$ | Order-$p$ local Taylor coefficients about target box center $z_L$: $w(z) \approx \sum_{\ell=0}^p c_\ell (z - z_L)^\ell$. |
-| $\mathcal{I}(B)$ | Interaction list of level-$\ell$ box $B$: children of $B$'s parent's colleagues that are non-adjacent to $B$ ($|\mathcal{I}(B)| \le 27$ in 2D). |
+| $\mathcal{I}(B)$ | Interaction list of level-$\ell$ box $B$: children of $B$'s parent's colleagues that are non-adjacent to $B$ ($\lvert \mathcal{I}(B) \rvert \le 27$ in 2D). |
 
 ### Worked Numerical & Symbolic Walkthrough (Stages D–E)
 Let two source charges reside in a child box centered at $z_0 = 0.25 + 0i$: $q_1 = +2$ at $z_1 = 0.35 + 0i$ ($z_1 - z_0 = +0.1$) and $q_2 = +2$ at $z_2 = 0.15 + 0i$ ($z_2 - z_0 = -0.1$).

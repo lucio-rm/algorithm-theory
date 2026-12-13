@@ -604,7 +604,7 @@
 
               <div class="proof-box">
                 <div class="box-title"><span>Complexity Breakthrough</span></div>
-                <p>Brute force path exploration faces <span class="math">3<sup>k-1</sup> = 3<sup>Θ(N^{1/3</sup>)}</span> paths. DP evaluates every vertex exactly once, performing 3 comparisons per node!</p>
+                <p>Brute force path exploration faces <span class="math">3<sup>k-1</sup> = 3<sup>Θ(N<sup>1/3</sup>)</sup></span> paths. DP evaluates every vertex exactly once, performing 3 comparisons per node!</p>
                 <p><strong>Total Runtime:</strong> <span class="math">Θ(N) = Θ(k<sup>3</sup>)</span> — strictly linear in the number of vertices!</p>
               </div>
             </div>
@@ -750,7 +750,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain the difference between forward and reverse loop: if you loop forward, dp[w - w_i] has already been updated with item i, so you can take item i again (unbounded). If you loop backward, dp[w - w_i] is still untouched from item i-1 (0/1 knapsack).
+            Explain the difference between forward and reverse loop: if you loop forward, dp[w - w<sub>i</sub>] has already been updated with item i, so you can take item i again (unbounded). If you loop backward, dp[w - w<sub>i</sub>] is still untouched from item i-1 (0/1 knapsack).
           </aside>
         </section>
 
@@ -778,7 +778,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>The Midpoint Split Invariant</span></div>
-                <p>Split string <span class="math">X</span> in half at midpoint <span class="math">mid = ⌊ m/2 ⌋</span>. The optimal alignment path must cross row <span class="math">mid</span> at some column <span class="math">k^*</span>.</p>
+                <p>Split string <span class="math">X</span> in half at midpoint <span class="math">mid = ⌊ m/2 ⌋</span>. The optimal alignment path must cross row <span class="math">mid</span> at some column <span class="math">k<sup>*</sup></span>.</p>
               </div>
             </div>
 
@@ -788,11 +788,11 @@
                 <ol class="clean-list">
                   <li class="fragment">Run forward 1D DP from <span class="math">(0,0)</span> to row <span class="math">mid</span>: computes <span class="math">F[j] = cost(X[1..mid], Y[1..j])</span>.</li>
                   <li class="fragment">Run backward 1D DP from <span class="math">(m,n)</span> to row <span class="math">mid</span>: computes <span class="math">B[j] = cost(X[mid+1..m], Y[j+1..n])</span>.</li>
-                  <li class="fragment">Find optimal crossing column: <span class="math">k^* = arg min<sub>j</sub> (F[j] + B[j])</span>.</li>
-                  <li class="fragment">Recurse on top-left <span class="math">(X<sub>1..mid</sub>, Y<sub>1..k^*</sub>)</span> and bottom-right <span class="math">(X<sub>mid+1..m</sub>, Y<sub>k^*+1..n</sub>)</span>!</li>
+                  <li class="fragment">Find optimal crossing column: <span class="math">k<sup>*</sup> = arg min<sub>j</sub> (F[j] + B[j])</span>.</li>
+                  <li class="fragment">Recurse on top-left <span class="math">(X<sub>1..mid</sub>, Y<sub>1..k<sup>*</sup></sub>)</span> and bottom-right <span class="math">(X<sub>mid+1..m</sub>, Y<sub>k<sup>*</sup>+1..n</sub>)</span>!</li>
                 </ol>
                 <div class="math-block">
-                  <span class="math">T(m, n) = mn + T((m / 2), k^*) + T((m / 2), n - k^*) ≤ 2mn = O(mn) ∎</span>
+                  <span class="math">T(m, n) = mn + T((m / 2), k<sup>*</sup>) + T((m / 2), n - k<sup>*</sup>) ≤ 2mn = O(mn) ∎</span>
                 </div>
               </div>
             </div>
@@ -884,7 +884,7 @@
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Operating systems do not handle algorithm-level DP memoization.">
                   <strong>C.</strong> Because the OS virtual memory creates copy-on-write snapshots.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Floyd-Warshall takes O(n^3) time regardless of matrix representation.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Floyd-Warshall takes O(n³) time regardless of matrix representation.">
                   <strong>D.</strong> Because sparse matrix compression reduces the dimensions automatically.
                 </button>
               </div>

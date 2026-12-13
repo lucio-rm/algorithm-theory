@@ -463,7 +463,7 @@
             </div>
           </div>
           <aside class="notes">
-            Contrast the complexity: basic Karger took O(n^4 log n). Karger-Stein drops this to O(n^2 log^3 n), which is nearly quadratic! It does this by recognizing that the early contractions are safe, while late contractions need branching.
+            Contrast the complexity: basic Karger took O(n<sup>4</sup> log n). Karger-Stein drops this to O(n<sup>2</sup> log<sup>3</sup> n), which is nearly quadratic! It does this by recognizing that the early contractions are safe, while late contractions need branching.
           </aside>
         </section>
 
@@ -556,8 +556,8 @@
                   <tr>
                     <td><strong>Chernoff-Hoeffding</strong></td>
                     <td>Sum of independent bounded variables <span class="math">X = ∑ X<sub>i</sub></span></td>
-                    <td class="cell-optimal"><strong>Exponential</strong> <span class="math">e<sup>-Ω(δ^2 μ)</sup></span></td>
-                    <td><span class="math">Pr[X ≥ (1+δ)μ] ≤ ((e^δ / (1+δ)<sup>1+δ</sup>))^μ ≤ e<sup>-(δ^2 μ / 3)}</span></td>
+                    <td class="cell-optimal"><strong>Exponential</strong> <span class="math">e<sup>-Ω(δ<sup>2</sup> μ)</sup></span></td>
+                    <td><span class="math">Pr[X ≥ (1+δ)μ] ≤ ((e^δ / (1+δ)<sup>1+δ</sup>))^μ ≤ e<sup>-(δ<sup>2</sup> μ / 3)}</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -568,7 +568,7 @@
                 <div class="box-title"><span>Chernoff Lower Tail Bound</span></div>
                 <p>For independent <span class="math">X<sub>i</sub> ∈ [0, 1]</span> with <span class="math">μ = E[X]</span> and <span class="math">0 < δ < 1</span>:</p>
                 <div class="math-block">
-                  <span class="math">Pr[X ≤ (1 - δ)μ] ≤ e<sup>-(δ^2 μ / 2)}</span>
+                  <span class="math">Pr[X ≤ (1 - δ)μ] ≤ e<sup>-(δ<sup>2</sup> μ / 2)}</span>
                 </div>
                 <p>Fluctuations beyond <span class="math">O(√(μ log n))</span> have probability vanishing as <span class="math">1/n<sup>c</sup></span>!</p>
               </div>
@@ -580,7 +580,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain the progression: Markov uses only the mean and gives weak 1/a decay. Chebyshev uses variance and gives 1/k^2. Chernoff applies Markov to the moment-generating function E[e^(tX)], extracting all higher moments and giving exponential Gaussian-like decay!
+            Explain the progression: Markov uses only the mean and gives weak 1/a decay. Chebyshev uses variance and gives 1/k<sup>2</sup>. Chernoff applies Markov to the moment-generating function E[e^(tX)], extracting all higher moments and giving exponential Gaussian-like decay!
           </aside>
         </section>
 
@@ -822,7 +822,7 @@
     <span class="kw">return</span> cut_size
 
 <span class="kw">def</span> <span class="fn">freivalds_verify</span>(A, B, C, trials=<span class="num">20</span>):
-    <span class="cm"># Verifies if AB == C in O(k * n^2) time with error <= 2^(-trials)</span>
+    <span class="cm"># Verifies if AB == C in O(k * n^2) time with error &lt;= 2^(-trials)</span>
     n = len(A)
     <span class="kw">for</span> _ <span class="kw">in</span> range(trials):
         r = [random.randint(<span class="num">0</span>, <span class="num">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
@@ -843,7 +843,7 @@
             </div>
           </div>
           <aside class="notes">
-            Walk through both functions: in Karger, notice how shuffle + linear scan contracts edges until exactly 2 supernodes remain. In Freivalds, observe the nested list comprehensions: each is a simple dot product taking O(n), repeated n times for O(n^2).
+            Walk through both functions: in Karger, notice how shuffle + linear scan contracts edges until exactly 2 supernodes remain. In Freivalds, observe the nested list comprehensions: each is a simple dot product taking O(n), repeated n times for O(n<sup>2</sup>).
           </aside>
         </section>
 
@@ -864,13 +864,13 @@
                 <strong>Question 1:</strong> A Monte Carlo decision algorithm has 1-sided error: when the answer is NO, it always outputs NO; when the answer is YES, it outputs YES with probability <span class="math">0.4</span>. How many independent runs are required to ensure the probability of an incorrect answer is <span class="math">≤ 0.01</span> (1%)?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="With 3 runs, error probability is 0.6^3 = 0.216 (21.6%), which is much higher than 1%.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="With 3 runs, error probability is 0.6³ = 0.216 (21.6%), which is much higher than 1%.">
                   <strong>A.</strong> <span class="math">3</span> runs.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="With 5 runs, error probability is 0.6^5 = 0.0777 (7.77%), still above 1%.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="With 5 runs, error probability is 0.6⁵ = 0.0777 (7.77%), still above 1%.">
                   <strong>B.</strong> <span class="math">5</span> runs.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Error per run is 1 - 0.4 = 0.6. For k runs, failure probability is 0.6^k. 0.6^9 ≈ 0.01007, and 0.6^10 ≈ 0.00604 <= 0.01. So 10 runs guarantee error <= 1%!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Error per run is 1 - 0.4 = 0.6. For k runs, failure probability is 0.6ᵏ. 0.6⁹ ≈ 0.01007, and 0.6¹⁰ ≈ 0.00604 <= 0.01. So 10 runs guarantee error <= 1%!">
                   <strong>C.</strong> <span class="math">10</span> runs (<span class="math">0.6<sup>10</sup> ≈ 0.006 ≤ 0.01</span>).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="100 runs is vastly more than needed; 10 runs suffice.">

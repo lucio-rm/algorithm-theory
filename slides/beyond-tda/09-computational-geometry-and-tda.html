@@ -146,7 +146,7 @@
               <span class="slide-tag">Exact Geometric Predicates</span>
               <h2>Bowyer-Watson Incremental Delaunay &amp; Parabolic Lifting</h2>
             </div>
-            <span class="slide-KeyTakeaway">The 2D in-circumcircle test lifts points to the 3D paraboloid z = x^2 + y^2 and evaluates a 4x4 determinant</span>
+            <span class="slide-KeyTakeaway">The 2D in-circumcircle test lifts points to the 3D paraboloid z = x<sup>2</sup> + y<sup>2</sup> and evaluates a 4x4 determinant</span>
           </div>
           <div class="slide-body col-50-50">
             <div class="stack">
@@ -371,7 +371,7 @@
             </div>
           </div>
           <aside class="notes">
-            Homology provides a purely algebraic representation of geometric topology. Notice how quotienting by B_k means two cycles are homologous if they differ only by the boundary of a higher-dimensional patch.
+            Homology provides a purely algebraic representation of geometric topology. Notice how quotienting by B<sub>k</sub> means two cycles are homologous if they differ only by the boundary of a higher-dimensional patch.
           </aside>
         </section>
 
@@ -384,7 +384,7 @@
               <span class="slide-tag">Core Computational Algorithm</span>
               <h2>The Standard Matrix Boundary Reduction Algorithm</h2>
             </div>
-            <span class="slide-KeyTakeaway">Gaussian column elimination over Z_2 on the filtered boundary matrix computes all birth-death persistence pairs</span>
+            <span class="slide-KeyTakeaway">Gaussian column elimination over Z<sub>2</sub> on the filtered boundary matrix computes all birth-death persistence pairs</span>
           </div>
           <div class="slide-body col-50-50">
             <div class="stack">
@@ -685,13 +685,13 @@ for j = 1 to m:
 
                   <!-- Transport rays with mass flow P_ij -->
                   <line x1="72" y1="70" x2="320" y2="50" stroke="#f59e0b" stroke-width="3" opacity="0.8" />
-                  <text x="180" y="52" font-size="9" fill="#f59e0b">P_11 = 0.3</text>
+                  <text x="180" y="52" font-size="9" fill="#f59e0b">P₁₁ = 0.3</text>
                   <line x1="72" y1="70" x2="320" y2="120" stroke="#f59e0b" stroke-width="2" opacity="0.8" />
-                  <text x="180" y="85" font-size="9" fill="#f59e0b">P_12 = 0.2</text>
+                  <text x="180" y="85" font-size="9" fill="#f59e0b">P₁₂ = 0.2</text>
                   <line x1="72" y1="170" x2="320" y2="120" stroke="#f59e0b" stroke-width="1.5" opacity="0.8" />
-                  <text x="180" y="152" font-size="9" fill="#f59e0b">P_22 = 0.1</text>
+                  <text x="180" y="152" font-size="9" fill="#f59e0b">P₂₂ = 0.1</text>
                   <line x1="72" y1="170" x2="320" y2="190" stroke="#f59e0b" stroke-width="3.5" opacity="0.8" />
-                  <text x="180" y="195" font-size="9" fill="#f59e0b">P_23 = 0.4</text>
+                  <text x="180" y="195" font-size="9" fill="#f59e0b">P₂₃ = 0.4</text>
                 </svg>
                 <div class="diagram-caption">
                   Figure 5: Bipartite transport coupling matrix P. Row sums equal source weights p, and column sums equal target weights q, minimizing total distance cost.
@@ -700,7 +700,7 @@ for j = 1 to m:
             </div>
           </div>
           <aside class="notes">
-            In standard linear programming, solving exact optimal transport takes O(n^3 log n) time via network simplex. When scaling to high-dimensional distributions or millions of points in data analysis, this cubic bottleneck demands regularized continuous approaches.
+            In standard linear programming, solving exact optimal transport takes O(n<sup>3</sup> log n) time via network simplex. When scaling to high-dimensional distributions or millions of points in data analysis, this cubic bottleneck demands regularized continuous approaches.
           </aside>
         </section>
 
@@ -713,7 +713,7 @@ for j = 1 to m:
               <span class="slide-tag">Computational Optimal Transport Breakthrough</span>
               <h2>Sinkhorn Algorithm &amp; Entropic Regularization</h2>
             </div>
-            <span class="slide-KeyTakeaway">Adding an entropy penalty turns optimal transport into strictly convex matrix scaling solvable in O(n^2 / &epsilon;^2) time</span>
+            <span class="slide-KeyTakeaway">Adding an entropy penalty turns optimal transport into strictly convex matrix scaling solvable in O(n<sup>2</sup> / &epsilon;^2) time</span>
           </div>
           <div class="slide-body col-50-50">
             <div class="stack">
@@ -762,7 +762,7 @@ beta[j]  = gamma * log(q[j]) - gamma * LogSumExp_i( (alpha[i] - C[i, j]) / gamma
             </div>
           </div>
           <aside class="notes">
-            Sinkhorn's algorithm revolutionized optimal transport in modern machine learning. By relaxing the strict linear program to an entropic barrier, what was once an O(n^3) LP is computed in O(n^2 / epsilon^2) matrix operations.
+            Sinkhorn's algorithm revolutionized optimal transport in modern machine learning. By relaxing the strict linear program to an entropic barrier, what was once an O(n<sup>3</sup>) LP is computed in O(n<sup>2</sup> / epsilon<sup>2</sup>) matrix operations.
           </aside>
         </section>
 
@@ -911,7 +911,7 @@ print(f"Persistence intervals={len(pers)}, Sinkhorn OT={ot_cost:.4f}")</code></p
             </div>
           </div>
           <aside class="notes">
-            Both algorithms are completely self-contained within Python's standard library. The VR reduction runs in O(m^3) worst case (empirically O(m)), while log-stabilized Sinkhorn prevents IEEE 754 underflow through exact Log-Sum-Exp shifts.
+            Both algorithms are completely self-contained within Python's standard library. The VR reduction runs in O(m<sup>3</sup>) worst case (empirically O(m)), while log-stabilized Sinkhorn prevents IEEE 754 underflow through exact Log-Sum-Exp shifts.
           </aside>
         </section>
 
@@ -994,7 +994,7 @@ print(f"Persistence intervals={len(pers)}, Sinkhorn OT={ot_cost:.4f}")</code></p
             </div>
           </div>
           <aside class="notes">
-            This table highlights the dramatic difference between ambient and intrinsic geometric methods. McMullen's Upper Bound Theorem dictates that Delaunay triangulations in R^d have worst-case complexity O(n^ceil(d/2)), whereas TDA and Sinkhorn scale with intrinsic point counts.
+            This table highlights the dramatic difference between ambient and intrinsic geometric methods. McMullen's Upper Bound Theorem dictates that Delaunay triangulations in R<sup>d</sup> have worst-case complexity O(n^ceil(d/2)), whereas TDA and Sinkhorn scale with intrinsic point counts.
           </aside>
         </section>
 

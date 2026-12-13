@@ -385,12 +385,12 @@
                 <!-- Dependency Arrow 2: Take item (diagonal from dp[1][6 - 3] = dp[1][3]) -->
                 <path d="M 295,142 Q 380,150 453,172" fill="none" stroke="#06b6d4" stroke-width="2.5" />
                 <polygon points="453,172 443,168 447,177" fill="#06b6d4" />
-                <text x="340" y="150" fill="#06b6d4" font-size="9" font-weight="bold">take: dp[i-1][w - w_i] + v_i</text>
+                <text x="340" y="150" fill="#06b6d4" font-size="9" font-weight="bold">take: dp[i-1][w - wᵢ] + vᵢ</text>
 
                 <!-- Bottom Banner -->
                 <rect x="50" y="260" width="520" height="24" rx="4" fill="rgba(251, 191, 36, 0.12)" stroke="#f59e0b" stroke-width="1.2" />
                 <text x="310" y="276" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">
-                  Recurrence: dp[i][w] = max( dp[i-1][w],  dp[i-1][w - w_i] + v_i )
+                  Recurrence: dp[i][w] = max( dp[i-1][w],  dp[i-1][w - wᵢ] + vᵢ )
                 </text>
               </svg>
               <div class="diagram-caption">
@@ -436,7 +436,7 @@
                 </div>
                 <p><strong>Unbounded Knapsack (unlimited copies of each item):</strong></p>
                 <div class="math-block">
-                  <span class="math">dp[w] = max<sub>i : w_i ≤ w</sub> ( dp[w - w<sub>i</sub>] + v<sub>i</sub> )</span>
+                  <span class="math">dp[w] = max<sub>i : w<sub>i</sub> ≤ w</sub> ( dp[w - w<sub>i</sub>] + v<sub>i</sub> )</span>
                 </div>
                 <p>Notice the 0/1 transition looks at row <span class="math">i-1</span>, while Unbounded looks at the <em>same</em> item set with reduced capacity <span class="math">w - w<sub>i</sub></span>.</p>
               </div>
@@ -534,7 +534,7 @@
             </div>
           </div>
           <aside class="notes">
-            Point out the greediness inside the match case: when x_i == y_j, we don't need to check max(L(i-1, j), L(i, j-1)) because taking the diagonal step is provably always optimal.
+            Point out the greediness inside the match case: when x<sub>i</sub> == y<sub>j</sub>, we don't need to check max(L(i-1, j), L(i, j-1)) because taking the diagonal step is provably always optimal.
           </aside>
         </section>
 
@@ -786,7 +786,7 @@
 
               <div class="insight-box">
                 <div class="box-title"><span>Knuth-Yao Optimization</span></div>
-                <p>Because the split points satisfy a quadrangle inequality (monotonicity), <span class="math">k^*(i, j-1) ≤ k^*(i, j) ≤ k^*(i+1, j)</span>, reducing time to <span class="math">Θ(n<sup>2</sup>)</span>!</p>
+                <p>Because the split points satisfy a quadrangle inequality (monotonicity), <span class="math">k<sup>*</sup>(i, j-1) ≤ k<sup>*</sup>(i, j) ≤ k<sup>*</sup>(i+1, j)</span>, reducing time to <span class="math">Θ(n<sup>2</sup>)</span>!</p>
               </div>
             </div>
           </div>
@@ -934,7 +934,7 @@
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="50 items is very small; recursion depth or loop iteration count for n=50 is negligible.">
                   <strong>A.</strong> Because <span class="math">n = 50</span> items causes the call stack to overflow.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! 0/1 Knapsack DP requires O(nW) operations and memory. When W = 10^15, the table has 50 * 10^15 cells, requiring petabytes of RAM and billions of seconds. Knapsack DP is pseudo-polynomial, not polynomial in the bit-length of W!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! 0/1 Knapsack DP requires O(nW) operations and memory. When W = 10¹⁵, the table has 50 * 10¹⁵ cells, requiring petabytes of RAM and billions of seconds. Knapsack DP is pseudo-polynomial, not polynomial in the bit-length of W!">
                   <strong>B.</strong> The table size is <span class="math">O(n · W) = 50 × 10<sup>15</sup></span> cells, requiring petabytes of RAM and millions of years.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Knapsack DP is exact and provably always achieves the global optimum.">
@@ -958,7 +958,7 @@
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Computing m[i, j] requires m[k+1, j], which belongs to row k+1 > i. A row-by-row sweep would attempt to access uncomputed cells below row i. Iterating by chain length L = j - i + 1 guarantees all sub-chain dependencies are resolved first!">
                   <strong>B.</strong> Computing <span class="math">m[i, j]</span> depends on <span class="math">m[k+1, j]</span>, which lies in row <span class="math">k+1 > i</span>; row-by-row iteration attempts to read uncomputed cells from future rows.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix chain is solvable in O(n^3) or O(n^2); it does not require 2^n space.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix chain is solvable in O(n³) or O(n²); it does not require 2ⁿ space.">
                   <strong>C.</strong> Because Matrix Chain Multiplication requires exponential memory.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix multiplication is strictly associative, which is the exact property that makes DP valid! failure of commutativity has no bearing on parenthesization.">

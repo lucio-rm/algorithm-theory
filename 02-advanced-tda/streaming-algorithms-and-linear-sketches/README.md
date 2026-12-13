@@ -230,9 +230,9 @@ For $k \le 2$, $F_k$ admits polylogarithmic-space streaming algorithms (Alon, Ma
 | **$F_2$ Frequency Moment (AMS Sketch 1999)** | $O(\epsilon^{-2} \log(1/\delta) (\log n + \log M))$ | $O(\epsilon^{-2} \log(1/\delta))$ | $O(\epsilon^{-2} \log(1/\delta))$ | $(1 \pm \epsilon) F_2$ |
 | **$F_2$ via Fast-AMS / Count-Sketch** | $O(\epsilon^{-2} \log(1/\delta) (\log n + \log M))$ | $O(\log(1/\delta))$ | $O(\epsilon^{-2} \log(1/\delta))$ | $(1 \pm \epsilon) F_2$ |
 | **$F_k$ for $k > 2$ (Indyk–Woodruff STOC 2005)** | $\tilde{O}(\epsilon^{-2} n^{1 - 2/k})$ | $\tilde{O}(1)$ | $\tilde{O}(n^{1 - 2/k})$ | $(1 \pm \epsilon) F_k$ |
-| **Deterministic $\ell_1$ Heavy Hitters (Misra–Gries 1982)** | $O(\epsilon^{-1} (\log n + \log m))$ | $O(1)$ amortized | $O(1)$ | $x_i - \epsilon \|x\|_1 \le \hat{x}_i \le x_i$ |
-| **Count-Min Point Query (Cormode–Muthukrishnan 2005)** | $O(\epsilon^{-1} \log(1/\delta) (\log n + \log M))$ | $O(\log(1/\delta))$ | $O(\log(1/\delta))$ | $x_i \le \hat{x}_i \le x_i + \epsilon \|x\|_1$ |
-| **Count-Sketch Point Query (Charikar et al. 2002)** | $O(\epsilon^{-2} \log(1/\delta) (\log n + \log M))$ | $O(\log(1/\delta))$ | $O(\log(1/\delta))$ | $|\hat{x}_i - x_i| \le \epsilon \|x_{-k}\|_2$ |
+| **Deterministic $\ell_1$ Heavy Hitters (Misra–Gries 1982)** | $O(\epsilon^{-1} (\log n + \log m))$ | $O(1)$ amortized | $O(1)$ | $x_i - \epsilon \lVert x \rVert_1 \le \hat{x}_i \le x_i$ |
+| **Count-Min Point Query (Cormode–Muthukrishnan 2005)** | $O(\epsilon^{-1} \log(1/\delta) (\log n + \log M))$ | $O(\log(1/\delta))$ | $O(\log(1/\delta))$ | $x_i \le \hat{x}_i \le x_i + \epsilon \lVert x \rVert_1$ |
+| **Count-Sketch Point Query (Charikar et al. 2002)** | $O(\epsilon^{-2} \log(1/\delta) (\log n + \log M))$ | $O(\log(1/\delta))$ | $O(\log(1/\delta))$ | $\lvert \hat{x}_i - x_i \rvert \le \epsilon \lVert x_{-k} \rVert_2$ |
 
 ---
 

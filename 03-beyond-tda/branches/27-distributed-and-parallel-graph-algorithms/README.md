@@ -2,7 +2,7 @@
 
 > **Position in Curriculum**: Stage 03 (Beyond Core TDA) — Branch 27 (`03.27`)  
 > **Primary Companion Module**: [`distributed_graph_algorithms.py`](./distributed_graph_algorithms.py)  
-> **Interactive Lecture Deck**: [`slides/README.md`](../../../slides/README.md) *(lecture index placeholder; dedicated `27-*.html` deck slated for Wave 2)*  
+> **Interactive Lecture Deck**: [`27-distributed-and-parallel-graph-algorithms.html`](../../../slides/beyond-tda/27-distributed-and-parallel-graph-algorithms.html)  
 > **Exercise Suite**: [`problems.md`](./exercises/problems.md) | [`hints.md`](./exercises/hints.md) | [`solutions.md`](./exercises/solutions.md)  
 > **Sub-Branches**: [01 LOCAL Model & Symmetry Breaking](./01-local-model-symmetry-breaking/README.md) | [02 CONGEST Model & Bandwidth Lower Bounds](./02-congest-model-and-bandwidth-lower-bounds/README.md) | [03 Massively Parallel Computation (MPC)](./03-massively-parallel-computation-mpc/README.md)
 
@@ -14,7 +14,7 @@ Classical sequential graph algorithms (BFS, DFS, Kruskal/Prim MST) assume a sing
 
 1. **The Locality Bottleneck (`LOCAL` Model, `03.27.1`)**: Every vertex $v \in V$ is an autonomous processor that can only exchange unbounded messages with its direct graph neighbors per synchronous round. In $t$ rounds, vertex $v$ can see at most its $t$-hop neighborhood $B_t(v)$. Breaking symmetries such as 3-coloring a ring $C_n$ or finding a Maximal Independent Set (MIS) requires surprising bit-compression tricks (**Cole–Vishkin** $O(\log^* n)$) and hits unconditional locality walls (**Linial** $\Omega(\log^* n)$).
 2. **The Edge-Bandwidth Bottleneck (`CONGEST` Model, `03.27.2`)**: Even when diameter $D$ is tiny ($D = O(\log n)$), restricting every edge to $O(\log n)$ bits per round turns global graph optimization into a congestion bottleneck. While distributed MST runs in $\tilde{O}(D + \sqrt{n})$ rounds (**Gallager–Humblet–Spira / Kutten–Peleg**), **Das Sarma et al. (2012)** proved an unconditional $\tilde{\Omega}(\sqrt{n} + D)$ round lower bound via 2-party Set Disjointness—showing that $D = O(\log n)$ does *not* imply $O(\log n)$ rounds!
-3. **The Sublinear Machine-Memory Bottleneck (`MPC` Model, `03.27.3`)**: In datacenter frameworks (**Karloff–Suri–Vassilvitskii 2010**), $M$ machines communicate all-to-all in synchronous rounds, but each machine only holds $S = O(n^\delta)$ space ($\delta < 1$). Using **graph exponentiation** (**Andoni et al. 2018**), connectivity drops to $O(\log D \cdot \log \log_{m/n} n)$ rounds, while the **1-vs-2-Cycle conjecture** and **Ghaffari–Kuhn–Uitto (2019)** lifting theorems govern what cannot be solved in $o(\log n)$ rounds.
+3. **The Sublinear Machine-Memory Bottleneck (`MPC` Model, `03.27.3`)**: In datacenter frameworks (**Karloff–Suri–Vassilvitskii 2010**), $M$ machines communicate all-to-all in synchronous rounds, but each machine only holds $S = O(n^\delta)$ space ($\delta < 1$). Using **graph exponentiation** (**Andoni et al. 2018**), connectivity drops to $O(\log D \cdot \log \log_{\max(2, m/n)} n)$ rounds, while the **1-vs-2-Cycle conjecture** and **Ghaffari–Kuhn–Uitto (2019)** lifting theorems govern what cannot be solved in $o(\log n)$ rounds.
 
 ### Curriculum Map of Branch 27 Sub-Branches
 
@@ -22,7 +22,7 @@ Classical sequential graph algorithms (BFS, DFS, Kruskal/Prim MST) assume a sing
 | :--- | :--- | :--- | :--- |
 | [01 LOCAL Model & Symmetry Breaking](./01-local-model-symmetry-breaking/README.md) | Synchronous graph, unbounded edge msgs | Cole–Vishkin $O(\log^* n)$ 3-color; Linial $O(\Delta^2)$ & $\Omega(\log^* n)$; Luby $O(\log n)$ MIS; Rozhoň–Ghaffari $\operatorname{polylog} n$ det. | `cole_vishkin_3color_ring`, `linial_o_delta2_coloring`, `luby_mis_local` |
 | [02 CONGEST Model & Bandwidth Lower Bounds](./02-congest-model-and-bandwidth-lower-bounds/README.md) | Synchronous graph, $O(\log n)$-bit edge msgs | GHS/Kutten–Peleg $\tilde{O}(D + \sqrt{n})$ MST; Das Sarma et al. $\tilde{\Omega}(\sqrt{n} + D)$ MST/SSSP/verification bound | `congest_ghs_mst` |
-| [03 Massively Parallel Computation (MPC)](./03-massively-parallel-computation-mpc/README.md) | All-to-all rounds, $S = O(n^\delta)$ memory/machine | Andoni et al. $O(\log D \log\log_{m/n} n)$ CC; `1-vs-2-Cycle` & Ghaffari–Kuhn–Uitto `LOCAL`-to-`MPC` lifting | `mpc_graph_exponentiation_cc` |
+| [03 Massively Parallel Computation (MPC)](./03-massively-parallel-computation-mpc/README.md) | All-to-all rounds, $S = O(n^\delta)$ memory/machine | Andoni et al. $O(\log D \log\log_{\max(2, m/n)} n)$ CC; `1-vs-2-Cycle` & Ghaffari–Kuhn–Uitto `LOCAL`-to-`MPC` lifting | `mpc_graph_exponentiation_cc` |
 
 ---
 
@@ -32,7 +32,7 @@ Classical sequential graph algorithms (BFS, DFS, Kruskal/Prim MST) assume a sing
 - **1986 (Symmetry Breaking — Deterministic Coin Tossing & Randomized MIS)**: **Richard Cole and Uzi Vishkin (STOC 1986)** invented deterministic coin tossing to 3-color an oriented ring in $O(\log^* n)$ rounds, while **Michael Luby (SIAM J. Comput. 1986)** and **Noga Alon, László Babai, and Alon Itai (1986)** established $O(\log n)$-round randomized MIS.
 - **1992 (Locality Lower Bounds & Cover-Free Coloring)**: **Nathan Linial (1992)** (*SIAM J. Comput.*) formalized the `LOCAL` model, proving the unconditional $\Omega(\log^* n)$ ring 3-coloring lower bound via neighborhood-graph chromatic recurrences and giving the 1-round $O(\Delta^2)$-coloring reduction via Erdős–Frankl–Füredi cover-free families.
 - **2000–2012 (Locality Textbook & `CONGEST` $\tilde{\Omega}(\sqrt{n})$ Barriers)**: **David Peleg (2000)** unified `LOCAL`/`CONGEST` foundations; **Peleg & Rubinovich (FOCS 1999)** and **Das Sarma, Holzer, Kor, Korman, Nanongkai, Pandurangan, Peleg & Wattenhofer (STOC 2011 / SIAM J. Comput. 2012)** proved $\tilde{\Omega}(\sqrt{n} + D)$ `CONGEST` lower bounds via Set Disjointness on highway-tree graphs.
-- **2010–2020 (`MPC` Foundations, Log-Diameter Connectivity & Deterministic Network Decomposition)**: **Karloff, Suri & Vassilvitskii (SODA 2010)** formalized the `MPC` model; **Andoni, Song, Stein, Wang & Zhong (FOCS 2018)** solved sublinear-`MPC` connectivity in $O(\log D \cdot \log\log_{m/n} n)$ rounds; **Ghaffari, Kuhn & Uitto (FOCS 2019)** lifted `LOCAL` lower bounds to conditional `MPC` barriers; **Rozhoň & Ghaffari (STOC 2020)** solved a 30-year open problem by constructing deterministic $\operatorname{polylog}(n)$-round network decompositions, derandomizing MIS and $(\Delta+1)$-coloring in `LOCAL`/`CONGEST`.
+- **2010–2020 (`MPC` Foundations, Log-Diameter Connectivity & Deterministic Network Decomposition)**: **Karloff, Suri & Vassilvitskii (SODA 2010)** formalized the `MPC` model; **Andoni, Song, Stein, Wang & Zhong (FOCS 2018)** solved sublinear-`MPC` connectivity in $O(\log D \cdot \log\log_{\max(2, m/n)} n)$ rounds; **Ghaffari, Kuhn & Uitto (FOCS 2019)** lifted `LOCAL` lower bounds to conditional `MPC` barriers; **Rozhoň & Ghaffari (STOC 2020)** solved a 30-year open problem by constructing deterministic $\operatorname{polylog}(n)$-round network decompositions, derandomizing MIS and $(\Delta+1)$-coloring in `LOCAL`/`CONGEST`.
 
 ---
 
@@ -107,7 +107,7 @@ Consider a $4$-vertex weighted cycle $0\text{--}1$ (weight $2$), $1\text{--}2$ (
 2. *Termination in $\log^* n + O(1)$ rounds*: Color bound $C_r$ satisfies $C_{r+1} = 2\lceil \log_2 C_r \rceil$. Whenever $C_r \ge 7$, $2\lceil \log_2 C_r \rceil < C_r$, strictly decreasing until $C_r \le 6$ in at most $\log^* C_0 + O(1) = \log^* n + O(1)$ rounds. Finally, $3$ sequential elimination rounds for colors $5, 4, 3$ recolor each independent set into an available color in $\{0, 1, 2\}$ (feasible since each vertex has degree $2$). $\blacksquare$
 
 ### Theorem 2 (Linial's $\Omega(\log^* n)$ `LOCAL` Coloring Lower Bound, 1992)
-**Statement**: Any deterministic `LOCAL` algorithm 3-coloring the directed ring $C_n$ requires at least $\log^* n - O(1)$ rounds (and $\frac{1}{2}\log^* n - O(1)$ on an undirected ring).
+**Statement**: Any deterministic `LOCAL` algorithm 3-coloring an oriented ring $C_n$ requires at least $\frac{1}{2}\log^* n - O(1)$ rounds in the standard bidirectional `LOCAL` model (and at least $\log^* n - O(1)$ rounds when communication is restricted to unidirectional messages along the ring orientation).
 
 **Step-by-Step Proof**:
 1. *Neighborhood Graph Formulation*: Consider executions on $C_n$ whose vertex IDs along a length-$t$ arc form a strictly increasing sequence $1 \le x_0 < x_1 < \dots < x_t \le n$. In $t$ rounds on a directed ring (messages travel forward along the orientation), the color output of vertex $x_t$ is a deterministic function $\chi(x_0, x_1, \dots, x_t) \in [c]$. Whenever $(x_0, \dots, x_t)$ and $(x_1, \dots, x_t, x_{t+1})$ appear consecutively on $C_n$, properness requires $\chi(x_0, \dots, x_t) \neq \chi(x_1, \dots, x_{t+1})$ — i.e., $\chi$ properly $c$-colors the directed neighborhood graph $B_{t, n}$!
@@ -141,10 +141,10 @@ Consider a $4$-vertex weighted cycle $0\text{--}1$ (weight $2$), $1\text{--}2$ (
 | Model | Problem | Upper Bound | Lower Bound | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **`LOCAL`** | Oriented Ring 3-Coloring | $O(\log^* n)$ (`Cole–Vishkin 1986`) | $\Omega(\log^* n)$ (`Linial 1992`) | Tight up to additive $O(1)$ |
-| **`LOCAL`** | General Graph MIS / $(\Delta+1)$-Col | $O(\log n)$ rand. (`Luby 1986`); $\operatorname{polylog} n$ det. (`RG 2020`) | $\Omega(\min(\Delta, \frac{\log n}{\log\log n}))$ (`KMW 2016`) | Unbounded msg size |
+| **`LOCAL`** | General Graph MIS | $O(\log n)$ rand. (`Luby 1986`); $\operatorname{polylog} n$ det. (`RG 2020`) | Det. $\Omega(\min(\Delta, \frac{\log n}{\log\log n}))$ (`Balliu et al., FOCS 2019`); Rand. $\Omega(\min(\sqrt{\frac{\log n}{\log\log n}}, \frac{\log\Delta}{\log\log\Delta}))$ (`KMW 2016`) | Unbounded msg size |
 | **`CONGEST`** | Distributed MST | $O(D + \sqrt{n}\log^* n)$ (`KP 1998`) | $\tilde{\Omega}(\sqrt{n} + D)$ (`Das Sarma et al. 2012`) | $O(\log n)$-bit edge bandwidth |
 | **`CONGEST`** | Exact All-Pairs Shortest Paths | $\tilde{O}(n)$ (`Bernstein–Nanongkai 2019`) | $\tilde{\Omega}(n)$ | Bandwidth-bound via $\Omega(n^2)$ output |
-| **`MPC` ($S = O(n^\delta)$)** | Graph Connectivity | $O(\log D \log\log_{m/n} n)$ (`Andoni et al. 2018`) | $\Omega(\log n)$ cond. on `1-vs-2-Cycle` | Sublinear memory per machine |
+| **`MPC` ($S = O(n^\delta)$)** | Graph Connectivity | $O(\log D \log\log_{\max(2, m/n)} n)$ (`Andoni et al. 2018`) | $\Omega(\log n)$ cond. on `1-vs-2-Cycle` | Sublinear memory per machine |
 
 ---
 

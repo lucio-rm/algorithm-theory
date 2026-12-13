@@ -103,7 +103,7 @@ Appending unique sentinel `$` yields $S = \text{"cacao\$"}$ (indices $0..5$):
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $\mathcal{T}(S)$ | Explicit Suffix Tree of sentinel-terminated $S$ ($|S| = n$). |
+| $\mathcal{T}(S)$ | Explicit Suffix Tree of sentinel-terminated $S$ ($\lvert S \rvert = n$). |
 | $s(u)$ | Suffix link from internal node $u$ with path-label $c\alpha$ ($c \in \Sigma$) to internal node with path-label $\alpha$ (or `root` if $\alpha = \varepsilon$). |
 | $\text{LMS substring}$ | Substring $S[i..j]$ where $i, j$ are consecutive LMS positions (or $S[n-1..n-1] = \$$). |
 | $\text{SA}[r]$, $\text{rank}[i]$ | Suffix array permutation of $\{0, \dots, n-1\}$ sorted by $S[\text{SA}[r]..]$; inverse permutation $\text{rank}[\text{SA}[r]] = r$. |
@@ -142,9 +142,9 @@ Appending unique sentinel `$` yields $S = \text{"cacao\$"}$ (indices $0..5$):
 
 ## Stage K — Complexity Derivations
 
-| Structure / Algorithm | Time | Space | Substring Query $P$ ($|P|=m$) |
+| Structure / Algorithm | Time | Space | Substring Query $P$ ($\lvert P \rvert=m$) |
 | :--- | :--- | :--- | :--- |
-| **Ukkonen Suffix Tree** | $O(n \log |\Sigma|)$ | $O(n)$ ($\le 2n-1$ nodes) | $O(m \log |\Sigma| + \text{occ})$ |
+| **Ukkonen Suffix Tree** | $O(n \log \lvert \Sigma \rvert)$ | $O(n)$ ($\le 2n-1$ nodes) | $O(m \log \lvert \Sigma \rvert + \text{occ})$ |
 | **DC3 / Skew SA** | $T(n) = T(\frac{2}{3}n) + O(n) = O(n)$ | $\sim 12n$ bytes | $O(m \log n + \text{occ})$ |
 | **SA-IS SA** | $T(n) \le T(\frac{1}{2}n) + O(n) = O(n)$ | $\sim 4n$–$5n$ bytes | $O(m + \log n + \text{occ})$ w/ LCP |
 | **Kasai LCP Array** | $\Theta(n)$ ($\le 2n$ comps) | $4n$ bytes | Enables $O(m + \log n)$ SA search & $O(1)$ LCE |

@@ -85,8 +85,8 @@ Consider two classic traces executed in [`compilers_and_polyhedral.py`](../compi
 | :--- | :--- | :--- |
 | **Nelson–Oppen Congruence Closure** | $O(m \log m)$ | Hashcons + heavy-light parent-list Union-Find |
 | **`egg` Deferred `rebuild()`** | $O(m \log m)$ per epoch | Amortizes across batched rewrites |
-| **Top-Down `ematch` (Tree pattern)** | $O(\|N\|^{h})$ worst-case | $h$ = pattern depth; mitigated by **relational e-matching** (`egglog`) |
-| **Tree Cost Extraction (Bellman–Ford)** | $O(\|E\| \cdot \|\mathcal{C}\|)$ | Polynomial exact optimum for tree cost (no cycles) |
+| **Top-Down `ematch` (Tree pattern)** | $O(\lVert N \rVert^{h})$ worst-case | $h$ = pattern depth; mitigated by **relational e-matching** (`egglog`) |
+| **Tree Cost Extraction (Bellman–Ford)** | $O(\lVert E \rVert \cdot \lVert \mathcal{C} \rVert)$ | Polynomial exact optimum for tree cost (no cycles) |
 | **Shared-DAG Cost Extraction** | **NP-hard** | Typically solved via ILP / greedy heuristics |
 
 ---

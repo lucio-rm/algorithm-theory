@@ -2,7 +2,7 @@
 
 > **Position in Curriculum**: Stage 03 (Beyond Core TDA) — Branch 26 (`03.26`)  
 > **Primary Companion Module**: [`algebraic_complexity.py`](./algebraic_complexity.py)  
-> **Interactive Lecture Deck**: [`slides/README.md`](../../../slides/README.md) *(lecture index placeholder; dedicated `26-*.html` deck slated for Wave 2)*  
+> **Interactive Lecture Deck**: [`26-algebraic-complexity-and-tensor-rank.html`](../../../slides/beyond-tda/26-algebraic-complexity-and-tensor-rank.html)  
 > **Exercise Suite**: [`problems.md`](./exercises/problems.md) | [`hints.md`](./exercises/hints.md) | [`solutions.md`](./exercises/solutions.md)  
 > **Sub-Branches**: [01 Arithmetic Circuits, VP & VNP](./01-arithmetic-circuits-vp-and-vnp/README.md) | [02 Tensor Rank, Border Rank & $\omega$](./02-tensor-rank-border-rank-and-omega/README.md) | [03 PIT, Algebraic Lower Bounds & GCT](./03-pit-algebraic-lower-bounds-and-gct/README.md)
 
@@ -108,7 +108,7 @@ For $A = \begin{pmatrix} 1 & 2 & 0 \\ 3 & -1 & 4 \\ 2 & 0 & 1 \end{pmatrix}$:
 | Symbol | Formal Definition |
 | :--- | :--- |
 | $\mathbb{F}[x_1, \dots, x_n]$ | Commutative polynomial ring in $n$ indeterminates over field $\mathbb{F}$. |
-| $C$, $L(f)$ | Arithmetic circuit (rooted DAG over $\{+, \times\}$ with scalar-labeled wires and inputs $\{x_1, \dots, x_n\} \cup \mathbb{F}$); circuit complexity $L(f) = \min \{|C| : C \text{ computes } f\}$. |
+| $C$, $L(f)$ | Arithmetic circuit (rooted DAG over $\{+, \times\}$ with scalar-labeled wires and inputs $\{x_1, \dots, x_n\} \cup \mathbb{F}$); circuit complexity $L(f) = \min \{\lvert C \rvert : C \text{ computes } f\}$. |
 | $\mathbf{VP}$ | Family $\{f_n\}_{n \ge 1}$ of polynomials with $n \le \operatorname{poly}(n)$, syntactic degree $\deg(f_n) \le \operatorname{poly}(n)$, and $L(f_n) \le \operatorname{poly}(n)$. |
 | $\mathbf{VNP}$ | Family $\{f_n\}_{n \ge 1}$ expressible as $f_n(\vec{x}) = \sum_{\vec{e} \in \{0,1\}^{m(n)}} g_n(\vec{x}, \vec{e})$ where $\{g_n\} \in \mathbf{VP}$ and $m(n) \le \operatorname{poly}(n)$. |
 | $f \le_p g$ | **$p$-projection**: $f_n(\vec{x}) = g_{m(n)}(\alpha_1, \dots, \alpha_N)$ where $m(n) \le \operatorname{poly}(n)$ and each $\alpha_j \in \{x_1, \dots, x_n\} \cup \mathbb{F}$. |
@@ -116,7 +116,7 @@ For $A = \begin{pmatrix} 1 & 2 & 0 \\ 3 & -1 & 4 \\ 2 & 0 & 1 \end{pmatrix}$:
 | $R(T)$, $\underline{R}(T)$ | **Tensor rank** (min $r$ with $T = \sum_{\ell=1}^r u_\ell \otimes v_\ell \otimes w_\ell$); **border rank** (min $r$ such that $T = \lim_{\varepsilon \to 0} T_\varepsilon$ with $R(T_\varepsilon) \le r$, equivalently $\varepsilon^h T + O(\varepsilon^{h+1}) = \sum_{\ell=1}^r u_\ell(\varepsilon) \otimes v_\ell(\varepsilon) \otimes w_\ell(\varepsilon)$). |
 | $\langle n, m, p \rangle$ | Matrix multiplication tensor $\sum_{i=1}^n \sum_{j=1}^m \sum_{k=1}^p x_{ij} \otimes y_{jk} \otimes z_{ik}$ for multiplying $(n \times m)$ by $(m \times p)$ matrices. |
 | $\omega$ | Exponent of matrix multiplication: $\omega = \inf\{\tau \in \mathbb{R} : R(\langle n, n, n \rangle) = O(n^\tau)\}$. |
-| $\mathcal{M}_{k,\ell}(f)$ | **Shifted partial-derivative space** $\operatorname{span}\big\{ \vec{x}^{\le \ell} \cdot \partial^\alpha f : |\alpha| = k \big\}$ used in low-depth lower bounds (`LST 2025`). |
+| $\mathcal{M}_{k,\ell}(f)$ | **Shifted partial-derivative space** $\operatorname{span}\big\{ \vec{x}^{\le \ell} \cdot \partial^\alpha f : \lvert \alpha \rvert = k \big\}$ used in low-depth lower bounds (`LST 2025`). |
 
 ---
 
@@ -153,7 +153,7 @@ $$\sum_{i=1}^s (n_i m_i p_i)^{\omega / 3} \le r.$$
 1. *Reduction to single square tensor via cyclic symmetrization and tensor powering*: First, if $\underline{R}(T) \le r$ via an $\varepsilon$-polynomial approximation of degree $h$ in $\varepsilon^{-1}$ (exact error polynomial $\varepsilon^h$), raise $T$ to its $k$-th Kronecker power $T^{\otimes k}$. Notice that $\underline{R}(T^{\otimes k}) \le r^k$ while the $\varepsilon$-error degree scales only linearly to $k h$, so extracting exact coefficients at $\varepsilon^{kh}$ adds only an $O(k h)$ polynomial factor in $k$ (which vanishes as $k \to \infty$ because $(k h)^{1/k} \to 1$!).
 2. *Binomial distribution over $\bigoplus_{i=1}^s$*: Expanding $T^{\otimes k} = \left(\bigoplus_{i=1}^s \langle n_i, m_i, p_i \rangle\right)^{\otimes k}$ produces $\sum_{k_1 + \dots + k_s = k} \binom{k}{k_1, \dots, k_s}$ disjoint matrix multiplications, each of shape $\langle N_{\vec{k}}, M_{\vec{k}}, P_{\vec{k}} \rangle$ where $N_{\vec{k}} = \prod_i n_i^{k_i}$, $M_{\vec{k}} = \prod_i m_i^{k_i}$, $P_{\vec{k}} = \prod_i p_i^{k_i}$.
 3. *Symmetrizing into square blocks via $3$-fold cyclic permutation*: Taking the tensor product of $3$ cyclically permuted copies $\langle N, M, P \rangle \otimes \langle M, P, N \rangle \otimes \langle P, N, M \rangle = \langle NMP, NMP, NMP \rangle$ converts every rectangular block into a **square** matrix product of side $Q_{\vec{k}} = N_{\vec{k}} M_{\vec{k}} P_{\vec{k}} = \prod_i (n_i m_i p_i)^{k_i}$ at cost $r^{3k}$ (with polynomial factor $\operatorname{poly}(k)$ for border-rank conversion).
-4. *Choosing optimal multinomial frequencies*: Let $k_i = \lfloor k \cdot \alpha_i \rfloor$ with $\sum_i \alpha_i = 1$. After $k$-th powering and $3$-fold cyclic symmetrization, there are $B_{\vec{k}} = \binom{k}{k_1, \dots, k_s}^3$ identical disjoint square blocks $\langle Q_{\vec{k}}, Q_{\vec{k}}, Q_{\vec{k}} \rangle$ inside a rank-$O(\operatorname{poly}(k) r^{3k})$ decomposition. Recursive block composition across $B_{\vec{k}}$ independent $\langle m, m, m \rangle$ products yields $B_{\vec{k}} \, Q_{\vec{k}}^{\omega/3} \le \operatorname{poly}(k) r^{3k}$; taking $3k$-th roots as $k \to \infty$ gives:
+4. *Choosing optimal multinomial frequencies*: Let $k_i = \lfloor k \cdot \alpha_i \rfloor$ with $\sum_i \alpha_i = 1$. After $k$-th powering and $3$-fold cyclic symmetrization, there are $B_{\vec{k}} = \binom{k}{k_1, \dots, k_s}^3$ identical disjoint square blocks $\langle Q_{\vec{k}}, Q_{\vec{k}}, Q_{\vec{k}} \rangle$ (where $Q_{\vec{k}} = \prod_i (n_i m_i p_i)^{k_i}$) inside a rank-$O(\operatorname{poly}(k) r^{3k})$ decomposition. Recursive block composition across $B_{\vec{k}}$ independent $\langle Q_{\vec{k}}, Q_{\vec{k}}, Q_{\vec{k}} \rangle$ products yields $B_{\vec{k}} \, Q_{\vec{k}}^{\omega} \le \operatorname{poly}(k) r^{3k}$ (since each square block has dimension $Q_{\vec{k}}$); taking $3k$-th roots as $k \to \infty$ gives:
    $$\prod_{i=1}^s \left(\alpha_i^{-1} (n_i m_i p_i)^{\omega / 3}\right)^{\alpha_i} \le r \implies \sum_{i=1}^s (n_i m_i p_i)^{\omega / 3} \le r$$
    upon setting the Lagrange-optimal frequencies $\alpha_i = \frac{(n_i m_i p_i)^{\omega/3}}{\sum_j (n_j m_j p_j)^{\omega/3}}$. $\blacksquare$
 
@@ -161,9 +161,9 @@ $$\sum_{i=1}^s (n_i m_i p_i)^{\omega / 3} \le r.$$
 **Statement**: Over any field $\mathbb{F}$ with $\operatorname{char}(\mathbb{F}) \neq 2$: (a) $\det_n \in \mathbf{VP}$ (and is $\mathbf{VP}_{ws}$-complete), and (b) $\operatorname{perm}_n$ is $\mathbf{VNP}$-complete under $p$-projections.
 
 **Proof Outline & Key Construction**:
-1. *$\det_n \in \mathbf{VP}$ via Berkowitz*: For $A \in \mathbb{F}^{n \times n}$, the Samuelson–Berkowitz identity expresses $\chi_A(x) = \det(x I - A)$ recursively as $T^{(n)} \chi_{M}(x)$ where $M = A_{2..n, 2..n}$ and $T^{(n)}$ is an $(n+1)\times n$ Toeplitz matrix whose $k$-th subdiagonal entry is $-R M^{k-2} C$. Each $M^{k-2}$ is computed via $O(\log n)$ repeated squarings of $M$ (size $(n-1) \times (n-1)$), and multiplying the $n$ matrices $T^{(n)} T^{(n-1)} \cdots T^{(1)}$ takes $O(n^4)$ division-free additions and multiplications in depth $O(\log^2 n)$.
+1. *$\det_n \in \mathbf{VP}$ via Berkowitz*: For $A \in \mathbb{F}^{n \times n}$, the Samuelson–Berkowitz identity expresses $\chi_A(x) = \det(x I - A)$ recursively as $T^{(n)} \chi_{M}(x)$ where $M = A_{2..n, 2..n}$ and $T^{(n)}$ is an $(n+1)\times n$ Toeplitz matrix whose $k$-th subdiagonal entry is $-R M^{k-2} C$. Sequentially, computing powers $M^{k-2} C$ by matrix-vector products and chaining $T^{(n)} \cdots T^{(1)}$ takes $O(n^4)$ division-free arithmetic operations; in parallel, computing all matrix powers by repeated squaring and multiplying the Toeplitz chain via a binary tree achieves depth $O(\log^2 n)$ with $O(n^5 \log n)$ size (placing $\det_n \in \mathbf{VNC}^2 \subseteq \mathbf{VP}$).
 2. *$\operatorname{perm}_n \in \mathbf{VNP}$*: Write $\operatorname{perm}_n(X) = \sum_{e \in \{0,1\}^{n^2}} g_n(X, e)$ where $g_n$ checks via degree-$O(n)$ multilinear indicator polynomials that each row and column of $e$ sums to $1$ and multiplies $\prod_{i,j} (1 - e_{ij} + e_{ij} x_{ij}) \in \mathbf{VP}$.
-3. *$\mathbf{VNP}$-Hardness via Ben-Or–Valiant Cycle-Cover Gadgets*: Any $\{g_m\} \in \mathbf{VP}$ has circuit size $s = \operatorname{poly}(m)$ and degree $d = \operatorname{poly}(m)$; by VSBR depth reduction, $g_m$ becomes a polynomial-size Algebraic Branching Program (ABP) or weighted DAG $G_g$ whose $s \to t$ weighted path sum equals $g_m(\vec{x}, \vec{e})$. Converting paths in a DAG into cycle covers of a directed graph with self-loops (weight $1$) gives $\operatorname{perm}(W) = g_m(\vec{x}, \vec{e})$. Finally, for each Boolean summation variable $e_r \in \{0,1\}$, inserting Valiant's 3-edge **iff-gadget** (requiring $\operatorname{char}(\mathbb{F}) \neq 2$ so $4 \neq 0$ or $-1 \neq 1$ cancels inconsistent cycle covers in pairs, multiplying valid cycle covers by $4$!) ensures $\sum_{e \in \{0,1\}^m} \operatorname{perm}(W(\vec{x}, e))$ equals $\operatorname{perm}(H(\vec{x}))$ up to a scalar power of $2$. $\blacksquare$
+3. *$\mathbf{VNP}$-Hardness via Valiant's Parse-Tree & Cycle-Cover Gadgets*: Any $\{g_m\} \in \mathbf{VP}$ has circuit size $s = \operatorname{poly}(m)$ and degree $d = \operatorname{poly}(m)$; by VSBR depth reduction, $g_m$ has an equivalent polynomial-size circuit of depth $O(\log^2 m)$, and in Valiant's reduction every polynomial-size formula/weakly-skew witness (or circuit encoded via auxiliary summation variables over parse trees—noting that $\mathbf{VP} = \mathbf{VBP}$ remains an open question!) reduces to a weighted DAG $G_g$ whose $s \to t$ path sum equals $g_m(\vec{x}, \vec{e})$. Converting paths in a DAG into cycle covers of a directed graph with self-loops (weight $1$) gives $\operatorname{perm}(W) = g_m(\vec{x}, \vec{e})$. Finally, for each Boolean summation variable $e_r \in \{0,1\}$, inserting Valiant's 3-edge **iff-gadget** (requiring $\operatorname{char}(\mathbb{F}) \neq 2$ so $4 \neq 0$ or $-1 \neq 1$ cancels inconsistent cycle covers in pairs, multiplying valid cycle covers by $4$!) ensures $\sum_{e \in \{0,1\}^m} \operatorname{perm}(W(\vec{x}, e))$ equals $\operatorname{perm}(H(\vec{x}))$ up to a scalar power of $2$. $\blacksquare$
 
 ### Theorem 4 (Schwartz–Zippel Lemma & Kabanets–Impagliazzo Hardness Equivalence)
 **Statement**:
@@ -187,9 +187,9 @@ $$\sum_{i=1}^s (n_i m_i p_i)^{\omega / 3} \le r.$$
 | **Bini et al. (1979)** | $O(n^{2.7799})$ | $O(\log^2 n)$ | $\underline{R}(\langle 3,2,2\rangle) \le 10$ border rank |
 | **Alman et al. (SODA 2025)** | $O(n^{2.371339})$ | — | Peer-reviewed asymmetric CW laser bound |
 | **Dupont et al. (2026) `[Preprint (arXiv)]`** | $O(n^{2.371177})$ | — | `arXiv:2608.16884`, optimization + AlphaEvolve |
-| **Berkowitz Determinant** | $O(n^4)$ (division-free) | $O(\log^2 n)$ | $\det_n \in \mathbf{VNC}^2 \subseteq \mathbf{VP}$ |
+| **Berkowitz Determinant** | $O(n^4)$ seq. / $O(n^5 \log n)$ parallel | $O(\log^2 n)$ | Division-free; $\det_n \in \mathbf{VNC}^2 \subseteq \mathbf{VP}$ |
 | **Ryser Permanent** | $\Theta(n 2^n)$ | — | $\operatorname{perm}_n$ is $\mathbf{VNP}$-complete ($\operatorname{char}\neq 2$) |
-| **Schwartz–Zippel PIT** | $O(s)$ per random test | — | Error $\le d / |S|$ in $\mathrm{coRP}$ |
+| **Schwartz–Zippel PIT** | $O(s)$ per random test | — | Error $\le d / \lvert S \rvert$ in $\mathrm{coRP}$ |
 
 ---
 

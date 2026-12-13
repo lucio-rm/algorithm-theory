@@ -60,7 +60,7 @@
             </div>
           </div>
           <aside class="notes">
-            Welcome to Branch 23: Scientific Computing, Fast Multipole, and Multigrid PDE Solvers. Ranked among the Top 10 Algorithms of the 20th Century, the Fast Multipole Method (Greengard-Rokhlin 1987) and Multigrid (Brandt 1977; Ruge-Stuben 1987) reduce O(N^2) physical simulations and O(N^3) elliptic PDE solves to optimal O(N) linear time.
+            Welcome to Branch 23: Scientific Computing, Fast Multipole, and Multigrid PDE Solvers. Ranked among the Top 10 Algorithms of the 20th Century, the Fast Multipole Method (Greengard-Rokhlin 1987) and Multigrid (Brandt 1977; Ruge-Stuben 1987) reduce O(N<sup>2</sup>) physical simulations and O(N<sup>3</sup>) elliptic PDE solves to optimal O(N) linear time.
           </aside>
         </section>
 
@@ -120,7 +120,7 @@
               <div class="card">
                 <h3>1. 2D Complex Multipole Expansion</h3>
                 <p>
-                  Place charges <span class="math">q<sub>1</sub>=+1</span> at <span class="math">z<sub>1</sub>=0.5</span> and <span class="math">q<sub>2</sub>=+1</span> at <span class="math">z<sub>2</sub>=&minus;0.5</span> inside box of radius <span class="math">r=0.5</span> centered at <span class="math">z<sub>0</sub>=0</span>. Evaluate potential <span class="math">&Phi;(z) = Re(&sum; q_j ln(z &minus; z_j))</span> at target <span class="math">z = 4.0</span> (<span class="math">R = |z|=4</span>):
+                  Place charges <span class="math">q<sub>1</sub>=+1</span> at <span class="math">z<sub>1</sub>=0.5</span> and <span class="math">q<sub>2</sub>=+1</span> at <span class="math">z<sub>2</sub>=&minus;0.5</span> inside box of radius <span class="math">r=0.5</span> centered at <span class="math">z<sub>0</sub>=0</span>. Evaluate potential <span class="math">&Phi;(z) = Re(&sum; q<sub>j</sub> ln(z &minus; z<sub>j</sub>))</span> at target <span class="math">z = 4.0</span> (<span class="math">R = |z|=4</span>):
                 </p>
                 <ul>
                   <li><strong>Exact:</strong> <span class="math">ln(3.5) + ln(4.5) = ln(15.75) &approx; 2.756840</span>.</li>
@@ -175,7 +175,7 @@
             </div>
           </div>
           <aside class="notes">
-            Look at the 1D Poisson two-grid trace: damped Jacobi with omega = 2/3 has amplification factor 1 - (2/3)(2 - sqrt(2))/2 = 0.805 on the smooth k=1 mode, but the coarse Galerkin operator A_c = P^T A P annihilates the smooth k=1 mode completely in one 1x1 division, yielding an exact two-grid contraction factor of 1/9 per cycle independent of mesh size h!
+            Look at the 1D Poisson two-grid trace: damped Jacobi with omega = 2/3 has amplification factor 1 - (2/3)(2 - sqrt(2))/2 = 0.805 on the smooth k=1 mode, but the coarse Galerkin operator A_c = P<sup>T</sup> A P annihilates the smooth k=1 mode completely in one 1x1 division, yielding an exact two-grid contraction factor of 1/9 per cycle independent of mesh size h!
           </aside>
         </section>
 
@@ -245,7 +245,7 @@
 
                   <text x="363" y="102" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">&rarr;</text>
 
-                  <!-- Stage 3: Greedy Degree-1&2 Elimination -> Tiny Schur Complement L_1 -->
+                  <!-- Stage 3: Greedy Degree-1&2 Elimination -> Tiny Schur Complement L₁ -->
                   <rect x="377" y="42" width="145" height="120" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.6" />
                   <text x="449" y="60" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">3. Schur Elimination L1</text>
                   <line x1="418" y1="105" x2="480" y2="105" stroke="var(--accent-emerald)" stroke-width="2.5" />
@@ -335,13 +335,13 @@
                 <rect x="188" y="188" width="43" height="43" fill="rgba(52, 211, 153, 0.22)" stroke="var(--accent-emerald)" stroke-width="2" />
                 <circle cx="204" cy="205" r="3" fill="var(--accent-emerald)" />
                 <circle cx="218" cy="216" r="3" fill="var(--accent-emerald)" />
-                <text x="210" y="199" text-anchor="middle" fill="var(--accent-emerald)" font-size="8" font-weight="bold">B_t</text>
+                <text x="210" y="199" text-anchor="middle" fill="var(--accent-emerald)" font-size="8" font-weight="bold">Bₜ</text>
 
-                <!-- M2L Translation Vector z_s -> z_t -->
+                <!-- M2L Translation Vector z_s -> zₜ -->
                 <line x1="75" y1="75" x2="205" y2="205" stroke="var(--accent-amber)" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arr-m23-1)" />
                 <text x="154" y="128" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">M2L: R/r &ge; 2</text>
                 <text x="142" y="252" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Well-separated boxes exchange</text>
-                <text x="142" y="266" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">1 O(p&sup2;) M2L series instead of N_s &times; N_t!</text>
+                <text x="142" y="266" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">1 O(p&sup2;) M2L series instead of N_s &times; Nₜ!</text>
 
                 <!-- Right Panel: FMM Dual Tree Pass (Upward M2M -> Horizontal M2L -> Downward L2L) -->
                 <rect x="278" y="18" width="304" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
@@ -356,7 +356,7 @@
                 <text x="335" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Mid &Phi;_L2</text>
 
                 <rect x="296" y="194" width="78" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.8" />
-                <text x="335" y="214" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Leaf P2M a_k</text>
+                <text x="335" y="214" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Leaf P2M aₖ</text>
 
                 <!-- Upward M2M arrows -->
                 <line x1="335" y1="194" x2="335" y2="168" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-u23-1)" />
@@ -448,31 +448,31 @@
                 <!-- Level 0 nodes: Pre-smooth (56, 70) and Post-smooth (300, 70) -->
                 <text x="38" y="56" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Grid h (N)</text>
                 <circle cx="72" cy="76" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
-                <text x="72" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S_0</text>
+                <text x="72" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S₀</text>
                 <circle cx="284" cy="76" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
-                <text x="284" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S_0&apos;</text>
+                <text x="284" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S₀&apos;</text>
 
                 <!-- Level 1 nodes: (125, 148) and (231, 148) -->
                 <text x="38" y="140" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Grid 2h (N/4)</text>
                 <circle cx="125" cy="148" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
-                <text x="125" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S_1</text>
+                <text x="125" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S₁</text>
                 <circle cx="231" cy="148" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
-                <text x="231" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S_1&apos;</text>
+                <text x="231" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S₁&apos;</text>
 
                 <!-- Level 2 node (Coarse Direct Solve): (178, 224) -->
                 <text x="38" y="218" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Coarse 4h</text>
                 <rect x="136" y="208" width="84" height="32" rx="6" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="2" />
-                <text x="178" y="228" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Exact A_2^{-1}</text>
+                <text x="178" y="228" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Exact A₂⁻¹</text>
 
                 <!-- Restriction arrows (down-right) -->
                 <line x1="81" y1="88" x2="114" y2="133" stroke="var(--accent-primary)" stroke-width="2.2" marker-end="url(#arr-v23-2)" />
                 <text x="80" y="116" fill="var(--accent-primary)" font-size="8.5" font-weight="bold">R = P^T</text>
                 <line x1="134" y1="160" x2="165" y2="204" stroke="var(--accent-primary)" stroke-width="2.2" marker-end="url(#arr-v23-2)" />
-                <text x="130" y="188" fill="var(--accent-primary)" font-size="8.5" font-weight="bold">R_1</text>
+                <text x="130" y="188" fill="var(--accent-primary)" font-size="8.5" font-weight="bold">R₁</text>
 
                 <!-- Prolongation arrows (up-right) -->
                 <line x1="191" y1="208" x2="221" y2="163" stroke="var(--accent-emerald)" stroke-width="2.2" marker-end="url(#arr-p23-2)" />
-                <text x="224" y="188" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">P_1</text>
+                <text x="224" y="188" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">P₁</text>
                 <line x1="241" y1="136" x2="273" y2="91" stroke="var(--accent-emerald)" stroke-width="2.2" marker-end="url(#arr-p23-2)" />
                 <text x="274" y="116" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">P</text>
 
@@ -521,7 +521,7 @@
             </div>
           </div>
           <aside class="notes">
-            Point out the beauty of the Xu-Zikatanov (2017) identity: unlike classical Braess-Hackbusch two-grid proofs that give separate smoothing and approximation inequalities, the XZ identity gives an EXACT equality ||E_TG||_A^2 = 1 - 1/K_XZ for any subspace-correction/AMG cycle!
+            Point out the beauty of the Xu-Zikatanov (2017) identity: unlike classical Braess-Hackbusch two-grid proofs that give separate smoothing and approximation inequalities, the XZ identity gives an EXACT equality ||E_TG||_A<sup>2</sup> = 1 - 1/K_XZ for any subspace-correction/AMG cycle!
           </aside>
         </section>
 
@@ -558,18 +558,18 @@
 
                 <!-- Left Panel: Shifted Chebyshev Minimax Polynomial p_k(lambda) on [lambda_min, lambda_max] -->
                 <rect x="18" y="18" width="290" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
-                <text x="163" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">1. Shifted Chebyshev Minimax Polynomial p_k(&lambda;)</text>
+                <text x="163" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">1. Shifted Chebyshev Minimax Polynomial pₖ(&lambda;)</text>
 
                 <!-- Axes: x = 52..290 (lambda), y = 165 (0 axis), top y = 60 (p(0)=1) -->
                 <line x1="52" y1="165" x2="294" y2="165" stroke="var(--border-strong)" stroke-width="1.6" />
                 <line x1="52" y1="242" x2="52" y2="54" stroke="var(--border-strong)" stroke-width="1.6" />
                 <text x="173" y="264" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Spectrum [&lambda;_min, &lambda;_max] &rarr;</text>
                 <circle cx="52" cy="64" r="4.5" fill="var(--accent-amber)" />
-                <text x="78" y="66" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">p_k(0) = 1</text>
+                <text x="78" y="66" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">pₖ(0) = 1</text>
 
                 <!-- Equioscillation band +/- 2((sqrt(k)-1)/(sqrt(k)+1))^k between y=140 and y=190 -->
                 <rect x="96" y="140" width="184" height="50" fill="rgba(52, 211, 153, 0.10)" stroke="var(--accent-emerald)" stroke-width="1.2" stroke-dasharray="3 2" />
-                <text x="188" y="132" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Max |p_k(&lambda;)| &le; 2 [(&radic;&kappa;&minus;1)/(&radic;&kappa;+1)]<tspan baseline-shift="super" font-size="7">k</tspan></text>
+                <text x="188" y="132" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Max |pₖ(&lambda;)| &le; 2 [(&radic;&kappa;&minus;1)/(&radic;&kappa;+1)]<tspan baseline-shift="super" font-size="7">k</tspan></text>
 
                 <!-- Chebyshev wave starting at (52,64) and oscillating between y=140 and y=190 over x=96..280 -->
                 <path d="M 52 64 Q 82 135, 96 140 C 118 148, 125 190, 142 190 C 160 190, 170 140, 188 140 C 206 140, 216 190, 234 190 C 252 190, 265 140, 280 140" fill="none" stroke="var(--accent-emerald)" stroke-width="2.5" />
@@ -578,13 +578,13 @@
 
                 <!-- Right Panel: Log Error Residual Decay vs Iteration k -->
                 <rect x="320" y="18" width="262" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
-                <text x="451" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">2. Convergence Envelope (log ||e_k||_A)</text>
+                <text x="451" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">2. Convergence Envelope (log ||eₖ||_A)</text>
 
                 <!-- Axes: x = 358..564 (Iterations k), y = 235..58 (Log Error) -->
                 <line x1="358" y1="235" x2="566" y2="235" stroke="var(--border-strong)" stroke-width="1.6" />
                 <line x1="358" y1="235" x2="358" y2="55" stroke="var(--border-strong)" stroke-width="1.6" />
                 <text x="462" y="264" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Krylov Iteration k &rarr;</text>
-                <text x="336" y="145" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5" transform="rotate(-90 336 145)">log10(||e_k||_A / ||e_0||_A)</text>
+                <text x="336" y="145" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5" transform="rotate(-90 336 145)">log10(||eₖ||_A / ||e₀||_A)</text>
 
                 <!-- Curve 1: Steepest Descent / Jacobi ((k-1)/(k+1))^k (Rose slow) -->
                 <path d="M 358 64 L 558 104" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="4 2" />
@@ -604,7 +604,7 @@
             </div>
           </div>
           <aside class="notes">
-            Look at Figure 23.4: on a 1000x1000 2D grid (N = 10^6), kappa(A) is around 4 * 10^5. Steepest descent takes ~400,000 iterations; unpreconditioned CG takes sqrt(kappa) ~ 630 iterations; AMG-preconditioned CG takes ~8 iterations!
+            Look at Figure 23.4: on a 1000x1000 2D grid (N = 10<sup>6</sup>), kappa(A) is around 4 * 10<sup>5</sup>. Steepest descent takes ~400,000 iterations; unpreconditioned CG takes sqrt(kappa) ~ 630 iterations; AMG-preconditioned CG takes ~8 iterations!
           </aside>
         </section>
 
@@ -655,7 +655,7 @@
             </div>
           </div>
           <aside class="notes">
-            Look at Theorem 23.2: in 2D Poisson, both C_S and C_A scale as Theta(h^2), so their ratio C_S / C_A is a pure O(1) constant independent of h! That cancelation of h^2 between the smoother and the coarse-grid approximation is the mathematical secret behind O(N) multigrid convergence.
+            Look at Theorem 23.2: in 2D Poisson, both C_S and C_A scale as Theta(h<sup>2</sup>), so their ratio C_S / C_A is a pure O(1) constant independent of h! That cancelation of h<sup>2</sup> between the smoother and the coarse-grid approximation is the mathematical secret behind O(N) multigrid convergence.
           </aside>
         </section>
 
@@ -741,7 +741,7 @@
             </div>
           </div>
           <aside class="notes">
-            Highlight the 2D vs 3D jump for direct sparse Cholesky (Nested Dissection): in 2D, O(N^{1.5}) direct factorization is competitive up to N ~ 10^5, whereas in 3D the separator size N^{2/3} forces Theta(N^2) direct elimination work and Theta(N^{4/3}) memory fill-in!
+            Highlight the 2D vs 3D jump for direct sparse Cholesky (Nested Dissection): in 2D, O(N<sup>1.5</sup>) direct factorization is competitive up to N ~ 10<sup>5</sup>, whereas in 3D the separator size N<sup>2/3</sup> forces Theta(N<sup>2</sup>) direct elimination work and Theta(N<sup>4/3</sup>) memory fill-in!
           </aside>
         </section>
 
@@ -806,14 +806,14 @@
                   <circle cx="235" cy="145" r="5.5" fill="var(--accent-rose)" stroke="var(--svg-text)" stroke-width="1.5" />
                   <text x="145" y="176" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">&lambda; &lt; 0: Smoothers Diverge!</text>
                   <text x="365" y="162" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">★ Near-Kernel at &xi; = k &ne; 0</text>
-                  <text x="365" y="176" text-anchor="middle" fill="var(--text-secondary)" font-size="8">(Oscillatory wave e^{ikx} invisible to coarse 2h grid!)</text>
+                  <text x="365" y="176" text-anchor="middle" fill="var(--text-secondary)" font-size="8">(Oscillatory wave e<tspan baseline-shift="super" font-size="75%">ikx</tspan> invisible to coarse 2h grid!)</text>
                 </svg>
                 <div class="diagram-caption">Figure 23.5: Why standard Multigrid and CG fail on high-wavenumber Helmholtz <span class="math">(&minus;&Delta; &minus; k<sup>2</sup>)</span>: negative eigenvalues <span class="math">&lambda; &lt; 0</span> destabilize relaxation, while the zero-crossing <span class="math">&lambda;(&xi;) = 0</span> occurs at oscillatory wavenumber <span class="math">&xi; = k</span>.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Figure 23.5 clearly visualizes Dossier 18B: for Poisson (-Delta), the near-nullspace lambda ~ 0 sits at wavenumber xi ~ 0 (constants and smooth functions), which a coarse grid 2h represents effortlessly. For Helmholtz (-Delta - k^2), the near-nullspace lambda ~ 0 sits at wavenumber xi = k (rapidly oscillating propagating waves), which alias or vanish on coarse grids!
+            Figure 23.5 clearly visualizes Dossier 18B: for Poisson (-Delta), the near-nullspace lambda ~ 0 sits at wavenumber xi ~ 0 (constants and smooth functions), which a coarse grid 2h represents effortlessly. For Helmholtz (-Delta - k<sup>2</sup>), the near-nullspace lambda ~ 0 sits at wavenumber xi = k (rapidly oscillating propagating waves), which alias or vanish on coarse grids!
           </aside>
         </section>
 
@@ -871,7 +871,7 @@
             </div>
           </div>
           <aside class="notes">
-            Every algorithm in scicomp_and_pde_solvers.py is written in 100% pure Python standard library (math, random, dataclasses) without NumPy or SciPy, allowing students to inspect the exact binomial convolutions in M2L and Galerkin sparse triple products P^T A P line by line.
+            Every algorithm in scicomp_and_pde_solvers.py is written in 100% pure Python standard library (math, random, dataclasses) without NumPy or SciPy, allowing students to inspect the exact binomial convolutions in M2L and Galerkin sparse triple products P<sup>T</sup> A P line by line.
           </aside>
         </section>
 
@@ -938,10 +938,10 @@
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Instead of each particle independently walking the tree (N * log N), FMM translates multipole series directly into local Taylor expansions between well-separated boxes (M2L) and shifts Taylor coefficients down the tree (L2L) in O(N) total box operations.">
                   <span class="opt-letter">A</span> Box-to-box <strong>M2L</strong> translations across constant-size Interaction Lists and downward <strong>L2L</strong> local Taylor shifts replace particle-to-box queries.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. FMM computes all long-range interactions to arbitrary precision epsilon = 2^{-p}, not just nearest neighbors.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. FMM computes all long-range interactions to arbitrary precision epsilon = 2^(-p), not just nearest neighbors.">
                   <span class="opt-letter">B</span> It ignores all forces beyond a fixed short-range cutoff radius.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Tree depth is still O(log N), but work per tree node is O(p^2) and there are O(N) total tree nodes.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Tree depth is still O(log N), but work per tree node is O(p²) and there are O(N) total tree nodes.">
                   <span class="opt-letter">C</span> It flattens the quadtree into a 1-level array of depth 1.
                 </button>
               </div>
@@ -959,7 +959,7 @@
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Local relaxation damps high-frequency oscillatory errors in O(1) steps, while the remaining low-frequency smooth error aliases into a shorter-wavelength mode on coarse grids 2h, 4h,... where coarse relaxation/Galerkin projection eliminates it.">
                   <span class="opt-letter">B</span> Relaxation rapidly damps high-frequency modes, while smooth low-frequency errors alias into higher frequencies on coarse grids <span class="math">2h, 4h, &hellip;</span> and are eliminated by <span class="math">A<sub>c</sub> = P<sup>T</sup> A P</span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. A V-cycle does O(N) work via geometric series N + N/4 + N/16 + ..., not O(N^3) dense inversion at the fine level.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. A V-cycle does O(N) work via geometric series N + N/4 + N/16 + ..., not O(N³) dense inversion at the fine level.">
                   <span class="opt-letter">C</span> It computes the full dense matrix inverse <span class="math">A<sup>&minus;1</sup></span> at the finest level.
                 </button>
               </div>
@@ -977,7 +977,7 @@
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. CG is strictly faster than Steepest Descent because it minimizes the A-norm over the entire Krylov subspace.">
                   <span class="opt-letter">B</span> CG requires <span class="math">O(&kappa;<sup>2</sup>) = O(N<sup>2</sup>)</span> iterations, slower than Steepest Descent.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By implicit Chebyshev polynomial minimization over the Krylov subspace, CG requires O(sqrt(kappa) log(1/eps)) = O(h^{-1}) = O(sqrt(N)) iterations versus O(kappa) = O(N) for Steepest Descent.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By implicit Chebyshev polynomial minimization over the Krylov subspace, CG requires O(sqrt(kappa) log(1/eps)) = O(h⁻¹) = O(sqrt(N)) iterations versus O(kappa) = O(N) for Steepest Descent.">
                   <span class="opt-letter">C</span> CG requires <span class="math">O(&radic;&kappa; log(1/&epsilon;)) = O(h<sup>&minus;1</sup>) = O(&radic;N)</span> iterations vs. <span class="math">O(&kappa;) = O(N)</span> for Steepest Descent.
                 </button>
               </div>

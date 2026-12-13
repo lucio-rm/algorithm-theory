@@ -154,7 +154,7 @@ By running Online Mirror Descent with the **$\alpha = 1/2$ Tsallis entropy** $\P
 
 | Algorithm | Regularizer $\Psi(x)$ | Per-Step Complexity | Regret Bound (Full Info) | Regret Bound (Bandit Feedback) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Online Gradient Descent** | $\frac{1}{2}\|x\|_2^2$ | $O(d \log d)$ (simplex proj.) | $O(G_2 \sqrt{T}) = O(G_\infty \sqrt{d T})$ | $O(d^{1/2} T^{1/2})$ (via barrier) |
+| **Online Gradient Descent** | $\frac{1}{2}\lVert x \rVert_2^2$ | $O(d \log d)$ (simplex proj.) | $O(G_2 \sqrt{T}) = O(G_\infty \sqrt{d T})$ | $O(d^{1/2} T^{1/2})$ (via barrier) |
 | **Entropic OMD (Hedge / Exp3)** | $\sum_i x_i \ln x_i$ | $O(d)$ closed form | $O(G_\infty \sqrt{T \ln d})$ | $O(\sqrt{d T \ln d})$ |
 | **$1/2$-Tsallis OMD (Tsallis-INF)** | $-2\sum_i \sqrt{x_i}$ | $O(d)$ (Newton Lagrange) | $O(G_\infty d^{1/4} \sqrt{T})$ | $\Theta(\sqrt{d T})$ (**Minimax Optimal**) |
 | **Optimistic Mirror Descent** | General Legendre $\Psi$ | $O(d)$ (2 proximal steps) | $O(R \sqrt{V_T})$ ($O(1)$ in games) | $O(\sqrt{d V_T})$ |

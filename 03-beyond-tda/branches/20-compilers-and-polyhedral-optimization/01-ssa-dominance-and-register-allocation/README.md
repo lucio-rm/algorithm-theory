@@ -84,11 +84,11 @@ Consider the 7-block CFG `entry -> {B1, B2}`, `B1 -> B3`, `B2 -> B3`, `B3 -> {B4
 
 | Algorithm | Time Complexity | Space | Optimality / Exactness |
 | :--- | :--- | :--- | :--- |
-| **Iterative Dataflow Dominators** | $O(|V| \cdot |E|)$ worst-case | $O(|V|^2)$ bitsets | Exact `idom` |
-| **Lengauer–Tarjan (Path Compression)** | $O(|E|\,\alpha(|E|, |V|))$ | $O(|V| + |E|)$ | Exact `idom` in almost-linear time |
-| **Cytron et al. Dominance Frontier + IDF** | $O(|V| + |E| + \sum |\operatorname{DF}|)$ | $O(|V| + \sum |\operatorname{DF}|)$ | Minimal $\phi$-placement ($O(|V|^2)$ worst-case DF size) |
-| **Chaitin–Briggs Coloring** | $O(|V_{\text{var}}| + |E_{\text{int}}|)$ per pass | $O(|V_{\text{var}}| + |E_{\text{int}}|)$ | Heuristic; exact $k$-coloring is NP-complete on general CFGs |
-| **Chordal SSA PEO Coloring (MCS)** | $O(|V_{\text{var}}| + |E_{\text{int}}|)$ | $O(|V_{\text{var}}| + |E_{\text{int}}|)$ | **Exact optimal** ($\chi = \omega$) for strict SSA pre-coalescing! |
+| **Iterative Dataflow Dominators** | $O(\lvert V \rvert \cdot \lvert E \rvert)$ worst-case | $O(\lvert V \rvert^2)$ bitsets | Exact `idom` |
+| **Lengauer–Tarjan (Path Compression)** | $O(\lvert E \rvert\,\alpha(\lvert E \rvert, \lvert V \rvert))$ | $O(\lvert V \rvert + \lvert E \rvert)$ | Exact `idom` in almost-linear time |
+| **Cytron et al. Dominance Frontier + IDF** | $O(\lvert V \rvert + \lvert E \rvert + \sum \lvert \operatorname{DF} \rvert)$ | $O(\lvert V \rvert + \sum \lvert \operatorname{DF} \rvert)$ | Minimal $\phi$-placement ($O(\lvert V \rvert^2)$ worst-case DF size) |
+| **Chaitin–Briggs Coloring** | $O(\lvert V_{\text{var}} \rvert + \lvert E_{\text{int}} \rvert)$ per pass | $O(\lvert V_{\text{var}} \rvert + \lvert E_{\text{int}} \rvert)$ | Heuristic; exact $k$-coloring is NP-complete on general CFGs |
+| **Chordal SSA PEO Coloring (MCS)** | $O(\lvert V_{\text{var}} \rvert + \lvert E_{\text{int}} \rvert)$ | $O(\lvert V_{\text{var}} \rvert + \lvert E_{\text{int}} \rvert)$ | **Exact optimal** ($\chi = \omega$) for strict SSA pre-coalescing! |
 
 ---
 

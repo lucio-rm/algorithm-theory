@@ -150,8 +150,8 @@
 
                   <!-- Bottom Box: Constant-Time RMQ Identity -->
                   <rect x="20" y="132" width="500" height="64" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
-                  <text x="270" y="152" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">LCE Theorem: For any i &ne; j with r_i = ISA[i] &lt; r_j = ISA[j]:</text>
-                  <text x="270" y="170" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">LCE(i, j) = min_{r_i &le; k &lt; r_j} LCP[k] &emsp; (Example: LCE(3, 1) = LCP[2] = 3 = |&quot;ana&quot;|)</text>
+                  <text x="270" y="152" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">LCE Theorem: For any i &ne; j with rᵢ = ISA[i] &lt; rⱼ = ISA[j]:</text>
+                  <text x="270" y="170" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">LCE(i, j) = min<tspan baseline-shift="sub" font-size="75%">rᵢ &le; k &lt; rⱼ</tspan> LCP[k] &emsp; (Example: LCE(3, 1) = LCP[2] = 3 = |&quot;ana&quot;|)</text>
                   <text x="270" y="186" text-anchor="middle" fill="var(--text-secondary)" font-size="8">Bender-Farach-Colton Cartesian-Tree &plusmn;1 RMQ answers min in O(1) time after O(n) preprocessing!</text>
                 </svg>
                 <div class="diagram-caption">Figure 25.1: Longest Common Extension <span class="math">LCE(i, j)</span> reduced to <span class="math">O(1)</span> Range Minimum Query over Kasai&rsquo;s <span class="math">LCP</span> array on <span class="math">S = &ldquo;banana&#36;&rdquo;</span>.</div>
@@ -942,7 +942,7 @@
               <pre class="code-block" style="font-size:0.75rem;max-height:365px;overflow-y:auto;"><code>def kasai_lcp_array(s: str, sa: Sequence[int]) -> List[int]:
     """Compute Kasai et al. (2001) LCP array in O(n) time."""
     n = len(s)
-    if n <= 1:
+    if n &lt;= 1:
         return []
     rank = [0] * n
     for r, idx in enumerate(sa):
@@ -955,7 +955,7 @@
             h = 0
             continue
         j = sa[r + 1]
-        while i + h < n and j + h < n and s[i + h] == s[j + h]:
+        while i + h &lt; n and j + h &lt; n and s[i + h] == s[j + h]:
             h += 1
         lcp[r] = h
         if h > 0:
@@ -965,13 +965,13 @@
 def duval_lyndon_factorization(s: str) -> List[str]:
     """Duval (1983) O(n)-time, O(1)-space Chen-Fox-Lyndon factorization."""
     n, i, factors = len(s), 0, []
-    while i < n:
+    while i &lt; n:
         j, k = i, i + 1
-        while k < n and s[j] <= s[k]:
-            j = i if s[j] < s[k] else j + 1
+        while k &lt; n and s[j] &lt;= s[k]:
+            j = i if s[j] &lt; s[k] else j + 1
             k += 1
         step = k - j
-        while i <= j:
+        while i &lt;= j:
             factors.append(s[i : i + step])
             i += step
     return factors</code></pre>
@@ -1064,7 +1064,7 @@ def duval_lyndon_factorization(s: str) -> List[str]:
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. pi[j-1] can be positive (for example pi = [0, 0, 1, 2, 3]), so the while loop can run O(m) times on a single character, but O(n) amortized across all n characters.">
                   <span class="opt-letter">B</span> <span class="math">&pi;[j&minus;1]</span> is always <span class="math">0</span>, so the loop executes at most once per character.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. KMP works for any pattern over any alphabet, including highly repetitive patterns like a^{m-1}b.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. KMP works for any pattern over any alphabet, including highly repetitive patterns like a^(m-1)b.">
                   <span class="opt-letter">C</span> KMP assumes all characters in pattern <span class="math">P</span> are distinct.
                 </button>
               </div>
@@ -1097,7 +1097,7 @@ def duval_lyndon_factorization(s: str) -> List[str]:
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Traversal in sorted SA rank order does not bound LCP decay; Kasai traverses in text order i = 0, 1, ..., n-1.">
                   <span class="opt-letter">A</span> It processes suffixes in sorted rank order <span class="math">r = 0, 1, &hellip;, n&minus;1</span> where <span class="math">LCP[r]</span> is monotone increasing.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LCP values can be as large as n-1 on repetitive strings like a^n.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LCP values can be as large as n-1 on repetitive strings like aⁿ.">
                   <span class="opt-letter">B</span> Every <span class="math">LCP[r]</span> is bounded above by <span class="math">O(log |&Sigma;|)</span> on all strings.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Walking in text order i = 0..n-1, removing the first character from S[i..] and its SA neighbor S[j..] preserves their common prefix of length h - 1 and their relative lexicographic order, so LCP[ISA[i+1]] >= LCP[ISA[i]] - 1.">

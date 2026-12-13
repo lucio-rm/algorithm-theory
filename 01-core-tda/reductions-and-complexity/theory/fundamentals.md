@@ -201,9 +201,9 @@ Below are the canonical decision problems constituting the backbone of complexit
 | :--- | :--- | :--- | :--- |
 | **Circuit-SAT** | Boolean circuit $C$ with single output | Does there exist an input vector making $C$ output 1? | NP-complete (Cook-Levin) |
 | **3-SAT** | 3-CNF formula $\Phi = \bigwedge_{j=1}^m (l_{j,1} \lor l_{j,2} \lor l_{j,3})$ | Does there exist a satisfying truth assignment? | NP-complete |
-| **Independent Set** | Undirected graph $G = (V, E)$, integer $k$ | Does there exist $S \subseteq V$ of size $|S| \ge k$ with no edges within $S$? | NP-complete |
-| **Vertex Cover** | Undirected graph $G = (V, E)$, integer $k$ | Does there exist $S \subseteq V$ of size $|S| \le k$ covering all edges in $E$? | NP-complete |
-| **Clique** | Undirected graph $G = (V, E)$, integer $k$ | Does there exist $S \subseteq V$ of size $|S| \ge k$ forming a complete subgraph? | NP-complete |
+| **Independent Set** | Undirected graph $G = (V, E)$, integer $k$ | Does there exist $S \subseteq V$ of size $\lvert S \rvert \ge k$ with no edges within $S$? | NP-complete |
+| **Vertex Cover** | Undirected graph $G = (V, E)$, integer $k$ | Does there exist $S \subseteq V$ of size $\lvert S \rvert \le k$ covering all edges in $E$? | NP-complete |
+| **Clique** | Undirected graph $G = (V, E)$, integer $k$ | Does there exist $S \subseteq V$ of size $\lvert S \rvert \ge k$ forming a complete subgraph? | NP-complete |
 | **Set Cover** | Universe $U$, family $\mathcal{F} \subseteq 2^U$, integer $k$ | Do there exist $k$ subsets from $\mathcal{F}$ whose union is $U$? | NP-complete |
 | **Subset Sum** | Multiset $S = \{w_1, \dots, w_n\} \subset \mathbb{Z}^+$, target $W$ | Does there exist $S' \subseteq S$ such that $\sum_{x \in S'} x = W$? | NP-complete (Weak) |
 | **Hamiltonian Cycle** | Directed or undirected graph $G = (V, E)$ | Does $G$ contain a simple cycle visiting every vertex exactly once? | NP-complete |

@@ -20,7 +20,7 @@ Two modern frontlines attack algebraic circuit lower bounds from opposite direct
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| **White-Box PIT** | Given explicit circuit DAG $C$, decide deterministically in $\operatorname{poly}(|C|)$ time whether $P_C(\vec{x}) \equiv 0$. |
+| **White-Box PIT** | Given explicit circuit DAG $C$, decide deterministically in $\operatorname{poly}(\lvert C \rvert)$ time whether $P_C(\vec{x}) \equiv 0$. |
 | **Black-Box PIT** | Given $(n, s, d)$, output a hitting set $\mathcal{H} \subseteq \mathbb{F}^n$ of size $\operatorname{poly}(n, s, d)$ such that $P_C \not\equiv 0 \implies \exists \vec{\alpha} \in \mathcal{H}: P_C(\vec{\alpha}) \neq 0$. |
 | $\mathbf{IMM}_{n,d}$ | Iterated matrix multiplication $(X^{(1)} X^{(2)} \cdots X^{(d)})_{1,1}$ of $d$ matrices of size $n \times n$. |
 | $\overline{\mathrm{GL}_{m^2} \cdot P}$ | Zariski orbit closure of polynomial $P \in \mathbb{C}[x_{11}, \dots, x_{mm}]$ under linear base changes $g \in \mathrm{GL}_{m^2}$. |

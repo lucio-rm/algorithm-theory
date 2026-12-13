@@ -134,7 +134,7 @@ In randomized algorithms, there is no "worst-case input" because the algorithmic
 | **Matrix Verification** | Matrices $A, B, C \in \mathbb{F}^{n \times n}$ | Decide if $A \cdot B = C$ | Monte Carlo, $O(n^2)$ |
 | **Primality Testing** | Integer $n$ of $L$ bits | Decide if $n$ is prime | Monte Carlo (co-RP), $O(k L^3)$ |
 | **Universal Hashing** | Universe $\mathcal{U}$, table size $m$ | Collision probability $\le 1/m$ | Las Vegas dictionary |
-| **Max-Cut Derandomization** | Graph $G = (V, E)$ | Find cut of size $\ge \|E\|/2$ | Conditional Expectations |
+| **Max-Cut Derandomization** | Graph $G = (V, E)$ | Find cut of size $\ge \lVert E \rVert/2$ | Conditional Expectations |
 | **$k$-CNF SAT via LLL** | $k$-CNF formula satisfying LLL | Find satisfying truth assignment | Las Vegas (Moser-Tardos) |
 
 ---

@@ -1,8 +1,8 @@
 # Definitive Five-Stage Curriculum Map (`docs/curriculum-map.md`)
 
 **Repository**: `theory-of-algorithms`  
-**Last Updated**: November 20, 2026  
-**Canonical Graph**: [`data/study-path.json`](../data/study-path.json) (`145` normalized curriculum nodes, `484` typed relationships, View B Master Study Journey schema)
+**Last Updated**: December 13, 2026  
+**Canonical Graph**: [`data/study-path.json`](../data/study-path.json) (`153` normalized curriculum nodes, `523` typed relationships across `8` types, View B Two-Month Roadmap & Master Study Journey schema)
 
 ---
 
@@ -15,7 +15,7 @@ flowchart TD
     S0["Stage 00: Prerequisites & Foundations\n(Discrete Math, Proofs, Data Structures, Graphs, Sorting, Diagnostic Gate)"]
     S1["Stage 01: Core Theory of Algorithms (TDA)\n(9 Classical Paradigms: D&C, Greedy, BT, DP, LP, Flows, NP, Approx, Rand)"]
     S2["Stage 02: Advanced TDA & Mastery\n(Matroids/Submodular, FPT/Treewidth, SDP/SoS, Cuts, m^{1+o(1)} Flows, Online, Cell-Probe, Streaming, Sublinear, Embeddings, Fine-Grained)"]
-    S3["Stage 03: Beyond-TDA Multiverse Disciplines\n(25 Canonical Branches + 76 Sub-Branches + 9 Connected Other-Fields Monographs)"]
+    S3["Stage 03: Beyond-TDA Multiverse Disciplines\n(27 Canonical Branches + 82 Sub-Branches + 9 Connected Other-Fields Monographs)"]
     S4["Stage 04: Research Frontier & PhD Preparation\n(7 Frontier Surveys, 18 Level 5 Thesis Assignments, 18 Level 6 Open-Problem Dossiers)"]
 
     S0 --> S1
@@ -84,9 +84,9 @@ Each module bridges Core TDA limitations to modern graduate theory (why classica
 
 ---
 
-### Stage 03: Beyond Theory of Algorithms — 25 Multiverse Disciplines & Connected Fields (`03-beyond-tda/`)
+### Stage 03: Beyond Theory of Algorithms — 27 Multiverse Disciplines & Connected Fields (`03-beyond-tda/`)
 
-Explores the **25 Canonical Multiverse Branches** (`03.01`–`03.25`, totaling `101` branch nodes: `25` discipline hubs + `76` specialized sub-branches) alongside the **9 Connected Mathematical Monographs** promoted into first-class DAG coverage in [`03-beyond-tda/other-fields/`](../03-beyond-tda/other-fields/).
+Explores the **27 Canonical Multiverse Branches** (`03.01`–`03.27`, totaling `109` branch nodes: `27` discipline hubs + `82` specialized sub-branches) alongside the **9 Connected Mathematical Monographs** (`03.OF.1`–`03.OF.9`) promoted into first-class DAG coverage in [`03-beyond-tda/other-fields/`](../03-beyond-tda/other-fields/).
 
 See the master architectural overview: [`03-beyond-tda/multiverse-algorithmic-branches.md`](../03-beyond-tda/multiverse-algorithmic-branches.md).
 
@@ -116,7 +116,9 @@ See the master architectural overview: [`03-beyond-tda/multiverse-algorithmic-br
 | **03.22** | **Computer Networks, Routing Algebras & Congestion Control** | [`03-beyond-tda/branches/22-computer-networks-and-routing-algebras/`](../03-beyond-tda/branches/22-computer-networks-and-routing-algebras/) | `00.3` Graphs, `01.06` Flows, `02.10` Embeddings | Sobrinho strict isotonicity routing algebras, Griffin-Shepherd-Wilfong Stable Paths Dispute Wheel, Kelly primal-dual NUM shadow pricing, BBR, Räcke $O(\log n)$ oblivious routing. |
 | **03.23** | **Scientific Computing, Fast Multipole & Multigrid PDEs** | [`03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/`](../03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/) | `01.01` D&C, `03.15` RandNLA | Barnes-Hut octree, Greengard-Rokhlin $O(N)$ FMM multipole-to-local translations, geometric multigrid V/W-cycles, Ruge-Stüben AMG, Xu-Zikatanov identity. |
 | **03.24** | **Parallel, External-Memory & Cache-Oblivious Algorithms** | [`03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/`](../03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/) | `00.4` Sorting, `01.01` D&C | PRAM work-depth & Brent's theorem, Blelloch scan, Aggarwal-Vitter $\Theta(\frac{N}{B} \log_{M/B} \frac{N}{B})$ I/O bound, cache-oblivious funnelsort, van Emde Boas static search trees. |
-| **03.25** | **String Algorithms, Pattern Matching & Suffix Structures** | [`03-beyond-tda/branches/25-string-algorithms-and-suffix-structures/`](../03-beyond-tda/branches/25-string-algorithms-and-suffix-structures/) | `00.2` DS, `01.04` DP, `02.11` Fine-Grained | KMP failure function, Z-algorithm, Aho-Corasick trie automaton, Ukkonen $O(n)$ Suffix Trees, Nong-Zhang-Chan SA-IS $O(n)$ Suffix Arrays, Kasai LCP, Lyndon & BWT foundations. |
+| **03.25** | **String Algorithms, Pattern Matching & Suffix Structures** | [`03-beyond-tda/branches/25-string-algorithms-and-suffix-structures/`](../03-beyond-tda/branches/25-string-algorithms-and-suffix-structures/) | `00.2` DS, `00.4` Sorting, `02.11` Fine-Grained | KMP failure function, Z-algorithm, Aho-Corasick trie automaton, Ukkonen $O(n)$ Suffix Trees, Nong-Zhang-Chan SA-IS $O(n)$ Suffix Arrays, Kasai LCP, Lyndon & BWT foundations. |
+| **03.26** | **Algebraic Complexity, Arithmetic Circuits & Tensor Rank** | [`03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/`](../03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/) | `01.01` D&C, `01.07` NP, `01.09` Rand, `02.11`, `03.07` | Valiant VP vs. VNP ($\det_n$ vs. $\operatorname{perm}_n$), Berkowitz division-free det, Strassen/Bini rank & border rank, Schönhage Sum Inequality, Laser Method $\omega$, Schwartz-Zippel PIT & GCT. |
+| **03.27** | **Distributed & Massively Parallel Graph Algorithms** | [`03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/`](../03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/) | `00.3` Graphs, `01.06` Flows, `01.09` Rand, `02.07`, `03.03`, `03.24` | `LOCAL` Cole-Vishkin $O(\log^* n)$ coloring, Linial lower bound, Luby MIS, Rozhoň-Ghaffari network decomposition; `CONGEST` GHS/Kutten-Peleg MST & Das Sarma $\tilde{\Omega}(\sqrt{n}+D)$; `MPC` graph exponentiation & 1-vs-2-Cycle lifting. |
 
 #### Connected Theoretical & Algorithmic Fields (`03-beyond-tda/other-fields/`)
 
@@ -159,11 +161,11 @@ Investigates the active theoretical computer science frontier through **November
 | Path | Responsibility | Key Entry Points |
 | :--- | :--- | :--- |
 | `00-prerequisites/` .. `04-research-frontier/` | Five progressive curriculum stages (theory, 15-problem suites, separated hints/solutions, pure Python stdlib modules, Level 5/6 dossiers) | [`00-prerequisites/`](../00-prerequisites/), [`01-core-tda/`](../01-core-tda/), [`02-advanced-tda/`](../02-advanced-tda/), [`03-beyond-tda/`](../03-beyond-tda/), [`04-research-frontier/`](../04-research-frontier/) |
-| `data/` | Single canonical machine-readable datasets powering View A, View B, Timeline, and Bibliography | [`study-path.json`](../data/study-path.json), [`references.json`](../data/references.json), [`timeline.json`](../data/timeline.json) |
-| `slides/` | Self-contained offline HTML lecture presentations (`69` decks + shared CSS/JS/template) | [`slides/README.md`](../slides/README.md) |
-| `workspace/` | Student scratchpads, solutions, inquiry journal, and `11` integrative Python capstone projects | [`workspace/README.md`](../workspace/README.md), [`workspace/projects/`](../workspace/projects/) |
+| `data/` | Single canonical machine-readable datasets powering View A, View B, Timeline, and Bibliography | [`study-path.json`](../data/study-path.json), [`two-month-roadmap.json`](../data/two-month-roadmap.json), [`references.json`](../data/references.json), [`timeline.json`](../data/timeline.json) |
+| `slides/` | Self-contained offline HTML lecture presentations (`71` decks + shared CSS/JS/template) | [`slides/README.md`](../slides/README.md) |
+| `workspace/` | Student scratchpads (`52` notebooks), inquiry journal, and `11` integrative Python capstone projects | [`workspace/README.md`](../workspace/README.md), [`workspace/projects/`](../workspace/projects/) |
 | `python/` | Top-level Python package exports and curriculum inspection CLI | [`python/tools/inspect_curriculum.py`](../python/tools/inspect_curriculum.py) |
-| `scripts/` | Dashboard generators, HTML/structure/master-journey validators, exercise verifiers, and Yggdrasil collision auditor | [`validate_structure.py`](../scripts/validate_structure.py), [`validate_html.py`](../scripts/validate_html.py), [`validate_master_journey.py`](../scripts/validate_master_journey.py), [`verify_all_exercises.py`](../scripts/verify_all_exercises.py), [`verify_yggdrasil_collisions.py`](../scripts/verify_yggdrasil_collisions.py), [`build_yggdrasil_2.py`](../scripts/build_yggdrasil_2.py) |
-| `tests/` | Master `unittest` suites validating syntax, algorithms across Stages 00–04, capstones, Branches 20–25, and Master Journey integrity | [`tests/test_all_algorithms.py`](../tests/test_all_algorithms.py), [`tests/test_branches_20_25.py`](../tests/test_branches_20_25.py) |
+| `scripts/` | Dashboard/roadmap generators, math/HTML/structure/master-journey validators, exercise verifiers, Yggdrasil collision auditor & headless Chromium E2E test | [`validate_structure.py`](../scripts/validate_structure.py), [`validate_math_syntax.py`](../scripts/validate_math_syntax.py), [`validate_html.py`](../scripts/validate_html.py), [`validate_master_journey.py`](../scripts/validate_master_journey.py), [`verify_all_exercises.py`](../scripts/verify_all_exercises.py), [`verify_yggdrasil_collisions.py`](../scripts/verify_yggdrasil_collisions.py), [`build_two_month_roadmap.py`](../scripts/build_two_month_roadmap.py), [`build_yggdrasil_2.py`](../scripts/build_yggdrasil_2.py), [`verify_browser_e2e.mjs`](../scripts/verify_browser_e2e.mjs) |
+| `tests/` | Master `unittest` suites validating syntax, algorithms across Stages 00–04, capstones, Branches 20–27, and Final Release Readiness | [`tests/test_all_algorithms.py`](../tests/test_all_algorithms.py), [`tests/test_branches_20_25.py`](../tests/test_branches_20_25.py), [`tests/test_branches_26_27.py`](../tests/test_branches_26_27.py), [`tests/test_final_release_readiness.py`](../tests/test_final_release_readiness.py) |
 | `docs/`, `research-ledger/`, `history/` | Architectural maps, industry dossiers, math audits, bibliography ledger, and iteration history | [`docs/bibliography.md`](bibliography.md), [`research-ledger/ledger.md`](../research-ledger/ledger.md), [`history/README.md`](../history/README.md) |
 | `index.html` | Compiled single-file offline View A (Yggdrasil) + View B (Master Study Journey) + Timeline interactive dashboard | [`index.html`](../index.html) |

@@ -13,7 +13,7 @@ In undergraduate algorithm design ([`01-core-tda/network-flows/`](../../01-core-
 
 **Dynamic and Nearly-Linear Flows** modernize network flow theory along two major mathematical axes:
 1. **Flows Over Time (Dynamic Flows)**: Edges possess transit times $\tau_e \in \mathbb{R}_{\ge 0}$ representing traversal delays. Flow entering edge $e$ at time $\theta$ arrives at the head at time $\theta + \tau_e$. Initiated by **Ford & Fulkerson (1958)**, dynamic flows model evacuation, packet routing, and supply chains over a time horizon $T$.
-2. **Continuous Continuous-Combinatorial Revolution ($m^{1+o(1)}$ Solvers)**: Beginning with the breakthrough **Spielman–Teng (2004)** nearly-linear time Symmetric Diagonally Dominant (SDD) Laplacian solver, network flow problems are recast as minimizing quadratic Dirichlet energy (electrical flows). Combining electrical flows with Multiplicative Weights Updates (MWU) (**Christiano et al., STOC 2011**), $\ell_1$-interior point methods (**van den Brand et al., STOC 2021**), and dynamic cycle data structures culminated in the celebrated **Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022)** $m^{1+o(1)}$ almost-linear time deterministic Minimum Cost Flow algorithm.
+2. **Continuous-Combinatorial Revolution ($m^{1+o(1)}$ Solvers)**: Beginning with the breakthrough **Spielman–Teng (2004)** nearly-linear time Symmetric Diagonally Dominant (SDD) Laplacian solver, network flow problems are recast as minimizing quadratic Dirichlet energy (electrical flows). Combining electrical flows with Multiplicative Weights Updates (MWU) (**Christiano et al., STOC 2011**), $\ell_1$-interior point methods (**van den Brand et al., STOC 2021**), and dynamic cycle data structures culminated in the celebrated **Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022)** $m^{1+o(1)} \log U \log C$ almost-linear time randomized Minimum Cost Flow algorithm (subsequently derandomized in FOCS 2023 by van den Brand et al.).
 
 ```mermaid
 flowchart TD
@@ -60,17 +60,17 @@ Let $G = (V, E)$ be a connected undirected graph with positive edge conductances
 
 **Definition 3.2 (Incidence Matrix & Graph Laplacian).**
 Orient the edges arbitrarily. The signed vertex-edge incidence matrix $B \in \mathbb{R}^{V \times E}$ is:
-$$B_{v, e} = \begin{cases} +1 & \text{if } v \text{ is the head of } e \\ -1 & \text{if } v \text{ is the tail of } e \\ 0 & \text{otherwise} \end{cases}$$
+$$B_{v, e} = \begin{cases} +1 & \text{if } v \text{ is the tail } u \text{ of } e = (u, v) \\ -1 & \text{if } v \text{ is the head } v \text{ of } e = (u, v) \\ 0 & \text{otherwise} \end{cases}$$
 Let $C = \text{diag}(c) \in \mathbb{R}^{E \times E}$ be the diagonal conductance matrix. The **Graph Laplacian** $L \in \mathbb{R}^{V \times V}$ is:
 $$L = B C B^T = \sum_{e = (u,v)} c_e (e_u - e_v)(e_u - e_v)^T$$
 - $L$ is symmetric, positive semidefinite ($L \succeq 0$), and has rank $n - 1$ on connected graphs.
 - Its null space is spanned by the all-ones vector: $\ker(L) = \text{span}(\mathbf{1})$.
 
 **Definition 3.3 (Electrical Flow & Potentials).** Given an external current demand vector $b \in \mathbb{R}^V$ with $\sum_v b_v = 0$ (e.g., $b_s = F, b_t = -F$):
-1. **Node Potentials $\phi \in \mathbb{R}^V$**: Satisfy the Poisson equation:
-   $$L \phi = b \iff \phi = L^\dagger b$$
-   where $L^\dagger$ is the Moore–Penrose pseudoinverse of $L$.
-2. **Currents $f \in \mathbb{R}^E$**: Defined by Ohm's Law:
+1. **Node Potentials $\phi \in \mathbb{R}^V$**: Satisfy the Poisson equation $L \phi = b$. Since $\ker(L) = \text{span}(\mathbf{1})$ on a connected graph, the solutions are unique up to an additive constant shift:
+   $$L \phi = b \iff \phi = L^\dagger b + \alpha \mathbf{1} \quad (\alpha \in \mathbb{R}),$$
+   where $L^\dagger$ is the Moore–Penrose pseudoinverse of $L$ (giving the canonical zero-mean potential $\phi = L^\dagger b$).
+2. **Currents $f \in \mathbb{R}^E$**: Defined by Ohm's Law (invariant under adding $\alpha \mathbf{1}$ to $\phi$):
    $$f_e = c_e (\phi_u - \phi_v) \iff f = C B^T \phi = C B^T L^\dagger b$$
 3. **Kirchhoff's Current Law (KCL)**: $B f = b$ (flow conservation with demands $b$).
 4. **Kirchhoff's Voltage Law (KVL)**: For every directed cycle $C$, $\sum_{e \in C} r_e f_e = 0$.
@@ -93,8 +93,8 @@ $$\mathcal{E}(f) = \sum_{e \in E} r_e f_e^2 = f^T R f$$
 2. **Path Decomposition**: The static circulation decomposes into an $s$-$t$ flow of value $x_{ts}$ consisting of a set of directed $s$-$t$ paths $\mathcal{P} = \{P_1, \dots, P_k\}$ with static flow rates $\gamma_i > 0$ and transit durations $\tau(P_i) = \sum_{e \in P_i} \tau_e$.
    - Any path with $\tau(P_i) > T$ contributes $\tau(P_i) - T > 0$ to the objective and would be assigned flow $0$ by the min-cost solver. Thus every path has $\tau(P_i) \le T$.
 3. **Temporal Repetition**: For each path $P_i = (v_0 = s, v_1, \dots, v_r = t)$ with flow rate $\gamma_i$, send steady flow $\gamma_i$ into $P_i$ at source $s$ continuously for all times $\theta \in [0, T - \tau(P_i)]$.
-   - Flow on edge $e = (v_{j-1}, v_j)$ at time $\theta$ is:
-     $$f_e(\theta) = \sum_{i : e \in P_i} \gamma_i \cdot \mathbf{1}_{[\tau(P_i[s, v_{j-1}]), \; T - \tau(P_i[v_j, t])]}(\theta)$$
+   - Flow entering edge $e = (v_{j-1}, v_j)$ at time $\theta$ (sent from $s$ during $[0, T - \tau(P_i)]$, hence departing $v_{j-1}$ during $[\tau(P_i[s, v_{j-1}]),\, T - \tau(P_i[v_{j-1}, t])]$ where $\tau(P_i[v_{j-1}, t]) = \tau_e + \tau(P_i[v_j, t])$) is:
+     $$f_e(\theta) = \sum_{i : e \in P_i} \gamma_i \cdot \mathbf{1}_{[\tau(P_i[s, v_{j-1}]), \; T - \tau(P_i[v_{j-1}, t])]}(\theta)$$
    - Because $x_e = \sum_{i : e \in P_i} \gamma_i \le u_e$, the dynamic capacity constraint $0 \le f_e(\theta) \le u_e$ holds for all $\theta \in [0, T]$.
    - At each intermediate node $v$, flow entering along $P_i$ at time $\theta$ leaves $v$ immediately at time $\theta$, so **intermediate storage is identically zero** ($h_v = 0$)!
 4. **Total Dynamic Volume**: Path $P_i$ delivers flow $\gamma_i$ to sink $t$ for all arrival times in $[\tau(P_i), T]$, a duration of $T - \tau(P_i)$. The total volume delivered is:
@@ -123,10 +123,10 @@ flowchart LR
     E --> F["Chen et al. FOCS 2022<br/>Dynamic Min-Ratio Cycles in m^{1+o(1)}"]
 ```
 
-The breakthrough of **Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022)** solved directed Minimum Cost Flow in $m^{1+o(1)} \log(U) \log(C)$ time by combining:
-1. An $\ell_1$-regularized interior point method requiring only $m^{o(1)}$ iterations.
-2. At each iteration, the IPM step is equivalent to finding a **Minimum Ratio Cycle** (a directed cycle minimizing $\frac{\Delta \text{cost}}{\text{length}}$).
-3. A dynamic data structure maintaining expander decompositions and low-stretch trees that finds and updates minimum ratio cycles in amortized $m^{o(1)}$ time.
+The breakthrough of **Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2022)** solved directed Minimum Cost Flow in randomized $m^{1+o(1)} \log(U) \log(C)$ time (derandomized in FOCS 2023) by combining:
+1. An $\ell_1$-regularized interior point method requiring $\tilde{O}(m)$ iterations (amortizing total update cost across all iterations).
+2. At each iteration, the IPM step reduces to finding an approximate **Minimum Ratio Cycle** (a directed cycle minimizing $\frac{\langle g, \Delta \rangle}{\|\Delta\|_{\ell}}$).
+3. A dynamic data structure maintaining expander hierarchies and low-stretch spanning trees that finds and routes minimum-ratio cycles in amortized $m^{o(1)}$ time per iteration, giving total runtime $\tilde{O}(m) \cdot m^{o(1)} = m^{1+o(1)}$.
 
 ---
 
@@ -145,8 +145,8 @@ The breakthrough of **Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2
 | **Ford–Fulkerson Temporally Repeated Flow** | Dynamic Flow Over Time, $h_v = 0$ | $O(m \log n (m + n \log n))$ | **Exact Maximum Dynamic Flow** |
 | **Spielman–Teng SDD Solver** | Symmetric Diagonally Dominant $L \phi = b$ | $\tilde{O}(m \log(1/\epsilon))$ | **$\epsilon$-approximate potential** |
 | **Christiano et al. (STOC 2011)** | Undirected Max-Flow via MWU | $\tilde{O}(m^{4/3} \epsilon^{-8/3})$ | **$(1 - \epsilon)$-approximation** |
-| **van den Brand et al. (STOC 2021)** | Dense Bipartite Matching / Min-Cost Flow | $O(m + n^{1.5})$ via $\ell_1$-IPM | **Exact Min-Cost Flow** |
-| **Chen et al. (FOCS 2022)** | Directed Min-Cost Flow / Max-Flow | **$m^{1+o(1)} \log^2(U)$** | **Exact Global Optimum** |
+| **van den Brand et al. (STOC 2021)** | Dense Bipartite Matching / Min-Cost Flow | $\tilde{O}((m + n^{1.5}) \log U)$ via $\ell_1$-IPM | **Exact Min-Cost Flow** |
+| **Chen et al. (FOCS 2022)** | Directed Min-Cost Flow / Max-Flow | **$m^{1+o(1)} \log(U)\log(C)$** (rand.; det. FOCS 2023) | **Exact Global Optimum** |
 
 ---
 
@@ -161,7 +161,7 @@ The breakthrough of **Chen, Kyng, Liu, Peng, Probst Gutenberg & Sachdeva (FOCS 2
 ## 8. Known Lower Bounds
 
 1. **Dynamic $s$-$t$ Reachability and Max-Flow OMv Lower Bound (Henzinger et al., *STOC* 2015)**:
-   Under the Online Matrix-Vector Multiplication ($\text{OMv}$) conjecture, any dynamic algorithm maintaining $s$-$t$ connectivity or maximum flow in a directed graph over $n$ updates and queries requires **$\Omega(n^{1 - o(1)})$ amortized time per operation**, or $\Omega(n^{3 - o(1)})$ total time.
+   Under the Online Matrix-Vector Multiplication ($\text{OMv}$) conjecture, any dynamic algorithm maintaining $s$-$t$ connectivity or maximum flow in a directed graph over $\Theta(n^2)$ edge updates and queries requires **$\Omega(n^{1 - o(1)})$ amortized time per operation**, or $\Omega(n^{3 - o(1)})$ total time across $\Theta(n^2)$ operations.
 2. **Unconditional Cell-Probe Lower Bounds for Dynamic Trees**:
    By Pătrașcu & Demaine (*STOC* 2004), maintaining reachability in dynamic forests requires $\Omega(\log n)$ time per operation in the cell-probe model.
 3. **Static Flow Lower Bound**:

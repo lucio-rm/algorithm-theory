@@ -22,7 +22,7 @@ Classical numerical linear algebra treats a matrix $A \in \mathbb{R}^{m \times n
 | Sub-Branch | Core Mathematical Object | Flagship Guarantee | Companion Code Target |
 | :--- | :--- | :--- | :--- |
 | [01 Sketching & Dimension Reduction](01-sketching-and-dimension-reduction/README.md) | JL matrices $\Pi$, SRHT $H_d D$, Count-Sketch $S$ | $(1\pm\varepsilon)$ distance & subspace embeddings in $O(\text{nnz}(A))$ / $O(d\log d)$ | `JohnsonLindenstrauss`, `CountSketch`, `SubsampledRandomizedHadamardTransform` |
-| [02 Randomized Low-Rank Approximation](02-randomized-low-rank-approximation/README.md) | Stabilized range finder $Q$, power iteration, leverage-score CUR | $\mathbb{E}[\|(I-QQ^T)A\|_F] \le \sqrt{1+\frac{k}{p-1}}\|A-A_k\|_F$ | `RandomizedSVD`, `qr_decomposition` |
+| [02 Randomized Low-Rank Approximation](02-randomized-low-rank-approximation/README.md) | Stabilized range finder $Q$, power iteration, leverage-score CUR | $\mathbb{E}[\lVert (I-QQ^T)A \rVert_F] \le \sqrt{1+\frac{k}{p-1}}\lVert A-A_k \rVert_F$ | `RandomizedSVD`, `qr_decomposition` |
 | [03 Laplacian Systems & Spectral Sparsification](03-laplacian-systems-and-spectral-graph-sparsification/README.md) | Graph Laplacians $L_G$, effective resistance $R_{\text{eff}}(e)$ | $(1\pm\varepsilon)L_G$ with $O(n\log n / \varepsilon^2)$ edges & $\tilde{O}(m)$ solves | `jacobi_symmetric_eigen`, Foster trace invariants |
 
 ---
@@ -136,7 +136,7 @@ Every symbol used in later theorems is defined below before first appearance:
 | Symbol | Domain & Definition |
 | :--- | :--- |
 | $\mathbb{R}^{m \times n}$, $\text{nnz}(A)$ | Real $m$-row, $n$-column matrix space; number of nonzero entries of $A \in \mathbb{R}^{m \times n}$. |
-| $\|x\|_2$, $\|A\|_2$, $\|A\|_F$ | Euclidean norm $(\sum_i x_i^2)^{1/2}$; spectral norm $\sup_{\|x\|_2=1} \|Ax\|_2 = \sigma_1(A)$; Frobenius norm $(\sum_{i,j} A_{ij}^2)^{1/2} = (\sum_i \sigma_i^2)^{1/2}$. |
+| $\lVert x \rVert_2$, $\lVert A \rVert_2$, $\lVert A \rVert_F$ | Euclidean norm $(\sum_i x_i^2)^{1/2}$; spectral norm $\sup_{\lVert x \rVert_2=1} \lVert Ax \rVert_2 = \sigma_1(A)$; Frobenius norm $(\sum_{i,j} A_{ij}^2)^{1/2} = (\sum_i \sigma_i^2)^{1/2}$. |
 | $A = U \Sigma V^T$ | Full SVD with orthogonal $U \in \mathbb{R}^{m \times m}$, $V \in \mathbb{R}^{n \times n}$, singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_{\min(m,n)} \ge 0$. |
 | $A_k$, $P_Q = QQ^T$ | Optimal rank-$k$ SVD truncation $\sum_{i=1}^k \sigma_i u_i v_i^T$; orthogonal projector onto $\operatorname{range}(Q)$ where $Q^T Q = I_\ell$. |
 | $A^\dagger$ | Moore-Penrose pseudoinverse of $A$; when $A$ has full column rank, $A^\dagger = (A^T A)^{-1} A^T$. |
@@ -145,7 +145,7 @@ Every symbol used in later theorems is defined below before first appearance:
 | $S \in \mathbb{R}^{k \times d}$ | Count-Sketch or SRHT linear sketching operator. For Count-Sketch, $S_{h(j), j} = s(j) \in \{-1, +1\}$ with $2$-universal hash $h: [d] \to [k]$ and pairwise independent Rademacher signs $s: [d] \to \{-1,+1\}$. |
 | $H_d$, $D$ | Unnormalized Walsh-Hadamard matrix of order $d = 2^t$ defined recursively by $H_1 = [1]$ and $H_{2m} = \begin{pmatrix} H_m & H_m \\ H_m & -H_m \end{pmatrix}$ (so $H_d^T H_d = d I_d$); random diagonal Rademacher matrix $D = \operatorname{diag}(d_1,\dots,d_d)$, $d_j \in \{-1,+1\}$ uniformly. |
 | $U_{\text{col}} \in \mathbb{R}^{n \times r}$ | Orthonormal basis for $\operatorname{col}(A)$ ($U_{\text{col}}^T U_{\text{col}} = I_r$, $r = \operatorname{rank}(A)$). |
-| $\ell_i(A)$ | **Statistical leverage score** of row $i \in [n]$ of $A \in \mathbb{R}^{n \times d}$: $\ell_i = \|e_i^T U_{\text{col}}\|_2^2 = (U_{\text{col}} U_{\text{col}}^T)_{ii}$, satisfying $\sum_{i=1}^n \ell_i = \operatorname{rank}(A)$. |
+| $\ell_i(A)$ | **Statistical leverage score** of row $i \in [n]$ of $A \in \mathbb{R}^{n \times d}$: $\ell_i = \lVert e_i^T U_{\text{col}} \rVert_2^2 = (U_{\text{col}} U_{\text{col}}^T)_{ii}$, satisfying $\sum_{i=1}^n \ell_i = \operatorname{rank}(A)$. |
 | $L_G = D_G - A_G$ | Graph Laplacian of weighted undirected graph $G=(V, E, w)$ ($w_e > 0$): $D_G = \operatorname{diag}(d_v)$, $d_v = \sum_{u \sim v} w_{uv}$, so $x^T L_G x = \sum_{(u,v)\in E} w_{uv}(x_u - x_v)^2 \ge 0$. |
 | $A \preceq B$ | Loewner positive semidefinite order on symmetric matrices: $x^T A x \le x^T B x$ for every $x \in \mathbb{R}^n$. |
 

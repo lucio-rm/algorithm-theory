@@ -85,7 +85,7 @@
                   Given <span class="math">n</span> points <span class="math">P = {p<sub>1</sub>, …, p<sub>n</sub>}</span> in the Euclidean plane <span class="math">ℝ<sup>2</sup></span>, find a pair <span class="math">p<sub>i</sub>, p<sub>j</sub></span> minimizing the Euclidean distance:
                 </p>
                 <div class="math-display">
-                  d(p_i, p_j) = √((x_i - x_j)^2 + (y_i - y_j)^2)
+                  d(p<sub>i</sub>, p<sub>j</sub>) = √((x<sub>i</sub> - x<sub>j</sub>)<sup>2</sup> + (y<sub>i</sub> - y<sub>j</sub>)<sup>2</sup>)
                 </div>
                 <div class="counterexample-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Brute Force:</strong> Comparing all <span class="math">C(n, 2)</span> pairs requires <span class="math">Θ(n<sup>2</sup>)</span> time. In 1D, sorting points in <span class="math">O(n log n)</span> reduces checks to adjacent elements. Can we achieve <span class="math">O(n log n)</span> in 2D?
@@ -96,7 +96,7 @@
               <div class="card highlight-card">
                 <h4>Divide &amp; Conquer Strategy</h4>
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
-                  <li class="fragment"><strong>1. Split vertically:</strong> Find the median x-coordinate <span class="math">x^*</span>. Partition <span class="math">P</span> into left half <span class="math">Q</span> and right half <span class="math">R</span> of size <span class="math">n/2</span>.</li>
+                  <li class="fragment"><strong>1. Split vertically:</strong> Find the median x-coordinate <span class="math">x<sup>*</sup></span>. Partition <span class="math">P</span> into left half <span class="math">Q</span> and right half <span class="math">R</span> of size <span class="math">n/2</span>.</li>
                   <li class="fragment" style="margin-top:0.3rem;"><strong>2. Recursive conquer:</strong> Recursively find closest pair in <span class="math">Q</span> (distance <span class="math">δ<sub>Q</sub></span>) and in <span class="math">R</span> (distance <span class="math">δ<sub>R</sub></span>).</li>
                   <li class="fragment" style="margin-top:0.3rem;"><strong>3. Current best:</strong> Let <span class="math">δ = min(δ<sub>Q</sub>, δ<sub>R</sub>)</span>.</li>
                   <li class="fragment" style="margin-top:0.3rem;"><strong>4. The Boundary Dilemma:</strong> A pair <span class="math">(q ∈ Q, r ∈ R)</span> could potentially have distance <span class="math">d(q, r) < δ</span>!
@@ -107,7 +107,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain the crucial bottleneck: if we compare all points on the left with all points on the right, the recurrence collapses to Theta(n^2). We need geometric sparsity to inspect only O(n) cross pairs!
+            Explain the crucial bottleneck: if we compare all points on the left with all points on the right, the recurrence collapses to Theta(n<sup>2</sup>). We need geometric sparsity to inspect only O(n) cross pairs!
           </aside>
         </section>
 
@@ -130,13 +130,13 @@
                   If a pair <span class="math">p ∈ Q</span> and <span class="math">q ∈ R</span> has <span class="math">d(p, q) < δ</span>, then:
                 </p>
                 <div class="math-display">
-                  |x_p - x^*| < δ and |x_q - x^*| < δ
+                  |x_p - x<sup>*</sup>| < δ and |x_q - x^*| < δ
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.3rem;">
-                  Thus, both points must lie within a vertical strip <span class="math">S</span> of width <span class="math">2δ</span> centered at <span class="math">x = x^*</span>:
+                  Thus, both points must lie within a vertical strip <span class="math">S</span> of width <span class="math">2δ</span> centered at <span class="math">x = x<sup>*</sup></span>:
                 </p>
                 <div class="math-display">
-                  S = { p ∈ P : |x_p - x^*| ≤ δ }
+                  S = { p ∈ P : |x_p - x<sup>*</sup>| ≤ δ }
                 </div>
               </div>
             </div>
@@ -203,7 +203,7 @@
 
                 <!-- Sample points (at most 1 per box) -->
                 <circle cx="245" cy="195" r="7" fill="#06b6d4" stroke="#ffffff" stroke-width="2" />
-                <text x="245" y="218" text-anchor="middle" fill="#06b6d4" font-size="12" font-weight="bold">p_i (anchor)</text>
+                <text x="245" y="218" text-anchor="middle" fill="#06b6d4" font-size="12" font-weight="bold">pᵢ (anchor)</text>
 
                 <circle cx="160" cy="155" r="5.5" fill="#10b981" />
                 <circle cx="330" cy="165" r="5.5" fill="#10b981" />
@@ -226,7 +226,7 @@
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• The maximum distance between any two points in one <span class="math">(δ / 2) × (δ / 2)</span> box is the diagonal:
-                    <div class="math-display" style="margin:0.2rem 0;">diag = √((δ/2)^2 + (δ/2)^2) = (δ / √(2)) ≈ 0.707 δ < δ</div>
+                    <div class="math-display" style="margin:0.2rem 0;">diag = √((δ/2)<sup>2</sup> + (δ/2)<sup>2</sup>) = (δ / √(2)) ≈ 0.707 δ < δ</div>
                   </li>
                   <li>• But all points on the same side of <span class="math">L</span> are separated by at least <span class="math">δ</span>!</li>
                   <li>• Therefore, <strong>each square can hold at most 1 point</strong>.</li>
@@ -236,7 +236,7 @@
             </div>
           </div>
           <aside class="notes">
-            The 7-neighbor check is one of the most celebrated proofs in computational geometry. Because each anchor point p_i only needs to check the next 7 points in y-order, the strip scan is strictly linear: 7 * |S| = O(n)!
+            The 7-neighbor check is one of the most celebrated proofs in computational geometry. Because each anchor point p<sub>i</sub> only needs to check the next 7 points in y-order, the strip scan is strictly linear: 7 * |S| = O(n)!
           </aside>
         </section>
 
@@ -259,7 +259,7 @@
                   If we sort strip <span class="math">S</span> by y-coordinate inside each recursive step:
                 </p>
                 <div class="math-display" style="color:#f43f5e; margin:0.3rem 0;">
-                  T(n) = 2 T(n/2) + O(n log n) = Θ(n log^2 n)
+                  T(n) = 2 T(n/2) + O(n log n) = Θ(n log<sup>2</sup> n)
                 </div>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Presorting Fix:</strong>
@@ -268,7 +268,7 @@
                     <li>• <span class="math">P<sub>x</sub></span>: points sorted by x-coordinate.</li>
                     <li>• <span class="math">P<sub>y</sub></span>: points sorted by y-coordinate.</li>
                   </ul>
-                  At each recursive step, partition <span class="math">P<sub>y</sub></span> into <span class="math">Q<sub>y</sub></span> and <span class="math">R<sub>y</sub></span> in <span class="math">O(n)</span> time using <span class="math">x^*</span>.
+                  At each recursive step, partition <span class="math">P<sub>y</sub></span> into <span class="math">Q<sub>y</sub></span> and <span class="math">R<sub>y</sub></span> in <span class="math">O(n)</span> time using <span class="math">x<sup>*</sup></span>.
                 </div>
               </div>
             </div>
@@ -291,7 +291,7 @@
             </div>
           </div>
           <aside class="notes">
-            Reinforce that presorting is essential. If students sort inside the combine step, the algorithm degrades to O(n log^2 n). Presorting guarantees O(n log n).
+            Reinforce that presorting is essential. If students sort inside the combine step, the algorithm degrades to O(n log<sup>2</sup> n). Presorting guarantees O(n log n).
           </aside>
         </section>
 
@@ -314,13 +314,13 @@
                   Let <span class="math">x</span> and <span class="math">y</span> be two <span class="math">n</span>-digit integers in base <span class="math">B</span>. Split each at <span class="math">m = ⌈ n/2 ⌉</span> digits:
                 </p>
                 <div class="math-display" style="margin:0.3rem 0;">
-                  x = x_1 B^m + x_0, y = y_1 B^m + y_0
+                  x = x<sub>1</sub> B<sup>m</sup> + x<sub>0</sub>, y = y<sub>1</sub> B<sup>m</sup> + y<sub>0</sub>
                 </div>
                 <p style="font-size:0.85rem; margin-top:0.3rem;">
                   Their product is:
                 </p>
                 <div class="math-display" style="margin:0.3rem 0;">
-                  x · y = x_1 y_1 B^{2m} + (x_1 y_0 + x_0 y_1) B^m + x_0 y_0
+                  x · y = x<sub>1</sub> y<sub>1</sub> B<sup>2m</sup> + (x<sub>1</sub> y<sub>0</sub> + x<sub>0</sub> y<sub>1</sub>) B<sup>m</sup> + x<sub>0</sub> y<sub>0</sub>
                 </div>
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
                   Notice this involves <strong>4 sub-multiplications</strong>: <span class="math">x<sub>1</sub> y<sub>1</sub>, x<sub>1</sub> y<sub>0</sub>, x<sub>0</sub> y<sub>1</sub>, x<sub>0</sub> y<sub>0</sub></span>.
@@ -349,7 +349,7 @@
             </div>
           </div>
           <aside class="notes">
-            Historical anecdote: Andrey Kolmogorov conjectured in 1956 that multiplying two n-digit numbers requires Omega(n^2) time. In 1960, 23-year-old student Anatoly Karatsuba disproved Kolmogorov's conjecture in one week!
+            Historical anecdote: Andrey Kolmogorov conjectured in 1956 that multiplying two n-digit numbers requires &Omega;(n<sup>2</sup>) time. In 1960, 23-year-old student Anatoly Karatsuba disproved Kolmogorov's conjecture in one week!
           </aside>
         </section>
 
@@ -362,7 +362,7 @@
               <span class="slide-tag">Mathematical Proof</span>
               <h2>Karatsuba's Identity &amp; The <span class="math">O(n<sup>1.585</sup>)</span> Bound</h2>
             </div>
-            <span class="slide-KeyTakeaway">Replacing 4 multiplications with 3 yields T(n) = 3T(n/2) + O(n) = O(n^1.585)</span>
+            <span class="slide-KeyTakeaway">Replacing 4 multiplications with 3 yields T(n) = 3T(n/2) + O(n) = O(n<sup>1</sup>.585)</span>
           </div>
           <div class="slide-body grid-2">
             <div>
@@ -378,7 +378,7 @@
                   Recover the middle term using purely linear addition and subtraction:
                 </p>
                 <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                  x_1 y_0 + x_0 y_1 = z_1 - z_2 - z_0
+                  x<sub>1</sub> y<sub>0</sub> + x<sub>0</sub> y<sub>1</sub> = z<sub>1</sub> - z<sub>2</sub> - z<sub>0</sub>
                 </div>
               </div>
             </div>
@@ -394,10 +394,10 @@
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Master Theorem Case 1 applies:</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    c_{crit} = log_2 3 ≈ 1.58496
+                    c<sub>crit</sub> = log_2 3 ≈ 1.58496
                   </div>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981; font-weight:bold;">
-                    T(n) = Θ(n^{log_2 3}) ≈ Θ(n^{1.585})
+                    T(n) = Θ(n<sup>log_2 3</sup>) ≈ Θ(n<sup>1.585</sup>)
                   </div>
                   Sub-quadratic integer multiplication is born!
                 </div>
@@ -434,11 +434,11 @@
                   <strong>Block Matrix Partitioning:</strong>
                   Divide each <span class="math">n × n</span> matrix into four <span class="math">(n / 2) × (n / 2)</span> submatrices:
                   <div class="math-display" style="margin:0.2rem 0;">
-                     C_{11} & C_{12}  ; C_{21} & C_{22}  =  A_{11} & A_{12}  ; A_{21} & A_{22}   B_{11} & B_{12}  ; B_{21} & B_{22} 
+                     C<sub>11</sub> & C<sub>12</sub>  ; C<sub>21</sub> & C<sub>22</sub>  =  A<sub>11</sub> & A<sub>12</sub>  ; A<sub>21</sub> & A<sub>22</sub>   B<sub>11</sub> & B<sub>12</sub>  ; B<sub>21</sub> & B<sub>22</sub> 
                   </div>
                   Naive block formula takes 8 sub-multiplications:
                   <div class="math-display" style="margin:0.2rem 0; color:#f43f5e;">
-                    T(n) = 8 T(n/2) + O(n^2) ⇒ Θ(n^{log_2 8}) = Θ(n^3)
+                    T(n) = 8 T(n/2) + O(n<sup>2</sup>) ⇒ Θ(n<sup>log_2 8</sup>) = Θ(n<sup>3</sup>)
                   </div>
                 </div>
               </div>
@@ -452,20 +452,20 @@
                 <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
                   <strong>Strassen Recurrence:</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    T(n) = 7 T(n/2) + Θ(n^2)
+                    T(n) = 7 T(n/2) + Θ(n<sup>2</sup>)
                   </div>
                   <p style="font-size:0.82rem; margin-top:0.2rem;">
                     Since <span class="math">c<sub>crit</sub> = log<sub>2</sub> 7 ≈ 2.807 > 2</span>, Case 1 applies:
                   </p>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981; font-weight:bold;">
-                    T(n) = Θ(n^{log_2 7}) ≈ Θ(n^{2.807})
+                    T(n) = Θ(n<sup>log_2 7</sup>) ≈ Θ(n<sup>2.807</sup>)
                   </div>
                 </div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Mention the historical shockwave: in 1969, mathematicians believed O(n^3) was an immutable lower bound for matrix multiplication. Strassen's proof opened the floodgates to tensor rank decomposition and the ongoing pursuit of omega = 2!
+            Mention the historical shockwave: in 1969, mathematicians believed O(n<sup>3</sup>) was an immutable lower bound for matrix multiplication. Strassen's proof opened the floodgates to tensor rank decomposition and the ongoing pursuit of omega = 2!
           </aside>
         </section>
 
@@ -536,7 +536,7 @@
                   A degree-bound <span class="math">n</span> polynomial <span class="math">A(x) = ∑<sub>j=0</sub><sup>n-1</sup> a<sub>j</sub> x<sup>j</sup></span>:
                 </p>
                 <div class="math-display" style="margin:0.2rem 0;">
-                  a = (a_0, a_1, …, a_{n-1}) [Coefficient Form]
+                  a = (a<sub>0</sub>, a<sub>1</sub>, …, a<sub>n-1</sub>) [Coefficient Form]
                 </div>
                 <p style="font-size:0.85rem; margin-top:0.4rem;">
                   <strong>Convolution:</strong> Multiplying <span class="math">C(x) = A(x) · B(x)</span> directly yields <span class="math">c<sub>k</sub> = ∑<sub>j=0</sub><sup>k</sup> a<sub>j</sub> b<sub>k-j</sub></span>, requiring <span class="math">Θ(n<sup>2</sup>)</span> operations.
@@ -552,7 +552,7 @@
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Point-Wise Multiplication is <span class="math">O(n)</span>!</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    C(x_k) = A(x_k) · B(x_k) ∀ k ∈ {0, …, 2n-1}
+                    C(x<sub>k</sub>) = A(x<sub>k</sub>) · B(x<sub>k</sub>) ∀ k ∈ {0, …, 2n-1}
                   </div>
                   <strong>The Master Plan:</strong>
                   1. Evaluate at <span class="math">2n</span> points <span class="math">⇒</span>
@@ -563,7 +563,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain the paradigm shift: If evaluation and interpolation take O(n^2) using arbitrary points, we gain nothing. But if we evaluate at complex roots of unity, both evaluation and interpolation drop from O(n^2) to O(n log n)!
+            Explain the paradigm shift: If evaluation and interpolation take O(n<sup>2</sup>) using arbitrary points, we gain nothing. But if we evaluate at complex roots of unity, both evaluation and interpolation drop from O(n<sup>2</sup>) to O(n log n)!
           </aside>
         </section>
 
@@ -586,7 +586,7 @@
                   The <span class="math">n</span>-th complex roots of unity are the solutions to <span class="math">z<sup>n</sup> = 1</span>:
                 </p>
                 <div class="math-display">
-                  ω_n = e^{2π i / n} = cos(2π/n) + i sin(2π/n)
+                  ω<sub>n</sub> = e<sup>2π i / n</sup> = cos(2π/n) + i sin(2π/n)
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.3rem;">
                   The <span class="math">n</span> distinct powers are <span class="math">ω<sub>n</sub><sup>0</sup>, ω<sub>n</sub><sup>1</sup>, …, ω<sub>n</sub><sup>n-1</sup></span>, distributed uniformly on the unit circle.
@@ -606,7 +606,7 @@
                 <div class="theorem-box" style="font-size:0.85rem;">
                   <strong>Lemma:</strong> If <span class="math">n > 0</span> is even, the squares of the <span class="math">n</span> distinct complex <span class="math">n</span>-th roots of unity are the <span class="math">n/2</span> complex <span class="math">(n/2)</span>-th roots of unity!
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    (ω_n^k)^2 = ω_{n/2}^k and (ω_n^{k + n/2})^2 = (-ω_n^k)^2 = ω_{n/2}^k
+                    (ω<sub>n</sub><sup>k</sup>)<sup>2</sup> = ω<sub>n/2</sub>^k and (ω<sub>n</sub><sup>k + n/2</sup>)<sup>2</sup> = (-ω_n<sup>k</sup>)<sup>2</sup> = ω<sub>n/2</sub>^k
                   </div>
                 </div>
                 <p style="font-size:0.85rem; margin-top:0.4rem;">
@@ -617,7 +617,7 @@
             </div>
           </div>
           <aside class="notes">
-            Emphasize that the halving lemma is what makes divide-and-conquer possible: because (-x)^2 = x^2, evaluating at +omega and -omega requires evaluating the even powers at only ONE point!
+            Emphasize that the halving lemma is what makes divide-and-conquer possible: because (-x)<sup>2</sup> = x<sup>2</sup>, evaluating at +omega and -omega requires evaluating the even powers at only ONE point!
           </aside>
         </section>
 
@@ -681,7 +681,7 @@
                 <!-- Twiddle multiplication -->
                 <line x1="366" y1="200" x2="420" y2="200" stroke="#f59e0b" stroke-width="2" />
                 <rect x="394" y="187" width="52" height="26" rx="13" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
-                <text x="420" y="204" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">×ω_n^k</text>
+                <text x="420" y="204" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">×ωₙᵏ</text>
 
                 <!-- Cross Butterfly Lines -->
                 <line x1="366" y1="110" x2="490" y2="110" stroke="#10b981" stroke-width="2" />
@@ -712,10 +712,10 @@
                   Splitting <span class="math">A(x) = A<sub>even</sub>(x<sup>2</sup>) + x A<sub>odd</sub>(x<sup>2</sup>)</span>:
                 </p>
                 <div class="math-display" style="font-size:0.85rem; margin:0.3rem 0; color:#10b981;">
-                  y_k = y_{even}[k] + ω_n^k y_{odd}[k]
+                  y<sub>k</sub> = y<sub>even</sub>[k] + ω<sub>n</sub><sup>k</sup> y<sub>odd</sub>[k]
                 </div>
                 <div class="math-display" style="font-size:0.85rem; margin:0.3rem 0; color:#f43f5e;">
-                  y_{k+n/2} = y_{even}[k] - ω_n^k y_{odd}[k]
+                  y<sub>k+n/2</sub> = y<sub>even</sub>[k] - ω<sub>n</sub><sup>k</sup> y<sub>odd</sub>[k]
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.3rem;">
                   One single complex multiplication <span class="math">ω<sub>n</sub><sup>k</sup> y<sub>odd</sub>[k]</span> produces <strong>two output values</strong>!
@@ -753,7 +753,7 @@ def fft(a):
     Time Complexity: O(n log n).
     """
     n = len(a)
-    if n <= 1:
+    if n &lt;= 1:
         return a
 
     # 1. Divide: Separate even-indexed and odd-indexed coefficients
@@ -821,10 +821,10 @@ def ifft(y):
                 <strong>Question 2:</strong> In Strassen's matrix multiplication algorithm, why does reducing the number of sub-multiplications from 8 to 7 decrease the complexity from <span class="math">Θ(n<sup>3</sup>)</span> to <span class="math">Θ(n<sup>2.807</sup>)</span>?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix additions remain Theta(n^2); they do not drop to O(n).">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix additions remain Theta(n²); they do not drop to O(n).">
                   <strong>A.</strong> Because matrix additions also decrease from <span class="math">Θ(n<sup>2</sup>)</span> to <span class="math">O(n)</span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In T(n) = a T(n/b) + f(n), here b=2 and f(n) = Theta(n^2). For standard multiplication a=8, giving c_crit = log_2 8 = 3. Strassen reduces a to 7, giving c_crit = log_2 7 approx 2.807. Since 2.807 > 2, Master Theorem Case 1 yields Theta(n^(log_2 7)) approx Theta(n^2.807)!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In T(n) = a T(n/b) + f(n), here b=2 and f(n) = Theta(n^2). For standard multiplication a=8, giving c_crit = log_2 8 = 3. Strassen reduces a to 7, giving c_crit = log_2 7 approx 2.807. Since 2.807 > 2, Master Theorem Case 1 yields Theta(n^(log_2 7)) approx Theta(n<sup>2</sup>.807)!">
                   <strong>B.</strong> The branching factor <span class="math">a</span> decreases from 8 to 7, dropping the critical exponent <span class="math">c<sub>crit</sub> = log<sub>2</sub> a</span> from <span class="math">log<sub>2</sub> 8 = 3</span> to <span class="math">log<sub>2</sub> 7 ≈ 2.807</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="log_2 7 is 2.807, not 1.585 (1.585 is log_2 3 for Karatsuba).">

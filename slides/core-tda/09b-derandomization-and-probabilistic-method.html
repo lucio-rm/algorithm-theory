@@ -104,7 +104,7 @@
             </div>
           </div>
           <aside class="notes">
-            Notice the threshold: n / sqrt(2). Contracting from n down to n/sqrt(2) retains the cut with probability at least (n/sqrt(2))^2 / n^2 = 1/2. Then we branch twice, so at least one branch survives in expectation!
+            Notice the threshold: n / sqrt(2). Contracting from n down to n/sqrt(2) retains the cut with probability at least (n/sqrt(2))<sup>2</sup> / n<sup>2</sup> = 1/2. Then we branch twice, so at least one branch survives in expectation!
           </aside>
         </section>
 
@@ -149,7 +149,7 @@
             </div>
           </div>
           <aside class="notes">
-            Compare: Basic Karger needed O(n^2 log n) repetitions of an O(n^2) algorithm, taking O(n^4 log n). Karger-Stein needs only O(log^2 n) repetitions of an O(n^2 log n) algorithm, taking O(n^2 log^3 n)!
+            Compare: Basic Karger needed O(n<sup>2</sup> log n) repetitions of an O(n<sup>2</sup>) algorithm, taking O(n<sup>4</sup> log n). Karger-Stein needs only O(log<sup>2</sup> n) repetitions of an O(n<sup>2</sup> log n) algorithm, taking O(n<sup>2</sup> log<sup>3</sup> n)!
           </aside>
         </section>
 
@@ -197,7 +197,7 @@
             </div>
           </div>
           <aside class="notes">
-            The key algebraic property is associativity: A(Br) = (AB)r. We never compute the n x n matrix AB; we only compute matrix-vector products, which take O(n^2) time!
+            The key algebraic property is associativity: A(Br) = (AB)r. We never compute the n x n matrix AB; we only compute matrix-vector products, which take O(n<sup>2</sup>) time!
           </aside>
         </section>
 
@@ -235,7 +235,7 @@
               </div>
               <p>Isolating <span class="math">r<sub>j</sub></span> (since <span class="math">D<sub>i, j</sub> ≠ 0</span>):</p>
               <p class="math" style="text-align:center; font-weight:bold;">
-                r<sub>j</sub> = - (∑_{k ≠ j} D<sub>i, k</sub> r<sub>k</sub>) / D<sub>i, j</sub>
+                r<sub>j</sub> = - (∑<sub>k ≠ j</sub> D<sub>i, k</sub> r<sub>k</sub>) / D<sub>i, j</sub>
               </p>
               <p>Condition on the values of all coordinates <span class="math">r<sub>k</sub></span> for <span class="math">k ≠ j</span>. The right-hand side evaluates to a <strong>single fixed constant <span class="math">c ∈ ℝ</span></strong>.</p>
               <p>Since <span class="math">r<sub>j</sub></span> is chosen uniformly from <span class="math">{0, 1}</span>, <span class="math">Pr[r<sub>j</sub> = c] ≤ (1 / 2)</span>!</p>
@@ -243,7 +243,7 @@
             </div>
           </div>
           <aside class="notes">
-            This proof is universally applicable across any field! Even over finite fields F_p, if we pick r in {0, 1}^n, the probability of hitting the exact matching value is at most 1/2.
+            This proof is universally applicable across any field! Even over finite fields F_p, if we pick r in {0, 1}<sup>n</sup>, the probability of hitting the exact matching value is at most 1/2.
           </aside>
         </section>
 
@@ -351,7 +351,7 @@
               <span class="slide-tag">Error Amplification</span>
               <h2>Exponential Error Decay: Driving Error to Zero</h2>
             </div>
-            <span class="slide-KeyTakeaway">k independent trials drop the failure probability to (1/2)^k in O(k n²) time</span>
+            <span class="slide-KeyTakeaway">k independent trials drop the failure probability to (1/2)<sup>k</sup> in O(k n²) time</span>
           </div>
           <div class="slide-body col-50-50">
             <div class="card">
@@ -499,7 +499,7 @@
               </ol>
               <p><strong>Invariance Chain</strong>:</p>
               <p class="math" style="text-align:center;">
-                Final Cut = E[X | x_1, …, x_n] ≥ … ≥ E[X] = (m / 2)
+                Final Cut = E[X | x<sub>1</sub>, …, x<sub>n</sub>] ≥ … ≥ E[X] = (m / 2)
               </p>
               <p><strong>Complexity</strong>: Strictly deterministic, running in <span class="math">O(V + E)</span> time!</p>
             </div>
@@ -569,7 +569,7 @@
             </div>
           </div>
           <aside class="notes">
-            This diagram illustrates derandomization as tree pruning: instead of exploring all 2^n paths, we deterministically walk down a single path of length n, guaranteeing a leaf that beats the initial average.
+            This diagram illustrates derandomization as tree pruning: instead of exploring all 2<sup>n</sup> paths, we deterministically walk down a single path of length n, guaranteeing a leaf that beats the initial average.
           </aside>
         </section>
 
@@ -696,7 +696,7 @@
         w = [sum(C[i][j] * r[j] <span class="kw">for</span> j <span class="kw">in</span> range(n)) <span class="kw">for</span> i <span class="kw">in</span> range(n)]
         <span class="kw">if</span> u != w:
             <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># 100% Guaranteed AB != C</span>
-    <span class="kw">return</span> <span class="kw">True</span>           <span class="cm"># Error <= (1/2)^k_trials</span>
+    <span class="kw">return</span> <span class="kw">True</span>           <span class="cm"># Error &lt;= (1/2)^k_trials</span>
 
 <span class="kw">def</span> <span class="fn">derandomized_max_cut</span>(num_vertices, edges):
     <span class="cm"># Method of Conditional Expectations: guarantees cut >= |E| / 2 in O(V + E)</span>
@@ -736,7 +736,7 @@
                 <strong>Question 1:</strong> In Freivalds' algorithm for verifying <span class="math">A · B = C</span>, how many independent trials with random binary vectors <span class="math">r ∈ {0, 1}<sup>n</sup></span> are required to ensure that the probability of a false positive is strictly less than <span class="math">10<sup>-9</sup></span>?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A single trial has error probability <= 1/2. With k independent trials, error probability is <= (1/2)^k = 2^-k. Since 2^10 = 1024 > 10^3, 2^30 = (2^10)^3 > (10^3)^3 = 10^9. Thus k = 30 trials guarantees error < 10^-9.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A single trial has error probability <= 1/2. With k independent trials, error probability is <= (1/2)^k = 2^-k. Since 2^10 = 1024 > 10<sup>3</sup>, 2<sup>30</sup> = (2<sup>10</sup>)<sup>3</sup> > (10<sup>3</sup>)<sup>3</sup> = 10<sup>9</sup>. Thus k = 30 trials guarantees error < 10^-9.">
                   <strong>A.</strong> Exactly <strong>30 trials</strong> (since <span class="math">2<sup>-30</sup> &lt; 10<sup>-9</sup></span>).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="10 trials only yields error 2^-10 = 1/1024 ~= 10^-3.">

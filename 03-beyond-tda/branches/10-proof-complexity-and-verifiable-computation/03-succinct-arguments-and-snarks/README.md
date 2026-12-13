@@ -20,7 +20,7 @@ The modern recipe splits verifiable computation into two clean layers:
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $z = (1, x, w) \in \mathbb{F}_p^{1 + |x| + |w|}$ | Full witness vector combining public inputs $x$ and private witness $w$. |
+| $z = (1, x, w) \in \mathbb{F}_p^{1 + \lvert x \rvert + \lvert w \rvert}$ | Full witness vector combining public inputs $x$ and private witness $w$. |
 | $A, B, C \in \mathbb{F}_p^{m \times N}$ | Sparse R1CS constraint matrices enforcing $(Az) \circ (Bz) = Cz$ (Hadamard product $\circ$). |
 | $\text{SRS}$ | Structured Reference String $([1]_1, [\tau]_1, \dots, [\tau^d]_1, [\tau]_2)$ for secret toxic-waste $\tau \in \mathbb{F}_p$. |
 | $e : \mathbb{G}_1 \times \mathbb{G}_2 \to \mathbb{G}_T$ | Bilinear pairing satisfying $e([a]_1, [b]_2) = e([1]_1, [1]_2)^{a b}$. |
@@ -75,7 +75,7 @@ Compile the cubic relation $y = x^3 + x + 5$ into **R1CS** over $\mathbb{F}_{101
 
 | SNARK / STARK Family | Setup Model | Proof Size | Verifier Time | Post-Quantum? |
 | :--- | :--- | :--- | :--- | :--- |
-| **Groth16 (QAP + Pairings)** | Circuit-specific trusted SRS | $3$ group elements ($\sim 192$ B) | $O(|x|)$ + $3$ pairings | No (ECC broken by Shor) |
+| **Groth16 (QAP + Pairings)** | Circuit-specific trusted SRS | $3$ group elements ($\sim 192$ B) | $O(\lvert x \rvert)$ + $3$ pairings | No (ECC broken by Shor) |
 | **PLONK / Halo2 (KZG)** | Universal updatable SRS | $\sim 400$–$800$ B | $O(1)$ pairings | No |
 | **STARK (FRI)** | Transparent (hash only) | $O(\log^2 T)$ ($\sim 50$–$150$ KB) | $O(\log^2 T)$ hashes | **Yes** (collision-resistant hash) |
 | **Lattice-Based SNARKs** | Transparent | $O_\lambda(\operatorname{polylog} T)$ | Sublinear | **Yes** (MSIS / RLWE) |

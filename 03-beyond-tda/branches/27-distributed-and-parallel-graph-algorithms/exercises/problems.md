@@ -78,7 +78,7 @@
 - **Sub-Branch**: [27.3 Massively Parallel Computation (MPC)](../03-massively-parallel-computation-mpc/README.md)
 - **Problem Focus**: Analyze 2-hop neighborhood doubling on bounded-degree components and benchmark `mpc_graph_exponentiation_cc` round count vs. diameter $D$.
 - **Statement**:
-  1. On a path $P_n$ or cycle $C_n$ where each machine holds $S = \Omega(n^\delta)$ memory, prove that replacing each vertex's active neighbor list with $N^{(t+1)}(v) = N^{(t)}(v) \cup \bigcup_{u \in N^{(t)}(v)} N^{(t)}(u)$ (capped at degree $2^{\dots}$ or contracted onto a representative once ball size hits $\Theta(n^{\delta/2})$) connects every component of diameter $D$ in $O(\log D)$ rounds when degrees stay bounded!
+  1. On a path $P_n$ or cycle $C_n$ where each machine holds $S = \Omega(n^\delta)$ memory, prove that replacing each vertex's active neighbor list with $N^{(t+1)}(v) = N^{(t)}(v) \cup \bigcup_{u \in N^{(t)}(v)} N^{(t)}(u)$ (capped at degree $\Theta(n^{\delta/2})$ and contracted onto a representative once ball size reaches that threshold) connects every component of diameter $D$ in $O(\log D)$ rounds when degrees stay bounded!
   2. Trace `mpc_graph_exponentiation_cc` on $P_{33}$ ($D = 32$) and verify exact connected components and $\lceil \log_2 D \rceil$ doubling steps in Python.
 - **Links**: [Hint 6](./hints.md#hint-6) | [Solution 6](./solutions.md#solution-6)
 
@@ -104,7 +104,7 @@
 - **Problem Focus**: Prove why $k$ concurrent BFS waves in `CONGEST` avoid edge contention blowup and finish in $O(D + k)$ rounds rather than $O(k D)$.
 - **Statement**:
   Suppose $k$ source vertices $s_1, \dots, s_k$ in an $n$-node graph $G$ of diameter $D$ each initiate a synchronous BFS tree construction in `CONGEST` ($B = O(\log n)$ bits/edge/round).
-  1. Define a priority-queue scheduling rule at each directed edge $e = (u, v)$ (always forwarding the **minimum source ID** among unexplored waves queued at $u$) and prove by induction on $(r, j)$ that wave $j$ arrives at every node at distance $d$ from $s_j$ by round $d + (j - 1)$!
+  1. Define a deterministic priority-queue scheduling rule at each directed edge $e = (u, v)$ for unexplored BFS waves queued at $u$, and prove by induction on $(r, j)$ that wave $j$ arrives at every node at distance $d$ from $s_j$ by round $d + (j - 1)$!
   2. Conclude that all $k$ BFS trees complete in at most $D + k$ `CONGEST` rounds.
   3. Implement a cycle-exact `CONGEST` simulator in Python with explicit 1-message-per-edge capacity and assert completion within $D + k$ rounds on a $4\times 6$ grid with $k = 5$ sources.
 - **Links**: [Hint 8](./hints.md#hint-8) | [Solution 8](./solutions.md#solution-8)

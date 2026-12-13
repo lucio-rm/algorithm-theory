@@ -52,11 +52,11 @@ In the legacy corpus (`unidad_20_guia` Ex. 17), a fabricated theorem attributed 
 | $n, d$ | $\mathbb{Z}_{>0}$ | Graph vertex count (or distribution support size) $n$, and bounded maximum degree $d$. |
 | $\epsilon, \gamma \in (0, 1)$ | Real tolerance | Proximity parameter ($\epsilon$-far threshold) and Szemerédi regularity parameter $\gamma$. |
 | $\Pi$ | Subset of graphs/objects | Target structural property (e.g., Bipartiteness, Triangle-Freeness, Monotonicity). |
-| $\operatorname{dist}(G, \Pi)$ | $[0, 1]$ | Normalized edit distance to $\Pi$: $\frac{\min_{G' \in \Pi} |E(G) \triangle E(G')|}{n^2}$ (dense) or $\frac{\cdot}{d n}$ (bounded-degree). |
+| $\operatorname{dist}(G, \Pi)$ | $[0, 1]$ | Normalized edit distance to $\Pi$: $\frac{\min_{G' \in \Pi} \lvert E(G) \triangle E(G') \rvert}{n^2}$ (dense) or $\frac{\cdot}{d n}$ (bounded-degree). |
 | $C_u$ | Subset of $V$ | Connected component of vertex $u \in V$; $c(G)$ is the exact count of connected components. |
 | $B \in \mathbb{Z}_{>0}$ | Threshold | Truncated BFS exploration budget $B = \lceil 2 / \epsilon \rceil$. |
-| $d(A, B)$ | $[0, 1]$ | Edge density $\frac{e(A, B)}{|A||B|}$ between disjoint vertex subsets $A, B \subseteq V$. |
-| $\|P\|_2, \|P - Q\|_1$ | $\mathbb{R}_{\ge 0}$ | Euclidean ($\ell_2$) norm $\sqrt{\sum_x P(x)^2}$ and total variation ($\ell_1$) distance $\sum_x |P(x) - Q(x)|$. |
+| $d(A, B)$ | $[0, 1]$ | Edge density $\frac{e(A, B)}{\lvert A \rvert\lvert B \rvert}$ between disjoint vertex subsets $A, B \subseteq V$. |
+| $\lVert P \rVert_2, \lVert P - Q \rVert_1$ | $\mathbb{R}_{\ge 0}$ | Euclidean ($\ell_2$) norm $\sqrt{\sum_x P(x)^2}$ and total variation ($\ell_1$) distance $\sum_x \lvert P(x) - Q(x) \rvert$. |
 
 ### 3.1 Graph Query Models and Distance Metrics
 

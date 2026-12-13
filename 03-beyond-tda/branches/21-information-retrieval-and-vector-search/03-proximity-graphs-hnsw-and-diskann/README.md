@@ -21,12 +21,12 @@ Two landmark graph designs dominate modern vector search:
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $G = (P, E)$ | Directed proximity graph on $n = |P|$ vectors $P \subset \mathbb{R}^d$ with out-degree bound $\deg_{\text{out}}(p) \le R$ (or $M$ / $M_{\max 0}$). |
+| $G = (P, E)$ | Directed proximity graph on $n = \lvert P \rvert$ vectors $P \subset \mathbb{R}^d$ with out-degree bound $\deg_{\text{out}}(p) \le R$ (or $M$ / $M_{\max 0}$). |
 | $\ell(p) = \lfloor -\ln(U) \cdot m_L \rfloor$ | HNSW random layer assignment for $U \sim \operatorname{Uniform}(0, 1]$, scale $m_L \approx 1 / \ln M$. |
 | $\operatorname{ef}_{\text{build}},\; \operatorname{ef}_{\text{search}}$ | Beam width during HNSW `search_layer` construction and querying ($\operatorname{ef}_{\text{search}} \ge k$). |
-| $\alpha \ge 1.0$ | Vamana pruning slack parameter: candidate $p'$ is pruned by accepted neighbor $p^*$ iff $\alpha \cdot \|p^* - p'\|_2 \le \|p - p'\|_2$. |
+| $\alpha \ge 1.0$ | Vamana pruning slack parameter: candidate $p'$ is pruned by accepted neighbor $p^*$ iff $\alpha \cdot \lVert p^* - p' \rVert_2 \le \lVert p - p' \rVert_2$. |
 | $L_{\text{build}},\; L_{\text{search}}$ | Vamana / DiskANN beam pool capacity during `greedy_search`. |
-| $\operatorname{Medoid}(P)$ | Entry pivot minimizing $\sum_{x \in P} \|p - x\|_2^2$ (approximated by $\arg\min_{p \in P} \|p - \mu\|_2$). |
+| $\operatorname{Medoid}(P)$ | Entry pivot minimizing $\sum_{x \in P} \lVert p - x \rVert_2^2$ (approximated by $\arg\min_{p \in P} \lVert p - \mu \rVert_2$). |
 
 ---
 

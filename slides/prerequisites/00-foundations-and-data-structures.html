@@ -268,7 +268,7 @@
                 <line x1="60" y1="185" x2="550" y2="185" stroke="var(--accent-primary)" stroke-width="3" />
                 <text x="465" y="176" fill="var(--accent-primary)" font-size="12" font-weight="bold">Amortized Cost ĉ_i = 3</text>
                 <text x="305" y="95" fill="var(--accent-teal)" font-size="12" font-weight="bold">Φ(D) = 2n − C</text>
-                <text x="385" y="45" fill="var(--accent-rose)" font-size="12" font-weight="bold">Resize Spike c_i = n + 1</text>
+                <text x="385" y="45" fill="var(--accent-rose)" font-size="12" font-weight="bold">Resize Spike cᵢ = n + 1</text>
               </svg>
               <div class="diagram-caption">Figure 0.1: Potential <span class="math">Φ = 2n - C</span> builds linearly from <span class="math">0</span> (at half-full) to <span class="math">C</span> (at full), paying for the <span class="math">O(n)</span> copy spike.</div>
             </div>
@@ -280,7 +280,7 @@
             </div>
           </div>
           <aside class="notes">
-            Ask students: What happens if we grow the array by a constant additive amount `C + 100` instead of doubling `2C`? Answer: Total cost becomes Arithmetic Series `Θ(n^2)`, yielding `Θ(n)` amortized time!
+            Ask students: What happens if we grow the array by a constant additive amount `C + 100` instead of doubling `2C`? Answer: Total cost becomes Arithmetic Series `Θ(n<sup>2</sup>)`, yielding `Θ(n)` amortized time!
           </aside>
         </section>
 
@@ -317,7 +317,7 @@
               <pre class="code-block"><code class="language-python">import random
 
 class UniversalHashTable:
-    def __init__(self, m: int = 1024, p: int = (1 << 31) - 1):
+    def __init__(self, m: int = 1024, p: int = (1 &lt;&lt; 31) - 1):
         self.m, self.p = m, p
         self.a = random.randint(1, p - 1)
         self.b = random.randint(0, p - 1)
@@ -443,8 +443,8 @@ class UniversalHashTable:
         rx, ry = self.find(x), self.find(y)
         if rx == ry:
             return False
-        # Union by rank keeps height <= log2(n)
-        if self.rank[rx] < self.rank[ry]:
+        # Union by rank keeps height &lt;= log2(n)
+        if self.rank[rx] &lt; self.rank[ry]:
             rx, ry = ry, rx
         self.parent[ry] = rx
         if self.rank[rx] == self.rank[ry]:
@@ -655,7 +655,7 @@ class UniversalHashTable:
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Constant amortized cost O(1) requires geometric growth (e.g., multiplying by 1.5 or 2) so that copy costs form a geometric series.">
                   <strong>A.</strong> <span class="math">Θ(1)</span> amortized time, just with a larger constant factor.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Reallocations occur at 10, 20, 30, ..., n, costing ∑_{k=1}^{n/10} 10k = Θ(n²) total work, which divides by n to Θ(n) amortized cost per insertion.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Reallocations occur at 10, 20, 30, ..., n, costing ∑ₖ₌₁^(n/10) 10k = Θ(n²) total work, which divides by n to Θ(n) amortized cost per insertion.">
                   <strong>B.</strong> <span class="math">Θ(n)</span> amortized time per insertion because total copy work is an arithmetic series <span class="math">Θ(n<sup>2</sup>)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="There are n/10 resizes, not log n resizes.">

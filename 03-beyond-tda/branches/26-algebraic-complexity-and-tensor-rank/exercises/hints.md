@@ -17,7 +17,7 @@
 - **Tier 1 (Conceptual)**: Propagate adjoints $u_k = \partial f / \partial g_k$ backward from $g_5$ to $x_1, x_2, x_3$ using the chain rule.
 - **Tier 2 (Structural)**: $u_5 = 1$, so $u_2 = g_4$ and $u_4 = g_2$. Next, $g_4 = x_1 + g_3$ gives $\partial f / \partial x_1$ contribution $u_4$ and $u_3 = u_4$.
 - **Tier 3 (Analytical)**: Sum all incoming adjoint contributions at $x_1$ (from $g_1$ and $g_4$), $x_2$ (from $g_1$ and $g_3$), and $x_3$ (from $g_2$ and $g_3$). Count gates carefully: each multiplication adds $2$ mults + $2$ adds, and additions add $\le 2$ adds.
-- **Links**: [Problem 2](./problems.md#hint-2) | [Solution 2](./solutions.md#solution-2)
+- **Links**: [Problem 2](./problems.md#problem-2) | [Solution 2](./solutions.md#solution-2)
 
 ---
 

@@ -62,6 +62,8 @@ BRANCH_STYLE_METADATA = {
     "03-scicomp": {"color": "#a78bfa", "icon": "[PDE]", "rootPillar": "03-rnla"},
     "03-parallel": {"color": "#fbbf24", "icon": "[PAR]", "rootPillar": "00-sorting"},
     "03-strings": {"color": "#60a5fa", "icon": "[STR]", "rootPillar": "02-fine-grained"},
+    "03-algcomp": {"color": "#c084fc", "icon": "[ALGC]", "rootPillar": "01-dyc"},
+    "03-distgraph": {"color": "#38bdf8", "icon": "[DGRP]", "rootPillar": "01-flows"},
 }
 
 DISCIPLINES = []
@@ -86,8 +88,8 @@ for n in sp_data.get("nodes", []):
             "subBranches": n.get("subBranches", [])
         })
 
-assert len(DISCIPLINES) >= 25, f"Expected >= 25 disciplines, got {len(DISCIPLINES)}"
-assert sum(len(d["subBranches"]) for d in DISCIPLINES) >= 76, "Expected >= 76 sub-branches"
+assert len(DISCIPLINES) == 27, f"Expected 27 disciplines, got {len(DISCIPLINES)}"
+assert sum(len(d["subBranches"]) for d in DISCIPLINES) == 82, "Expected 82 sub-branches"
 print(f"Loaded {len(DISCIPLINES)} disciplines and {sum(len(d['subBranches']) for d in DISCIPLINES)} sub-branches dynamically from data/study-path.json.")
 
 def compute_dynamic_metrics(sp_data):
@@ -201,7 +203,7 @@ HTML_TEMPLATE_MID = r"""  </style>
 
     <div class="header-actions">
       <div class="search-wrap">
-        <input type="text" id="global-search-input" class="search-input" placeholder="Search 145 topics, theorems, IDs..." oninput="handleGlobalSearch(this.value)" autocomplete="off" />
+        <input type="text" id="global-search-input" class="search-input" placeholder="Search 153 topics, theorems, IDs..." oninput="handleGlobalSearch(this.value)" autocomplete="off" />
         <div id="search-results-dropdown" class="search-results-dropdown" style="display:none;"></div>
       </div>
       <a class="nav-pill" href="workspace/README.md">[WORK]</a>
@@ -1252,6 +1254,9 @@ def generate_master_index():
     embedded_timeline = json.dumps(tl_data)
     embedded_study_path = json.dumps(sp_data)
     embedded_relationships = json.dumps(RELATIONSHIPS)
+    rm_file = ROOT / "data" / "two-month-roadmap.json"
+    rm_data = json.loads(rm_file.read_text(encoding="utf-8")) if rm_file.is_file() else {}
+    embedded_two_month_roadmap = json.dumps(rm_data)
 
     # JavaScript Engine
     js_content = r"""
@@ -1259,6 +1264,7 @@ def generate_master_index():
     let TIMELINE_DATA = JSON.parse(document.getElementById('embedded-timeline-data').textContent);
     let STUDY_PATH_DATA = JSON.parse(document.getElementById('embedded-study-path-data').textContent);
     let RELATIONSHIPS_DATA = JSON.parse(document.getElementById('embedded-relationships-data').textContent);
+    let TWO_MONTH_ROADMAP_DATA = JSON.parse(document.getElementById('embedded-two-month-roadmap-data').textContent);
 
     const DISCIPLINES = """ + json.dumps(DISCIPLINES) + r""";
     const DISCIPLINE_MAP = {};
@@ -2444,6 +2450,7 @@ def generate_master_index():
       if (res.theory || res.readme) linksHtml += `<a class="resource-link-btn" href="${res.theory || res.readme}" target="_blank">[DOCS Monograph]</a>`;
       if (res.python) linksHtml += `<a class="resource-link-btn" href="${res.python}" target="_blank">[CODE Python]</a>`;
       if (res.exercises || res.problems) linksHtml += `<a class="resource-link-btn" href="${res.exercises || res.problems}" target="_blank">[EXERCISES Suite]</a>`;
+      if (res.solutions) linksHtml += `<a class="resource-link-btn" href="${res.solutions}" target="_blank">[SOLUTIONS]</a>`;
       if (res.slides) linksHtml += `<a class="resource-link-btn" href="${res.slides}" target="_blank">[SLIDES Deck]</a>`;
 
       content.innerHTML = `
@@ -2528,6 +2535,7 @@ def generate_master_index():
         f'\n  <script id="embedded-timeline-data" type="application/json">{embedded_timeline}</script>\n' +
         f'  <script id="embedded-study-path-data" type="application/json">{embedded_study_path}</script>\n' +
         f'  <script id="embedded-relationships-data" type="application/json">{embedded_relationships}</script>\n' +
+        f'  <script id="embedded-two-month-roadmap-data" type="application/json">{embedded_two_month_roadmap}</script>\n' +
         '  <script>\n' +
         LEGACY_JS + '\n' +
         VIEW_B_JS + '\n' +

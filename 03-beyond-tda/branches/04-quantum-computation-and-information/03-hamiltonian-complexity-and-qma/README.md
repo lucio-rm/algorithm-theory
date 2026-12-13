@@ -21,10 +21,10 @@ Kitaev's **Circuit-to-Hamiltonian construction** translates any polynomial-time 
 | $n, T \in \mathbb{Z}_{>0}$ | Total qubits $n$ (witness + ancilla) and gate count $T = \operatorname{poly}(n)$ of Arthur's verifier circuit. |
 | $\mathbf{QMA}$ | Class of promise problems $(L_{\text{yes}}, L_{\text{no}})$ verifiable in $\operatorname{poly}(n)$ quantum time with completeness $\ge 2/3$, soundness $\le 1/3$. |
 | $H = \sum_{j=1}^m H_j$ | $k$-local Hermitian operator on $(\mathbb{C}^2)^{\otimes n}$; each term $H_j$ acts non-trivially on $\le k$ qubits with $0 \preceq H_j \preceq I$. |
-| $\lambda_{\min}(H)$ | Ground-state energy $\min_{\|\psi\|_2 = 1} \langle \psi | H | \psi \rangle$. |
+| $\lambda_{\min}(H)$ | Ground-state energy $\min_{\lVert \psi \rVert_2 = 1} \langle \psi \mid H \mid \psi \rangle$. |
 | $a < b$ | Energy promise gap parameters satisfying $b - a \ge 1 / \operatorname{poly}(n)$. |
-| $\|t\rangle_{\text{clock}}$ | Basis state encoding computation timestep $t \in \{0, 1, \dots, T\}$ in the clock register. |
-| $H_{\text{prop}}(t)$ | Propagation penalty operator enforcing $|\psi_t\rangle = U_t |\psi_{t-1}\rangle$ between steps $t-1$ and $t$. |
+| $\\mid t\rangle_{\text{clock}}$ | Basis state encoding computation timestep $t \in \{0, 1, \dots, T\}$ in the clock register. |
+| $H_{\text{prop}}(t)$ | Propagation penalty operator enforcing $\lvert \psi_t\rangle = U_t \rvert\psi_{t-1}\rangle$ between steps $t-1$ and $t$. |
 
 - **$k$-Local Hamiltonian Problem ($\text{LH}_k$)**: Given $m = \operatorname{poly}(n)$ local terms $\{H_j\}_{j=1}^m$ ($0 \preceq H_j \preceq I$) and promise thresholds $a, b$ with $b - a \ge 1/\operatorname{poly}(n)$, decide whether $\lambda_{\min}(H) \le a$ (YES) or $\lambda_{\min}(H) \ge b$ (NO).
 

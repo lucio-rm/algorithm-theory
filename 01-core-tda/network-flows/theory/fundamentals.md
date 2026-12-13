@@ -228,7 +228,7 @@ Let us trace `Edmonds-Karp` on the 7-vertex network from the FIUBA `6_networkFlo
 - $Z \to W: 1$, $Z \to U: 4$, $X \to Z: 3$
 - $W \to T: 6$
 
-| Iteration | Shortest Path $P$ in $G_f$ (BFS) | Length (edges) | Bottleneck $\Delta$ | Cumulative Flow $\|f\|$ | Saturated Arc(s) |
+| Iteration | Shortest Path $P$ in $G_f$ (BFS) | Length (edges) | Bottleneck $\Delta$ | Cumulative Flow $\lVert f \rVert$ | Saturated Arc(s) |
 | :---: | :--- | :---: | :---: | :---: | :--- |
 | **1** | $S \to V \to T$ | 2 | $\min(6, 3) = 3$ | $3$ | $(V, T)$ |
 | **2** | $S \to V \to W \to T$ | 3 | $\min(3, 1, 6) = 1$ | $4$ | $(V, W)$ |
@@ -375,7 +375,7 @@ That is, **every time $(u, v)$ becomes critical and reappears, the distance $\de
 
 | Algorithm | Time Complexity (General) | Unit / Bipartite Network | Auxiliary Space | Strongly Polynomial? |
 | :--- | :---: | :---: | :---: | :---: |
-| **Ford-Fulkerson (DFS)** | $O(E \cdot |f^*|)$ | $O(VE)$ | $O(V + E)$ | No (pseudo-polynomial) |
+| **Ford-Fulkerson (DFS)** | $O(E \cdot \lvert f^* \rvert)$ | $O(VE)$ | $O(V + E)$ | No (pseudo-polynomial) |
 | **Capacity Scaling** | $O(E^2 \log U)$ | $O(E^2)$ | $O(V + E)$ | No (weakly polynomial) |
 | **Edmonds-Karp (BFS)** | $O(V E^2)$ | $O(VE)$ | $O(V + E)$ | **Yes** |
 | **Dinic's Algorithm** | $O(V^2 E)$ | $O(E\sqrt{V})$ | $O(V + E)$ | **Yes** |

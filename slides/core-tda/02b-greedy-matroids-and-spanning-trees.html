@@ -105,7 +105,7 @@
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Cost Function (Average Bits per Character):</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    B(T) = ∑_{c ∈ Σ} f_c · depth_T(c)
+                    B(T) = ∑<sub>c ∈ Σ</sub> f_c · depth_T(c)
                   </div>
                   <strong>Structural Invariant:</strong> In an optimal tree, every internal node must have <strong>exactly 2 children</strong> (a full binary tree).
                 </div>
@@ -288,7 +288,7 @@
                   Let <span class="math">x, y ∈ Σ</span> be the two characters with lowest frequencies: <span class="math">f<sub>x</sub>, f<sub>y</sub> ≤ f<sub>c</sub></span> for all <span class="math">c ≠ x, y</span>.
                 </p>
                 <div class="card" style="margin-top:0.4rem; font-size:0.85rem; border-left:3px solid #10b981;">
-                  <strong>Lemma:</strong> There exists an optimal full binary prefix tree <span class="math">T^*</span> in which <span class="math">x</span> and <span class="math">y</span> are <strong>sibling leaves at maximum depth</strong>!
+                  <strong>Lemma:</strong> There exists an optimal full binary prefix tree <span class="math">T<sup>*</sup></span> in which <span class="math">x</span> and <span class="math">y</span> are <strong>sibling leaves at maximum depth</strong>!
                 </div>
               </div>
             </div>
@@ -334,7 +334,7 @@
                   Given connected, undirected graph <span class="math">G = (V, E)</span> with edge weight function <span class="math">w : E → ℝ</span>:
                 </p>
                 <div class="math-display">
-                  Find  T ⊆ E  spanning  V  minimizing  w(T) = ∑_{e ∈ T} w(e)
+                  Find  T ⊆ E  spanning  V  minimizing  w(T) = ∑<sub>e ∈ T</sub> w(e)
                 </div>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.4rem;">
                   <li>• A spanning tree has exactly <span class="math">|V| - 1</span> edges.</li>
@@ -382,7 +382,7 @@
                   Let <span class="math">(S, V  ∖  S)</span> be any partition (cut) of vertices <span class="math">V</span> into two non-empty sets.
                 </p>
                 <div class="card" style="margin-top:0.3rem; border-left:3px solid #10b981; font-size:0.82rem;">
-                  <strong>Theorem:</strong> If edge <span class="math">e^* = (u, v)</span> is the <strong>strictly minimum-weight edge crossing the cut</strong> <span class="math">(S, V  ∖  S)</span>, then <span class="math">e^*</span> belongs to <strong>every</strong> Minimum Spanning Tree of <span class="math">G</span>.
+                  <strong>Theorem:</strong> If edge <span class="math">e<sup>*</sup> = (u, v)</span> is the <strong>strictly minimum-weight edge crossing the cut</strong> <span class="math">(S, V  ∖  S)</span>, then <span class="math">e<sup>*</sup></span> belongs to <strong>every</strong> Minimum Spanning Tree of <span class="math">G</span>.
                 </div>
               </div>
             </div>
@@ -505,7 +505,7 @@
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>1. Start with an arbitrary root vertex <span class="math">s</span>; set <span class="math">S = {s}</span>.</li>
                   <li>2. Maintain a min-priority queue of cut-crossing edges:
-                    <div class="math-display" style="margin:0.2rem 0;">key[v] = min_{(u, v) ∈ E, u ∈ S} w(u, v)</div>
+                    <div class="math-display" style="margin:0.2rem 0;">key[v] = min<sub>(u, v) ∈ E, u ∈ S</sub> w(u, v)</div>
                   </li>
                   <li>3. Repeatedly extract <span class="math">v = arg min key[v]</span>, add to <span class="math">S</span>, and relax neighbors.</li>
                   <li>• <strong>Complexity:</strong>
@@ -517,7 +517,7 @@
             </div>
           </div>
           <aside class="notes">
-            Compare when to use which: Kruskal is simpler and faster on sparse graphs (E ~ V). Prim with Fibonacci heaps is asymptotically superior on dense graphs (E ~ V^2).
+            Compare when to use which: Kruskal is simpler and faster on sparse graphs (E ~ V). Prim with Fibonacci heaps is asymptotically superior on dense graphs (E ~ V<sup>2</sup>).
           </aside>
         </section>
 
@@ -700,7 +700,7 @@
         root_x, root_y = self.find(x), self.find(y)
         if root_x == root_y:
             return False
-        if self.rank[root_x] < self.rank[root_y]:
+        if self.rank[root_x] &lt; self.rank[root_y]:
             root_x, root_y = root_y, root_x
         self.parent[root_y] = root_x
         if self.rank[root_x] == self.rank[root_y]:
@@ -748,14 +748,14 @@ def kruskal_mst(n: int, edges: list) -> tuple:
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> In an undirected graph <span class="math">G</span> with distinct edge weights, consider an edge <span class="math">e^*</span> that is the strictly lightest edge crossing a cut <span class="math">(S, V  ∖  S)</span>, and also lies on a cycle <span class="math">C</span>. Which statement is correct?
+                <strong>Question 1:</strong> In an undirected graph <span class="math">G</span> with distinct edge weights, consider an edge <span class="math">e<sup>*</sup></span> that is the strictly lightest edge crossing a cut <span class="math">(S, V  ∖  S)</span>, and also lies on a cycle <span class="math">C</span>. Which statement is correct?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The Cycle Property excludes the HEAVIEST edge on a cycle, not the lightest!">
-                  <strong>A.</strong> By the Cycle Property, <span class="math">e^*</span> cannot belong to the MST.
+                  <strong>A.</strong> By the Cycle Property, <span class="math">e<sup>*</sup></span> cannot belong to the MST.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By the Cut Property, the strictly lightest edge crossing any cut belongs to EVERY MST. The Cycle Property only excludes the strictly heaviest edge of a cycle; edge e* is not the heaviest edge of C.">
-                  <strong>B.</strong> By the Cut Property, <span class="math">e^*</span> is guaranteed to belong to the unique MST.
+                  <strong>B.</strong> By the Cut Property, <span class="math">e<sup>*</sup></span> is guaranteed to belong to the unique MST.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Cut Property and Cycle Property never contradict each other; e* cannot be the heaviest edge on C.">
                   <strong>C.</strong> A contradiction occurs between the Cut Property and the Cycle Property.

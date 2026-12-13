@@ -21,12 +21,12 @@ Two complementary breakthroughs tame high-dimensional nearest-neighbor search:
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $P \subset \mathbb{R}^d,\; |P| = n$ | Dataset of $n$ points in $d$-dimensional Euclidean space under metric $\operatorname{dist}(u, v) = \|u - v\|_2$. |
-| $(c, r)$-ANN | Decision/search promise problem: if $\exists p \in P$ with $\|q - p\|_2 \le r$, return $p' \in P$ with $\|q - p'\|_2 \le c r$ ($c > 1$). |
-| $(r, cr, p_1, p_2)$-LSH | Distribution $\mathcal{H}$ over hash functions $h: \mathbb{R}^d \to U$ such that $\|u-v\|_2 \le r \implies \mathbb{P}[h(u)=h(v)] \ge p_1$ and $\|u-v\|_2 \ge cr \implies \mathbb{P}[h(u)=h(v)] \le p_2$, with $p_1 > p_2$. |
+| $P \subset \mathbb{R}^d,\; \lvert P \rvert = n$ | Dataset of $n$ points in $d$-dimensional Euclidean space under metric $\operatorname{dist}(u, v) = \lVert u - v \rVert_2$. |
+| $(c, r)$-ANN | Decision/search promise problem: if $\exists p \in P$ with $\lVert q - p \rVert_2 \le r$, return $p' \in P$ with $\lVert q - p' \rVert_2 \le c r$ ($c > 1$). |
+| $(r, cr, p_1, p_2)$-LSH | Distribution $\mathcal{H}$ over hash functions $h: \mathbb{R}^d \to U$ such that $\lVert u-v \rVert_2 \le r \implies \mathbb{P}[h(u)=h(v)] \ge p_1$ and $\lVert u-v \rVert_2 \ge cr \implies \mathbb{P}[h(u)=h(v)] \le p_2$, with $p_1 > p_2$. |
 | $\rho = \frac{\ln(1/p_1)}{\ln(1/p_2)}$ | Sublinear LSH exponent governing query time $\tilde{O}(n^\rho)$ and space $\tilde{O}(n^{1+\rho})$. |
 | $m, K, d_{\text{sub}} = d/m$ | Number of PQ subspaces $m$, centroids per subspace $K$ (codebook $C^{(s)} \in \mathbb{R}^{K \times d_{\text{sub}}}$), and subvector length $d_{\text{sub}}$. |
-| $T \in \mathbb{R}^{m \times K}$ | ADC distance lookup table for query $q$: $T[s][j] = \|q^{(s)} - C^{(s)}_j\|_2^2$. |
+| $T \in \mathbb{R}^{m \times K}$ | ADC distance lookup table for query $q$: $T[s][j] = \lVert q^{(s)} - C^{(s)}_j \rVert_2^2$. |
 
 ---
 

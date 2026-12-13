@@ -24,7 +24,7 @@ Why do classical relaxation iterations (Jacobi, Gauss–Seidel, SOR) converge so
 | $A \in \mathbb{R}^{N \times N}$, $A \succ 0$ | Fine-level SPD stiffness matrix; split as $A = D + L + L^T$ (diagonal $D$, strictly lower $L$). |
 | $S_i \subseteq \{1, \dots, N\} \setminus \{i\}$ | Ruge–Stüben strong-dependence set of row $i$: $j \in S_i \iff -A_{ij} \ge \theta_{\text{AMG}} \max_{k \neq i} (-A_{ik})$. |
 | $S_i^T = \{j : i \in S_j\}$ | Strong-influence transpose set (variables $j$ that strongly depend on $i$). |
-| $V = C \sqcup F$ | Partition of fine variables into Coarse grid points $C$ ($|C| = N_c$) and Fine points $F$. |
+| $V = C \sqcup F$ | Partition of fine variables into Coarse grid points $C$ ($\lvert C \rvert = N_c$) and Fine points $F$. |
 | $C_i = S_i \cap C$, $D_i^s = S_i \cap F$, $D_i^w$ | For $i \in F$: strong coarse neighbors $C_i$, strong fine neighbors $D_i^s$, weak neighbors $D_i^w = N_i \setminus S_i$. |
 | $P \in \mathbb{R}^{N \times N_c}$, $R = P^T$ | Prolongation operator mapping coarse vectors to fine space; variational restriction $R = P^T$. |
 | $A_c = P^T A P \in \mathbb{R}^{N_c \times N_c}$ | Galerkin coarse-grid operator (automatically SPD whenever $A \succ 0$ and $\operatorname{rank}(P) = N_c$). |

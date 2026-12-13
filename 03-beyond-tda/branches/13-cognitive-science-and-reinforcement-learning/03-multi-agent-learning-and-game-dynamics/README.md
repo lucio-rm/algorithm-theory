@@ -67,8 +67,8 @@ In an $N$-arm Restless Bandit where at most $M = \alpha N$ arms can be activated
 
 | Multi-Agent / IRL Method | Problem Solved | Complexity | Limitation / Assumption |
 | :--- | :--- | :--- | :--- |
-| **MaxEnt IRL (Ziebart 2008)** | Reward recovery from demos | $O(|\mathcal{S}|^2 |\mathcal{A}| H)$ per grad step | Requires partition $Z(\theta)$ (intractable in huge continuous $\mathcal{S}$) |
-| **Whittle Index RMAB** | $N$-arm coupled restless scheduling | $O(N \cdot \text{poly}(|\mathcal{S}|))$ offline + $O(N\log N)$ online | Requires **indexability**; non-indexable arms can fail |
+| **MaxEnt IRL (Ziebart 2008)** | Reward recovery from demos | $O(\lvert \mathcal{S} \rvert^2 \lvert \mathcal{A} \rvert H)$ per grad step | Requires partition $Z(\theta)$ (intractable in huge continuous $\mathcal{S}$) |
+| **Whittle Index RMAB** | $N$-arm coupled restless scheduling | $O(N \cdot \text{poly}(\lvert \mathcal{S} \rvert))$ offline + $O(N\log N)$ online | Requires **indexability**; non-indexable arms can fail |
 | **Multi-Agent No-Regret (MWU/CFR)** | Repeated game learning | $O(1/\sqrt{T})$ to CCE / Nash (2p0s) | General-sum converges to CCE, *not* Nash |
 
 ---

@@ -132,7 +132,7 @@
                   <strong>Earliest Finish Time (EFT):</strong> Always select the compatible request that finishes earliest!
                 </p>
                 <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                  i^* = arg min { f_i : s_i ≥ f_{last} }
+                  i<sup>*</sup> = arg min { f<sub>i</sub> : s<sub>i</sub> ≥ f<sub>last</sub> }
                 </div>
                 <p style="font-size:0.82rem; color:var(--text-muted);">
                   Intuition: Finishing earliest frees up the resource as soon as possible for future requests!
@@ -246,11 +246,11 @@
                 <p style="font-size:0.85rem;">
                   Let <span class="math">A = {i<sub>1</sub>, i<sub>2</sub>, …, i<sub>k</sub>}</span> be the set of requests selected by EFT greedy, sorted by finish time:
                 </p>
-                <div class="math-display" style="margin:0.2rem 0;">f(i_1) ≤ f(i_2) ≤ … ≤ f(i_k)</div>
+                <div class="math-display" style="margin:0.2rem 0;">f(i<sub>1</sub>) ≤ f(i<sub>2</sub>) ≤ … ≤ f(i<sub>k</sub>)</div>
                 <p style="font-size:0.85rem; margin-top:0.3rem;">
                   Let <span class="math">O = {j<sub>1</sub>, j<sub>2</sub>, …, j<sub>m</sub>}</span> be an optimal solution, also sorted by finish time:
                 </p>
-                <div class="math-display" style="margin:0.2rem 0;">f(j_1) ≤ f(j_2) ≤ … ≤ f(j_m)</div>
+                <div class="math-display" style="margin:0.2rem 0;">f(j<sub>1</sub>) ≤ f(j<sub>2</sub>) ≤ … ≤ f(j<sub>m</sub>)</div>
                 <p style="font-size:0.85rem; color:#06b6d4; font-weight:600; margin-top:0.3rem;">
                   Goal: Prove that <span class="math">k = m</span> (greedy size equals optimal size).
                 </p>
@@ -268,7 +268,7 @@
                   <br />Since <span class="math">O</span> is compatible, <span class="math">s(j<sub>r</sub>) ≥ f(j<sub>r-1</sub>) ≥ f(i<sub>r-1</sub>)</span>.
                   <br />Therefore, <span class="math">j<sub>r</sub></span> is <strong>available to greedy</strong> when picking the <span class="math">r</span>-th request!
                   <br />Since greedy chooses the available request with earliest finish time:
-                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">f(i_r) ≤ f(j_r)</div>
+                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</div>
                 </div>
               </div>
               <div class="card fragment" style="margin-top:0.5rem; border-left:3px solid #10b981;">
@@ -306,7 +306,7 @@
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Structural Lower Bound: Depth <span class="math">d</span></strong>
                   The <strong>depth</strong> of a set of intervals is the maximum number of intervals that overlap at any single point in time:
-                  <div class="math-display" style="margin:0.2rem 0;">d = max_{t} |{ i : s_i ≤ t < f_i }|</div>
+                  <div class="math-display" style="margin:0.2rem 0;">d = max<sub>t</sub> |{ i : s<sub>i</sub> ≤ t < f_i }|</div>
                   <strong>Trivial Bound:</strong> Any valid schedule requires at least <span class="math">d</span> classrooms (<span class="math">OPT ≥ d</span>).
                 </div>
               </div>
@@ -358,10 +358,10 @@
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• Each job <span class="math">j</span> has duration <span class="math">t<sub>j</sub> > 0</span> and deadline <span class="math">d<sub>j</sub></span>.</li>
                   <li>• If job <span class="math">j</span> finishes at time <span class="math">C<sub>j</sub></span>, its <strong>lateness</strong> is:
-                    <div class="math-display" style="margin:0.2rem 0;">L_j = max(0, C_j - d_j)</div>
+                    <div class="math-display" style="margin:0.2rem 0;">L<sub>j</sub> = max(0, C<sub>j</sub> - d<sub>j</sub>)</div>
                   </li>
                   <li>• <strong>Objective:</strong> Minimize the maximum lateness over all jobs:
-                    <div class="math-display" style="margin:0.2rem 0; color:#06b6d4;">min max_{j} L_j</div>
+                    <div class="math-display" style="margin:0.2rem 0; color:#06b6d4;">min max<sub>j</sub> L<sub>j</sub></div>
                   </li>
                 </ul>
               </div>
@@ -373,7 +373,7 @@
                   Order the jobs in non-decreasing order of deadlines:
                 </p>
                 <div class="math-display" style="margin:0.3rem 0; color:#10b981;">
-                  d_1 ≤ d_2 ≤ … ≤ d_n
+                  d<sub>1</sub> ≤ d<sub>2</sub> ≤ … ≤ d<sub>n</sub>
                 </div>
                 <div class="counterexample-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
                   <strong>Other Greedy Rules Fail:</strong>
@@ -403,29 +403,29 @@
             <div class="svg-container" style="background:var(--svg-bg, #0b1120); border-radius:8px; border:1px solid var(--svg-border, #1e293b); padding:10px;">
               <svg viewBox="0 0 820 300" width="100%" height="280" style="display:block; margin:0 auto;" aria-label="Adjacent Inversion Swap Diagram">
                 <!-- Schedule S (Before Swap, with inversion) -->
-                <text x="30" y="55" fill="#f43f5e" font-size="14" font-weight="bold">Schedule S (Inverted: d_i &gt; d_j):</text>
+                <text x="30" y="55" fill="#f43f5e" font-size="14" font-weight="bold">Schedule S (Inverted: dᵢ &gt; dⱼ):</text>
 
                 <!-- Job i bar -->
                 <rect x="220" y="40" width="160" height="34" rx="6" fill="#6366f1" fill-opacity="0.3" stroke="#6366f1" stroke-width="2" />
-                <text x="300" y="62" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="bold">Job i (t_i)</text>
+                <text x="300" y="62" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="bold">Job i (tᵢ)</text>
 
                 <!-- Job j bar -->
                 <rect x="380" y="40" width="140" height="34" rx="6" fill="#f43f5e" fill-opacity="0.3" stroke="#f43f5e" stroke-width="2" />
-                <text x="450" y="62" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">Job j (t_j)</text>
+                <text x="450" y="62" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">Job j (tⱼ)</text>
 
                 <!-- Finish times and deadlines for S -->
                 <line x1="380" y1="35" x2="380" y2="85" stroke="#6366f1" stroke-dasharray="3,3" stroke-width="1.5" />
-                <text x="380" y="98" text-anchor="middle" fill="#6366f1" font-size="11">f_i</text>
+                <text x="380" y="98" text-anchor="middle" fill="#6366f1" font-size="11">fᵢ</text>
 
                 <line x1="520" y1="35" x2="520" y2="85" stroke="#f43f5e" stroke-dasharray="3,3" stroke-width="1.5" />
-                <text x="520" y="98" text-anchor="middle" fill="#f43f5e" font-size="11">f_j</text>
+                <text x="520" y="98" text-anchor="middle" fill="#f43f5e" font-size="11">fⱼ</text>
 
                 <!-- Deadline markers -->
                 <line x1="420" y1="25" x2="420" y2="50" stroke="#f59e0b" stroke-width="2.5" />
-                <text x="420" y="20" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">d_j (urgent!)</text>
+                <text x="420" y="20" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">dⱼ (urgent!)</text>
 
                 <line x1="560" y1="25" x2="560" y2="50" stroke="#f59e0b" stroke-width="2.5" />
-                <text x="560" y="20" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">d_i (later)</text>
+                <text x="560" y="20" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">dᵢ (later)</text>
 
                 <!-- Swap Curved Arrow -->
                 <path d="M 400 115 C 400 135, 410 145, 410 160" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4,4" fill="none" />
@@ -436,29 +436,29 @@
 
                 <!-- Job j bar first -->
                 <rect x="220" y="180" width="140" height="34" rx="6" fill="#f43f5e" fill-opacity="0.3" stroke="#f43f5e" stroke-width="2" />
-                <text x="290" y="202" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">Job j (t_j)</text>
+                <text x="290" y="202" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">Job j (tⱼ)</text>
 
                 <!-- Job i bar second -->
                 <rect x="360" y="180" width="160" height="34" rx="6" fill="#6366f1" fill-opacity="0.3" stroke="#6366f1" stroke-width="2" />
-                <text x="440" y="202" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="bold">Job i (t_i)</text>
+                <text x="440" y="202" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="bold">Job i (tᵢ)</text>
 
                 <!-- Finish times for S' -->
                 <line x1="360" y1="175" x2="360" y2="225" stroke="#f43f5e" stroke-dasharray="3,3" stroke-width="1.5" />
-                <text x="360" y="238" text-anchor="middle" fill="#f43f5e" font-size="11">f'_j &lt; f_j</text>
+                <text x="360" y="238" text-anchor="middle" fill="#f43f5e" font-size="11">f'_j &lt; fⱼ</text>
 
                 <line x1="520" y1="175" x2="520" y2="225" stroke="#6366f1" stroke-dasharray="3,3" stroke-width="1.5" />
-                <text x="520" y="238" text-anchor="middle" fill="#6366f1" font-size="11">f'_i = f_j</text>
+                <text x="520" y="238" text-anchor="middle" fill="#6366f1" font-size="11">f'_i = fⱼ</text>
 
                 <!-- Mathematical conclusion bar -->
                 <rect x="180" y="255" width="480" height="28" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1" />
                 <text x="420" y="273" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">
-                  L'_j &lt; L_j and L'_i = f_j - d_i &lt; f_j - d_j = L_j  ⟹  max(L'_i, L'_j) ≤ max(L_i, L_j)
+                  L'_j &lt; Lⱼ and L'_i = fⱼ - dᵢ &lt; fⱼ - dⱼ = Lⱼ  ⟹  max(L'_i, L'_j) ≤ max(Lᵢ, Lⱼ)
                 </text>
               </svg>
             </div>
           </div>
           <aside class="notes">
-            Walk students through this exact algebraic balance: Job j moved earlier, so its lateness could only decrease. Job i moved later, finishing at f_j, but because its deadline d_i is strictly larger than d_j, its new lateness is bounded by the old lateness of job j!
+            Walk students through this exact algebraic balance: Job j moved earlier, so its lateness could only decrease. Job i moved later, finishing at f<sub>j</sub>, but because its deadline d<sub>i</sub> is strictly larger than d<sub>j</sub>, its new lateness is bounded by the old lateness of job j!
           </aside>
         </section>
 
@@ -737,7 +737,7 @@ def minimize_max_lateness(jobs: List[Tuple[int, int]]) -> int:
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Processing times do not have to be equal; the proof holds for arbitrary processing times.">
                   <strong>A.</strong> Because processing times are assumed to be identical.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Job j finishes earlier (f'_j < f_j), so L'_j <= L_j. Job i finishes at the old finish time of j (f'_i = f_j), but because d_i > d_j, L'_i = max(0, f_j - d_i) <= max(0, f_j - d_j) = L_j. Hence max(L'_i, L'_j) <= max(L_i, L_j)!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Job j finishes earlier (f'_j < f_j), so L'_j <= L_j. Job i finishes at the old finish time of j (f'_i = f_j), but because d_i > d<sub>j</sub>, L'_i = max(0, f<sub>j</sub> - d<sub>i</sub>) <= max(0, f_j - d_j) = L_j. Hence max(L'_i, L'_j) <= max(L_i, L_j)!">
                   <strong>B.</strong> Job <span class="math">j</span> finishes earlier, and job <span class="math">i</span> finishes at <span class="math">f<sub>j</sub></span> with deadline <span class="math">d<sub>i</sub> > d<sub>j</sub></span>, bounding <span class="math">L'<sub>i</sub> ≤ L<sub>j</sub></span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Lateness can be strictly positive; the objective is to minimize the maximum lateness, not make it zero.">

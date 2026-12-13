@@ -14,14 +14,14 @@
 - **Problem Focus**: Verify the submodular rank function r(X) and augmentation axiom on a 4-element graphic matroid.
 - **Audit Criteria**: Base cases verified and rank inequalities r(A cup B) + r(A cap B) <= r(A) + r(B) checked.
 - **Statement**:
-  Let $G = (V, E)$ be the diamond graph (a cycle of 4 vertices $V = \{1, 2, 3, 4\}$ minus one chord, specifically having 4 edges $e_1 = \{1,2\}$, $e_2 = \{2,3\}$, $e_3 = \{1,3\}$, and $e_4 = \{3,4\}$). Let $\mathcal{M} = (E, \mathcal{I})$ be the graphic matroid of $G$, where a subset $X \subseteq E$ is independent ($X \in \mathcal{I}$) if and only if the subgraph $(V, X)$ contains no cycle. The rank function $r : 2^E \to \mathbb{Z}_{\ge 0}$ is defined by $r(X) = \max\{|I| : I \subseteq X, I \in \mathcal{I}\} = |V| - c(V, X)$, where $c(V, X)$ is the number of connected components of $(V, X)$.
+  Let $G = (V, E)$ be the 4-vertex paw graph (a triangle on $\{1, 2, 3\}$ with a pendant edge to vertex $4$, having 4 edges $e_1 = \{1,2\}$, $e_2 = \{2,3\}$, $e_3 = \{1,3\}$, and $e_4 = \{3,4\}$). Let $\mathcal{M} = (E, \mathcal{I})$ be the graphic matroid of $G$, where a subset $X \subseteq E$ is independent ($X \in \mathcal{I}$) if and only if the subgraph $(V, X)$ contains no cycle. The rank function $r : 2^E \to \mathbb{Z}_{\ge 0}$ is defined by $r(X) = \max\{|I| : I \subseteq X, I \in \mathcal{I}\} = |V| - c(V, X)$, where $c(V, X)$ is the number of connected components of $(V, X)$.
   1. **(a)** Enumerate all $2^4 = 16$ subsets $X \subseteq E$, classify each as independent or dependent, identify all bases $\mathcal{B}$ and circuits $\mathcal{C}$ of $\mathcal{M}$, and compute $r(X)$ for every subset.
   2. **(b)** Explicitly verify the submodular inequality $r(A \cup B) + r(A \cap B) \le r(A) + r(B)$ on the pair $A = \{e_1, e_2\}$ and $B = \{e_2, e_3\}$, and explain why strict inequality holds for this pair.
   3. **(c)** Verify the independence augmentation axiom (I3) for $I_1 = \{e_3\}$ and $I_2 = \{e_1, e_2, e_4\}$, and determine the exact time and space complexity of evaluating $r(X)$ for an arbitrary graph with $|V| = n$ and $|E| = m$.
 
 <details>
 <summary><strong>Hint for Exercise 1</strong></summary>
-Notice that $\{e_1, e_2, e_3\}$ forms a triangle on vertices $\{1, 2, 3\}$, whereas $e_4 = \{3, 4\}$ is a bridge connected to vertex 3. Use the connected components formula $r(X) = 4 - c(V, X)$. For (b), observe that $A \cup B = \{e_1, e_2, e_3\}$ completes the triangle cycle, causing $r(A \cup B) = 2 < r(A) + r(B) - r(A \cap B) = 2 + 2 - 1 = 3$.
+Notice that $\{e_1, e_2, e_3\}$ forms a triangle on vertices $\{1, 2, 3\}$, whereas $e_4 = \{3, 4\}$ is a bridge connected to vertex 3. Use the connected components formula $r(X) = 4 - c(V, X)$. For (b), examine what happens structurally when you take the union $A \cup B$: adding $e_3$ closes a cycle without reducing the number of connected components.
 </details>
 
 ---

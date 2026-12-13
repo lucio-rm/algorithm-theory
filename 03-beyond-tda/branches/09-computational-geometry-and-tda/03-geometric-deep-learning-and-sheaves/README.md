@@ -63,9 +63,9 @@ Compare the **Trivial Sheaf** vs. a **Signed / Frustrated Sheaf** on a 3-vertex 
 
 | Architecture / Mathematical Tool | Symmetry / Domain | Complexity per Layer | Key Strength |
 | :--- | :--- | :--- | :--- |
-| **Spectral / Spatial GNN (GCN, MPNN)** | $S_n$ permutation equivariant | $O(|E| d + |V| d^2)$ | Fast; suffers over-smoothing on heterophily |
-| **Neural Sheaf Diffusion (NSD)** | Learned $O(d)$ or $GL(d)$ stalks | $O(|E| d^2)$ (or $O(|E| d)$ diag) | Prevents over-smoothing; models heterophily |
-| **$\text{SE}(3)$-Equivariant Nets (EGNN, TFN)** | 3D rotations & translations | $O(|E| L_{\max}^2)$ (harmonics) | Exact 3D physical invariance (AlphaFold, docking) |
+| **Spectral / Spatial GNN (GCN, MPNN)** | $S_n$ permutation equivariant | $O(\lvert E \rvert d + \lvert V \rvert d^2)$ | Fast; suffers over-smoothing on heterophily |
+| **Neural Sheaf Diffusion (NSD)** | Learned $O(d)$ or $GL(d)$ stalks | $O(\lvert E \rvert d^2)$ (or $O(\lvert E \rvert d)$ diag) | Prevents over-smoothing; models heterophily |
+| **$\text{SE}(3)$-Equivariant Nets (EGNN, TFN)** | 3D rotations & translations | $O(\lvert E \rvert L_{\max}^2)$ (harmonics) | Exact 3D physical invariance (AlphaFold, docking) |
 | **Mapper Topological Skeleton** | Arbitrary high-dim point clouds | $O(n \log n)$ + clustering | Compresses point clouds into nerve graphs |
 
 ---

@@ -53,7 +53,15 @@ This report certifies the verification of **91 active living researchers** (**41
 
 ---
 
-## 5. Excluded & Rejected Candidates Register
+### 4.1 Email Verification Scope & Mailbox Deliverability Disclaimer
+In strict compliance with non-intrusive academic verification standards, this directory distinguishes three separate properties for every email field:
+1. **Syntactically valid email**: Conforms to standard RFC address syntax (`local@domain`).
+2. **Explicitly published by an official public source (`verified_public`)**: The exact address appears verbatim on a current HTTP-200 official institutional faculty page, personal academic homepage, or ORCID/departmental directory cited in `email_source_url` (`68/91` active entries; the remaining `23/91` are labeled `Email: Not publicly verified`).
+3. **Actual live mailbox deliverability**: **NOT verified** (no SMTP probing, VRFY/RCPT commands, or unsolicited test emails were sent). Even an officially published institutional address may reject external mail, filter unknown senders, or change after the verification date (`2026-11-26`).
+
+---
+
+## 5. Excluded & Rejected Candidates Register (Audited)
 
 | Name | Former Affiliation | Exclusion Reason | Evidence | Date |
 | :--- | :--- | :--- | :--- | :-: |

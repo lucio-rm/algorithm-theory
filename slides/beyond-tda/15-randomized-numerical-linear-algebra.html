@@ -136,7 +136,7 @@
             </div>
           </div>
           <aside class="notes">
-            Emphasize the fundamental algorithmic trade-off: deterministic exactness costs Theta(mn^2) and destroys sparsity; oblivious randomized sketching preserves all subspace geometry up to (1 +/- eps) in O(nnz(A)) time.
+            Emphasize the fundamental algorithmic trade-off: deterministic exactness costs Theta(mn<sup>2</sup>) and destroys sparsity; oblivious randomized sketching preserves all subspace geometry up to (1 +/- eps) in O(nnz(A)) time.
           </aside>
         </section>
 
@@ -193,13 +193,13 @@
                   <circle cx="78" cy="48" r="4" fill="var(--accent-amber)" /><circle cx="152" cy="48" r="4" fill="var(--accent-amber)" />
                   <circle cx="62" cy="90" r="4" fill="var(--accent-amber)" /><circle cx="168" cy="90" r="4" fill="var(--accent-amber)" />
                   <circle cx="115" cy="136" r="4" fill="var(--accent-amber)" /><circle cx="115" cy="26" r="4" fill="var(--accent-amber)" />
-                  <text x="115" y="84" text-anchor="middle" fill="var(--text-primary)" font-size="9.5" font-weight="bold">S^{d-1} &sub; W</text>
+                  <text x="115" y="84" text-anchor="middle" fill="var(--text-primary)" font-size="9.5" font-weight="bold">S<tspan baseline-shift="super" font-size="75%">d-1</tspan> &sub; W</text>
                   <rect x="200" y="20" width="320" height="125" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
                   <text x="360" y="42" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Forall-Subspace via &epsilon;-Net Union Bound</text>
-                  <text x="360" y="66" text-anchor="middle" fill="var(--text-primary)" font-size="9">1. Cover unit sphere S^{d-1} with |N| &le; (3/&epsilon;)^d net points</text>
+                  <text x="360" y="66" text-anchor="middle" fill="var(--text-primary)" font-size="9">1. Cover unit sphere S<tspan baseline-shift="super" font-size="75%">d-1</tspan> with |N| &le; (3/&epsilon;)^d net points</text>
                   <text x="360" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="9">2. JL holds for all N points w.p. 1 - &delta; if k = O(d log(1/&epsilon;)/&epsilon;&sup2;)</text>
                   <text x="360" y="110" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">3. Triangle inequality extends to all infinite x &isin; W!</text>
-                  <text x="360" y="130" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Eckart-Young benchmark: ||A - A_k||_F = (&sum;_{j&gt;k} &sigma;_j&sup2;)^{1/2}</text>
+                  <text x="360" y="130" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Eckart-Young benchmark: ||A - Aₖ||_F = (&sum;<tspan baseline-shift="sub" font-size="75%">j&gt;k</tspan> &sigma;_j&sup2;)<tspan baseline-shift="super" font-size="75%">1/2</tspan></text>
                 </svg>
                 <div class="diagram-caption">Figure 15.1b: Discretizing the unit sphere of W into a finite &epsilon;-net to prove OSE norm preservation.</div>
               </div>
@@ -280,7 +280,7 @@
             </div>
           </div>
           <aside class="notes">
-            Walk through the 4x3 hand calculation carefully: column 2 of Y is 1.5 times column 1, so QR yields a 1D orthonormal basis q_1. Projecting A onto q_1 turns a 4x3 matrix into a 1x3 row vector B whose SVD is trivial.
+            Walk through the 4x3 hand calculation carefully: column 2 of Y is 1.5 times column 1, so QR yields a 1D orthonormal basis q_1. Projecting A onto q<sub>1</sub> turns a 4x3 matrix into a 1x3 row vector B whose SVD is trivial.
           </aside>
         </section>
 
@@ -368,7 +368,7 @@
             </div>
           </div>
           <aside class="notes">
-            Point out why QR re-orthogonalization happens inside every step of the power iteration loop: without it, floating-point rounding crushes all singular values below u_1 * sigma_1^(2q+1) into machine epsilon noise.
+            Point out why QR re-orthogonalization happens inside every step of the power iteration loop: without it, floating-point rounding crushes all singular values below u<sub>1</sub> * sigma_1^(2q+1) into machine epsilon noise.
           </aside>
         </section>
 
@@ -473,7 +473,7 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
             </div>
           </div>
           <aside class="notes">
-            Notice how clean the proof is: rotational invariance splits Omega into two independent Gaussian blocks, the pseudoinverse cancels the dominant singular block U_1 Sigma_1, and Wishart matrix theory evaluates E[||Omega_1^+||_F^2] = k/(p-1). With p = k + 1, expected error is already within sqrt(2) of Eckart-Young optimal!
+            Notice how clean the proof is: rotational invariance splits Omega into two independent Gaussian blocks, the pseudoinverse cancels the dominant singular block U<sub>1</sub> Sigma_1, and Wishart matrix theory evaluates E[||Omega_1<sup>+</sup>||_F<sup>2</sup>] = k/(p-1). With p = k + 1, expected error is already within sqrt(2) of Eckart-Young optimal!
           </aside>
         </section>
 
@@ -546,7 +546,7 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
             </div>
           </div>
           <aside class="notes">
-            Use this dual visualization to contrast geometric metric preservation (left) with spectral amplification (right). Notice how for q=0, tail singular values leak substantial energy into Y, whereas q=2 shrinks a 0.7 ratio to 0.7^5 = 0.168.
+            Use this dual visualization to contrast geometric metric preservation (left) with spectral amplification (right). Notice how for q=0, tail singular values leak substantial energy into Y, whereas q=2 shrinks a 0.7 ratio to 0.7<sup>5</sup> = 0.168.
           </aside>
         </section>
 
@@ -626,7 +626,7 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
             </div>
           </div>
           <aside class="notes">
-            Compare CountSketch (input-sparsity time O(nnz(A)) with quadratic sketch size d^2/eps^2) against SRHT (logarithmic factor O(mn log k) with near-linear sketch size d/eps^2). In practice, hybrid CountSketch followed by SRHT achieves the best of both worlds.
+            Compare CountSketch (input-sparsity time O(nnz(A)) with quadratic sketch size d<sup>2</sup>/eps<sup>2</sup>) against SRHT (logarithmic factor O(mn log k) with near-linear sketch size d/eps<sup>2</sup>). In practice, hybrid CountSketch followed by SRHT achieves the best of both worlds.
           </aside>
         </section>
 
@@ -690,7 +690,7 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
                   <text x="137" y="138" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5">Miss prob 1 - k/n &rarr; 100% error!</text>
 
                   <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
-                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Leverage Sampling p_j = ||(V_k)_j||&sup2;/k</text>
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Leverage Sampling pⱼ = ||(Vₖ)_j||&sup2;/k</text>
                   <rect x="305" y="54" width="20" height="68" fill="var(--accent-emerald)" />
                   <text x="315" y="49" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">p=1</text>
                   <rect x="345" y="112" width="16" height="10" fill="var(--accent-teal)" />
@@ -868,7 +868,7 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Increasing target rank k to k+5 under uniform sampling still misses column 1 with probability 1 - (k+5)/n.">
                   <span class="opt-letter">A</span> Uniform sampling only fails if <span class="math">p = 0</span>; setting <span class="math">p = 5</span> solves it.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Uniform sampling misses the sole nonzero column with probability 1 - k/n. Sampling by leverage scores l_j = ||(V_k)_{j,:}||_2^2 assigns probability 1 to column 1.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Uniform sampling misses the sole nonzero column with probability 1 - k/n. Sampling by leverage scores l_j = ||(V_k)_(j,:)||_2² assigns probability 1 to column 1.">
                   <span class="opt-letter">B</span> Column 1 concentrates all spectral energy (coherence 1); sampling by statistical leverage scores <span class="math">&ell;<sub>j</sub></span> guarantees capturing it.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Power iterations on A without pre-mixing or leverage sampling do not change the support of uniform column sampling.">
@@ -892,7 +892,7 @@ evals, U_tilde = jacobi_symmetric_eigen(matrix_multiply(B, transpose(B)))</code>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Inverse vertex degree alone ignores whether an edge is a crucial bridge or inside a dense clique.">
                   <span class="opt-letter">B</span> Purely the edge weight <span class="math">w<sub>e</sub></span> without topological structure.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Sampling proportional to w_e * R_eff(e) (where R_eff(e) is electrical effective resistance) yields an epsilon-spectral sparsifier with O(n log n / eps^2) edges.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Sampling proportional to w_e * R_eff(e) (where R_eff(e) is electrical effective resistance) yields an epsilon-spectral sparsifier with O(n log n / eps²) edges.">
                   <span class="opt-letter">C</span> Edge weight times electrical effective resistance <span class="math">w<sub>e</sub> R<sub>eff</sub>(e)</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shortest-path hop distance does not equal electrical effective resistance in general graphs.">

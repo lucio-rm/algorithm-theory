@@ -323,8 +323,8 @@ $$F(x(1)) \ge \left(1 - \frac{1}{e}\right) \operatorname{OPT}.$$
 | **Submodular Minimization** | Grötschel-Lovász-Schrijver | Unconstrained | $O(n^5 \operatorname{polylog} n)$ | **Exact Optimal** |
 | **Submodular Minimization** | Iwata-Fleischer-Fujishige | Unconstrained | $O(n^7 \log^2 n)$ | **Exact Optimal** (Strongly Poly) |
 | **Submodular Minimization** | Orlin (2009) | Unconstrained | $O(n^5 T_f + n^6)$ | **Exact Optimal** (Fastest Comb.) |
-| **Monotone Maximization** | Standard Greedy | Cardinality $|S| \le k$ | $O(k \cdot n)$ | $1 - 1/e \approx 0.632$ |
-| **Monotone Maximization** | Minoux Lazy Greedy | Cardinality $|S| \le k$ | $O(n \log n)$ empirical | $1 - 1/e \approx 0.632$ |
+| **Monotone Maximization** | Standard Greedy | Cardinality $\lvert S \rvert \le k$ | $O(k \cdot n)$ | $1 - 1/e \approx 0.632$ |
+| **Monotone Maximization** | Minoux Lazy Greedy | Cardinality $\lvert S \rvert \le k$ | $O(n \log n)$ empirical | $1 - 1/e \approx 0.632$ |
 | **Monotone Maximization** | Continuous Greedy | Matroid $\mathcal{M}$ | $\tilde{O}(n^2 / \varepsilon^2)$ | $1 - 1/e \approx 0.632$ |
 | **Non-Monotone Maximization** | Double Greedy | Unconstrained | $O(n)$ | $1/2 = 0.500$ |
 

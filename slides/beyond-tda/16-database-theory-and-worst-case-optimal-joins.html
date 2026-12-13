@@ -121,7 +121,7 @@
                   <rect x="275" y="16" width="245" height="132" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
                   <text x="397" y="34" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Binary Join vs. WCOJ Runtime</text>
                   <text x="397" y="64" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">(R &bowtie; S) &bowtie; T: &Theta;(N&sup2;) wedges!</text>
-                  <text x="397" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Leapfrog Triejoin: O(N^{3/2} log N)</text>
+                  <text x="397" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Leapfrog Triejoin: O(N<tspan baseline-shift="super" font-size="75%">3/2</tspan> log N)</text>
                   <text x="397" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Checks T(A, C) simultaneously</text>
                   <text x="397" y="133" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Zero N&sup2; intermediate table!</text>
                 </svg>
@@ -130,7 +130,7 @@
             </div>
           </div>
           <aside class="notes">
-            The two-star construction makes the binary join barrier crystal clear: two edges (a, 0) in R and (0, c) in S produce N^2 pairs in R join S, yet T might contain zero (a, c) edges. Variable-at-a-time intersection checks T simultaneously and avoids creating the N^2 intermediate table.
+            The two-star construction makes the binary join barrier crystal clear: two edges (a, 0) in R and (0, c) in S produce N<sup>2</sup> pairs in R join S, yet T might contain zero (a, c) edges. Variable-at-a-time intersection checks T simultaneously and avoids creating the N<sup>2</sup> intermediate table.
           </aside>
         </section>
 
@@ -202,15 +202,15 @@
                   <rect x="255" y="20" width="265" height="125" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
                   <text x="387" y="42" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Shearer &amp; Fractional Cover</text>
                   <text x="387" y="68" text-anchor="middle" fill="var(--text-primary)" font-size="9">Integral cover &rho;(H_&Delta;) = 2 &rarr; N&sup2;</text>
-                  <text x="387" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Fractional &rho;*(H_&Delta;) = 3/2 &rarr; N^{3/2}</text>
+                  <text x="387" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Fractional &rho;*(H_&Delta;) = 3/2 &rarr; N<tspan baseline-shift="super" font-size="75%">3/2</tspan></text>
                   <text x="387" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">H(A,B,C) &le; &frac12;H(A,B) + &frac12;H(B,C) + &frac12;H(A,C)</text>
                 </svg>
-                <div class="diagram-caption">Figure 16.1b: Fractional edge weights 1/2 on each relation edge lower the triangle bound from N&sup2; to N^{3/2}.</div>
+                <div class="diagram-caption">Figure 16.1b: Fractional edge weights 1/2 on each relation edge lower the triangle bound from N&sup2; to N<sup>3/2</sup>.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Make sure students distinguish fractional edge cover from integral edge cover! An integral cover for a triangle needs 2 edges (giving bound N^2), whereas allowing fractional weight 1/2 per edge yields 3/2 and the tight N^(3/2) bound.
+            Make sure students distinguish fractional edge cover from integral edge cover! An integral cover for a triangle needs 2 edges (giving bound N<sup>2</sup>), whereas allowing fractional weight 1/2 per edge yields 3/2 and the tight N^(3/2) bound.
           </aside>
         </section>
 
@@ -546,7 +546,7 @@ def leapfrog_search(iterators):
             </div>
           </div>
           <aside class="notes">
-            Show how hypertree decompositions bridge WCOJ and acyclic query theory: compute each bag relation using Leapfrog Triejoin in AGM-bound time N^(rho*(B_t)), then pass Yannakakis semi-joins across the tree of bags!
+            Show how hypertree decompositions bridge WCOJ and acyclic query theory: compute each bag relation using Leapfrog Triejoin in AGM-bound time N^(rho*(B<sub>t</sub>)), then pass Yannakakis semi-joins across the tree of bags!
           </aside>
         </section>
 
@@ -674,8 +674,8 @@ def leapfrog_search(iterators):
                   <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
                   <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
                   <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Flat Tuple Listing: &Omega;(N&sup2;)</text>
-                  <text x="137" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">(a=0, b_1, c_1), (a=0, b_1, c_2)...</text>
-                  <text x="137" y="84" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">(a=0, b_2, c_1), (a=0, b_2, c_2)...</text>
+                  <text x="137" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">(a=0, b₁, c₁), (a=0, b₁, c₂)...</text>
+                  <text x="137" y="84" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">(a=0, b₂, c₁), (a=0, b₂, c₂)...</text>
                   <text x="137" y="114" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Redundant Cartesian product</text>
 
                   <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
@@ -800,7 +800,7 @@ def leapfrog_search(iterators):
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Hash tables do O(1) expected lookups; the bottleneck is the combinatorial size of the intermediate table R join S.">
                   <span class="opt-letter">A</span> Hash collisions degrade lookup time to <span class="math">&Omega;(N)</span> per probe.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Any pair of relations can form Theta(N^2) matching wedges (e.g. a complete star path), which must be materialized before checking the third relation.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Any pair of relations can form Theta(N²) matching wedges (e.g. a complete star path), which must be materialized before checking the third relation.">
                   <span class="opt-letter">B</span> Joining any two relations first can produce an intermediate relation of size <span class="math">&Theta;(N<sup>2</sup>)</span> that the third relation eliminates.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Sorting three relations of size N only takes O(N log N) time.">
@@ -821,10 +821,10 @@ def leapfrog_search(iterators):
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 1.5 is the fractional edge cover of a triangle K_3, not a 4-clique K_4.">
                   <span class="opt-letter">A</span> <span class="math">&rho;<sup>*</sup>(K<sub>4</sub>) = 1.5</span>
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Assigning x_e = 1/3 to all 6 edges covers each degree-3 vertex with 3 * (1/3) = 1, giving sum = 6 * (1/3) = 2 (equivalently choosing two disjoint edges x_{AB} = x_{CD} = 1 gives 2). Thus max cliques <= N^2.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Assigning x_e = 1/3 to all 6 edges covers each degree-3 vertex with 3 * (1/3) = 1, giving sum = 6 * (1/3) = 2 (equivalently choosing two disjoint edges x_(AB) = x_(CD) = 1 gives 2). Thus max cliques <= N².">
                   <span class="opt-letter">B</span> <span class="math">&rho;<sup>*</sup>(K<sub>4</sub>) = 2.0</span> (so at most <span class="math">N<sup>2</sup></span> 4-cliques)
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 3.0 would correspond to binary join blowup N^3, exceeding the true N^2 AGM bound.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 3.0 would correspond to binary join blowup N³, exceeding the true N² AGM bound.">
                   <span class="opt-letter">C</span> <span class="math">&rho;<sup>*</sup>(K<sub>4</sub>) = 3.0</span>
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 4.0 corresponds to the Cartesian product of 4 vertices, ignoring edge constraints.">
@@ -835,7 +835,7 @@ def leapfrog_search(iterators):
             </div>
           </div>
           <aside class="notes">
-            Notice that for K_4, both the fractional uniform assignment (1/3 on 6 edges) and the integral matching (1 on two disjoint edges) yield rho* = 2.0, whereas for odd cliques K_3 or K_5, fractional covers strictly beat integral covers!
+            Notice that for K<sub>4</sub>, both the fractional uniform assignment (1/3 on 6 edges) and the integral matching (1 on two disjoint edges) yield rho* = 2.0, whereas for odd cliques K<sub>3</sub> or K<sub>5</sub>, fractional covers strictly beat integral covers!
           </aside>
         </section>
 
@@ -875,7 +875,7 @@ def leapfrog_search(iterators):
                 <strong>Q4:</strong> When evaluating an <span class="math">&alpha;</span>-acyclic query (such as a path or star query), which algorithm achieves strictly linear <span class="math">O(|D| + |OUT|)</span> complexity without <span class="math">O(log N)</span> trie seek overhead?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Nested-loop joins run in quadratic O(N^2) time.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Nested-loop joins run in quadratic O(N²) time.">
                   <span class="opt-letter">A</span> Naive nested-loop binary join.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Pure Leapfrog Triejoin incurs O(N log N) sorting and binary-search seek overhead.">

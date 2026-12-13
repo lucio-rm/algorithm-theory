@@ -266,7 +266,7 @@
                   <circle cx="210" cy="100" r="6" fill="var(--accent-amber)" />
                   <text x="210" y="88" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">p&apos; (Kept if d(p*,p&apos;)&gt;R)</text>
                   <text x="140" y="176" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Prunes p&apos; only if d(p*, p&apos;) &le; d(v, p&apos;)</text>
-                  <text x="140" y="189" text-anchor="middle" fill="var(--text-muted)" font-size="8">Dense degree; slow O(n^{1/d}) geometric hops</text>
+                  <text x="140" y="189" text-anchor="middle" fill="var(--text-muted)" font-size="8">Dense degree; slow O(n<tspan baseline-shift="super" font-size="75%">1/d</tspan>) geometric hops</text>
 
                   <!-- Right Panel: Vamana alpha-RNG (alpha = 1.2) Aggressive Cone Pruning -->
                   <rect x="278" y="38" width="244" height="158" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
@@ -479,7 +479,7 @@
             </div>
           </div>
           <aside class="notes">
-            Compare the three boxes on the right of Figure 21.4: O'Donnell, Wu, and Zhou (2014) proved that no data-independent LSH family in L2 can beat rho = 1/c^2. Andoni and Razenshteyn (STOC 2015) broke that barrier by making the hash family data-dependent, decomposing dense clusters until the remainder looks like a random isotropic sphere where Cross-Polytope LSH achieves rho = 1/(2c^2 - 1).
+            Compare the three boxes on the right of Figure 21.4: O'Donnell, Wu, and Zhou (2014) proved that no data-independent LSH family in L2 can beat rho = 1/c<sup>2</sup>. Andoni and Razenshteyn (STOC 2015) broke that barrier by making the hash family data-dependent, decomposing dense clusters until the remainder looks like a random isotropic sphere where Cross-Polytope LSH achieves rho = 1/(2c<sup>2</sup> - 1).
           </aside>
         </section>
 
@@ -625,7 +625,7 @@
             </div>
           </div>
           <aside class="notes">
-            Notice the elegance of Theorem 21.2: k is chosen just large enough that p_2^k = 1/n (reducing expected false positives per table to 1), and L is chosen as p_1^(-k) = n^rho to recover constant success probability for the true near neighbor!
+            Notice the elegance of Theorem 21.2: k is chosen just large enough that p<sub>2</sub><sup>k</sup> = 1/n (reducing expected false positives per table to 1), and L is chosen as p<sub>1</sub>^(-k) = n^rho to recover constant success probability for the true near neighbor!
           </aside>
         </section>
 
@@ -790,17 +790,17 @@
     pool: Set[int] = set(candidates) | set(existing_neighbors)
     pool.discard(v)
     new_neighbors: List[int] = []
-    while pool and len(new_neighbors) < max_degree:
+    while pool and len(new_neighbors) &lt; max_degree:
         # 1. Pick closest remaining candidate p_star to v
         p_star = min(pool, key=lambda u: (l2_dist_sq(points[v], points[u]), u))
         new_neighbors.append(p_star)
         pool.remove(p_star)
-        # 2. Alpha-RNG cone pruning: remove p' if alpha * d(p*, p') <= d(v, p')
+        # 2. Alpha-RNG cone pruning: remove p' if alpha * d(p*, p') &lt;= d(v, p')
         alpha_sq = alpha * alpha
         to_remove = [
             p_prime for p_prime in pool
             if alpha_sq * l2_dist_sq(points[p_star], points[p_prime])
-            <= l2_dist_sq(points[v], points[p_prime])
+            &lt;= l2_dist_sq(points[v], points[p_prime])
         ]
         for p_prime in to_remove:
             pool.remove(p_prime)
@@ -824,7 +824,7 @@
             </div>
           </div>
           <aside class="notes">
-            Look at the robust_prune implementation: squaring both sides of alpha * d(p*, p') &le; d(v, p') compares alpha^2 * l2_dist_sq(p*, p') &le; l2_dist_sq(v, p'), avoiding expensive square roots inside the inner pruning loop!
+            Look at the robust_prune implementation: squaring both sides of alpha * d(p*, p') &le; d(v, p') compares alpha<sup>2</sup> * l2_dist_sq(p*, p') &le; l2_dist_sq(v, p'), avoiding expensive square roots inside the inner pruning loop!
           </aside>
         </section>
 
@@ -888,7 +888,7 @@
                 <strong>Q1:</strong> In WAND / Block-Max WAND with active cursors sorted by docID <span class="math">d(t<sub>1</sub>) &le; &hellip; &le; d(t<sub>m</sub>)</span> and pivot <span class="math">p</span> where <span class="math">&sum;<sub>i=1</sub><sup>p</sup> UB<sub>t<sub>i</sub></sub> &gt; &theta;</span>, why is it 100% safe to skip all documents <span class="math">D &lt; d(t<sub>p</sub>)</span>?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because posting lists are sorted by docID, no document D &lt; d(t_p) can appear in lists t_p..t_m. Thus its maximum possible score is at most the prefix sum UB_t1 + ... + UB_{t_{p-1}} &le; theta.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because posting lists are sorted by docID, no document D &lt; d(t_p) can appear in lists t_p..t_m. Thus its maximum possible score is at most the prefix sum UB_(t1) + ... + UB_(t_(p-1)) &le; θ.">
                   <span class="opt-letter">A</span> No document <span class="math">D &lt; d(t<sub>p</sub>)</span> can appear in lists <span class="math">t<sub>p</sub>,&hellip;,t<sub>m</sub></span>, so its score cannot exceed <span class="math">&sum;<sub>i=1</sub><sup>p&minus;1</sup> UB<sub>t<sub>i</sub></sub> &le; &theta;</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. WAND is an exact top-k retrieval algorithm, not a heuristic approximation that drops high-scoring documents.">

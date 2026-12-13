@@ -60,7 +60,7 @@
             </div>
           </div>
           <aside class="notes">
-            Welcome to Branch 19: Operations Research and Combinatorial Optimization. Submodularity plays the exact structural role for discrete set optimization that convexity plays for continuous R^n optimization!
+            Welcome to Branch 19: Operations Research and Combinatorial Optimization. Submodularity plays the exact structural role for discrete set optimization that convexity plays for continuous R<sup>n</sup> optimization!
           </aside>
         </section>
 
@@ -113,7 +113,7 @@
                   <polygon points="315,118 355,58 465,58 495,118" fill="rgba(96,165,250,0.10)" stroke="var(--border-strong)" stroke-width="1.5" />
                   <polyline points="315,118 355,58 465,58" fill="none" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="4 2" />
                   <path d="M 405 110 Q 430 85 465 58" fill="none" stroke="var(--accent-emerald)" stroke-width="2.8" />
-                  <text x="397" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="8.2">Simplex: 2^n corners vs IPM: O(&radic;n log 1/&epsilon;)</text>
+                  <text x="397" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="8.2">Simplex: 2ⁿ corners vs IPM: O(&radic;n log 1/&epsilon;)</text>
                 </svg>
                 <div class="diagram-caption">Figure 19.0: Discrete diminishing returns (left) and interior-point barrier path bypassing polytope corners (right).</div>
               </div>
@@ -181,7 +181,7 @@
                   <circle cx="198" cy="64" r="5" fill="var(--accent-emerald)" />
                   <rect x="265" y="20" width="255" height="100" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
                   <text x="392" y="42" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Continuous Greedy + Pipage</text>
-                  <text x="392" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">dx/dt = argmax_{v &isin; P(M)} &lang;v, &nabla;F(x)&rang;</text>
+                  <text x="392" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">dx/dt = argmax<tspan baseline-shift="sub" font-size="75%">v &isin; P(M)</tspan> &lang;v, &nabla;F(x)&rang;</text>
                   <text x="392" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.8" font-weight="bold">F(x(1)) &ge; (1 - 1/e) OPT</text>
                   <text x="392" y="104" text-anchor="middle" fill="var(--text-muted)" font-size="8">Pipage rounding moves to vertex with 0 loss</text>
                 </svg>
@@ -506,7 +506,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
 
                 <!-- Simplex edge hopping -->
                 <polyline points="538,255 538,145 615,92 735,92" fill="none" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-simplex-19)" />
-                <text x="585" y="80" text-anchor="middle" fill="var(--accent-rose)" font-size="12" font-weight="600">Simplex (2^n worst case)</text>
+                <text x="585" y="80" text-anchor="middle" fill="var(--accent-rose)" font-size="12" font-weight="600">Simplex (2ⁿ worst case)</text>
 
                 <!-- Smooth Central Path x*(mu) inside strict interior -->
                 <path d="M 650 220 C 675 182, 705 148, 735 92" fill="none" stroke="var(--accent-teal)" stroke-width="3" marker-end="url(#arrow-ipm-19)" />
@@ -516,7 +516,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
                 <circle cx="716" cy="134" r="4.5" fill="var(--accent-teal)" />
                 <circle cx="735" cy="92" r="6" fill="var(--accent-emerald)" />
                 <text x="772" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="12" font-weight="700">LP Optimum x*</text>
-                <text x="686" y="302" text-anchor="middle" fill="var(--accent-teal)" font-size="12">Barrier &minus;&mu; &sum; ln x_j tracks smooth curve in O(&radic;n log 1/&epsilon;) steps</text>
+                <text x="686" y="302" text-anchor="middle" fill="var(--accent-teal)" font-size="12">Barrier &minus;&mu; &sum; ln xⱼ tracks smooth curve in O(&radic;n log 1/&epsilon;) steps</text>
               </svg>
               <div class="diagram-caption">
                 Figure 2: Continuous Greedy ascends along multilinear gradients inside <span class="math">P(M)</span> before Pipage/Swap rounding (left), while Interior-Point barriers tunnel cleanly through strict polytope interiors (right).
@@ -652,7 +652,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
                 <svg viewBox="0 0 540 155" role="img" aria-label="Non-Monotone Max-Cut K3 Counterexample vs Double Greedy">
                   <rect x="5" y="5" width="530" height="145" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
                   <rect x="20" y="18" width="235" height="118" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
-                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">K_3 Triangle Cut Collapse (k=3)</text>
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">K₃ Triangle Cut Collapse (k=3)</text>
                   <circle cx="137" cy="58" r="9" fill="var(--accent-rose)" />
                   <circle cx="95" cy="102" r="9" fill="var(--accent-rose)" />
                   <circle cx="179" cy="102" r="9" fill="var(--accent-rose)" />
@@ -663,16 +663,16 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
 
                   <rect x="275" y="18" width="245" height="118" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
                   <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">BFNS Randomized Double Greedy</text>
-                  <text x="397" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">Grow X_i &uarr; from &empty; &amp; shrink Y_i &darr; from V</text>
-                  <text x="397" y="88" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.2" font-weight="bold">E[f(X_n)] &ge; &frac12; OPT (Tight!)</text>
+                  <text x="397" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">Grow Xᵢ &uarr; from &empty; &amp; shrink Yᵢ &darr; from V</text>
+                  <text x="397" y="88" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.2" font-weight="bold">E[f(Xₙ)] &ge; &frac12; OPT (Tight!)</text>
                   <text x="397" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="8">Matches Feige-Mirrokni-Vondr&aacute;k 1/2 barrier</text>
                 </svg>
-                <div class="diagram-caption">Figure 19.3: Unconstrained forward greedy collapses on non-monotone K_3 Max-Cut; Double Greedy achieves tight 1/2.</div>
+                <div class="diagram-caption">Figure 19.3: Unconstrained forward greedy collapses on non-monotone K<sub>3</sub> Max-Cut; Double Greedy achieves tight 1/2.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Make sure students can trace the K_3 k=3 Max-Cut failure and understand why matroid constraints require moving to Continuous Greedy over the matroid polytope P(M) rather than staying strictly discrete.
+            Make sure students can trace the K<sub>3</sub> k=3 Max-Cut failure and understand why matroid constraints require moving to Continuous Greedy over the matroid polytope P(M) rather than staying strictly discrete.
           </aside>
         </section>
 
@@ -776,7 +776,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
                 <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Lovasz (1983) proved f_hat(x) is convex iff f is submodular, turning discrete minimization into polynomial-time convex optimization. By contrast, maximizing a convex/continuous extension is NP-hard and generalizes Max k-Coverage (Feige 1998).">
                   <span class="opt-letter">A</span> The Lov&aacute;sz extension <span class="math">f&#x0302;(x)</span> is <em>convex</em> (tractable to minimize, NP-hard to maximize), and maximization encodes Max <span class="math">k</span>-Coverage.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minimizing a submodular function takes O(n^5 T_f + n^6) time even though there are 2^n subsets, because Lovasz convexity bridges to polynomial cutting-plane / combinatorial algorithms.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minimizing a submodular function takes O(n⁵ T_f + n⁶) time even though there are 2ⁿ subsets, because Lovasz convexity bridges to polynomial cutting-plane / combinatorial algorithms.">
                   <span class="opt-letter">B</span> Submodular minimization only checks <span class="math">O(n)</span> subsets directly via Lazy Greedy.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The Multilinear extension F(x) is generally neither globally convex nor globally concave, only concave along positive rays.">
@@ -833,7 +833,7 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minoux Lazy Greedy accelerates evaluation speed but produces the exact same discrete sequence as classical greedy (still 1/2 on partition matroids).">
                   <span class="opt-letter">A</span> Use Minoux Lazy Greedy priority queues to re-sort elements faster.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Continuous Greedy solves dx/dt = argmax_{v in P(M)} &lt;v, grad F(x)&gt; over the multilinear relaxation, achieving (1 - 1/e) OPT fractionally, then lossless Pipage or Swap rounding maps x(1) to an integral base.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Continuous Greedy solves dx/dt = argmax_(v in P(M)) &lt;v, grad F(x)&gt; over the multilinear relaxation, achieving (1 - 1/e) OPT fractionally, then lossless Pipage or Swap rounding maps x(1) to an integral base.">
                   <span class="opt-letter">B</span> Integrate Continuous Greedy over the Multilinear Extension <span class="math">F(x)</span> inside <span class="math">P(M)</span> and apply Pipage / Swap rounding.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minimizing the Lovasz extension solves unconstrained minimization, not constrained monotone maximization.">
@@ -851,16 +851,16 @@ def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tup
                 <strong>Q4:</strong> Why does adding the barrier <span class="math">&minus;&mu; &sum;<sub>j</sub> ln x<sub>j</sub></span> let Interior-Point Methods avoid Klee-Minty exponential blowups?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LPs on Klee-Minty cubes remain convex linear programs; Simplex simply pivots along all 2^n-1 boundary edges.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LPs on Klee-Minty cubes remain convex linear programs; Simplex simply pivots along all 2ⁿ-1 boundary edges.">
                   <span class="opt-letter">A</span> It forces iterates to walk faster along every boundary edge of the hypercube.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It repels iterates away from x_j = 0 boundary faces, NOT onto vertices.">
                   <span class="opt-letter">B</span> The logarithmic penalty vanishes on boundary faces so iterates hug <span class="math">x<sub>j</sub> = 0</span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! As x_j -> 0, -mu ln(x_j) -> +infinity, keeping iterates strictly inside the interior along the smooth analytic central path x*(mu) converged in O(sqrt(n) log(1/eps)) Newton steps.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! As x_j -> 0, -mu ln(x<sub>j</sub>) -> +infinity, keeping iterates strictly inside the interior along the smooth analytic central path x*(mu) converged in O(sqrt(n) log(1/eps)) Newton steps.">
                   <span class="opt-letter">C</span> <span class="math">&minus;&mu; ln x<sub>j</sub> &rarr; +&infin;</span> near boundaries keeps iterates strictly interior along the smooth central path in <span class="math">O(&radic;n log 1/&epsilon;)</span> Newton steps.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Each Newton step solves a linear system A D^2 A^T dy = r, not an LP.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Each Newton step solves a linear system A D² A^T dy = r, not an LP.">
                   <span class="opt-letter">D</span> It eliminates all equality constraints <span class="math">Ax = b</span> completely.
                 </button>
               </div>

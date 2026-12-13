@@ -274,7 +274,7 @@
             </div>
           </div>
           <aside class="notes">
-            Although QFT uses O(n^2) gates vs. O(n 2^n) for classical FFT, Holevo's bound forbids reading all 2^n amplitudes; QFT only reveals periodic peaks upon measurement.
+            Although QFT uses O(n<sup>2</sup>) gates vs. O(n 2<sup>n</sup>) for classical FFT, Holevo's bound forbids reading all 2<sup>n</sup> amplitudes; QFT only reveals periodic peaks upon measurement.
           </aside>
         </section>
 
@@ -314,14 +314,14 @@
                   <rect x="25" y="54" width="145" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
                   <text x="97" y="72" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">1. Hadamard + U_a</text>
                   <text x="97" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">|x&rang;|a^x mod N&rang;</text>
-                  <text x="97" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="8">O((log N)^3) gates</text>
+                  <text x="97" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="8">O((log N)³) gates</text>
 
                   <line x1="170" y1="83" x2="195" y2="83" stroke="var(--accent-amber)" stroke-width="2" />
                   <polygon points="191,79 199,83 191,87" fill="var(--accent-amber)" />
 
                   <rect x="199" y="54" width="145" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.5" />
-                  <text x="271" y="72" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">2. Measure y_0</text>
-                  <text x="271" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">Comb |x_0 + k r&rang;</text>
+                  <text x="271" y="72" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">2. Measure y₀</text>
+                  <text x="271" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="8.5">Comb |x₀ + k r&rang;</text>
                   <text x="271" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="8">Period r=4 (N=15, a=7)</text>
 
                   <line x1="344" y1="83" x2="369" y2="83" stroke="var(--accent-emerald)" stroke-width="2" />
@@ -499,7 +499,7 @@
             </div>
           </div>
           <aside class="notes">
-            Note that recent 2022 breakthroughs (Panteleev-Kalachev) constructed asymptotically good qLDPC codes with constant rate and linear distance, potentially reducing the O(d^2) surface code qubit overhead.
+            Note that recent 2022 breakthroughs (Panteleev-Kalachev) constructed asymptotically good qLDPC codes with constant rate and linear distance, potentially reducing the O(d<sup>2</sup>) surface code qubit overhead.
           </aside>
         </section>
 
@@ -571,7 +571,7 @@
             </div>
           </div>
           <aside class="notes">
-            Point out Aaronson-Ben-David-Kothari-Rao-Tal (2021) + Huang Sensitivity Theorem: for ALL total Boolean functions, deterministic query complexity D(f) is at most O(Q(f)^4). Exponential quantum query speedups require structured promise problems!
+            Point out Aaronson-Ben-David-Kothari-Rao-Tal (2021) + Huang Sensitivity Theorem: for ALL total Boolean functions, deterministic query complexity D(f) is at most O(Q(f)<sup>4</sup>). Exponential quantum query speedups require structured promise problems!
           </aside>
         </section>
 
@@ -663,9 +663,9 @@ def grover_4_states(target=3):
     """Exact 2-qubit Grover search (N=4, M=1): 1 step hits probability 1.0."""
     # Start in uniform superposition |s> = H^{x2}|00>
     state = [0.5, 0.5, 0.5, 0.5]
-    # 1. Phase oracle R_w flips sign of |target>
+    # 1. Phase oracle R_w flips sign of |target&gt;
     state[target] = -state[target]
-    # 2. Diffusion D = 2|s><s| - I reflects about mean amplitude
+    # 2. Diffusion D = 2|s&gt;&lt;s| - I reflects about mean amplitude
     mean = sum(state) / 4.0
     state = [2.0 * mean - amp for amp in state]
     probs = [round(a * a, 8) for a in state]

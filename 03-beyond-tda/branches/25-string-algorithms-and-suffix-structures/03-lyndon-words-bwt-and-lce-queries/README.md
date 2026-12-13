@@ -102,7 +102,7 @@ On `"abacabadabacaba"` ($n = 15$):
 | $w_1 \ge_{\text{lex}} \cdots \ge_{\text{lex}} w_k$ | Unique Chen–Fox–Lyndon factorization of $S \in \Sigma^+$ into non-increasing Lyndon words. |
 | $\operatorname{rot}_k(S)$ | Cyclic rotation $S[k..n-1] + S[0..k-1]$. |
 | $M$, $F$, $L = \text{BWT}(S)$ | $n \times n$ matrix of lexicographically sorted cyclic rotations, its first column $F$, and last column $L$. |
-| $\text{LF}(r)$ | $C[L[r]] + |\{0 \le t < r : L[t] = L[r]\}|$. |
+| $\text{LF}(r)$ | $C[L[r]] + \lvert \{0 \le t < r : L[t] = L[r]\} \rvert$. |
 | $\operatorname{LCA}_T(u, v)$ | Lowest Common Ancestor of nodes $u, v$ in rooted tree $T$. |
 | $\operatorname{LCE}(i, j)$ | $\min\{\text{LCP}[k] : \min(\text{rank}[i], \text{rank}[j]) + 1 \le k \le \max(\text{rank}[i], \text{rank}[j])\}$ (for $i \neq j$). |
 

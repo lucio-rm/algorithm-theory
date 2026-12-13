@@ -3,7 +3,8 @@
 **Repository**: `theory-of-algorithms`  
 **Standard**: AGENTS.md Rules 4 & 10 (Verified Deployments, Concrete Systems, SLAs, Hardware Constraints, and Systems Engineering Roles)  
 **Monograph Status**: Publication-Grade Industrial Systems Dossier  
-**Author**: Industrial Systems Researcher Agent
+**Last Updated**: December 13, 2026  
+**Epistemic Scope Note (`AGENTS.md` Rule 10)**: Entries below separate documented open-source/published systems mechanisms from theoretical algorithmic parallels; production proprietary systems (e.g., commercial EDA routers, WAN traffic controllers, cloud caches, and vector indices) frequently combine heuristic/engineering relaxations with the theoretical paradigms studied in Stage 02 rather than running unadapted textbook FPT or worst-case algorithms verbatim.
 
 ---
 
@@ -44,7 +45,7 @@ The table below summarizes how the eleven Stage 02 Advanced TDA paradigms map in
 ### 1.2 Nexus Divergence & Theoretical Foundations
 - **Foundational Divergence**: In polynomial-time reductions, an algorithm is discarded if the worst-case instances require superpolynomial time. However, real-world structural graphs (integrated circuit netlists, gene regulatory pathways, software dependency graphs) rarely resemble worst-case dense expander graphs.
 - **Mathematical Formulations**:
-  - A *Tree Decomposition* of graph $G = (V, E)$ is a pair $(T, \{X_t\}_{t \in V(T)})$, where $T$ is a tree and each node $t \in V(T)$ is associated with a bag $X_t \subseteq V(V)$ satisfying:
+  - A *Tree Decomposition* of graph $G = (V, E)$ is a pair $(T, \{X_t\}_{t \in V(T)})$, where $T$ is a tree and each node $t \in V(T)$ is associated with a bag $X_t \subseteq V(G)$ satisfying:
     1. $\bigcup_{t \in V(T)} X_t = V$.
     2. For every edge $(u, v) \in E$, there exists $t \in V(T)$ such that $\{u, v\} \subseteq X_t$.
     3. For any $v \in V$, the set of nodes $\{t \in V(T) \mid v \in X_t\}$ forms a connected subtree of $T$.
@@ -87,8 +88,8 @@ The table below summarizes how the eleven Stage 02 Advanced TDA paradigms map in
 - Working knowledge of hardware netlist standards (LEF/DEF, Verilog) and genomics formats (VCF, BAM).
 
 ### 1.7 Practical Portfolio Project Mapping
-- **Project**: "PACE-Compliant Minimal Tree Decomposition & Junction Tree Exact Inference Engine".
-- **Implementation**: Python 3.12 utilizing NetworkX, NumPy, and bit-vector manipulation.
+- **Project**: "PACE-Compliant Minimal Tree Decomposition & Junction Tree Exact Inference Engine" *(conceptual extension idea — see [`docs/projects-catalog.md`](projects-catalog.md) for the 11 implemented pure-Python 3.10+ stdlib capstones in `workspace/projects/`)*.
+- **Implementation**: Pure Python 3.10+ standard library (zero external dependencies, consistent with repository policy).
 - **Deliverables**: Minimum fill-in heuristic, tree decomposition tree generator, and junction tree message-passing belief propagation engine for probabilistic pedigree analysis, evaluated against standard PACE benchmark graph instances.
 
 ---

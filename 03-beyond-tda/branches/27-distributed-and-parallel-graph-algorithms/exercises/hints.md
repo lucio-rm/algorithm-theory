@@ -8,7 +8,7 @@
 ## Hint 1: Cole–Vishkin Bit Compression Trace on an Oriented Cycle <a id="hint-1"></a>
 - **Tier 1 (Conceptual)**: Compare each node $v_i$'s binary ID bit-by-bit starting from bit $0$ (LSB) against its predecessor $v_{i-1}$ until the first mismatch $k_i$.
 - **Tier 2 (Structural)**: Record $c'_i = 2 k_i + (c_i)_{k_i}$, which packs both the differing bit position $k_i$ and node $v_i$'s bit value at position $k_i$.
-- **Tier 3 (Analytical)**: Check $(211)_{10} = 11010011_2$ vs. $(128)_{10} = 10000000_2$ (differ at bit $0 \implies k_0=0$, bit $=1 \implies c'_0=1$), and note $(45)_{10} = 00101101_2$ vs. $(179)_{10} = 10110011_2$ match at bit $0$ (`1=1`) and differ at bit $1$ (`0 != 1`, so $c'_3 = 2(1)+0 = 2$).
+- **Tier 3 (Analytical)**: Convert each decimal ID to $8$-bit binary and scan from the least-significant bit upward until the first mismatch index $k_i$ against the predecessor; verify that every adjacent pair on the 5-node ring receives distinct $2k_i + (c_i)_{k_i}$ values after one round.
 - **Links**: [Problem 1](./problems.md#problem-1) | [Solution 1](./solutions.md#solution-1)
 
 ---
@@ -65,7 +65,7 @@
 - **Tier 1 (Conceptual)**: Even though $k$ BFS searches share the same graph, each node only needs to inform neighbors *once* per BFS source ID $s_j$.
 - **Tier 2 (Structural)**: Sort queued BFS tokens at each node by source ID $j \in \{1, \dots, k\}$ (smallest ID first) and forward at most $1$ token per edge per round.
 - **Tier 3 (Analytical)**: Prove by induction on $d + j$: wave $1$ experiences zero congestion and finishes distance $d$ at round $d$; wave $j$ can be delayed at most $1$ round per earlier wave $1, \dots, j-1$, reaching distance $d$ by round $d + j - 1 \le D + k$!
-- **Links**: [Problem 8](./hints.md#hint-8) | [Solution 8](./solutions.md#solution-8)
+- **Links**: [Problem 8](./problems.md#problem-8) | [Solution 8](./solutions.md#solution-8)
 
 ---
 

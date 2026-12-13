@@ -129,7 +129,7 @@
             </div>
           </div>
           <aside class="notes">
-            Connect Figure 22.1 back to Branch 02 (Algorithmic Game Theory): without congestion shadow prices, decentralized users equate raw link latencies l_1(x_1) = l_2(x_2) and overload the elastic link. Kelly's NUM framework adds Lagrange dual shadow prices (ECN/delay marks) that steer decentralized senders directly to the global optimum!
+            Connect Figure 22.1 back to Branch 02 (Algorithmic Game Theory): without congestion shadow prices, decentralized users equate raw link latencies l<sub>1</sub>(x<sub>1</sub>) = l<sub>2</sub>(x<sub>2</sub>) and overload the elastic link. Kelly's NUM framework adds Lagrange dual shadow prices (ECN/delay marks) that steer decentralized senders directly to the global optimum!
           </aside>
         </section>
 
@@ -202,7 +202,7 @@
             </div>
           </div>
           <aside class="notes">
-            Look at the Kelly NUM table: under proportional fairness (sum ln x_r), the 2-hop flow x_0 consumes capacity on two bottlenecks and pays the sum of both link shadow prices mu_1 + mu_2 = 0.30, receiving exactly half the rate (3.33) of the 1-hop flows (6.67). In contrast, max-min fairness would give all three flows 5.0, wasting 3.33 units of total network throughput!
+            Look at the Kelly NUM table: under proportional fairness (sum ln x<sub>r</sub>), the 2-hop flow x<sub>0</sub> consumes capacity on two bottlenecks and pays the sum of both link shadow prices mu_1 + mu_2 = 0.30, receiving exactly half the rate (3.33) of the 1-hop flows (6.67). In contrast, max-min fairness would give all three flows 5.0, wasting 3.33 units of total network throughput!
           </aside>
         </section>
 
@@ -326,7 +326,7 @@
             </div>
           </div>
           <aside class="notes">
-            Figure 22.2 shows why Clos Fat-Trees replaced monolithic chassis switches in hyperscale datacenters: every pod has k/2 aggregation switches, each wired to k/2 distinct core switches, giving (k/2)^2 independent core paths between any pair of pods.
+            Figure 22.2 shows why Clos Fat-Trees replaced monolithic chassis switches in hyperscale datacenters: every pod has k/2 aggregation switches, each wired to k/2 distinct core switches, giving (k/2)<sup>2</sup> independent core paths between any pair of pods.
           </aside>
         </section>
 
@@ -670,7 +670,7 @@
               <div class="proof-box">
                 <div class="box-title"><span>Proof (Sufficiency &amp; Necessity)</span><span class="qed">&blacksquare;</span></div>
                 <ol style="font-size:0.83rem;">
-                  <li><strong>Sufficiency (&lArr;):</strong> When Dijkstra extracts <span class="math">u = arg min<sub>v &notin; S</sub> &sigma;[v]</span>, suppose another path <span class="math">P = (e<sub>1</sub>,&hellip;,e<sub>k</sub>)</span> leaving <span class="math">S</span> at <span class="math">w &notin; S</span> achieved <span class="math">s(P) &prec; &sigma;[u]</span>. By induction on the remaining suffix using <em>isotonicity</em> (<span class="math">&sigma;[u] &preceq; &sigma;[w]</span>) and <em>strict monotonicity</em> (<span class="math">&sigma;[w] &prec; e_k &oplus; &middot;s &oplus; &sigma;[w]</span>), we get <span class="math">&sigma;[u] &preceq; &sigma;[w] &prec; s(P)</span>, a contradiction!</li>
+                  <li><strong>Sufficiency (&lArr;):</strong> When Dijkstra extracts <span class="math">u = arg min<sub>v &notin; S</sub> &sigma;[v]</span>, suppose another path <span class="math">P = (e<sub>1</sub>,&hellip;,e<sub>k</sub>)</span> leaving <span class="math">S</span> at <span class="math">w &notin; S</span> achieved <span class="math">s(P) &prec; &sigma;[u]</span>. By induction on the remaining suffix using <em>isotonicity</em> (<span class="math">&sigma;[u] &preceq; &sigma;[w]</span>) and <em>strict monotonicity</em> (<span class="math">&sigma;[w] &prec; e<sub>k</sub> &oplus; &middot;s &oplus; &sigma;[w]</span>), we get <span class="math">&sigma;[u] &preceq; &sigma;[w] &prec; s(P)</span>, a contradiction!</li>
                   <li class="fragment"><strong>Necessity (&rArr;):</strong> If isotonicity fails, there exist <span class="math">&alpha; &prec; &beta;</span> and <span class="math">&ell;</span> with <span class="math">&ell; &oplus; &beta; &prec; &ell; &oplus; &alpha;</span>. Construct a 3-node graph <span class="math">s &rarr;<sub>&ell;</sub> u &#x21C9; d</span> with parallel <span class="math">u &rarr; d</span> paths of signatures <span class="math">&alpha;, &beta;</span>. Node <span class="math">u</span> selects <span class="math">&alpha;</span>, forcing hop-by-hop traffic from <span class="math">s</span> along suboptimal <span class="math">&ell; &oplus; &alpha;</span>.</li>
                 </ol>
               </div>
@@ -773,7 +773,7 @@
             </div>
           </div>
           <aside class="notes">
-            Contrast Valiant Load Balancing (2-competitive on symmetric full-mesh/Clos topologies, O(1) routing logic) against Racke Oblivious Routing (O(log n)-competitive on ANY arbitrary undirected graph G, matching the Omega(log n) grid lower bound).
+            Contrast Valiant Load Balancing (2-competitive on symmetric full-mesh/Clos topologies, O(1) routing logic) against Racke Oblivious Routing (O(log n)-competitive on ANY arbitrary undirected graph G, matching the &Omega;(log n) grid lower bound).
           </aside>
         </section>
 
@@ -883,7 +883,7 @@
             </div>
           </div>
           <aside class="notes">
-            Inspect the 20-line Kelly NUM solver on the left: each sender r only reads its own scalar route price q_r (the sum of ECN/delay marks along its path), and each link e only compares its aggregate arrival rate y_e against its capacity c_e. Yet by Theorem 22.2, the coupled system converges to exact global KKT optimality!
+            Inspect the 20-line Kelly NUM solver on the left: each sender r only reads its own scalar route price q<sub>r</sub> (the sum of ECN/delay marks along its path), and each link e only compares its aggregate arrival rate y_e against its capacity c_e. Yet by Theorem 22.2, the coupled system converges to exact global KKT optimality!
           </aside>
         </section>
 
@@ -968,7 +968,7 @@
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Under proportional fairness, multi-hop flows that traverse multiple congested bottlenecks pay the sum of link shadow prices and receive proportionally smaller rate.">
                   <span class="opt-letter">A</span> Every flow receives the exact same rate regardless of how many congested links it traverses.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Stationarity of the Lagrangian gives U_r prime(x_r*) = w_r / x_r* = sum_{e in r} mu_e* = q_r*, so x_r* = w_r / q_r* is inversely proportional to the total route shadow price.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Stationarity of the Lagrangian gives U_r prime(x_r*) = w_r / x_r* = sum_(e in r) mu_e* = q_r*, so x_r* = w_r / q_r* is inversely proportional to the total route shadow price.">
                   <span class="opt-letter">B</span> <span class="math">x<sub>r</sub><sup>*</sup> = w<sub>r</sub> / (&sum;<sub>e &isin; r</sub> &mu;<sub>e</sub><sup>*</sup>)</span>: flow rate is inversely proportional to the sum of bottleneck shadow prices along its path.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shadow prices mu_e* are non-negative and zero on uncongested links by KKT complementary slackness.">
@@ -997,7 +997,7 @@
             </div>
           </div>
           <aside class="notes">
-            Verify that learners can explain why a single spanning tree fails on a cycle (Omega(n) stretch on the missing edge) whereas a convex combination of FRT trees averages out the cut distortion to O(log n).
+            Verify that learners can explain why a single spanning tree fails on a cycle (&Omega;(n) stretch on the missing edge) whereas a convex combination of FRT trees averages out the cut distortion to O(log n).
           </aside>
         </section>
 
@@ -1054,7 +1054,7 @@
                 <div class="box-title"><span>Level 5 &amp; Level 6 Open Research Challenges</span></div>
                 <ul style="font-size:0.84rem;">
                   <li><strong>Frontier 1 &mdash; Heterogeneous Congestion-Control Equilibria (BBR vs. CUBIC/DCTCP):</strong> When delay/model-based flows (BBRv1/v3) share bottleneck queues with loss-based (CUBIC) or ECN-based flows under heterogeneous RTTs, the combined dynamical system ceases to have a symmetric Kelly Lyapunov function. Characterizing global stability and Nash/Wardrop fairness guarantees across shallow and deep buffers remains a flagship SIGCOMM/NSDI research frontier.</li>
-                  <li><strong>Frontier 2 &mdash; Nearly-Linear <span class="math">O(m^{1+o(1)})</span> Dynamic Oblivious Routing &amp; AI Collective Scheduling:</strong> Coupling Chen et al. (2022) almost-linear <span class="math">&#x2113;<sub>1</sub></span>-IPM flow solvers with hardware-offloaded oblivious packet spraying for ultra-low-latency GPU AllReduce collectives.</li>
+                  <li><strong>Frontier 2 &mdash; Nearly-Linear <span class="math">O(m<sup>1+o(1)</sup>)</span> Dynamic Oblivious Routing &amp; AI Collective Scheduling:</strong> Coupling Chen et al. (2022) almost-linear <span class="math">&#x2113;<sub>1</sub></span>-IPM flow solvers with hardware-offloaded oblivious packet spraying for ultra-low-latency GPU AllReduce collectives.</li>
                 </ul>
               </div>
             </div>

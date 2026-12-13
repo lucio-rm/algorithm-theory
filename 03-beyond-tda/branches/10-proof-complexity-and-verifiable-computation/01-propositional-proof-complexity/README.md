@@ -20,7 +20,7 @@ Beyond pure complexity theory, proof complexity directly explains modern SAT sol
 | :--- | :--- |
 | $F = C_1 \land \dots \land C_m$ | Unsatisfiable $k$-CNF formula over Boolean variables $x_1, \dots, x_n$. |
 | $w(C),\, w(F)$ | Width of clause $C$ (number of literals) and initial width $w(F) = \max_i w(C_i)$. |
-| $\pi = (D_1, \dots, D_S = \bot)$ | Resolution refutation of size $S = |\pi|$ deriving the empty clause $\bot$ via $\frac{A \lor x \;\; B \lor \neg x}{A \lor B}$. |
+| $\pi = (D_1, \dots, D_S = \bot)$ | Resolution refutation of size $S = \lvert \pi \rvert$ deriving the empty clause $\bot$ via $\frac{A \lor x \;\; B \lor \neg x}{A \lor B}$. |
 | $w(F \vdash \bot)$ | Minimum width $\max_{D \in \pi} w(D)$ achievable by any Resolution refutation $\pi$ of $F$. |
 | $\text{PHP}_n^{n+1}$ | Pigeonhole Principle CNF asserting $n+1$ pigeons map injectively into $n$ holes ($n(n+1)$ variables $p_{i,j}$). |
 | $\text{CP}, \text{PC}, \text{NS}$ | Cutting Planes (integer linear inequalities), Polynomial Calculus, and Nullstellensatz proof systems. |

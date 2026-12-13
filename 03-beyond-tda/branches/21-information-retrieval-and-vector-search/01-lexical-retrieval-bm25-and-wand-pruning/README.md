@@ -22,8 +22,8 @@ Keyword search engines serve top-$k$ documents over corpora of $N \sim 10^{9}$ d
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $\mathcal{D} = \{d_0, \dots, d_{N-1}\}$ | Corpus of $N$ tokenized documents with lengths $|d_i| \in \mathbb{Z}_{\ge 0}$ and mean length $\operatorname{avgdl} = \frac{1}{N}\sum_{i=0}^{N-1} |d_i|$. |
-| $\operatorname{tf}(t, d)$, $\operatorname{df}(t)$ | Term frequency of $t$ in document $d$; document frequency $|\{d \in \mathcal{D} : \operatorname{tf}(t, d) > 0\}|$. |
+| $\mathcal{D} = \{d_0, \dots, d_{N-1}\}$ | Corpus of $N$ tokenized documents with lengths $\lvert d_i \rvert \in \mathbb{Z}_{\ge 0}$ and mean length $\operatorname{avgdl} = \frac{1}{N}\sum_{i=0}^{N-1} \lvert d_i \rvert$. |
+| $\operatorname{tf}(t, d)$, $\operatorname{df}(t)$ | Term frequency of $t$ in document $d$; document frequency $\lvert \{d \in \mathcal{D} : \operatorname{tf}(t, d) > 0\} \rvert$. |
 | $k_1 \ge 0,\; b \in [0, 1]$ | BM25 term-saturation slope ($k_1 \approx 1.2$) and length-normalization interpolation weight ($b \approx 0.75$). |
 | $s(t, d) \ge 0$ | Non-negative additive score contribution of term $t$ to document $d$. |
 | $U_t = \max_{d \in \mathcal{L}(t)} s(t, d)$ | Global term upper bound for posting list $\mathcal{L}(t)$. |
@@ -87,9 +87,9 @@ Suppose top-$1$ threshold is already $\theta = 2.0$, and three query terms have 
 
 | Method | Time Per Query | Auxiliary Space | Exactness | Bottleneck Mechanism |
 | :--- | :--- | :--- | :--- | :--- |
-| **Exhaustive TAAT / DAAT** | $\Theta\!\left(\sum_{t \in Q} |\mathcal{L}(t)|\right)$ | $O(N)$ (TAAT) or $O(|Q| + k)$ (DAAT) | Exact | Decodes all postings of high-$\operatorname{df}$ terms |
-| **WAND (Broder et al. 2003)** | $O\!\left(\sum_{t \in Q} \text{visited}(t) \log |Q|\right)$ | $O(|Q| + k)$ | Exact | Global outlier $U_t$ inflates pivot frequency |
-| **Block-Max WAND (Ding & Suel 2011)** | Sublinear in $\sum |\mathcal{L}(t)|$; skips blocks in $O(1)$ per block | $O(|Q| + k + \sum |\mathcal{L}(t)|/B)$ metadata | Exact | Block size $B \in [64, 128]$ trades metadata vs skip granularity |
+| **Exhaustive TAAT / DAAT** | $\Theta\!\left(\sum_{t \in Q} \lvert \mathcal{L}(t) \rvert\right)$ | $O(N)$ (TAAT) or $O(\lvert Q \rvert + k)$ (DAAT) | Exact | Decodes all postings of high-$\operatorname{df}$ terms |
+| **WAND (Broder et al. 2003)** | $O\!\left(\sum_{t \in Q} \text{visited}(t) \log \lvert Q \rvert\right)$ | $O(\lvert Q \rvert + k)$ | Exact | Global outlier $U_t$ inflates pivot frequency |
+| **Block-Max WAND (Ding & Suel 2011)** | Sublinear in $\sum \lvert \mathcal{L}(t) \rvert$; skips blocks in $O(1)$ per block | $O(\lvert Q \rvert + k + \sum \lvert \mathcal{L}(t) \rvert/B)$ metadata | Exact | Block size $B \in [64, 128]$ trades metadata vs skip granularity |
 
 ---
 

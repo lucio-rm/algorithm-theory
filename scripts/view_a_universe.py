@@ -358,7 +358,7 @@ VIEW_A_HTML = r"""
             <div class="ygg-depth-pills" id="ygg-depth-pills">
               <button class="ygg-depth-btn active" data-depth="overview" onclick="setUniverseDepth('overview')">Overview</button>
               <button class="ygg-depth-btn" data-depth="intermediate" onclick="setUniverseDepth('intermediate')">+ Monographs</button>
-              <button class="ygg-depth-btn" data-depth="full" onclick="setUniverseDepth('full')">Full (145)</button>
+              <button class="ygg-depth-btn" data-depth="full" onclick="setUniverseDepth('full')">Full (153)</button>
               <button class="ygg-depth-btn" data-depth="subtree" onclick="setUniverseDepth('subtree')">Subtree Focus</button>
             </div>
           </div>
@@ -481,7 +481,8 @@ VIEW_A_JS = r"""
       '03-rnla': '01-rand', '03-dbtheory': '01-dyc', '03-robotics': '01-bt',
       '03-compbio': '01-dp', '03-or': '01-lp',
       '03-compilers': '01-lp', '03-ir': '02-embeddings', '03-networks': '01-flows',
-      '03-scicomp': '03-rnla', '03-parallel': '00-sorting', '03-strings': '02-fine-grained'
+      '03-scicomp': '03-rnla', '03-parallel': '00-sorting', '03-strings': '02-fine-grained',
+      '03-algcomp': '01-dyc', '03-distgraph': '01-flows'
     };
 
     function getTreeParentId(nodeId) {
@@ -751,9 +752,12 @@ VIEW_A_JS = r"""
       const svg = document.getElementById('macro-universe-svg');
       if (!svg) return;
       const vb = svg.viewBox.baseVal;
-      if (!vb || vb.width <= 0) return;
-      const nw = Math.max(260, Math.min(28000, vb.width * factor));
-      const nh = Math.max(160, Math.min(18000, vb.height * factor));
+      if (!vb || vb.width <= 0 || vb.height <= 0) return;
+      const minScale = Math.max(260 / vb.width, 160 / vb.height);
+      const maxScale = Math.min(28000 / vb.width, 18000 / vb.height);
+      const scale = Math.max(minScale, Math.min(maxScale, factor));
+      const nw = vb.width * scale;
+      const nh = vb.height * scale;
       vb.x += (vb.width - nw) / 2;
       vb.y += (vb.height - nh) / 2;
       vb.width = nw;
@@ -780,9 +784,10 @@ VIEW_A_JS = r"""
 
       const readout = document.getElementById('ygg-hud-readout');
       if (readout) {
+        const totalNodes = STUDY_PATH_DATA.nodes.length;
         const zoomPct = Math.round((b.width / Math.max(1, vb.width)) * 100);
-        const modeName = yggDepthMode === 'subtree' ? 'Subtree Focus' : (yggDepthMode === 'full' ? 'Full 145 Nodes' : (yggDepthMode === 'intermediate' ? 'Intermediate' : 'Overview'));
-        readout.textContent = `${modeName} · ${yggCurrentPlaced.length}/145 nodes · ${zoomPct}%`;
+        const modeName = yggDepthMode === 'subtree' ? 'Subtree Focus' : (yggDepthMode === 'full' ? `Full ${totalNodes} Nodes` : (yggDepthMode === 'intermediate' ? 'Intermediate' : 'Overview'));
+        readout.textContent = `${modeName} · ${yggCurrentPlaced.length}/${totalNodes} nodes · ${zoomPct}%`;
       }
     }
 
@@ -878,7 +883,7 @@ VIEW_A_JS = r"""
       const nodes = STUDY_PATH_DATA.nodes;
       if (yggDepthMode === 'full') {
         // Full 146-node Buchheim tree across all stages
-        const rootFake = { id: 'ygg-root', code: 'CANON', title: 'Yggdrasil: Algorithmic Universe (145 Nodes)', stage: '00-prerequisites' };
+        const rootFake = { id: 'ygg-root', code: 'CANON', title: `Yggdrasil: Algorithmic Universe (${STUDY_PATH_DATA.nodes.length} Nodes)`, stage: '00-prerequisites' };
         const root = new YggdrasilLayoutNode(rootFake, 340, 88, 0);
         const lMap = { 'ygg-root': root };
 

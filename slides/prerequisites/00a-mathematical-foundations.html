@@ -205,7 +205,7 @@
                 <text x="380" y="42" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">&Theta;(n&sup2;)</text>
 
                 <path d="M 56 226 Q 170 215 210 28" fill="none" stroke="var(--accent-rose)" stroke-width="2.5" stroke-dasharray="5,3" />
-                <text x="220" y="42" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">2^n (Intractable)</text>
+                <text x="220" y="42" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">2ⁿ (Intractable)</text>
               </svg>
               <div class="diagram-caption">Figure 00A.2: Strict separation between polylogarithmic, linear, linearithmic, quadratic, and exponential growth.</div>
             </div>
@@ -362,7 +362,7 @@
                 <rect x="472" y="34" width="12" height="192" fill="rgba(244,63,94,0.35)" stroke="var(--accent-rose)" />
 
                 <text x="155" y="80" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">&Phi; grows +2 per normal push</text>
-                <text x="260" y="60" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Copy spike c_i = C+1 paid by &Delta;&Phi; = -C!</text>
+                <text x="260" y="60" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Copy spike cᵢ = C+1 paid by &Delta;&Phi; = -C!</text>
                 <text x="165" y="212" fill="var(--accent-primary)" font-size="9">c&#x0302;_i = 1 + 2 = 3 (always O(1)!)</text>
               </svg>
               <div class="diagram-caption">Figure 00A.4: Potential &Phi; accumulates stored credit during cheap pushes and discharges exactly at resize spikes.</div>
@@ -421,7 +421,7 @@
             </div>
           </div>
           <aside class="notes">
-            Chernoff bounds allow randomized algorithms to succeed with high probability (w.h.p. &ge; 1 - 1/n^c) so union bounds over polynomial events still yield vanishing failure.
+            Chernoff bounds allow randomized algorithms to succeed with high probability (w.h.p. &ge; 1 - 1/n<sup>c</sup>) so union bounds over polynomial events still yield vanishing failure.
           </aside>
         </section>
 
@@ -556,13 +556,13 @@ print("Amortized max:", max_c, "Total actual:", tot)</code></pre>
                 <strong>Q1:</strong> What is the tight asymptotic solution to T(n) = 4 T(n/2) + n<sup>2</sup> log n?
               </div>
               <div class="quiz-options" style="grid-template-columns:1fr;">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. n^2 log n is NOT Theta(n^2); it has k=1 log factor at the critical exponent c_crit = log_2(4) = 2.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. n² log n is NOT Theta(n²); it has k=1 log factor at the critical exponent c_crit = log_2(4) = 2.">
                   <span class="opt-letter">A</span> &Theta;(n<sup>2</sup> log n)
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Here c_crit = log_2(4) = 2, so f(n) = n^2 log^1 n matches extended Master Theorem Case 2, adding one log factor: Theta(n^2 log^2 n).">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Here c_crit = log_2(4) = 2, so f(n) = n² log¹ n matches extended Master Theorem Case 2, adding one log factor: Theta(n² log² n).">
                   <span class="opt-letter">B</span> &Theta;(n<sup>2</sup> log<sup>2</sup> n)
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. There are log n levels and each level sums to n^2 log(n/2^i), not polynomial n^3.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. There are log n levels and each level sums to n² log(n/2^i), not polynomial n³.">
                   <span class="opt-letter">C</span> &Theta;(n<sup>3</sup>)
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Case 1 requires f(n) = O(n^(2-epsilon)), which fails here.">
@@ -580,13 +580,13 @@ print("Amortized max:", max_c, "Total actual:", tot)</code></pre>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Allocation overhead is O(1) per resize; the copy loop of size k is what dominates.">
                   <span class="opt-letter">A</span> Memory allocators take &Omega;(n) per call
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Copying 100 + 200 + ... + n elements sums to Theta(n^2), so n insertions average Theta(n) per push!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Copying 100 + 200 + ... + n elements sums to Theta(n²), so n insertions average Theta(n) per push!">
                   <span class="opt-letter">B</span> Copy costs sum arithmetically to &Theta;(n<sup>2</sup>) = &Theta;(n) amortized
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Logarithmic sums arise only under multiplicative resizing.">
                   <span class="opt-letter">C</span> It takes &Theta;(log n) amortized per push
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Amortized cost is Theta(n), not Theta(n^2).">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Amortized cost is Theta(n), not Theta(n²).">
                   <span class="opt-letter">D</span> It takes &Theta;(n<sup>2</sup>) amortized per push
                 </button>
               </div>
@@ -615,7 +615,7 @@ print("Amortized max:", max_c, "Total actual:", tot)</code></pre>
             </div>
           </div>
           <aside class="notes">
-            Review why Case 2 extends to log^k n and why linearity of expectation works cleanly even on strongly dependent graph/permutation indicators.
+            Review why Case 2 extends to log<sup>k</sup> n and why linearity of expectation works cleanly even on strongly dependent graph/permutation indicators.
           </aside>
         </section>
 

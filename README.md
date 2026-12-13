@@ -51,13 +51,14 @@ flowchart TD
         A11["02.11 Fine-Grained Complexity (3SUM, APSP, SETH)"]
     end
 
-    subgraph S3["Stage 03: The Algorithmic Multiverse (25 Disciplinary Branches, 76 Sub-Branches)"]
+    subgraph S3["Stage 03: The Algorithmic Multiverse (27 Disciplinary Branches, 82 Sub-Branches, 9 Monographs)"]
         B1["03.01–03.05 Markets, Games, Consensus, Quantum & Continuous Opt"]
         B2["03.06–03.10 Verification, Lattice Crypto, Info Theory, Geom/TDA & Proofs"]
         B3["03.11–03.15 Stat Phys, Evolutionary Search, RL, Logic & RandNLA"]
         B4["03.16–03.20 WCOJ Databases, Robotics, Genomics, OR & Compilers"]
         B5["03.21–03.25 Vector Search, Routing Algebras, PDE/FMM, Parallel & Strings"]
-        B6["03.26 Connected Monographs (Spectral, Lattices, Privacy, Conformal, Bandits)"]
+        B6["03.26–03.27 Algebraic Complexity/Tensor Rank & Distributed/MPC Graphs"]
+        B7["03.OF.1–03.OF.9 Connected Monographs (Persistence, Privacy, Conformal, IRL, Lattices, OCO, Spectral, Bandits, Tropical)"]
     end
 
     subgraph S4["Stage 04: Scientific Research Frontier"]
@@ -82,25 +83,26 @@ The repository is organized into five progressive pedagogical stages, accompanie
 
 ```text
 theory-of-algorithms/
-├── index.html                     # Offline interactive root dashboard (Multiverse Universe + Study Path + Timeline)
-├── README.md                      # Primary repository documentation
-├── state.md                       # Current execution state and milestones
+├── index.html                     # Offline interactive root dashboard (View A Yggdrasil + View B 8-Week Roadmap + View C Timeline)
+├── README.md                      # Primary repository onboarding and inventory documentation
+├── state.md                       # Current factual project state and verification summary
+├── roadmap.md                     # Long-term workstreams, milestones, and completion criteria
 │
 ├── workspace/                     # Dedicated Personal Student Lab & Learning Environment
 │   ├── README.md                  # Student onboarding and workflow guide
-│   ├── my-solutions/              # Personal markdown notebooks across Stages 00–03 (50 modules)
+│   ├── my-solutions/              # Personal markdown notebooks across Stages 00–03 (52 modules)
 │   ├── notes-and-questions/       # Question logs, intuition journal, and exam cheatsheets
-│   ├── projects/                  # 11 cumulative integrative capstone projects (01–11)
+│   ├── projects/                  # 11 cumulative integrative capstone projects (01–11; 01–03 core 20h two-month subset)
 │   └── sandbox/                   # Python laboratory (sandbox.py, test_my_solutions.py)
 │
-├── 00-prerequisites/             # Stage 00: Foundations & Undergraduate Prerequisites
+├── 00-prerequisites/             # Stage 00: Foundations & Undergraduate Prerequisites (5 nodes)
 │   ├── mathematical-foundations/  # Induction, recurrence relations, Master/Akra-Bazzi theorems
 │   ├── data-structures/           # Balanced BSTs, Hash tables, Heaps, Disjoint Sets
 │   ├── graph-foundations/         # Traversal, shortest paths, MST, topological sort, SCC
 │   ├── elementary-algorithms/     # Divide-and-conquer sorting, linear selection, binary search
 │   └── diagnostic-exercises/      # Self-evaluation diagnostic assessments
 │
-├── 01-core-tda/                   # Stage 01: Core Theory of Algorithms (The Sacred Timeline)
+├── 01-core-tda/                   # Stage 01: Core Theory of Algorithms (9 canonical pillars)
 │   ├── divide-and-conquer/        # Karatsuba, Strassen, Closest Pair, Median of Medians
 │   ├── greedy/                    # Exchange arguments, matroid basis, interval scheduling, Huffman
 │   ├── backtracking/              # State trees, pruning bounds, Branch and Bound, TSP
@@ -111,7 +113,7 @@ theory-of-algorithms/
 │   ├── approximation-algorithms/  # PTAS/FPTAS, metric TSP, LP rounding, primal-dual schema
 │   └── randomized-algorithms/     # Markov, Chebyshev, Chernoff bounds, Quicksort, Min-Cut
 │
-├── 02-advanced-tda/               # Stage 02: Advanced Algorithmic Paradigms
+├── 02-advanced-tda/               # Stage 02: Advanced Algorithmic Paradigms (11 nodes)
 │   ├── matroid-and-submodular-optimization/
 │   ├── parameterized-algorithms-and-treewidth/
 │   ├── convex-hierarchies-sdp-and-sos/
@@ -124,25 +126,29 @@ theory-of-algorithms/
 │   ├── metric-embeddings-bourgain-and-frt/
 │   └── fine-grained-complexity/
 │
-├── 03-beyond-tda/                 # Stage 03: The Algorithmic Multiverse (25 Branches, 76 Sub-Branches)
-│   ├── README.md                  # Stage 03 directory index spanning Branches 01–25 & monographs
+├── 03-beyond-tda/                 # Stage 03: The Algorithmic Multiverse (27 Branches, 82 Sub-Branches, 9 Monographs)
+│   ├── README.md                  # Stage 03 directory index spanning Branches 01–27 & 03.OF.1–03.OF.9 monographs
 │   ├── multiverse-algorithmic-branches.md # Master Multiverse architecture & Sacred Timeline map
-│   ├── branches/                  # 25 Graduate-to-PhD Branch Trees (01–25), exercises & Python engines
-│   └── other-fields/              # 9 specialized monographs (spectral graphs, lattices, privacy, bandits, etc.)
+│   ├── branches/                  # 27 Graduate-to-PhD Branch Trees (01–27), exercises, hints & Python engines
+│   └── other-fields/              # 9 specialized monographs (03.OF.1–03.OF.9: persistence, privacy, lattices, spectral, etc.)
 │
-├── 04-research-frontier/          # Stage 04: Research Frontier, Papers, and Doctoral Pathways
-│   ├── research-areas/            # 7 active TCS area dossiers (Flows, Catalytic Space, Quantum, HDX, etc.)
-│   ├── research-papers/           # 52 landmark papers analyzed with bidirectional links
-│   ├── open-problems/             # P vs NP, 2-to-2 Games, 3SUM, matrix multiplication $\omega$ bounds
-│   └── phd-pathways/              # Level 5 doctoral study sequences & thesis assignments
+├── 04-research-frontier/          # Stage 04: Research Frontier, Papers, and Doctoral Pathways (10 nodes)
+│   ├── research-areas/            # 7 active TCS area dossiers (Flows, Space, HDX, Online, Barriers, Quantum, Evo)
+│   ├── research-papers/           # 52 landmark papers analyzed with primary DOIs and replication notes
+│   ├── open-problems/             # 18 Level 6 Frontier Research Challenge dossiers
+│   └── phd-pathways/              # 18 Level 5 Doctoral Thesis replication assignments
 │
-├── slides/                        # Offline presentation system (69 standalone HTML lecture decks; 70 total HTML files)
+├── contacts/                      # Verified Academic Contact Directory (91 living researchers; zero guessed emails)
+│   ├── academic_contacts.md       # Branch-organized academic contact directory with outreach protocols
+│   └── academic_contacts.json     # Machine-readable verified contact dataset synchronized with 153-node branch IDs
+│
+├── slides/                        # Offline presentation system (71 standalone HTML lecture decks + template.html)
 │   ├── README.md                  # Master presentation index across Stages 00–04
-│   ├── shared/                    # Shared stylesheets, quiz engine, keyboard controller, and base template
+│   ├── shared/                    # Shared stylesheets, quiz engine, keyboard/touch controller, and base template
 │   ├── prerequisites/             # 5 decks for Stage 00 (consolidated + 00a–00d split modules)
 │   ├── core-tda/                  # 27 decks for Stage 01 (9 consolidated + 18 modular split decks)
 │   ├── advanced-tda/              # 9 decks for Stage 02 (survey + paradigm-specific decks)
-│   ├── beyond-tda/                # 25 standalone branch decks (01–25) covering every Stage 03 branch
+│   ├── beyond-tda/                # 27 standalone branch decks (01–27) covering every Stage 03 branch
 │   └── research-frontier/         # 3 Stage 04 frontier decks (breakthroughs, Millennium barriers, meta-complexity)
 │
 ├── python/                        # Reference standard-library algorithm implementations
@@ -154,33 +160,43 @@ theory-of-algorithms/
 │
 ├── data/                          # Structured JSON data stores (see data/README.md)
 │   ├── README.md                  # Dataset schema and validation documentation
-│   ├── references.json            # 325 authoritative bibliography records with active DOIs / URLs
+│   ├── references.json            # 357 authoritative bibliography records with verified DOIs / URLs
 │   ├── timeline.json              # 55 historical algorithmic milestones (c. 300 BCE–2026)
-│   └── study-path.json            # 145 curriculum DAG nodes, 484 typed edges & Master Journey metadata
+│   ├── study-path.json            # 153 curriculum DAG nodes, 523 typed edges (8 types) & Master Journey metadata
+│   └── two-month-roadmap.json     # 8-week (56-day) Two-Month Master Study Roadmap covering 153/153 nodes
 │
-├── docs/                          # Intellectual provenance, audits, and curriculum specifications (see docs/README.md)
+├── docs/                          # Intellectual provenance, audits, methodology, and roadmap guides
 │   ├── README.md                  # Full index of methodology, industrial, bibliography & audit documents
-│   ├── audit/legacy-mathematics.md # Mathematical refutation of 35+ legacy errors
+│   ├── two-month-master-roadmap.md # Printable companion to the 8-week (56-day) roadmap in View B
+│   ├── projects-catalog.md        # 11 multi-level projects catalog (117h total; 20h Two-Month Core Subset 01–03)
+│   ├── bibliography.md            # Master bibliography (357 records) with DOIs and cross-references
 │   ├── curriculum-map.md          # Complete prerequisite graph and topic sequencing
-│   ├── study-methodology.md       # Cognitive progression framework and level guide
-│   ├── official-course-material.md# Coverage analysis against official FIUBA websites
-│   ├── source-inventory.md        # Migration inventory of baseline files
-│   ├── open-decisions.md          # Architectural decisions log (OD-001 through OD-004)
-│   ├── bibliography.md            # Master bibliography (325 records) with DOIs and cross-references
-│   └── gaps.md                    # Gap identification and remediation report
+│   ├── study-methodology.md       # Cognitive progression framework and level guide (Levels 0–6)
+│   ├── industry-applications.md   # Documented real-world industrial engineering applications
+│   ├── audit/                     # Release quality, mathematical syntax, lecture readiness & E2E browser audits
+│   └── ...                        # Official course material, source inventory, open decisions & gap logs
 │
-├── tests/                         # Automated test suites (see tests/README.md)
+├── tests/                         # Automated unittest suites (see tests/README.md)
 │   ├── README.md                  # Test suite index and verification invocation guide
 │   ├── test_all_algorithms.py     # Master end-to-end Python syntax, Stage 00–04 & exercise verification
-│   └── test_branches_20_25.py     # Stage 03 Branches 20–25 & Master Study Journey DAG test suite
-└── scripts/                       # Integrity verification, dashboard & archive tooling (see scripts/README.md)
+│   ├── test_branches_20_25.py     # Stage 03 Branches 20–25 & Master Study Journey DAG tests
+│   ├── test_branches_26_27.py     # Stage 03 Branches 26–27 (Algebraic Complexity & Distributed/MPC Graphs) tests
+│   └── test_final_release_readiness.py # Release gate assertions (math, HTML, 153-node DAG, 56-day roadmap)
+│
+├── history/                       # Append-only chronological mission reports (0001 through 0021)
+└── scripts/                       # Integrity verification, dashboard, roadmap & browser E2E tooling
     ├── README.md                  # Complete CLI guide for active tools & archived migration scripts
-    ├── build_yggdrasil_2.py       # Interactive dashboard generator for index.html
+    ├── build_two_month_roadmap.py # Generates data/two-month-roadmap.json & docs/two-month-master-roadmap.md
+    ├── build_yggdrasil_2.py       # Interactive dashboard generator for index.html (Views A, B & C)
     ├── validate_structure.py      # Structural, naming, link, and cleanliness auditor
-    ├── validate_html.py           # Presentation deck and dashboard validator
-    ├── validate_master_journey.py # 145-node Canonical Curriculum DAG & L5/L6 anchor validator
+    ├── validate_math_syntax.py    # Context-aware Markdown/HTML/JSON LaTeX & delimiter validator
+    ├── validate_html.py           # Presentation deck (71) and dashboard HTML/tag/link validator
+    ├── validate_master_journey.py # 153-node DAG, 56-day roadmap & L5/L6 anchor validator
+    ├── verify_yggdrasil_collisions.py # Buchheim-Jünger-Leipert 154-node AABB collision prover (>= 32px)
     ├── verify_all_exercises.py    # Universal exercise code-block verifier across Stages 00–03
-    └── archive/                   # 26 archived Milestone 01–14 one-off migration scripts
+    ├── sync_bib_and_ledger.py     # Bibliography and research ledger synchronization checker
+    ├── verify_browser_e2e.mjs     # Headless Chromium CDP end-to-end walkthrough & 71-deck DOM renderer check
+    └── archive/                   # Archived Milestone 01–14 one-off migration scripts
 ```
 
 ---
@@ -196,23 +212,22 @@ open index.html       # macOS
 start index.html      # Windows
 ```
 
-### Features
-1. **View A — The Algorithmic Timeline**:
-   - Spans from Turing’s 1936 *Universal Machine* to the 2026 Breakthroughs in Dynamic Flows and Fine-Grained Complexity.
-   - Filterable by era (Foundational, Golden Age, Complexity Revolution, Modern Frontier) and paradigm.
-   - Modal inspection reveals formal problem definitions, breakthrough theorems, mathematical formulations, and primary literature citations.
-2. **View B — The Master Study Journey & Topological DAG**:
-   - Interactive curriculum tracker covering 145 modular nodes and 484 typed relationships across Stages 00 through 04 (5 prerequisites, 9 core, 11 advanced, 25 Stage 03 branches with 76 sub-branches, 9 connected monographs, and 10 frontier topics).
-   - Live search, stage/track filtering, 6-state local mastery tracking, JSON backup export/import, and divergence-gate navigation.
-   - Direct clickable deep links to markdown theory documents, exercises, solutions, companion code, and slide decks.
-3. **View C — Yggdrasil Multi-Scale Tree & Telemetry**:
-   - Interactive pan/zoom hierarchical visualization of the full Algorithmic Universe with `localStorage`-persisted topic progress across the curriculum.
+### Features & How to Use Each View
+1. **View A — Yggdrasil Complete Algorithmic Universe (`#tab-overview`)**:
+   - Fullscreen-capable, aspect-ratio-safe zoom/pan Buchheim-Jünger-Leipert visualization of all **153 canonical nodes** (`154` tree placards including root) and **523 typed relationships** across **8 distinct edge types** (`PREREQUISITE_OF`, `SPECIALIZES_IN`, `GENERALIZES`, `HISTORICALLY_DERIVED_FROM`, `SHARES_MATHEMATICS_WITH`, `APPLIES_TO`, `INTERACTS_WITH`, `UNLOCKS`).
+   - Supports semantic zoom (Overview / Intermediate / Full 153 / Subtree Focus), expand/collapse, live search, breadcrumbs, minimap, and clickable inspector links to theory, exercises, solutions, Python engines, and HTML slide decks.
+2. **View B — The Two-Month Master Study Roadmap & 153-Node DAG (`#tab-roadmap`, Primary Learning Interface)**:
+   - Leads with the interactive **8-Week (56-Day) Two-Month Master Study Roadmap** (also printable at [`docs/two-month-master-roadmap.md`](docs/two-month-master-roadmap.md)) covering `153/153` nodes in strict topological prerequisite order.
+   - Features **4 realistic workload scenarios** (`3h/day = 168h`, `4h/day ★ Recommended Default = 224h`, `5h/day = 280h`, `6h/day = 336h`), **Catch-Up adaptive mode** (`All 56 Days`, `Core + Recommended`, `Mandatory Core Only`), **7 progress states** (`Not started`, `In progress`, `Studied`, `Practiced`, `Assessed`, `Mastered`, `Needs review`), **5 separated honest progress meters** (*Curriculum Exposure*, *Exercises Completed*, *Assessments Passed*, *Practical Implementations*, *Demonstrated Mastery* — opening a lecture never marks a topic as mastered), weekly readiness gates, Day 56 9-dimension final assessment, Weeks 9–24 continuation plan, and unified `localStorage` JSON Export/Import/Reset.
+   - Companion subtabs provide the 153-node interactive DAG, Common Foundational Trunk & 7 Divergence Gates, Parallel Tracks Matrix (`27` branches + `9` monographs), `12` Integration Milestones & `32` Checkpoints, and `18` Level 5 Thesis Assignments paired with `18` Level 6 Frontier Dossiers.
+3. **View C — Historical Algorithmic Timeline (`#tab-timeline`)**:
+   - Interactive chronology of **55 landmark milestones** from Euclid (*Elements*, c. 300 BCE) and Turing (1936) through 2022–2026 breakthroughs in almost-linear flows, shortest paths, catalytic space, and elastic hashing, filterable by era and paradigm.
 
 ---
 
 ## 4. Lecture Presentation Decks (`slides/`)
 
-The repository features 69 standalone lecture presentations across all five stages (see [`slides/README.md`](slides/README.md) for the complete catalog, including modular split decks and all 25 Stage 03 branch decks) built strictly in accessible, responsive offline HTML (zero `.pptx` dependencies). Highlights:
+The repository features **71 standalone offline HTML lecture presentations** across all five stages (see [`slides/README.md`](slides/README.md) for the complete catalog, including modular split decks and all **27 Stage 03 branch decks**) built strictly in accessible, responsive offline HTML5/CSS3/vanilla JS (zero `.pptx` or CDN dependencies). Highlights:
 
 | Stage | Path | Slide Count | Focus Topics |
 | :--- | :--- | :---: | :--- |
@@ -230,14 +245,18 @@ The repository features 69 standalone lecture presentations across all five stag
 | **Stage 03** | [`slides/beyond-tda/02-algorithmic-game-theory.html`](slides/beyond-tda/02-algorithmic-game-theory.html) | 11 | Nash Equilibria, PPAD, Smoothness & Price of Anarchy, Mechanisms |
 | **Stage 03** | [`slides/beyond-tda/08-information-theory-and-coding.html`](slides/beyond-tda/08-information-theory-and-coding.html) | 11 | Shannon Entropy, Pinsker Inequality, Polar & LDPC Codes, Fano Bounds |
 | **Stage 03** | [`slides/beyond-tda/14-computability-theory-and-mathematical-logic.html`](slides/beyond-tda/14-computability-theory-and-mathematical-logic.html) | 14 | Turing Undecidability, Rice Theorem, Parity Games, Curry–Howard |
-| **Stage 04** | [`slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html`](slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html) | 14 | Nearly-Linear Max-Flow ($m^{1+o(1)}$), Catalytic Space, Asymmetric Metric TSP |
+| **Stage 03** | [`slides/beyond-tda/26-algebraic-complexity-and-tensor-rank.html`](slides/beyond-tda/26-algebraic-complexity-and-tensor-rank.html) | 14 | Arithmetic Circuits, VP vs. VNP, Strassen/Bini Tensor Rank, PIT & GCT |
+| **Stage 03** | [`slides/beyond-tda/27-distributed-and-parallel-graph-algorithms.html`](slides/beyond-tda/27-distributed-and-parallel-graph-algorithms.html) | 14 | LOCAL Symmetry Breaking, Luby MIS, CONGEST MST & MPC Graph Exponentiation |
+| **Stage 04** | [`slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html`](slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html) | 14 | Almost-Linear Max-Flow ($m^{1+o(1)}$), Directed SSSP, Space Compression & Elastic Hashing |
 
-### Keyboard Controls in All Decks
-- `Right Arrow` / `Space`: Next slide / advance bullet point.
-- `Left Arrow`: Previous slide.
+### Keyboard & Navigation Controls in All Decks
+- `ArrowRight` / `Space` / `PageDown`: Next slide.
+- `ArrowLeft` / `PageUp`: Previous slide.
+- `Home` / `End`: Jump to first / last slide.
 - `F`: Toggle Fullscreen mode.
-- `T`: Toggle Table of Contents overlay.
-- `H`: Display keyboard shortcuts modal.
+- `N`: Toggle Speaker Notes panel.
+- `O`: Toggle Slide Overview grid.
+- Toolbar `[⌂ Dashboard]` button: Return directly to [`index.html`](index.html). Touch swipe left/right is supported on mobile viewports.
 
 ---
 
@@ -285,26 +304,16 @@ python3 python/benchmarks/triangular_pyramid_dp.py
 
 ---
 
-## 6. Pedagogical Exercise Framework: Standardized 15-Problem Distribution
+## 6. Pedagogical Exercise Framework & Practice Workflow
 
-Exercises in this repository strictly adhere to an audited 15-exercise standard across every foundational and core algorithmic module:
+Exercises across Stages 00–03 follow a progressive multi-level difficulty model (**15 graded problems per core and multiverse module**):
+- **Stages 00–01 (Foundations & Core TDA)**: 15 problems per topic spanning mechanical traces, implementations, structural variants, formal mathematical proofs, and frontier challenges (`problems.md` + `solutions.md`).
+- **Stages 02–03 (Advanced TDA & Multiverse Branches 01–27)**: 15 graded exercises per branch across Levels 0–6, separating **problem statements** (`exercises/problems.md`), **3-tier progressive hints** (`exercises/hints.md`, avoiding solution leaks), and **complete reference proofs/code** (`exercises/solutions.md`).
 
-```text
-Level 0: Direct Mechanical Application (1 exercise)
-         Plugging into formulas, step-by-step hand execution on small instances.
-Level 1: Standard Implementation (1 exercise)
-         Writing clean, unadorned reference algorithms matching formal specs.
-Level 2: Structural Variant (5 exercises)
-         Adapting invariants, data structures, or recurrence bounds to non-standard constraints.
-Level 4: Rigorous Mathematical Proof (5 exercises)
-         Exchange arguments, duality certificates, NP-completeness reductions, approximation ratios.
-Level 5: Research Frontier Challenge (3 exercises)
-         Open problems, lower bounds, state-of-the-art competitive ratios, doctoral frontier breakthroughs.
---------------------------------------------------------------------------------------------------
-Total:   EXACTLY 15 EXERCISES PER TOPIC (1 + 1 + 5 + 5 + 3 = 15; 0 Level 3, 0 Level 6)
-```
-
-Every single exercise is paired 1-to-1 with a complete, mathematically rigorous proof and implementation trace in `solutions.md`, backed by primary historical references in `fundamentals.md`.
+Recommended practice flow:
+1. Open the topic's `problems.md` from View B or the module directory.
+2. Draft your derivations, proofs, and code in your dedicated notebook inside [`workspace/my-solutions/`](workspace/my-solutions/README.md) (`52` notebooks covering Stages 00–03).
+3. Consult `hints.md` only if stuck; verify implementations with the module's companion Python engine before comparing against `solutions.md`.
 
 ### 6.1 Dedicated Student Workspace (`workspace/`)
 
@@ -344,33 +353,42 @@ Detailed refutations are archived in [`docs/audit/legacy-mathematics.md`](docs/a
 The repository includes automated integrity verification scripts in `scripts/` and `tests/`:
 
 ```bash
-# 1. Structural and link integrity verification (verifies 0 broken links and 0 forbidden terms)
-python3 scripts/validate_structure.py
+# 1. Structural and link integrity verification (0 broken links)
+python3 -B scripts/validate_structure.py
 
-# 2. HTML presentation and dashboard validation
-python3 scripts/validate_html.py
+# 2. Mathematical syntax & LaTeX delimiter verification across Markdown/HTML/JSON
+python3 -B scripts/validate_math_syntax.py
 
-# 3. Complete algorithmic syntax, Stage 00–04 & DAG unit test verification
-python3 -B -m unittest discover -s tests -v
+# 3. HTML presentation (71 decks) and dashboard validation
+python3 -B scripts/validate_html.py
 
-# 4. Canonical Master Study Journey DAG verification
+# 4. Canonical 153-node DAG, 56-day Two-Month Roadmap & L5/L6 anchor verification
 python3 -B scripts/validate_master_journey.py
 
-# 5. End-to-end execution of all algorithm companion scripts
-for f in 00-prerequisites/*/python/*.py 01-core-tda/*/python/*.py 02-advanced-tda/*/algorithm.py 03-beyond-tda/branches/*/*.py; do
-    python3 "$f" > /dev/null || echo "Failure in $f"
-done
+# 5. Yggdrasil Buchheim-Jünger-Leipert 154-node AABB non-overlap verification (>= 32px)
+python3 -B scripts/verify_yggdrasil_collisions.py
+
+# 6. Complete algorithmic, Stage 00–04, Branch 20–27 & release-readiness unit tests
+python3 -B -m unittest discover -s tests -v
+
+# 7. All 11 cumulative integrative capstone project test suites
+python3 -B workspace/projects/test_all_projects.py -v
+
+# 8. Universal exercise code-block & bibliography/ledger sync verification
+python3 -B scripts/verify_all_exercises.py && python3 -B scripts/sync_bib_and_ledger.py --check
+
+# 9. Headless Chromium browser E2E walkthrough (index.html across 3 viewports + all 71 decks)
+node scripts/verify_browser_e2e.mjs
 ```
 
 ---
 
-## 9. Master Bibliography, Coverage Matrix & Architecture
+## 9. Research Materials, Bibliography, Contacts & Audit Reports
 
-The repository contains an authoritative master bibliography cataloguing 325 landmark works across the history of computer science in [`docs/bibliography.md`](docs/bibliography.md) and machine-readable [`data/references.json`](data/references.json).
-
-For full architectural blueprints and scope analysis:
-- **Algorithmic Universe Coverage Matrix**: [`research-ledger/mission-14-coverage-matrix.md`](research-ledger/mission-14-coverage-matrix.md) — 36-domain taxonomy spanning core TCS, Stage 03 Multiverse branches (01–25), and research frontiers.
-- **Yggdrasil 2.0 Architectural Specification**: [`docs/yggdrasil-2-architecture.md`](docs/yggdrasil-2-architecture.md) — High-performance DAG visualization, projection views, and dynamic telemetry layout.
+- **Master Bibliography (`357` verified works)**: [`docs/bibliography.md`](docs/bibliography.md) and machine-readable [`data/references.json`](data/references.json), synchronized with [`research-ledger/ledger.md`](research-ledger/ledger.md).
+- **Verified Academic Contact Directory (`91` living researchers)**: [`contacts/academic_contacts.md`](contacts/academic_contacts.md) and [`contacts/academic_contacts.json`](contacts/academic_contacts.json) (zero guessed emails; explicit distinction between email syntax, official public source, and mailbox deliverability; see [`docs/audit/mission-16-contact-verification-report.md`](docs/audit/mission-16-contact-verification-report.md)).
+- **Two-Month Study Roadmap & Projects Catalog**: [`docs/two-month-master-roadmap.md`](docs/two-month-master-roadmap.md) (`56` days across `3h/4h/5h/6h` scenarios) and [`docs/projects-catalog.md`](docs/projects-catalog.md) (`11` capstones totaling `117h`, including the `20h` Two-Month Core Subset `01–03`).
+- **Release Quality & Verification Reports**: [`docs/audit/final_quality_audit.md`](docs/audit/final_quality_audit.md), [`docs/audit/mathematical_syntax_audit.md`](docs/audit/mathematical_syntax_audit.md), [`docs/audit/lecture_readiness_audit.md`](docs/audit/lecture_readiness_audit.md), and [`docs/audit/end_to_end_validation.md`](docs/audit/end_to_end_validation.md).
 
 If you use this repository for your studies, teaching, or research, please cite it as follows:
 

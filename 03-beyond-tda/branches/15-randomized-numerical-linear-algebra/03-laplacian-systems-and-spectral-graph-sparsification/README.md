@@ -16,7 +16,7 @@ Dense graphs with $m \sim n^2$ edges turn linear solves $L_G x = b$ into an $O(n
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $G = (V, E, w)$ | Connected undirected weighted graph with $|V| = n$, $|E| = m$, edge weights $w_e > 0$. |
+| $G = (V, E, w)$ | Connected undirected weighted graph with $\lvert V \rvert = n$, $\lvert E \rvert = m$, edge weights $w_e > 0$. |
 | $B \in \mathbb{R}^{m \times n},\; W = \operatorname{diag}(w_e)$ | Edge-vertex incidence matrix (row $b_e = \mathbf{e}_u - \mathbf{e}_v$ for $e = \{u,v\}$) and positive weight matrix. |
 | $L_G = B^T W B = D_G - A_G$ | Symmetric positive-semidefinite graph Laplacian satisfying $x^T L_G x = \sum_{(u,v) \in E} w_{uv}(x_u - x_v)^2 \ge 0$, $\ker(L_G) = \operatorname{span}(\mathbf{1})$. |
 | $L_G^\dagger$ | Moore–Penrose pseudoinverse of $L_G$, inverting $L_G$ orthogonally on $\mathbf{1}^\perp$. |
@@ -72,7 +72,7 @@ Consider unweighted $K_4$ ($n = 4, m = 6, w_e = 1$):
 2. **JL Effective-Resistance Oracle**: Rather than inverting $L_G$ directly ($O(n^3)$), compute $\tilde{R}_{\text{eff}}(e) = \|Z b_e\|_2^2$ where $Z = \Pi W^{1/2} B L_G^\dagger$ uses $k = O(\log n)$ Gaussian/Rademacher rows—costing only $O(\log n)$ approximate Laplacian solves.
 3. **Recursive Preconditioned Chain**: Build a decreasing sequence of spectral sparsifiers and ultra-sparsifiers $G = G_0, G_1, \dots, G_d$ linked by low-stretch spanning trees, preconditioning Conjugate Gradient down to $O(m \operatorname{polylog}(n) \ln(1/\varepsilon))$ total time.
 
-| Method | Solve Time for $L_G x = b$ ($\varepsilon$-energy accuracy) | Sparsifier Edge Count $|E'|$ | Deterministic vs Randomized |
+| Method | Solve Time for $L_G x = b$ ($\varepsilon$-energy accuracy) | Sparsifier Edge Count $\lvert E' \rvert$ | Deterministic vs Randomized |
 | :--- | :--- | :--- | :--- |
 | **Exact Cholesky / Gaussian Elim.** | $O(n^3)$ general ($O(n^{1.5})$ planar) | Fill-in up to $O(n^2)$ | Deterministic |
 | **Unpreconditioned CG** | $O\big(m \sqrt{\kappa(L_G)} \ln(1/\varepsilon)\big)$ | Full graph ($m$ edges) | Deterministic |

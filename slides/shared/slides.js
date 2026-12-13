@@ -19,8 +19,8 @@
 
       this.initTheme();
       this.ensureAuxiliaryDOM();
-      this.bindElements();
       this.renderMathTypography();
+      this.bindElements();
       this.highlightCodeBlocks();
       this.initQuizzes();
       this.bindEvents();
@@ -63,6 +63,19 @@
     }
 
     ensureAuxiliaryDOM() {
+      // Ensure a one-click Dashboard Home link exists in the deck toolbar
+      const toolbarControls = document.querySelector('.toolbar-controls');
+      if (toolbarControls && !document.querySelector('a[href$="index.html"]')) {
+        const homeLink = document.createElement('a');
+        homeLink.className = 'tb-btn';
+        homeLink.href = '../../index.html';
+        homeLink.id = 'btn-dashboard-home';
+        homeLink.title = 'Return to Theory of Algorithms Dashboard (View A & View B)';
+        homeLink.style.textDecoration = 'none';
+        homeLink.textContent = '⌂ Dashboard';
+        toolbarControls.insertBefore(homeLink, toolbarControls.firstChild);
+      }
+
       // Ensure Notes Drawer exists and has valid content/close controls
       let drawer = document.getElementById('notes-drawer');
       if (!drawer) {
@@ -131,12 +144,17 @@
       this.updateThemeButton(document.documentElement.getAttribute('data-theme') || 'dark');
     }
 
-    renderMathTypography() {
-      const symbolMap = [
-        [/\\le\b|\\leq\b/g, '≤'],
-        [/\\ge\b|\\geq\b/g, '≥'],
-        [/\\ne\b|\\neq\b/g, '≠'],
-        [/\\in\b/g, '∈'],
+    getMathSymbolMap() {
+      return [
+        [/\\not\\le_T(?![a-zA-Z])/g, '≰_T'],
+        [/\\not\\le(?![a-zA-Z])/g, '≰'],
+        [/\\le_p(?![a-zA-Z])|\\le_P(?![a-zA-Z])|\\le_\{p\}/g, '≤<sub>p</sub>'],
+        [/\\equiv_P(?![a-zA-Z])|\\equiv_p(?![a-zA-Z])/g, '≡<sub>P</sub>'],
+        [/\\le(?![a-zA-Z])|\\leq(?![a-zA-Z])/g, '≤'],
+        [/\\ge(?![a-zA-Z])|\\geq(?![a-zA-Z])/g, '≥'],
+        [/\\ne(?![a-zA-Z])|\\neq(?![a-zA-Z])/g, '≠'],
+        [/\\notin(?![a-zA-Z])/g, '∉'],
+        [/\\in(?![a-zA-Z])/g, '∈'],
         [/\\text\{([^}]+)\}/g, '$1'],
         [/\\mathbf\{([^}]+)\}/g, '$1'],
         [/\\mathrm\{([^}]+)\}/g, '$1'],
@@ -153,16 +171,16 @@
         [/\\lim(?![a-zA-Z])/g, 'lim'],
         [/\\left\s*([(\[{|.])?/g, '$1'],
         [/\\right\s*([)\]}|.])?/g, '$1'],
-        [/\\notin(?![a-zA-Z])/g, '∉'],
-        [/\\in(?![a-zA-Z])/g, '∈'],
-        [/\\subset(?![a-zA-Z])/g, '⊂'],
+        [/\\subsetneq(?![a-zA-Z])/g, '⊊'],
         [/\\subseteq(?![a-zA-Z])/g, '⊆'],
+        [/\\subset(?![a-zA-Z])/g, '⊂'],
         [/\\cup(?![a-zA-Z])/g, '∪'],
         [/\\cap(?![a-zA-Z])/g, '∩'],
         [/\\setminus(?![a-zA-Z])/g, ' ∖ '],
         [/\\emptyset(?![a-zA-Z])/g, '∅'],
         [/\\forall(?![a-zA-Z])/g, '∀'],
         [/\\exists(?![a-zA-Z])/g, '∃'],
+        [/\\leftrightarrow(?![a-zA-Z])/g, '↔'],
         [/\\to(?![a-zA-Z])|\\rightarrow(?![a-zA-Z])/g, '→'],
         [/\\leftarrow(?![a-zA-Z])|\\gets(?![a-zA-Z])/g, '←'],
         [/\\implies(?![a-zA-Z])|\\Rightarrow(?![a-zA-Z])/g, '⇒'],
@@ -179,22 +197,20 @@
         [/\\Phi(?![a-zA-Z])/g, 'Φ'],
         [/\\Delta(?![a-zA-Z])/g, 'Δ'],
         [/\\Lambda(?![a-zA-Z])/g, 'Λ'],
+        [/\\Pi(?![a-zA-Z])/g, 'Π'],
         [/\\alpha(?![a-zA-Z])/g, 'α'],
         [/\\beta(?![a-zA-Z])/g, 'β'],
         [/\\gamma(?![a-zA-Z])/g, 'γ'],
         [/\\delta(?![a-zA-Z])/g, 'δ'],
-        [/\\epsilon(?![a-zA-Z])/g, 'ε'],
+        [/\\varepsilon(?![a-zA-Z])|\\epsilon(?![a-zA-Z])/g, 'ε'],
         [/\\lambda(?![a-zA-Z])/g, 'λ'],
         [/\\mu(?![a-zA-Z])/g, 'μ'],
         [/\\pi(?![a-zA-Z])/g, 'π'],
         [/\\sigma(?![a-zA-Z])/g, 'σ'],
+        [/\\tau(?![a-zA-Z])/g, 'τ'],
         [/\\phi(?![a-zA-Z])/g, 'φ'],
+        [/\\chi(?![a-zA-Z])/g, 'χ'],
         [/\\omega(?![a-zA-Z])/g, 'ω'],
-        [/\\le_p(?![a-zA-Z])|\\le_P(?![a-zA-Z])|\\le_\{p\}/g, '≤_p'],
-        [/\\le(?![a-zA-Z])|\\leq(?![a-zA-Z])/g, '≤'],
-        [/\\ge(?![a-zA-Z])|\\geq(?![a-zA-Z])/g, '≥'],
-        [/\\ne(?![a-zA-Z])|\\neq(?![a-zA-Z])/g, '≠'],
-        [/\\equiv_P(?![a-zA-Z])|\\equiv_p(?![a-zA-Z])/g, '≡_P'],
         [/\\equiv(?![a-zA-Z])/g, '≡'],
         [/\\approx(?![a-zA-Z])/g, '≈'],
         [/\\lor(?![a-zA-Z])/g, '∨'],
@@ -202,11 +218,7 @@
         [/\\vdash(?![a-zA-Z])/g, '⊢'],
         [/\\nvdash(?![a-zA-Z])/g, '⊬'],
         [/\\square(?![a-zA-Z])/g, '□'],
-        [/\\leftrightarrow(?![a-zA-Z])/g, '↔'],
         [/\\downarrow(?![a-zA-Z])/g, '↓'],
-        [/\\subsetneq(?![a-zA-Z])/g, '⊊'],
-        [/\\not\\le_T(?![a-zA-Z])/g, '≰_T'],
-        [/\\not\\le(?![a-zA-Z])/g, '≰'],
         [/\\oplus(?![a-zA-Z])/g, '⊕'],
         [/\\otimes(?![a-zA-Z])/g, '⊗'],
         [/\\ll(?![a-zA-Z])/g, '≪'],
@@ -223,9 +235,6 @@
         [/\\tilde(?![a-zA-Z])/g, '~'],
         [/\\gcd(?![a-zA-Z])/g, 'gcd'],
         [/\\det(?![a-zA-Z])/g, 'det'],
-        [/\\tau(?![a-zA-Z])/g, 'τ'],
-        [/\\chi(?![a-zA-Z])/g, 'χ'],
-        [/\\Pi(?![a-zA-Z])/g, 'Π'],
         [/\\\{/g, '{'],
         [/\\\}/g, '}'],
         [/\\mathcal\{O\}\(([^)]+)\)/g, 'O($1)'],
@@ -235,31 +244,56 @@
         [/\\mathbb\{Z\}/g, 'ℤ'],
         [/\\mathbb\{Q\}/g, 'ℚ'],
         [/\\mathbb\{C\}/g, 'ℂ'],
-        [/\\mathbb\{E\}/g, 'E']
+        [/\\mathbb\{E\}/g, '𝔼']
       ];
+    }
+
+    formatMathHTML(rawText) {
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let out = esc(String(rawText || ''));
+      for (const [pattern, replacement] of this.getMathSymbolMap()) {
+        out = out.replace(pattern, replacement);
+      }
+      out = out.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+      out = out.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+      out = out.replace(/([A-Za-z0-9)\]}α-ωΑ-Ω])\^([0-9]+|[nkmtijdc*+-])(?![A-Za-z0-9_])/g, '$1<sup>$2</sup>');
+      out = out.replace(/(?<![A-Za-z0-9_/.:-])([A-Za-zα-ωΑ-Ω])_([0-9]+|[ijknmrt])(?![A-Za-z0-9_.-])/g, '$1<sub>$2</sub>');
+      return out;
+    }
+
+    renderMathTypography() {
+      const symbolMap = this.getMathSymbolMap();
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
       const walkTextNodes = (element) => {
         if (!element || element.nodeType === Node.COMMENT_NODE) return;
-        if (element.tagName === 'SCRIPT' || element.tagName === 'STYLE' || element.tagName === 'CODE' || element.tagName === 'PRE') return;
+        const tag = element.tagName ? element.tagName.toUpperCase() : '';
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'PRE' || tag === 'SVG') return;
 
         if (element.nodeType === Node.TEXT_NODE) {
           let text = element.nodeValue;
-          if (!text || (!text.includes('$') && !text.includes('\\'))) return;
+          if (!text || (!text.includes('$') && !text.includes('\\') && !text.includes('^{') && !text.includes('_{'))) return;
 
-          if (text.includes('$')) {
+          if (text.includes('$') && /(?<![a-zA-Z0-9\\])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?![a-zA-Z0-9])/.test(text)) {
             const span = document.createElement('span');
-            let html = text.replace(/(?<![a-zA-Z0-9\\])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?![a-zA-Z0-9])/g, (_match, inner) => {
+            let html = esc(text).replace(/(?<![a-zA-Z0-9\\])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?![a-zA-Z0-9])/g, (_match, inner) => {
               let clean = inner;
               for (const [pattern, replacement] of symbolMap) {
                 clean = clean.replace(pattern, replacement);
               }
-              clean = clean.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+              clean = clean.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
               clean = clean.replace(/\^([0-9a-zA-Z])/g, '<sup>$1</sup>');
-              clean = clean.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+              clean = clean.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
               clean = clean.replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>');
               return `<span class="math">${clean}</span>`;
             });
             span.innerHTML = html;
+            if (element.parentNode) {
+              element.parentNode.replaceChild(span, element);
+            }
+          } else if (text.includes('^{') || text.includes('_{')) {
+            const span = document.createElement('span');
+            span.innerHTML = this.formatMathHTML(text);
             if (element.parentNode) {
               element.parentNode.replaceChild(span, element);
             }
@@ -464,8 +498,10 @@
             if (feedback) {
               const customExp = opt.getAttribute('data-explanation');
               if (customExp) {
-                const prefix = isCorrect ? '✓ Correct! ' : '✗ Not quite. ';
-                feedback.innerHTML = `<strong>${prefix}</strong>${customExp}`;
+                const trimmed = customExp.trim();
+                const alreadyPrefixed = /^(?:✓|✗|Correct[!.:]|Incorrect[!.:]|Not quite[!.:])/i.test(trimmed);
+                const prefix = alreadyPrefixed ? '' : (isCorrect ? '✓ Correct! ' : '✗ Not quite. ');
+                feedback.innerHTML = (prefix ? `<strong>${prefix}</strong>` : '') + this.formatMathHTML(trimmed);
               }
               feedback.classList.add('show');
             }

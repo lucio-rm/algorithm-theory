@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 verify_yggdrasil_collisions.py
-Mathematical auditor for Requirement R3: Non-Overlapping Interactive Yggdrasil Tree Index Visualization.
+Mathematical auditor for Non-Overlapping Interactive Yggdrasil Tree Index Visualization.
 Verifies:
-1. All 92 curriculum nodes and 14 disciplines are properly represented in the Yggdrasil tree.
+1. All 153 curriculum nodes (27 disciplines, 82 sub-branches, 9 monographs) are represented in the Yggdrasil tree.
 2. Buchheim-Jünger-Leipert layout assigns non-overlapping coordinates.
 3. Every pair of node placards (u, v) satisfies Axis-Aligned Bounding Box clearance >= 32px.
-4. All 43 sub-branches are linked to their respective discipline parents.
+4. All 82 sub-branches are linked to their respective discipline parents.
 """
 
 import json
@@ -36,10 +36,10 @@ print(f"[2/5] Stages breakdown: {stages_count}")
 assert stages_count.get('00-prerequisites', 0) == 5, "Stage 00 should have 5 nodes"
 assert stages_count.get('01-core-tda', 0) == 9, "Stage 01 should have 9 nodes"
 assert stages_count.get('02-advanced-tda', 0) == 11, "Stage 02 should have 11 nodes"
-assert stages_count.get('03-beyond-tda', 0) >= 110, f"Stage 03 should have >= 110 nodes (25 branches + 76 subbranches + 9 monographs), got {stages_count.get('03-beyond-tda', 0)}"
+assert stages_count.get('03-beyond-tda', 0) == 118, f"Stage 03 should have 118 nodes (27 branches + 82 subbranches + 9 monographs), got {stages_count.get('03-beyond-tda', 0)}"
 assert stages_count.get('04-research-frontier', 0) == 10, "Stage 04 should have 10 nodes"
 
-# Check >= 25 disciplines, >= 76 sub-branches, and 9 monographs
+# Check 27 disciplines, 82 sub-branches, and 9 monographs
 discipline_nodes = [n for n in nodes.values() if n.get('stage') == '03-beyond-tda' and n.get('subBranches')]
 discipline_ids = [n['id'] for n in discipline_nodes]
 for d_id in discipline_ids:
@@ -48,9 +48,9 @@ for d_id in discipline_ids:
 sub_branch_nodes = [n for n in nodes.values() if n.get('parentBranchId')]
 monograph_nodes = [n for n in nodes.values() if n.get('isMonograph')]
 print(f"[3/5] Verified {len(discipline_ids)} primary disciplines, {len(sub_branch_nodes)} sub-branches, and {len(monograph_nodes)} monographs")
-assert len(discipline_ids) >= 25, f"Expected >= 25 disciplines, got {len(discipline_ids)}"
-assert len(sub_branch_nodes) >= 76, f"Expected >= 76 sub-branches, got {len(sub_branch_nodes)}"
-assert len(monograph_nodes) >= 9, f"Expected >= 9 monographs, got {len(monograph_nodes)}"
+assert len(discipline_ids) == 27, f"Expected 27 disciplines, got {len(discipline_ids)}"
+assert len(sub_branch_nodes) == 82, f"Expected 82 sub-branches, got {len(sub_branch_nodes)}"
+assert len(monograph_nodes) == 9, f"Expected 9 monographs, got {len(monograph_nodes)}"
 
 # Re-simulate the exact Buchheim-Jünger-Leipert layout as implemented in index.html
 class LayoutNode:
@@ -222,7 +222,7 @@ for sid, pid in stage02_parents.items():
     node_map[pid].add_child(n)
     node_map[sid] = n
 
-# Stage 03 Disciplines (dynamically attach all 25 branches + sub-branches + 9 monographs)
+# Stage 03 Disciplines (dynamically attach all 27 branches + 82 sub-branches + 9 monographs)
 stage03_parents = {
     '03-econ': '01-lp', '03-agt': '01-lp', '03-distrib': '01-flows',
     '03-quantum': '01-dyc', '03-opt': '01-lp', '03-verif': '01-bt',
@@ -233,6 +233,7 @@ stage03_parents = {
     '03-compbio': '01-dp', '03-or': '01-lp',
     '03-compilers': '01-lp', '03-ir': '02-embeddings', '03-networks': '01-flows',
     '03-scicomp': '03-rnla', '03-parallel': '00-sorting', '03-strings': '02-fine-grained',
+    '03-algcomp': '01-dyc', '03-distgraph': '01-flows',
 }
 for sid in discipline_ids:
     d = nodes[sid]

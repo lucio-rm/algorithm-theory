@@ -147,7 +147,7 @@ Initialize $\pi[0] = 0$, $j = 0$:
 | :--- | :--- | :--- | :--- | :--- |
 | **KMP** | $\Theta(m)$ | $\Theta(n)$ ($\le 2n$ comps) | $\Theta(m)$ | Deterministic |
 | **Z-Algorithm** | — (runs on $P\#T$) | $\Theta(n + m)$ ($\le 2(n+m)$ comps) | $\Theta(n + m)$ (or $\Theta(m)$ streamed) | Deterministic |
-| **Aho–Corasick** | $\Theta(M \log |\Sigma|)$ | $\Theta(n + z)$ | $\Theta(M)$ | Deterministic |
+| **Aho–Corasick** | $\Theta(M \log \lvert \Sigma \rvert)$ | $\Theta(n + z)$ | $\Theta(M)$ | Deterministic |
 | **Rabin–Karp (Las Vegas)** | $\Theta(m)$ | $O(n + m)$ expected; $\Theta(nm)$ worst | $O(1)$ | Randomized (exact output) |
 
 - **Streaming Memory Trade-off**: Notice that `z_search(T, P)` concatenates $P + \text{sep} + T$ using $\Theta(n + m)$ memory, whereas `kmp_search(T, P)` only builds $\pi$ on $P$ and scans $T$ in **$O(m)$ working space**—critical when $T$ is a multi-gigabyte disk or network stream.

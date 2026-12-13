@@ -106,14 +106,14 @@ Let pivot node $p = (0, 0) \in \mathbb{R}^2$ have degree bound $R = 3$ and candi
 
 | Symbol | Domain & Definition |
 | :--- | :--- |
-| $\mathcal{D}, N, |d|, \operatorname{avgdl}$ | Corpus of $N$ documents, token length $|d|$ of document $d$, and average document length $\frac{1}{N}\sum_{d \in \mathcal{D}} |d|$. |
+| $\mathcal{D}, N, \lvert d \rvert, \operatorname{avgdl}$ | Corpus of $N$ documents, token length $\lvert d \rvert$ of document $d$, and average document length $\frac{1}{N}\sum_{d \in \mathcal{D}} \lvert d \rvert$. |
 | $\operatorname{tf}(t, d),\, \operatorname{df}(t)$ | Term frequency of token $t$ in document $d$; number of documents containing $t$. |
 | $U_t,\, U_{t,b}$ | Global max score $\max_{d \in \mathcal{L}(t)} s(t, d)$ and block-local max score $\max_{d \in \mathcal{B}_{t,b}} s(t, d)$. |
-| $(r, cr, p_1, p_2)\text{-LSH}$ | Hash family $\mathcal{H}$ where $\|x-y\| \le r \implies \mathbb{P}[h(x)=h(y)] \ge p_1$ and $\|x-y\| \ge cr \implies \mathbb{P}[h(x)=h(y)] \le p_2$. |
+| $(r, cr, p_1, p_2)\text{-LSH}$ | Hash family $\mathcal{H}$ where $\lVert x-y \rVert \le r \implies \mathbb{P}[h(x)=h(y)] \ge p_1$ and $\lVert x-y \rVert \ge cr \implies \mathbb{P}[h(x)=h(y)] \le p_2$. |
 | $\rho = \frac{\ln(1/p_1)}{\ln(1/p_2)}$ | LSH query/space exponent governing $\tilde{O}(d n^\rho)$ query time and $\tilde{O}(n^{1+\rho})$ table space. |
 | $q_{\text{pq}}(x) \in C^{(0)} \times \dots \times C^{(m-1)}$ | Cartesian product quantizer mapping $x \in \mathbb{R}^d$ to $m$ subvector centroids of dimension $d_{\text{sub}} = d/m$. |
 | $\ell(p) = \lfloor -\ln(U)\cdot m_L \rfloor$ | HNSW geometric level assignment with $U \sim \operatorname{Uniform}(0, 1]$ and $m_L = 1/\ln M$. |
-| $\alpha \ge 1.0$ | Vamana / DiskANN $\alpha$-RNG pruning slack: $p'$ is pruned by $p^*$ iff $\alpha \|p^* - p'\|_2 \le \|p - p'\|_2$. |
+| $\alpha \ge 1.0$ | Vamana / DiskANN $\alpha$-RNG pruning slack: $p'$ is pruned by $p^*$ iff $\alpha \lVert p^* - p' \rVert_2 \le \lVert p - p' \rVert_2$. |
 
 ---
 
@@ -202,8 +202,8 @@ Project $r$ onto the 2-dimensional plane $\operatorname{span}(u, v)$. By spheric
 
 | Indexing / Search Method | Preprocessing Time | Space Complexity | Query Time | Guarantee Type |
 | :--- | :--- | :--- | :--- | :--- |
-| **Exhaustive BM25 (DAAT/TAAT)** | $O(\sum_{d} |d|)$ | $O(\sum_{t} \operatorname{df}(t))$ | $\Theta(\sum_{t \in Q} \operatorname{df}(t))$ | Exact top-$k$ lexical |
-| **Block-Max WAND (Ding–Suel 2011)** | $O(\sum_d |d|)$ | $O(\sum_t \operatorname{df}(t)(1 + 1/B))$ | $O(\sum_{t \in Q} (\text{eval}_t + \frac{\operatorname{df}(t)}{B}\log |Q|))$ | **Exact** top-$k$ lexical ($3\times$–$10\times$ fewer postings) |
+| **Exhaustive BM25 (DAAT/TAAT)** | $O(\sum_{d} \lvert d \rvert)$ | $O(\sum_{t} \operatorname{df}(t))$ | $\Theta(\sum_{t \in Q} \operatorname{df}(t))$ | Exact top-$k$ lexical |
+| **Block-Max WAND (Ding–Suel 2011)** | $O(\sum_d \lvert d \rvert)$ | $O(\sum_t \operatorname{df}(t)(1 + 1/B))$ | $O(\sum_{t \in Q} (\text{eval}_t + \frac{\operatorname{df}(t)}{B}\log \lvert Q \rvert))$ | **Exact** top-$k$ lexical ($3\times$–$10\times$ fewer postings) |
 | **E2LSH / SimHash (Indyk–Motwani)** | $O(d n L k_{\text{hash}})$ | $O(n L + n d)$ ($L = \Theta(n^\rho)$) | $O(d k_{\text{hash}} L + d \cdot \text{cands}) = \tilde{O}(d n^\rho)$ | Randomized $(c, r)$-ANN ($\rho \le 1/c$) |
 | **Data-Dependent LSH (Andoni–Razenshteyn)** | $\tilde{O}(d n^{1 + 1/(2c^2-1)})$ | $\tilde{O}(n^{1 + 1/(2c^2-1)} + nd)$ | $\tilde{O}(d n^{1/(2c^2 - 1)})$ | Optimal cell-probe $(c, r)$-ANN in $\ell_2$ |
 | **Product Quantization (PQ-ADC Scan)** | $O(n d K \cdot I_{\text{kmeans}})$ | $n m \lceil \log_2 K \rceil$ bits $+ O(dK)$ | $O(d K + n m)$ | Compact $m$ B/vec heuristic distortion |

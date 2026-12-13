@@ -39,7 +39,11 @@ def load_references() -> list:
 
 
 def count_slides() -> int:
-    return len(list((ROOT / "slides").glob("**/*.html"))) - 1  # exclude template
+    slides = [
+        p for p in (ROOT / "slides").glob("**/*.html")
+        if "shared" not in p.parts and p.name != "template.html"
+    ]
+    return len(slides)
 
 
 def scan_exercise_counts() -> dict:

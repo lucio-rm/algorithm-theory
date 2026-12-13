@@ -79,7 +79,7 @@ $$[a, b] \nabla [c, d] = \big[ (\text{if } c < a \text{ then } -\infty \text{ el
 | :--- | :--- | :--- | :--- |
 | **Interval Domain ($\mathcal{I}$)** | Non-relational boxes $[l_i, u_i]$ | $O(n)$ per step; misses $x = y$ | Cousot–Cousot (1977); Astrée |
 | **Octagon / Polyhedra Domain** | $\pm x_i \pm x_j \le c$ / $Ax \le b$ | $O(n^3)$ / exponential | Captures relational bounds (`i <= n`) |
-| **Automata LTL Model Checking** | $\mathcal{M} \times \mathcal{B}_{\neg \varphi}$ | $O(|\mathcal{M}| \cdot 2^{|\varphi|})$ | Büchi emptiness (lasso cycle check) |
+| **Automata LTL Model Checking** | $\mathcal{M} \times \mathcal{B}_{\neg \varphi}$ | $O(\lvert \mathcal{M} \rvert \cdot 2^{\lvert \varphi \rvert})$ | Büchi emptiness (lasso cycle check) |
 | **IC3 / PDR** | SAT-backed relative induction | Polynomial per frame; scales to $10^5$ latches | Bradley (2011) |
 
 ---

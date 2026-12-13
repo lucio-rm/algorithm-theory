@@ -24,7 +24,7 @@ Suppose a point cloud in $\mathbb{R}^d$ lies roughly on a circle, contaminated w
 | $\partial_k : C_k \to C_{k-1}$ | $\mathbb{F}_2$-boundary map $\partial_k([v_0,\dots,v_k]) = \sum_{i=0}^k [v_0,\dots,\hat{v}_i,\dots,v_k]$ ($\partial_{k-1}\circ\partial_k = 0$). |
 | $\beta_k = \dim(\ker \partial_k / \operatorname{im} \partial_{k+1})$ | $k$-th Betti number ($k$-dimensional homology rank over $\mathbb{F}_2$). |
 | $\operatorname{low}(j)$ | Row index of the lowest $1$ in column $j$ of boundary matrix $R$ (undefined if column $j$ is zero). |
-| $d_B(D_1, D_2)$ | Bottleneck distance $\inf_{\gamma} \sup_{x \in D_1} \|x - \gamma(x)\|_\infty$ over bijections $\gamma$ (allowing diagonal matches). |
+| $d_B(D_1, D_2)$ | Bottleneck distance $\inf_{\gamma} \sup_{x \in D_1} \lVert x - \gamma(x) \rVert_\infty$ over bijections $\gamma$ (allowing diagonal matches). |
 
 ---
 

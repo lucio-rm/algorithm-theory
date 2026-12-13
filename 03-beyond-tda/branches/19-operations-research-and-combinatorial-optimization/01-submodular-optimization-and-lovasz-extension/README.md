@@ -25,7 +25,7 @@ Thanks to the Lovász extension and polyhedral duality, **Submodular Function Mi
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $V = \{1, \dots, n\}$ | Finite ground set of elements ($|V| = n$). |
+| $V = \{1, \dots, n\}$ | Finite ground set of elements ($\lvert V \rvert = n$). |
 | $f: 2^V \to \mathbb{R}$ | Submodular set function ($f(\emptyset) = 0$). |
 | $P(f) = \{x \in \mathbb{R}^n : x(S) \le f(S) \; \forall S \subseteq V\}$ | Submodular polyhedron. |
 | $B(f) = \{x \in P(f) : x(V) = f(V)\}$ | Base polytope of $f$ (bounded, compact convex set). |

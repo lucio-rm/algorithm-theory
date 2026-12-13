@@ -111,7 +111,7 @@ Passing requires **100% unit test pass rate** (`6/6` tests) and a total score $\
 | Criterion | Max Points | Grading Standard |
 | :--- | :---: | :--- |
 | **Correctness & Algorithmic Invariants** | 35 | Congruence invariant certified after every `rebuild()`; `(x * 2) / 2 -> x` discovered without phase ordering; 100% evaluator oracle parity; Simplex schedules causal and Farkas duals exact in `Fraction`. |
-| **Asymptotic & Empirical Scaling** | 25 | E-Graph saturation stays near $O(N \log N)$ with $>3\times$ AST cost reduction; 3D Simplex + Pluto skewing scales smoothly through $|D|=60$ constraints. |
+| **Asymptotic & Empirical Scaling** | 25 | E-Graph saturation stays near $O(N \log N)$ with $>3\times$ AST cost reduction; 3D Simplex + Pluto skewing scales smoothly through $\lvert D \rvert=60$ constraints. |
 | **Mathematical Documentation & Proofs** | 20 | Clear formulation of congruence closure, positive-weight Bellman–Ford cycle-safety, Simplex variable splitting, Farkas infeasibility duality, and Irigoin–Triolet band tilability ($\vec{h}_q \cdot \vec{d}_r \ge 0$). |
 | **Edge Cases & Pure-Python Code Quality** | 20 | Pure Python 3.10+ stdlib only, exact `fractions.Fraction` pivoting with Bland's rule, node-cap termination, and invalid tiling/dimension guards. |
 | **Total** | **100** | **Pass threshold: $\ge 80/100$ with zero failing tests** |

@@ -663,6 +663,26 @@ def schwartz_zippel_witness(
         raise ValueError(f"num_vars must be >= 0, got {num_vars}.")
     if modulus < 2:
         raise ValueError(f"modulus must be >= 2, got {modulus}.")
+    # Enforce prime modulus so Z / (modulus)Z is a field (integral domain) for Schwartz-Zippel.
+    if modulus == 2:
+        is_prime = True
+    elif modulus % 2 == 0:
+        is_prime = False
+    else:
+        is_prime = True
+        d_check = 3
+        while d_check * d_check <= modulus:
+            if modulus % d_check == 0:
+                is_prime = False
+                break
+            d_check += 2
+    if not is_prime:
+        raise ValueError(f"modulus must be prime so Z/pZ is a field, got composite {modulus}.")
+    if degree >= modulus:
+        raise ValueError(
+            f"modulus ({modulus}) must strictly exceed total degree ({degree}) "
+            f"for nontrivial Schwartz-Zippel bound d/|S| < 1."
+        )
     if trials < 1:
         raise ValueError(f"trials must be >= 1, got {trials}.")
 

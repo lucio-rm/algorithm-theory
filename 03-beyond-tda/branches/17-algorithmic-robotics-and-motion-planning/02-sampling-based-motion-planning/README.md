@@ -29,8 +29,8 @@ While standard RRT rapidly finds *some* path, **Karaman & Frazzoli (2011)** prov
 | :--- | :--- |
 | $\mathcal{C}_{\text{free}} \subset \mathbb{R}^d$ | Open collision-free configuration manifold with Lebesgue measure $\mu(\mathcal{C}_{\text{free}})$. |
 | $V_n, E_n$ | Vertex and edge sets of the search tree at iteration $n$. |
-| $\eta > 0$ | Maximum steering step size: $\operatorname{steer}(u, v, \eta) = u + \min(\eta, \|v-u\|) \frac{v-u}{\|v-u\|}$. |
-| $\operatorname{Vor}(v)$ | Voronoi cell of vertex $v \in V_n$: $\{x \in \mathcal{C} : \|x - v\| \le \|x - u\| \; \forall u \in V_n\}$. |
+| $\eta > 0$ | Maximum steering step size: $\operatorname{steer}(u, v, \eta) = u + \min(\eta, \lVert v-u \rVert) \frac{v-u}{\lVert v-u \rVert}$. |
+| $\operatorname{Vor}(v)$ | Voronoi cell of vertex $v \in V_n$: $\{x \in \mathcal{C} : \lVert x - v \rVert \le \lVert x - u \rVert \; \forall u \in V_n\}$. |
 | $r_n = \gamma \left(\frac{\log n}{n}\right)^{1/d}$ | RRT* connection ball radius at iteration $n$. |
 | $\gamma^* = 2 \left(1 + \frac{1}{d}\right)^{1/d} \left(\frac{\mu(\mathcal{C}_{\text{free}})}{\zeta_d}\right)^{1/d}$ | Optimal connection threshold constant ($\zeta_d$ is the volume of unit ball in $\mathbb{R}^d$). |
 | $c(v)$ | Minimum cost-to-come from $q_{\text{start}}$ to node $v$ along tree paths. |

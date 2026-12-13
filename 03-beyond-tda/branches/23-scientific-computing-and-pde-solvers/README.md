@@ -26,8 +26,8 @@ This branch resolves both bottlenecks by **hierarchical multiscale decomposition
 | Sub-Branch | Core Mathematical Object | Flagship Guarantee | Companion Code Target |
 | :--- | :--- | :--- | :--- |
 | [01 Barnes–Hut & Fast Multipole Method](./01-barnes-hut-and-fast-multipole-method/README.md) | Quadtrees/octrees, MAC $w/R < \theta$, Laurent/Taylor expansions (`M2M`, `M2L`, `L2L`) | $O(N \log N)$ Barnes–Hut; $O(N \log^d(1/\varepsilon))$ FMM with $O(\eta^{p+1})$ truncation decay | `Particle2D`, `direct_nbody_2d`, `BarnesHutQuadtree2D`, `FastMultipole2D` |
-| [02 Algebraic Multigrid & XZ Identity](./02-algebraic-multigrid-and-xz-identity/README.md) | Ruge–Stüben strength $S_i$, C/F split, prolongation $P$, Galerkin $A_c = P^T A P$ | $\|E_{\text{TG}}\|_A^2 = 1 - 1/K_{\text{XZ}}$ exact energy identity; $O(N)$ mesh-independent solve | `geometric_multigrid_vcycle_1d`, `solve_poisson_2d_gmg`, `AlgebraicMultigrid`, `verify_xz_two_grid_identity` |
-| [03 Krylov Preconditioning & SDD Laplacians](./03-krylov-preconditioning-and-sdd-laplacians/README.md) | Krylov space $\mathcal{K}_k(A, r_0)$, Chebyshev polynomials $T_k$, SDDM Laplacians | $\|e_k\|_A \le 2\big(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\big)^k \|e_0\|_A$; AMG-PCG $\kappa(M^{-1}A) = O(1)$ | `conjugate_gradient`, `preconditioned_conjugate_gradient`, `make_amg_preconditioner`, `random_sdd_laplacian` |
+| [02 Algebraic Multigrid & XZ Identity](./02-algebraic-multigrid-and-xz-identity/README.md) | Ruge–Stüben strength $S_i$, C/F split, prolongation $P$, Galerkin $A_c = P^T A P$ | $\lVert E_{\text{TG}} \rVert_A^2 = 1 - 1/K_{\text{XZ}}$ exact energy identity; $O(N)$ mesh-independent solve | `geometric_multigrid_vcycle_1d`, `solve_poisson_2d_gmg`, `AlgebraicMultigrid`, `verify_xz_two_grid_identity` |
+| [03 Krylov Preconditioning & SDD Laplacians](./03-krylov-preconditioning-and-sdd-laplacians/README.md) | Krylov space $\mathcal{K}_k(A, r_0)$, Chebyshev polynomials $T_k$, SDDM Laplacians | $\lVert e_k \rVert_A \le 2\big(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\big)^k \lVert e_0 \rVert_A$; AMG-PCG $\kappa(M^{-1}A) = O(1)$ | `conjugate_gradient`, `preconditioned_conjugate_gradient`, `make_amg_preconditioner`, `random_sdd_laplacian` |
 
 ---
 
@@ -128,18 +128,18 @@ Notice $u^* = (2, 2, 2)^T$ is a smooth (flat-interior) mode, whereas any initial
 | :--- | :--- |
 | $z_j = x_j + i y_j \in \mathbb{C}$, $q_j \in \mathbb{R}$ | Complex 2D coordinates and charge/mass of particle $j \in \{1, \dots, N\}$. |
 | $\Phi(z) = \operatorname{Re}\sum_{j} q_j \ln(z - z_j)$ | 2D harmonic electrostatic/gravitational logarithmic potential ($\Delta \Phi = 0$ away from sources). |
-| $\theta \in (0, 1)$, $\eta \in (0, 1/\sqrt{2})$ | Barnes–Hut MAC opening angle $w/R < \theta$; FMM multipole convergence ratio $r / |z - z_0| \le \eta$. |
+| $\theta \in (0, 1)$, $\eta \in (0, 1/\sqrt{2})$ | Barnes–Hut MAC opening angle $w/R < \theta$; FMM multipole convergence ratio $r / \lvert z - z_0 \rvert \le \eta$. |
 | $p \in \mathbb{Z}_{\ge 1}$ | Multipole/Taylor truncation order ($p+1$ complex coefficients $a_0, \dots, a_p$ per box). |
 | $A \in \mathbb{R}^{N \times N}$, $A \succ 0$ | Symmetric Positive Definite (SPD) stiffness/Laplacian matrix ($x^T A x > 0$ for all $x \neq 0$). |
-| $\|v\|_A = \sqrt{v^T A v}$, $\langle u, v \rangle_A = u^T A v$ | Energy norm and $A$-inner product induced by SPD operator $A$. |
+| $\lVert v \rVert_A = \sqrt{v^T A v}$, $\langle u, v \rangle_A = u^T A v$ | Energy norm and $A$-inner product induced by SPD operator $A$. |
 | $\kappa(A) = \lambda_{\max}(A)/\lambda_{\min}(A)$ | Spectral condition number of SPD matrix $A$. |
 | $A = D + L + L^T$ | Splitting of SPD matrix $A$ into diagonal $D$, strictly lower triangular $L$, and upper $U = L^T$. |
 | $M_{\text{sym}} = (D + L) D^{-1} (D + L^T)$ | Symmetrized Gauss–Seidel preconditioner matrix satisfying $R_{\text{sym}} = M_{\text{sym}}^{-1} = R_{\text{gs}} + R_{\text{gs}}^T - R_{\text{gs}}^T A R_{\text{gs}}$. |
 | $P \in \mathbb{R}^{N \times N_c}$, $A_c = P^T A P$ | Full-column-rank prolongation operator and Galerkin coarse-grid operator. |
 | $\Pi_P = P A_c^{-1} P^T A$ | $A$-orthogonal projector onto coarse subspace $V_c = \operatorname{range}(P)$ ($\Pi_P^2 = \Pi_P$, $\Pi_P^T A = A \Pi_P$). |
 | $\mathcal{K}_k(A, r_0)$ | Order-$k$ Krylov subspace $\operatorname{span}\{r_0, A r_0, A^2 r_0, \dots, A^{k-1} r_0\}$. |
-| $T_k(t) = \cos(k \arccos t)$ | Degree-$k$ Chebyshev polynomial of the first kind ($t \in [-1, 1]$, $\cosh(k \operatorname{arccosh} t)$ for $|t| \ge 1$). |
-| $\text{SDD} / \text{SDDM}$ | Symmetric Diagonally Dominant ($A_{ii} \ge \sum_{j \neq i} |A_{ij}|$); SDDM adds $A_{ij} \le 0$ ($i \neq j$) and strict dominance/invertibility. |
+| $T_k(t) = \cos(k \arccos t)$ | Degree-$k$ Chebyshev polynomial of the first kind ($t \in [-1, 1]$, $\cosh(k \operatorname{arccosh} t)$ for $\lvert t \rvert \ge 1$). |
+| $\text{SDD} / \text{SDDM}$ | Symmetric Diagonally Dominant ($A_{ii} \ge \sum_{j \neq i} \lvert A_{ij} \rvert$); SDDM adds $A_{ij} \le 0$ ($i \neq j$) and strict dominance/invertibility. |
 
 ### Core Structural Definitions
 

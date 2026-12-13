@@ -256,7 +256,7 @@ The Master Theorem fails in three situations:
 2. **Logarithmic Gaps between Cases**: e.g., $T(n) = 2T(n/2) + \frac{n}{\log n}$. Here $f(n) = n / \log n$ is smaller than $n^{\log_2 2} = n$, but only by a logarithmic factor $\frac{1}{\log n}$ rather than a polynomial factor $n^{-\varepsilon}$. Summing the recursion tree gives $\sum_{j=0}^{\log_2 n - 1} \frac{n}{\log_2 n - j} = n H_{\log_2 n} = \Theta(n \log \log n)$.
 3. **Unequal Subproblem Sizes**: e.g., $T(n) = T(n/3) + T(2n/3) + \Theta(n)$.
 
-**Theorem 6.2 (Akra-Bazzi Theorem — Akra & Bazzi, 1998)**. *Given $T(x) = g(x) + \sum_{i=1}^k a_i T(b_i x + h_i(x))$ where $a_i > 0$, $b_i \in (0, 1)$, and $|h_i(x)| = O(x / \log^2 x)$, let $p \in \mathbb{R}$ be the unique real solution to*
+**Theorem 6.2 (Akra-Bazzi Theorem — Akra & Bazzi, 1998)**. *Given $T(x) = g(x) + \sum_{i=1}^k a_i T(b_i x + h_i(x))$ where $a_i > 0$, $b_i \in (0, 1)$, $|h_i(x)| = O(x / \log^2 x)$, and $g(x)$ satisfies the polynomial-growth condition (there exist constants $c_1, c_2 > 0$ such that $c_1 g(x) \le g(u) \le c_2 g(x)$ whenever $x/2 \le u \le 2x$, ruling out exponential terms such as $g(x)=2^x$), let $p \in \mathbb{R}$ be the unique real solution to*
 $$
 \sum_{i=1}^k a_i b_i^p = 1.
 $$
@@ -277,7 +277,7 @@ For $T(n) = T(n/3) + T(2n/3) + n$, solving $(1/3)^p + (2/3)^p = 1$ gives $p = 1$
 **Answer**:
 1. $a=4, b=2 \implies n^{\log_b a} = n^2$. Since $f(n) = n^2 \log^1 n$, this is **Case 2 with $k=1$**: $T_1(n) = \Theta(n^2 \log^2 n)$.
 2. $a=3, b=4 \implies n^{\log_4 3} \approx n^{0.792}$. Since $f(n) = n \log n = \Omega(n^{\log_4 3 + 0.2})$ and $3(n/4)\log(n/4) \le \frac{3}{4} n \log n$ satisfies regularity with $\delta = 3/4 < 1$, this is **Case 3**: $T_2(n) = \Theta(n \log n)$.
-3. $a=2, b=2 \implies n^{\log_2 2} = n$. Although $f(n) = n(2-\cos n) = \Theta(n)$ appears to fit Case 2 or 3, it **violates the regularity condition** because $2 - \cos n$ oscillates. However, since $n \le f(n) \le 3n$, sandwiching $T_3(n)$ between $2T(n/2)+n$ and $2T(n/2)+3n$ shows $T_3(n) = \Theta(n \log n)$.
+3. $a=2, b=2 \implies n^{\log_2 2} = n$. Since $n \le f(n) = n(2-\cos n) \le 3n$, we have $f(n) = \Theta(n) = \Theta(n^{\log_2 2} \log^0 n)$, which satisfies **Case 2 directly** (Case 2 requires no regularity condition; regularity applies only to Case 3), yielding $T_3(n) = \Theta(n \log n)$. *(By contrast, $T(n) = 2T(n/2) + n^2(2 - \cos n)$ would test Case 3 regularity because $n^2(2-\cos n) = \Omega(n^{1+\varepsilon})$.)*
 </details>
 
 ---
@@ -315,9 +315,9 @@ Knowing the expectation $\mu = \mathbb{E}[X]$ is Step 1; proving that $X$ stays 
 | Inequality | Assumptions on $X$ | Tail Bound | Typical Algorithmic Use |
 | :--- | :--- | :--- | :--- |
 | **Markov's Inequality** | $X \ge 0$ (non-negative) | $\Pr[X \ge t] \le \frac{\mathbb{E}[X]}{t}$ for $t > 0$ | Converting expected running time (Las Vegas) into high-probability bounds via restarts; 1st moment method. |
-| **Chebyshev's Inequality** | Finite mean $\mu$ and variance $\sigma^2 = \text{Var}(X)$ | $\Pr\bigl[|X - \mu| \ge t\bigr] \le \frac{\text{Var}(X)}{t^2}$ | 2nd moment method; pairwise-independent hashing and $F_2$ frequency sketches (`02.08`). |
-| **Multiplicative Chernoff Bound** | $X = \sum_{i=1}^n X_i$ with **independent** $X_i \in [0, 1]$, $\mu = \mathbb{E}[X]$ | $\Pr[X \ge (1+\delta)\mu] \le \left(\frac{e^\delta}{(1+\delta)^{1+\delta}}\right)^\mu \le e^{-\frac{\delta^2 \mu}{2+\delta}}$<br>$\Pr[X \le (1-\delta)\mu] \le e^{-\frac{\delta^2 \mu}{2}}$ for $\delta \in (0, 1)$ | Amplifying Monte Carlo success probability to $1 - n^{-c}$ in $O(\log n)$ trials; randomized rounding (`01.08`, `01.09`). |
-| **Hoeffding's Inequality** | Independent $X_i \in [a_i, b_i]$, $X = \sum_{i=1}^n X_i$ | $\Pr\bigl[|X - \mu| \ge t\bigr] \le 2\exp\left(-\frac{2t^2}{\sum_{i=1}^n (b_i - a_i)^2}\right)$ | Sub-Gaussian concentration of bounded martingale/sum deviations. |
+| **Chebyshev's Inequality** | Finite mean $\mu$ and variance $\sigma^2 = \text{Var}(X)$, $t > 0$ | $\Pr\bigl[\lvert X - \mu \rvert \ge t\bigr] \le \frac{\text{Var}(X)}{t^2}$ | 2nd moment method; pairwise-independent hashing and $F_2$ frequency sketches (`02.08`). |
+| **Multiplicative Chernoff Bound** | $X = \sum_{i=1}^n X_i$ with **independent** $X_i \in [0, 1]$, $\mu = \mathbb{E}[X]$ | $\Pr[X \ge (1+\delta)\mu] \le \left(\frac{e^\delta}{(1+\delta)^{1+\delta}}\right)^\mu \le e^{-\frac{\delta^2 \mu}{2+\delta}}$ for $\delta > 0$<br>$\Pr[X \le (1-\delta)\mu] \le e^{-\frac{\delta^2 \mu}{2}}$ for $\delta \in (0, 1)$ | Amplifying Monte Carlo success probability to $1 - n^{-c}$ in $O(\log n)$ trials; randomized rounding (`01.08`, `01.09`). |
+| **Hoeffding's Inequality** | Independent $X_i \in [a_i, b_i]$, $X = \sum_{i=1}^n X_i$, $t > 0$ | $\Pr\bigl[\lvert X - \mu \rvert \ge t\bigr] \le 2\exp\left(-\frac{2t^2}{\sum_{i=1}^n (b_i - a_i)^2}\right)$ | Sub-Gaussian concentration of bounded martingale/sum deviations. |
 
 ---
 

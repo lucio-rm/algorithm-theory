@@ -7,6 +7,8 @@
 
 > **Strict Integrity Notice**: Every researcher in the active directory is **independently verified living as of November 2026** (`2024–2026` publications, faculty appointments, or active ORCID/OpenAlex records + obituary screening). Emails are **never guessed or pattern-constructed**: any address not explicitly observed on an official faculty page, ORCID record, or authoritative directory is strictly marked `Not publicly verified`. Deceased scholars are strictly separated into the **Historical / Memorial Excluded** section at the end.
 
+> **Email Verification vs. Mailbox Deliverability Notice**: Listing an address as `verified_public` certifies that the exact address is syntactically valid and was explicitly published on the cited official public academic source on the recorded verification date (`2026-11-26`). Actual live mailbox deliverability is **not** guaranteed and was not intrusively probed (no SMTP/MX verification or unsolicited messages were sent).
+
 ---
 
 ## 1. Directory Coverage & Verification Summary
@@ -412,7 +414,7 @@
 - **Official Homepage**: [https://sites.google.com/view/wgalvez](https://sites.google.com/view/wgalvez)
 - **Outreach Notes**:
   - *Why Contact*: Ideal contact for PTAS/QPTAS and geometric rectangle packing/MISR approximation techniques. Primary regional expertise in Approximation algorithms (Universidad de Concepción (UdeC), Chile).
-  - *What to Read First*: Read 'A $(2 + \varepsilon)$-Approximation Algorithm for Maximum Independent Set of Rectangles' (2 + \varepsilon)$-Approximation Algorithm for Maximum Independent Set of Rectangles* (*ACM Transactions on Algorithms*, 2026, `doi:10.1145/3820880`) and review the corresponding module in Teoria-Algoritmica before writing.
+  - *What to Read First*: Read 'A $(2 + \varepsilon)$-Approximation Algorithm for Maximum Independent Set of Rectangles' (*ACM Transactions on Algorithms*, 2026, `doi:10.1145/3820880`) and review the corresponding module in Teoria-Algoritmica before writing.
   - *Specific Question*: Formulate a concrete theorem, reduction, or formulation question connecting Approximation algorithms to your current study in 01.08 Approximation Algorithms.
   - *Best Channel*: Direct academic email (wgalvez@inf.udec.cl) citing exact paper/formulation details.
 - **Verification Date & Sources**: `2026-11-26` — https://pub.orcid.org/v3.0/0000-0002-6395-3322/record, https://sites.google.com/view/wgalvez, https://api.openalex.org/authors/https://orcid.org/0000-0002-6395-3322
@@ -1792,7 +1794,7 @@
 - **Official Homepage**: [https://orcid.org/0000-0002-7826-7907](https://orcid.org/0000-0002-7826-7907)
 - **Outreach Notes**:
   - *Why Contact*: World-renowned combinatorics researcher at IMPA; contact only with well-formulated mathematical questions on extremal combinatorics or Ramsey/container methods. Primary regional expertise in Extremal and probabilistic combinatorics (Instituto de Matemática Pura e Aplicada (IMPA), Rio de Janeiro).
-  - *What to Read First*: Read 'On the multicolour Ramsey numbers $R(3,3,k)$' (3,3,k)$* (arXiv, 2026, `doi:10.48550/arxiv.2609.28455`) and review the corresponding module in Teoria-Algoritmica before writing.
+  - *What to Read First*: Read 'On the multicolour Ramsey numbers $R(3,3,k)$' (arXiv, 2026, `doi:10.48550/arxiv.2609.28455`) and review the corresponding module in Teoria-Algoritmica before writing.
   - *Specific Question*: Formulate a concrete theorem, reduction, or formulation question connecting Extremal and probabilistic combinatorics to your current study in 03.11 Statistical Physics & Random Structures.
   - *Best Channel*: Institutional contact via official profile (https://orcid.org/0000-0002-7826-7907) or department/institute seminar channels (personal email not publicly verified).
 - **Verification Date & Sources**: `2026-11-26` — https://pub.orcid.org/v3.0/0000-0002-7826-7907/record, https://api.openalex.org/authors/https://orcid.org/0000-0002-7826-7907
@@ -2436,7 +2438,7 @@
 - **Research Areas**: VeriLucid (SIGCOMM); Passive Data-Plane Telemetry to Mitigate Long-Distance BGP Hijacks (2025–2026); SDN/BGP routing
 - **Relevant Works (2024–2026 & Landmark)**: *VeriLucid* (SIGCOMM) | *Passive Data-Plane Telemetry to Mitigate Long-Distance BGP Hijacks* (2025–2026) | SDN/BGP routing
 - **Living Status**: `verified_living` — ACM SIGCOMM & NINeS 2025–2026 (*VeriLucid*, BGP telemetry)
-- **Email**: `jrex@princeton.edu` (Source: https://www.cs.princeton.edu/~jrex/; *published `(at*)
+- **Email**: `jrex@princeton.edu` (Source: https://www.cs.princeton.edu/~jrex/; *published with `(at)` notation on official homepage*
 - **ORCID**: [`0000-0002-0231-8165`](https://orcid.org/0000-0002-0231-8165)
 - **DBLP**: [https://dblp.org/pid/r/JenniferRexford.html](https://dblp.org/pid/r/JenniferRexford.html)
 - **Google Scholar**: [https://scholar.google.com/citations?user=07ds-DAAAAAJ](https://scholar.google.com/citations?user=07ds-DAAAAAJ)

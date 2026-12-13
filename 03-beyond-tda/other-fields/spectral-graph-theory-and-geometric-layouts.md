@@ -190,7 +190,7 @@ Summing over $h = O(\log N)$ levels gives $O(\theta^{-3} \log N)$ cell interacti
 
 | Algorithmic Problem | Method / Paradigm | Time Complexity | Approximation / Optimality Guarantee |
 | :--- | :--- | :--- | :--- |
-| **Fiedler Vector / Spectral Layout** | Lanczos / Spielman–Teng SDD Solver | $\tilde{O}(m)$ | Exact minimizer of $x^T L x$ over $x \perp \mathbf{1}, \|x\|_2=1$ |
+| **Fiedler Vector / Spectral Layout** | Lanczos / Spielman–Teng SDD Solver | $\tilde{O}(m)$ | Exact minimizer of $x^T L x$ over $x \perp \mathbf{1}, \lVert x \rVert_2=1$ |
 | **Sparsest Cut / Conductance $\phi(G)$** | Spectral Sweep Cut (Cheeger) | $\tilde{O}(m + n \log n)$ | $\phi(G) \le \phi_{\text{sweep}} \le \sqrt{2\lambda_2(\mathcal{L})} \le 2\sqrt{\phi(G)}$ |
 | **Sparsest Cut (Worst-Case Polytime)** | Arora–Rao–Vazirani (ARV 2009) SDP | $\tilde{O}(n^2)$ to $\text{poly}(n)$ | $O(\sqrt{\log n})$-approximation |
 | **All-Pairs $N$-Body Repulsion** | Exact Pairwise Summation | $\Theta(N^2)$ | Exact |

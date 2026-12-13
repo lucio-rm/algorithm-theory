@@ -18,12 +18,12 @@ Claude Shannon (1948) proved that **entropy** $H(X)$ is the exact, unbreakable t
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $\mathcal{X},\, m = |\mathcal{X}|$ | Finite discrete source alphabet of $m$ symbols. |
+| $\mathcal{X},\, m = \lvert \mathcal{X} \rvert$ | Finite discrete source alphabet of $m$ symbols. |
 | $p(x) = \Pr[X = x]$ | Source probability mass function on $\mathcal{X}$ ($\sum_{x \in \mathcal{X}} p(x) = 1$). |
 | $H(X)$ | Shannon entropy: $-\sum_{x \in \mathcal{X}} p(x) \log_2 p(x)$ (with $0 \log_2 0 \triangleq 0$). |
 | $D_{\text{KL}}(P \parallel Q)$ | Kullback–Leibler divergence: $\sum_{x \in \mathcal{X}} P(x) \log_2 \frac{P(x)}{Q(x)}$ (bits). |
 | $I(X; Y)$ | Mutual information: $H(X) - H(X \mid Y) = D_{\text{KL}}(P_{X,Y} \parallel P_X \otimes P_Y)$. |
-| $C : \mathcal{X} \to \{0, 1\}^+$ | Binary source code assigning codeword $C(x)$ of length $\ell(x) = |C(x)|$ to each $x$. |
+| $C : \mathcal{X} \to \{0, 1\}^+$ | Binary source code assigning codeword $C(x)$ of length $\ell(x) = \lvert C(x) \rvert$ to each $x$. |
 | $L(C) = \sum_{x \in \mathcal{X}} p(x) \ell(x)$ | Expected codeword length in bits per source symbol. |
 
 - **Optimal Prefix-Free Source Coding**: Given distribution $p$ on $\mathcal{X}$, construct a prefix-free binary code $C$ minimizing $L(C)$ (equivalently satisfying Kraft's inequality $\sum_{x \in \mathcal{X}} 2^{-\ell(x)} \le 1$).
@@ -72,7 +72,7 @@ Consider a 4-symbol source $\mathcal{X} = \{A, B, C, D\}$ with dyadic distributi
 
 ## 5. Complexity Comparison Table
 
-| Source Coding Method | Redundancy vs. $H(X)$ | Runtime ($m = |\mathcal{X}|$, string length $N$) | Key Tradeoff |
+| Source Coding Method | Redundancy vs. $H(X)$ | Runtime ($m = \lvert \mathcal{X} \rvert$, string length $N$) | Key Tradeoff |
 | :--- | :--- | :--- | :--- |
 | **Huffman Coding (1952)** | $< 1$ bit/symbol (up to $p_{\max}$) | $O(m \log m)$ build, $O(N)$ encode | Optimal symbol-by-symbol prefix code |
 | **Shannon–Fano–Elias** | $< 2$ bits/symbol | $O(m)$ | Direct CDF interval midpoint construction |

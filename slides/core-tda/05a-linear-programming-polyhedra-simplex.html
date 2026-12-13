@@ -178,7 +178,7 @@
                 <text x="215" y="70" fill="#f43f5e" font-size="10" font-weight="bold">∇c = (3, 4)</text>
               </svg>
               <div class="diagram-caption">
-                Level lines of the objective <span class="math">3x<sub>1</sub> + 4x<sub>2</sub> = z</span> advance along gradient <span class="math">c</span>. The last contact point with the feasible polytope <span class="math">P</span> is the unique optimal vertex <span class="math">x^* = (4, 5)</span> with value <span class="math">z^* = 32</span>.
+                Level lines of the objective <span class="math">3x<sub>1</sub> + 4x<sub>2</sub> = z</span> advance along gradient <span class="math">c</span>. The last contact point with the feasible polytope <span class="math">P</span> is the unique optimal vertex <span class="math">x<sup>*</sup> = (4, 5)</span> with value <span class="math">z<sup>*</sup> = 32</span>.
               </div>
             </div>
 
@@ -331,7 +331,7 @@
                   <li class="fragment"><strong>3. Pivot (Entering Variable):</strong> Choose <span class="math">e ∈ N</span> with <span class="math">c<sub>e</sub> > 0</span>. Increasing <span class="math">x<sub>e</sub></span> increases the objective!</li>
                   <li class="fragment"><strong>4. Minimum Ratio Test (Leaving Variable):</strong> Find index <span class="math">l ∈ B</span> that hits 0 first as <span class="math">x<sub>e</sub></span> increases:
                     <div class="math-block">
-                      <span class="math">θ = min<sub>i ∈ B : d_i > 0</sub> (x<sub>Bi</sub> / d<sub>i</sub>), where  d = A<sub>B</sub><sup>-1</sup> A<sub>e</sub></span>
+                      <span class="math">θ = min<sub>i ∈ B : d<sub>i</sub> > 0</sub> (x<sub>Bi</sub> / d<sub>i</sub>), where  d = A<sub>B</sub><sup>-1</sup> A<sub>e</sub></span>
                     </div>
                   </li>
                   <li class="fragment"><strong>5. Update Basis:</strong> <span class="math">B ← (B  ∖  {l}) ∪ {e}</span>. Repeat!</li>
@@ -419,7 +419,7 @@
                 <text x="500" y="130" fill="#f43f5e" font-size="9" font-weight="bold">Objective ∇c</text>
               </svg>
               <div class="diagram-caption">
-                Simplex path on a 3D polytope: Initial BFS at <span class="math">V<sub>0</sub></span> pivots along edges to <span class="math">V<sub>1</sub></span>, then <span class="math">V<sub>2</sub></span>, reaching global optimum <span class="math">V^*</span> in 3 pivots without visiting the remaining vertices.
+                Simplex path on a 3D polytope: Initial BFS at <span class="math">V<sub>0</sub></span> pivots along edges to <span class="math">V<sub>1</sub></span>, then <span class="math">V<sub>2</sub></span>, reaching global optimum <span class="math">V<sup>*</sup></span> in 3 pivots without visiting the remaining vertices.
               </div>
             </div>
 
@@ -479,7 +479,7 @@
                     <td><span class="math">A<sub>B</sub><sup>-1</sup> A<sub>N</sub></span></td>
                     <td><span class="math">A<sub>B</sub><sup>-1</sup></span></td>
                     <td class="cell-optimal"><span class="math">A<sub>B</sub><sup>-1</sup> b ≥ 0</span></td>
-                    <td class="cell-optimal"><span class="math">min<sub>i : a_{ie</sub> > 0} (b<sub>i</sub> / a<sub>ie</sub>)</span></td>
+                    <td class="cell-optimal"><span class="math">min<sub>i : a<sub>ie</sub> &gt; 0</sub> (b<sub>i</sub> / a<sub>ie</sub>)</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -503,7 +503,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain the sign convention in Row 0: we write z - c_1*x_1 - ... = 0, so entering variables have negative coefficients in Row 0. A tableau is optimal when all coefficients in Row 0 are non-negative.
+            Explain the sign convention in Row 0: we write z - c<sub>1</sub>*x<sub>1</sub> - ... = 0, so entering variables have negative coefficients in Row 0. A tableau is optimal when all coefficients in Row 0 are non-negative.
           </aside>
         </section>
 
@@ -750,7 +750,7 @@
             <pre class="code-block"><code><span class="kw">import</span> numpy <span class="kw">as</span> np
 
 <span class="kw">def</span> <span class="fn">simplex_solver</span>(c, A, b):
-    <span class="cm"># Solves max c^T x s.t. Ax <= b, x >= 0 assuming b >= 0</span>
+    <span class="cm"># Solves max c^T x s.t. Ax &lt;= b, x >= 0 assuming b >= 0</span>
     m, n = A.shape
     <span class="cm"># Build tableau: [Row 0: -c, 0 slack, 0 RHS] / [Constraints: A, I, b]</span>
     tab = np.zeros((m + <span class="num">1</span>, n + m + <span class="num">1</span>), dtype=float)
@@ -816,7 +816,7 @@
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Since reduced cost is positive, current solution is not optimal.">
                   <strong>A.</strong> The current solution is optimal and no further pivots are required.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! When c_bar_e > 0, increasing x_e strictly increases objective z. If all constraint entries a_{i, e} <= 0, no basic variable ever decreases as x_e increases! Thus x_e can be increased to +infinity without violating feasibility, proving the LP is unbounded.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! When c_bar_e > 0, increasing x_e strictly increases objective z. If all constraint entries a<sub>i, e</sub> <= 0, no basic variable ever decreases as x_e increases! Thus x_e can be increased to +infinity without violating feasibility, proving the LP is unbounded.">
                   <strong>B.</strong> The linear program is <strong>unbounded</strong> (<span class="math">OPT = +∞</span>) because <span class="math">x<sub>3</sub></span> can increase indefinitely without violating any constraint.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The tableau already has a basic feasible solution; it cannot be infeasible.">

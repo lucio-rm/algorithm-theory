@@ -2,9 +2,20 @@
 
 **Repository**: `theory-of-algorithms`  
 **Branch**: `agent/theory-of-algorithms`  
-**Latest Completed Baseline Commit**: `c3f2eeb` (Mission 15 Completion Commit; precedes Mission 16 Wave 1 Checkpoint)  
-**Last Updated**: November 26, 2026
-**Active Milestone**: Mission 16 (In Progress — **Wave 1 Checkpoint Verified**): 10 Specialists (`.agents/agents/`), Stage 03 Branches `26`–`27` (`27` branches total; pure Python + `30` verified exercise blocks + `12` oracle unit tests), Standardized R3(F) Checklists (`00` & `03`), Normalized Bibliography (`357` works, `320` DOIs, `115` arXiv IDs), Verified Academic Contacts (`91` living + `11` excluded), Enriched Capstones (`01`–`11` + `docs/projects-catalog.md`), Partial M4 Slide Engine/Deck Updates. *Waves 2–4 (153-node R4 `study-path.json`, Decks `26`–`27`, 56-day Two-Month Master Roadmap View B, R9 Audit) queued for next session.*
+**Latest Completed Baseline Commit**: `fdb94a5` (Mission 16 Wave 1 Checkpoint; superseded by Final Mission Steps 1–4 Checkpoint Commit)  
+**Last Updated**: December 13, 2026  
+**Active Milestone**: **FINAL MISSION — Paused at Clean Checkpoint (Steps 1–4 Completed; Step 5 Queued for Next Session)**:
+- **Completed & Saved in Checkpoint Commit**:
+  1. **Step 1 (9/10 Specialists Invoked Read-Only, Zero Web Searches)**: `mathematical-auditor`, `curriculum-architect`, `html-lecture-designer`, `algorithm-implementation-testing-specialist`, `research-bibliographer`, `pedagogy-specialist`, `research-scientist`, `industry-researcher`, `visualization-ux-engineer`.
+  2. **Step 2 (Math Syntax, Decks 26–27, HTML/SVG/JS & Specialist Fixes)**: Fixed all 14 HIGH / 5 MED math defects across Stages 00–04, escaped GFM table inline-math pipes across 86 `.md` files, authored HTML decks `26` and `27` (`71` standalone decks total), fixed `<s|`, `<k}`, `<sub>`, `^{}/_{}`, and deck 10 SVG math + `slides/shared/slides.js`, created `scripts/validate_math_syntax.py` (`0` CRITICAL/MAJOR) & upgraded `scripts/validate_html.py` (`0` errors).
+  3. **Step 3 (Canonical 153-Node DAG, 56-Day Two-Month Roadmap & View A/B Rebuild)**: Migrated `data/study-path.json` (`153` nodes, `523` relationships across `8` types, `32` checkpoints, `7` progress states, zero `rarity`/`rarityScore`), synced `contacts/academic_contacts.json`, added student notebooks `03.26`–`03.27` (`52` total), built `scripts/build_two_month_roadmap.py` -> `data/two-month-roadmap.json` & `docs/two-month-master-roadmap.md` (`56` days, `153/153` nodes, `3h/4h/5h/6h` scenarios), upgraded View A (`153` HUD, aspect-ratio-safe zoom) & View B (`[8-WEEK PLAN]`, 5 separated honest progress meters, Catch-Up mode, unified `localStorage` JSON export/import), and rebuilt `index.html` (`validate_master_journey.py` PASS `0` errors; `verify_yggdrasil_collisions.py` PASS `154` nodes, `48.00px` min clearance).
+  4. **Step 4 (Docs Sync, Release Tests & Browser E2E)**: Updated `README.md`, Stage 01 READMEs (`18->15`), and secondary docs; added `tests/test_final_release_readiness.py` and `scripts/verify_browser_e2e.mjs` (`index.html` 19-step walkthrough + 3 viewports `1920x1080`/`1366x768`/`390x844` 100% PASS; deck 10 SVG math & `#notes-drawer`/`#overview-modal` E2E selectors fixed).
+- **Exact Resume Queue for Next Session (Step 5 ONLY)**:
+  1. Run `node scripts/verify_browser_e2e.mjs` once to confirm `71/71` decks PASS after the deck 10 SVG and E2E selector fixes.
+  2. Author the 4 required audit reports in `docs/audit/`: `final_quality_audit.md`, `mathematical_syntax_audit.md`, `lecture_readiness_audit.md`, `end_to_end_validation.md` (which resolves the 8 forward links in `README.md` and `docs/README.md`).
+  3. Update `roadmap.md`, `history/README.md`, `history/0021-final-audit-validation-and-release-readiness/report.md`, and update `state.md` to Final Release Ready.
+  4. Invoke the 10th specialist `independent-quality-auditor` (read-only, zero web searches), fix any defect it finds, and record its verbatim verdict in `docs/audit/final_quality_audit.md`.
+  5. Run the complete 11-command final verification gate (`validate_structure.py`, `validate_math_syntax.py`, `validate_html.py`, `validate_master_journey.py`, `verify_yggdrasil_collisions.py`, `verify_all_exercises.py`, `sync_bib_and_ledger.py --check`, `inspect_curriculum.py`, `unittest discover -s tests`, `test_all_projects.py`, `verify_browser_e2e.mjs`), create the final release commit on `agent/theory-of-algorithms`, and deliver the 20-section Final Report with honest verdict.
 
 ---
 

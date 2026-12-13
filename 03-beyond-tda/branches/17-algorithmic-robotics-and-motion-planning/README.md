@@ -222,7 +222,7 @@ $$A(q) \dot{q} = 0, \quad \text{where } A(q) \in \mathbb{R}^{m \times d}.$$
 | $\mathcal{C}_{\text{free}} = \mathcal{C} \setminus \mathcal{C}_{\text{obs}}$ | Open, collision-free configuration manifold. |
 | $q_{\text{start}}, q_{\text{goal}} \in \mathcal{C}_{\text{free}}$ | Initial and destination configurations. |
 | $\sigma: [0, 1] \to \mathcal{C}_{\text{free}}$ | Continuous collision-free trajectory with $\sigma(0) = q_{\text{start}}$ and $\sigma(1) = q_{\text{goal}}$. |
-| $c(\sigma) = \int_0^1 \|\dot{\sigma}(t)\| \, dt$ | Cost functional (arc length or energy). |
+| $c(\sigma) = \int_0^1 \lVert \dot{\sigma}(t) \rVert \, dt$ | Cost functional (arc length or energy). |
 | $r_n = \gamma \left(\frac{\log n}{n}\right)^{1/d}$ | RRT* connection ball radius after $n$ samples. |
 
 ---

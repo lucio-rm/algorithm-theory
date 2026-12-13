@@ -35,7 +35,7 @@ flowchart TD
 | File | Description |
 | :--- | :--- |
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part theoretical treatise covering State-Space Trees, Feasibility and Optimality pruning, MRV/LCV heuristics, Bitmask $N$-Queens, Knapsack Branch-and-Bound, Held-Karp 1-Tree bounds for TSP, Algorithm X / Dancing Links, and proofs of termination and admissibility. |
-| [`exercises/problems.md`](exercises/problems.md) | 18 graded exercises spanning **Levels 0–5**, integrating FIUBA TDA guide/exam problems (Knight's Tour, Subset Sum, Graph Coloring, Hamiltonian Cycle, Sudoku) with advanced research problems, equipped with progressive `<details>` hints. |
+| [`exercises/problems.md`](exercises/problems.md) | 15 graded exercises spanning **Levels 0–5**, integrating FIUBA TDA guide/exam problems (Knight's Tour, Subset Sum, Graph Coloring, Hamiltonian Cycle, Sudoku) with advanced research problems, equipped with progressive `<details>` hints. |
 | [`exercises/solutions.md`](exercises/solutions.md) | Complete mathematical proofs, state-space tree traces, bounding function admissibility proofs, and runnable Python 3 implementations for all 18 exercises. |
 | [`python/backtracking.py`](python/backtracking.py) | Pure-Python standard-library implementations of Bitmask $N$-Queens, Branch-and-Bound 0/1 Knapsack, Sudoku Solver with MRV, Graph Coloring, and TSP Branch-and-Bound with built-in self-tests. |
 | [`references.md`](references.md) | Annotated bibliography of primary research papers (Golomb & Baumert 1965, Knuth 2000 Dancing Links, Land & Doig 1960 Branch-and-Bound, Held & Karp 1970) and canonical textbooks. |

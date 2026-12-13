@@ -70,7 +70,7 @@ $$W_1(\mu, \nu) = \sup_{\|\phi\|_{\text{Lip}} \le 1} \big(\mathbb{E}_{X \sim \mu
 | **Network Simplex / Hungarian** | Exact $W_p^p$ | $O(n^3 \log n)$ | Exact optimal coupling |
 | **Sinkhorn–Knopp Scaling** | $\varepsilon$-approx OT ($-\gamma H(P)$) | $\tilde{O}(n^2 / \varepsilon^2)$ (GPU matvec) | Differentiable, massively parallel |
 | **Log-Domain Stabilized Sinkhorn** | Small $\gamma \ll \max C_{ij}$ | $\tilde{O}(n^2 / \varepsilon^2)$ | Prevents $e^{-C_{ij}/\gamma}$ underflow |
-| **1D Exact Wasserstein ($p \ge 1$)** | Exact quantile matching | $O(n \log n)$ (sort!) | $W_p^p(\mu, \nu) = \int_0^1 |F_\mu^{-1}(t) - F_\nu^{-1}(t)|^p dt$ |
+| **1D Exact Wasserstein ($p \ge 1$)** | Exact quantile matching | $O(n \log n)$ (sort!) | $W_p^p(\mu, \nu) = \int_0^1 \lvert F_\mu^{-1}(t) - F_\nu^{-1}(t) \rvert^p dt$ |
 
 ---
 

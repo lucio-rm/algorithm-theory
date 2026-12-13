@@ -20,10 +20,10 @@ Counting exact combinatorial structures—like proper $q$-colorings of a graph o
 | :--- | :--- |
 | $\Omega, P \in [0, 1]^{\Omega \times \Omega}$ | Finite state space and ergodic (irreducible, aperiodic) Markov transition matrix. |
 | $\pi$ | Unique stationary distribution satisfying $\pi P = \pi$ (detailed balance: $\pi(x) P(x, y) = \pi(y) P(y, x)$). |
-| $\|\mu - \nu\|_{\text{TV}}$ | Total variation distance: $\frac{1}{2} \sum_{x \in \Omega} |\mu(x) - \nu(x)| = \max_{A \subseteq \Omega} |\mu(A) - \nu(A)|$. |
-| $t_{\text{mix}}(\varepsilon)$ | Mixing time: $\min \{ t \ge 0 : \max_{x \in \Omega} \| P^t(x, \cdot) - \pi \|_{\text{TV}} \le \varepsilon \}$. |
+| $\lVert \mu - \nu \rVert_{\text{TV}}$ | Total variation distance: $\frac{1}{2} \sum_{x \in \Omega} \lvert \mu(x) - \nu(x) \rvert = \max_{A \subseteq \Omega} \lvert \mu(A) - \nu(A) \rvert$. |
+| $t_{\text{mix}}(\varepsilon)$ | Mixing time: $\min \{ t \ge 0 : \max_{x \in \Omega} \lVert P^t(x, \cdot) - \pi \rVert_{\text{TV}} \le \varepsilon \}$. |
 | $(X_t, Y_t)$ | Joint coupling on $\Omega \times \Omega$ whose marginals follow $P$ and satisfy $X_t = Y_t \implies X_{t+1} = Y_{t+1}$. |
-| $\lambda_2(P), \gamma = 1 - \lambda_*$ | Second-largest eigenvalue and absolute spectral gap $\gamma = 1 - \max_{i \ge 2} |\lambda_i(P)|$. |
+| $\lambda_2(P), \gamma = 1 - \lambda_*$ | Second-largest eigenvalue and absolute spectral gap $\gamma = 1 - \max_{i \ge 2} \lvert \lambda_i(P) \rvert$. |
 
 ---
 

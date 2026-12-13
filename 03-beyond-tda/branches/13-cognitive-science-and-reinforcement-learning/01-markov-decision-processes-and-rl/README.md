@@ -20,7 +20,7 @@ How does an autonomous agent learn to act optimally when every action both earns
 | :--- | :--- |
 | $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$ | MDP tuple: finite states $\mathcal{S}$, actions $\mathcal{A}$, transitions $P(s' \mid s, a)$, rewards $R(s, a) \in [0, R_{\max}]$, discount $\gamma \in [0, 1)$. |
 | $\pi(a \mid s)$ | Stationary policy mapping states to action distributions; $V^\pi(s)$ is expected $\gamma$-discounted return. |
-| $T^* V(s) = \max_{a \in \mathcal{A}} [R(s,a) + \gamma \sum_{s'} P(s'\mid s,a) V(s')]$ | Bellman optimality operator on $\mathbb{R}^{|\mathcal{S}|}$. |
+| $T^* V(s) = \max_{a \in \mathcal{A}} [R(s,a) + \gamma \sum_{s'} P(s'\mid s,a) V(s')]$ | Bellman optimality operator on $\mathbb{R}^{\lvert \mathcal{S} \rvert}$. |
 | $\operatorname{Reg}(T)$ | Bandit regret: $\max_{i \in [K]} \sum_{t=1}^T r_i(t) - \mathbb{E}[\sum_{t=1}^T r_{A_t}(t)]$. |
 | $\hat{r}_i(t) = \frac{r_i(t) \mathbf{1}[A_t = i]}{p_i(t)}$ | Unbiased importance-weighted reward estimator used in EXP3. |
 
@@ -68,8 +68,8 @@ Start with $V_0 = (0, 0)$:
 | :--- | :--- | :--- | :--- |
 | **UCB1 (Stochastic Bandits)** | Bandit (only pulled arm) | $O\big(\sum_{\Delta_i > 0} \frac{\ln T}{\Delta_i}\big)$ | Stationary i.i.d. bounded rewards |
 | **EXP3 (Adversarial Bandits)** | Oblivious adversary | $O(\sqrt{K T \ln K})$ | Exploration mix $\gamma_{\text{exp}}$ prevents division by $0$ |
-| **Value / Policy Iteration** | Known $(P, R)$, tabular | $O\big(\frac{|\mathcal{S}|^2|\mathcal{A}|}{1-\gamma}\ln\frac{1}{\varepsilon}\big)$ | Discounted $\gamma < 1$ contraction |
-| **Model-Free Q-Learning** | Online trajectories | $\tilde{O}\big(\frac{|\mathcal{S}||\mathcal{A}|}{(1-\gamma)^4 \varepsilon^2}\big)$ | Sufficient state-action visitation |
+| **Value / Policy Iteration** | Known $(P, R)$, tabular | $O\big(\frac{\lvert \mathcal{S} \rvert^2\lvert \mathcal{A} \rvert}{1-\gamma}\ln\frac{1}{\varepsilon}\big)$ | Discounted $\gamma < 1$ contraction |
+| **Model-Free Q-Learning** | Online trajectories | $\tilde{O}\big(\frac{\lvert \mathcal{S} \rvert\lvert \mathcal{A} \rvert}{(1-\gamma)^4 \varepsilon^2}\big)$ | Sufficient state-action visitation |
 
 ---
 

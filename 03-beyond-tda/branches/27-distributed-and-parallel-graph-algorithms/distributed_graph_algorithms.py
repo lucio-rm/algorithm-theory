@@ -289,7 +289,7 @@ def luby_mis_local(
 
     while active:
         rounds += 1
-        priorities = {v: (rng.getrandbits(64), v) for v in active}
+        priorities = {v: (rng.getrandbits(64), v) for v in sorted(active)}
         winners = {
             v
             for v in active

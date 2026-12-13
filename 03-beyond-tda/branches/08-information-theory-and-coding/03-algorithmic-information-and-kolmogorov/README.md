@@ -18,12 +18,12 @@ Shannon entropy asks a statistical question: *"How many bits per symbol does an 
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $\{0, 1\}^*$ | Set of all finite binary strings; $|x|$ denotes length of $x$ in bits. |
+| $\{0, 1\}^*$ | Set of all finite binary strings; $\lvert x \rvert$ denotes length of $x$ in bits. |
 | $U$ | Fixed prefix-free (or plain) Universal Turing Machine. |
-| $C_U(x)$ | Plain Kolmogorov complexity: $\min \{ |p| : U(p) = x \}$. |
-| $K_U(x)$ | Prefix-free Kolmogorov complexity: $\min \{ |p| : U(p) = x \text{ on self-delimiting domain} \}$. |
+| $C_U(x)$ | Plain Kolmogorov complexity: $\min \{ \lvert p \rvert : U(p) = x \}$. |
+| $K_U(x)$ | Prefix-free Kolmogorov complexity: $\min \{ \lvert p \rvert : U(p) = x \text{ on self-delimiting domain} \}$. |
 | $K(x \mid y)$ | Conditional Kolmogorov complexity of $x$ given auxiliary string $y$ as input. |
-| $\ell(n) = 0^{|\text{bin}(n)|} 1 \, \text{bin}(n)$ | Standard self-delimiting prefix encoding of integer $n$ using $\le 2 \log_2 n + 2$ bits (or $\log_2 n + 2\log_2\log_2 n + O(1)$). |
+| $\ell(n) = 0^{\lvert \text{bin}(n) \rvert} 1 \, \text{bin}(n)$ | Standard self-delimiting prefix encoding of integer $n$ using $\le 2 \log_2 n + 2$ bits (or $\log_2 n + 2\log_2\log_2 n + O(1)$). |
 
 - **Incompressibility ($c$-random string)**: A string $x \in \{0, 1\}^n$ is $c$-incompressible if $C(x) \ge n - c$ (and $0$-incompressible if $C(x) \ge n$).
 
@@ -72,9 +72,9 @@ Illustrate **Self-Delimiting Overhead** and **Prefix Complexity** on concrete st
 | Measure / Framework | Mathematical Definition | Computability | Typical Application |
 | :--- | :--- | :--- | :--- |
 | **Shannon Entropy $H(X)$** | $-\sum_x p(x) \log_2 p(x)$ | Computable from $p$ | Ensemble source coding limits |
-| **Plain Kolmogorov $C(x)$** | $\min \{|p| : U(p) = x\}$ | **Uncomputable** ($\Sigma_1$-approximable from above) | Incompressibility lower bounds |
-| **Prefix Complexity $K(x)$** | $\min \{|p| : U(p) = x\}$, prefix-free | **Uncomputable** | Algorithmic probability $2^{-K(x)}$, Solomonoff induction |
-| **Resource-Bounded $K^t(x)$** | Shortest program halting in $\le t(|x|)$ steps | Computable in $2^{O(|x|)}$ time | **Meta-complexity** (MCSP, $\text{MK}^t\text{P}$, OWF equivalences!) |
+| **Plain Kolmogorov $C(x)$** | $\min \{\lvert p \rvert : U(p) = x\}$ | **Uncomputable** ($\Sigma_1$-approximable from above) | Incompressibility lower bounds |
+| **Prefix Complexity $K(x)$** | $\min \{\lvert p \rvert : U(p) = x\}$, prefix-free | **Uncomputable** | Algorithmic probability $2^{-K(x)}$, Solomonoff induction |
+| **Resource-Bounded $K^t(x)$** | Shortest program halting in $\le t(\lvert x \rvert)$ steps | Computable in $2^{O(\lvert x \rvert)}$ time | **Meta-complexity** (MCSP, $\text{MK}^t\text{P}$, OWF equivalences!) |
 
 ---
 

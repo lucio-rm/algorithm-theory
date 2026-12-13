@@ -365,7 +365,7 @@
                 <div class="box-title"><span>The 2-SAT Characterization Theorem</span></div>
                 <p>A 2-CNF formula <span class="math">Φ</span> is satisfiable if and only if for every variable <span class="math">x<sub>i</sub></span>, literal <span class="math">x<sub>i</sub></span> and literal <span class="math">≠g x<sub>i</sub></span> belong to <strong>different strongly connected components</strong> of <span class="math">G_Φ</span>:</p>
                 <div class="math-display">
-                  Φ ∈ SAT ⇔ ∀ i ∈ {1, …, n},   SCC(x_i) ≠ SCC(¬ x_i)
+                  Φ ∈ SAT ⇔ ∀ i ∈ {1, …, n},   SCC(x<sub>i</sub>) ≠ SCC(¬ x<sub>i</sub>)
                 </div>
                 <p><em>Proof of Soundness (<span class="math">&implies;</span>):</em> If <span class="math">x<sub>i</sub> ∼ ≠g x<sub>i</sub></span>, then <span class="math">x<sub>i</sub> ⇒ ≠g x<sub>i</sub></span> and <span class="math">≠g x<sub>i</sub> ⇒ x<sub>i</sub></span>. Setting <span class="math">x<sub>i</sub> = True</span> forces <span class="math">≠g x<sub>i</sub> = True</span> (contradiction). Setting <span class="math">x<sub>i</sub> = False</span> forces <span class="math">x<sub>i</sub> = True</span> (contradiction). UNSAT!</p>
               </div>
@@ -481,7 +481,7 @@
               <div class="theorem-box">
                 <div class="box-title"><span>Savitch's Theorem (1970)</span></div>
                 <div class="math-display">
-                  NSPACE(s(n)) ⊆ DSPACE(s(n)^2) ⇒ PSPACE = NPSPACE
+                  NSPACE(s(n)) ⊆ DSPACE(s(n)<sup>2</sup>) ⇒ PSPACE = NPSPACE
                 </div>
                 <p><em>Proof Idea (Middle-Point Reachability):</em> To test if configuration <span class="math">u</span> can reach <span class="math">v</span> in <span class="math">≤ 2<sup>k</sup></span> steps, test if there exists midpoint <span class="math">w</span> such that <span class="math">REACH(u, w, 2<sup>k-1</sup>) ∧ REACH(w, v, 2<sup>k-1</sup>)</span>.</p>
                 <p>Recursion depth is <span class="math">k = O(s(n))</span>. Each stack frame stores one configuration of size <span class="math">O(s(n))</span>. Total deterministic space is <span class="math">O(s(n)<sup>2</sup>)</span>!</p>
@@ -514,7 +514,7 @@
                 <h3>True Quantified Boolean Formulas (TQBF)</h3>
                 <p>A quantified Boolean formula alternates universal (<span class="math">∀</span>) and existential (<span class="math">∃</span>) quantifiers over a propositional formula <span class="math">ψ</span>:</p>
                 <div class="math-display">
-                  Φ = ∀ x_1 ∃ x_2 ∀ x_3 … Q_n x_n   ψ(x_1, x_2, …, x_n)
+                  Φ = ∀ x<sub>1</sub> ∃ x<sub>2</sub> ∀ x<sub>3</sub> … Q<sub>n</sub> x<sub>n</sub>   ψ(x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>)
                 </div>
                 <ul>
                   <li><strong>Stockmeyer &amp; Meyer (1973):</strong> TQBF is <strong>PSPACE-complete</strong>.</li>
@@ -559,7 +559,7 @@
                 <h3>The Exponential Time Hypothesis (ETH)</h3>
                 <p>Formulated by Impagliazzo and Paturi (2001): <strong>3-SAT cannot be solved in subexponential time</strong> <span class="math">2<sup>o(n)</sup></span>, where <span class="math">n</span> is the number of variables.</p>
                 <div class="math-display">
-                  ETH:  ∃ c > 0  such that 3-SAT requires  Ω(2^{c n})  time.
+                  ETH:  ∃ c > 0  such that 3-SAT requires  Ω(2<sup>c n</sup>)  time.
                 </div>
                 <p><strong>Hardness Implications under ETH:</strong></p>
                 <ul>
@@ -581,7 +581,7 @@
             </div>
           </div>
           <aside class="notes">
-            Fine-grained complexity is the modern revolution: we don't just classify P vs NP, we prove why O(n^2) DP for Edit Distance cannot be improved to O(n^{1.99}) unless SAT can be solved faster!
+            Fine-grained complexity is the modern revolution: we don't just classify P vs NP, we prove why O(n<sup>2</sup>) DP for Edit Distance cannot be improved to O(n<sup>1.99</sup>) unless SAT can be solved faster!
           </aside>
         </section>
 
@@ -654,7 +654,7 @@
                 </div>
                 <p><strong>Candidates for NP-Intermediate (<span class="math"><b>NPI</b></span>):</strong></p>
                 <ul>
-                  <li><strong>Graph Isomorphism:</strong> Solvable in quasi-polynomial time <span class="math">2<sup>O(log^c n)</sup></span> (Babai, 2016). Not believed to be NP-complete.</li>
+                  <li><strong>Graph Isomorphism:</strong> Solvable in quasi-polynomial time <span class="math">2<sup>O(log<sup>c</sup> n)</sup></span> (Babai, 2016). Not believed to be NP-complete.</li>
                   <li><strong>Integer Factoring:</strong> Solvable in quantum polynomial time (Shor) and subexponential classical time (Number Field Sieve).</li>
                 </ul>
               </div>
@@ -782,7 +782,7 @@
                 <strong>Question 3:</strong> What is the fundamental relationship established by Savitch's Theorem between non-deterministic and deterministic space complexity?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Savitch proved NSPACE(s(n)) is in DSPACE(s(n)^2). For polynomial space s(n) = n^k, (n^k)^2 = n^{2k}, which remains polynomial. Hence PSPACE = NPSPACE.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Savitch proved NSPACE(s(n)) is in DSPACE(s(n)²). For polynomial space s(n) = nᵏ, (nᵏ)² = n²ᵏ, which remains polynomial. Hence PSPACE = NPSPACE.">
                   <strong>A.</strong> <span class="math">NSPACE(s(n)) ⊆ DSPACE(s(n)<sup>2</sup>)</span>, which implies that <span class="math"><b>PSPACE</b> = <b>NPSPACE</b></span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Space can be reused, so non-deterministic space does not require exponential deterministic space.">
@@ -803,16 +803,16 @@
                 <strong>Question 4:</strong> What does the Exponential Time Hypothesis (ETH) assert regarding the 3-SAT problem?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! ETH conjectures that 3-SAT cannot be solved in 2^{o(n)} time (subexponential in the number of variables n).">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! ETH conjectures that 3-SAT cannot be solved in 2^(o(n)) time (subexponential in the number of variables n).">
                   <strong>A.</strong> 3-SAT cannot be solved in <span class="math">2<sup>o(n)</sup></span> time; there exists <span class="math">c > 0</span> such that any algorithm requires <span class="math">Ω(2<sup>c n</sup>)</span> time.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. ETH asserts an exponential lower bound, not a polynomial upper bound.">
                   <strong>B.</strong> 3-SAT can be solved in polynomial time on sparse graphs.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 3-SAT is easily solved in O(2^n * m) by testing all 2^n assignments.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 3-SAT is easily solved in O(2ⁿ * m) by testing all 2ⁿ assignments.">
                   <strong>C.</strong> 3-SAT requires <span class="math">Ω(n!)</span> factorial time.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. P != NP does not rule out subexponential time like 2^{O(sqrt(n))}. ETH specifically rules out 2^{o(n)}.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. P != NP does not rule out subexponential time like 2^(O(sqrt(n))). ETH specifically rules out 2^(o(n)).">
                   <strong>D.</strong> 3-SAT is undecidable.
                 </button>
               </div>

@@ -13,11 +13,11 @@ workspace/
 ├── README.md                      # This onboarding and workflow guide
 │
 ├── my-solutions/                  # Personal exercise notebooks (see my-solutions/README.md)
-│   ├── README.md                  # Full index across all 50 topic notebooks
+│   ├── README.md                  # Full index across all 52 topic notebooks
 │   ├── 00-prerequisites/          # Solutions for Stage 00 (00.1 through 00.5)
 │   ├── 01-core-tda/               # Solutions for Stage 01 (01.01 through 01.09)
 │   ├── 02-advanced-tda/           # Solutions for Stage 02 (02.01 through 02.11)
-│   └── 03-beyond-tda/             # 25 Multiverse notebooks (03.01 through 03.25)
+│   └── 03-beyond-tda/             # 27 Multiverse notebooks (03.01 through 03.27)
 │
 ├── notes-and-questions/           # Conceptual synthesis and inquiry tracking
 │   ├── questions-log.md           # Track doubts, unresolved proofs, and breakthroughs

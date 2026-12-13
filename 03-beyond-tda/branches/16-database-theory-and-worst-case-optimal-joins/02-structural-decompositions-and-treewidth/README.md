@@ -23,8 +23,8 @@ To bridge cyclic and acyclic queries, modern database theory uses **Fractional H
 | $\mathcal{H} = (\mathcal{V}, \mathcal{E})$ | Relational query hypergraph with variables $\mathcal{V}$ and relation schemas $\mathcal{E}$. |
 | $\mathcal{T} = (T, \chi, \lambda)$ | Generalized Hypertree Decomposition (GHD) where $T = (V_T, E_T)$ is a tree. |
 | $\chi: V_T \to 2^{\mathcal{V}}$ | Vertex bag mapping assigning a subset of variables to each tree node $t \in V_T$. |
-| $\lambda: V_T \to 2^{\mathcal{E}}$ (or $[0, 1]^{|\mathcal{E}|}$) | Edge cover mapping covering the variables of bag $\chi(t)$ using hyperedges. |
-| $\text{ghw}(\mathcal{H})$ | Generalized hypertree width: $\min_{\mathcal{T}} \max_{t \in V_T} |\lambda(t)|$. |
+| $\lambda: V_T \to 2^{\mathcal{E}}$ (or $[0, 1]^{\lvert \mathcal{E} \rvert}$) | Edge cover mapping covering the variables of bag $\chi(t)$ using hyperedges. |
+| $\text{ghw}(\mathcal{H})$ | Generalized hypertree width: $\min_{\mathcal{T}} \max_{t \in V_T} \lvert \lambda(t) \rvert$. |
 | $\text{fhw}(\mathcal{H})$ | Fractional hypertree width: $\min_{\mathcal{T}} \max_{t \in V_T} \rho^*(\chi(t))$. |
 | $R \ltimes S = \pi_{\text{attrs}(R)}(R \bowtie S)$ | Semi-join operator: selects tuples in $R$ that have at least one join partner in $S$. |
 

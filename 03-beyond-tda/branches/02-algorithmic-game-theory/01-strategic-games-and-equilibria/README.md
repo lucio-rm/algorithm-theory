@@ -71,8 +71,8 @@ $$(C, C) \mapsto (6, 6), \qquad (C, D) \mapsto (2, 7), \qquad (D, C) \mapsto (7,
 | :--- | :--- | :--- | :--- |
 | **Pure Nash Equilibrium** | Not guaranteed | $\mathbf{NP}$-complete in general; $\mathbf{PLS}$ in congestion | Best-response cycles may not halt |
 | **2-Player Zero-Sum Nash** | Always (Von Neumann) | $\mathbf{P}$ (LP duality) | MWU / CFR averages converge at $O(1/\sqrt{T})$ |
-| **Correlated Equilibrium (CE)** | Always (Hart–Schmeidler) | $\mathbf{P}$ (LP in $|S|$ variables; poly in $n$ for succinct games via Papadimitriou–Roughgarden) | Swap-regret minimization ($O(\sqrt{|S_i|\ln|S_i|/T})$) |
-| **Coarse Correlated (CCE)** | Always | $\mathbf{P}$ (LP) | External no-regret / MWU ($O(\sqrt{\ln|S_i|/T})$) |
+| **Correlated Equilibrium (CE)** | Always (Hart–Schmeidler) | $\mathbf{P}$ (LP in $\lvert S \rvert$ variables; poly in $n$ for succinct games via Papadimitriou–Roughgarden) | Swap-regret minimization ($O(\sqrt{\lvert S_i \rvert\ln\lvert S_i \rvert/T})$) |
+| **Coarse Correlated (CCE)** | Always | $\mathbf{P}$ (LP) | External no-regret / MWU ($O(\sqrt{\ln\lvert S_i \rvert/T})$) |
 
 ---
 

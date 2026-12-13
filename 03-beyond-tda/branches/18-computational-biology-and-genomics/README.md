@@ -41,7 +41,7 @@ The study of Computational Biology and Genomics is structured into three progres
 | :--- | :--- | :--- | :--- |
 | **18.1 Sequence Alignment & Hidden Markov Models** | [`01-sequence-alignment-and-hidden-markov-models/`](01-sequence-alignment-and-hidden-markov-models/README.md) | Gotoh 3-state DP, Profile HMMs, Viterbi / Forward-Backward | Gotoh $O(mn)$ affine alignment, SETH $\Omega(n^{2-o(1)})$ conditional edit distance hardness |
 | **18.2 Compressed Text Indexing & FM-Index** | [`02-compressed-text-indexing-and-fm-index/`](02-compressed-text-indexing-and-fm-index/README.md) | Burrows-Wheeler Transform, Suffix Arrays, LF-mapping, Occ tables | $O(m)$ exact pattern matching in $n H_k(T) + o(n)$ space without decompression |
-| **18.3 Genome Assembly & Pangenome Graphs** | [`03-genome-assembly-and-pangenome-graphs/`](03-genome-assembly-and-pangenome-graphs/README.md) | De Bruijn multigraphs, Eulerian paths, Bidirected Variation Graphs | Linear-time assembly $O(|V| + |E|)$, reference-bias-free pangenome alignment |
+| **18.3 Genome Assembly & Pangenome Graphs** | [`03-genome-assembly-and-pangenome-graphs/`](03-genome-assembly-and-pangenome-graphs/README.md) | De Bruijn multigraphs, Eulerian paths, Bidirected Variation Graphs | Linear-time assembly $O(\lvert V \rvert + \lvert E \rvert)$, reference-bias-free pangenome alignment |
 
 ---
 
@@ -313,11 +313,11 @@ Assuming the Strong Exponential Time Hypothesis (SETH), there is no algorithm th
 
 | Problem / Algorithm | Input Sizes | Classical Method | Breakthrough Paradigm | Asymptotic Bound |
 | :--- | :--- | :--- | :--- | :--- |
-| **Global Alignment** | $|X| = n, |Y| = m$ | Needleman-Wunsch | Gotoh Affine DP | $O(nm)$ time, $O(\min(n, m))$ space |
-| **Edit Distance** | $|X| = |Y| = n$ | Dynamic Programming | SETH Conditional Lower Bound | $\Omega(n^{2-o(1)})$ conditional bound |
+| **Global Alignment** | $\lvert X \rvert = n, \lvert Y \rvert = m$ | Needleman-Wunsch | Gotoh Affine DP | $O(nm)$ time, $O(\min(n, m))$ space |
+| **Edit Distance** | $\lvert X \rvert = \lvert Y \rvert = n$ | Dynamic Programming | SETH Conditional Lower Bound | $\Omega(n^{2-o(1)})$ conditional bound |
 | **Exact Read Mapping** | Text $n$, Query $m$ | Suffix Trees | FM-Index (BWT + Wavelet) | $O(m)$ time, $O(n H_k)$ space |
 | **De Novo Assembly** | $M$ reads of length $L$ | Overlap Graph (OLC) | De Bruijn Eulerian Path | $O(M \cdot L)$ linear time |
-| **Pangenome Mapping** | Graph $(V, E)$, Query $m$ | Multiple Linear Alignments | Variation Graph Index (vg) | $O(m \log |V|)$ sublinear |
+| **Pangenome Mapping** | Graph $(V, E)$, Query $m$ | Multiple Linear Alignments | Variation Graph Index (vg) | $O(m \log \lvert V \rvert)$ sublinear |
 
 ---
 

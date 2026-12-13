@@ -132,14 +132,14 @@ A trivial, oblivious algorithm achieves a guaranteed **2-approximation**, beatin
 
 | Problem | Input | Objective | Approx Class |
 | :--- | :--- | :--- | :--- |
-| **Minimum Vertex Cover** | Graph $G = (V, E)$ | $\min |C|$ s.t. $\forall (u, v) \in E: u \in C \lor v \in C$ | $\mathbf{APX}$ (Ratio 2) |
+| **Minimum Vertex Cover** | Graph $G = (V, E)$ | $\min \lvert C \rvert$ s.t. $\forall (u, v) \in E: u \in C \lor v \in C$ | $\mathbf{APX}$ (Ratio 2) |
 | **Weighted Vertex Cover** | Graph $G$, vertex weights $w_v \ge 0$ | $\min \sum_{v \in C} w_v$ covering all edges | $\mathbf{APX}$ (Ratio 2) |
 | **Set Cover** | Universe $U$, subsets $\mathcal{F} \subseteq 2^U$, costs $c_S$ | $\min \sum_{S \in \mathcal{C}} c_S$ covering $U$ | **Log-APX** ($H_n$) |
 | **Makespan Scheduling ($P \parallel C_{\max}$)** | $m$ machines, $n$ jobs with times $p_j$ | $\min \max_{i} \sum_{j \in M_i} p_j$ | **PTAS / APX** ($4/3$) |
-| **Metric $k$-Center** | Metric $(V, d)$, integer $k$ | $\min_{S \subseteq V, |S|=k} \max_{v \in V} d(v, S)$ | $\mathbf{APX}$ (Ratio 2) |
+| **Metric $k$-Center** | Metric $(V, d)$, integer $k$ | $\min_{S \subseteq V, \lvert S \rvert=k} \max_{v \in V} d(v, S)$ | $\mathbf{APX}$ (Ratio 2) |
 | **Metric TSP** | Metric graph $(V, d)$ | $\min$ Hamiltonian tour length | $\mathbf{APX}$ ($3/2$) |
 | **0/1 Knapsack** | Items $(v_i, w_i)$, capacity $W$ | $\max \sum v_i x_i$ s.t. $\sum w_i x_i \le W$ | $\mathbf{FPTAS}$ ($1 - \epsilon$) |
-| **Maximum Cut** | Graph $G = (V, E)$ | $\max |E(A, V \setminus A)|$ | $\mathbf{APX}$ ($1/2$ / $0.878$) |
+| **Maximum Cut** | Graph $G = (V, E)$ | $\max \lvert E(A, V \setminus A) \rvert$ | $\mathbf{APX}$ ($1/2$ / $0.878$) |
 
 ---
 

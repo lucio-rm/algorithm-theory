@@ -124,7 +124,7 @@
               <span class="slide-tag">Scaling Paradigm</span>
               <h2>Knapsack FPTAS: Dynamic Programming Value Scaling</h2>
             </div>
-            <span class="slide-KeyTakeaway">Scale down item values by K to collapse the exponential table into O(n^2 / ε) states</span>
+            <span class="slide-KeyTakeaway">Scale down item values by K to collapse the exponential table into O(n<sup>2</sup> / ε) states</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
@@ -142,14 +142,14 @@
                 <svg viewBox="0 0 460 155" width="100%" height="130" role="img" aria-label="Knapsack FPTAS Value Scaling by K">
                   <rect x="4" y="4" width="452" height="147" rx="10" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1" />
                   <rect x="16" y="20" width="175" height="50" rx="8" fill="rgba(244,63,94,0.12)" stroke="var(--accent-rose)" stroke-width="1.4" />
-                  <text x="103" y="40" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Raw Values v_i &isin; [0, 2^64]</text>
+                  <text x="103" y="40" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Raw Values vᵢ &isin; [0, 2⁶⁴]</text>
                   <text x="103" y="57" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">DP table: n &times; (n&middot;v_max)</text>
                   <line x1="191" y1="45" x2="245" y2="45" stroke="var(--accent-teal)" stroke-width="2" />
                   <rect x="198" y="26" width="40" height="14" rx="4" fill="var(--bg-elevated)" />
                   <text x="218" y="36" text-anchor="middle" fill="var(--accent-teal)" font-size="8" font-weight="bold">&divide; K</text>
                   <rect x="245" y="20" width="198" height="50" rx="8" fill="rgba(16,185,129,0.14)" stroke="var(--accent-emerald)" stroke-width="1.5" />
-                  <text x="344" y="40" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Scaled v'_i = &lfloor;v_i / K&rfloor; &le; n/&epsilon;</text>
-                  <text x="344" y="57" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">DP table shrinks to O(n^2/&epsilon;)</text>
+                  <text x="344" y="40" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Scaled v'_i = &lfloor;vᵢ / K&rfloor; &le; n/&epsilon;</text>
+                  <text x="344" y="57" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">DP table shrinks to O(n²/&epsilon;)</text>
                   <rect x="16" y="88" width="427" height="48" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
                   <text x="229" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Rounding Loss per Item &lt; K = (&epsilon;&middot;v_max)/n</text>
                   <text x="229" y="124" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Total error &le; n&middot;K = &epsilon;&middot;v_max &le; &epsilon;&middot;OPT &rArr; (1-&epsilon;)&middot;OPT</text>
@@ -212,14 +212,14 @@
                       <span class="math">∑<sub>i ∈ S</sub> v<sub>i</sub> - K ∑<sub>i ∈ S</sub> v'<sub>i</sub> ≤ |S| · K ≤ n K</span>
                     </div>
                   </li>
-                  <li>3. Let <span class="math">S^*</span> be the true optimal subset (<span class="math">OPT = ∑<sub>i ∈ S^*</sub> v<sub>i</sub></span>). Since <span class="math">S<sub>scaled</sub></span> is optimal under scaled values:
+                  <li>3. Let <span class="math">S<sup>*</sup></span> be the true optimal subset (<span class="math">OPT = ∑<sub>i ∈ S<sup>*</sup></sub> v<sub>i</sub></span>). Since <span class="math">S<sub>scaled</sub></span> is optimal under scaled values:
                     <div class="math-block">
-                      <span class="math">∑<sub>i ∈ S_{scaled</sub>} v'<sub>i</sub> ≥ ∑<sub>i ∈ S^*</sub> v'<sub>i</sub></span>
+                      <span class="math">∑<sub>i ∈ S<sub>scaled</sub></sub> v'<sub>i</sub> ≥ ∑<sub>i ∈ S<sup>*</sup></sub> v'<sub>i</sub></span>
                     </div>
                   </li>
                   <li>4. Multiplying by <span class="math">K</span>:
                     <div class="math-block">
-                      <span class="math">∑<sub>i ∈ S_{scaled</sub>} v<sub>i</sub> ≥ K ∑<sub>i ∈ S^*</sub> v'<sub>i</sub> ≥ OPT - n K</span>
+                      <span class="math">∑<sub>i ∈ S<sub>scaled</sub></sub> v<sub>i</sub> ≥ K ∑<sub>i ∈ S<sup>*</sup></sub> v'<sub>i</sub> ≥ OPT - n K</span>
                     </div>
                   </li>
                   <li>5. Substituting <span class="math">K = (ε v<sub>max</sub> / n)</span> and using <span class="math">v<sub>max</sub> ≤ OPT</span>:
@@ -304,9 +304,9 @@
                   <text x="100" y="136" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">K&#x2084;: OPT_LP = 2.0</text>
                   <rect x="200" y="24" width="242" height="50" rx="8" fill="rgba(96,165,250,0.12)" stroke="var(--accent-primary)" stroke-width="1.4" />
                   <text x="321" y="44" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Every edge: x_u + x_v = 1/2 + 1/2 = 1</text>
-                  <text x="321" y="61" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Fractional Opt on K_n: n/2</text>
+                  <text x="321" y="61" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Fractional Opt on Kₙ: n/2</text>
                   <rect x="200" y="88" width="242" height="48" rx="8" fill="rgba(244,63,94,0.12)" stroke="var(--accent-rose)" stroke-width="1.4" />
-                  <text x="321" y="107" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Integer Opt on K_n: n - 1 (= 3 on K&#x2084;)</text>
+                  <text x="321" y="107" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Integer Opt on Kₙ: n - 1 (= 3 on K&#x2084;)</text>
                   <text x="321" y="123" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Gap = (n-1)/(n/2) &rarr; 2 as n &rarr; &infin;</text>
                 </svg>
               </div>
@@ -357,7 +357,7 @@
                 <div class="math-block">
                   <span class="math">Minimize ∑<sub>v ∈ V</sub> w<sub>v</sub> x<sub>v</sub> s.t. x<sub>u</sub> + x<sub>v</sub> ≥ 1   ∀ (u,v) ∈ E,   x<sub>v</sub> ≥ 0</span>
                 </div>
-                <p style="margin-top:0.3rem;">Let <span class="math">x^*</span> be the optimal fractional extreme point solution.</p>
+                <p style="margin-top:0.3rem;">Let <span class="math">x<sup>*</sup></span> be the optimal fractional extreme point solution.</p>
               </div>
 
               <div class="invariant-box">
@@ -376,7 +376,7 @@
                 <ol class="clean-list" style="margin-top:0.2rem;">
                   <li><strong>1. Feasibility:</strong> For every edge <span class="math">(u, v) ∈ E</span>, the LP requires:
                     <div class="math-block"><span class="math">x<sub>u</sub>^* + x<sub>v</sub>^* ≥ 1</span></div>
-                    By the pigeonhole principle, it is impossible for both <span class="math">x<sub>u</sub>^* < 1/2</span> and <span class="math">x<sub>v</sub>^* < 1/2</span>. Therefore, at least one endpoint has <span class="math">x^* ≥ 1/2</span>, meaning <span class="math">max(x<sub>u</sub>, x<sub>v</sub>) = 1</span>. Every edge is covered!
+                    By the pigeonhole principle, it is impossible for both <span class="math">x<sub>u</sub>^* < 1/2</span> and <span class="math">x<sub>v</sub>^* < 1/2</span>. Therefore, at least one endpoint has <span class="math">x<sup>*</sup> ≥ 1/2</span>, meaning <span class="math">max(x<sub>u</sub>, x<sub>v</sub>) = 1</span>. Every edge is covered!
                   </li>
                   <li><strong>2. Approximation Ratio:</strong> For every vertex <span class="math">v ∈ C</span>, <span class="math">x<sub>v</sub> = 1 ≤ 2 x<sub>v</sub>^*</span>:
                     <div class="math-block">
@@ -402,7 +402,7 @@
               <span class="slide-tag">Probabilistic Method</span>
               <h2>Randomized Rounding: Fractional Values as Marginal Probabilities</h2>
             </div>
-            <span class="slide-KeyTakeaway">Raghavan-Thompson (1987): treat x_j* as probabilities; bound constraint violations via Chernoff tails</span>
+            <span class="slide-KeyTakeaway">Raghavan-Thompson (1987): treat x<sub>j</sub>* as probabilities; bound constraint violations via Chernoff tails</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
@@ -481,7 +481,7 @@
                   <!-- Coin flip bars -->
                   <rect x="30" y="55" width="160" height="18" rx="3" fill="#1e293b" />
                   <rect x="30" y="55" width="120" height="18" rx="3" fill="#60a5fa" />
-                  <text x="90" y="68" fill="#0b1021" font-size="9" font-weight="bold">Pr[X_1 = 1] = 0.75</text>
+                  <text x="90" y="68" fill="#0b1021" font-size="9" font-weight="bold">Pr[X₁ = 1] = 0.75</text>
 
                   <rect x="30" y="85" width="160" height="18" rx="3" fill="#1e293b" />
                   <rect x="30" y="85" width="64" height="18" rx="3" fill="#60a5fa" />
@@ -489,9 +489,9 @@
 
                   <rect x="30" y="115" width="160" height="18" rx="3" fill="#1e293b" />
                   <rect x="30" y="115" width="144" height="18" rx="3" fill="#60a5fa" />
-                  <text x="100" y="128" fill="#0b1021" font-size="9" font-weight="bold">Pr[X_3 = 1] = 0.90</text>
+                  <text x="100" y="128" fill="#0b1021" font-size="9" font-weight="bold">Pr[X₃ = 1] = 0.90</text>
 
-                  <text x="110" y="160" fill="#a78bfa" font-size="10" text-anchor="middle">E[Cost] = Σ c_j x_j* = OPT_LP</text>
+                  <text x="110" y="160" fill="#a78bfa" font-size="10" text-anchor="middle">E[Cost] = Σ cⱼ xⱼ* = OPT_LP</text>
                   <text x="110" y="180" fill="#94a3b8" font-size="9" text-anchor="middle">Strictly unbiased expectation</text>
                 </g>
 
@@ -512,7 +512,7 @@
                   <text x="180" y="165" fill="#fb7185" font-size="9" text-anchor="middle">(1+δ)μ</text>
                   <!-- Shaded tail -->
                   <path d="M 180,125 Q 195,145 225,148 L 180,148 Z" fill="rgba(251, 113, 133, 0.3)" />
-                  <text x="210" y="120" fill="#fb7185" font-size="9" font-weight="bold">Tail ≤ e^{-δ^2 μ / 3}</text>
+                  <text x="210" y="120" fill="#fb7185" font-size="9" font-weight="bold">Tail ≤ e<tspan baseline-shift="super" font-size="75%">-δ² μ / 3</tspan></text>
                   <text x="130" y="185" fill="#94a3b8" font-size="9" text-anchor="middle">Failure probability decays exponentially!</text>
                 </g>
               </svg>
@@ -823,7 +823,7 @@
               <pre class="code-block" style="font-size:0.75rem;"><code class="language-python"><span class="cm"># Deterministic LP Rounding for Weighted Vertex Cover</span>
 <span class="kw">def</span> <span class="fn">round_vertex_cover_lp</span>(n, edges, weights, lp_solver):
     <span class="cm"># Solve continuous LP relaxation:</span>
-    <span class="cm"># min sum(w_v * x_v) s.t. x_u + x_v >= 1, 0 <= x_v <= 1</span>
+    <span class="cm"># min sum(w_v * x_v) s.t. x_u + x_v >= 1, 0 &lt;= x_v &lt;= 1</span>
     x_frac = lp_solver.solve_vc_relaxation(n, edges, weights)
     
     <span class="cm"># Threshold rounding: x_v >= 0.5 => pick vertex</span>
@@ -889,7 +889,7 @@
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="PCP is used to prove the theorem, but the theorem does not state that PCP is false.">
                   <strong>A.</strong> It proves that the PCP Theorem is false for formulas with 3 variables per clause.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Setting each variable to TRUE independently with probability 1/2 satisfies each clause with probability 1 - (1/2)^3 = 7/8. Since beating 7/8 by ε is NP-hard, the completely trivial random coin flip is the best possible polynomial-time algorithm in existence!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Setting each variable to TRUE independently with probability 1/2 satisfies each clause with probability 1 - (1/2)³ = 7/8. Since beating 7/8 by ε is NP-hard, the completely trivial random coin flip is the best possible polynomial-time algorithm in existence!">
                   <strong>B.</strong> Setting variables randomly achieves a 7/8 expected fraction of satisfied clauses; therefore, the trivial random coin-flip is the <strong>best possible polynomial algorithm</strong> (unless P = NP).
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="MAX-3SAT is NP-hard, but 7/8-approximation is in P (achieved trivially by random assignment or greedy derandomization).">

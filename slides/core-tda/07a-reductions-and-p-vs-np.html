@@ -81,7 +81,7 @@
             <div class="stack">
               <div class="card">
                 <h3>Decision Formulation</h3>
-                <p>Complexity theory defines classes (<span class="math">P, NP, co-NP</span>) over <strong>decision problems</strong>: languages <span class="math">L ⊆ {0,1}^*</span> with binary YES/NO answers. Any combinatorial optimization problem converts to a decision problem by introducing a numerical threshold <span class="math">k</span>:</p>
+                <p>Complexity theory defines classes (<span class="math">P, NP, co-NP</span>) over <strong>decision problems</strong>: languages <span class="math">L ⊆ {0,1}<sup>*</sup></span> with binary YES/NO answers. Any combinatorial optimization problem converts to a decision problem by introducing a numerical threshold <span class="math">k</span>:</p>
                 <ul>
                   <li><strong>Optimization (MAX-IND-SET):</strong> Find an independent set of maximum cardinality in <span class="math">G</span>.</li>
                   <li><strong>Decision (IND-SET):</strong> Given <span class="math">(G, k)</span>, does <span class="math">G</span> contain an independent set of size <span class="math">≥ k</span>?</li>
@@ -95,8 +95,8 @@
                 <div class="box-title"><span>Polynomial Equivalence via Self-Reduction</span></div>
                 <p>If the decision problem can be solved in polynomial time <span class="math">T(n)</span>, both the optimal value and an optimal certificate can be found in polynomial time:</p>
                 <ol>
-                  <li><strong>Binary Search for Threshold:</strong> Find maximum <span class="math">k^*</span> in <span class="math">O(log |V| · T(n))</span> queries.</li>
-                  <li><strong>Self-Reducibility:</strong> To construct the exact set <span class="math">S</span>, iterate over each <span class="math">v ∈ V</span>: test if <span class="math">G  ∖  {v}</span> still has an independent set of size <span class="math">k^*</span>. If yes, drop <span class="math">v</span>; if no, <span class="math">v</span> must belong to <span class="math">S</span>!</li>
+                  <li><strong>Binary Search for Threshold:</strong> Find maximum <span class="math">k<sup>*</sup></span> in <span class="math">O(log |V| · T(n))</span> queries.</li>
+                  <li><strong>Self-Reducibility:</strong> To construct the exact set <span class="math">S</span>, iterate over each <span class="math">v ∈ V</span>: test if <span class="math">G  ∖  {v}</span> still has an independent set of size <span class="math">k<sup>*</sup></span>. If yes, drop <span class="math">v</span>; if no, <span class="math">v</span> must belong to <span class="math">S</span>!</li>
                 </ol>
                 <p>Total reconstruction time: <span class="math">O(|V| · T(n))</span> calls. Thus, decision and optimization are polynomially equivalent.</p>
               </div>
@@ -124,7 +124,7 @@
                 <h3>Formal Definition</h3>
                 <p>The complexity class <span class="math"><b>P</b></span> contains all decision problems solvable by a deterministic Turing Machine in time bounded by a polynomial in input length <span class="math">n</span>:</p>
                 <div class="math-display">
-                  P = ⋃_{k ≥ 1} DTIME(n^k)
+                  P = ⋃<sub>k ≥ 1</sub> DTIME(n<sup>k</sup>)
                 </div>
                 <p><strong>Cobham–Edmonds Thesis (1965):</strong> Polynomial time serves as the canonical mathematical surrogate for computational tractability and efficiency.</p>
                 <p><strong>Closure Properties:</strong> <span class="math"><b>P</b></span> is closed under complement (<span class="math"><b>P</b> = co-P</span>), union, intersection, concatenation, and polynomial-time composition.</p>
@@ -147,7 +147,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain why P is defined as the union over all k: it is immune to machine specifics. An algorithm running in O(n^3) on a RAM machine runs in O(n^6) on a single-tape TM, but both are in P.
+            Explain why P is defined as the union over all k: it is immune to machine specifics. An algorithm running in O(n<sup>3</sup>) on a RAM machine runs in O(n<sup>6</sup>) on a single-tape TM, but both are in P.
           </aside>
         </section>
 
@@ -166,9 +166,9 @@
             <div class="stack">
               <div class="card">
                 <h3>The Verifier Definition of NP</h3>
-                <p>A language <span class="math">L ⊆ {0,1}^*</span> belongs to <span class="math"><b>NP</b></span> if there exists a deterministic polynomial-time algorithm <span class="math">V(x, y)</span> (the <em>verifier</em>) and a constant <span class="math">c</span> such that:</p>
+                <p>A language <span class="math">L ⊆ {0,1}<sup>*</sup></span> belongs to <span class="math"><b>NP</b></span> if there exists a deterministic polynomial-time algorithm <span class="math">V(x, y)</span> (the <em>verifier</em>) and a constant <span class="math">c</span> such that:</p>
                 <div class="math-display">
-                  x ∈ L ⇔ ∃ y ∈ {0, 1}^*  with  |y| ≤ |x|^c  such that  V(x, y) = 1
+                  x ∈ L ⇔ ∃ y ∈ {0, 1}<sup>*</sup>  with  |y| ≤ |x|^c  such that  V(x, y) = 1
                 </div>
                 <ul>
                   <li><span class="math">x</span>: Problem instance (e.g., Boolean formula <span class="math">Φ</span>).</li>
@@ -211,7 +211,7 @@
             <div class="stack">
               <div class="card">
                 <h3>Formal Definition (Many-One Reduction)</h3>
-                <p>A language <span class="math">A</span> is <strong>polynomial-time Karp reducible</strong> to <span class="math">B</span> (written <span class="math">A ≤<sub>P</sub> B</span>) if there exists a function <span class="math">f: Σ^* → Σ^*</span> computable in deterministic polynomial time such that for all <span class="math">x ∈ Σ^*</span>:</p>
+                <p>A language <span class="math">A</span> is <strong>polynomial-time Karp reducible</strong> to <span class="math">B</span> (written <span class="math">A ≤<sub>P</sub> B</span>) if there exists a function <span class="math">f: Σ<sup>*</sup> → Σ<sup>*</sup></span> computable in deterministic polynomial time such that for all <span class="math">x ∈ Σ<sup>*</sup></span>:</p>
                 <div class="math-display">
                   x ∈ A ⇔ f(x) ∈ B
                 </div>
@@ -440,7 +440,7 @@
                 <!-- Bottom: Formula combination -->
                 <rect x="35" y="224" width="450" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.8" />
                 <text x="260" y="248" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">φ = Φ_start(x) ∧ Φ_transition(2×3 windows) ∧ Φ_accept</text>
-                <text x="260" y="270" text-anchor="middle" fill="var(--text-muted)" font-size="11">Fixed input bits x_i; free variables represent certificate c_j and internal cells.</text>
+                <text x="260" y="270" text-anchor="middle" fill="var(--text-muted)" font-size="11">Fixed input bits xᵢ; free variables represent certificate cⱼ and internal cells.</text>
                 <text x="260" y="286" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">Size |φ| = O(T²) = poly(|x|) · Satisfiable ⇔ ∃c : V(x,c) = YES</text>
               </svg>
             </div>
@@ -743,7 +743,7 @@
     <span class="kw">def</span> <span class="fn">verify_independent_set</span>(self, n: int, edges: list[tuple[int, int]],
                                k: int, certificate: set[int]) -> bool:
         <span class="str">"""O(|V| + |E|) verification of Independent Set certificate."""</span>
-        <span class="kw">if</span> len(certificate) < k:
+        <span class="kw">if</span> len(certificate) &lt; k:
             <span class="kw">return</span> <span class="kw">False</span>
         <span class="kw">for</span> u, v <span class="kw">in</span> edges:
             <span class="kw">if</span> u <span class="kw">in</span> certificate <span class="kw">and</span> v <span class="kw">in</span> certificate:

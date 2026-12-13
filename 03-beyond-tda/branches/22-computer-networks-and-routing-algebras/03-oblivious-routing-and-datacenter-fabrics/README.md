@@ -21,7 +21,7 @@ If an omniscient network controller knew tomorrow's exact traffic demand matrix 
 
 | Symbol | Formal Definition |
 | :--- | :--- |
-| $G = (V, E, c)$ | Undirected or full-duplex directed network with $n = |V|$ nodes, $m = |E|$ edges, and capacities $c_e > 0$. |
+| $G = (V, E, c)$ | Undirected or full-duplex directed network with $n = \lvert V \rvert$ nodes, $m = \lvert E \rvert$ edges, and capacities $c_e > 0$. |
 | $k\text{-ary Fat-Tree}$ | 3-tier Clos topology with $k$ pods, $k/2$ edge & $k/2$ aggregation switches per pod, $(k/2)^2$ core switches, and $N = k^3/4$ servers. |
 | $D = (D_{uv})_{u,v \in V}$ | Non-negative multicommodity demand matrix specifying required flow $D_{uv} \ge 0$ from $u$ to $v$. |
 | $\mathcal{R} = \{f_{uv}\}_{u \neq v}$ | **Oblivious Routing Table**: for each pair $(u, v)$, a static unit $u$-$v$ flow $f_{uv}: E \to \mathbb{R}_{\ge 0}$ independent of $D$. |

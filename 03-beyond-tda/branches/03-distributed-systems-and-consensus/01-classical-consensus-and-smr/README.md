@@ -19,7 +19,7 @@ Suppose five database replicas must stay completely identical while clients fire
 | Symbol | Formal Definition |
 | :--- | :--- |
 | $n = 2f + 1$ | Total replicas tolerating up to $f < n/2$ crash-stop (fail-stop) faults. |
-| $Q \subseteq \{1, \dots, n\}$ | Majority quorum of size $|Q| \ge \lfloor n/2 \rfloor + 1 = f + 1$. |
+| $Q \subseteq \{1, \dots, n\}$ | Majority quorum of size $\lvert Q \rvert \ge \lfloor n/2 \rfloor + 1 = f + 1$. |
 | $b \in \mathbb{N}$ | Monotonically increasing Paxos ballot (or Raft term) number, uniquely owned by one proposer. |
 | $\text{GST}, \Delta$ | Global Stabilization Time and unknown message-delay bound in **partial synchrony**. |
 | $VC_i \in \mathbb{N}^n$ | Lamport / Mattern vector clock of process $i$ capturing exact causal partial order ($a \to b \iff VC(a) < VC(b)$). |

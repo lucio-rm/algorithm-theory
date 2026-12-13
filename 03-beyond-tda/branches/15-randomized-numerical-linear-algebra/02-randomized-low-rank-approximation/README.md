@@ -21,7 +21,7 @@ Computing an exact singular value decomposition of a matrix $A \in \mathbb{R}^{m
 | $A_k = \sum_{i=1}^k \sigma_i u_i v_i^T$ | Exact rank-$k$ Eckart–Young–Mirsky optimal truncation ($A_k$). |
 | $\Omega \in \mathbb{R}^{n \times \ell}$ | Standard Gaussian test matrix ($\Omega_{ij} \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$), partitioned as $\Omega_1 = V_1^T \Omega \in \mathbb{R}^{k \times \ell}$ and $\Omega_2 = V_2^T \Omega \in \mathbb{R}^{(n-k) \times \ell}$. |
 | $P_Q = Q Q^T$ | Orthogonal projector onto $\operatorname{range}(Q)$ where $Q \in \mathbb{R}^{m \times \ell}$ satisfies $Q^T Q = I_\ell$. |
-| $\ell_j^{(k)} = \|e_j^T V_k\|_2^2$ | Column statistical leverage score of index $j \in [n]$ relative to the top-$k$ right singular subspace $V_k$. |
+| $\ell_j^{(k)} = \lVert e_j^T V_k \rVert_2^2$ | Column statistical leverage score of index $j \in [n]$ relative to the top-$k$ right singular subspace $V_k$. |
 
 - **Subspace Approximation Objective**: Construct $Q \in \mathbb{R}^{m \times \ell}$ ($Q^T Q = I_\ell$) and rank-$k$ approximation $\hat{A}_k = U_k \Sigma_k V_k^T$ minimizing relative residual error against $A_k$:
   $$\|A - Q Q^T A\|_\xi \le (1 + \varepsilon) \|A - A_k\|_\xi, \qquad \xi \in \{2, F\}.$$

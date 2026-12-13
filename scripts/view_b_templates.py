@@ -1,15 +1,17 @@
 """
 view_b_templates.py
-Builds View B (Master Study Journey: COMPLETE ALGORITHMIC UNIVERSE) for index.html.
+Builds View B (Two-Month 8-Week Master Study Roadmap & 153-Node Master Study Journey) for index.html.
 
-Covers the complete 145-node Canonical Universe without denominator inflation:
+Covers the complete 153-node Canonical Universe without denominator inflation:
+- Lead 8-Week (56-Day) Two-Month Master Study Roadmap with 4 workload scenarios (3h/4h/5h/6h),
+  Catch-Up adaptive mode, 5 separated honest progress meters, daily links to lectures/theory/
+  exercises/hints/solutions/Python/references, and 9-Dimension Final Assessment + Weeks 9-24 Plan
 - Shared Learning Spine (Pre-TDA -> Core TDA -> Advanced TDA) & 7 Divergence Gates
-- Full 145-node Interactive Dependency DAG (searchable & filterable by Stage/Track/Progress State/Readiness)
-- User-controlled 6-state progress tracker (Not started, In progress, Studied, Practiced, Mastered, Research completed)
-- LocalStorage persistence + JSON Export / Import Backup + Live Unlock Feedback
-- Parallel Study Tracks Matrix covering all 25 branches & 9 connected monographs
+- Full 153-node Interactive Dependency DAG (searchable & filterable by Stage/Track/7 Progress States)
+- User-controlled 7-state progress tracker + unified LocalStorage persistence + JSON Export/Import
+- Parallel Study Tracks Matrix covering all 27 branches & 9 connected monographs
 - 12 Cumulative Integration Milestones (Stage 00 Diagnostic + Capstones 01..11)
-- 30 Branch Checkpoints (Stages 00..04 + Branches 01..25 + Connected Monographs)
+- 32 Branch Checkpoints (Stages 00..04 + Branches 01..27 + Connected Monographs)
 - Complete Doctoral Pathway linking all 18 Level 5 Assignments & 18 Level 6 Frontier Dossiers
 """
 
@@ -419,8 +421,161 @@ VIEW_B_CSS = r"""
       gap: 0.45rem;
     }
 
+    /* Two-Month 8-Week Study Roadmap & 5 Honest Progress Meters */
+    .tm-meters-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+    .tm-meter-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .tm-meter-label {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .tm-meter-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .tm-meter-sub {
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+    .tm-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 0.75rem 0.9rem;
+    }
+    .tm-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .tm-pill-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 0.36rem 0.68rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tm-pill-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+    .tm-pill-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+    .tm-scenario-summary {
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 0.72rem 0.9rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .tm-week-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .tm-days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 0.85rem;
+    }
+    .tm-day-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .tm-day-card.day-assessment { border-color: rgba(168, 85, 247, 0.5); }
+    .tm-day-card.day-buffer { border-color: rgba(245, 158, 11, 0.45); }
+    .tm-day-card.day-complete { border-color: rgba(16, 185, 129, 0.6); }
+    .tm-day-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+    .tm-day-meta-list strong { color: var(--text-primary); }
+    .tm-cmd-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 0.22rem 0.45rem;
+      display: inline-block;
+      color: var(--accent-primary);
+      word-break: break-all;
+    }
+    .tm-check-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.32rem 0.6rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.75rem;
+      color: var(--text-primary);
+    }
+    .tm-check-row label {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+    }
+    .tm-tier-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      text-transform: uppercase;
+    }
+    .tm-tier-mandatory-core { color: #10b981; border-color: rgba(16, 185, 129, 0.45); }
+    .tm-tier-recommended-depth { color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
+    .tm-tier-optional-advanced { color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); }
+    .tm-capstone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.4rem;
+    }
+
     @media (max-width: 1024px) {
       .mj-progress-overview { grid-template-columns: 1fr; }
+      .tm-meters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 768px) {
       .mj-shell { padding: 0.85rem 0.85rem 1.5rem 0.85rem; }
@@ -429,6 +584,8 @@ VIEW_B_CSS = r"""
         margin-right: 0.85rem;
       }
       .mj-cards-grid { grid-template-columns: 1fr; }
+      .tm-days-grid { grid-template-columns: 1fr; }
+      .tm-meters-grid { grid-template-columns: 1fr; }
       .stage-grid { grid-template-columns: 1fr !important; min-width: 0 !important; }
     }
 """
@@ -442,11 +599,11 @@ VIEW_B_HTML = r"""
           <div class="mj-header-top">
             <div class="mj-title-area">
               <h2>
-                <span>&sect; COMPLETE ALGORITHMIC UNIVERSE &mdash; Master Study Journey</span>
-                <span class="mj-audit-badge" id="mj-audit-badge" title="Verified by scripts/validate_master_journey.py">&#10004; Audited 145/145 DAG &amp; L5/L6 Integrity</span>
+                <span>&sect; TWO-MONTH MASTER STUDY ROADMAP &amp; 153-NODE UNIVERSE</span>
+                <span class="mj-audit-badge" id="mj-audit-badge" title="Verified by scripts/validate_master_journey.py">&#10004; Audited 153/153 DAG &amp; 56-Day Roadmap</span>
               </h2>
               <p class="mj-subtitle">
-                Complete dependency-aware curriculum map spanning Pre-TDA Roots &rarr; Core TDA Trunk &rarr; Advanced TDA &rarr; 25 Beyond-TDA Specializations &amp; 9 Connected Monographs &rarr; 12 Integration Milestones &rarr; 30 Checkpoints &rarr; 18 PhD Assignments &amp; 18 Frontier Dossiers.
+                Actionable 8-week (56-day) study schedule + dependency-aware curriculum map spanning Pre-TDA Roots &rarr; Core TDA Trunk &rarr; Advanced TDA &rarr; 27 Beyond-TDA Specializations &amp; 9 Connected Monographs &rarr; 12 Integration Milestones &rarr; 32 Checkpoints &rarr; 18 PhD Assignments &amp; 18 Frontier Dossiers.
               </p>
             </div>
             <div class="mj-backup-bar">
@@ -459,13 +616,16 @@ VIEW_B_HTML = r"""
           </div>
 
           <div class="mj-disclosure-note" id="mj-denominator-disclosure">
-            <strong>Non-Inflated Denominator Policy:</strong> Completion metrics are computed strictly over the <strong>145 unique canonical DAG nodes</strong> (5 Stage 00 + 9 Stage 01 + 11 Stage 02 + 25 Stage 03 Hubs + 76 Sub-Branches + 9 Connected Monographs + 10 Stage 04 Frontier). Parallel track views, 12 integration milestones, 30 checkpoints, and 18+18 doctoral records cross-reference these 145 nodes without inflating node counts or completion percentages.
+            <strong>Honest Progress &amp; Non-Inflated Denominator Policy:</strong> Completion is tracked across <strong>153 unique canonical DAG nodes</strong> (5 Stage 00 + 9 Stage 01 + 11 Stage 02 + 27 Stage 03 Hubs + 82 Sub-Branches + 9 Connected Monographs + 10 Stage 04 Frontier) and <strong>56 roadmap days</strong>. Opening a lecture never marks a topic as mastered &mdash; Exposure, Exercises, Assessments, Implementations, and Demonstrated Mastery are displayed separately. Two months delivers deep Core/Advanced mastery plus breadth across all 27 specializations, NOT doctoral mastery of every branch.
           </div>
+
+          <!-- 5 Separated Honest Progress Meters -->
+          <div class="tm-meters-grid" id="tm-honest-meters"></div>
 
           <div class="mj-progress-overview">
             <div class="mj-progress-main">
               <div class="mj-progress-stats-row">
-                <span style="font-size:0.84rem;font-weight:700;color:var(--text-primary);">Mastery Progress Across 145 Unique Nodes</span>
+                <span style="font-size:0.84rem;font-weight:700;color:var(--text-primary);">Weighted Study Index Across 153 Unique Nodes (7 States)</span>
                 <span class="mj-pct-big" id="mj-progress-pct">0.0%</span>
               </div>
               <div class="mj-bar-track"><div class="mj-bar-fill" id="mj-progress-bar-fill"></div></div>
@@ -485,16 +645,50 @@ VIEW_B_HTML = r"""
 
         <!-- Master Journey Sub-Navigation -->
         <div class="mj-subnav" id="mj-subview-tabs" role="tablist" aria-label="Master Journey Sections">
-          <button class="mj-subtab-btn active" data-subtab="all" onclick="switchJourneySubtab('all')">[ALL] Unified Master Journey</button>
-          <button class="mj-subtab-btn" data-subtab="dag" onclick="switchJourneySubtab('dag')">[145] Interactive Study DAG</button>
+          <button class="mj-subtab-btn active" data-subtab="twomonth" onclick="switchJourneySubtab('twomonth')">[8-WEEK PLAN] Two-Month Study Roadmap</button>
+          <button class="mj-subtab-btn" data-subtab="all" onclick="switchJourneySubtab('all')">[ALL] Unified Master Journey</button>
+          <button class="mj-subtab-btn" data-subtab="dag" onclick="switchJourneySubtab('dag')">[153] Interactive Study DAG</button>
           <button class="mj-subtab-btn" data-subtab="trunk" onclick="switchJourneySubtab('trunk')">[SPINE] Common Trunk &amp; 7 Divergences</button>
-          <button class="mj-subtab-btn" data-subtab="tracks" onclick="switchJourneySubtab('tracks')">[TRACKS] 25 Branches + 9 Monographs</button>
-          <button class="mj-subtab-btn" data-subtab="milestones" onclick="switchJourneySubtab('milestones')">[GATES] 12 Milestones &amp; 30 Checkpoints</button>
+          <button class="mj-subtab-btn" data-subtab="tracks" onclick="switchJourneySubtab('tracks')">[TRACKS] 27 Branches + 9 Monographs</button>
+          <button class="mj-subtab-btn" data-subtab="milestones" onclick="switchJourneySubtab('milestones')">[GATES] 12 Milestones &amp; 32 Checkpoints</button>
           <button class="mj-subtab-btn" data-subtab="doctoral" onclick="switchJourneySubtab('doctoral')">[PHD/L6] 18 Theses &amp; 18 Dossiers</button>
         </div>
 
+        <!-- Section 0: Two-Month (8-Week, 56-Day) Master Study Roadmap -->
+        <section id="mj-section-twomonth" class="mj-section-card" data-mj-group="twomonth">
+          <div class="mj-section-header">
+            <div>
+              <h3>Two-Month (8-Week / 56-Day) Master Study Roadmap</h3>
+              <span>Concrete daily assignments, realistic 3h&ndash;6h workload models, weekly readiness gates, Catch-Up mode, and Weeks 9&ndash;24 continuation</span>
+            </div>
+            <a class="nav-pill" href="docs/two-month-master-roadmap.md" target="_blank">[Printable Markdown Plan]</a>
+          </div>
+
+          <div class="tm-controls-row">
+            <div class="tm-btn-group" id="tm-scenario-buttons" role="group" aria-label="Daily Workload Scenario">
+              <span style="font-size:0.74rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-right:0.2rem;">Workload:</span>
+              <button type="button" class="tm-pill-btn" data-scenario="3h" onclick="setRoadmapScenario('3h')">3h/day (168h)</button>
+              <button type="button" class="tm-pill-btn active" data-scenario="4h" onclick="setRoadmapScenario('4h')">4h/day &#9733; Default (224h)</button>
+              <button type="button" class="tm-pill-btn" data-scenario="5h" onclick="setRoadmapScenario('5h')">5h/day (280h)</button>
+              <button type="button" class="tm-pill-btn" data-scenario="6h" onclick="setRoadmapScenario('6h')">6h/day (336h)</button>
+            </div>
+            <div class="tm-btn-group" id="tm-catchup-buttons" role="group" aria-label="Adaptive Catch-Up Mode">
+              <span style="font-size:0.74rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-right:0.2rem;">Adaptation:</span>
+              <button type="button" class="tm-pill-btn active" data-tier="all" onclick="setRoadmapCatchUp('all')">All 56 Days</button>
+              <button type="button" class="tm-pill-btn" data-tier="core-recommended" onclick="setRoadmapCatchUp('core-recommended')">Core + Recommended</button>
+              <button type="button" class="tm-pill-btn" data-tier="mandatory-core" onclick="setRoadmapCatchUp('mandatory-core')">Catch-Up: Mandatory Core Only</button>
+            </div>
+          </div>
+
+          <div class="tm-scenario-summary" id="tm-scenario-summary"></div>
+          <div class="tm-week-tabs" id="tm-week-tabs" role="tablist" aria-label="Study Weeks 1 to 8"></div>
+          <div id="tm-week-banner" class="mj-disclosure-note" style="margin:0;"></div>
+          <div class="tm-days-grid" id="tm-days-grid"></div>
+          <div class="tm-capstone-grid" id="tm-final-and-continuation"></div>
+        </section>
+
         <!-- Section 1: Common Trunk & 7 Divergence Points -->
-        <section id="mj-section-trunk" class="mj-section-card" data-mj-group="trunk">
+        <section id="mj-section-trunk" class="mj-section-card hidden" data-mj-group="trunk">
           <div class="mj-section-header">
             <div>
               <h3>Common Foundational Trunk &amp; 7 Genuine Divergence Gates</h3>
@@ -506,21 +700,21 @@ VIEW_B_HTML = r"""
           <div class="mj-cards-grid" id="mj-divergence-grid"></div>
         </section>
 
-        <!-- Section 2: Full 145-Node Interactive Dependency DAG -->
-        <section id="mj-section-dag" class="mj-section-card" data-mj-group="dag">
+        <!-- Section 2: Full 153-Node Interactive Dependency DAG -->
+        <section id="mj-section-dag" class="mj-section-card hidden" data-mj-group="dag">
           <div class="mj-section-header">
             <div>
-              <h3>Full 145-Node Dependency-Aware Topological Study DAG</h3>
+              <h3>Full 153-Node Dependency-Aware Topological Study DAG</h3>
               <span>Select any node to trace prerequisite ancestors, mark study status, and check off mastery criteria</span>
             </div>
-            <span id="mj-dag-visible-count" class="mj-audit-badge">Showing 145 Nodes</span>
+            <span id="mj-dag-visible-count" class="mj-audit-badge">Showing 153 Nodes</span>
           </div>
 
           <div class="filter-toolbar" style="margin-bottom:0;">
             <div class="filter-group">
               <label for="roadmap-track-select">Specialization Track</label>
               <select id="roadmap-track-select" class="filter-select" onchange="renderRoadmap()">
-                <option value="all">Complete Master Universe (#1 &rarr; #145)</option>
+                <option value="all">Complete Master Universe (#1 &rarr; #153)</option>
                 <option value="graphs-flows">Graph Algorithms &amp; Continuous/Combinatorial Optimization</option>
                 <option value="complexity-lowerbounds">Computational, Fine-Grained &amp; Structural Complexity</option>
                 <option value="approx-convex">Approximation, Polyhedral Hierarchies &amp; Submodularity</option>
@@ -533,11 +727,11 @@ VIEW_B_HTML = r"""
             <div class="filter-group">
               <label for="roadmap-stage-select">Filter by Stage</label>
               <select id="roadmap-stage-select" class="filter-select" onchange="renderRoadmap()">
-                <option value="all">All 5 Curriculum Stages (145 Nodes)</option>
+                <option value="all">All 5 Curriculum Stages (153 Nodes)</option>
                 <option value="00-prerequisites">Stage 00: Prerequisites &amp; Foundations (5)</option>
                 <option value="01-core-tda">Stage 01: Core Theory of Algorithms (9)</option>
                 <option value="02-advanced-tda">Stage 02: Advanced TDA &amp; Mastery (11)</option>
-                <option value="03-beyond-tda">Stage 03: Beyond TDA &amp; Monographs (110)</option>
+                <option value="03-beyond-tda">Stage 03: Beyond TDA &amp; Monographs (118)</option>
                 <option value="04-research-frontier">Stage 04: Doctoral Research Frontier (10)</option>
               </select>
             </div>
@@ -550,8 +744,9 @@ VIEW_B_HTML = r"""
                 <option value="in-progress">In progress</option>
                 <option value="studied">Studied</option>
                 <option value="practiced">Practiced</option>
+                <option value="assessed">Assessed</option>
                 <option value="mastered">Mastered</option>
-                <option value="research-completed">Research completed</option>
+                <option value="needs-review">Needs review</option>
               </select>
             </div>
             <div class="filter-group">
@@ -586,20 +781,20 @@ VIEW_B_HTML = r"""
           </div>
         </section>
 
-        <!-- Section 3: Parallel Study Tracks Matrix (All 25 Branches & 9 Monographs) -->
-        <section id="mj-section-tracks" class="mj-section-card" data-mj-group="tracks">
+        <!-- Section 3: Parallel Study Tracks Matrix (All 27 Branches & 9 Monographs) -->
+        <section id="mj-section-tracks" class="mj-section-card hidden" data-mj-group="tracks">
           <div class="mj-section-header">
             <div>
-              <h3>Parallel Study Tracks Matrix &mdash; 25 Disciplines &amp; 9 Connected Monographs</h3>
+              <h3>Parallel Study Tracks Matrix &mdash; 27 Disciplines &amp; 9 Connected Monographs</h3>
               <span>Cross-reference how Stage 02 advanced bridges route into all Stage 03 specialties and Stage 04 frontier research</span>
             </div>
-            <span class="mj-audit-badge" id="mj-tracks-coverage-badge">25 Branches + 9 Monographs Covered</span>
+            <span class="mj-audit-badge" id="mj-tracks-coverage-badge">27 Branches + 9 Monographs Covered</span>
           </div>
           <div id="mj-tracks-grid" class="mj-cards-grid"></div>
         </section>
 
-        <!-- Section 4: 12 Integration Milestones & 30 Branch Checkpoints -->
-        <section id="mj-section-milestones" class="mj-section-card" data-mj-group="milestones">
+        <!-- Section 4: 12 Integration Milestones & 32 Branch Checkpoints -->
+        <section id="mj-section-milestones" class="mj-section-card hidden" data-mj-group="milestones">
           <div class="mj-section-header">
             <div>
               <h3>12 Cumulative Integration Milestones (Stage 00 Diagnostic + Capstones 01&ndash;11)</h3>
@@ -611,16 +806,16 @@ VIEW_B_HTML = r"""
 
           <div class="mj-section-header" style="margin-top:0.5rem;">
             <div>
-              <h3>30 Verification Checkpoints (Stages 00&ndash;04, Branches 01&ndash;25 &amp; Monographs)</h3>
+              <h3>32 Verification Checkpoints (Stages 00&ndash;04, Branches 01&ndash;27 &amp; Monographs)</h3>
               <span>Milestone readiness gates derived live from required topic completion states</span>
             </div>
-            <span class="mj-audit-badge" id="mj-checkpoints-badge">30 Checkpoints</span>
+            <span class="mj-audit-badge" id="mj-checkpoints-badge">32 Checkpoints</span>
           </div>
           <div id="mj-checkpoints-grid" class="mj-cards-grid"></div>
         </section>
 
         <!-- Section 5: Doctoral Pathway (18 Level 5 Assignments & 18 Level 6 Frontier Dossiers) -->
-        <section id="mj-section-doctoral" class="mj-section-card" data-mj-group="doctoral">
+        <section id="mj-section-doctoral" class="mj-section-card hidden" data-mj-group="doctoral">
           <div class="mj-section-header">
             <div>
               <h3>Level 5 Doctoral Thesis Assignments (18) &amp; Level 6 Frontier Research Dossiers (18)</h3>
@@ -640,50 +835,96 @@ VIEW_B_JS = r"""
        VIEW B ENGINE: COMPLETE ALGORITHMIC UNIVERSE MASTER STUDY JOURNEY
        ========================================================================== */
     const MJ_STORAGE_KEY = 'tda-master-journey-v1';
-    let currentJourneySubtab = 'all';
+    let currentJourneySubtab = 'twomonth';
 
     const PROGRESS_STATE_META = {
-      'not-started':        { label: 'Not started',        weight: 0.00, color: '#64748b' },
-      'in-progress':        { label: 'In progress',        weight: 0.25, color: '#38bdf8' },
-      'studied':            { label: 'Studied',            weight: 0.50, color: '#818cf8' },
-      'practiced':          { label: 'Practiced',          weight: 0.75, color: '#f59e0b' },
-      'mastered':           { label: 'Mastered',           weight: 1.00, color: '#10b981' },
-      'research-completed': { label: 'Research completed', weight: 1.00, color: '#f43f5e' }
+      'not-started':  { label: 'Not started',  weight: 0.00, color: '#64748b' },
+      'in-progress':  { label: 'In progress',  weight: 0.20, color: '#38bdf8' },
+      'studied':      { label: 'Studied',      weight: 0.45, color: '#818cf8' },
+      'practiced':    { label: 'Practiced',    weight: 0.70, color: '#f59e0b' },
+      'assessed':     { label: 'Assessed',     weight: 0.85, color: '#a855f7' },
+      'mastered':     { label: 'Mastered',     weight: 1.00, color: '#10b981' },
+      'needs-review': { label: 'Needs review', weight: 0.35, color: '#f43f5e' }
     };
 
-    function loadJourneyProgressMap() {
-      try {
-        const raw = localStorage.getItem(MJ_STORAGE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.nodeStates === 'object' && parsed.nodeStates !== null) {
-          return parsed.nodeStates;
-        }
-        return (parsed && typeof parsed === 'object') ? parsed : {};
-      } catch (e) {
-        return {};
-      }
+    function normalizeProgressState(st) {
+      if (st === 'research-completed') return 'mastered';
+      return PROGRESS_STATE_META[st] ? st : 'not-started';
     }
 
-    function saveJourneyProgressMap(map) {
+    function loadJourneyStore() {
+      const base = {
+        schemaVersion: '4.0.0',
+        nodeStates: {},
+        practiceChecks: {},
+        roadmapDayChecks: {},
+        selectedScenario: '4h',
+        catchUpFilter: 'all',
+        selectedWeek: 1
+      };
+      try {
+        const raw = localStorage.getItem(MJ_STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const rawNodes = (parsed.nodeStates && typeof parsed.nodeStates === 'object') ? parsed.nodeStates : (!parsed.schemaVersion ? parsed : {});
+          Object.entries(rawNodes).forEach(([k, v]) => {
+            const norm = normalizeProgressState(v);
+            if (norm !== 'not-started') base.nodeStates[k] = norm;
+          });
+          if (parsed.practiceChecks && typeof parsed.practiceChecks === 'object') {
+            base.practiceChecks = parsed.practiceChecks;
+          }
+          if (parsed.roadmapDayChecks && typeof parsed.roadmapDayChecks === 'object') {
+            base.roadmapDayChecks = parsed.roadmapDayChecks;
+          }
+          if (['3h', '4h', '5h', '6h'].includes(parsed.selectedScenario)) {
+            base.selectedScenario = parsed.selectedScenario;
+          }
+          if (['all', 'core-recommended', 'mandatory-core'].includes(parsed.catchUpFilter)) {
+            base.catchUpFilter = parsed.catchUpFilter;
+          }
+          if (parsed.selectedWeek === 'all' || (Number.isInteger(parsed.selectedWeek) && parsed.selectedWeek >= 1 && parsed.selectedWeek <= 8)) {
+            base.selectedWeek = parsed.selectedWeek;
+          }
+        }
+      } catch (e) {}
+      return base;
+    }
+
+    function saveJourneyStore(store) {
       try {
         localStorage.setItem(MJ_STORAGE_KEY, JSON.stringify({
-          schemaVersion: '3.0.0',
+          schemaVersion: '4.0.0',
           updatedAt: new Date().toISOString(),
-          nodeStates: map
+          nodeStates: store.nodeStates || {},
+          practiceChecks: store.practiceChecks || {},
+          roadmapDayChecks: store.roadmapDayChecks || {},
+          selectedScenario: store.selectedScenario || '4h',
+          catchUpFilter: store.catchUpFilter || 'all',
+          selectedWeek: store.selectedWeek ?? 1
         }));
       } catch (e) {}
     }
 
+    function loadJourneyProgressMap() {
+      return loadJourneyStore().nodeStates;
+    }
+
+    function saveJourneyProgressMap(map) {
+      const store = loadJourneyStore();
+      store.nodeStates = map || {};
+      saveJourneyStore(store);
+    }
+
     function getNodeProgressState(nodeId) {
       const map = loadJourneyProgressMap();
-      const st = map[nodeId];
-      return PROGRESS_STATE_META[st] ? st : 'not-started';
+      return normalizeProgressState(map[nodeId]);
     }
 
     function isNodeStudiedOrHigher(nodeId, map) {
-      const st = (map || loadJourneyProgressMap())[nodeId] || 'not-started';
-      return (PROGRESS_STATE_META[st]?.weight || 0) >= 0.50;
+      const st = normalizeProgressState((map || loadJourneyProgressMap())[nodeId]);
+      return st === 'studied' || st === 'practiced' || st === 'assessed' || st === 'mastered';
     }
 
     function arePrerequisitesSatisfied(node, map) {
@@ -734,8 +975,7 @@ VIEW_B_JS = r"""
     }
 
     function getNodeProgressStateFromMap(nodeId, map) {
-      const st = map[nodeId];
-      return PROGRESS_STATE_META[st] ? st : 'not-started';
+      return normalizeProgressState(map[nodeId]);
     }
 
     function switchJourneySubtab(subtab) {
@@ -744,6 +984,7 @@ VIEW_B_JS = r"""
         b.classList.toggle('active', b.getAttribute('data-subtab') === subtab);
       });
       const sections = {
+        twomonth: document.getElementById('mj-section-twomonth'),
         trunk: document.getElementById('mj-section-trunk'),
         dag: document.getElementById('mj-section-dag'),
         tracks: document.getElementById('mj-section-tracks'),
@@ -761,13 +1002,211 @@ VIEW_B_JS = r"""
       }
     }
 
+    function setRoadmapScenario(scenarioId) {
+      const store = loadJourneyStore();
+      store.selectedScenario = scenarioId;
+      saveJourneyStore(store);
+      renderTwoMonthRoadmap();
+    }
+
+    function setRoadmapCatchUp(tierFilter) {
+      const store = loadJourneyStore();
+      store.catchUpFilter = tierFilter;
+      saveJourneyStore(store);
+      renderTwoMonthRoadmap();
+    }
+
+    function setRoadmapWeek(weekNum) {
+      const store = loadJourneyStore();
+      store.selectedWeek = weekNum;
+      saveJourneyStore(store);
+      renderTwoMonthRoadmap();
+    }
+
+    function toggleRoadmapDayCheck(dayNum, field, checked) {
+      const store = loadJourneyStore();
+      const key = String(dayNum);
+      if (!store.roadmapDayChecks[key]) store.roadmapDayChecks[key] = {};
+      store.roadmapDayChecks[key][field] = Boolean(checked);
+      saveJourneyStore(store);
+      renderMasterJourneySummary();
+      renderTwoMonthRoadmap();
+    }
+
+    function togglePracticeCheck(nodeId, idx, checked) {
+      const store = loadJourneyStore();
+      const key = `${nodeId}::${idx}`;
+      if (checked) store.practiceChecks[key] = true;
+      else delete store.practiceChecks[key];
+      saveJourneyStore(store);
+      renderMasterJourneySummary();
+    }
+
+    function renderTwoMonthRoadmap() {
+      const rm = (typeof TWO_MONTH_ROADMAP_DATA === 'object' && TWO_MONTH_ROADMAP_DATA) ? TWO_MONTH_ROADMAP_DATA : null;
+      const summaryEl = document.getElementById('tm-scenario-summary');
+      const weekTabsEl = document.getElementById('tm-week-tabs');
+      const weekBannerEl = document.getElementById('tm-week-banner');
+      const daysGridEl = document.getElementById('tm-days-grid');
+      const capstoneEl = document.getElementById('tm-final-and-continuation');
+      if (!rm || !rm.days || !daysGridEl) return;
+
+      const store = loadJourneyStore();
+      const scenId = store.selectedScenario || '4h';
+      const catchUp = store.catchUpFilter || 'all';
+      const selWeek = store.selectedWeek ?? 1;
+      const dayChecks = store.roadmapDayChecks || {};
+      const nodeMap = store.nodeStates || {};
+
+      document.querySelectorAll('#tm-scenario-buttons .tm-pill-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-scenario') === scenId);
+      });
+      document.querySelectorAll('#tm-catchup-buttons .tm-pill-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tier') === catchUp);
+      });
+
+      const activeScenario = (rm.scenarios || []).find(s => s.id === scenId) || rm.scenarios[1];
+      if (summaryEl && activeScenario) {
+        const b = activeScenario.breakdownHours || {};
+        summaryEl.innerHTML = `
+          <div><strong>${activeScenario.label}</strong> &mdash; <strong>${activeScenario.totalHours}h</strong> total net focused study across 56 days (${rm.calendarSummary.activeStudyDays} study + ${rm.calendarSummary.reviewBufferDays} review/buffer + ${rm.calendarSummary.assessmentDays} assessment days). <em>${activeScenario.breakProtocol}</em></div>
+          <div style="font-family:var(--font-mono);font-size:0.74rem;">Breakdown: Reading ${b.reading}h &middot; Lectures ${b.lecture}h &middot; Exercises ${b.exercises}h &middot; Python Impl ${b.implementation}h &middot; Review ${b.review}h &middot; Assessment ${b.assessment}h &middot; Buffer ${b.buffer}h</div>
+          <div>${activeScenario.outcomeSummary}</div>
+          ${catchUp !== 'all' ? `<div style="color:var(--accent-amber);"><strong>Catch-Up Adaptation Active (${catchUp}):</strong> ${catchUp === 'mandatory-core' ? rm.adaptationRules.mandatoryCore : rm.adaptationRules.compressible}</div>` : ''}
+        `;
+      }
+
+      if (weekTabsEl) {
+        const weekBtns = (rm.weeks || []).map(w => {
+          const wDays = rm.days.filter(d => d.week === w.week);
+          const doneDays = wDays.filter(d => {
+            const c = dayChecks[String(d.day)] || {};
+            return c.studied && (d.dayType === 'study' ? c.exercises : c.assessed);
+          }).length;
+          return `<button type="button" class="tm-pill-btn ${selWeek === w.week ? 'active' : ''}" data-week="${w.week}" onclick="setRoadmapWeek(${w.week})">Week ${w.week} (${doneDays}/${wDays.length})</button>`;
+        });
+        weekBtns.push(`<button type="button" class="tm-pill-btn ${selWeek === 'all' ? 'active' : ''}" data-week="all" onclick="setRoadmapWeek('all')">All 8 Weeks (56 Days)</button>`);
+        weekTabsEl.innerHTML = weekBtns.join('');
+      }
+
+      const activeWeekObj = selWeek === 'all' ? null : (rm.weeks || []).find(w => w.week === selWeek);
+      if (weekBannerEl) {
+        if (activeWeekObj) {
+          weekBannerEl.innerHTML = `<strong>${activeWeekObj.title}</strong> &mdash; ${activeWeekObj.focus}. <strong>Spaced Review / Catch-Up Buffer:</strong> Day ${activeWeekObj.bufferDay} &middot; <strong>Weekly Readiness Gate:</strong> Day ${activeWeekObj.assessmentDay}.`;
+        } else {
+          weekBannerEl.innerHTML = `<strong>Complete 8-Week View (Days 1&ndash;56)</strong> &mdash; Covering <strong>153/153</strong> canonical curriculum nodes in strict topological prerequisite order, including the 20h Two-Month Core Capstone Subset (Projects 01&ndash;03).`;
+        }
+      }
+
+      const visibleDays = rm.days.filter(d => {
+        if (selWeek !== 'all' && d.week !== selWeek) return false;
+        if (catchUp === 'mandatory-core') return d.tier === 'mandatory-core';
+        if (catchUp === 'core-recommended') return d.tier !== 'optional-advanced';
+        return true;
+      });
+
+      daysGridEl.innerHTML = visibleDays.map(d => {
+        const hs = d.hoursByScenario[scenId] || d.hoursByScenario['4h'];
+        const chk = dayChecks[String(d.day)] || {};
+        const isComplete = Boolean(chk.studied && chk.exercises && chk.implemented && chk.assessed);
+        const typeCls = d.dayType.includes('assessment') ? 'day-assessment' : (d.dayType === 'review-buffer' ? 'day-buffer' : '');
+        const primaryNodes = (d.nodeIds || []).map(id => getNodeById(id)).filter(Boolean);
+        const displayNodes = primaryNodes.filter(n => !n.parentBranchId);
+        const chipsHtml = (displayNodes.length ? displayNodes : (d.reviewNodeIds || []).slice(0, 6).map(id => getNodeById(id)).filter(Boolean))
+          .map(n => {
+            const st = getNodeProgressStateFromMap(n.id, nodeMap);
+            const col = PROGRESS_STATE_META[st].color;
+            return `<span class="nav-chip" style="border-color:${col};" onclick="selectRoadmapNode('${n.id}')">${n.code} ${n.title.split(':')[0].slice(0, 26)}</span>`;
+          }).join('');
+
+        const lectureLinks = (d.lecturePaths || []).map(p =>
+          `<a class="quick-link-pill pill-slides" href="${p}" target="_blank" title="Open HTML Lecture (opening a lecture does NOT mark a topic as mastered)">[Lecture: ${p.split('/').pop().replace('.html', '')}]</a>`
+        ).join('');
+        const theoryLinks = (d.theoryPaths || []).slice(0, 3).map(p =>
+          `<a class="quick-link-pill" href="${p}" target="_blank">[Theory: ${p.split('/').slice(-2).join('/')}]</a>`
+        ).join('');
+        const exLinks = (d.exerciseAssignments || []).slice(0, 2).map(ea => {
+          const parts = [`<a class="quick-link-pill" href="${ea.problemsPath}" target="_blank">[${ea.nodeCode} Problems]</a>`];
+          if (ea.hintsPath) parts.push(`<a class="quick-link-pill" href="${ea.hintsPath}" target="_blank">[Hints]</a>`);
+          if (ea.solutionsPath) parts.push(`<a class="quick-link-pill" href="${ea.solutionsPath}" target="_blank">[Solutions]</a>`);
+          return parts.join('');
+        }).join('');
+        const pyLinks = (d.implementationTask?.pythonPaths || []).slice(0, 2).map(p =>
+          `<a class="quick-link-pill" href="${p}" target="_blank">[Py: ${p.split('/').pop()}]</a>`
+        ).join('');
+        const litSummary = (d.literatureRefs || []).slice(0, 2).map(r =>
+          `${r.title} (${r.year || 'n.d.'}, ${r.priority})`
+        ).join('; ');
+
+        return `
+          <article class="tm-day-card ${typeCls} ${isComplete ? 'day-complete' : ''}" data-roadmap-day="${d.day}">
+            <div class="node-top">
+              <span class="node-code">Week ${d.week} &middot; Day ${d.day} (${hs.total.toFixed(1)}h)</span>
+              <span class="tm-tier-badge tm-tier-${d.tier}">${d.tier}</span>
+            </div>
+            <div class="mj-card-title">${d.title}</div>
+            <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);">
+              Read ${hs.reading}h &middot; Slides ${hs.lecture}h &middot; Ex ${hs.exercises}h &middot; Py ${hs.implementation}h &middot; Rev ${hs.review}h &middot; Gate ${hs.assessment}h &middot; Buf ${hs.buffer}h
+            </div>
+            <div class="chip-list">${chipsHtml}</div>
+            <div class="card-quick-links">${lectureLinks}${theoryLinks}${exLinks}${pyLinks}</div>
+            <div class="tm-day-meta-list">
+              <div><strong>Depth Target:</strong> ${d.depthTarget}</div>
+              <div><strong>Exercises:</strong> ${d.exerciseSelection}</div>
+              <div><strong>Proof / Derivation:</strong> ${d.proofOrDerivation}</div>
+              <div><strong>Run Python:</strong> <code class="tm-cmd-code">${d.implementationTask?.command || ''}</code></div>
+              <div><strong>Literature:</strong> ${litSummary}</div>
+              <div><strong>Deliverable:</strong> ${d.expectedDeliverable}</div>
+              <div><strong>Mastery Gate:</strong> ${d.masteryCriteria}</div>
+              <div><strong>If Gate Fails:</strong> ${d.remediationIfFailed}</div>
+            </div>
+            <div class="tm-check-row">
+              <label><input type="checkbox" data-day-check="studied" ${chk.studied ? 'checked' : ''} onchange="toggleRoadmapDayCheck(${d.day}, 'studied', this.checked)" /> Material Studied</label>
+              <label><input type="checkbox" data-day-check="exercises" ${chk.exercises ? 'checked' : ''} onchange="toggleRoadmapDayCheck(${d.day}, 'exercises', this.checked)" /> Exercises Solved</label>
+              <label><input type="checkbox" data-day-check="implemented" ${chk.implemented ? 'checked' : ''} onchange="toggleRoadmapDayCheck(${d.day}, 'implemented', this.checked)" /> Python Run</label>
+              <label><input type="checkbox" data-day-check="assessed" ${chk.assessed ? 'checked' : ''} onchange="toggleRoadmapDayCheck(${d.day}, 'assessed', this.checked)" /> Gate Passed</label>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (capstoneEl) {
+        const dims = (rm.finalAssessment?.dimensions || []).map(dim =>
+          `<li><strong>${dim.name} (${dim.weightPct}%):</strong> ${dim.evaluation}</li>`
+        ).join('');
+        const cont = (rm.postTwoMonthContinuation || []).map(c =>
+          `<div style="margin-bottom:0.45rem;"><strong>${c.phase} (${c.estimatedHours}):</strong><ul style="margin:0.2rem 0 0 1.1rem;font-size:0.78rem;color:var(--text-secondary);">${c.actions.map(a => `<li>${a}</li>`).join('')}</ul></div>`
+        ).join('');
+        capstoneEl.innerHTML = `
+          <div class="mj-card">
+            <div class="node-top">
+              <span class="node-code">Day 56 Capstone Rubric</span>
+              <span class="mj-audit-badge">Pass &ge; ${rm.finalAssessment?.passingThresholdPct || 75}%</span>
+            </div>
+            <div class="mj-card-title">End-of-Program 9-Dimension Final Assessment</div>
+            <ul style="margin:0.2rem 0 0 1.1rem;font-size:0.78rem;color:var(--text-secondary);line-height:1.45;">${dims}</ul>
+          </div>
+          <div class="mj-card">
+            <div class="node-top">
+              <span class="node-code">Weeks 9&ndash;24 Continuation</span>
+              <span class="mj-audit-badge">Honest Post-8-Week Depth</span>
+            </div>
+            <div class="mj-card-title">Post-Two-Month Deepening &amp; Research Continuation Plan</div>
+            ${cont}
+          </div>
+        `;
+      }
+    }
+
     function renderMasterJourneySummary() {
-      const map = loadJourneyProgressMap();
+      const store = loadJourneyStore();
+      const map = store.nodeStates || {};
+      const dayChecks = store.roadmapDayChecks || {};
       const nodes = STUDY_PATH_DATA.nodes;
       const totalUnique = nodes.length;
       const counts = {
         'not-started': 0, 'in-progress': 0, 'studied': 0,
-        'practiced': 0, 'mastered': 0, 'research-completed': 0
+        'practiced': 0, 'assessed': 0, 'mastered': 0, 'needs-review': 0
       };
       let weightedSum = 0;
 
@@ -776,6 +1215,35 @@ VIEW_B_JS = r"""
         counts[st] += 1;
         weightedSum += PROGRESS_STATE_META[st].weight;
       });
+
+      // 5 Separated Honest Progress Meters
+      const exposedNodes = counts['studied'] + counts['practiced'] + counts['assessed'] + counts['mastered'];
+      const masteredNodes = counts['mastered'];
+      const rmDays = (typeof TWO_MONTH_ROADMAP_DATA === 'object' && TWO_MONTH_ROADMAP_DATA?.days) ? TWO_MONTH_ROADMAP_DATA.days : [];
+      const totalDays = rmDays.length || 56;
+      const exDaysDone = Object.values(dayChecks).filter(c => c && c.exercises).length;
+      const implDaysDone = Object.values(dayChecks).filter(c => c && c.implemented).length;
+      const assessDaysDone = Object.values(dayChecks).filter(c => c && c.assessed).length;
+      const assessedNodes = counts['assessed'] + counts['mastered'];
+
+      const metersEl = document.getElementById('tm-honest-meters');
+      if (metersEl) {
+        const meters = [
+          { label: 'Curriculum Exposure', val: `${exposedNodes} / ${totalUnique}`, pct: (100 * exposedNodes / Math.max(1, totalUnique)).toFixed(1), sub: 'Nodes Studied or higher' },
+          { label: 'Exercises Completed', val: `${exDaysDone} / ${totalDays} days`, pct: (100 * exDaysDone / totalDays).toFixed(1), sub: `${counts['practiced'] + assessedNodes} practiced+ nodes` },
+          { label: 'Assessments Passed', val: `${assessDaysDone} / ${totalDays} gates`, pct: (100 * assessDaysDone / totalDays).toFixed(1), sub: `${assessedNodes} assessed/mastered nodes` },
+          { label: 'Practical Implementations', val: `${implDaysDone} / ${totalDays} days`, pct: (100 * implDaysDone / totalDays).toFixed(1), sub: 'Python runs & Capstones 01–03' },
+          { label: 'Demonstrated Mastery', val: `${masteredNodes} / ${totalUnique}`, pct: (100 * masteredNodes / Math.max(1, totalUnique)).toFixed(1), sub: 'Explicitly mastered (never auto-set)' }
+        ];
+        metersEl.innerHTML = meters.map(m => `
+          <div class="tm-meter-card">
+            <div class="tm-meter-label">${m.label}</div>
+            <div class="tm-meter-val">${m.val} <span style="font-size:0.74rem;color:var(--accent-primary);">(${m.pct}%)</span></div>
+            <div class="mj-stage-mini-bar"><div class="mj-stage-mini-fill" style="width:${m.pct}%;"></div></div>
+            <div class="tm-meter-sub">${m.sub}</div>
+          </div>
+        `).join('');
+      }
 
       const pct = totalUnique > 0 ? (100.0 * weightedSum / totalUnique) : 0;
       const pctEl = document.getElementById('mj-progress-pct');
@@ -790,13 +1258,16 @@ VIEW_B_JS = r"""
       }
 
       // Per-stage breakdown
+      const hubsCount = nodes.filter(n => n.stage === '03-beyond-tda' && n.subBranches).length;
+      const subsCount = nodes.filter(n => n.stage === '03-beyond-tda' && n.parentBranchId).length;
+      const monosCount = nodes.filter(n => n.isMonograph).length;
       const groups = [
         { label: '00 Roots', list: nodes.filter(n => n.stage === '00-prerequisites') },
         { label: '01 Core TDA', list: nodes.filter(n => n.stage === '01-core-tda') },
         { label: '02 Adv TDA', list: nodes.filter(n => n.stage === '02-advanced-tda') },
-        { label: '03 Hubs (25)', list: nodes.filter(n => n.stage === '03-beyond-tda' && n.subBranches) },
-        { label: '03 Subs (76)', list: nodes.filter(n => n.stage === '03-beyond-tda' && n.parentBranchId) },
-        { label: '03 Monos (9)', list: nodes.filter(n => n.isMonograph) },
+        { label: `03 Hubs (${hubsCount})`, list: nodes.filter(n => n.stage === '03-beyond-tda' && n.subBranches) },
+        { label: `03 Subs (${subsCount})`, list: nodes.filter(n => n.stage === '03-beyond-tda' && n.parentBranchId) },
+        { label: `03 Monos (${monosCount})`, list: nodes.filter(n => n.isMonograph) },
         { label: '04 Frontier', list: nodes.filter(n => n.stage === '04-research-frontier') }
       ];
       const stageBarsEl = document.getElementById('mj-stage-bars');
@@ -1007,13 +1478,23 @@ VIEW_B_JS = r"""
       }).join('');
     }
 
-    function exportMasterJourneyProgress() {
-      const payload = {
-        schemaVersion: '3.0.0',
+    function buildExportPayload() {
+      const store = loadJourneyStore();
+      return {
+        schemaVersion: '4.0.0',
         exportedAt: new Date().toISOString(),
         totalUniqueCurriculumNodes: STUDY_PATH_DATA.nodes.length,
-        nodeStates: loadJourneyProgressMap()
+        nodeStates: store.nodeStates,
+        practiceChecks: store.practiceChecks,
+        roadmapDayChecks: store.roadmapDayChecks,
+        selectedScenario: store.selectedScenario,
+        catchUpFilter: store.catchUpFilter,
+        selectedWeek: store.selectedWeek
       };
+    }
+
+    function exportMasterJourneyProgress() {
+      const payload = buildExportPayload();
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1023,7 +1504,46 @@ VIEW_B_JS = r"""
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 500);
-      showJourneyToast('Exported Master Study Journey progress JSON backup.');
+      showJourneyToast('Exported Master Study Journey & Two-Month Roadmap progress JSON backup.');
+    }
+
+    function applyImportedJourneyPayload(parsed) {
+      const rawStates = parsed.nodeStates || parsed;
+      const validIds = new Set(STUDY_PATH_DATA.nodes.map(n => n.id));
+      const sanitizedNodes = {};
+      let importedCount = 0;
+      Object.entries(rawStates || {}).forEach(([k, v]) => {
+        const norm = normalizeProgressState(v);
+        if (validIds.has(k) && norm !== 'not-started') {
+          sanitizedNodes[k] = norm;
+          importedCount += 1;
+        }
+      });
+      const sanitizedDays = {};
+      if (parsed.roadmapDayChecks && typeof parsed.roadmapDayChecks === 'object') {
+        Object.entries(parsed.roadmapDayChecks).forEach(([dk, dv]) => {
+          const dn = parseInt(dk, 10);
+          if (dn >= 1 && dn <= 56 && dv && typeof dv === 'object') {
+            sanitizedDays[String(dn)] = {
+              studied: Boolean(dv.studied),
+              exercises: Boolean(dv.exercises),
+              implemented: Boolean(dv.implemented),
+              assessed: Boolean(dv.assessed)
+            };
+          }
+        });
+      }
+      const sanitizedPractice = (parsed.practiceChecks && typeof parsed.practiceChecks === 'object') ? parsed.practiceChecks : {};
+      saveJourneyStore({
+        nodeStates: sanitizedNodes,
+        practiceChecks: sanitizedPractice,
+        roadmapDayChecks: sanitizedDays,
+        selectedScenario: ['3h', '4h', '5h', '6h'].includes(parsed.selectedScenario) ? parsed.selectedScenario : '4h',
+        catchUpFilter: ['all', 'core-recommended', 'mandatory-core'].includes(parsed.catchUpFilter) ? parsed.catchUpFilter : 'all',
+        selectedWeek: parsed.selectedWeek === 'all' || (Number.isInteger(parsed.selectedWeek) && parsed.selectedWeek >= 1 && parsed.selectedWeek <= 8) ? parsed.selectedWeek : 1
+      });
+      renderRoadmap();
+      return importedCount;
     }
 
     function importMasterJourneyProgress(event) {
@@ -1033,19 +1553,8 @@ VIEW_B_JS = r"""
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
-          const rawStates = parsed.nodeStates || parsed;
-          const validIds = new Set(STUDY_PATH_DATA.nodes.map(n => n.id));
-          const sanitized = {};
-          let importedCount = 0;
-          Object.entries(rawStates || {}).forEach(([k, v]) => {
-            if (validIds.has(k) && PROGRESS_STATE_META[v] && v !== 'not-started') {
-              sanitized[k] = v;
-              importedCount += 1;
-            }
-          });
-          saveJourneyProgressMap(sanitized);
-          renderRoadmap();
-          showJourneyToast(`Imported ${importedCount} valid node progress states from JSON.`);
+          const importedCount = applyImportedJourneyPayload(parsed);
+          showJourneyToast(`Imported ${importedCount} valid node states and roadmap progress from JSON.`);
         } catch (err) {
           showJourneyToast('Invalid JSON backup file — no changes made.');
         } finally {
@@ -1056,9 +1565,16 @@ VIEW_B_JS = r"""
     }
 
     function resetMasterJourneyProgress() {
-      saveJourneyProgressMap({});
+      saveJourneyStore({
+        nodeStates: {},
+        practiceChecks: {},
+        roadmapDayChecks: {},
+        selectedScenario: '4h',
+        catchUpFilter: 'all',
+        selectedWeek: 1
+      });
       renderRoadmap();
-      showJourneyToast('Reset Master Study Journey progress to initial state.');
+      showJourneyToast('Reset Master Study Journey & Two-Month Roadmap progress to initial state.');
     }
 
     function renderRoadmap() {
@@ -1071,6 +1587,7 @@ VIEW_B_JS = r"""
       const mj = STUDY_PATH_DATA.masterJourney || {};
 
       renderMasterJourneySummary();
+      renderTwoMonthRoadmap();
       renderTrunkAndDivergence(mj, map);
       renderParallelTracks(mj, map);
       renderMilestonesAndCheckpoints(mj, map);
@@ -1080,7 +1597,7 @@ VIEW_B_JS = r"""
         { key: '00-prerequisites', title: 'Layer 0: Axiomatic Foundations', subtitle: 'Discrete Math, Proof Invariants & Graphs' },
         { key: '01-core-tda', title: 'Layer 1: Classical Paradigms (Core TDA)', subtitle: 'The 9 Classical Algorithmic Pillars' },
         { key: '02-advanced-tda', title: 'Layer 2: Advanced TDA & Hierarchies', subtitle: 'Graduate Extensions & Polyhedral Bounds' },
-        { key: '03-beyond-tda', title: 'Layer 3: Multiverse (25 Branches + 9 Monographs)', subtitle: '110 Disciplinary Modules & Sub-Branches' },
+        { key: '03-beyond-tda', title: 'Layer 3: Multiverse (27 Branches + 9 Monographs)', subtitle: '118 Disciplinary Modules & Sub-Branches' },
         { key: '04-research-frontier', title: 'Layer 4: Doctoral Frontier & Open Barriers', subtitle: 'STOC/FOCS/SODA 2022–2026 & L5/L6 Pathways' }
       ];
 
@@ -1243,14 +1760,19 @@ VIEW_B_JS = r"""
           }).join(' <span style="color:var(--text-muted);font-size:0.75rem;">&rarr;</span> ')
         : '<span class="tag-chip">Foundational Root (Zero Ancestors)</span>';
 
+      const store = loadJourneyStore();
+      const practiceChecks = store.practiceChecks || {};
       const checklistHtml = (node.practiceBeforeAdvancing || []).map((item, idx) => {
         const storageKey = `tda-check-${node.id}-${idx}`;
-        let checked = false;
-        try { checked = localStorage.getItem(storageKey) === '1'; } catch (e) {}
+        const unifiedKey = `${node.id}::${idx}`;
+        let checked = Boolean(practiceChecks[unifiedKey]);
+        if (!checked) {
+          try { checked = localStorage.getItem(storageKey) === '1'; } catch (e) {}
+        }
         return `
           <li>
             <input type="checkbox" id="${storageKey}" ${checked ? 'checked' : ''}
-              onchange="try { localStorage.setItem('${storageKey}', this.checked ? '1' : '0'); } catch(e){}" />
+              onchange="togglePracticeCheck('${node.id}', ${idx}, this.checked)" />
             <label for="${storageKey}">${item}</label>
           </li>
         `;
@@ -1266,7 +1788,7 @@ VIEW_B_JS = r"""
         res.slides ? `<a class="resource-link-btn" href="${res.slides}" target="_blank">[SLI] HTML Slides</a>` : ''
       ].join('');
 
-      const stars = '&#9670;'.repeat(node.rarityScore || 3) + '&#9671;'.repeat(5 - (node.rarityScore || 3));
+      const levelBadge = node.learningLevel || `Level ${node.levelNumeric ?? node.layer ?? 3}`;
 
       panel.innerHTML = `
         <div class="milestone-header">
@@ -1276,9 +1798,9 @@ VIEW_B_JS = r"""
         <h2 style="font-size:1.15rem;margin:0.35rem 0;">${node.title}</h2>
 
         <div style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;padding:0.75rem;margin:0.5rem 0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem;">
             <strong style="color:var(--accent-primary);font-size:0.84rem;">Personal Mastery Status (${readyNow ? 'Prerequisites Satisfied' : 'Prerequisites Pending'})</strong>
-            <span style="color:#f59e0b;letter-spacing:1px;font-size:0.85rem;">${stars}</span>
+            <span class="tag-chip" style="color:var(--accent-amber);border-color:rgba(245,158,11,0.45);">${levelBadge}</span>
           </div>
           <div class="mj-state-btn-row">${stateBtns}</div>
         </div>
@@ -1318,7 +1840,7 @@ VIEW_B_JS = r"""
           <h4 style="font-size:0.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;">Next Step &amp; Parallel Study</h4>
           <p style="margin-bottom:0.35rem;font-size:0.82rem;color:var(--text-secondary);">
             <strong>Immediate Next:</strong>
-            ${nextNode ? `<a href="javascript:void(0)" onclick="selectRoadmapNode('${nextNode.id}')">${nextNode.code} &mdash; ${nextNode.title}</a>` : 'Frontier Research Exploration'}
+            ${nextNode ? `<button type="button" class="nav-pill" style="padding:0.18rem 0.55rem;font-size:0.76rem;" onclick="selectRoadmapNode('${nextNode.id}')">${nextNode.code} &mdash; ${nextNode.title}</button>` : 'Frontier Research Exploration'}
           </p>
           <div class="pill-list">${parallelPills}</div>
         </div>

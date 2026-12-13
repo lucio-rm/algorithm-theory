@@ -331,7 +331,7 @@
                 <!-- Bottom: Formula combination -->
                 <rect x="35" y="224" width="450" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.8" />
                 <text x="260" y="248" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">φ = Φ_start(x) ∧ Φ_transition(2×3 windows) ∧ Φ_accept</text>
-                <text x="260" y="270" text-anchor="middle" fill="var(--text-muted)" font-size="11">Fixed input bits x_i; free variables represent certificate c_j and internal cells.</text>
+                <text x="260" y="270" text-anchor="middle" fill="var(--text-muted)" font-size="11">Fixed input bits xᵢ; free variables represent certificate cⱼ and internal cells.</text>
                 <text x="260" y="286" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">Size |φ| = O(T²) = poly(|x|) · Satisfiable ⇔ ∃c : V(x,c) = YES</text>
               </svg>
               <div class="diagram-caption">Figure 3: Encoding an arbitrary <span class="math">NP</span> verifier run as a polynomial-size CNF formula <span class="math">φ</span>.</div>
@@ -526,7 +526,7 @@
             </div>
           </div>
           <aside class="notes">
-            Point out an intriguing preview for Lecture 08: although Independent Set, Vertex Cover, and Clique are identical under exact decision reductions (|OPT_IS| + |OPT_VC| = n), their approximability is wildly different! Vertex Cover has a simple 2-approximation, whereas Independent Set and Clique cannot be approximated within n^{1-ε} unless P = NP.
+            Point out an intriguing preview for Lecture 08: although Independent Set, Vertex Cover, and Clique are identical under exact decision reductions (|OPT_IS| + |OPT_VC| = n), their approximability is wildly different! Vertex Cover has a simple 2-approximation, whereas Independent Set and Clique cannot be approximated within n<sup>1-ε</sup> unless P = NP.
           </aside>
         </section>
 
@@ -633,7 +633,7 @@
             </div>
           </div>
           <aside class="notes">
-            Trace why the OR-gate gadget works: if l_1 = F and l_2 = F, then the two left nodes of the first triangle cannot be F, so they must use colors {T, B} in some order. That forces the apex node (l_1 vee l_2) to take color F! Repeating this in the second triangle with l_3 = F forces 'out' to be F, which contradicts the edge connecting 'out' to F and B.
+            Trace why the OR-gate gadget works: if l<sub>1</sub> = F and l<sub>2</sub> = F, then the two left nodes of the first triangle cannot be F, so they must use colors {T, B} in some order. That forces the apex node (l<sub>1</sub> vee l<sub>2</sub>) to take color F! Repeating this in the second triangle with l<sub>3</sub> = F forces 'out' to be F, which contradicts the edge connecting 'out' to F and B.
           </aside>
         </section>
 
@@ -700,7 +700,7 @@
                 <circle cx="535" cy="154" r="24" fill="rgba(251, 191, 36, 0.25)" stroke="var(--accent-amber)" stroke-width="3" />
                 <text x="535" y="159" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">Cⱼ</text>
 
-                <!-- Detour from x1 (u -> C_j -> u+1) in L-to-R direction -->
+                <!-- Detour from x1 (u -> Cⱼ -> u+1) in L-to-R direction -->
                 <path d="M 275 98 Q 410 45 518 138" fill="none" stroke="var(--accent-amber)" stroke-width="2.5" />
                 <path d="M 512 150 Q 430 95 355 98" fill="none" stroke="var(--accent-amber)" stroke-width="2.5" />
                 <text x="485" y="75" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">Detour if x₁=True</text>
@@ -726,7 +726,7 @@
             </div>
           </div>
           <aside class="notes">
-            Notice why buffer nodes are placed between clause attachments in the variable chain: if two adjacent nodes u and u+1 hooked up to different clauses, a dishonest tour could jump from x_1 into C_j and exit into a completely different variable x_2! Using 3m+3 nodes with isolated pairs per clause guarantees the tour must immediately return to the next node in the SAME variable chain.
+            Notice why buffer nodes are placed between clause attachments in the variable chain: if two adjacent nodes u and u+1 hooked up to different clauses, a dishonest tour could jump from x<sub>1</sub> into C<sub>j</sub> and exit into a completely different variable x<sub>2</sub>! Using 3m+3 nodes with isolated pairs per clause guarantees the tour must immediately return to the next node in the SAME variable chain.
           </aside>
         </section>
 
@@ -810,7 +810,7 @@
             </div>
           </div>
           <aside class="notes">
-            This table is one of the most elegant reductions in computer science. Walk through a single column: in column C_1, the slack variables have values 1 and 2, so their subset sum is in {0, 1, 2, 3}. The target digit for column C_1 is 4. You CANNOT reach 4 using only slack variables—at least one literal in C_1 must contribute a 1!
+            This table is one of the most elegant reductions in computer science. Walk through a single column: in column C<sub>1</sub>, the slack variables have values 1 and 2, so their subset sum is in {0, 1, 2, 3}. The target digit for column C<sub>1</sub> is 4. You CANNOT reach 4 using only slack variables—at least one literal in C<sub>1</sub> must contribute a 1!
           </aside>
         </section>
 
@@ -835,7 +835,7 @@
                 </div>
               </div>
               <pre class="code-block"><code class="language-python">def solve_2sat(n: int, clauses: list[tuple[int, int]]) -> list[bool] | None:
-    # Literals: x_i -> 2*i, ~x_i -> 2*i ^ 1 (0 <= i < n)
+    # Literals: x_i -> 2*i, ~x_i -> 2*i ^ 1 (0 &lt;= i &lt; n)
     adj = [[] for _ in range(2 * n)]
     for a, b in clauses:
         adj[a ^ 1].append(b)  # ~a -> b
@@ -846,7 +846,7 @@
     assignment = [False] * n
     for i in range(n):
         if scc_id[2 * i] == scc_id[2 * i + 1]:
-            return None  # x_i <-> ~x_i cycle: UNSATISFIABLE
+            return None  # x_i &lt;-> ~x_i cycle: UNSATISFIABLE
         # Set x_i True iff x_i appears AFTER ~x_i in topological order
         assignment[i] = scc_id[2 * i] > scc_id[2 * i + 1]
     return assignment</code></pre>
@@ -897,7 +897,7 @@
             </div>
           </div>
           <aside class="notes">
-            Walk through the topological assignment rule in `solve_2sat`: why do we set x_i = True when x_i comes AFTER ~x_i in topological order? Because in a DAG, edges only go from earlier SCCs to later SCCs. If x_i is later than ~x_i, there cannot be a path from x_i to ~x_i, and we never get True -> False!
+            Walk through the topological assignment rule in `solve_2sat`: why do we set x<sub>i</sub> = True when x<sub>i</sub> comes AFTER ~x<sub>i</sub> in topological order? Because in a DAG, edges only go from earlier SCCs to later SCCs. If x<sub>i</sub> is later than ~x<sub>i</sub>, there cannot be a path from x<sub>i</sub> to ~x<sub>i</sub>, and we never get True -> False!
           </aside>
         </section>
 
@@ -958,7 +958,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain why adding two large positive elements b_1 = 2Σ - W and b_2 = Σ + W is cleaner than adding a single element |Σ - 2W|: because b_1 + b_2 = 3Σ > 2Σ, they are guaranteed to be separated into opposite halves of the partition without any sign cases!
+            Explain why adding two large positive elements b<sub>1</sub> = 2Σ - W and b<sub>2</sub> = Σ + W is cleaner than adding a single element |Σ - 2W|: because b<sub>1</sub> + b<sub>2</sub> = 3Σ > 2Σ, they are guaranteed to be separated into opposite halves of the partition without any sign cases!
           </aside>
         </section>
 
@@ -1000,10 +1000,10 @@
                 <strong>Question 2:</strong> Suppose someone discovers an <span class="math">O(n<sup>2</sup> · W)</span> algorithm for a decision problem <span class="math">B</span> whose input consists of <span class="math">n</span> integers bounded by <span class="math">W</span>. Which statement is necessarily true?
               </div>
               <div class="quiz-options">
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Because W is encoded in log_2(W) bits, O(n^2 W) is pseudo-polynomial (exponential in input bit length), just like 0/1 Knapsack.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Because W is encoded in log_2(W) bits, O(n² W) is pseudo-polynomial (exponential in input bit length), just like 0/1 Knapsack.">
                   <strong>A.</strong> <span class="math">B ∈ P</span>, so <span class="math">P = NP</span> if <span class="math">B</span> is NP-complete.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A pseudo-polynomial algorithm rules out Strong NP-completeness (unless P = NP), because restricting W ≤ poly(n) makes O(n^2 W) truly polynomial.">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A pseudo-polynomial algorithm rules out Strong NP-completeness (unless P = NP), because restricting W ≤ poly(n) makes O(n² W) truly polynomial.">
                   <strong>B.</strong> <span class="math">B</span> cannot be <strong>Strongly NP-Complete</strong> unless <span class="math">P = NP</span>, though <span class="math">B</span> may be Weakly NP-Complete.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Subset Sum and 0/1 Knapsack both have O(nW) algorithms and are in NP.">

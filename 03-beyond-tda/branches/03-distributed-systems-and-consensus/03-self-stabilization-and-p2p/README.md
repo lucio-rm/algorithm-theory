@@ -74,7 +74,7 @@ Rules on directed ring $0 \to 1 \to \dots \to n-1 \to 0$ with $K \ge n$:
 | **Dijkstra $K$-State Ring ($K \ge n$)** | $O(n^2)$ transitions | $O(\log n)$ bits/node | Deterministic self-stabilization (requires $0$ asymmetry) |
 | **Chord DHT** | $O(\log N)$ hops w.h.p. | $O(\log N)$ finger pointers | Consistent hashing on $\mathbb{Z}_{2^m}$ |
 | **Kademlia DHT** | $O(\log N)$ hops w.h.p. | $O(k \log N)$ $k$-buckets | Symmetric XOR metric enables reciprocal learning |
-| **State-Based CRDT (CvRDT)** | $O(1)$ local merge; eventual on gossip | $O(|\text{state}|)$ | Zero coordination (AP in CAP) |
+| **State-Based CRDT (CvRDT)** | $O(1)$ local merge; eventual on gossip | $O(\lvert \text{state} \rvert)$ | Zero coordination (AP in CAP) |
 
 ---
 

@@ -20,7 +20,7 @@ Just as importantly, **Negative Drift Theorems** prove sharp exponential lower b
 | :--- | :--- |
 | $(1+1)\text{-EA}$ | Single-individual evolutionary algorithm flipping each of $n$ bits independently w.p. $1/n$; accepts iff $f(y) \ge f(x)$. |
 | $\text{OneMax}(x),\, \text{LeadingOnes}(x)$ | $\sum_{i=1}^n x_i$ and $\sum_{i=1}^n \prod_{j=1}^i x_j$ on $\{0, 1\}^n$. |
-| $\text{Jump}_k(x)$ | Deceptive fitness equal to $k + |x|_1$ if $|x|_1 \le n-k$ or $|x|_1 = n$, else $n - |x|_1$ (valley of width $k$). |
+| $\text{Jump}_k(x)$ | Deceptive fitness equal to $k + \lvert x \rvert_1$ if $\lvert x \rvert_1 \le n-k$ or $\lvert x \rvert_1 = n$, else $n - \lvert x \rvert_1$ (valley of width $k$). |
 | $X_t \in \{0\} \cup [x_{\min}, x_{\max}]$ | Non-negative potential / distance-to-optimum stochastic process; $T = \inf \{t : X_t = 0\}$. |
 | $d^*$ | Maximum depth (barrier height to escape to a strictly lower basin) of any non-global local minimum in SA. |
 

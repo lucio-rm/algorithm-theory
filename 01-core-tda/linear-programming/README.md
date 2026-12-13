@@ -38,7 +38,7 @@ flowchart TD
 | File | Description |
 | :--- | :--- |
 | [`theory/fundamentals.md`](theory/fundamentals.md) | Complete 15-part theoretical treatise covering Standard and Slack forms, Polyhedral geometry, Basic Feasible Solutions, Two-Phase Simplex, Bland's rule, Weak/Strong Duality proofs, Complementary Slackness, Farkas' Lemma, and Total Unimodularity (TUM). |
-| [`exercises/problems.md`](exercises/problems.md) | 18 graded exercises spanning **Levels 0–5**, integrating FIUBA TDA guide/exam problems (diet problem, production planning, network flow duals) with advanced duality and polyhedral proofs, equipped with progressive `<details>` hints. |
+| [`exercises/problems.md`](exercises/problems.md) | 15 graded exercises spanning **Levels 0–5**, integrating FIUBA TDA guide/exam problems (diet problem, production planning, network flow duals) with advanced duality and polyhedral proofs, equipped with progressive `<details>` hints. |
 | [`exercises/solutions.md`](exercises/solutions.md) | Complete mathematical proofs, tableau pivots, dual derivations, complementary slackness verifications, and runnable Python 3 implementations for all 18 exercises. |
 | [`python/simplex_and_duality.py`](python/simplex_and_duality.py) | Pure-Python standard-library implementation of the exact rational Two-Phase Simplex algorithm using `fractions.Fraction`, Bland's anti-cycling rule, and dual shadow price extraction with built-in self-tests. |
 | [`references.md`](references.md) | Annotated bibliography of primary research papers (Dantzig 1947, von Neumann 1947, Hoffman & Kruskal 1956, Bland 1977, Khachiyan 1979, Karmarkar 1984) and canonical textbooks. |

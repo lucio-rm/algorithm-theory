@@ -180,7 +180,7 @@ Consider the 4-vertex diamond graph $G = (V, E)$ with $V = \{1, 2, 3, 4\}$, edge
 | **Minimum Dominating Set** | Treewidth $tw$ | $O(3^{tw} \cdot tw^{O(1)} \cdot n)$ (Fast Subset Convolution) | No poly kernel in $tw$ | $(3 - \epsilon)^{tw} n^{O(1)}$ under $\text{SETH}$ (LMS 2011) |
 | **$q$-Coloring ($q \ge 3$)** | Treewidth $tw$ | $O(q^{tw} \cdot tw^{O(1)} \cdot n)$ | No poly kernel in $tw$ | $(q - \epsilon)^{tw} n^{O(1)}$ under $\text{SETH}$ (LMS 2011) |
 | **Hamiltonian Cycle** | Treewidth $tw$ | $O((2 + \sqrt{2})^{tw} n^{O(1)})$ rand. (Cygan et al. 2011) | No poly kernel | $(2 + \sqrt{2} - \epsilon)^{tw}$ pathwidth SETH |
-| **Courcelle's Theorem ($\text{MSO}_2$)** | $tw + \|\varphi\|$ | $f(tw, \|\varphi\|) \cdot n$ | N/A | $f$ is non-elementary tower of $2$'s (Frick & Grohe 2004) |
+| **Courcelle's Theorem ($\text{MSO}_2$)** | $tw + \lVert \varphi \rVert$ | $f(tw, \lVert \varphi \rVert) \cdot n$ | N/A | $f$ is non-elementary tower of $2$'s (Frick & Grohe 2004) |
 
 ---
 

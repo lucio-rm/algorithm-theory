@@ -115,7 +115,7 @@
             </div>
           </div>
           <aside class="notes">
-            Emphasize the intuition: the work at depth k is a^k * f(n/b^k). If f(n) = n^c, then at depth k the work is a^k * (n/b^k)^c = n^c * (a / b^c)^k. The ratio (a / b^c) determines whether it's an increasing, flat, or decreasing geometric series!
+            Emphasize the intuition: the work at depth k is a<sup>k</sup> * f(n/b<sup>k</sup>). If f(n) = n<sup>c</sup>, then at depth k the work is a<sup>k</sup> * (n/b<sup>k</sup>)<sup>c</sup> = n<sup>c</sup> * (a / b<sup>c</sup>)<sup>k</sup>. The ratio (a / b<sup>c</sup>) determines whether it's an increasing, flat, or decreasing geometric series!
           </aside>
         </section>
 
@@ -149,7 +149,7 @@
                 <p style="font-size:0.85rem;">
                   If <span class="math">f(n) = O(n<sup>c<sub>crit</sub></sup> - ε)</span> for some <span class="math">ε > 0</span>:
                 </p>
-                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(n^{log_b a})</div>
+                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(n<sup>log_b a</sup>)</div>
                 <p style="font-size:0.8rem; color:var(--text-muted);">
                   The work grows geometrically toward the leaves; base-case work overwhelms the combine cost.
                 </p>
@@ -161,7 +161,7 @@
                 <p style="font-size:0.85rem;">
                   If <span class="math">f(n) = Θ(n<sup>c<sub>crit</sub></sup> log<sup>k</sup> n)</span> for some <span class="math">k ≥ 0</span>:
                 </p>
-                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(n^{log_b a} log^{k+1} n)</div>
+                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(n<sup>log_b a</sup> log<sup>k+1</sup> n)</div>
                 <p style="font-size:0.8rem; color:var(--text-muted);">
                   Work is equally distributed across all <span class="math">log<sub>b</sub> n</span> levels; multiply by the depth.
                 </p>
@@ -179,7 +179,7 @@
             </div>
           </div>
           <aside class="notes">
-            Warn students about the polynomial gap requirement (epsilon > 0). For example, T(n) = 2T(n/2) + n log n cannot be solved by Case 3 because n log n is not polynomially larger than n^1. It is solved by Extended Case 2 with k = 1: Theta(n log^2 n)!
+            Warn students about the polynomial gap requirement (epsilon > 0). For example, T(n) = 2T(n/2) + n log n cannot be solved by Case 3 because n log n is not polynomially larger than n<sup>1</sup>. It is solved by Extended Case 2 with k = 1: Theta(n log<sup>2</sup> n)!
           </aside>
         </section>
 
@@ -253,7 +253,7 @@
 
                 <!-- Level k Work -->
                 <rect x="520" y="192" width="140" height="26" rx="4" fill="#0f172a" stroke="#f59e0b" />
-                <text x="590" y="209" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">Level k: a^k f(n/b^k)</text>
+                <text x="590" y="209" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">Level k: aᵏ f(n/bᵏ)</text>
 
                 <!-- Leaves Work -->
                 <rect x="520" y="262" width="140" height="26" rx="4" fill="#0f172a" stroke="#10b981" />
@@ -267,7 +267,7 @@
                   Total cost is the sum over all levels <span class="math">j = 0, …, log<sub>b</sub> n</span>:
                 </p>
                 <div class="math-display" style="font-size:0.9rem; margin:0.3rem 0;">
-                  ∑_{j=0}^{log_b n} a^j f((n / b^j))
+                  ∑<sub>j=0</sub><sup>log_b n</sup> a<sup>j</sup> f((n / b<sup>j</sup>))
                 </div>
               </div>
               <div class="card fragment" style="margin-top:0.6rem; border-left:3px solid #f43f5e;">
@@ -324,18 +324,18 @@
                   For recurrences of the form:
                 </p>
                 <div class="math-display" style="margin:0.2rem 0;">
-                  T(x) = g(x) + ∑_{i=1}^k a_i T(b_i x + h_i(x))
+                  T(x) = g(x) + ∑<sub>i=1</sub>^k a<sub>i</sub> T(b<sub>i</sub> x + h<sub>i</sub>(x))
                 </div>
                 <p style="font-size:0.82rem; margin-top:0.2rem;">
                   where <span class="math">a<sub>i</sub> > 0</span>, <span class="math">0 < b<sub>i</sub> < 1</span>, and perturbations <span class="math">|h<sub>i</sub>(x)| = O(x / log<sup>2</sup> x)</span>:
                 </p>
                 <ol class="clean-list fragment" style="margin-top:0.3rem; font-size:0.82rem;">
                   <li><strong>1. Characteristic Equation:</strong> Find unique real <span class="math">p</span> satisfying:
-                    <div class="math-display" style="margin:0.2rem 0;">∑_{i=1}^k a_i b_i^p = 1</div>
+                    <div class="math-display" style="margin:0.2rem 0;">∑<sub>i=1</sub>^k a<sub>i</sub> b<sub>i</sub>^p = 1</div>
                   </li>
                   <li><strong>2. Asymptotic Solution Formula:</strong>
                     <div class="math-display" style="margin:0.2rem 0;">
-                      T(x) = Θ( x^p ( 1 + ∫_1^x (g(u) / u^{p+1)}   du ) )
+                      T(x) = Θ( x^p ( 1 + ∫_1^x (g(u) / u<sup>p+1)</sup>   du ) )
                     </div>
                   </li>
                 </ol>
@@ -350,7 +350,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain why the characteristic equation sum(a_i * b_i^p) = 1 always has a unique real solution p: each term b_i^p is strictly decreasing from infinity to 0 as p goes from -inf to +inf. Thus the sum is strictly monotonic, guaranteeing exactly one root p!
+            Explain why the characteristic equation sum(a<sub>i</sub> * b<sub>i</sub>^p) = 1 always has a unique real solution p: each term b<sub>i</sub>^p is strictly decreasing from infinity to 0 as p goes from -inf to +inf. Thus the sum is strictly monotonic, guaranteeing exactly one root p!
           </aside>
         </section>
 
@@ -415,7 +415,7 @@ for i in range(len(A)):
             </div>
           </div>
           <aside class="notes">
-            Highlight the key insight: we don't need to list the inversions one by one (which would take Theta(n^2) in the worst case); we only need to count them. By exploiting sorted order, we count whole blocks of inversions in constant time!
+            Highlight the key insight: we don't need to list the inversions one by one (which would take Theta(n<sup>2</sup>) in the worst case); we only need to count them. By exploiting sorted order, we count whole blocks of inversions in constant time!
           </aside>
         </section>
 
@@ -513,7 +513,7 @@ for i in range(len(A)):
             <div>
               <div class="code-block" style="font-size:0.75rem; max-height:360px; overflow-y:auto;">
                 <pre><code class="language-python">def sort_and_count(arr):
-    if len(arr) <= 1:
+    if len(arr) &lt;= 1:
         return arr, 0
     mid = len(arr) // 2
     left, inv_l = sort_and_count(arr[:mid])
@@ -524,8 +524,8 @@ for i in range(len(A)):
 def merge_and_count(left, right):
     merged = []
     i = j = inv_split = 0
-    while i < len(left) and j < len(right):
-        if left[i] <= right[j]:
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
             merged.append(left[i])
             i += 1
         else:
@@ -917,13 +917,13 @@ def merge_and_count(left, right):
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="c_crit = log_2 4 = 2. f(n) = n^2 log n is NOT polynomially larger than n^2 (no epsilon > 0 exists such that f(n) = Omega(n^(2+epsilon))). Case 3 does NOT apply!">
                   <strong>A.</strong> Case 3 applies, yielding <span class="math">Θ(n<sup>2</sup> log n)</span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Here a=4, b=2, so c_crit = log_2 4 = 2. f(n) = n^2 log n = Theta(n^c_crit log^1 n) with k=1. By the Extended Master Theorem (Case 2), T(n) = Theta(n^c_crit log^(k+1) n) = Theta(n^2 log^2 n)!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Here a=4, b=2, so c_crit = log_2 4 = 2. f(n) = n² log n = Theta(n^c_crit log¹ n) with k=1. By the Extended Master Theorem (Case 2), T(n) = Theta(n^c_crit log^(k+1) n) = Theta(n² log² n)!">
                   <strong>B.</strong> Extended Case 2 (<span class="math">k=1</span>) applies, yielding <span class="math">Θ(n<sup>2</sup> log<sup>2</sup> n)</span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="f(n) is larger than n^2, so leaves do not dominate. Case 1 does not apply.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="f(n) is larger than n², so leaves do not dominate. Case 1 does not apply.">
                   <strong>C.</strong> Case 1 applies, yielding <span class="math">Θ(n<sup>2</sup>)</span>.
                 </button>
-                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Master Theorem cannot yield n^3 when branching is 4 with scale 2.">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Master Theorem cannot yield n³ when branching is 4 with scale 2.">
                   <strong>D.</strong> Master Theorem fails completely, yielding <span class="math">Θ(n<sup>3</sup>)</span>.
                 </button>
               </div>

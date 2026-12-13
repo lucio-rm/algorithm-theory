@@ -73,7 +73,7 @@ $$v_{t+1} = w v_t + \phi(p^* - x_t), \qquad x_{t+1} = x_t + v_{t+1}.$$
 | :--- | :--- | :--- | :--- |
 | **Ant System / ACS** | Graph tours / combinatorial | $O(m n^2)$ per iteration | Asymptotic hit w.p. $1$ if $\tau_{\min} > 0$ |
 | **MMAS (Stützle–Hoos)** | Graph / QAP / Scheduling | $O(m n^2)$ + 2-opt local search | Clamped $[\tau_{\min}, \tau_{\max}]$ prevents stagnation |
-| **Constricted PSO** | Continuous $\mathbb{R}^d$ | $O(m d)$ per iteration | Guaranteed contraction when $\|w\|<1, \phi < 2(1+w)$ |
+| **Constricted PSO** | Continuous $\mathbb{R}^d$ | $O(m d)$ per iteration | Guaranteed contraction when $\lVert w \rVert<1, \phi < 2(1+w)$ |
 
 ---
 

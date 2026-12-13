@@ -19,7 +19,7 @@ Surviving $f$ arbitrarily malicious traitors requires raising the replication fa
 | Symbol | Formal Definition |
 | :--- | :--- |
 | $n \ge 3f + 1$ | Total replicas tolerating up to $f < n/3$ Byzantine (arbitrarily malicious) nodes. |
-| $Q \subseteq \{1, \dots, n\},\, |Q| = 2f + 1$ | Byzantine quorum size guaranteeing $|Q_1 \cap Q_2| \ge f + 1$ (at least $1$ honest node). |
+| $Q \subseteq \{1, \dots, n\},\, \lvert Q \rvert = 2f + 1$ | Byzantine quorum size guaranteeing $\lvert Q_1 \cap Q_2 \rvert \ge f + 1$ (at least $1$ honest node). |
 | $v, s, d = H(m)$ | View number $v$, sequence number $s$, and collision-resistant hash digest $d$ in PBFT. |
 | $\text{QC}$ | Quorum Certificate: threshold/aggregated signature of $2f + 1$ nodes attesting to a block/proposal. |
 | $\alpha \in (0, 1/2)$ | Adversarial mining hash-power fraction in Nakamoto PoW or stake fraction in PoS. |

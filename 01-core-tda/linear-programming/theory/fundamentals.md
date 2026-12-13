@@ -204,8 +204,8 @@ When a basic variable has value 0 ($(B^{-1} b)_i = 0$), the ratio test gives $\t
 ### 7.4 The Two-Phase Simplex Method
 If any $b_i < 0$, the origin $x = 0$ is not feasible, and slack variables do not provide an initial BFS.
 - **Phase 1**: Formulate an auxiliary LP:
-  For each constraint with $b_i < 0$, negate the row and introduce an artificial variable $a_i \ge 0$:
-  $$\text{Minimize } \sum a_i \quad \text{subject to } A x + I s + I a = |b|, \; x, s, a \ge 0$$
+  Let $D = \text{diag}(d_1, \dots, d_m)$ with $d_i = -1$ whenever $b_i < 0$ and $d_i = +1$ otherwise, so that multiplying row $i$ of $A x + I s = b$ by $d_i$ makes every right-hand side non-negative ($D b = |b| \ge 0$, flipping the signs of $A_i$ and $s_i$ on negated rows). Introduce non-negative artificial variables $a_i \ge 0$ (on negated/equality rows, or all $m$ rows) to obtain an immediate feasible basis:
+  $$\text{Minimize } \sum_{i} a_i \quad \text{subject to } (D A) x + D s + I a = |b|, \; x, s, a \ge 0.$$
   Solve via Simplex starting with artificial variables as the initial basis.
   - If optimal value $> 0$: The original LP is **Infeasible**.
   - If optimal value $= 0$: All artificial variables are zero. Drop artificial columns to recover an initial BFS for Phase 2.
@@ -351,8 +351,8 @@ Because the node-arc incidence matrix of bipartite graphs and network flow graph
 
 | Algorithm / Method | Paradigm | Worst-Case Time | Practical Performance | Guarantees |
 | :--- | :--- | :--- | :--- | :--- |
-| **Simplex (Dantzig / Bland)** | Extreme Point (Edge-walking) | $\Theta(2^n)$ (Exponential) | Outstanding ($O(m)$ pivots typically) | Exact rational solution |
-| **Khachiyan's Ellipsoid (1979)** | Shrinking ellipsoids | $O(n^4 L)$ (Polynomial) | Slow in practice | First proof that LP is in $\mathbf{P}$ |
+| **Simplex (Dantzig / Bland)** | Extreme Point (Edge-walking) | Exponential ($\Omega(2^n)$ pivots on Klee–Minty cubes; $\le \binom{m+n}{m}$ bases) | Outstanding ($O(m)$ pivots typically) | Exact rational solution |
+| **Khachiyan's Ellipsoid (1979)** | Shrinking ellipsoids | $O(n^4 L)$ arithmetic ops ($O(n^6 L^2)$ Turing bit ops) | Slow in practice | First proof that LP is in $\mathbf{P}$ |
 | **Karmarkar's Interior Point (1984)** | Projective barrier trajectory | $O(n^{3.5} L)$ (Polynomial) | Extremely fast on massive sparse LPs | Polynomial-time bound |
 | **PDHG (First-Order)** | Primal-Dual Hybrid Gradient | Iterative $O(1/\epsilon)$ | Scales to billions of variables | Low/medium precision |
 

@@ -362,13 +362,13 @@
                 <p>If all capacities <span class="math">c(e)</span> are integers, then:</p>
                 <ul class="clean-list">
                   <li class="fragment">Every augmentation bottleneck <span class="math">Δ</span> is an integer <span class="math">≥ 1</span>.</li>
-                  <li class="fragment">The algorithm terminates in at most <span class="math">|f^*|</span> augmentations.</li>
-                  <li class="fragment">The maximum flow <span class="math">f^*</span> is strictly <strong>integer-valued</strong> on all arcs: <span class="math">f^*(e) ∈ ℤ<sub>≥ 0</sub></span>.</li>
+                  <li class="fragment">The algorithm terminates in at most <span class="math">|f<sup>*</sup>|</span> augmentations.</li>
+                  <li class="fragment">The maximum flow <span class="math">f<sup>*</sup></span> is strictly <strong>integer-valued</strong> on all arcs: <span class="math">f<sup>*</sup>(e) ∈ ℤ<sub>≥ 0</sub></span>.</li>
                 </ul>
               </div>
 
               <div class="counterexample-box">
-                <div class="box-title"><span>Integer Worst-Case Complexity: <span class="math">O(E · |f^*|)</span></span></div>
+                <div class="box-title"><span>Integer Worst-Case Complexity: <span class="math">O(E · |f<sup>*</sup>|)</span></span></div>
                 <p>On a 4-node diamond graph with capacities 1000 on outer arcs and 1 on the middle bridge, naive DFS can alternate across the bridge 2000 times, augmenting by 1 each time!</p>
               </div>
             </div>
@@ -539,8 +539,8 @@
                     <tr>
                       <td><strong>Ford-Fulkerson</strong></td>
                       <td>Arbitrary (DFS)</td>
-                      <td><span class="math">|f^*|</span> (Integral) / <span class="math">∞</span> (Irrational)</td>
-                      <td><span class="math">O(E · |f^*|)</span></td>
+                      <td><span class="math">|f<sup>*</sup>|</span> (Integral) / <span class="math">∞</span> (Irrational)</td>
+                      <td><span class="math">O(E · |f<sup>*</sup>|)</span></td>
                     </tr>
                     <tr>
                       <td><strong>Fattest Path</strong></td>
@@ -571,7 +571,7 @@
             </div>
           </div>
           <aside class="notes">
-            Explain the historical breakthrough: Jack Edmonds and Richard Karp in 1972 showed that simply replacing DFS with BFS guarantees strongly polynomial time O(V E^2).
+            Explain the historical breakthrough: Jack Edmonds and Richard Karp in 1972 showed that simply replacing DFS with BFS guarantees strongly polynomial time O(V E<sup>2</sup>).
           </aside>
         </section>
 
@@ -820,13 +820,13 @@
                   <li>Add sink <span class="math">t</span> and arcs <span class="math">(v, t)</span> for all <span class="math">v ∈ R</span> with capacity <span class="math">1</span>.</li>
                 </ol>
                 <div class="math-block">
-                  <span class="math">Max Flow  |f^*| = Maximum Bipartite Matching  |M^*|</span>
+                  <span class="math">Max Flow  |f<sup>*</sup>| = Maximum Bipartite Matching  |M<sup>*</sup>|</span>
                 </div>
               </div>
 
               <div class="proof-box">
                 <div class="box-title"><span>Integrality &amp; Disjointness</span></div>
-                <p>By the Integrality Theorem, <span class="math">f^*(e) ∈ {0, 1}</span>. Unit capacities on <span class="math">(s, u)</span> guarantee each <span class="math">u ∈ L</span> matches at most once; unit capacities on <span class="math">(v, t)</span> guarantee each <span class="math">v ∈ R</span> matches at most once!</p>
+                <p>By the Integrality Theorem, <span class="math">f<sup>*</sup>(e) ∈ {0, 1}</span>. Unit capacities on <span class="math">(s, u)</span> guarantee each <span class="math">u ∈ L</span> matches at most once; unit capacities on <span class="math">(v, t)</span> guarantee each <span class="math">v ∈ R</span> matches at most once!</p>
               </div>
             </div>
 
@@ -835,7 +835,7 @@
                 <div class="box-title"><span>König's Theorem via Min-Cut</span></div>
                 <p>Let <span class="math">(S, T)</span> be a minimum <span class="math">s</span>-<span class="math">t</span> cut. Define vertex cover:</p>
                 <div class="math-block">
-                  <span class="math">C^* ≜ (L ∩ T) ∪ (R ∩ S)</span>
+                  <span class="math">C<sup>*</sup> ≜ (L ∩ T) ∪ (R ∩ S)</span>
                 </div>
                 <ul class="clean-list">
                   <li class="fragment"><strong>Coverage:</strong> Because every <span class="math">L → R</span> arc has capacity <span class="math">+∞</span> and <span class="math">c(S, T) ≤ |L| &lt; ∞</span>, no edge <span class="math">(u, v) ∈ E</span> can cross from <span class="math">L ∩ S</span> to <span class="math">R ∩ T</span>; hence every edge has either <span class="math">u ∈ L ∩ T</span> or <span class="math">v ∈ R ∩ S</span>!</li>

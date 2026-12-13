@@ -62,7 +62,7 @@ In **Online Paging**, a cache of capacity $k$ serves a sequence of page requests
 | $\text{ALG}(\sigma), \text{OPT}(\sigma)$ | $\mathbb{R}_{\ge 0}$ | Cost incurred by online algorithm $\mathcal{A}$ vs. optimal offline clairvoyant solution. |
 | $c \ge 1, b \in \mathbb{R}$ | Constants | Competitive ratio $c$ and additive startup constant $b$ in $\text{ALG}(\sigma) \le c \cdot \text{OPT}(\sigma) + b$. |
 | $B \in \mathbb{Z}_{>0}$ | Ski rental buy cost | Ratio of purchase cost to daily rental cost ($1$/day). |
-| $y, \hat{y}, \eta$ | $\mathbb{Z}_{>0}, \mathbb{Z}_{\ge 0}$ | True ski days $y$, unverified ML prediction $\hat{y}$, and prediction error $\eta = |y - \hat{y}|$. |
+| $y, \hat{y}, \eta$ | $\mathbb{Z}_{>0}, \mathbb{Z}_{\ge 0}$ | True ski days $y$, unverified ML prediction $\hat{y}$, and prediction error $\eta = \lvert y - \hat{y} \rvert$. |
 | $\lambda \in (0, 1]$ | Confidence parameter | Hyperparameter governing trust in $\hat{y}$ (small $\lambda$ = high trust, tighter consistency). |
 | $\gamma, \beta \ge 1$ | Competitive bounds | $\gamma$-consistency (ratio when $\eta = 0$) and $\beta$-robustness (worst-case ratio for all $\eta$). |
 | $k \in \mathbb{Z}_{>0}$ | Cache / server count | Cache capacity (paging) or number of mobile servers on metric space $(M, d)$. |

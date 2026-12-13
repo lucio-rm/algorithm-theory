@@ -85,7 +85,7 @@
                   A candidate solution to a combinatorial search problem is an <span class="math">n</span>-tuple:
                 </p>
                 <div class="math-display">
-                  x = (x_1, x_2, …, x_n) ∈ S_1 × S_2 × … × S_n
+                  x = (x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>) ∈ S<sub>1</sub> × S<sub>2</sub> × … × S<sub>n</sub>
                 </div>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• <span class="math">S<sub>i</sub></span> is the finite set of valid choices for the <span class="math">i</span>-th coordinate.</li>
@@ -126,7 +126,7 @@
               <span class="slide-tag">Pruning Mechanics</span>
               <h2>Feasibility Pruning &amp; The Bounding Predicate <span class="math">P(x<sub>1</sub>, …, x<sub>k</sub>)</span></h2>
             </div>
-            <span class="slide-KeyTakeaway">Pruning a node at depth k eliminates |S_{k+1}| × ... × |S_n| leaves in a single constant-time check</span>
+            <span class="slide-KeyTakeaway">Pruning a node at depth k eliminates |S<sub>k+1</sub>| × ... × |S<sub>n</sub>| leaves in a single constant-time check</span>
           </div>
           <div class="slide-body grid-2">
             <div>
@@ -136,7 +136,7 @@
                   At depth <span class="math">k</span>, evaluate the <strong>feasibility predicate</strong>:
                 </p>
                 <div class="math-display">
-                  P(x_1, x_2, …, x_k) ∈ {True, False}
+                  P(x<sub>1</sub>, x<sub>2</sub>, …, x<sub>k</sub>) ∈ {True, False}
                 </div>
                 <div class="theorem-box" style="margin-top:0.3rem; font-size:0.82rem;">
                   <strong>Soundness Condition:</strong>
@@ -209,7 +209,7 @@
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• Naive brute force: choose <span class="math">N</span> squares out of <span class="math">N<sup>2</sup></span>:
-                    <div class="math-display" style="margin:0.2rem 0;">C(N^2, N) (For  N=8: ≈ 4.4 × 10^9  states)</div>
+                    <div class="math-display" style="margin:0.2rem 0;">C(N<sup>2</sup>, N) (For  N=8: ≈ 4.4 × 10<sup>9</sup>  states)</div>
                   </li>
                   <li>• Permutation formulation: exactly one queen per row. Vector <span class="math">q = (q<sub>0</sub>, q<sub>1</sub>, …, q<sub>N-1</sub>)</span> where <span class="math">q<sub>r</sub></span> is the column in row <span class="math">r</span>. Search space drops to <span class="math">N! = 40,320</span> states!</li>
                 </ul>
@@ -227,7 +227,7 @@
                   <li>3. <strong>Anti-diagonal (/):</strong> Slope is <span class="math">-1 ⇒ r<sub>1</sub> + c<sub>1</sub> = r<sub>2</sub> + c<sub>2</sub></span>. Constant sum!</li>
                 </ol>
                 <div class="math-display fragment" style="margin:0.3rem 0; color:#f43f5e; font-weight:bold;">
-                  |r_1 - r_2| = |c_1 - c_2| ⇔ Diagonal Attack!
+                  |r<sub>1</sub> - r<sub>2</sub>| = |c<sub>1</sub> - c<sub>2</sub>| ⇔ Diagonal Attack!
                 </div>
               </div>
             </div>
@@ -377,19 +377,19 @@
                 </p>
                 <div class="code-block" style="font-size:0.75rem;">
                   <pre><code class="language-python"># Check conflict in 1 CPU instruction:
-is_attacked = (cols & (1 << c)) or \
-              (diag1 & (1 << (r - c + N - 1))) or \
-              (diag2 & (1 << (r + c)))
+is_attacked = (cols & (1 &lt;&lt; c)) or \
+              (diag1 & (1 &lt;&lt; (r - c + N - 1))) or \
+              (diag2 & (1 &lt;&lt; (r + c)))
 
 # Set bits before recursive call:
-cols  |= (1 << c)
-diag1 |= (1 << (r - c + N - 1))
-diag2 |= (1 << (r + c))
+cols  |= (1 &lt;&lt; c)
+diag1 |= (1 &lt;&lt; (r - c + N - 1))
+diag2 |= (1 &lt;&lt; (r + c))
 
 # Revert bits upon backtrack (XOR or AND NOT):
-cols  &= ~(1 << c)
-diag1 &= ~(1 << (r - c + N - 1))
-diag2 &= ~(1 << (r + c))</code></pre>
+cols  &= ~(1 &lt;&lt; c)
+diag1 &= ~(1 &lt;&lt; (r - c + N - 1))
+diag2 &= ~(1 &lt;&lt; (r + c))</code></pre>
                 </div>
                 <p style="font-size:0.8rem; margin-top:0.3rem; color:#10b981;">
                   Eliminates all inner loops, speeding up search by 10x to 50x in compiled languages!
@@ -520,7 +520,7 @@ def backtrack(row):
               <span class="slide-tag">Exact NP-Hard Optimization</span>
               <h2>Maximum Independent Set: The Branch-and-Reduce Paradigm</h2>
             </div>
-            <span class="slide-KeyTakeaway">Applying polynomial reduction rules before branching yields worst-case O(1.1996^n)</span>
+            <span class="slide-KeyTakeaway">Applying polynomial reduction rules before branching yields worst-case O(1.1996<sup>n</sup>)</span>
           </div>
           <div class="slide-body grid-2">
             <div>
@@ -728,7 +728,7 @@ def backtrack(row):
                   <strong>N-Queens Symmetry Breaking:</strong>
                   <br />In row 0, the queen only needs to be tested in the left half:
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    q_0 < ⌈ N / 2 ⌉
+                    q<sub>0</sub> < ⌈ N / 2 ⌉
                   </div>
                   Solutions in the right half are identical reflections of the left half!
                   <br />Instantly cuts total runtime by <strong>50%</strong>.
@@ -737,7 +737,7 @@ def backtrack(row):
             </div>
           </div>
           <aside class="notes">
-            Explain that symmetry breaking can be static (adding constraints before search begins) or dynamic (SBDS - Symmetry Breaking During Search). For N-Queens, fixing q_0 < N/2 is the simplest static symmetry breaker.
+            Explain that symmetry breaking can be static (adding constraints before search begins) or dynamic (SBDS - Symmetry Breaking During Search). For N-Queens, fixing q<sub>0</sub> < N/2 is the simplest static symmetry breaker.
           </aside>
         </section>
 
@@ -762,7 +762,7 @@ def backtrack(row):
     diag2: occupied anti-diagonals (r + c)
     """
     count = 0
-    full_mask = (1 << n) - 1
+    full_mask = (1 &lt;&lt; n) - 1
 
     def backtrack(row: int, cols: int, diag1: int, diag2: int):
         nonlocal count
@@ -776,12 +776,12 @@ def backtrack(row):
             bit = available & -available
             available -= bit
             # Recurse with updated bitmasks (shift diagonals for next row)
-            backtrack(row + 1, cols | bit, (diag1 | bit) << 1, (diag2 | bit) >> 1)
+            backtrack(row + 1, cols | bit, (diag1 | bit) &lt;&lt; 1, (diag2 | bit) >> 1)
 
     backtrack(0, 0, 0, 0)
     return count
 
-# Example: solve_n_queens_bitmask(8) returns 92 in < 2ms!</code></pre>
+# Example: solve_n_queens_bitmask(8) returns 92 in &lt; 2ms!</code></pre>
             </div>
           </div>
           <aside class="notes">

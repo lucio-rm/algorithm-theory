@@ -50,7 +50,7 @@
             </div>
             <div class="meta-card">
               <h4>Three Fathoming Rules</h4>
-              <p>Pruning subproblems by Infeasibility, Optimality, or Dominance against the incumbent: <span class="math">z(u) ≤ z^*</span>.</p>
+              <p>Pruning subproblems by Infeasibility, Optimality, or Dominance against the incumbent: <span class="math">z(u) ≤ z<sup>*</sup></span>.</p>
             </div>
             <div class="meta-card">
               <h4>Dantzig LP Bound</h4>
@@ -98,7 +98,7 @@
                     <tr>
                       <td><strong>Pruning Criterion</strong></td>
                       <td>Constraint violation (<span class="math">P = False</span>)</td>
-                      <td>Dual bound (<span class="math">z(u) ≤ z^*</span>)</td>
+                      <td>Dual bound (<span class="math">z(u) ≤ z<sup>*</sup></span>)</td>
                     </tr>
                     <tr>
                       <td><strong>Search Policy</strong></td>
@@ -120,7 +120,7 @@
                 <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
                   <li><strong>1. Branch (Separation):</strong> Divide an unsolved subproblem into two or more mutually exclusive subproblems (e.g., <span class="math">x<sub>i</sub> = 1</span> vs. <span class="math">x<sub>i</sub> = 0</span>).</li>
                   <li style="margin-top:0.3rem;"><strong>2. Bound:</strong> Compute a rigorous dual bound <span class="math">z(u)</span> on the optimal value attainable in subproblem <span class="math">u</span> by solving a continuous relaxation.</li>
-                  <li style="margin-top:0.3rem;"><strong>3. Fathom (Prune):</strong> Discard subproblem <span class="math">u</span> if its bound cannot beat the current best known solution (the <strong>incumbent <span class="math">z^*</span></strong>).</li>
+                  <li style="margin-top:0.3rem;"><strong>3. Fathom (Prune):</strong> Discard subproblem <span class="math">u</span> if its bound cannot beat the current best known solution (the <strong>incumbent <span class="math">z<sup>*</sup></span></strong>).</li>
                 </ol>
               </div>
             </div>
@@ -149,7 +149,7 @@
                   Given discrete optimization problem:
                 </p>
                 <div class="math-display">
-                  (P): max_{x ∈ X} f(x)
+                  (P): max<sub>x ∈ X</sub> f(x)
                 </div>
                 <p style="font-size:0.85rem; margin-top:0.3rem;">
                   A problem <span class="math">(R): max<sub>x</sub> ∈ X<sub>R</sub> f<sub>R</sub>(x)</span> is a <strong>valid relaxation</strong> of <span class="math">(P)</span> if:
@@ -186,14 +186,14 @@
               <div class="theorem-box">
                 <h4>The Dual Bounding Property</h4>
                 <p style="font-size:0.85rem;">
-                  Let <span class="math">z^*(P)</span> be the optimal value of <span class="math">(P)</span>, and <span class="math">z^*(R)</span> be the optimal value of <span class="math">(R)</span>:
+                  Let <span class="math">z<sup>*</sup>(P)</span> be the optimal value of <span class="math">(P)</span>, and <span class="math">z<sup>*</sup>(R)</span> be the optimal value of <span class="math">(R)</span>:
                 </p>
                 <div class="math-display" style="margin:0.3rem 0; color:#10b981; font-weight:bold;">
-                  z^*(R) ≥ z^*(P) (For Maximization)
+                  z<sup>*</sup>(R) ≥ z<sup>*</sup>(P) (For Maximization)
                 </div>
                 <div class="card" style="margin-top:0.4rem; font-size:0.82rem; border-left:3px solid #06b6d4;">
                   <strong>Why this enables pruning:</strong>
-                  If the relaxation of subproblem <span class="math">u</span> yields <span class="math">z^*(R<sub>u</sub>) ≤ z^*</span> (where <span class="math">z^*</span> is our best known integer solution), then <strong>no integer solution in <span class="math">u</span> can ever beat <span class="math">z^*</span></strong>!
+                  If the relaxation of subproblem <span class="math">u</span> yields <span class="math">z<sup>*</sup>(R<sub>u</sub>) ≤ z<sup>*</sup></span> (where <span class="math">z<sup>*</sup></span> is our best known integer solution), then <strong>no integer solution in <span class="math">u</span> can ever beat <span class="math">z<sup>*</sup></span></strong>!
                   <br />We can safely discard subproblem <span class="math">u</span> entirely!
                 </div>
               </div>
@@ -218,12 +218,12 @@
           <div class="slide-body grid-2">
             <div>
               <div class="card">
-                <h4>The Incumbent <span class="math">z^*</span></h4>
+                <h4>The Incumbent <span class="math">z<sup>*</sup></span></h4>
                 <p style="font-size:0.85rem;">
                   The <strong>incumbent</strong> is the highest objective value among all fully feasible integer solutions found so far:
                 </p>
                 <div class="math-display">
-                  z^* = max { f(x) : x ∈ X  evaluated so far }
+                  z<sup>*</sup> = max { f(x) : x ∈ X  evaluated so far }
                 </div>
                 <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;">
                   Initialized to <span class="math">-∞</span> (or a fast greedy heuristic solution). Monotonically increases over time.
@@ -258,12 +258,12 @@
                   </li>
                   <li style="margin-top:0.3rem;"><strong>Case 2: Fathomed by Optimality:</strong>
                     <br />The optimal solution to <span class="math">R<sub>u</sub></span> happens to be completely <strong>integer feasible</strong>!
-                    <br />If <span class="math">z^*(R<sub>u</sub>) > z^*</span>, update the incumbent: <span class="math">z^* ← z^*(R<sub>u</sub>)</span>.
+                    <br />If <span class="math">z<sup>*</sup>(R<sub>u</sub>) > z<sup>*</sup></span>, update the incumbent: <span class="math">z<sup>*</sup> ← z<sup>*</sup>(R<sub>u</sub>)</span>.
                   </li>
                   <li style="margin-top:0.3rem;"><strong>Case 3: Fathomed by Bound:</strong>
                     <br />The dual upper bound is no better than the incumbent:
                     <div class="math-display" style="margin:0.2rem 0; color:#f43f5e;">
-                      z(u) = ⌊ z^*(R_u) ⌋ ≤ z^*
+                      z(u) = ⌊ z<sup>*</sup>(R_u) ⌋ ≤ z<sup>*</sup>
                     </div>
                   </li>
                 </ol>
@@ -294,7 +294,7 @@
                   Given capacity <span class="math">W</span> and <span class="math">n</span> items with values <span class="math">v<sub>i</sub></span> and weights <span class="math">w<sub>i</sub></span>:
                 </p>
                 <div class="math-display">
-                  max ∑_{i=1}^n v_i x_i s.t. ∑_{i=1}^n w_i x_i ≤ W, x_i ∈ {0, 1}
+                  max ∑<sub>i=1</sub>^n v<sub>i</sub> x<sub>i</sub> s.t. ∑<sub>i=1</sub>^n w<sub>i</sub> x<sub>i</sub> ≤ W, x<sub>i</sub> ∈ {0, 1}
                 </div>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
                   <strong>Continuous LP Relaxation:</strong>
@@ -314,7 +314,7 @@
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
                   <strong>Dantzig Dual Upper Bound:</strong>
                   <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
-                    UB = ∑_{j=1}^{s-1} v_j + ( W - ∑_{j=1}^{s-1} w_j ) · (v_s / w_s)
+                    UB = ∑<sub>j=1</sub><sup>s-1</sup> v<sub>j</sub> + ( W - ∑<sub>j=1</sub><sup>s-1</sup> w<sub>j</sub> ) · (v_s / w_s)
                   </div>
                   Provides an extremely tight upper bound for any fixed partial assignment!
                 </div>
@@ -479,7 +479,7 @@
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>• <strong>Frontier:</strong> LIFO stack (or call stack).</li>
                   <li>• <strong>Memory:</strong> <span class="math">O(b · d)</span> (linear in tree depth <span class="math">d</span>). Can never run out of RAM!</li>
-                  <li>• <strong>Incumbent:</strong> Reaches leaf solutions very quickly, establishing an early integer bound <span class="math">z^*</span> to prune subsequent branches.</li>
+                  <li>• <strong>Incumbent:</strong> Reaches leaf solutions very quickly, establishing an early integer bound <span class="math">z<sup>*</sup></span> to prune subsequent branches.</li>
                   <li>• <strong>Weakness:</strong> May dive deep into a bad subtree before discovering its upper bound is poor.</li>
                 </ul>
               </div>
@@ -543,7 +543,7 @@
                   In Best-First search on difficult MIP instances:
                 </p>
                 <div class="math-display" style="color:#f43f5e; margin:0.3rem 0;">
-                  |Active Queue| > 10^7  nodes ⇒ > 32  GB RAM
+                  |Active Queue| > 10<sup>7</sup>  nodes ⇒ > 32  GB RAM
                 </div>
                 <p style="font-size:0.82rem;">
                   Once the active priority queue exceeds physical memory, OS disk thrashing brings solver throughput to a grinding halt.
@@ -559,7 +559,7 @@
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
                   <li>1. <strong>Best-Bound Node Selection:</strong> Use a priority queue to pick the global node to work on.</li>
                   <li>2. <strong>Depth-First Plunging (Diving):</strong> Once a node is chosen, plunge down a branch using DFS for 5–10 levels to quickly discover a new integer incumbent!</li>
-                  <li>3. <strong>Node Purging:</strong> Once an improved incumbent <span class="math">z^*</span> is found, immediately scan the priority queue and delete all nodes with <span class="math">z(u) ≤ z^*</span>.</li>
+                  <li>3. <strong>Node Purging:</strong> Once an improved incumbent <span class="math">z<sup>*</sup></span> is found, immediately scan the priority queue and delete all nodes with <span class="math">z(u) ≤ z<sup>*</sup></span>.</li>
                 </ul>
               </div>
             </div>
@@ -599,7 +599,7 @@
                   A <strong>cutting plane (cut)</strong> is a linear inequality <span class="math">α<sup>T</sup> x ≤ β</span> that:
                 </p>
                 <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
-                  <li>• Cuts off the current fractional LP solution <span class="math">x^*<sub>LP</sub></span>: <span class="math">α<sup>T</sup> x^*<sub>LP</sub> > β</span>.</li>
+                  <li>• Cuts off the current fractional LP solution <span class="math">x<sup>*</sup><sub>LP</sub></span>: <span class="math">α<sup>T</sup> x<sup>*</sup><sub>LP</sub> > β</span>.</li>
                   <li>• Does NOT remove <em>any</em> feasible integer solution!</li>
                 </ul>
                 <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
@@ -673,7 +673,7 @@
                     <td>82</td>
                     <td>Capacity full (rem 0)</td>
                     <td><span class="math">82</span></td>
-                    <td><strong>◆ Incumbent <span class="math">z^* = 82</span> (Fathomed!)</strong></td>
+                    <td><strong>◆ Incumbent <span class="math">z<sup>*</sup> = 82</span> (Fathomed!)</strong></td>
                   </tr>
                   <tr>
                     <td><strong>3</strong></td>
@@ -774,7 +774,7 @@ def knapsack_branch_and_bound(values, weights, W):
         bound = cur_val
         total_wt = cur_wt
         for j in range(idx, n):
-            if total_wt + w_sorted[j] <= W:
+            if total_wt + w_sorted[j] &lt;= W:
                 total_wt += w_sorted[j]
                 bound += v_sorted[j]
             else:
@@ -793,7 +793,7 @@ def knapsack_branch_and_bound(values, weights, W):
         ub = -neg_ub
 
         # Fathomed by Bound
-        if ub <= best_val:
+        if ub &lt;= best_val:
             continue
 
         if level == n:
@@ -801,7 +801,7 @@ def knapsack_branch_and_bound(values, weights, W):
             continue
 
         # Branch 1: Include item[level]
-        if cur_wt + w_sorted[level] <= W:
+        if cur_wt + w_sorted[level] &lt;= W:
             nxt_val = cur_val + v_sorted[level]
             nxt_wt = cur_wt + w_sorted[level]
             best_val = max(best_val, nxt_val)
@@ -836,7 +836,7 @@ def knapsack_branch_and_bound(values, weights, W):
           <div class="slide-body stack">
             <div class="quiz-card">
               <div class="quiz-question">
-                <strong>Question 1:</strong> In a maximization Branch-and-Bound search, current incumbent value is <span class="math">z^* = 100</span>. Subproblem node <span class="math">u</span> has a continuous LP relaxation that yields optimal value <span class="math">z^*(R<sub>u</sub>) = 96.4</span>. What should the solver do?
+                <strong>Question 1:</strong> In a maximization Branch-and-Bound search, current incumbent value is <span class="math">z<sup>*</sup> = 100</span>. Subproblem node <span class="math">u</span> has a continuous LP relaxation that yields optimal value <span class="math">z<sup>*</sup>(R<sub>u</sub>) = 96.4</span>. What should the solver do?
               </div>
               <div class="quiz-options">
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Branching on u is completely unnecessary and wasteful because its best possible integer solution cannot exceed 96.">
@@ -846,7 +846,7 @@ def knapsack_branch_and_bound(values, weights, W):
                   <strong>B.</strong> Fathom node <span class="math">u</span> by bound and prune its entire subtree immediately, because <span class="math">⌊ 96.4 ⌋ = 96 ≤ 100</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="The incumbent is only updated when a FEASIBLE INTEGER solution beats z*. 96.4 is a fractional relaxation bound, and it is worse than 100.">
-                  <strong>C.</strong> Update incumbent <span class="math">z^* ← 96.4</span>.
+                  <strong>C.</strong> Update incumbent <span class="math">z<sup>*</sup> ← 96.4</span>.
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Relaxations provide rigorous dual bounds; no integer solution in u can beat 96.">
                   <strong>D.</strong> Switch from Depth-First Search to Breadth-First Search.

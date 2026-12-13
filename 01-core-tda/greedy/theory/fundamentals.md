@@ -87,7 +87,7 @@ Let us test three natural greedy rules on this tiny instance:
 | **Interval Scheduling** | Backtracking over all $2^n$ subsets / Shortest interval first | $\Theta(2^n)$ exponential time / Fails on 3-interval gadget |
 | **Interval Partitioning** | Assign each new class to a fresh room or try all $k^n$ colorings | Uses $n$ rooms or takes $\Theta(k^n)$ time |
 | **Minimizing Max Lateness** | Shortest processing time ($t_i$) first or smallest slack ($d_i - t_i$) first | Fails on 2-job counterexamples (Section 12) |
-| **Prefix-Free Coding** | Fixed-length $\lceil \log_2 |\Sigma| \rceil$-bit code or top-down balanced split (Shannon–Fano) | Wastes bits on skewed distributions; Shannon–Fano is suboptimal |
+| **Prefix-Free Coding** | Fixed-length $\lceil \log_2 \lvert \Sigma \rvert \rceil$-bit code or top-down balanced split (Shannon–Fano) | Wastes bits on skewed distributions; Shannon–Fano is suboptimal |
 | **Minimum Spanning Tree** | Enumerate all $n^{n-2}$ spanning trees (Cayley's formula) | Super-exponential $\Theta(n^{n-2})$ |
 
 ---

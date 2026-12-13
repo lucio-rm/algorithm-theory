@@ -93,9 +93,9 @@ Let submodular coverage function be defined by:
 
 | Algorithm | Constraint Class | Evaluation Type | Total Time Complexity | Approximation Factor |
 | :--- | :--- | :--- | :--- | :--- |
-| **Standard Greedy** | Cardinality $|S| \le k$ | Discrete evaluations | $O(k \cdot n)$ | $1 - 1/e \approx 0.632$ |
+| **Standard Greedy** | Cardinality $\lvert S \rvert \le k$ | Discrete evaluations | $O(k \cdot n)$ | $1 - 1/e \approx 0.632$ |
 | **Standard Greedy** | General Matroid $\mathcal{M}$ | Discrete evaluations | $O(n^2)$ | $1/2 = 0.500$ (Degraded!) |
-| **Minoux Lazy Greedy** | Cardinality $|S| \le k$ | Max-Heap evaluations | $O(n \log n)$ empirical | $1 - 1/e \approx 0.632$ |
+| **Minoux Lazy Greedy** | Cardinality $\lvert S \rvert \le k$ | Max-Heap evaluations | $O(n \log n)$ empirical | $1 - 1/e \approx 0.632$ |
 | **Continuous Greedy** | General Matroid $\mathcal{M}$ | Multilinear ODE + Pipage | $\tilde{O}(n^2 / \varepsilon^2)$ | **$1 - 1/e \approx 0.632$ (Optimal)** |
 | **Double Greedy** | Unconstrained Non-Monotone | Two-way discrete | $O(n)$ | $1/2 = 0.500$ |
 

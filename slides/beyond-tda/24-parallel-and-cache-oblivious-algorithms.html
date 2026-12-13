@@ -388,7 +388,7 @@
 
                 <rect x="322" y="226" width="244" height="42" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.2" />
                 <text x="444" y="243" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">3 Complete Steps (&le; W/P) + 2 Incomplete (&le; D)</text>
-                <text x="444" y="258" text-anchor="middle" fill="var(--svg-text)" font-size="8">T_3 = 5 &le; &lfloor;(12 &minus; 4)/3&rfloor; + 4 = 6 ★</text>
+                <text x="444" y="258" text-anchor="middle" fill="var(--svg-text)" font-size="8">T₃ = 5 &le; &lfloor;(12 &minus; 4)/3&rfloor; + 4 = 6 ★</text>
               </svg>
               <div class="diagram-caption">Figure 24.2: Work-Span DAG with <span class="math">W=12, D=4</span> (left) and its greedy 3-processor schedule (right) illustrating Graham-Brent Complete vs. Incomplete step accounting.</div>
             </div>
@@ -666,9 +666,9 @@
               <div class="proof-box">
                 <div class="box-title"><span>Information-Theoretic Decision-Tree Proof</span><span class="qed">&blacksquare;</span></div>
                 <ol style="font-size:0.82rem;">
-                  <li><strong>Initial Uncertainty:</strong> There are <span class="math">N!</span> possible permutations. Assuming input blocks of size <span class="math">B</span> can be pre-sorted internally in <span class="math">N/B</span> reads, <span class="math">N! / (B!)^{N/B}</span> inter-block orderings remain.</li>
+                  <li><strong>Initial Uncertainty:</strong> There are <span class="math">N!</span> possible permutations. Assuming input blocks of size <span class="math">B</span> can be pre-sorted internally in <span class="math">N/B</span> reads, <span class="math">N! / (B!)<sup>N/B</sup></span> inter-block orderings remain.</li>
                   <li class="fragment"><strong>Information Gain per Block Read:</strong> When a block of <span class="math">B</span> elements is read into internal memory containing at most <span class="math">M &minus; B</span> prior elements, those <span class="math">B</span> elements can be interleaved among the <span class="math">M &minus; B</span> resident elements in at most <span class="math">C(M, B) &le; (e M / B)<sup>B</sup></span> relative outcomes.</li>
-                  <li class="fragment"><strong>Branching Bound:</strong> After <span class="math">t</span> I/Os, the decision tree has at most <span class="math">C(M, B)<sup>t</sup></span> leaves: <span class="math">((e M / B)<sup>B</sup>)<sup>t</sup> &ge; N! / (B!)^{N/B} &approx; (N / B)<sup>N</sup></span>. Taking <span class="math">log</span> and dividing by <span class="math">B log(M/B)</span> gives <span class="math">t = &Omega;((N/B) log<sub>M/B</sub>(N/B))</span>.</li>
+                  <li class="fragment"><strong>Branching Bound:</strong> After <span class="math">t</span> I/Os, the decision tree has at most <span class="math">C(M, B)<sup>t</sup></span> leaves: <span class="math">((e M / B)<sup>B</sup>)<sup>t</sup> &ge; N! / (B!)<sup>N/B</sup> &approx; (N / B)<sup>N</sup></span>. Taking <span class="math">log</span> and dividing by <span class="math">B log(M/B)</span> gives <span class="math">t = &Omega;((N/B) log<sub>M/B</sub>(N/B))</span>.</li>
                 </ol>
               </div>
             </div>
@@ -768,7 +768,7 @@
             </div>
           </div>
           <aside class="notes">
-            Look at the last two boxes on Slide 9: Hong and Kung (1981) proved that every cache refill of M words can compute at most O(M^{3/2}) scalar multiply-adds of C = A * B, forcing Omega(n^3 / (B sqrt(M))) cache misses. Recursive 8-way divide-and-conquer hits this lower bound automatically across L1, L2, L3, and DRAM simultaneously!
+            Look at the last two boxes on Slide 9: Hong and Kung (1981) proved that every cache refill of M words can compute at most O(M<sup>3/2</sup>) scalar multiply-adds of C = A * B, forcing Omega(n<sup>3</sup> / (B sqrt(M))) cache misses. Recursive 8-way divide-and-conquer hits this lower bound automatically across L1, L2, L3, and DRAM simultaneously!
           </aside>
         </section>
 
@@ -806,7 +806,7 @@
               <div class="diagram-card">
                 <svg viewBox="0 0 540 215" role="img" aria-label="Funnelsort Recursive k-Funnel Binary Merger Tree with Cubic Buffer Sizing">
                   <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
-                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Cache-Oblivious k-Funnel Architecture: Merging k Sorted Streams in O((k&sup3;/B) log_{M/B}(k&sup3;/B)) I/Os</text>
+                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Cache-Oblivious k-Funnel Architecture: Merging k Sorted Streams in O((k&sup3;/B) log<tspan baseline-shift="sub" font-size="75%">M/B</tspan>(k&sup3;/B)) I/Os</text>
 
                   <!-- Top Output Buffer (k^3 elements) -->
                   <rect x="170" y="38" width="200" height="28" rx="6" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.8" />
@@ -814,16 +814,16 @@
 
                   <!-- Middle Buffer Layer: sqrt(k) FIFO Circular Buffers of Size k^{3/2} each (Total Space k^2) -->
                   <text x="48" y="102" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">FIFO Buffers</text>
-                  <text x="48" y="114" fill="var(--text-secondary)" font-size="8">Size O(k^{3/2})</text>
+                  <text x="48" y="114" fill="var(--text-secondary)" font-size="8">Size O(k<tspan baseline-shift="super" font-size="75%">3/2</tspan>)</text>
 
                   <rect x="120" y="90" width="84" height="28" rx="5" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.6" />
-                  <text x="162" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf 1 (k^{3/2})</text>
+                  <text x="162" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf 1 (k<tspan baseline-shift="super" font-size="75%">3/2</tspan>)</text>
 
                   <rect x="228" y="90" width="84" height="28" rx="5" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.6" />
-                  <text x="270" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf 2 (k^{3/2})</text>
+                  <text x="270" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf 2 (k<tspan baseline-shift="super" font-size="75%">3/2</tspan>)</text>
 
                   <rect x="336" y="90" width="84" height="28" rx="5" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.6" />
-                  <text x="378" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf &radic;k (k^{3/2})</text>
+                  <text x="378" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf &radic;k (k<tspan baseline-shift="super" font-size="75%">3/2</tspan>)</text>
 
                   <!-- Bottom Layer: sqrt(k) Sub-Funnels of Order sqrt(k) -->
                   <polygon points="162,126 122,166 202,166" fill="rgba(45, 212, 191, 0.14)" stroke="var(--accent-teal)" stroke-width="1.6" />
@@ -848,12 +848,12 @@
                   <rect x="20" y="175" width="500" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.1" />
                   <text x="270" y="191" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Base Sub-Funnel fits in cache when j&sup2; &le; M/4 &rArr; refills j&sup3; items with 1 sequential scan per stream!</text>
                 </svg>
-                <div class="diagram-caption">Figure 24.5: Frigo-Leiserson-Prokop-Ramachandran (1999) <span class="math">k</span>-Funnel merger: recursive <span class="math">&radic;k</span>-funnels separated by size-<span class="math">k^{3/2}</span> FIFO buffers achieve <span class="math">(M/B)</span>-way merging without knowing <span class="math">M</span> or <span class="math">B</span>.</div>
+                <div class="diagram-caption">Figure 24.5: Frigo-Leiserson-Prokop-Ramachandran (1999) <span class="math">k</span>-Funnel merger: recursive <span class="math">&radic;k</span>-funnels separated by size-<span class="math">k<sup>3/2</sup></span> FIFO buffers achieve <span class="math">(M/B)</span>-way merging without knowing <span class="math">M</span> or <span class="math">B</span>.</div>
               </div>
             </div>
           </div>
           <aside class="notes">
-            Look at how the k-Funnel in Figure 24.5 solves the cache-oblivious sorting puzzle: because a k-funnel occupies O(k^2) space and merges k^3 elements, at whatever recursion level j satisfies j^2 ~ M, that entire j-funnel stays resident in cache while streaming j^3 elements across j input queues—giving base-(M/B) logarithmic merging automatically!
+            Look at how the k-Funnel in Figure 24.5 solves the cache-oblivious sorting puzzle: because a k-funnel occupies O(k<sup>2</sup>) space and merges k<sup>3</sup> elements, at whatever recursion level j satisfies j<sup>2</sup> ~ M, that entire j-funnel stays resident in cache while streaming j<sup>3</sup> elements across j input queues—giving base-(M/B) logarithmic merging automatically!
           </aside>
         </section>
 
@@ -874,11 +874,11 @@
     if n == 0:
         return [], 0
     # Pad to power of two for balanced binary tree sweep
-    m = 1 << (n - 1).bit_length()
+    m = 1 &lt;&lt; (n - 1).bit_length()
     tree = list(arr) + [0] * (m - n)
     # 1. Up-Sweep (Reduce Phase): m - 1 additions across log2(m) levels
     stride = 1
-    while stride < m:
+    while stride &lt; m:
         step = stride * 2
         for i in range(step - 1, m, step):
             tree[i] += tree[i - stride]

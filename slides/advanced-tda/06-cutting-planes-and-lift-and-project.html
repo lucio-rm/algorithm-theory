@@ -53,7 +53,7 @@
             </div>
           </div>
           <aside class="notes">
-            Dedicated Stage II lecture corresponding to `02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/`. Incorporates Audit Correction U26-1 on K_n Vertex Cover rounds!
+            Dedicated Stage II lecture corresponding to `02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/`. Incorporates Audit Correction U26-1 on K<sub>n</sub> Vertex Cover rounds!
           </aside>
         </section>
 
@@ -94,7 +94,7 @@
 
                 <line x1="160" y1="90" x2="380" y2="145" stroke="var(--accent-amber)" stroke-width="2.6" stroke-dasharray="5,3" />
                 <text x="395" y="102" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Gomory Cut</text>
-                <text x="395" y="116" fill="var(--accent-amber)" font-size="8.8">&Sigma; f_ij x_j &ge; f_0</text>
+                <text x="395" y="116" fill="var(--accent-amber)" font-size="8.8">&Sigma; f_ij xⱼ &ge; f₀</text>
 
                 <circle cx="120" cy="126" r="5" fill="var(--accent-emerald)" />
                 <circle cx="260" cy="126" r="5" fill="var(--accent-emerald)" />
@@ -216,7 +216,7 @@
             </div>
           </div>
           <aside class="notes">
-            Emphasize this explicitly: OPT(K_n) = n - 1 (NOT ceil(n/2)), and CG requires ceil(log_2(n-1)) rounds!
+            Emphasize this explicitly: OPT(K<sub>n</sub>) = n - 1 (NOT ceil(n/2)), and CG requires ceil(log_2(n-1)) rounds!
           </aside>
         </section>
 
@@ -227,14 +227,14 @@
               <span class="slide-tag">Matrix Lift-and-Project</span>
               <h2>Lov&aacute;sz-Schrijver Operators N(P) and N<sub>+</sub>(P)</h2>
             </div>
-            <span class="slide-KeyTakeaway">Multiply constraints by x_i and (1 &minus; x_i), substitute x_i&sup2; = x_i, and project back</span>
+            <span class="slide-KeyTakeaway">Multiply constraints by x<sub>i</sub> and (1 &minus; x<sub>i</sub>), substitute x<sub>i</sub>&sup2; = x<sub>i</sub>, and project back</span>
           </div>
           <div class="slide-body grid-2">
             <div class="stack">
               <div class="theorem-box">
                 <div class="box-title"><span>Matrix Lifting Construction</span></div>
                 <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
-                  Homogenize P into cone K(P) &sube; &reals;<sup>n+1</sup>. Lift x to symmetric matrix <strong>Y &isin; &reals;<sup>(n+1)&times;(n+1)</sup></strong> where Y<sub>00</sub> = 1, Y<sub>0i</sub> = Y<sub>ii</sub> = x<sub>i</sub> (encoding x<sub>i</sub><sup>2</sup>=x<sub>i</sub>!), and each column Y<sub>e_i</sub> &isin; K(P) &and; (Y<sub>e_0</sub> &minus; Y<sub>e_i</sub>) &isin; K(P).
+                  Homogenize P into cone K(P) &sube; &reals;<sup>n+1</sup>. Lift x to symmetric matrix <strong>Y &isin; &reals;<sup>(n+1)&times;(n+1)</sup></strong> where Y<sub>00</sub> = 1, Y<sub>0i</sub> = Y<sub>ii</sub> = x<sub>i</sub> (encoding x<sub>i</sub><sup>2</sup>=x<sub>i</sub>!), and each column Y<sub>e<sub>i</sub></sub> &isin; K(P) &and; (Y<sub>e<sub>0</sub></sub> &minus; Y<sub>e<sub>i</sub></sub>) &isin; K(P).
                 </p>
                 <ul class="clean-list" style="font-size:0.78rem;margin:0;">
                   <li>&bull; <strong>N(P):</strong> Projection of all valid matrices Y back to x = Y<sub>0,&bull;</sub>.</li>
@@ -253,15 +253,15 @@
                 <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
                 <rect x="24" y="54" width="118" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
                 <text x="83" y="84" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">1. Polytope P</text>
-                <text x="83" y="104" text-anchor="middle" fill="var(--svg-text)" font-size="9">x &isin; [0, 1]^n</text>
+                <text x="83" y="104" text-anchor="middle" fill="var(--svg-text)" font-size="9">x &isin; [0, 1]ⁿ</text>
 
                 <line x1="142" y1="90" x2="188" y2="90" stroke="var(--accent-teal)" stroke-width="2" />
                 <text x="165" y="78" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">Lift</text>
 
                 <rect x="188" y="34" width="174" height="120" rx="10" fill="rgba(20,184,166,0.12)" stroke="var(--accent-teal)" stroke-width="1.8" />
                 <text x="275" y="58" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">2. Symmetric Matrix Y</text>
-                <text x="275" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="9">Y_00 = 1, Y_ii = Y_0i = x_i</text>
-                <text x="275" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="9">Y&middot;e_i, Y(e_0-e_i) &isin; K(P)</text>
+                <text x="275" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="9">Y₀₀ = 1, Y_ii = Y_0i = xᵢ</text>
+                <text x="275" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="9">Y&middot;eᵢ, Y(e_0-e_i) &isin; K(P)</text>
                 <text x="275" y="124" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">+ PSD Y &succeq; 0 (in N_+)</text>
 
                 <line x1="362" y1="90" x2="404" y2="90" stroke="var(--accent-emerald)" stroke-width="2" />
@@ -272,14 +272,14 @@
                 <text x="461" y="104" text-anchor="middle" fill="var(--svg-text)" font-size="9">Tighter &sube; P</text>
 
                 <rect x="34" y="182" width="472" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
-                <text x="270" y="204" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Key Algebraic Engine: x_i &isin; {0,1} &hArr; x_i&sup2; = x_i (Diagonal = First Row!)</text>
+                <text x="270" y="204" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Key Algebraic Engine: xᵢ &isin; {0,1} &hArr; xᵢ&sup2; = xᵢ (Diagonal = First Row!)</text>
                 <text x="270" y="222" text-anchor="middle" fill="var(--svg-text)" font-size="9">Schur complement of Y &succeq; 0 enforces Y_1..n &minus; x x^T &succeq; 0</text>
               </svg>
-              <div class="diagram-caption">Figure 06.4: Lifting quadratic products into Y linearizes non-convex 0/1 constraints before projecting back to R^n.</div>
+              <div class="diagram-caption">Figure 06.4: Lifting quadratic products into Y linearizes non-convex 0/1 constraints before projecting back to R<sup>n</sup>.</div>
             </div>
           </div>
           <aside class="notes">
-            Explain the Schur complement insight: Y &succeq; 0 with top-left 1 means the covariance matrix Y_{1..n} - x x^T is positive semidefinite!
+            Explain the Schur complement insight: Y &succeq; 0 with top-left 1 means the covariance matrix Y<sub>1..n</sub> - x x<sup>T</sup> is positive semidefinite!
           </aside>
         </section>
 
@@ -316,7 +316,7 @@
                 <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Strict Strength Lattice of Level-k Relaxations</text>
 
                 <rect x="180" y="46" width="180" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.6" />
-                <text x="270" y="66" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">N^k(P) (Weakest Lift)</text>
+                <text x="270" y="66" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">Nᵏ(P) (Weakest Lift)</text>
 
                 <line x1="225" y1="78" x2="145" y2="112" stroke="var(--svg-edge)" stroke-width="1.8" />
                 <line x1="315" y1="78" x2="395" y2="112" stroke="var(--svg-edge)" stroke-width="1.8" />
@@ -431,7 +431,7 @@
             </div>
           </div>
           <aside class="notes">
-            Compare K_n rounds across all 4 rows cleanly so learners see why PSD positivity in N_+ dominates pure LP hierarchies on clique/cut structure.
+            Compare K<sub>n</sub> rounds across all 4 rows cleanly so learners see why PSD positivity in N_+ dominates pure LP hierarchies on clique/cut structure.
           </aside>
         </section>
 
@@ -489,7 +489,7 @@ print("Valid Gomory cut coefficients:", [str(c) for c in lhs], "&gt;=", f0)</cod
               <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
               <h2>Interactive Self-Assessment: Cutting Planes</h2>
             </div>
-            <span class="slide-KeyTakeaway">Verify Gomory rounding, K_n rank, and Lov&aacute;sz-Schrijver N_+ power</span>
+            <span class="slide-KeyTakeaway">Verify Gomory rounding, K<sub>n</sub> rank, and Lov&aacute;sz-Schrijver N_+ power</span>
           </div>
           <div class="slide-body grid-3">
             <div class="quiz-card">
@@ -542,7 +542,7 @@ print("Valid Gomory cut coefficients:", [str(c) for c in lhs], "&gt;=", f0)</cod
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Polyhedral lifts can require n - 1 or n rounds on cliques/knapsacks.">
                   <span class="opt-letter">A</span> Always O(log n) rounds
                 </button>
-                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! After n rounds (lifting on all n binary coordinates), every vertex of [0,1]^n is explicitly enforced, yielding P_I!">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! After n rounds (lifting on all n binary coordinates), every vertex of [0,1]ⁿ is explicitly enforced, yielding P_I!">
                   <span class="opt-letter">B</span> At most n rounds
                 </button>
                 <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It never takes exponential rounds; sequential coordinate conditioning finishes at n.">

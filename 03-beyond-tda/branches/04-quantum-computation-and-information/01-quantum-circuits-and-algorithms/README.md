@@ -22,12 +22,12 @@ Three core algorithmic primitives account for nearly all known quantum speedups:
 | Symbol | Formal Definition |
 | :--- | :--- |
 | $n \in \mathbb{Z}_{>0},\, N = 2^n$ | Number of qubits $n$ and Hilbert-space dimension $N = 2^n$ of $(\mathbb{C}^2)^{\otimes n}$. |
-| $\|\psi\rangle = \sum_{x=0}^{N-1} \alpha_x \|x\rangle$ | Normalized pure quantum state with $\alpha_x \in \mathbb{C}$ and $\sum_{x=0}^{N-1} |\alpha_x|^2 = 1$. |
+| $\lVert \psi\rangle = \sum_{x=0}^{N-1} \alpha_x \rVertx\rangle$ | Normalized pure quantum state with $\alpha_x \in \mathbb{C}$ and $\sum_{x=0}^{N-1} \lvert \alpha_x \rvert^2 = 1$. |
 | $U \in \text{U}(N)$ | Unitary evolution operator ($U^\dagger U = U U^\dagger = I_N$) preserving $\ell_2$ norm. |
-| $H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$ | Single-qubit Hadamard gate; $H^{\otimes n}\|0^n\rangle = \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} \|x\rangle \triangleq \|s\rangle$. |
+| $H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$ | Single-qubit Hadamard gate; $H^{\otimes n}\\mid 0^n\rangle = \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} \\mid x\rangle \triangleq \\mid s\rangle$. |
 | $R_k = \operatorname{diag}(1, e^{2\pi i / 2^k})$ | Controlled phase-rotation gate used in the QFT decomposition. |
-| $R_O = I - 2\sum_{x \in M} \|x\rangle\langle x\|$ | Phase oracle flipping the sign of marked states $M \subseteq \{0,\dots,N-1\}$ ($|M|=r$). |
-| $D = 2\|s\rangle\langle s\| - I$ | Grover diffusion operator reflecting amplitudes across the uniform state $\|s\rangle$. |
+| $R_O = I - 2\sum_{x \in M} \lVert x\rangle\langle x \rVert$ | Phase oracle flipping the sign of marked states $M \subseteq \{0,\dots,N-1\}$ ($\lvert M \rvert=r$). |
+| $D = 2\lVert s\rangle\langle s \rVert - I$ | Grover diffusion operator reflecting amplitudes across the uniform state $\\mid s\rangle$. |
 
 - **Phase Estimation Problem**: Given black-box controlled-$U^{2^j}$ gates and an eigenstate $|\psi\rangle$ satisfying $U|\psi\rangle = e^{2\pi i \theta}|\psi\rangle$ ($\theta \in [0, 1)$), output a $t$-bit estimate $\hat{\theta}$ satisfying $|\hat{\theta} - \theta| \le 2^{-m}$ with probability $\ge 1 - \varepsilon$.
 

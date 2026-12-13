@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """
 validate_master_journey.py
-Automated verification suite for Mission 15's 145-node Canonical Curriculum DAG
-and Master Study Journey in `data/study-path.json`.
+Automated verification suite for the 153-node Canonical Curriculum DAG, Master Study Journey
+(`data/study-path.json`), and Two-Month 8-Week Study Roadmap (`data/two-month-roadmap.json`).
 
 Checks:
-1. Full node coverage across Stage 00 (5), Stage 01 (9), Stage 02 (11), Stage 03 Hubs (25),
-   Stage 03 Sub-Branches (76), Connected Monographs 03-of-* (9), and Stage 04 (10) = 145 nodes.
-2. Strict DAG acyclicity (0 cycles) via Kahn's algorithm and unique recommendedOrder (1..145).
+1. Full node coverage across Stage 00 (5), Stage 01 (9), Stage 02 (11), Stage 03 Hubs (27),
+   Stage 03 Sub-Branches (82), Connected Monographs 03-of-* (9), and Stage 04 (10) = 153 nodes.
+2. Strict DAG acyclicity (0 cycles) via Kahn's algorithm and unique recommendedOrder (1..153),
+   with zero legacy `rarity` / `rarityScore` fields and required `learningLevel` / `levelNumeric`.
 3. Strict bidirectional symmetry of node.prerequisites <-> node.unlocks.
 4. 1:1 edge sync for PREREQUISITE_OF and SPECIALIZES_IN, plus valid sources/targets/types
    across all 8 relationship types.
 5. Complete existence (and non-symlink canonical regularity) of every resource path referenced
-   in study-path.json, references.json, and timeline.json.
-6. Complete Master Journey integrity: sharedTrunk, divergencePoints (>= 7), parallelTracks
-   covering all 25 branches & 9 monographs, integrationMilestones (>= 12), branchCheckpoints
-   (>= 29), and doctoralPathway linking all 18 Level 5 Assignments & 18 Level 6 Dossiers
-   with verified `#anchor` targets on disk.
+   in study-path.json, two-month-roadmap.json, and references.json.
+6. Complete Master Journey integrity: 7 progressStates, sharedTrunk, divergencePoints (>= 7),
+   parallelTracks covering all 27 branches & 9 monographs, integrationMilestones (>= 12),
+   branchCheckpoints (>= 32), and doctoralPathway linking all 18 Level 5 Assignments & 18 Level 6
+   Dossiers with verified `#anchor` targets on disk.
+7. Two-Month Roadmap integrity: 56 days, 8 weeks, 153/153 canonical nodes covered in topological
+   day order, 4 workload scenarios summing to 168/224/280/336h, verified file/ref links, and zero
+   vague placeholders.
 """
 
 from collections import Counter, deque
@@ -43,8 +47,17 @@ EXPECTED_PROGRESS_STATES = [
     "in-progress",
     "studied",
     "practiced",
+    "assessed",
     "mastered",
-    "research-completed",
+    "needs-review",
+]
+
+BANNED_ROADMAP_PLACEHOLDERS = [
+    "study the remaining topics",
+    "practice graph algorithms",
+    "read the relevant chapter",
+    "complete the exercises",
+    "review this branch",
 ]
 
 
@@ -98,16 +111,24 @@ def validate(verbose: bool = True) -> tuple[bool, list[str], dict]:
         errors.append(f"Expected 9 Stage 01 nodes, got {len(s01)}")
     if len(s02) != 11:
         errors.append(f"Expected 11 Stage 02 nodes, got {len(s02)}")
-    if len(s03_hubs) < 25:
-        errors.append(f"Expected >= 25 Stage 03 hubs, got {len(s03_hubs)}")
-    if len(s03_subs) < 76:
-        errors.append(f"Expected >= 76 Stage 03 sub-branches, got {len(s03_subs)}")
-    if len(s03_monos) < 9:
-        errors.append(f"Expected >= 9 Stage 03 other-fields monographs, got {len(s03_monos)}")
+    if len(s03_hubs) != 27:
+        errors.append(f"Expected 27 Stage 03 hubs, got {len(s03_hubs)}")
+    if len(s03_subs) != 82:
+        errors.append(f"Expected 82 Stage 03 sub-branches, got {len(s03_subs)}")
+    if len(s03_monos) != 9:
+        errors.append(f"Expected 9 Stage 03 other-fields monographs, got {len(s03_monos)}")
     if len(s04) != 10:
         errors.append(f"Expected 10 Stage 04 nodes, got {len(s04)}")
-    if len(nodes) < 145:
-        errors.append(f"Expected >= 145 total curriculum nodes, got {len(nodes)}")
+    if len(nodes) != 153:
+        errors.append(f"Expected 153 total curriculum nodes, got {len(nodes)}")
+
+    for n in nodes:
+        if "rarity" in n or "rarityScore" in n:
+            errors.append(f"Node {n['id']} still contains deprecated rarity/rarityScore key")
+        if not n.get("learningLevel") or "levelNumeric" not in n:
+            errors.append(f"Node {n['id']} missing learningLevel or levelNumeric")
+        if n.get("nextRecommended") == n["id"]:
+            errors.append(f"Node {n['id']} has self-loop nextRecommended")
 
     # Sub-branch bi-directional hub linkage
     for hub in s03_hubs:
@@ -263,8 +284,8 @@ def validate(verbose: bool = True) -> tuple[bool, list[str], dict]:
                 errors.append(f"Milestone {m.get('id')} unknown node {nid}")
 
     checkpoints = mj.get("branchCheckpoints", [])
-    if len(checkpoints) < 29:
-        errors.append(f"Expected >= 29 branchCheckpoints, got {len(checkpoints)}")
+    if len(checkpoints) < 32:
+        errors.append(f"Expected >= 32 branchCheckpoints, got {len(checkpoints)}")
     chk_nodes: set[str] = set()
     for c in checkpoints:
         if c.get("nodeId") not in node_map:
@@ -323,6 +344,87 @@ def validate(verbose: bool = True) -> tuple[bool, list[str], dict]:
         if d.get("stage04Node") not in node_map:
             errors.append(f"L6 item {d.get('id')} unknown stage04Node {d.get('stage04Node')}")
 
+    # 6. Two-Month 8-Week (56-Day) Roadmap Validation
+    rm_path = ROOT / "data" / "two-month-roadmap.json"
+    refs_path = ROOT / "data" / "references.json"
+    rm_days_count = 0
+    rm_nodes_covered = 0
+    if not rm_path.is_file():
+        errors.append("Missing data/two-month-roadmap.json")
+    else:
+        rm = json.loads(rm_path.read_text(encoding="utf-8"))
+        ref_ids = {r["id"] for r in json.loads(refs_path.read_text(encoding="utf-8"))} if refs_path.is_file() else set()
+        rm_days = rm.get("days", [])
+        rm_weeks = rm.get("weeks", [])
+        rm_days_count = len(rm_days)
+        if rm_days_count != 56:
+            errors.append(f"Two-month roadmap expected 56 days, got {rm_days_count}")
+        if len(rm_weeks) != 8:
+            errors.append(f"Two-month roadmap expected 8 weeks, got {len(rm_weeks)}")
+        if [d.get("day") for d in rm_days] != list(range(1, 57)):
+            errors.append("Two-month roadmap day numbers are not 1..56 in order")
+
+        expected_totals = {"3h": 168.0, "4h": 224.0, "5h": 280.0, "6h": 336.0}
+        scenario_sums = {k: 0.0 for k in expected_totals}
+        first_day: dict[str, int] = {}
+
+        for d in rm_days:
+            dnum = d.get("day")
+            blob = json.dumps(d, ensure_ascii=False).lower()
+            for banned in BANNED_ROADMAP_PLACEHOLDERS:
+                if banned in blob:
+                    errors.append(f"Roadmap Day {dnum} contains banned vague placeholder: {banned!r}")
+            for nid in d.get("nodeIds", []):
+                if nid not in node_map:
+                    errors.append(f"Roadmap Day {dnum} references unknown node {nid}")
+                elif nid not in first_day:
+                    first_day[nid] = dnum
+            for lp in d.get("lecturePaths", []):
+                if not (ROOT / lp).is_file():
+                    errors.append(f"Roadmap Day {dnum} missing lecturePath: {lp}")
+            for tp in d.get("theoryPaths", []):
+                if not (ROOT / tp).is_file():
+                    errors.append(f"Roadmap Day {dnum} missing theoryPath: {tp}")
+            for ea in d.get("exerciseAssignments", []):
+                for k in ("problemsPath", "hintsPath", "solutionsPath"):
+                    p = ea.get(k)
+                    if p and not (ROOT / p).is_file():
+                        errors.append(f"Roadmap Day {dnum} missing {k}: {p}")
+            for pyp in d.get("implementationTask", {}).get("pythonPaths", []):
+                if not (ROOT / pyp).is_file():
+                    errors.append(f"Roadmap Day {dnum} missing pythonPath: {pyp}")
+            for lr in d.get("literatureRefs", []):
+                if lr.get("refId") not in ref_ids:
+                    errors.append(f"Roadmap Day {dnum} invalid literatureRefs ID: {lr.get('refId')}")
+            hbs = d.get("hoursByScenario", {})
+            for sk, exp_tot in expected_totals.items():
+                if sk not in hbs:
+                    errors.append(f"Roadmap Day {dnum} missing hoursByScenario.{sk}")
+                else:
+                    hs = hbs[sk]
+                    act_sum = round(
+                        hs.get("reading", 0) + hs.get("lecture", 0) + hs.get("exercises", 0)
+                        + hs.get("implementation", 0) + hs.get("review", 0)
+                        + hs.get("assessment", 0) + hs.get("buffer", 0),
+                        4,
+                    )
+                    if abs(act_sum - hs.get("total", -1)) > 1e-4:
+                        errors.append(f"Roadmap Day {dnum} {sk} activity sum {act_sum} != total {hs.get('total')}")
+                    scenario_sums[sk] = round(scenario_sums[sk] + hs.get("total", 0), 2)
+
+        for sk, exp_tot in expected_totals.items():
+            if abs(scenario_sums[sk] - exp_tot) > 1e-4:
+                errors.append(f"Roadmap scenario {sk} 56-day total {scenario_sums[sk]} != {exp_tot}")
+
+        rm_nodes_covered = len(first_day)
+        missing_rm_nodes = set(node_map.keys()) - set(first_day.keys())
+        if missing_rm_nodes:
+            errors.append(f"Roadmap missing {len(missing_rm_nodes)} canonical nodes: {sorted(missing_rm_nodes)[:10]}")
+        for nid, day_num in first_day.items():
+            for p in node_map[nid].get("prerequisites", []):
+                if p in first_day and first_day[p] > day_num:
+                    errors.append(f"Roadmap topological violation: {p} (Day {first_day[p]}) > {nid} (Day {day_num})")
+
     summary = {
         "totalNodes": len(nodes),
         "stage00": len(s00),
@@ -340,12 +442,14 @@ def validate(verbose: bool = True) -> tuple[bool, list[str], dict]:
         "branchCheckpoints": len(checkpoints),
         "level5Assignments": len(l5_items),
         "level6Dossiers": len(l6_items),
+        "twoMonthDays": rm_days_count,
+        "twoMonthNodesCovered": rm_nodes_covered,
         "errors": len(errors),
     }
 
     if verbose:
         print("=" * 72)
-        print("MASTER STUDY JOURNEY & 145-NODE CURRICULUM DAG VALIDATION")
+        print("MASTER STUDY JOURNEY, 153-NODE DAG & 56-DAY ROADMAP VALIDATION")
         print("=" * 72)
         for k, v in summary.items():
             print(f"  {k:24s}: {v}")
@@ -356,7 +460,7 @@ def validate(verbose: bool = True) -> tuple[bool, list[str], dict]:
             if len(errors) > 30:
                 print(f"  ... ({len(errors) - 30} more)")
         else:
-            print("\nSTATUS: 100% VALID (0 errors, 0 cycles, 145/145 nodes, 18/18 L5 & L6 anchors verified)")
+            print("\nSTATUS: 100% VALID (0 errors, 0 cycles, 153/153 nodes, 56/56 roadmap days, 18/18 L5 & L6 anchors verified)")
     return (len(errors) == 0), errors, summary
 
 
