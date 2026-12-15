@@ -27,12 +27,12 @@ def max_independent_set(G, K):
     if not G:
         return []
 
-    solucion = _bt(G, K, 0, 0, set(), set())
+    solucion = _bt(G, K, G.obtener_vertices(), 0, 0, set(), set())
 
     return list(solucion)
 
-def _bt(grafo, K, indice, relajacion, sol_parcial, sol_optima):
-    vertices = grafo.obtener_vertices()
+def _bt(grafo, K, vertices, indice, relajacion, sol_parcial, sol_optima):
+
     if indice == len(vertices):
         # ya no hay mas vertices por investigar.
         if len(sol_parcial) > len(sol_optima):
