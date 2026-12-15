@@ -97,3 +97,11 @@ def _contar(conjunto):
 
 
 # ahora que me di cuenta, las sol_parciales y optimas son conjuntos, nunca tuve que haber hecho un visitados_a, y eso. 
+
+
+
+# CORRECCION:
+
+"""
+Ej. 1 (Set Cover): Es calcado al Molde 3 (cubiertos = {e: 0 for e in U}), usando una list para sol_parcial (porque guardás conjuntos S[indice]), sol_optima = None y sumando +1/-1 a los elementos de S[indice].
+"""

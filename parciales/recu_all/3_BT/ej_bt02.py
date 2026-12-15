@@ -59,3 +59,12 @@ def _bt(U, B, indice, visitados, sol_parcial, sol_optima):
     
     return sol_optima
 
+
+
+
+# CORRECCION:
+
+
+"""
+Ej. 2 (Hitting Set): Mismo molde MIN (sol_optima = None, poda len(sol_parcial) >= len(sol_optima)). En indice, primero chequeás if any(e in sol_parcial for e in B[indice]): return _bt(..., indice + 1, ...) (si ya está hitteado, pasás directo sin tocar nada); recién si no está hitteado hacés for elem in B[indice]: con add $\to$ recursión $\to$ remove (ahí sabés 100% que elem no estaba antes, así que remove jamás borra un hit anterior).
+"""

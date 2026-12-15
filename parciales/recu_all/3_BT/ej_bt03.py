@@ -74,3 +74,49 @@ def _bt(grafo, K, vertices, indice, relajacion, sol_parcial, sol_optima):
 # no me termina de convencer el poner sol_optima = recursion
 # y arriba de eso, hacer el backtracking (y no crear 2 variables distintas, de ramaA o ramaB). pero al ser copias, creo que estaba bien.
 # osea me acuerdo hacer el profesor algo asi, y de ahi me copie.
+
+
+
+
+
+
+
+
+
+
+
+
+# CORRECCION:
+
+
+def max_is_relajado(G, K):
+    if not G:
+        return []
+    vertices = G.obtener_vertices()
+    return list(_bt_isr(G, K, vertices, 0, 0, set(), set()))
+
+def _bt_isr(grafo, K, vertices, indice, relajacion, sol_parcial, sol_optima):
+    # 1. Poda de optimalidad (MAX)
+    if len(sol_parcial) + (len(vertices) - indice) <= len(sol_optima):
+        return sol_optima
+
+    # 2. Caso base
+    if indice == len(vertices):
+        if len(sol_parcial) > len(sol_optima):
+            return sol_parcial.copy()
+        return sol_optima
+
+    v = vertices[indice]
+    nuevas = sum(1 for ady in grafo.adyacentes(v) if ady in sol_parcial)
+
+    # 3. Rama 1: incluir v (poda de factibilidad: no pasar K)
+    if relajacion + nuevas <= K:
+        sol_parcial.add(v)
+        sol_optima = _bt_isr(grafo, K, vertices, indice + 1, relajacion + nuevas, sol_parcial, sol_optima)
+        sol_parcial.remove(v)
+
+    # 4. Rama 2: no incluir v (relajacion sigue intacto)
+    sol_optima = _bt_isr(grafo, K, vertices, indice + 1, relajacion, sol_parcial, sol_optima)
+    return sol_optima
+
+

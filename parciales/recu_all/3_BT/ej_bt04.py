@@ -76,3 +76,60 @@ def _aristas_cubiertas(grafo, conjunto):
 # en este, no se me ocurrieron podas. no se como podar
 # también, no me estoy dando cuenta si estoy indicando bien que estoy buscando la minima suma, el cubrir todas las aristas, idk.
 # osea, me quede con la mentalidad de PL, que le *exigias* eso y listo. pero aca, me olvide un poco como era la movida.
+
+
+
+
+
+
+# CORRECCION:
+
+
+def min_vc_ponderado(G, pesos):
+    if not G:
+        return []
+    vertices = G.obtener_vertices()
+    sol, _ = _bt_vc(G, vertices, pesos, 0, 0, set(), set(), None, None)
+    return list(sol) if sol is not None else []
+
+def _es_vc(grafo, sol_parcial):
+    for v in grafo.obtener_vertices():
+        if v not in sol_parcial:
+            for w in grafo.adyacentes(v):
+                if w not in sol_parcial:
+                    return False
+    return True
+
+def _bt_vc(grafo, vertices, pesos, indice, peso_actual, sol_parcial, descartados, sol_optima, peso_optimo):
+    # 1. Poda de optimalidad (MIN): si ya empate o supere al optimo, corto
+    if peso_optimo is not None and peso_actual >= peso_optimo:
+        return sol_optima, peso_optimo
+
+    # 2. Corte temprano (MIN): si ya es VC, es estrictamente mejor que el optimo; corto sin agregar mas
+    if _es_vc(grafo, sol_parcial):
+        return sol_parcial.copy(), peso_actual
+
+    # 3. Caso base: se acabaron los vertices y no llego a ser VC
+    if indice == len(vertices):
+        return sol_optima, peso_optimo
+
+    v = vertices[indice]
+
+    # 4. Rama 1: incluir v
+    sol_parcial.add(v)
+    sol_optima, peso_optimo = _bt_vc(
+        grafo, vertices, pesos, indice + 1, peso_actual + pesos[v],
+        sol_parcial, descartados, sol_optima, peso_optimo
+    )
+    sol_parcial.remove(v)
+
+    # 5. Rama 2: excluir v (Poda de factibilidad: solo si ningun vecino fue ya descartado)
+    if all(w not in descartados for w in grafo.adyacentes(v)):
+        descartados.add(v)
+        sol_optima, peso_optimo = _bt_vc(
+            grafo, vertices, pesos, indice + 1, peso_actual,
+            sol_parcial, descartados, sol_optima, peso_optimo
+        )
+        descartados.remove(v)
+
+    return sol_optima, peso_optimo
