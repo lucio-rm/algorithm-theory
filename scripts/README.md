@@ -31,6 +31,7 @@ Maintenance, dashboard generation, bibliographic synchronization, and automated 
 | Script | Purpose & Invocation |
 | :--- | :--- |
 | [`generate_bibliography.py`](generate_bibliography.py) | Regenerates [`docs/bibliography.md`](../docs/bibliography.md) deterministically from [`data/references.json`](../data/references.json).<br>**Usage**: `python3 -B scripts/generate_bibliography.py` |
+| [`generate_contacts_markdown.py`](generate_contacts_markdown.py) | Deterministically regenerates [`contacts/academic_contacts.md`](../contacts/academic_contacts.md) and normalizes global metrics from [`contacts/academic_contacts.json`](../contacts/academic_contacts.json) (`120` verified living researchers across `30` countries & `7` world macro-regions).<br>**Usage**: `python3 -B scripts/generate_contacts_markdown.py` |
 | [`sync_bib_and_ledger.py`](sync_bib_and_ledger.py) | Audits metadata parity across [`data/references.json`](../data/references.json), [`docs/bibliography.md`](../docs/bibliography.md), and [`research-ledger/ledger.md`](../research-ledger/ledger.md). |
 | [`clean_math_formatting.py`](clean_math_formatting.py) | Helper converting raw LaTeX delimiters in standalone HTML slides to `<span class="math">` Unicode/HTML typography. |
 

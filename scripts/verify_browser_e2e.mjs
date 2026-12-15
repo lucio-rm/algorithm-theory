@@ -223,8 +223,8 @@ async function run() {
         viewAActive: document.getElementById('view-overview')?.classList.contains('active') || false,
         hasSvgNodes: document.querySelectorAll('#macro-universe-svg g.ygg-node').length,
         hasMinimap: Boolean(document.getElementById('ygg-minimap')),
-        hasBreadcrumbs: Boolean(document.getElementById('ygg-breadcrumbs') || document.getElementById('breadcrumb-bar')),
-        hasFullscreenBtn: Boolean(document.getElementById('btn-ygg-fullscreen')),
+        hasBreadcrumbs: Boolean(document.getElementById('breadcrumb-trail')),
+        hasFullscreenBtn: Boolean(document.getElementById('btn-fullscreen')),
         hudText: document.getElementById('ygg-hud-readout')?.textContent || '',
       };
     })()`);
@@ -233,11 +233,20 @@ async function run() {
     if (initCheck.roadmapDays !== 56) report.errors.push(`Expected 56 roadmap days, got ${initCheck.roadmapDays}`);
     if (initCheck.disciplines !== 27) report.errors.push(`Expected 27 disciplines, got ${initCheck.disciplines}`);
     if (initCheck.relTypes.length !== 8) report.errors.push(`Expected 8 relationship types, got ${initCheck.relTypes.length}`);
+    if (!initCheck.hasMinimap) report.errors.push('View A missing #ygg-minimap');
+    if (!initCheck.hasBreadcrumbs) report.errors.push('View A missing #breadcrumb-trail');
+    if (!initCheck.hasFullscreenBtn) report.errors.push('View A missing #btn-fullscreen');
     if (!initCheck.hudText.includes('/153')) report.errors.push(`View A HUD text missing /153: ${initCheck.hudText}`);
 
-    // Steps 3-6: View A zoom, full 153 mode, subtree focus (03-algcomp & 03-distgraph), search, inspector
+    // Steps 3-6: View A Overview bounds (W=1960), zoom, full 153 mode, subtree focus, View 3 overlap check, search, inspector
     const viewACheck = await cdp.eval(`(() => {
       const svg = document.getElementById('macro-universe-svg');
+      // Verify all Overview placed nodes fit strictly within [0, 1960]
+      setUniverseDepth('overview');
+      const overviewBoundsViolations = yggCurrentPlaced
+        .filter(n => (n.x - n.width / 2) < 0 || (n.x + n.width / 2) > 1960)
+        .map(n => ({ id: n.id, left: +(n.x - n.width / 2).toFixed(2), right: +(n.x + n.width / 2).toFixed(2) }));
+
       const vb0 = { w: svg.viewBox.baseVal.width, h: svg.viewBox.baseVal.height };
       const ratio0 = vb0.w / vb0.h;
       yggZoom(0.75);
@@ -254,6 +263,35 @@ async function run() {
       focusSubtree('03-distgraph');
       const distPlaced = yggCurrentPlaced.length;
 
+      // Verify View 3 (#connections-svg) has 0 vertical card overlaps across all 7 columns (incl. 50 nodes in Col 6)
+      switchMainView('connections');
+      const connCards = [...document.querySelectorAll('#conn-nodes > g')].map(g => {
+        const tr = g.getAttribute('transform') || '';
+        const parts = tr.replace('translate(', '').replace(')', '').split(',').map(s => parseFloat(s.trim()));
+        const r = g.querySelector('rect');
+        const h = parseFloat(r?.getAttribute('height') || '0');
+        const cx = Number.isFinite(parts[0]) ? parts[0] : 0;
+        const cy = Number.isFinite(parts[1]) ? parts[1] : 0;
+        return { x: cx, y: cy - h / 2, h };
+      });
+      const byCol = new Map();
+      for (const rc of connCards) {
+        const key = Math.round(rc.x);
+        if (!byCol.has(key)) byCol.set(key, []);
+        byCol.get(key).push(rc);
+      }
+      let connOverlaps = 0;
+      let maxColCards = 0;
+      for (const arr of byCol.values()) {
+        maxColCards = Math.max(maxColCards, arr.length);
+        arr.sort((a, b) => a.y - b.y);
+        for (let i = 1; i < arr.length; i++) {
+          if (arr[i - 1].y + arr[i - 1].h > arr[i].y + 0.01) connOverlaps++;
+        }
+      }
+      const connCols = byCol.size;
+      switchMainView('overview');
+
       handleGlobalSearch('Schwartz');
       const searchVisible = document.getElementById('search-results-dropdown')?.style.display !== 'none';
       const searchHits = document.querySelectorAll('#search-results-dropdown .search-result-item').length;
@@ -266,10 +304,20 @@ async function run() {
       returnToFullUniverse();
 
       return {
+        overviewBoundsViolations,
+        connOverlaps,
+        maxColCards,
         ratioDelta: Math.abs(ratio0 - ratio1),
         fullPlaced, algPlaced, algHud, distPlaced, searchVisible, searchHits, drawerOpen, drawerLinks,
       };
     })()`);
+
+    if (viewACheck.overviewBoundsViolations.length > 0) {
+      report.errors.push(`View A Overview nodes exceed W=1960 bounds: ${JSON.stringify(viewACheck.overviewBoundsViolations)}`);
+    }
+    if (viewACheck.connOverlaps > 0 || viewACheck.maxColCards < 50) {
+      report.errors.push(`View 3 (#connections-svg) overlap/column check failed: overlaps=${viewACheck.connOverlaps}, maxColCards=${viewACheck.maxColCards}`);
+    }
 
     if (viewACheck.ratioDelta > 0.02) report.errors.push(`View A yggZoom aspect ratio distortion: delta=${viewACheck.ratioDelta}`);
     if (viewACheck.fullPlaced < 153) report.errors.push(`View A full mode rendered only ${viewACheck.fullPlaced} nodes`);
@@ -298,15 +346,27 @@ async function run() {
 
       setRoadmapWeek('all');
       const allDaysCount = document.querySelectorAll('#tm-days-grid .tm-day-card').length;
+      // Scan ALL 56 rendered day cards + View B visible text for raw LaTeX / curly-brace sub-sup
+      const viewBClone = document.getElementById('view-roadmap').cloneNode(true);
+      viewBClone.querySelectorAll('pre, code, script, style').forEach(el => el.remove());
+      const viewBVisibleText = viewBClone.textContent || '';
+
       setRoadmapCatchUp('mandatory-core');
       const coreDaysCount = document.querySelectorAll('#tm-days-grid .tm-day-card').length;
       setRoadmapCatchUp('all');
       setRoadmapWeek(1);
       const week1Count = document.querySelectorAll('#tm-days-grid .tm-day-card').length;
 
-      // Verify opening/clicking a lecture link does NOT mark 00-math as mastered
+      // Step 17: Actually dispatch click on Day 1 lecture link (preventing popup navigation) and verify 00-math stays 'not-started'
       const beforeState = getNodeProgressState('00-math');
-      const day1LectureHref = document.querySelector('#tm-days-grid .tm-day-card[data-roadmap-day="1"] a.pill-slides')?.getAttribute('href') || '';
+      const day1LectureEl = document.querySelector('#tm-days-grid .tm-day-card[data-roadmap-day="1"] a.pill-slides');
+      const day1LectureHref = day1LectureEl?.getAttribute('href') || '';
+      let lectureClickDispatched = false;
+      if (day1LectureEl) {
+        day1LectureEl.addEventListener('click', (e) => { e.preventDefault(); lectureClickDispatched = true; }, { capture: true, once: true });
+        day1LectureEl.click();
+      }
+      const afterLectureClickState = getNodeProgressState('00-math');
 
       // Mark real user progress: set 00-math to 'practiced', 00-ds to 'mastered', check Day 1 checkboxes
       setNodeProgressState('00-math', 'practiced');
@@ -333,10 +393,13 @@ async function run() {
 
       return {
         leadActive, scenarioResults, allDaysCount, coreDaysCount, week1Count,
-        beforeState, day1LectureHref, metersCount: metersBefore.length,
+        beforeState, day1LectureHref, lectureClickDispatched, afterLectureClickState,
+        viewBVisibleText, metersCount: metersBefore.length,
         metersBefore, exported, hasJsVoid, dagCards,
       };
     })()`);
+
+    const RAW_MATH_RE = /\\(?:ge|le|geq|leq|neq|forall|exists|subseteq|subset|infty|cdot|times|sum|prod|frac|sqrt|mathbb|mathcal|Theta|Omega|alpha|beta|gamma|delta|epsilon|lambda|omega)\b|(?:\^|_)\{(?:[^{}]|\{[^{}]*\})+\}/;
 
     if (!viewBCheck.leadActive) report.errors.push('View B lead [8-WEEK PLAN] tab not active on entry');
     if (viewBCheck.allDaysCount !== 56) report.errors.push(`View B All-8-Weeks expected 56 day cards, got ${viewBCheck.allDaysCount}`);
@@ -345,6 +408,15 @@ async function run() {
     }
     if (viewBCheck.week1Count !== 7) report.errors.push(`View B Week 1 expected 7 days, got ${viewBCheck.week1Count}`);
     if (viewBCheck.beforeState !== 'not-started') report.errors.push(`00-math unexpectedly started as ${viewBCheck.beforeState}`);
+    if (!viewBCheck.lectureClickDispatched || viewBCheck.afterLectureClickState !== 'not-started') {
+      report.errors.push(`Step 17 click check failed: dispatched=${viewBCheck.lectureClickDispatched}, state=${viewBCheck.afterLectureClickState}`);
+    }
+    const viewBMathMatch = viewBCheck.viewBVisibleText.match(RAW_MATH_RE);
+    if (viewBMathMatch) {
+      const idx = viewBMathMatch.index || 0;
+      const ctx = viewBCheck.viewBVisibleText.slice(Math.max(0, idx - 25), idx + 45).replace(/\s+/g, ' ');
+      report.errors.push(`Raw math rendered in View B DOM: "${viewBMathMatch[0]}" near "${ctx}"`);
+    }
     if (viewBCheck.metersCount !== 5) report.errors.push(`Expected 5 separated honest progress meters, got ${viewBCheck.metersCount}`);
     if (viewBCheck.hasJsVoid) report.errors.push('Found forbidden javascript:void(0) inside roadmap inspector');
     if (viewBCheck.dagCards !== 153) report.errors.push(`View B DAG expected 153 cards, got ${viewBCheck.dagCards}`);
@@ -416,8 +488,7 @@ async function run() {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
     const decks = listAllSlideDecks();
     report.decks.total = decks.length;
-
-    const RAW_MATH_RE = /\\(?:ge|le|geq|leq|neq|forall|exists|subseteq|subset|infty|cdot|times|sum|prod|frac|sqrt|mathbb|mathcal|Theta|Omega|alpha|beta|gamma|delta|epsilon|lambda|omega)\b|(?:\^\{[^}]+\}|_\{[^}]+\})/;
+    report.decks.quizzesTested = 0;
 
     for (const deckPath of decks) {
       const rel = path.relative(ROOT, deckPath);
@@ -438,13 +509,13 @@ async function run() {
         const overviewOpen = document.getElementById('overview-modal')?.classList.contains('open') || false;
         document.getElementById('btn-overview')?.click();
 
-        // Click first quiz option if quiz exists
+        // Click first quiz option inside .quiz-card if quiz exists
         let quizFeedback = null;
         let doublePrefix = false;
-        const firstQuizBtn = document.querySelector('.quiz-option');
+        const firstQuizBtn = document.querySelector('.quiz-card .quiz-opt');
         if (firstQuizBtn) {
           firstQuizBtn.click();
-          const fb = firstQuizBtn.closest('.quiz-box')?.querySelector('.quiz-feedback')?.textContent?.trim() || '';
+          const fb = firstQuizBtn.closest('.quiz-card')?.querySelector('.quiz-feedback')?.textContent?.trim() || '';
           quizFeedback = fb;
           doublePrefix = /(Correct!\\s*Correct!|Not quite\\.\\s*Not quite\\.)/i.test(fb);
         }
@@ -462,6 +533,7 @@ async function run() {
           notesToggled,
           overviewOpen,
           hasQuiz: Boolean(firstQuizBtn),
+          quizFeedback,
           doublePrefix,
           overflow,
           visibleText,
@@ -477,6 +549,12 @@ async function run() {
       if (!deckRes.hasDashboardLink) deckIssues.push('missingDashboardLink');
       if (!deckRes.notesToggled) deckIssues.push('notesToggleFailed');
       if (!deckRes.overviewOpen) deckIssues.push('overviewToggleFailed');
+      if (deckRes.hasQuiz) {
+        report.decks.quizzesTested += 1;
+        if (!deckRes.quizFeedback || deckRes.quizFeedback.length === 0) {
+          deckIssues.push('quizClickProducedEmptyFeedback');
+        }
+      }
       if (deckRes.doublePrefix) deckIssues.push('quizDoublePrefix');
       if (deckRes.overflow > 6) deckIssues.push(`overflow=${deckRes.overflow}px`);
 
@@ -497,6 +575,9 @@ async function run() {
     if (report.decks.total !== 71) {
       report.errors.push(`Expected 71 standalone HTML decks in slides/, found ${report.decks.total}`);
     }
+    if (report.decks.quizzesTested < 40) {
+      report.errors.push(`Expected interactive quizzes tested on >= 40 decks, got ${report.decks.quizzesTested}`);
+    }
     if (report.decks.failures.length > 0) {
       report.errors.push(`${report.decks.failures.length} lecture deck(s) failed rendered DOM checks`);
     }
@@ -506,10 +587,11 @@ async function run() {
     console.log('========================================================================');
     console.log(`  Chromium Binary        : ${report.chromiumBin}`);
     console.log(`  index.html Nodes/Days  : ${initCheck.totalNodes} nodes | ${initCheck.roadmapDays} days | ${initCheck.disciplines} branches | ${initCheck.relTypes.length} rel types`);
+    console.log(`  View A HUD & Geometry  : Fullscreen=${initCheck.hasFullscreenBtn} | Breadcrumbs=${initCheck.hasBreadcrumbs} | Minimap=${initCheck.hasMinimap} | OverviewOutOfBounds=${viewACheck.overviewBoundsViolations.length} | View3Overlaps=${viewACheck.connOverlaps} (maxCol=${viewACheck.maxColCards})`);
     console.log(`  View A Full/Subtree    : Full=${viewACheck.fullPlaced} | 03-algcomp=${viewACheck.algPlaced} | 03-distgraph=${viewACheck.distPlaced} | zoomAspectDelta=${viewACheck.ratioDelta.toFixed(4)}`);
-    console.log(`  View B 8-Week & Persist: Days=${viewBCheck.allDaysCount} | CoreOnly=${viewBCheck.coreDaysCount} | Meters=${viewBCheck.metersCount} | Reload+Import=OK`);
+    console.log(`  View B 8-Week & Persist: Days=${viewBCheck.allDaysCount} | CoreOnly=${viewBCheck.coreDaysCount} | Meters=${viewBCheck.metersCount} | Step17Click=${viewBCheck.lectureClickDispatched}/${viewBCheck.afterLectureClickState} | ViewBRawMath=0 | Reload+Import=OK`);
     console.log(`  Responsive Overflow    : ${Object.entries(report.viewports).map(([k, v]) => `${k}(ov=${v.ovOverflow}px,rm=${v.rmOverflow}px)`).join(' | ')}`);
-    console.log(`  HTML Lecture Decks     : ${report.decks.passed} / ${report.decks.total} PASSED (0 raw LaTeX/errors/overflow)`);
+    console.log(`  HTML Lecture Decks     : ${report.decks.passed} / ${report.decks.total} PASSED (quizzesTested=${report.decks.quizzesTested}, 0 raw LaTeX/errors/overflow)`);
     if (report.decks.failures.length > 0) {
       console.log('\nDECK FAILURES:');
       for (const f of report.decks.failures) {

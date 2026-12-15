@@ -52,6 +52,21 @@ def expand_hub_and_subs(hub_ids: list[str], node_map: dict) -> list[str]:
     return out
 
 
+def format_plain_math(text: str) -> str:
+    """Convert raw curly-brace ^{...} / _{...} in imported bibliography strings into clean readable Unicode/parentheses."""
+    s = str(text or "")
+    s = s.replace("m^{1+o(1)}", "m¹⁺ᵒ⁽¹⁾")
+    s = s.replace("sqrt{n}", "√n")
+    # Iteratively replace nested ^{...} and _{...} with ^(...) and _(...)
+    for _ in range(4):
+        ns = re.sub(r"\^\{([^{}]+)\}", r"^(\1)", s)
+        ns = re.sub(r"_\{([^{}]+)\}", r"_(\1)", ns)
+        if ns == s:
+            break
+        s = ns
+    return s
+
+
 def match_references_for_nodes(node_ids: list[str], node_map: dict, refs: list[dict]) -> list[dict]:
     """Deterministically link 2–4 verified references from data/references.json to each day."""
     keywords: set[str] = set()
@@ -114,14 +129,14 @@ def match_references_for_nodes(node_ids: list[str], node_map: dict, refs: list[d
         chosen.append(
             {
                 "refId": rid,
-                "title": r["title"],
+                "title": format_plain_math(r["title"]),
                 "authors": ", ".join(r.get("authors", [])),
                 "year": r.get("year"),
                 "venue": r.get("venue") or "Published Source",
                 "url": r.get("url") or (f"https://doi.org/{r['doi']}" if r.get("doi") else ""),
                 "doi": r.get("doi"),
                 "priority": "essential" if essential else "supplementary",
-                "whyIncluded": (r.get("whyItMatters") or r.get("summary") or "Canonical primary source in repository bibliography.")[:220],
+                "whyIncluded": format_plain_math((r.get("whyItMatters") or r.get("summary") or "Canonical primary source in repository bibliography.")[:220]),
             }
         )
         if len(chosen) >= 3:
@@ -202,7 +217,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "nodeIds": ["00-ds"],
             "depthTarget": "Deep foundational mastery (Level 0–1): prove AVL O(log n) height, Floyd O(n) heapify, tombstone deletion invariants, and Disjoint-Set Union with path compression.",
             "exerciseSelection": "Exercises 1, 4, 7, 10 (tombstone hashing, AVL rotations, Floyd O(n) proof, Union-Find rank invariants)",
-            "proofFocus": "Prove bottom-up Floyd Heapify runs in Theta(n) via sum_{h=0}^{floor(log n)} ceil(n/2^{h+1}) * h <= 2n and prove AVL Fibonacci height bound.",
+            "proofFocus": "Prove bottom-up Floyd Heapify runs in Θ(n) via ∑_(h=0..⌊log₂ n⌋) ⌈n / 2^(h+1)⌉ · h ≤ 2n and prove AVL Fibonacci height bound.",
             "reviewActivity": "10-minute spaced recall of Day 1 Master Theorem cases and amortized potential invariant.",
             "deliverable": "Verified AVL rotation traces, Floyd heapify proof, and passing run of data_structures.py.",
             "masteryCriteria": "Implement or trace LL/RR/LR/RL rotations and pass all assertions in data_structures.py.",
@@ -229,7 +244,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "proofFocus": "Derive the T(n) <= T(ceil(n/5)) + T(7n/10 + 6) + O(n) = O(n) linear selection bound and FFT butterfly root-of-unity cancellation lemma.",
             "reviewActivity": "Spaced recall of Day 3 MST Cut Property and Dijkstra priority-queue bound.",
             "deliverable": "Completed diagnostic checkpoint + executed divide_and_conquer.py verification suite.",
-            "masteryCriteria": "Score >= 80% on Stage 00 diagnostic problems and derive FFT O(n log n) and Karatsuba O(n^{log2 3}) recurrences cleanly.",
+            "masteryCriteria": "Score >= 80% on Stage 00 diagnostic problems and derive FFT O(n log n) and Karatsuba O(n^(log₂ 3)) recurrences cleanly.",
             "remediationIfFailed": "Pause Stage 01 progression during Day 6 buffer to reinforce any failed Stage 00 diagnostic item (non-skippable trunk prerequisite).",
         },
         {
@@ -242,21 +257,19 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "reviewActivity": "Spaced recall of Day 4 BFPRT 3/10-7/10 median bound and FFT convolution workflow.",
             "deliverable": "Two written exchange proofs, one greedy-failure counterexample, and verified greedy_algorithms.py run.",
             "masteryCriteria": "Distinguish valid exchange arguments from flawed local-optima claims and verify greedy_algorithms.py tests.",
-            "remediationIfFailed": "Re-study slides/core-tda/02-greedy.html exchange-argument template and re-attempt Greedy Exercises 4 and 7.",
+            "remediationIfFailed": "Re-study slides/core-tda/02-greedy-algorithms.html exchange-argument template and re-attempt Greedy Exercises 4 and 7.",
         },
         {
             "day": 6, "week": 1, "dayType": "review-buffer", "tier": "mandatory-core",
-            "title": "Week 1 Spaced-Repetition Review, Catch-Up Buffer & Capstone 01 (Stream Telemetry)",
+            "title": "Week 1 Spaced-Repetition Review, Closed-Book Proofs & Catch-Up Buffer",
             "nodeIds": [],
             "reviewNodes": ["00-math", "00-ds", "00-graphs", "00-sorting", "00-diag", "01-dyc", "01-greedy"],
-            "projectPath": "workspace/projects/01-stream-telemetry/README.md",
-            "projectPython": "workspace/projects/01-stream-telemetry/telemetry_engine.py",
-            "depthTarget": "Consolidation & practical synthesis: lock in Stage 00 + D&C + Greedy via recall-without-notes and execute Capstone 01 (Part 1 of the 20h Two-Month Core Capstone Subset).",
+            "depthTarget": "Consolidation & practical synthesis: lock in Stage 00 + Divide & Conquer + Greedy via recall-without-notes and Python verification drills before Week 2.",
             "exerciseSelection": "Interleaved review: 1 problem each from 00-math (Ex 2), 00-graphs (Ex 6), 01-dyc (Ex 6), 01-greedy (Ex 9)",
-            "proofFocus": "Closed-book reconstruction of AVL height, MST Cut Property, and BFPRT linear recurrence.",
-            "reviewActivity": "Spaced-repetition synthesis of Days 1–5 plus hands-on run & audit of workspace/projects/01-stream-telemetry/.",
-            "deliverable": "Closed-book proof sheet + passing Capstone 01 verification run.",
-            "masteryCriteria": "Zero unresolved Week 1 prerequisite gaps and passing execution of Capstone 01 tests.",
+            "proofFocus": "Closed-book reconstruction of AVL height, MST Cut Property, BFPRT linear recurrence, and Greedy interval-scheduling exchange argument.",
+            "reviewActivity": "Spaced-repetition synthesis of Days 1–5 plus re-running Stage 00 + divide_and_conquer.py + greedy_algorithms.py verification checks.",
+            "deliverable": "Closed-book proof sheet + verified Week 1 Python module runs across Stage 00, D&C, and Greedy.",
+            "masteryCriteria": "Zero unresolved Week 1 prerequisite gaps and clean closed-book derivations of recurrences, AVL height, MST cut property, and exchange proofs.",
             "remediationIfFailed": "Use buffer hours to complete any unattempted mandatory-core exercises from Days 1–5 before Day 7 assessment.",
         },
         {
@@ -282,7 +295,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Backtracking Exercises 1, 5, 9; Dynamic Programming Exercises 1, 5, 9, 13",
             "proofFocus": "Prove optimal substructure for Edit Distance and verify Knuth's Quadrangle Inequality + monotonicity conditions for O(n^2) optimal BST.",
             "reviewActivity": "10-minute spaced recall of Greedy vs. DP distinction on 0/1 Knapsack and weighted interval scheduling.",
-            "deliverable": "Written DP recurrences with base cases/evaluation order and passing backtracking_and_bnb.py + dynamic_programming.py.",
+            "deliverable": "Written DP recurrences with base cases/evaluation order and passing backtracking.py + dynamic_programming.py.",
             "masteryCriteria": "Formulate state, transition, base cases, and space-compression cleanly for 3 DP problems and prune a Branch-and-Bound tree accurately.",
             "remediationIfFailed": "Re-study slides/core-tda/04-dynamic-programming.html and work DP Exercises 2–4 before starting LP duality.",
         },
@@ -294,7 +307,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Linear Programming Exercises 1, 4, 7, 11 (dual formulation, tableau pivot, complementary slackness, Klee-Minty awareness)",
             "proofFocus": "Prove Weak Duality (c^T x <= b^T y) directly from Ax <= b, A^T y >= c, x, y >= 0, and verify Complementary Slackness optimality certification.",
             "reviewActivity": "Spaced recall of Day 8 DP state-space DAG structure and Knuth optimization conditions.",
-            "deliverable": "Hand-worked primal-dual conversion + complementary slackness check + passing linear_programming.py run.",
+            "deliverable": "Hand-worked primal-dual conversion + complementary slackness check + passing simplex_and_duality.py run.",
             "masteryCriteria": "Convert arbitrary LPs to duals without sign errors and certify an optimal solution using complementary slackness.",
             "remediationIfFailed": "Review 01-core-tda/linear-programming/theory/fundamentals.md Section on Phase 1 & Duality and re-do LP Exercises 1 & 4.",
         },
@@ -318,7 +331,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "NP-Completeness Exercises 1, 4, 8, 12 (certificate design, reduction direction, 3-SAT gadgets, pseudo-polynomial distinction)",
             "proofFocus": "Write both forward (yes -> yes) and backward (no -> no / contrapositive) correctness directions for 3-SAT <=_p Independent Set <=_p Vertex Cover.",
             "reviewActivity": "Spaced recall of Day 10 Max-Flow Min-Cut residual reachability and polynomial-time bipartite matching.",
-            "deliverable": "Two complete two-direction Karp reductions and passing reductions_and_complexity.py verification.",
+            "deliverable": "Two complete two-direction Karp reductions and passing reductions_and_2sat.py verification.",
             "masteryCriteria": "Never invert reduction direction; prove both membership in NP and polynomial-time reduction correctness.",
             "remediationIfFailed": "Review slides/core-tda/07-reductions-and-complexity.html reduction checklist and redo Exercises 4 and 8.",
         },
@@ -336,16 +349,14 @@ def build_day_specs(node_map: dict) -> list[dict]:
         },
         {
             "day": 13, "week": 2, "dayType": "review-buffer", "tier": "mandatory-core",
-            "title": "Week 2 Cumulative Core TDA Review, Buffer & Capstone 02 (Dispatch Pacing)",
+            "title": "Week 2 Cumulative Core TDA Review, Paradigm Triage & Catch-Up Buffer",
             "nodeIds": [],
             "reviewNodes": ["01-bt", "01-dp", "01-lp", "01-flows", "01-np", "01-approx", "01-rand"],
-            "projectPath": "workspace/projects/02-dispatch-pacing/README.md",
-            "projectPython": "workspace/projects/02-dispatch-pacing/dispatch_engine.py",
-            "depthTarget": "Consolidation & practical synthesis: integrate DP, LP, Flows, and Approximation via Capstone 02 (Part 2 of the 20h Two-Month Core Capstone Subset).",
+            "depthTarget": "Consolidation & practical synthesis: integrate Backtracking, DP, LP Duality, Network Flows, NP-Completeness, Approximation, and Randomized Concentration before Stage 02.",
             "exerciseSelection": "Interleaved review: 01-dp (Ex 7), 01-lp (Ex 6), 01-flows (Ex 7), 01-np (Ex 6), 01-rand (Ex 7)",
-            "proofFocus": "Closed-book reconstruction of Strong Duality intuition, Max-Flow Min-Cut, and a 3-SAT Karp reduction.",
-            "reviewActivity": "Spaced-repetition synthesis of all 9 Core TDA paradigms + execute workspace/projects/02-dispatch-pacing/.",
-            "deliverable": "Core TDA paradigm comparison table + passing Capstone 02 benchmark and test suite.",
+            "proofFocus": "Closed-book reconstruction of Strong Duality intuition, Max-Flow Min-Cut, LP-rounding 2-approximation, and a 3-SAT Karp reduction.",
+            "reviewActivity": "Spaced-repetition synthesis of all 9 Core TDA paradigms + audit of Stage 01 Python modules via tests/test_all_algorithms.py.",
+            "deliverable": "Core TDA paradigm comparison table + verified execution of Stage 01 Python modules.",
             "masteryCriteria": "Given an unseen optimization problem, justify whether Greedy, DP, Flows, LP, FPTAS, or NP-hardness applies.",
             "remediationIfFailed": "Dedicate Day 13 buffer to closing any remaining gaps in LP duality, flows, or NP reduction direction.",
         },
@@ -357,7 +368,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "depthTarget": "Comprehensive Stage 01 Core TDA checkpoint before unlocking Stage 02 Advanced TDA bridges.",
             "exerciseSelection": "Timed 100-minute exam: 01-dp (Ex 11), 01-flows (Ex 11), 01-np (Ex 10), 01-approx (Ex 9), 01-rand (Ex 9)",
             "proofFocus": "Complete one timed NP-completeness proof and one timed approximation ratio or randomized success-probability proof.",
-            "reviewActivity": "Cross-check against solutions.md; run python3 -B -m unittest discover -s tests -p 'test_core*.py' if applicable.",
+            "reviewActivity": "Cross-check against solutions.md; run python3 -B -m unittest tests/test_all_algorithms.py.",
             "deliverable": "Scored Stage 01 Core TDA exam report + updated View B topic statuses.",
             "masteryCriteria": ">= 75% across all 5 timed problems and all 9 Core TDA Python modules verified.",
             "remediationIfFailed": "Flag weak paradigms 'needs-review' and revisit their fundamentals.md before relying on them in Stage 02 (e.g., LP before SDP/Cutting Planes).",
@@ -372,9 +383,9 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Matroids Exercises 1, 4, 8; Parameterized Algorithms Exercises 1, 4, 8",
             "proofFocus": "Prove the Nemhauser-Wolsey-Fisher (1 - 1/e) bound for monotone submodular maximization under cardinality constraint and the Buss kernel for k-Vertex Cover.",
             "reviewActivity": "10-minute spaced recall connecting Greedy (Day 5) -> Matroids and Backtracking/NP (Days 8, 11) -> FPT.",
-            "deliverable": "Written (1 - 1/e) telescoping proof, treewidth DP transition, and passing matroid_submodular.py + parameterized_algorithms.py.",
+            "deliverable": "Written (1 - 1/e) telescoping proof, treewidth DP transition, and passing submodular_and_matroids.py + 02-advanced-tda/parameterized-algorithms-and-treewidth/algorithm.py.",
             "masteryCriteria": "Identify matroid vs. non-matroid independence systems and distinguish FPT vs. XP vs. W[1]-hard complexity.",
-            "remediationIfFailed": "Re-study slides/advanced-tda/01-matroid-and-submodular-optimization.html and 02-parameterized-algorithms-and-treewidth.html.",
+            "remediationIfFailed": "Re-study slides/advanced-tda/01-advanced-algorithmic-paradigms.html and slides/advanced-tda/02-spectral-graph-theory-and-submodular-optimization.html.",
         },
         {
             "day": 16, "week": 3, "dayType": "study", "tier": "mandatory-core",
@@ -384,21 +395,21 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "SDP/SoS Exercises 1, 4, 8; Cutting Planes Exercises 1, 4, 8",
             "proofFocus": "Derive the Goemans-Williamson hyperplane rounding probability arccos(v_i . v_j) / pi >= 0.87856 * (1 - v_i . v_j)/2 and Gomory cut validity.",
             "reviewActivity": "Spaced recall of Day 9 LP Duality and how SDP generalizes nonnegative orthant R_+^n to PSD cone S_+^n.",
-            "deliverable": "GW rounding derivation, 1 Chvatal-Gomory cut calculation, and passing sdp_and_sos.py + cutting_planes.py runs.",
+            "deliverable": "GW rounding derivation, 1 Chvatal-Gomory cut calculation, and passing 02-advanced-tda/convex-hierarchies-sdp-and-sos/algorithm.py + 02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/algorithm.py runs.",
             "masteryCriteria": "Explain integrality gaps cleanly and trace one cutting-plane separation round.",
-            "remediationIfFailed": "Re-read 02-advanced-tda/convex-hierarchies-sdp-sos/README.md and 02-advanced-tda/cutting-planes-and-lift-and-project/README.md worked examples.",
+            "remediationIfFailed": "Re-read 02-advanced-tda/convex-hierarchies-sdp-and-sos/README.md and 02-advanced-tda/cutting-planes-and-lift-and-project-hierarchies/README.md worked examples.",
         },
         {
             "day": 17, "week": 3, "dayType": "study", "tier": "mandatory-core",
             "title": "Electrical & Almost-Linear-Time Flows (IPM) & Online / Learning-Augmented Algorithms",
             "nodeIds": ["02-flows-ipm", "02-online"],
-            "depthTarget": "Solid working mastery (Level 3): graph Laplacians L = B^T W B, electrical flows, IPM path-following paradigm (FOCS 2022 m^{1+o(1)} overview), competitive analysis (ski rental, paging, Yao's minimax), and consistency/robustness with ML predictions.",
+            "depthTarget": "Solid working mastery (Level 3): graph Laplacians L = B^T W B, electrical flows, IPM path-following paradigm (FOCS 2022 m¹⁺ᵒ⁽¹⁾ overview), competitive analysis (ski rental, paging, Yao's minimax), and consistency/robustness with ML predictions.",
             "exerciseSelection": "Dynamic/Almost-Linear Flows Exercises 1, 4, 8; Online Algorithms Exercises 1, 4, 8",
             "proofFocus": "Prove Thomson's Principle (electrical flows minimize energy) and the 2-competitive / (e/(e-1))-randomized competitive ratio for Ski Rental.",
             "reviewActivity": "Spaced recall of Day 10 Dinic augmenting paths vs. continuous interior-point flow updates.",
-            "deliverable": "Laplacian electrical flow check + Ski Rental competitive proof + passing dynamic_and_nearly_linear_flows.py & online_algorithms.py.",
+            "deliverable": "Laplacian electrical flow check + Ski Rental competitive proof + passing 02-advanced-tda/dynamic-and-nearly-linear-flows/algorithm.py & 02-advanced-tda/online-and-learning-augmented-algorithms/algorithm.py.",
             "masteryCriteria": "Formulate Laplacian L = B^T W B accurately and compute consistency/robustness tradeoffs for predicted ski rental.",
-            "remediationIfFailed": "Inspect slides/advanced-tda/05-dynamic-and-nearly-linear-flows.html and 06-online-and-learning-augmented-algorithms.html.",
+            "remediationIfFailed": "Inspect slides/advanced-tda/07-dynamic-and-nearly-linear-flows.html and slides/advanced-tda/08-online-and-learning-augmented-algorithms.html.",
         },
         {
             "day": 18, "week": 3, "dayType": "study", "tier": "mandatory-core",
@@ -408,7 +419,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Dynamic Graphs Ex 1, 4; Streaming Ex 1, 4, 7; Sublinear Ex 1, 4",
             "proofFocus": "Prove AMS F_2 unbiasedness and variance bound via 4-wise independent hash families, and Count-Min error <= eps * ||x||_1 with probability >= 1 - delta.",
             "reviewActivity": "Spaced recall of Day 12 Markov/Chebyshev/Chernoff concentration used inside streaming/sublinear proofs.",
-            "deliverable": "AMS variance derivation + passing runs of dynamic_graphs_and_cell_probe.py, streaming_sketches.py, and sublinear_algorithms.py.",
+            "deliverable": "AMS variance derivation + passing runs of dynamic_connectivity.py, streaming_sketches.py, and 02-advanced-tda/sublinear-algorithms-and-property-testing/algorithm.py.",
             "masteryCriteria": "Explain why 4-wise independence suffices for AMS F_2 and distinguish one-sided vs. two-sided error property testers.",
             "remediationIfFailed": "Re-work Count-Min and AMS exercises on Day 20 buffer before advancing into Multiverse branches.",
         },
@@ -416,28 +427,26 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "day": 19, "week": 3, "dayType": "study", "tier": "mandatory-core",
             "title": "Metric Embeddings (Bourgain, JL, FRT) & Fine-Grained Complexity (SETH, 3SUM, APSP)",
             "nodeIds": ["02-embeddings", "02-fine-grained"],
-            "depthTarget": "Solid working mastery (Level 3): Johnson-Lindenstrauss O(eps^{-2} log n) dimension reduction, Bourgain O(log n) L_1 embedding, FRT probabilistic trees, and fine-grained reductions from OV/SETH, 3SUM, and APSP.",
+            "depthTarget": "Solid working mastery (Level 3): Johnson-Lindenstrauss O(ε⁻² log n) dimension reduction, Bourgain O(log n) L_1 embedding, FRT probabilistic trees, and fine-grained reductions from OV/SETH, 3SUM, and APSP.",
             "exerciseSelection": "Metric Embeddings Exercises 1, 4, 8; Fine-Grained Complexity Exercises 1, 4, 8",
-            "proofFocus": "Trace the Johnson-Lindenstrauss Gaussian concentration lemma and the SETH -> Orthogonal Vectors -> Edit Distance conditional n^{2-o(1)} lower bound chain.",
+            "proofFocus": "Trace the Johnson-Lindenstrauss Gaussian concentration lemma and the SETH -> Orthogonal Vectors -> Edit Distance conditional n²⁻ᵒ⁽¹⁾ lower bound chain.",
             "reviewActivity": "Spaced recall of Day 11 NP-completeness vs. polynomial-time fine-grained reductions.",
-            "deliverable": "JL distortion check + OV reduction diagram + passing metric_embeddings.py and fine_grained_complexity.py runs.",
+            "deliverable": "JL distortion check + OV reduction diagram + passing 02-advanced-tda/metric-embeddings-bourgain-and-frt/algorithm.py and 02-advanced-tda/fine-grained-complexity/algorithm.py runs.",
             "masteryCriteria": "Explain why a truly subquadratic Edit Distance algorithm would refute SETH via Orthogonal Vectors.",
-            "remediationIfFailed": "Re-read slides/advanced-tda/10-metric-embeddings-bourgain-jl-frt.html and 11-fine-grained-complexity.html.",
+            "remediationIfFailed": "Re-read slides/advanced-tda/04-metric-embeddings-and-dimension-reduction.html and slides/core-tda/07b-space-complexity-and-fine-grained.html.",
         },
         {
             "day": 20, "week": 3, "dayType": "review-buffer", "tier": "mandatory-core",
-            "title": "Week 3 Cumulative Trunk Synthesis & Capstone 03 (Distributed Consensus — 20h Core Subset Complete)",
+            "title": "Week 3 Cumulative Trunk Synthesis (All 25 Common Trunk Nodes) & Catch-Up Buffer",
             "nodeIds": [],
             "reviewNodes": ["02-matroids", "02-fpt", "02-sdp-sos", "02-cutting-planes", "02-flows-ipm", "02-online", "02-dynamic-graphs", "02-streaming", "02-sublinear", "02-embeddings", "02-fine-grained"],
-            "projectPath": "workspace/projects/03-distributed-consensus/README.md",
-            "projectPython": "workspace/projects/03-distributed-consensus/consensus_engine.py",
-            "depthTarget": "Common Trunk consolidation (25/25 trunk nodes) + complete Capstone 03 (finishing the 20h Two-Month Core Capstone Subset: Projects 01–03).",
+            "depthTarget": "Common Trunk consolidation (25/25 trunk nodes across Stages 00–02) preparing prerequisites for Core Capstones 01–03 (Weeks 4–6) and the Stage 03 Multiverse.",
             "exerciseSelection": "Interleaved Stage 02 review: Matroids (Ex 6), SDP (Ex 5), Streaming (Ex 6), Fine-Grained (Ex 6)",
             "proofFocus": "Closed-book synthesis comparing LP vs. SDP vs. SoS relaxations and NP-hardness vs. SETH/APSP/3SUM hardness.",
-            "reviewActivity": "Run python3 -B workspace/projects/test_all_projects.py (focusing on Projects 01–03) and audit all 11 Stage 02 bridges.",
-            "deliverable": "Passing Capstone 03 run + completed 25-node Common Foundational Trunk summary sheet.",
-            "masteryCriteria": "Projects 01–03 verified and all 7 genuine divergence gates from Stages 00–02 clearly mapped.",
-            "remediationIfFailed": "Use Day 20 buffer to patch any Stage 02 bridge marked 'needs-review' before entering Stage 03 Multiverse.",
+            "reviewActivity": "Audit all 11 Stage 02 Python modules via python3 -B -m unittest tests/test_all_algorithms.py and review the 7 divergence gates into Stage 03.",
+            "deliverable": "Completed 25-node Common Foundational Trunk summary sheet + verified Stage 02 Python suite.",
+            "masteryCriteria": "All 11 Stage 02 bridges verified and all 7 genuine divergence gates from Stages 00–02 clearly mapped.",
+            "remediationIfFailed": "Use Day 20 buffer to patch any Stage 02 bridge marked 'needs-review' before entering Stage 03 Multiverse and Capstones 01–03.",
         },
         {
             "day": 21, "week": 3, "dayType": "weekly-assessment", "tier": "mandatory-core",
@@ -462,8 +471,8 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 01 Exercises 1, 4, 8 (Eisenberg-Gale KKT conditions, round-robin EF1 proof, contract principal-agent optimization)",
             "proofFocus": "Verify KKT market-clearing conditions of the Eisenberg-Gale convex program for linear Fisher markets.",
             "reviewActivity": "10-minute recall linking LP Duality (Day 9) & Matroids (Day 15) to Walrasian prices.",
-            "deliverable": "Worked Fisher market example + verified economics_and_markets.py self-tests.",
-            "masteryCriteria": "Explain EF1 vs. EFX, derive Fisher equilibrium prices on a 2x2 instance, and run economics_and_markets.py.",
+            "deliverable": "Worked Fisher market example + verified market_design.py self-tests.",
+            "masteryCriteria": "Explain EF1 vs. EFX, derive Fisher equilibrium prices on a 2x2 instance, and run market_design.py.",
             "remediationIfFailed": "Review slides/beyond-tda/01-economics-and-market-design.html and re-solve Exercises 1 & 4 on Day 27 buffer.",
         },
         {
@@ -474,7 +483,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 02 Exercises 1, 4, 8, 11 (Braess paradox & 4/3 PoA, VCG payment calculation, Myerson reserve price)",
             "proofFocus": "Prove VCG dominant-strategy incentive compatibility (DSIC) and Roughgarden's smoothness inequality for affine congestion games (PoA <= 4/3).",
             "reviewActivity": "Spaced recall connecting Day 22 market clearing with Day 23 strategic incentives.",
-            "deliverable": "VCG DSIC proof + Braess paradox example + verified game_theory.py run.",
+            "deliverable": "VCG DSIC proof + Braess paradox example + verified game_theory_algorithms.py run.",
             "masteryCriteria": "Compute VCG payments on a 3-bidder instance and prove why second-price / VCG is truthful.",
             "remediationIfFailed": "Re-study slides/beyond-tda/02-algorithmic-game-theory.html and Branch 02 hints.md.",
         },
@@ -485,8 +494,8 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "depthTarget": "Breadth-first multiverse mastery: FLP asynchronous impossibility, 3f+1 Byzantine quorum intersection, Lamport clocks; QFT/Grover/Shor circuits, stabilizer QEC codes, and Local Hamiltonian QMA.",
             "exerciseSelection": "Branch 03 Exercises 1, 4, 8; Branch 04 Exercises 1, 4, 8",
             "proofFocus": "Prove Byzantine quorum intersection (n >= 3f + 1 guarantees an honest node in every two quorums of size n - f) and Grover amplitude rotation angle theta.",
-            "reviewActivity": "Spaced recall linking Capstone 03 (Day 20) to Branch 03 FLP/PBFT and FFT (Day 4) to QFT.",
-            "deliverable": "3f+1 quorum proof + 2-qubit QFT/Grover trace + verified distributed_consensus.py & quantum_algorithms.py.",
+            "reviewActivity": "Spaced recall linking Stage 00/01 Graphs & Flows to Branch 03 FLP/PBFT (forward-linking to Capstone 03 on Day 41) and FFT (Day 4) to QFT.",
+            "deliverable": "3f+1 quorum proof + 2-qubit QFT/Grover trace + verified distributed_consensus.py & quantum_computation.py.",
             "masteryCriteria": "State exact FLP impossibility hypotheses and distinguish BQP, QMA, and classical randomized classes.",
             "remediationIfFailed": "Revisit slides/beyond-tda/03-distributed-systems-and-consensus.html and 04-quantum-computation-and-information.html.",
         },
@@ -498,7 +507,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 05 Exercises 1, 4, 7; Branch 06 Exercises 1, 4, 7",
             "proofFocus": "Derive O(1/T) gradient descent smoothness bound for L-smooth convex functions and trace one CDCL 1-UIP conflict clause derivation.",
             "reviewActivity": "Spaced recall linking Backtracking/DPLL (Day 8) -> CDCL/SMT and LP/SDP (Days 9, 16) -> Mirror/Nesterov methods.",
-            "deliverable": "1-UIP CDCL trace + Sinkhorn/GD verification in continuous_optimization.py & formal_verification.py.",
+            "deliverable": "1-UIP CDCL trace + Sinkhorn/GD verification in continuous_optimization_and_info_geometry.py & formal_verification.py.",
             "masteryCriteria": "Explain why CDCL learns asserting clauses and contrast L-smooth vs. mu-strongly convex convergence rates.",
             "remediationIfFailed": "Inspect slides/beyond-tda/05-continuous-optimization-and-manifolds.html and 06-formal-verification-and-program-logics.html.",
         },
@@ -508,24 +517,26 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "nodeIds": ex(["03-algebra"]),
             "depthTarget": "Breadth-first multiverse mastery (10-point package): Miller-Rabin/AKS primality, modular FFT/NTT, LLL lattice basis reduction, LWE/ML-KEM foundations, and zero-knowledge/FHE overview.",
             "exerciseSelection": "Branch 07 Exercises 1, 4, 8, 11 (Miller-Rabin Carmichael witness, LLL Lovasz condition, LWE decision-search intuition)",
-            "proofFocus": "Prove the LLL first-vector approximation bound ||b_1|| <= 2^{(n-1)/2} lambda_1(L) from size-reduction and the Lovasz condition.",
+            "proofFocus": "Prove the LLL first-vector approximation bound ‖b₁‖ ≤ 2^((n−1)/2) λ₁(L) from size-reduction and the Lovasz condition.",
             "reviewActivity": "Spaced recall linking FFT (Day 4) & Shor factoring (Day 24) to post-quantum lattice cryptography.",
-            "deliverable": "LLL Lovasz bound derivation + passing algebra_and_crypto.py self-tests.",
+            "deliverable": "LLL Lovasz bound derivation + passing algebra_and_cryptography.py self-tests.",
             "masteryCriteria": "Trace a 2D Gauss/LLL lattice reduction step and explain why Shor breaks RSA/ECC but not known LWE lattices.",
             "remediationIfFailed": "Re-study slides/beyond-tda/07-algebra-number-theory-and-cryptography.html and Branch 07 hints.md.",
         },
         {
-            "day": 27, "week": 4, "dayType": "review-buffer", "tier": "recommended-depth",
-            "title": "Week 4 Multiverse Wave I Review, Cross-Branch Recall & Catch-Up Buffer",
+            "day": 27, "week": 4, "dayType": "review-buffer", "tier": "mandatory-core",
+            "title": "Week 4 Wave I Review, Catch-Up Buffer & Capstone 01 (Stream Telemetry — 6h)",
             "nodeIds": [],
             "reviewNodes": ["03-econ", "03-agt", "03-distrib", "03-quantum", "03-opt", "03-verif", "03-algebra"],
-            "depthTarget": "Retention & cross-branch synthesis across Branches 01–07 + space to catch up on any unfinished Wave I exercises or Python runs.",
+            "projectPath": "workspace/projects/01-stream-telemetry/README.md",
+            "projectPython": "workspace/projects/01-stream-telemetry/stream_telemetry.py",
+            "depthTarget": "Retention & synthesis across Branches 01–07 + execute Capstone 01 (Part 1 of the 20h Two-Month Core Capstone Subset, after prerequisites 00-ds, 01-rand, and 02-streaming).",
             "exerciseSelection": "Interleaved review: 1 problem each from Branches 01 (Ex 3), 02 (Ex 5), 03 (Ex 5), 04 (Ex 5), 07 (Ex 5)",
-            "proofFocus": "Closed-book comparison of 4 impossibility/lower-bound theorems: Arrow, FLP, Grover Omega(sqrt(N)), and LLL exponential factor.",
-            "reviewActivity": "Recall-without-notes 10-point mastery check for Branches 01–07 + audit any 'needs-review' items from Weeks 1–3.",
-            "deliverable": "Wave I comparative matrix (model, core theorem, main algorithm, key open question for Branches 01–07).",
-            "masteryCriteria": "All 7 Wave I Python engines executed cleanly and every Wave I branch hub at least 'studied'.",
-            "remediationIfFailed": "Use Catch-Up mode to focus on Mandatory-Core branches (03, 04, 07) first and schedule supplementary depth in Weeks 9–24.",
+            "proofFocus": "Closed-book comparison of 4 impossibility/lower-bound theorems (Arrow, FLP, Grover Ω(√N), LLL) plus Count-Min & HyperLogLog error guarantees.",
+            "reviewActivity": "Recall-without-notes 10-point mastery check for Branches 01–07 + execute & benchmark workspace/projects/01-stream-telemetry/stream_telemetry.py.",
+            "deliverable": "Wave I comparative matrix + passing Capstone 01 (test_stream_telemetry.py) verification run.",
+            "masteryCriteria": "Capstone 01 passes 100% of tests (HyperLogLog, Count-Min Sketch, Top-K Heap) and all 7 Wave I branch hubs are at least 'studied'.",
+            "remediationIfFailed": "Use Catch-Up mode to complete Capstone 01 and Mandatory-Core branches (03, 04, 07) first, deferring supplementary depth to Weeks 9–24.",
         },
         {
             "day": 28, "week": 4, "dayType": "weekly-assessment", "tier": "mandatory-core",
@@ -550,7 +561,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 08 Exercises 1, 4, 8; Branch 09 Exercises 1, 4, 8",
             "proofFocus": "Prove Gibbs' inequality D_KL(P || Q) >= 0 via Jensen's inequality and prove the empty-circle Delaunay duality property.",
             "reviewActivity": "Spaced recall linking Huffman (Day 5) -> Shannon Source Coding and D&C/Embeddings (Days 4, 19) -> Computational Geometry.",
-            "deliverable": "KL non-negativity proof + Voronoi/Delaunay trace + passing information_and_coding.py & computational_geometry.py.",
+            "deliverable": "KL non-negativity proof + Voronoi/Delaunay trace + passing information_and_coding.py & geometry_and_tda.py.",
             "masteryCriteria": "Compute Shannon entropy & BSC capacity and trace Bentley-Ottmann / persistence pairing on a small complex.",
             "remediationIfFailed": "Review slides/beyond-tda/08-information-theory-and-coding.html and 09-computational-geometry-and-tda.html.",
         },
@@ -562,7 +573,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 10 Exercises 1, 4, 8; Branch 11 Exercises 1, 4, 8",
             "proofFocus": "Trace one round of the Lund-Fortnow-Karloff-Nisan Sum-Check protocol and verify detailed balance pi(x)P(x,y) = pi(y)P(y,x) for Metropolis-Hastings.",
             "reviewActivity": "Spaced recall linking NP verifiers (Day 11) -> IP/PCP and Chernoff bounds (Day 12) -> G(n,p) giant component threshold.",
-            "deliverable": "Sum-Check trace + Metropolis detailed-balance proof + verified proof_complexity_and_snarks.py & statistical_physics.py.",
+            "deliverable": "Sum-Check trace + Metropolis detailed-balance proof + verified proof_complexity_and_ip.py & statistical_physics_and_random_structures.py.",
             "masteryCriteria": "Explain why PCP implies hardness of MAX-3SAT approximation and how Cheeger conductance governs MCMC mixing.",
             "remediationIfFailed": "Revisit slides/beyond-tda/10-proof-complexity-and-verifiable-computation.html and 11-statistical-physics-and-random-structures.html.",
         },
@@ -586,7 +597,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 13 Exercises 1, 4, 8 (Bellman gamma-contraction proof, Hopfield energy descent, Hedge regret bound)",
             "proofFocus": "Prove the Bellman optimality operator T* is a gamma-contraction in L_infinity norm via |max_a f(a) - max_a g(a)| <= max_a |f(a) - g(a)|.",
             "reviewActivity": "Spaced recall linking DP (Day 8) & Online Algorithms (Day 17) to MDPs and Hedge no-regret learning.",
-            "deliverable": "Bellman contraction proof + verified cognitive_and_rl_algorithms.py self-tests.",
+            "deliverable": "Bellman contraction proof + verified cognitive_and_rl.py self-tests.",
             "masteryCriteria": "Prove Bellman contraction and explain why no-regret play converges to Coarse Correlated Equilibria.",
             "remediationIfFailed": "Inspect slides/beyond-tda/13-cognitive-science-and-reinforcement-learning.html and Branch 13 hints.md.",
         },
@@ -603,17 +614,19 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "remediationIfFailed": "Re-study slides/beyond-tda/14-computability-theory-and-mathematical-logic.html and Branch 14 hints.md.",
         },
         {
-            "day": 34, "week": 5, "dayType": "review-buffer", "tier": "recommended-depth",
-            "title": "Week 5 Multiverse Wave II Spaced Review, Recall & Catch-Up Buffer",
+            "day": 34, "week": 5, "dayType": "review-buffer", "tier": "mandatory-core",
+            "title": "Week 5 Wave II Review, Catch-Up Buffer & Capstone 02 (Dispatch Pacing — 6h)",
             "nodeIds": [],
             "reviewNodes": ["03-info", "03-geom", "03-log", "03-phys", "03-evolutionary", "03-cogsci", "03-computability"],
-            "depthTarget": "Consolidate Branches 08–14 and execute spaced-repetition recall of Wave I (Branches 01–07) + Core Trunk.",
+            "projectPath": "workspace/projects/02-dispatch-pacing/README.md",
+            "projectPython": "workspace/projects/02-dispatch-pacing/dispatch_pacing.py",
+            "depthTarget": "Consolidate Branches 08–14 + execute Capstone 02 (Part 2 of the 20h Two-Month Core Capstone Subset, after prerequisites 01-flows, 01-lp, and 02-online).",
             "exerciseSelection": "Interleaved review: 03-info (Ex 5), 03-geom (Ex 5), 03-log (Ex 5), 03-cogsci (Ex 5), 03-computability (Ex 5)",
-            "proofFocus": "Closed-book reconstruction of Gibbs' inequality, Bellman contraction, and Rice's Theorem.",
-            "reviewActivity": "Execute all 7 Wave II Python scripts and compare probabilistic/information-theoretic techniques across Branches 08, 11, 12, 13.",
-            "deliverable": "Wave II synthesis table + verified execution of all Wave II companion Python modules.",
-            "masteryCriteria": "Zero broken understandings across Branches 08–14 and all mandatory Wave II topics practiced.",
-            "remediationIfFailed": "Prioritize Mandatory-Core branches (08, 09, 14) in Catch-Up mode and defer optional Branch 12 deep dives to post-8-week plan.",
+            "proofFocus": "Closed-book reconstruction of Gibbs' inequality, Bellman contraction, Rice's Theorem, and Mehta dual-pacing competitive intuition.",
+            "reviewActivity": "Execute Capstone 02 (workspace/projects/02-dispatch-pacing/dispatch_pacing.py) + verify all 7 Wave II Python engines.",
+            "deliverable": "Wave II synthesis table + passing Capstone 02 (test_dispatch_pacing.py) benchmark and test suite.",
+            "masteryCriteria": "Capstone 02 passes 100% of Hungarian & dual-pacing tests and all mandatory Wave II topics are practiced.",
+            "remediationIfFailed": "Prioritize Capstone 02 and Mandatory-Core branches (08, 09, 14) in Catch-Up mode and defer optional Branch 12 deep dives to post-8-week plan.",
         },
         {
             "day": 35, "week": 5, "dayType": "weekly-assessment", "tier": "mandatory-core",
@@ -636,10 +649,10 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "nodeIds": ex(["03-rnla", "03-dbtheory"]),
             "depthTarget": "Breadth-first multiverse mastery: Oblivious Subspace Embeddings (CountSketch/SRHT), Hutchinson trace estimation, spectral sparsification; AGM bound, Yannakakis acyclic joins, and Generic Join (WCOJ).",
             "exerciseSelection": "Branch 15 Exercises 1, 4, 8; Branch 16 Exercises 1, 4, 8",
-            "proofFocus": "Prove the AGM fractional edge-cover upper bound for triangle queries (|Q| <= N^{3/2}) and subspace-embedding distortion for least-squares regression.",
+            "proofFocus": "Prove the AGM fractional edge-cover upper bound for triangle queries (|Q| ≤ N^(3/2)) and subspace-embedding distortion for least-squares regression.",
             "reviewActivity": "Spaced recall linking JL Embeddings (Day 19) -> RandNLA and Backtracking/Treewidth (Days 8, 15) -> Yannakakis/WCOJ.",
-            "deliverable": "AGM triangle proof + passing randnla_algorithms.py & database_algorithms.py self-tests.",
-            "masteryCriteria": "Explain why pairwise join plans blow up to O(N^2) on triangles while WCOJ matches O(N^{3/2}).",
+            "deliverable": "AGM triangle proof + passing randomized_linear_algebra.py & worst_case_optimal_joins.py self-tests.",
+            "masteryCriteria": "Explain why pairwise join plans blow up to O(N^2) on triangles while WCOJ matches O(N^(3/2)).",
             "remediationIfFailed": "Re-study slides/beyond-tda/15-randomized-numerical-linear-algebra.html and 16-database-theory-and-worst-case-optimal-joins.html.",
         },
         {
@@ -650,7 +663,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 17 Exercises 1, 4, 7; Branch 18 Exercises 1, 4, 7",
             "proofFocus": "Prove RRT Voronoi bias intuition & Minkowski sum obstacle expansion, and prove why Eulerian trails on k-mer de Bruijn graphs bypass Hamiltonian NP-hardness.",
             "reviewActivity": "Spaced recall linking Computational Geometry (Day 29) -> Robotics and DP/Graphs (Days 3, 8) -> Genomics.",
-            "deliverable": "De Bruijn assembly trace + C-space Minkowski example + verified robotics_algorithms.py & compbio_algorithms.py.",
+            "deliverable": "De Bruijn assembly trace + C-space Minkowski example + verified robotics_motion_planning.py & computational_biology.py.",
             "masteryCriteria": "Trace affine-gap sequence alignment and explain probabilistic completeness of PRM/RRT.",
             "remediationIfFailed": "Review slides/beyond-tda/17-algorithmic-robotics-and-motion-planning.html and 18-computational-biology-and-genomics.html.",
         },
@@ -662,7 +675,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 19 Exercises 1, 4, 8 (reduced-cost pricing oracle, cutting-stock column generation, list scheduling 2 - 1/m)",
             "proofFocus": "Prove Graham's (2 - 1/m)-approximation ratio for list scheduling on m identical machines and derive the column-generation pricing optimality condition.",
             "reviewActivity": "Spaced recall linking LP Duality (Day 9) & Cutting Planes (Day 16) to Dantzig-Wolfe / Branch-and-Price.",
-            "deliverable": "Column-generation pricing derivation + passing operations_research.py self-tests.",
+            "deliverable": "Column-generation pricing derivation + passing combinatorial_optimization.py self-tests.",
             "masteryCriteria": "Formulate a master/pricing decomposition for Cutting Stock and prove Graham's (2 - 1/m) bound.",
             "remediationIfFailed": "Revisit slides/beyond-tda/19-operations-research-and-combinatorial-optimization.html and Branch 19 hints.md.",
         },
@@ -674,7 +687,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 20 Exercises 1, 4, 8 (dominance frontier phi-nodes, Kempe interference coloring, e-graph congruence closure)",
             "proofFocus": "Prove correctness of Chaitin's simplify rule (degree < K vertices are always K-colorable) and trace congruence closure in an e-graph.",
             "reviewActivity": "Spaced recall linking DFS/Graphs (Day 3), Union-Find (Day 2), and ILP (Day 9) to SSA, e-graphs, and polyhedral compilation.",
-            "deliverable": "SSA dominance-frontier table + e-graph rewrite trace + passing compiler_algorithms.py self-tests.",
+            "deliverable": "SSA dominance-frontier table + e-graph rewrite trace + passing compilers_and_polyhedral.py self-tests.",
             "masteryCriteria": "Compute dominance frontiers on a 6-block CFG and explain how e-graphs avoid phase-ordering traps.",
             "remediationIfFailed": "Inspect slides/beyond-tda/20-compilers-and-polyhedral-optimization.html and Branch 20 hints.md.",
         },
@@ -692,16 +705,18 @@ def build_day_specs(node_map: dict) -> list[dict]:
         },
         {
             "day": 41, "week": 6, "dayType": "review-buffer", "tier": "recommended-depth",
-            "title": "Week 6 Multiverse Wave III Spaced Review, Timed Drill & Catch-Up Buffer",
+            "title": "Week 6 Wave III Review, Buffer & Capstone 03 (Distributed Consensus — 20h Core Subset Complete)",
             "nodeIds": [],
             "reviewNodes": ["03-rnla", "03-dbtheory", "03-robotics", "03-compbio", "03-or", "03-compilers", "03-ir"],
-            "depthTarget": "Consolidate Systems & Applied Theory Wave III (Branches 15–21) and perform interleaved recall from Weeks 1–5.",
+            "projectPath": "workspace/projects/03-distributed-consensus/README.md",
+            "projectPython": "workspace/projects/03-distributed-consensus/consensus_engine.py",
+            "depthTarget": "Consolidate Systems Wave III (Branches 15–21) + complete Capstone 03 (finishing the 20h Two-Month Core Capstone Subset: Projects 01–03, after prerequisite 03-distrib on Day 24).",
             "exerciseSelection": "Interleaved review: 03-rnla (Ex 5), 03-dbtheory (Ex 5), 03-or (Ex 5), 03-compilers (Ex 5), 03-ir (Ex 5)",
-            "proofFocus": "Closed-book reconstruction of AGM triangle bound, Chaitin K-coloring simplify step, and LSH rho exponent.",
-            "reviewActivity": "Run all 7 Wave III Python engines and map how Core/Advanced TDA unlocks each systems discipline.",
-            "deliverable": "Wave III architectural synthesis table + verified execution of Branches 15–21 Python scripts.",
-            "masteryCriteria": "All 7 Wave III branches at least 'studied', with Mandatory-Core branches (15, 16, 21) practiced.",
-            "remediationIfFailed": "Use Catch-Up mode to complete Branches 15, 16, and 21 first and log deferred depth items for Weeks 9–24.",
+            "proofFocus": "Closed-book reconstruction of AGM triangle bound, Chaitin K-coloring simplify step, LSH rho exponent, and Raft quorum safety invariants.",
+            "reviewActivity": "Run python3 -B workspace/projects/test_all_projects.py (certifying Projects 01–03) and run all 7 Wave III Python engines.",
+            "deliverable": "Wave III architectural synthesis table + passing Capstone 03 (test_consensus_engine.py) verification run.",
+            "masteryCriteria": "Projects 01–03 all verified (20h Core Capstone Subset complete) and all Mandatory-Core Wave III branches (15, 16, 21) practiced.",
+            "remediationIfFailed": "In 3h/day Catch-Up mode, finish Branches 15, 16, 21 first and schedule Capstone 03 into Week 9 bridge per docs/projects-catalog.md.",
         },
         {
             "day": 42, "week": 6, "dayType": "weekly-assessment", "tier": "mandatory-core",
@@ -726,7 +741,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 22 Exercises 1, 4, 8; Branch 23 Exercises 1, 4, 8",
             "proofFocus": "Prove that strict monotonicity + isotonicity in Sobrinho's routing algebra guarantees Dijkstra convergence, and explain why FMM reduces N-body evaluation from O(N^2) to O(N).",
             "reviewActivity": "Spaced recall linking Dijkstra/Flows (Days 3, 10) -> Networks and RandNLA/Laplacians (Days 17, 36) -> Scientific Computing.",
-            "deliverable": "Sobrinho algebra counterexample (non-isotonic BGP) + passing network_routing_algorithms.py & scientific_computing.py.",
+            "deliverable": "Sobrinho algebra counterexample (non-isotonic BGP) + passing networks_and_routing.py & scicomp_and_pde_solvers.py.",
             "masteryCriteria": "Construct a non-isotonic routing widget where shortest-path optimality fails and explain multigrid smoothing + coarse-grid correction.",
             "remediationIfFailed": "Review slides/beyond-tda/22-computer-networks-and-routing-algebras.html and 23-scientific-computing-and-pde-solvers.html.",
         },
@@ -738,7 +753,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "exerciseSelection": "Branch 24 Exercises 1, 4, 8; Branch 25 Exercises 1, 4, 8",
             "proofFocus": "Prove Brent's Work-Span scheduling theorem T_p <= (W - D)/p + D and Kasai's amortized O(n) LCP construction (h decreases by at most 1 per step).",
             "reviewActivity": "Spaced recall linking Sorting/D&C (Days 3–4) -> Funnelsort/Work-Span and Fine-Grained (Day 19) -> Strings.",
-            "deliverable": "Brent + Kasai proofs + passing parallel_and_io_algorithms.py & string_algorithms.py runs.",
+            "deliverable": "Brent + Kasai proofs + passing parallel_and_cache_oblivious.py & string_algorithms.py runs.",
             "masteryCriteria": "Derive work/span of Blelloch scan and trace BWT Last-First (LF) backward search on a short string.",
             "remediationIfFailed": "Inspect slides/beyond-tda/24-parallel-and-cache-oblivious-algorithms.html and 25-string-algorithms-and-suffix-structures.html.",
         },
@@ -764,7 +779,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "reviewActivity": "Spaced recall linking Geometry (Day 29), Info Theory (Day 29), RL (Day 32), and Algebra (Day 26) to 03.OF.1–03.OF.5.",
             "deliverable": "Written Laplace DP + Conformal exchangeability proofs + verified other_fields_algorithms.py run.",
             "masteryCriteria": "State exact assumptions (exchangeability, global l_1 sensitivity, persistence stability) for each of the 5 monographs.",
-            "remediationIfFailed": "Re-read 03-beyond-tda/other-fields/01..05 monographs and re-run other_fields_algorithms.py.",
+            "remediationIfFailed": "Re-read monographs 01–05 listed in 03-beyond-tda/other-fields/README.md and re-run other_fields_algorithms.py.",
         },
         {
             "day": 47, "week": 7, "dayType": "study", "tier": "recommended-depth",
@@ -772,11 +787,11 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "nodeIds": ["03-of-oco", "03-of-spectral", "03-of-bandits", "03-of-tropical"],
             "depthTarget": "Breadth-first interdisciplinary exposure (Level 4): Online Convex Optimization O(sqrt(T)) Mirror Descent Bregman regret, Cheeger spectral inequality & Tutte layouts, UCB/Whittle restless bandits, and Tropical min-plus shortest-path eigenproblems.",
             "exerciseSelection": "Self-check derivations in 03-beyond-tda/other-fields/ (06..09 monographs) + execute all tests in other_fields_algorithms.py",
-            "proofFocus": "Derive the Mirror Descent three-point Bregman identity and verify that tropical matrix powering A^{otimes k} computes k-hop shortest paths.",
+            "proofFocus": "Derive the Mirror Descent three-point Bregman identity and verify that tropical matrix powering A^(⊗k) computes k-hop shortest paths.",
             "reviewActivity": "Spaced recall linking Online (Day 17), Opt (Day 25), RandNLA (Day 36), and DP/Econ (Days 8, 22) to 03.OF.6–03.OF.9.",
             "deliverable": "Bregman regret sketch + tropical shortest-path check + full pass of other_fields_algorithms.py.",
             "masteryCriteria": "Connect all 9 monographs cleanly to their Stage 01/02/03 root pillars.",
-            "remediationIfFailed": "Re-read 03-beyond-tda/other-fields/06..09 monographs and review slides/beyond-tda/other-fields/ if applicable or branch decks.",
+            "remediationIfFailed": "Re-read monographs 06–09 listed in 03-beyond-tda/other-fields/README.md and review their paired branch slide decks.",
         },
         {
             "day": 48, "week": 7, "dayType": "review-buffer", "tier": "mandatory-core",
@@ -810,7 +825,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "day": 50, "week": 8, "dayType": "study", "tier": "mandatory-core",
             "title": "Stage 04 Frontier I: Modern Flows/SSSP (2022–2026), Space-Time Compression & HDX / Quantum LDPC",
             "nodeIds": ["04-flows-sssp", "04-space", "04-hdx"],
-            "depthTarget": "Research literacy (Level 5 exposure — NOT doctoral mastery): understand key breakthroughs, hypotheses, and models in Chen et al. m^{1+o(1)} flows, Duan et al. STOC 2025 SSSP sorting barrier, Williams STOC 2025 O(sqrt(t log t)) space, and Panteleev-Kalachev good qLDPC.",
+            "depthTarget": "Research literacy (Level 5 exposure — NOT doctoral mastery): understand key breakthroughs, hypotheses, and models in Chen et al. m¹⁺ᵒ⁽¹⁾ flows, Duan et al. STOC 2025 SSSP sorting barrier, Williams STOC 2025 O(sqrt(t log t)) space, and Panteleev-Kalachev good qLDPC.",
             "exerciseSelection": "Stage 04 Frontier Replication Check: inspect & run flow/space/HDX prototypes in 04-research-frontier/frontier_replications.py and read Level 6 Dossiers 1–3",
             "proofFocus": "Audit the exact model assumptions separating Duan et al. (STOC 2025, comparison-addition directed SSSP) from Thorup's integer word-RAM SSSP and Dijkstra's sorting barrier.",
             "reviewActivity": "Spaced recall connecting Stage 02 Flows/IPM (Day 17), Branch 04 QEC (Day 24), and Branch 14 Computability (Day 33).",
@@ -849,7 +864,7 @@ def build_day_specs(node_map: dict) -> list[dict]:
             "depthTarget": "Research literacy & continuation design: understand how to read STOC/FOCS/SODA papers critically, replicate lemmas/algorithms in Python, and choose 1 Level 5 thesis assignment + verified contact outreach plan for post-8-week study.",
             "exerciseSelection": "Select 1 Level 5 assignment from 04-research-frontier/phd-pathways/level-5-doctoral-thesis-assignments.md, inspect 04-research-frontier/research-papers/README.md, and identify 2 relevant researchers in contacts/academic_contacts.md",
             "proofFocus": "Draft a 1-page replication plan for one landmark paper listing its exact model, main lemma chain, and falsifiable Python experiment.",
-            "reviewActivity": "Audit data/references.json and docs/research-ledger.md to trace primary sources for your chosen specialization.",
+            "reviewActivity": "Audit data/references.json and research-ledger/ledger.md to trace primary sources for your chosen specialization.",
             "deliverable": "Personal Post-Two-Month Research Specialization Plan selecting 1 Level 5 assignment + 2–3 primary papers + target capstone (Projects 04–11).",
             "masteryCriteria": "Concrete, realistic Weeks 9–24 continuation plan grounded in actual repository modules and verified references.",
             "remediationIfFailed": "Review 04-research-frontier/phd-pathways/README.md and contacts/academic_contacts.md outreach guidelines.",
@@ -921,8 +936,12 @@ def collect_day_resources(spec: dict, node_map: dict, refs: list[dict]) -> dict:
         if prob and prob not in seen_p and (ROOT / prob).is_file():
             seen_p.add(prob)
             sol = res.get("solutions")
-            hints_candidate = prob.replace("problems.md", "hints.md")
-            hints_path = hints_candidate if (ROOT / hints_candidate).is_file() else None
+            hints_path = None
+            if prob.endswith("problems.md"):
+                hints_candidate = prob[:-len("problems.md")] + "hints.md"
+                if (ROOT / hints_candidate).is_file():
+                    hints_path = hints_candidate
+            assert hints_path is None or hints_path != prob, f"hintsPath aliased problemsPath on {nid}"
             exercise_assignments.append(
                 {
                     "nodeId": nid,
@@ -937,17 +956,25 @@ def collect_day_resources(spec: dict, node_map: dict, refs: list[dict]) -> dict:
             seen_py.add(py)
             python_paths.append(py)
 
-    # Cap review-day lists so cards stay crisp and focused while remaining 100% concrete
+    # Day 4 pairs 00-diag (which aliases 00-ds's data_structures.py) with 01-dyc: prioritize divide_and_conquer.py
+    if spec["day"] == 4:
+        dyc_py = "01-core-tda/divide-and-conquer/python/divide_and_conquer.py"
+        assert dyc_py in python_paths, f"Expected {dyc_py} in Day 4 python_paths: {python_paths}"
+        python_paths.remove(dyc_py)
+        python_paths.insert(0, dyc_py)
+
+    # Cap review-day slide/theory/python lists cleanly while retaining ALL review exerciseAssignments
     if not nids:
         lectures = lectures[:4]
         theories = theories[:4]
-        exercise_assignments = exercise_assignments[:4]
         python_paths = python_paths[:3]
 
-    if spec.get("projectPath") and (ROOT / spec["projectPath"]).is_file():
+    if spec.get("projectPath"):
+        assert (ROOT / spec["projectPath"]).is_file(), f"Missing projectPath on Day {spec['day']}: {spec['projectPath']}"
         if spec["projectPath"] not in theories:
             theories.insert(0, spec["projectPath"])
-    if spec.get("projectPython") and (ROOT / spec["projectPython"]).is_file():
+    if spec.get("projectPython"):
+        assert (ROOT / spec["projectPython"]).is_file(), f"Missing projectPython on Day {spec['day']}: {spec['projectPython']}"
         if spec["projectPython"] not in python_paths:
             python_paths.insert(0, spec["projectPython"])
 
@@ -1090,12 +1117,12 @@ def build_roadmap():
         sc["breakdownHours"] = {k: totals[k] for k in totals if k != "total"}
 
     weeks = [
-        {"week": 1, "title": "Week 1: Pre-TDA Roots & First Core Paradigms", "focus": "Stage 00 (5 nodes) + Divide & Conquer + Greedy + Capstone 01", "days": [1, 2, 3, 4, 5, 6, 7], "assessmentDay": 7, "bufferDay": 6},
-        {"week": 2, "title": "Week 2: Core TDA Spine Completion", "focus": "Backtracking, DP, LP, Network Flows, NP-Completeness, Approximation, Randomized + Capstone 02", "days": [8, 9, 10, 11, 12, 13, 14], "assessmentDay": 14, "bufferDay": 13},
-        {"week": 3, "title": "Week 3: Advanced TDA Bridges (Common Trunk 25/25)", "focus": "All 11 Stage 02 bridges (Matroids through Fine-Grained Complexity) + Capstone 03", "days": [15, 16, 17, 18, 19, 20, 21], "assessmentDay": 21, "bufferDay": 20},
-        {"week": 4, "title": "Week 4: Multiverse Wave I (Branches 01–07)", "focus": "Economics, AGT, Distributed Consensus, Quantum, Continuous Opt, Verification, Algebra/Crypto", "days": [22, 23, 24, 25, 26, 27, 28], "assessmentDay": 28, "bufferDay": 27},
-        {"week": 5, "title": "Week 5: Multiverse Wave II (Branches 08–14)", "focus": "Information Theory, Computational Geometry, Proof Complexity, Stat Physics, Evolutionary, RL, Computability", "days": [29, 30, 31, 32, 33, 34, 35], "assessmentDay": 35, "bufferDay": 34},
-        {"week": 6, "title": "Week 6: Multiverse Wave III (Branches 15–21)", "focus": "RandNLA, Databases/WCOJ, Robotics, CompBio, Operations Research, Compilers, IR & Vector Search", "days": [36, 37, 38, 39, 40, 41, 42], "assessmentDay": 42, "bufferDay": 41},
+        {"week": 1, "title": "Week 1: Pre-TDA Roots & First Core Paradigms", "focus": "Stage 00 (5 nodes) + Divide & Conquer + Greedy + Closed-Book Trunk Drills", "days": [1, 2, 3, 4, 5, 6, 7], "assessmentDay": 7, "bufferDay": 6},
+        {"week": 2, "title": "Week 2: Core TDA Spine Completion", "focus": "Backtracking, DP, LP Duality, Network Flows, NP-Completeness, Approximation & Randomized Algorithms", "days": [8, 9, 10, 11, 12, 13, 14], "assessmentDay": 14, "bufferDay": 13},
+        {"week": 3, "title": "Week 3: Advanced TDA Bridges (Common Trunk 25/25)", "focus": "All 11 Stage 02 bridges (Matroids through Fine-Grained Complexity) & 25-Node Common Trunk Synthesis", "days": [15, 16, 17, 18, 19, 20, 21], "assessmentDay": 21, "bufferDay": 20},
+        {"week": 4, "title": "Week 4: Multiverse Wave I (Branches 01–07) & Capstone 01", "focus": "Economics, AGT, Distributed Consensus, Quantum, Continuous Opt, Verification, Algebra/Crypto + Capstone 01 (Stream Telemetry, 6h)", "days": [22, 23, 24, 25, 26, 27, 28], "assessmentDay": 28, "bufferDay": 27},
+        {"week": 5, "title": "Week 5: Multiverse Wave II (Branches 08–14) & Capstone 02", "focus": "Information Theory, Computational Geometry, Proof Complexity, Stat Physics, Evolutionary, RL, Computability + Capstone 02 (Dispatch Pacing, 6h)", "days": [29, 30, 31, 32, 33, 34, 35], "assessmentDay": 35, "bufferDay": 34},
+        {"week": 6, "title": "Week 6: Multiverse Wave III (Branches 15–21) & Capstone 03", "focus": "RandNLA, Databases/WCOJ, Robotics, CompBio, Operations Research, Compilers, IR & Vector Search + Capstone 03 (Distributed Consensus, 8h)", "days": [36, 37, 38, 39, 40, 41, 42], "assessmentDay": 42, "bufferDay": 41},
         {"week": 7, "title": "Week 7: Multiverse Wave IV (Branches 22–27 + 9 Monographs)", "focus": "Networks, SciComp, Parallel/I/O, Strings, Algebraic Complexity, Distributed/MPC Graphs + 03.OF.1–03.OF.9", "days": [43, 44, 45, 46, 47, 48, 49], "assessmentDay": 49, "bufferDay": 48},
         {"week": 8, "title": "Week 8: Doctoral Research Frontier & Final Assessment", "focus": "All 10 Stage 04 nodes, Closed-Book Proof Synthesis, Implementation Exam & 9-Dimension Final Assessment", "days": [50, 51, 52, 53, 54, 55, 56], "assessmentDay": 56, "bufferDay": 54},
     ]
@@ -1143,7 +1170,7 @@ def build_roadmap():
 
     roadmap = {
         "schemaVersion": "1.0.0",
-        "generatedDate": "2026-12-13",
+        "generatedDate": "2026-12-14",
         "title": "Two-Month (8-Week / 56-Day) Master Study Roadmap — Theory of Algorithms",
         "honestScopeDisclosure": (
             "Eight weeks (56 calendar days) is engineered to give you a rigorous, verifiable map of the entire 153-node "
@@ -1184,7 +1211,41 @@ def build_roadmap():
         "postTwoMonthContinuation": continuation_plan,
     }
 
-    OUT_JSON.write_text(json.dumps(roadmap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Strict build-time verification: every referenced .py/.html/.md file token exists on disk & zero raw ^{}/_{}
+    all_py_names = {p.name for p in ROOT.rglob("*.py") if ".git" not in p.parts}
+    all_html_names = {p.name for p in (ROOT / "slides").rglob("*.html")} | {"index.html"}
+    for d in days:
+        text_fields = [
+            d["title"], d["depthTarget"], d["exerciseSelection"], d["proofOrDerivation"],
+            d["reviewActivity"], d["expectedDeliverable"], d["masteryCriteria"], d["remediationIfFailed"],
+        ]
+        for txt in text_fields:
+            for m in re.finditer(r"([A-Za-z0-9_\-/]+\.(?:py|html|md))\b", txt):
+                tok = m.group(1)
+                if "/" in tok:
+                    assert (ROOT / tok).is_file(), f"Day {d['day']} references missing relative path: {tok}"
+                elif tok.endswith(".py"):
+                    assert tok in all_py_names, f"Day {d['day']} references unknown .py basename: {tok}"
+                elif tok.endswith(".html"):
+                    assert tok in all_html_names, f"Day {d['day']} references unknown .html basename: {tok}"
+    # Verify Core Capstones 01-03 strictly follow their DAG prerequisites
+    capstone_prereqs = {
+        "workspace/projects/01-stream-telemetry/README.md": ["00-ds", "01-rand", "02-streaming"],
+        "workspace/projects/02-dispatch-pacing/README.md": ["01-flows", "01-lp", "02-online"],
+        "workspace/projects/03-distributed-consensus/README.md": ["00-graphs", "01-flows", "03-distrib"],
+    }
+    for d in days:
+        pp = d.get("projectPath")
+        if pp in capstone_prereqs:
+            for req in capstone_prereqs[pp]:
+                assert first_day[req] < d["day"], (
+                    f"Capstone prerequisite violation: {pp} scheduled on Day {d['day']} before {req} (Day {first_day[req]})"
+                )
+    serialized_rm = json.dumps(roadmap, indent=2, ensure_ascii=False) + "\n"
+    raw_brace = re.findall(r"(\^\{|_\{)", serialized_rm)
+    assert not raw_brace, f"Raw curly-brace sub/sup found in two-month-roadmap.json: {raw_brace}"
+
+    OUT_JSON.write_text(serialized_rm, encoding="utf-8")
     write_markdown_companion(roadmap, node_map)
     print(
         f"Generated {OUT_JSON.relative_to(ROOT)} and {OUT_MD.relative_to(ROOT)}: "

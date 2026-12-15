@@ -57,7 +57,7 @@ HTML_RAW_LATEX_RE = re.compile(
     r"mu|sigma|tau|phi|omega|to|rightarrow|iff|implies)\b|\\\(|\\\)|\\\[|\\\])"
 )
 
-HTML_BRACE_SUBSUP_RE = re.compile(r"(?:\^\{[^{}]+\}|_\{[^{}]+\})")
+HTML_BRACE_SUBSUP_RE = re.compile(r"(?:\^|_)\{(?:[^{}]|\{[^{}]*\})+\}")
 
 
 class HTMLTagScanner(html.parser.HTMLParser):

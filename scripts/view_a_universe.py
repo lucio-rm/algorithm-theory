@@ -6,7 +6,7 @@ Provides a 100vw x 100vh interactive fullscreen hierarchical universe with:
 - Progressive semantic depth scaling (Overview / Intermediate / Full / Subtree Focus)
 - Browser Fullscreen API + pseudo-fullscreen fallback + Escape exit
 - Collapsible Left Panel (Depth, Stage filters, Branch tree index, 8 Typed Relationship overlays)
-- Collapsible Right Info Panel (Live 6-state mastery sync, prereqs, unlocks, resources)
+- Collapsible Right Info Panel (Live 7-state mastery sync, prereqs, unlocks, resources)
 - Dynamic subtree fitting (fitSubtreeToViewport), Back to Parent, Return to Full Universe
 - Cursor-centered wheel zoom, pointer drag pan, Fit-to-Screen, Reset Camera, Live Minimap
 - Expand/collapse per branch showing child & descendant counts without label shrinkage
@@ -366,7 +366,7 @@ VIEW_A_HTML = r"""
           <div class="ygg-panel-section">
             <label class="ygg-panel-label" for="branch-quick-jump">Explore &amp; Auto-Fit Branch</label>
             <select id="branch-quick-jump" class="ygg-select" onchange="jumpToBranch(this.value)">
-              <option value="">Select any branch (03.01 &ndash; 03.25)...</option>
+              <option value="">Select any branch (03.01 &ndash; 03.27)...</option>
             </select>
             <div class="tier-filter-group" id="overview-tier-filters" style="margin-top:0.25rem;">
               <button class="tier-btn active" data-tier="all" onclick="filterOverviewTier('all')">All</button>
@@ -390,7 +390,7 @@ VIEW_A_HTML = r"""
           </div>
 
           <div class="ygg-panel-section">
-            <span class="ygg-panel-label" id="ygg-branch-dir-label">25 Disciplines &amp; 9 Monographs</span>
+            <span class="ygg-panel-label" id="ygg-branch-dir-label">27 Disciplines &amp; 9 Monographs</span>
             <div class="ygg-branch-tree-list" id="ygg-branch-tree-list"></div>
           </div>
         </aside>
@@ -882,7 +882,7 @@ VIEW_A_JS = r"""
     function buildOverviewOrFullLayout() {
       const nodes = STUDY_PATH_DATA.nodes;
       if (yggDepthMode === 'full') {
-        // Full 146-node Buchheim tree across all stages
+        // Full 154-node Buchheim tree across all stages
         const rootFake = { id: 'ygg-root', code: 'CANON', title: `Yggdrasil: Algorithmic Universe (${STUDY_PATH_DATA.nodes.length} Nodes)`, stage: '00-prerequisites' };
         const root = new YggdrasilLayoutNode(rootFake, 340, 88, 0);
         const lMap = { 'ygg-root': root };
@@ -960,21 +960,23 @@ VIEW_A_JS = r"""
         placed.push({ id: n.id, code: n.code, title: n.title, stage: n.stage, x, y, width: 288, height: 74, color: '#a855f7', fontSize: 18.5, childCount: 0 });
       });
 
-      // Stage 03: 25 Disciplines arranged cleanly in 3 crisp rows (9 + 8 + 8) with expandable sub-branch drawer
+      // Stage 03: 27 Disciplines arranged cleanly in 3 symmetric rows of 9 within W=1960
       const hubs = nodes.filter(n => n.stage === '03-beyond-tda' && n.subBranches);
+      const s03Cols = Math.ceil(hubs.length / 3);
       hubs.forEach((n, idx) => {
-        let r = 0, col = idx, cols = 9;
-        if (idx >= 9 && idx < 17) { r = 1; col = idx - 9; cols = 8; }
-        else if (idx >= 17) { r = 2; col = idx - 17; cols = 8; }
-        const step = (W - 100) / cols;
+        const r = Math.floor(idx / s03Cols);
+        const col = idx % s03Cols;
+        const rowStart = r * s03Cols;
+        const colsInRow = Math.min(s03Cols, hubs.length - rowStart);
+        const step = (W - 100) / colsInRow;
         const x = 50 + step * (col + 0.5);
         const y = 516 + r * 112;
         const desc = countDescendants(n.id);
         const isExp = expandedBranchSet.has(n.id);
         placed.push({
           id: n.id, code: n.code, title: n.title, stage: n.stage, x, y,
-          width: 204, height: 82, color: getNodeColor(n), isBranchHub: true,
-          childCount: desc, expanded: isExp, fontSize: 18
+          width: 196, height: 82, color: getNodeColor(n), isBranchHub: true,
+          childCount: desc, expanded: isExp, fontSize: 17.5
         });
         if (isExp) {
           const subs = n.subBranches.map(id => getNodeById(id)).filter(Boolean);
@@ -1322,11 +1324,15 @@ VIEW_A_JS = r"""
         e.preventDefault();
         const factor = e.deltaY > 0 ? 1.12 : 0.89;
         const vb = svg.viewBox.baseVal;
+        if (!vb || vb.width <= 0 || vb.height <= 0) return;
         const rect = wrap.getBoundingClientRect();
         const rx = (e.clientX - rect.left) / Math.max(1, rect.width);
         const ry = (e.clientY - rect.top) / Math.max(1, rect.height);
-        const nw = Math.max(260, Math.min(28000, vb.width * factor));
-        const nh = Math.max(160, Math.min(18000, vb.height * factor));
+        const minScale = Math.max(260 / vb.width, 160 / vb.height);
+        const maxScale = Math.min(28000 / vb.width, 18000 / vb.height);
+        const scale = Math.max(minScale, Math.min(maxScale, factor));
+        const nw = vb.width * scale;
+        const nh = vb.height * scale;
         vb.x += (vb.width - nw) * rx;
         vb.y += (vb.height - nh) * ry;
         vb.width = nw;

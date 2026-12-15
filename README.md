@@ -138,7 +138,7 @@ theory-of-algorithms/
 │   ├── open-problems/             # 18 Level 6 Frontier Research Challenge dossiers
 │   └── phd-pathways/              # 18 Level 5 Doctoral Thesis replication assignments
 │
-├── contacts/                      # Verified Academic Contact Directory (91 living researchers; zero guessed emails)
+├── contacts/                      # Verified Global Academic Contact Directory (120 living researchers across 30 countries & 7 world regions)
 │   ├── academic_contacts.md       # Branch-organized academic contact directory with outreach protocols
 │   └── academic_contacts.json     # Machine-readable verified contact dataset synchronized with 153-node branch IDs
 │
@@ -181,6 +181,7 @@ theory-of-algorithms/
 │   ├── test_all_algorithms.py     # Master end-to-end Python syntax, Stage 00–04 & exercise verification
 │   ├── test_branches_20_25.py     # Stage 03 Branches 20–25 & Master Study Journey DAG tests
 │   ├── test_branches_26_27.py     # Stage 03 Branches 26–27 (Algebraic Complexity & Distributed/MPC Graphs) tests
+│   ├── test_m16_projects_and_contacts.py # Projects catalog (11 capstones) & 120-researcher contact verification tests
 │   └── test_final_release_readiness.py # Release gate assertions (math, HTML, 153-node DAG, 56-day roadmap)
 │
 ├── history/                       # Append-only chronological mission reports (0001 through 0021)
@@ -231,20 +232,20 @@ The repository features **71 standalone offline HTML lecture presentations** acr
 
 | Stage | Path | Slide Count | Focus Topics |
 | :--- | :--- | :---: | :--- |
-| **Stage 00** | [`slides/prerequisites/00-foundations-and-data-structures.html`](slides/prerequisites/00-foundations-and-data-structures.html) | 14 | Proof by Induction, Master Theorem, AVL Trees, BFS/DFS, Invariants |
+| **Stage 00** | [`slides/prerequisites/00-foundations-and-data-structures.html`](slides/prerequisites/00-foundations-and-data-structures.html) | 13 | Proof by Induction, Master Theorem, AVL Trees, BFS/DFS, Invariants |
 | **Stage 01** | [`slides/core-tda/01-divide-and-conquer.html`](slides/core-tda/01-divide-and-conquer.html) | 14 | Karatsuba, Master Theorem Case Analysis, Closest Pair, BFPRT |
 | **Stage 01** | [`slides/core-tda/02-greedy-algorithms.html`](slides/core-tda/02-greedy-algorithms.html) | 14 | Greedy-Stays-Ahead, Exchange Arguments, Matroids, Huffman Coding |
 | **Stage 01** | [`slides/core-tda/03-backtracking-and-branch-and-bound.html`](slides/core-tda/03-backtracking-and-branch-and-bound.html) | 14 | Pruning, State Space Trees, Branch-and-Bound, TSP Relaxations |
-| **Stage 01** | [`slides/core-tda/04-dynamic-programming.html`](slides/core-tda/04-dynamic-programming.html) | 14 | Optimal Substructure, Memoization vs Tabulation, DAGs, Stratified DP |
+| **Stage 01** | [`slides/core-tda/04-dynamic-programming.html`](slides/core-tda/04-dynamic-programming.html) | 15 | Optimal Substructure, Memoization vs Tabulation, DAGs, Stratified DP |
 | **Stage 01** | [`slides/core-tda/05-linear-programming.html`](slides/core-tda/05-linear-programming.html) | 14 | Standard Form, Simplex Tableau, Duality Theorem, Farkas Lemma, Slackness |
 | **Stage 01** | [`slides/core-tda/06-network-flows.html`](slides/core-tda/06-network-flows.html) | 14 | Max-Flow Min-Cut Theorem, Residual Networks, Edmonds-Karp, Dinic |
 | **Stage 01** | [`slides/core-tda/07-reductions-and-complexity.html`](slides/core-tda/07-reductions-and-complexity.html) | 14 | P vs NP, Cook-Levin, Karp Reductions (3-SAT $\to$ Clique $\to$ Vertex Cover) |
 | **Stage 01** | [`slides/core-tda/08-approximation-algorithms.html`](slides/core-tda/08-approximation-algorithms.html) | 14 | Approximation Ratios, Metric TSP ($3/2$-Christofides), Knapsack FPTAS, LP Rounding |
 | **Stage 01** | [`slides/core-tda/09-randomized-algorithms.html`](slides/core-tda/09-randomized-algorithms.html) | 14 | Las Vegas vs Monte Carlo, Tail Bounds, Randomized Quicksort, Karger Min-Cut |
-| **Stage 02** | [`slides/advanced-tda/01-advanced-algorithmic-paradigms.html`](slides/advanced-tda/01-advanced-algorithmic-paradigms.html) | 14 | Matroid Intersection, FPT/Treewidth, SDP/SoS, Dynamic Flows, Fine-Grained Complexity |
-| **Stage 03** | [`slides/beyond-tda/02-algorithmic-game-theory.html`](slides/beyond-tda/02-algorithmic-game-theory.html) | 11 | Nash Equilibria, PPAD, Smoothness & Price of Anarchy, Mechanisms |
-| **Stage 03** | [`slides/beyond-tda/08-information-theory-and-coding.html`](slides/beyond-tda/08-information-theory-and-coding.html) | 11 | Shannon Entropy, Pinsker Inequality, Polar & LDPC Codes, Fano Bounds |
-| **Stage 03** | [`slides/beyond-tda/14-computability-theory-and-mathematical-logic.html`](slides/beyond-tda/14-computability-theory-and-mathematical-logic.html) | 14 | Turing Undecidability, Rice Theorem, Parity Games, Curry–Howard |
+| **Stage 02** | [`slides/advanced-tda/01-advanced-algorithmic-paradigms.html`](slides/advanced-tda/01-advanced-algorithmic-paradigms.html) | 13 | Matroid Intersection, FPT/Treewidth, SDP/SoS, Dynamic Flows, Fine-Grained Complexity |
+| **Stage 03** | [`slides/beyond-tda/02-algorithmic-game-theory.html`](slides/beyond-tda/02-algorithmic-game-theory.html) | 12 | Nash Equilibria, PPAD, Smoothness & Price of Anarchy, Mechanisms |
+| **Stage 03** | [`slides/beyond-tda/08-information-theory-and-coding.html`](slides/beyond-tda/08-information-theory-and-coding.html) | 12 | Shannon Entropy, Pinsker Inequality, Polar & LDPC Codes, Fano Bounds |
+| **Stage 03** | [`slides/beyond-tda/14-computability-theory-and-mathematical-logic.html`](slides/beyond-tda/14-computability-theory-and-mathematical-logic.html) | 15 | Turing Undecidability, Rice Theorem, Parity Games, Curry–Howard |
 | **Stage 03** | [`slides/beyond-tda/26-algebraic-complexity-and-tensor-rank.html`](slides/beyond-tda/26-algebraic-complexity-and-tensor-rank.html) | 14 | Arithmetic Circuits, VP vs. VNP, Strassen/Bini Tensor Rank, PIT & GCT |
 | **Stage 03** | [`slides/beyond-tda/27-distributed-and-parallel-graph-algorithms.html`](slides/beyond-tda/27-distributed-and-parallel-graph-algorithms.html) | 14 | LOCAL Symmetry Breaking, Luby MIS, CONGEST MST & MPC Graph Exponentiation |
 | **Stage 04** | [`slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html`](slides/research-frontier/01-contemporary-breakthroughs-2022-2026.html) | 14 | Almost-Linear Max-Flow ($m^{1+o(1)}$), Directed SSSP, Space Compression & Elastic Hashing |
@@ -386,7 +387,7 @@ node scripts/verify_browser_e2e.mjs
 ## 9. Research Materials, Bibliography, Contacts & Audit Reports
 
 - **Master Bibliography (`357` verified works)**: [`docs/bibliography.md`](docs/bibliography.md) and machine-readable [`data/references.json`](data/references.json), synchronized with [`research-ledger/ledger.md`](research-ledger/ledger.md).
-- **Verified Academic Contact Directory (`91` living researchers)**: [`contacts/academic_contacts.md`](contacts/academic_contacts.md) and [`contacts/academic_contacts.json`](contacts/academic_contacts.json) (zero guessed emails; explicit distinction between email syntax, official public source, and mailbox deliverability; see [`docs/audit/mission-16-contact-verification-report.md`](docs/audit/mission-16-contact-verification-report.md)).
+- **Verified Global Academic Contact Directory (`120` living researchers across `30` countries & `7` world macro-regions: `79` Worldwide International + `41` Latin America)**: [`contacts/academic_contacts.md`](contacts/academic_contacts.md) and [`contacts/academic_contacts.json`](contacts/academic_contacts.json) (zero guessed emails; explicit distinction between email syntax, official public source, and mailbox deliverability; see [`docs/audit/mission-16-contact-verification-report.md`](docs/audit/mission-16-contact-verification-report.md)).
 - **Two-Month Study Roadmap & Projects Catalog**: [`docs/two-month-master-roadmap.md`](docs/two-month-master-roadmap.md) (`56` days across `3h/4h/5h/6h` scenarios) and [`docs/projects-catalog.md`](docs/projects-catalog.md) (`11` capstones totaling `117h`, including the `20h` Two-Month Core Subset `01–03`).
 - **Release Quality & Verification Reports**: [`docs/audit/final_quality_audit.md`](docs/audit/final_quality_audit.md), [`docs/audit/mathematical_syntax_audit.md`](docs/audit/mathematical_syntax_audit.md), [`docs/audit/lecture_readiness_audit.md`](docs/audit/lecture_readiness_audit.md), and [`docs/audit/end_to_end_validation.md`](docs/audit/end_to_end_validation.md).
 

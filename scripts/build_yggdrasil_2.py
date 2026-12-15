@@ -2150,14 +2150,14 @@ def generate_master_index():
       const nodesG = document.getElementById('conn-nodes');
       if (!svg || !gridG || !edgesG || !nodesG) return;
 
-      svg.setAttribute('viewBox', '0 0 2800 2000');
+      svg.setAttribute('viewBox', '0 0 2800 2500');
       gridG.innerHTML = '';
       edgesG.innerHTML = '';
       nodesG.innerHTML = '';
 
       const palette = getSvgThemePalette();
 
-      // Collect all 145 nodes from STUDY_PATH_DATA
+      // Collect all 153 nodes from STUDY_PATH_DATA
       const allNodes = STUDY_PATH_DATA.nodes;
       const s00 = allNodes.filter(n => n.stage === '00-prerequisites');
       const s01 = allNodes.filter(n => n.stage === '01-core-tda');
@@ -2170,7 +2170,7 @@ def generate_master_index():
       const s03_subs_2 = s03_subs.slice(midSub).concat(s03_monos);
       const s04 = allNodes.filter(n => n.stage === '04-research-frontier');
 
-      // 7 columns definition spanning all 145 nodes
+      // 7 columns definition spanning all 153 nodes
       const columns = [
         { label: `Stage 00 · Foundations (${s00.length})`, x: 180, nodes: s00 },
         { label: `Stage 01 · Core TDA (${s01.length})`, x: 540, nodes: s01 },
@@ -2187,7 +2187,7 @@ def generate_master_index():
         line.setAttribute('x1', String(col.x));
         line.setAttribute('y1', '60');
         line.setAttribute('x2', String(col.x));
-        line.setAttribute('y2', '1940');
+        line.setAttribute('y2', '2440');
         line.setAttribute('stroke', palette.gridLine);
         line.setAttribute('stroke-dasharray', '4 8');
         gridG.appendChild(line);
@@ -2206,9 +2206,9 @@ def generate_master_index():
       // Position each node inside its column
       const nodePositions = {};
       const cardW = 180;
-      const cardH = 40;
+      const cardH = 38;
       const startY = 80;
-      const availableH = 1860;
+      const availableH = 2360;
 
       columns.forEach(col => {
         const count = col.nodes.length;

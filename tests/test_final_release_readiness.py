@@ -85,11 +85,15 @@ class TestFinalReleaseReadiness(unittest.TestCase):
 
     def test_contacts_and_student_notebooks_synced(self):
         cdata = json.loads((ROOT / "contacts" / "academic_contacts.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(cdata["contacts"]), 91)
+        self.assertGreaterEqual(len(cdata["contacts"]), 115)
+        world_regions = {c.get("world_region") for c in cdata["contacts"] if c.get("world_region")}
+        countries = {c.get("country") for c in cdata["contacts"] if c.get("country")}
+        self.assertGreaterEqual(len(world_regions), 7, f"Expected all 7 world macro-regions, got {world_regions}")
+        self.assertGreaterEqual(len(countries), 25, f"Expected >= 25 distinct countries, got {len(countries)}")
         algcomp_contacts = [c["id"] for c in cdata["contacts"] if "03-algcomp" in c.get("branch_ids", [])]
         distgraph_contacts = [c["id"] for c in cdata["contacts"] if "03-distgraph" in c.get("branch_ids", [])]
-        self.assertGreaterEqual(len(algcomp_contacts), 3)
-        self.assertGreaterEqual(len(distgraph_contacts), 5)
+        self.assertGreaterEqual(len(algcomp_contacts), 5)
+        self.assertGreaterEqual(len(distgraph_contacts), 8)
 
         notebooks = list((ROOT / "workspace" / "my-solutions").rglob("*.md"))
         # 52 topic notebooks + 1 README.md = 53 markdown files

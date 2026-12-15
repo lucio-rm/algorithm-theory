@@ -40,4 +40,4 @@ Cross-stage architecture maps, pedagogical methodology, master bibliography, pro
 | [`audit/mathematical_syntax_audit.md`](audit/mathematical_syntax_audit.md) | Automated LaTeX/HTML/SVG/JSON formula syntax and Chromium DOM rendering audit report. |
 | [`audit/lecture_readiness_audit.md`](audit/lecture_readiness_audit.md) | Lecture-by-lecture readiness status across all `71` standalone offline HTML decks. |
 | [`audit/end_to_end_validation.md`](audit/end_to_end_validation.md) | 19-step student walkthrough and headless Chromium E2E validation results across 3 viewports and 71 decks. |
-| [`audit/mission-16-contact-verification-report.md`](audit/mission-16-contact-verification-report.md) | Verification methodology and statistics for the `91`-contact academic directory in [`contacts/academic_contacts.md`](../contacts/academic_contacts.md). |
+| [`audit/mission-16-contact-verification-report.md`](audit/mission-16-contact-verification-report.md) | Verification methodology and statistics for the `120`-contact global academic directory (`30` countries, `7` world regions) in [`contacts/academic_contacts.md`](../contacts/academic_contacts.md). |
