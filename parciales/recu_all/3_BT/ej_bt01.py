@@ -93,3 +93,7 @@ def _contar(conjunto):
                 visitados.add(elem)
                 contador += 1
     return contador
+
+
+
+# ahora que me di cuenta, las sol_parciales y optimas son conjuntos, nunca tuve que haber hecho un visitados_a, y eso. 

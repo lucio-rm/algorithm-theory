@@ -20,3 +20,42 @@ planteo:
 
 
 """
+def min_hitting_set(U, B):
+    if not U or not B:
+        return []
+
+    solucion = _bt(U, B, 0, set(), set(), set())
+    return list(solucion)
+
+def _bt(U, B, indice, visitados, sol_parcial, sol_optima):
+    # poda optimalidad
+    # si con los elementos que quedan por visitar + los que ya tengo guardados, no obtengo mayor que la cantidad de la optima, retorno
+    if indice == len(B):
+        cubre_parcial = len(sol_parcial)
+        cubre_optimo = len(sol_optima)
+        if cubre_parcial <= cubre_optimo:
+            return sol_optima
+        else:
+            return sol_parcial[:] # copio la sol_parcial, devuelvo esa copia. porque puede ir mejorando en una branch del futuro.
+        
+    else:    
+        cubre_parcial = len(sol_parcial)
+        cuantos_quedan = 0
+        for elem in U:
+            if elem not in sol_parcial:
+                cuantos_quedan += 1
+        cubre_optimo = len(sol_optima)
+
+        if cubre_parcial + cuantos_quedan <= cubre_optimo:
+            return sol_optima # inmejorable en esta branch.
+
+    conjunto = B[indice]
+    # si o si tengo que elegir uno del conjunto. ahora, cuál elijo tiene que ser las posibles ramas a partir de eso.
+    for elem in conjunto:
+        sol_optima = _bt(U, B, indice+1, visitados.add(elem), sol_parcial.add(elem), sol_optima)
+        # backtracking
+        visitados.delete(elem)
+        sol_parcial.delete(elem)
+    
+    return sol_optima
+
