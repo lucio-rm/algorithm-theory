@@ -31,8 +31,8 @@ planteo:
 def knapsack_k(elementos, bolsillos):
     if not elementos or not bolsillos:
         return []
-
-    solucion = _bt(elementos, bolsillos, 0, [], 0, 0, [], 0)
+    posibles = [0] * len(bolsillos)
+    solucion = _bt(elementos, bolsillos, 0, posibles, 0, 0, posibles, 0)
     return solucion
 
 def _bt(elementos, bolsillos, indice, sol_parcial, suma_parcial, peso_usado, sol_optima, suma_optima):
@@ -69,6 +69,7 @@ def _bt(elementos, bolsillos, indice, sol_parcial, suma_parcial, peso_usado, sol
             # backtracking
             sol_parcial[i].pop(elemento)
             peso_usado[i].pop(elemento)
+        i+=1
 
     # otra rama: no poner ese elemento en ningun bolsillo
     sol_optima = _bt(elementos, bolsillos, indice, sol_parcial, suma_parcial, peso_usado, sol_optima, suma_optima )
