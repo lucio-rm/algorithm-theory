@@ -75,3 +75,55 @@ def _bt(elementos, bolsillos, indice, sol_parcial, suma_parcial, peso_usado, sol
     sol_optima = _bt(elementos, bolsillos, indice, sol_parcial, suma_parcial, peso_usado, sol_optima, suma_optima )
 
     return sol_optima
+
+
+
+
+
+# CORRECCION:
+
+def knapsack_k(elementos, bolsillos):
+    if not elementos or not bolsillos:
+        return []
+    sol_parcial = [[] for _ in range(len(bolsillos))]
+    peso_usado = [0] * len(bolsillos)
+    valor_restante = sum(v for _, v in elementos)
+    sol_optima, _ = _bt_knapsack(
+        elementos, bolsillos, 0, sol_parcial, 0, peso_usado, valor_restante, [], 0
+    )
+    return sol_optima
+
+def _bt_knapsack(elementos, bolsillos, indice, sol_parcial, suma_parcial, peso_usado, valor_restante, sol_optima, suma_optima):
+    # 1. Poda de optimalidad (MAX): suma_parcial + lo que queda
+    if suma_parcial + valor_restante <= suma_optima:
+        return sol_optima, suma_optima
+
+    # 2. Caso base: unica foto (copia profunda) y devuelvo ambos
+    if indice == len(elementos):
+        if suma_parcial > suma_optima:
+            return [b[:] for b in sol_parcial], suma_parcial
+        return sol_optima, suma_optima
+
+    peso, valor = elementos[indice]
+    nuevo_restante = valor_restante - valor
+
+    # 3. Ramas 1..k: probar cada bolsillo donde entre
+    for i in range(len(bolsillos)):
+        if peso_usado[i] + peso <= bolsillos[i]:
+            sol_parcial[i].append(elementos[indice])
+            peso_usado[i] += peso
+            sol_optima, suma_optima = _bt_knapsack(
+                elementos, bolsillos, indice + 1, sol_parcial,
+                suma_parcial + valor, peso_usado, nuevo_restante,
+                sol_optima, suma_optima
+            )
+            peso_usado[i] -= peso
+            sol_parcial[i].pop()
+
+    # 4. Rama k+1: no guardarlo en ningun bolsillo (con indice + 1)
+    sol_optima, suma_optima = _bt_knapsack(
+        elementos, bolsillos, indice + 1, sol_parcial,
+        suma_parcial, peso_usado, nuevo_restante,
+        sol_optima, suma_optima
+    )
+    return sol_optima, suma_optima

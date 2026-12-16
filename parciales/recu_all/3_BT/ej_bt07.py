@@ -67,3 +67,50 @@ def _bt(tareas, m, indice, sol_parcial, m_parcial, sol_optima, m_optima):
 
     # si o si tuve que haberla puesto en una, asi que no existe una rama en la que no pongo una tarea.
     return sol_optima
+
+
+
+
+# CORRECCION:
+
+def balanceo(tareas, m):
+    if not tareas or m == 0:
+        return []
+    tareas_ord = sorted(tareas, reverse=True)  # acelera encontrar buen optimo rapido
+    sol_parcial = [[] for _ in range(m)]
+    cargas = [0] * m
+    sol_optima, _ = _bt_balanceo(tareas_ord, m, 0, sol_parcial, cargas, None, float('inf'))
+    return sol_optima
+
+def _bt_balanceo(tareas, m, indice, sol_parcial, cargas, sol_optima, carga_optima):
+    # 1. Caso base: recien aca estan TODAS las tareas asignadas
+    if indice == len(tareas):
+        max_actual = max(cargas)
+        if max_actual < carga_optima:
+            return [s[:] for s in sol_parcial], max_actual
+        return sol_optima, carga_optima
+
+    tarea = tareas[indice]
+
+    for i in range(m):
+        # 2. Poda de optimalidad (MIN): si al sumar aca ya empato o supero el record, salteo
+        if cargas[i] + tarea >= carga_optima:
+            continue
+
+        estaba_vacio = (cargas[i] == 0)
+        sol_parcial[i].append(tarea)
+        cargas[i] += tarea
+
+        sol_optima, carga_optima = _bt_balanceo(
+            tareas, m, indice + 1, sol_parcial, cargas, sol_optima, carga_optima
+        )
+
+        cargas[i] -= tarea
+        sol_parcial[i].pop()
+
+        # 3. Poda de simetria: dos servidores vacios son identicos, no pruebo otro vacio
+        if estaba_vacio:
+            break
+
+    return sol_optima, carga_optima
+
