@@ -1,0 +1,481 @@
+=========================================================================================
+GUÍA DE DEFENSA ORAL EXHAUSTIVA - FIUBA - TDA ABB (Árbol Binario de Búsqueda)
+=========================================================================================
+
+-----------------------------------------------------------------------------------------
+ARCHIVO: abb.go (ESTRUCTURAS Y MOTOR DEL TDA)
+-----------------------------------------------------------------------------------------
+
+package diccionario
+// [EXPLICACIÓN]: Declaramos que este archivo pertenece al paquete diccionario.
+// [DEFENSA]: "Como el ABB es una implementación de la interfaz DiccionarioOrdenado 
+// (que a su vez hereda de Diccionario), debe estar dentro del mismo paquete."
+
+import "tdas/pila"
+// [EXPLICACIÓN]: Importamos el TDA Pila de nuestro propio módulo.
+// [DEFENSA]: "Solo importo la pila porque la necesito estrictamente para simular la 
+// recursividad en el Iterador Externo. Para todo lo demás, el árbol se maneja solo."
+
+type nodoAbb[K comparable, V any] struct {
+// [EXPLICACIÓN]: Definición del nodo del árbol. 
+// [DEFENSA]: "Uso 'nodoAbb' en camelCase estricto, respetando las convenciones de Go. 
+// Es una estructura privada (con minúscula) porque a Bárbara (el usuario) no le 
+// interesa cómo guardo los datos internamente, solo le interesa el TDA."
+
+	clave     K
+	dato      V
+// [EXPLICACIÓN]: Los datos útiles del nodo.
+// [DEFENSA]: "La clave debe ser de un tipo 'comparable' genérico K para poder usar 
+// los operadores de igualdad en Go, aunque la relación de orden estricto (< o >) 
+// me la va a dar la función de comparación que me pase el usuario. El dato es 'any'."
+
+	izquierdo *nodoAbb[K, V]
+	derecho   *nodoAbb[K, V]
+}
+// [EXPLICACIÓN]: Punteros a los hijos del nodo.
+// [DEFENSA]: "Por invariante del ABB, todo lo que cuelgue del puntero 'izquierdo' 
+// será estrictamente menor a la 'clave' actual, y lo del 'derecho' será mayor."
+
+type abb[K comparable, V any] struct {
+// [EXPLICACIÓN]: La estructura principal del árbol, la que se le devuelve al usuario.
+
+	raiz     *nodoAbb[K, V]
+// [EXPLICACIÓN]: Puntero al primer nodo del árbol.
+// [DEFENSA]: "Es el único punto de entrada a la estructura. Si raiz es nil, el ABB está vacío."
+
+	cantidad int
+// [EXPLICACIÓN]: Contador de elementos almacenados.
+// [DEFENSA]: "Lo mantengo actualizado en Guardar y Borrar para que la primitiva 
+// Cantidad() sea O(1). Si no lo tuviera, tendría que recorrer todo el árbol (O(N))."
+
+	cmp      func(K, K) int
+}
+// [EXPLICACIÓN]: La función de comparación guardada en el estado del TDA.
+// [DEFENSA]: "Como el lenguaje Go no soporta sobrecarga de operadores (<, >) para 
+// tipos genéricos, necesito que Bárbara me pase una función que me devuelva un 
+// negativo, cero o positivo. Guardo esta función en el struct para usarla siempre."
+
+type iteradorAbb[K comparable, V any] struct {
+	pila  pila.Pila[*nodoAbb[K, V]]
+// [EXPLICACIÓN]: La pila dinámica que controla el estado del iterador externo.
+// [DEFENSA]: "Guardo punteros a los nodos (*nodoAbb). Esto me permite pausar el 
+// recorrido In-Order y retomarlo cada vez que Bárbara llama a Avanzar()."
+
+	arbol *abb[K, V]
+// [EXPLICACIÓN]: Puntero al árbol original.
+// [DEFENSA]: "Lo necesito para poder acceder a arbol.cmp, ya que el iterador externo 
+// por rangos tiene que saber comparar las claves contra los topes."
+
+	desde *K
+	hasta *K
+}
+// [EXPLICACIÓN]: Punteros a las claves límite del rango.
+// [DEFENSA]: "Uso punteros (*K) y no valores directos (K) porque es la única forma 
+// en Go de representar la ausencia de un límite pasándole 'nil'."
+
+func CrearABB[K comparable, V any](funcionCmp func(K, K) int) DiccionarioOrdenado[K, V] {
+	return &abb[K, V]{
+		raiz: nil,
+		cmp:  funcionCmp,
+	}
+}
+// [EXPLICACIÓN]: Constructor del ABB.
+// [DEFENSA]: "Devuelvo un puntero a abb, que cumple con la interfaz DiccionarioOrdenado. 
+// No inicializo explícitamente 'cantidad: 0' porque en Go los enteros nacen en 0 
+// por defecto (Zero Value). Hacerlo sería redundante y el linter lo rechazaría."
+
+// --------------------------------------------------------------------------------------
+// BÚSQUEDA RECURSIVA (EL MOTOR DEL ABB)
+// --------------------------------------------------------------------------------------
+
+func (arbol *abb[K, V]) buscarNodoRec(actual *nodoAbb[K, V], padre *nodoAbb[K, V], clave K) (*nodoAbb[K, V], *nodoAbb[K, V]) {
+// [EXPLICACIÓN]: Función privada recursiva para buscar una clave.
+// [DEFENSA BÚSQUEDA]: "Buchwald me recomendó hacerla recursiva. Recibe el nodo actual, 
+// el padre del actual (fundamental para enganchar punteros después) y la clave buscada. 
+// Devuelve tanto el nodo encontrado como su padre."
+
+	if actual == nil {
+		return nil, padre
+	}
+// [EXPLICACIÓN]: Caso base 1: no encontramos la clave (llegamos al final de una rama).
+// [DEFENSA]: "Devuelvo nil para el nodo (indicando que no existe), pero SÍ devuelvo 
+// al padre. Esto es porque si la función Guardar me llamó, necesita saber quién iba 
+// a ser el padre de esta clave para poder insertarla ahí."
+
+	comparacion := arbol.cmp(clave, actual.clave)
+// [EXPLICACIÓN]: Uso la función de comparación almacenada en la estructura.
+
+	if comparacion == 0 {
+		return actual, padre
+	} else if comparacion < 0 {
+		return arbol.buscarNodoRec(actual.izquierdo, actual, clave)
+	}
+// [EXPLICACIÓN]: Casos recursivos.
+// [DEFENSA]: "Si es 0, lo encontré. Si es menor a 0, hago la llamada recursiva pasándole 
+// el hijo izquierdo. Atención acá: el nuevo 'padre' que le paso a la llamada recursiva 
+// es el nodo 'actual'."
+
+	return arbol.buscarNodoRec(actual.derecho, actual, clave)
+}
+// [EXPLICACIÓN]: Si no fue 0 ni menor a 0, seguro es mayor, voy a la derecha.
+
+// --------------------------------------------------------------------------------------
+// FUNCIÓN AUXILIAR DE REEMPLAZO (CASO 3 DEL BORRADO)
+// --------------------------------------------------------------------------------------
+
+func buscarReemplazo[K comparable, V any](nodo *nodoAbb[K, V]) *nodoAbb[K, V] {
+// [EXPLICACIÓN]: Busca el sucesor In-Order de un nodo.
+// [DEFENSA]: "El ayudante me exigió sacar esta lógica a una función auxiliar para no 
+// hacer una función Borrar kilométrica. Recibe un nodo que sabemos que tiene 2 hijos."
+
+	actual := nodo.derecho
+	for actual.izquierdo != nil {
+		actual = actual.izquierdo
+	}
+	return actual
+}
+// [EXPLICACIÓN]: Lógica del reemplazo.
+// [DEFENSA]: "El sucesor in-order es el menor de los hijos mayores. Por eso doy un 
+// paso hacia la derecha (nodo.derecho) y luego un while (for en Go) todo hacia la 
+// izquierda hasta llegar a nil. Ese último nodo es mi reemplazante."
+
+// --------------------------------------------------------------------------------------
+// PRIMITIVA: GUARDAR
+// --------------------------------------------------------------------------------------
+
+func (arbol *abb[K, V]) Guardar(clave K, dato V) {
+	nodo, padre := arbol.buscarNodoRec(arbol.raiz, nil, clave)
+// [EXPLICACIÓN]: Buscamos si la clave ya existe. Arranca desde la raíz, cuyo padre es nil.
+
+	if nodo != nil {
+		nodo.dato = dato
+		return
+	}
+// [EXPLICACIÓN]: Si el nodo devuelto no es nulo, la clave ya existía.
+// [DEFENSA]: "Si ya existía, el comportamiento esperado de un Diccionario es PISAR 
+// el valor. Lo piso (nodo.dato = dato) y hago un return temprano. NO sumo cantidad."
+
+	nuevoNodo := &nodoAbb[K, V]{clave: clave, dato: dato}
+// [EXPLICACIÓN]: Si la clave no existía, instancio un nodo en memoria.
+
+	if padre == nil {
+		arbol.raiz = nuevoNodo
+// [EXPLICACIÓN]: Si el padre devuelto es nil, significa que la raíz era nil.
+// [DEFENSA]: "Este es el caso borde donde el árbol está completamente vacío. El 
+// nuevo nodo se convierte automáticamente en la raíz."
+
+	} else if arbol.cmp(clave, padre.clave) < 0 {
+		padre.izquierdo = nuevoNodo
+	} else {
+		padre.derecho = nuevoNodo
+	}
+// [EXPLICACIÓN]: Si no estaba vacío, decido de qué lado del padre lo cuelgo.
+// [DEFENSA]: "Uso la función cmp para comparar la clave a insertar con la clave del 
+// padre que me devolvió buscarNodoRec. Así mantengo el invariante del ABB."
+
+	arbol.cantidad++
+}
+// [EXPLICACIÓN]: Incrementamos el tamaño del árbol en O(1).
+
+// --------------------------------------------------------------------------------------
+// PRIMITIVAS: PERTENECE Y OBTENER
+// --------------------------------------------------------------------------------------
+
+func (arbol *abb[K, V]) Pertenece(clave K) bool {
+	nodo, _ := arbol.buscarNodoRec(arbol.raiz, nil, clave)
+	return nodo != nil
+}
+// [EXPLICACIÓN]: O(log N) promedio. 
+// [DEFENSA]: "Reutilizo buscarNodoRec. Como no me importa quién es el padre, uso el 
+// guion bajo (_) para ignorarlo. Si el nodo no es nil, es porque Pertenece."
+
+func (arbol *abb[K, V]) Obtener(clave K) V {
+	nodo, _ := arbol.buscarNodoRec(arbol.raiz, nil, clave)
+	if nodo == nil {
+		panic("La clave no pertenece al diccionario")
+	}
+	return nodo.dato
+}
+// [EXPLICACIÓN]: O(log N) promedio.
+// [DEFENSA]: "Misma lógica que pertenece, pero si es nil, disparo exactamente el 
+// string de pánico que exige el enunciado de la cátedra."
+
+// --------------------------------------------------------------------------------------
+// PRIMITIVA: BORRAR (LA MÁS COMPLEJA)
+// --------------------------------------------------------------------------------------
+
+func (arbol *abb[K, V]) Borrar(clave K) V {
+	nodo, padre := arbol.buscarNodoRec(arbol.raiz, nil, clave)
+	if nodo == nil {
+		panic("La clave no pertenece al diccionario")
+	}
+// [EXPLICACIÓN]: Buscamos el nodo a destruir. Si no está, pánico.
+
+	datoBorrado := nodo.dato
+// [EXPLICACIÓN]: Guardamos el dato para retornarlo al final.
+
+	if nodo.izquierdo != nil && nodo.derecho != nil {
+// [EXPLICACIÓN]: CASO 3 DEL BORRADO. El nodo tiene ambos hijos.
+// [PREGUNTA DE BUCHWALD]: "¿Por qué no puenteás los punteros como en los otros casos?"
+// [TU DEFENSA]: "Porque si puenteo el padre directo a un hijo, ¿qué hago con el otro 
+// hijo? Rompería la estructura del árbol. Tengo que buscar un reemplazo válido."
+
+		reemplazo := buscarReemplazo(nodo)
+		claveReemplazo, datoReemplazo := reemplazo.clave, reemplazo.dato
+// [EXPLICACIÓN]: Obtengo el nodo sucesor y me copio temporalmente su clave y su dato.
+
+		arbol.Borrar(claveReemplazo)
+// [EXPLICACIÓN]: EL TRUCO MAGISTRAL. Llamada recursiva.
+// [DEFENSA]: "Mando a borrar la clave del reemplazante llamando a mi misma función 
+// Borrar. Como ese reemplazo era el nodo más a la izquierda de la rama derecha, 
+// es matemáticamente IMPOSIBLE que tenga hijo izquierdo. Por ende, esta llamada 
+// recursiva va a caer 100% seguro en el Caso 1 o Caso 2, que son triviales."
+
+		nodo.clave, nodo.dato = claveReemplazo, datoReemplazo
+		return datoBorrado
+	}
+// [EXPLICACIÓN]: Una vez borrado el reemplazo original, le piso los valores a mi 
+// nodo (que nunca destruí en memoria) y devuelvo el dato que me había guardado. 
+// OJO: La cantidad ya bajó adentro del Borrar recursivo.
+
+	var hijo *nodoAbb[K, V]
+	if nodo.izquierdo != nil {
+		hijo = nodo.izquierdo
+	} else {
+		hijo = nodo.derecho
+	}
+// [EXPLICACIÓN]: CASOS 1 y 2 DEL BORRADO. (0 o 1 hijo).
+// [DEFENSA]: "Acá simplifico todo. Averiguo cuál de los dos hijos existe. Si es 
+// el izquierdo, me lo guardo. Si es el derecho, me lo guardo. Si no tiene hijos (Caso 1), 
+// la variable 'hijo' me queda en nil. Es un bypass perfecto."
+
+	if padre == nil {
+		arbol.raiz = hijo
+// [EXPLICACIÓN]: Caso borde. Borrar la raíz del árbol cuando tiene 0 o 1 hijo.
+
+	} else if arbol.cmp(clave, padre.clave) < 0 {
+		padre.izquierdo = hijo
+	} else {
+		padre.derecho = hijo
+	}
+// [EXPLICACIÓN]: El bypass.
+// [DEFENSA]: "Le pregunto al padre de qué lado estaba colgado el nodo que quiero 
+// borrar. Si era menor, estaba a su izquierda, así que hago que el hijo izquierdo 
+// del padre ahora apunte directo al nieto ('hijo'). El nodo original queda huérfano 
+// y el Garbage Collector lo elimina."
+
+	arbol.cantidad--
+	return datoBorrado
+}
+// [EXPLICACIÓN]: Disminuyo la cantidad manualmente porque en Casos 1 y 2 no hubo recursión.
+
+func (arbol *abb[K, V]) Cantidad() int {
+	return arbol.cantidad
+}
+
+// --------------------------------------------------------------------------------------
+// ITERADOR INTERNO (CON RANGOS Y PODA DE RAMAS)
+// --------------------------------------------------------------------------------------
+
+func (arbol *abb[K, V]) Iterar(visitar func(clave K, dato V) bool) {
+	arbol.IterarRango(nil, nil, visitar)
+}
+// [EXPLICACIÓN]: O(N).
+// [DEFENSA]: "Como dice la teórica, Iterar todo el árbol es lo mismo que IterarRango 
+// pero pasándole nil en ambos extremos."
+
+func (arbol *abb[K, V]) IterarRango(desde *K, hasta *K, visitar func(clave K, dato V) bool) {
+	arbol.iterarRangoRecursivo(arbol.raiz, desde, hasta, visitar)
+}
+// [EXPLICACIÓN]: Función envoltorio que dispara la recursividad desde la raíz.
+
+func (arbol *abb[K, V]) iterarRangoRecursivo(nodo *nodoAbb[K, V], desde *K, hasta *K, visitar func(clave K, dato V) bool) bool {
+	if nodo == nil {
+		return true
+	}
+// [EXPLICACIÓN]: Caso base. Llegué a una hoja vacía. Retorno true (no se cortó la iteración).
+
+	if desde == nil || arbol.cmp(nodo.clave, *desde) > 0 {
+		if !arbol.iterarRangoRecursivo(nodo.izquierdo, desde, hasta, visitar) {
+			return false
+		}
+	}
+// [EXPLICACIÓN]: RECORRIDO A LA IZQUIERDA (PODA).
+// [PREGUNTA BUCHWALD]: "¿Para qué metiste ese cmp ahí antes de bajar a la izquierda?"
+// [TU DEFENSA]: "Para optimizar (Pruning / Poda). Si mi rango empieza en 40, y mi 
+// nodo actual es 20, no tiene NINGÚN sentido llamar recursivamente a su hijo 
+// izquierdo, porque todos van a ser menores que 20. Solo bajo si 'desde' es nil o 
+// si mi clave actual es mayor al límite inferior."
+
+	if (desde == nil || arbol.cmp(nodo.clave, *desde) >= 0) && (hasta == nil || arbol.cmp(nodo.clave, *hasta) <= 0) {
+		if !visitar(nodo.clave, nodo.dato) {
+			return false
+		}
+	}
+// [EXPLICACIÓN]: PROCESAMIENTO DE LA RAÍZ.
+// [DEFENSA]: "Evalúo si el nodo actual está dentro de los límites inclusivos (>= y <=). 
+// Si entra, llamo a la función 'visitar' que me pasó el usuario (Bárbara). Si ella 
+// decide que quiere cortar la iteración (me devuelve false), retorno false hacia 
+// arriba para romper toda la cadena recursiva."
+
+	if hasta == nil || arbol.cmp(nodo.clave, *hasta) < 0 {
+		if !arbol.iterarRangoRecursivo(nodo.derecho, desde, hasta, visitar) {
+			return false
+		}
+	}
+// [EXPLICACIÓN]: RECORRIDO A LA DERECHA (PODA).
+// [DEFENSA]: "Misma lógica de poda que en la izquierda. Solo bajo a la derecha si no 
+// me pasé del límite 'hasta'."
+
+	return true
+}
+
+// --------------------------------------------------------------------------------------
+// ITERADOR EXTERNO (CON PILA)
+// --------------------------------------------------------------------------------------
+
+func (arbol *abb[K, V]) Iterador() IterDiccionario[K, V] {
+	return arbol.IteradorRango(nil, nil)
+}
+
+func (arbol *abb[K, V]) IteradorRango(desde *K, hasta *K) IterDiccionario[K, V] {
+	iter := &iteradorAbb[K, V]{
+		pila:  pila.CrearPilaDinamica[*nodoAbb[K, V]](),
+		arbol: arbol,
+		desde: desde,
+		hasta: hasta,
+	}
+	iter.apilarIzquierdosRec(arbol.raiz)
+	return iter
+}
+// [EXPLICACIÓN]: Creo la Pila y disparo el primer apilamiento desde la raíz.
+
+func (iter *iteradorAbb[K, V]) apilarIzquierdosRec(nodo *nodoAbb[K, V]) {
+// [EXPLICACIÓN]: Función privada recursiva pedida por el ayudante.
+	
+	if nodo == nil {
+		return
+	}
+// [EXPLICACIÓN]: Caso base, no hay nada que apilar.
+
+	if iter.desde != nil && iter.arbol.cmp(nodo.clave, *iter.desde) < 0 {
+		iter.apilarIzquierdosRec(nodo.derecho)
+// [EXPLICACIÓN]: El nodo es menor que 'desde'.
+// [DEFENSA]: "Estoy fuera de rango por abajo. No me sirve este nodo ni nada a su 
+// izquierda. Lo ignoro totalmente, y hago la llamada recursiva pasándole su hijo 
+// derecho a ver si ahí encuentro algo que entre en rango."
+
+	} else if iter.hasta != nil && iter.arbol.cmp(nodo.clave, *iter.hasta) > 0 {
+		iter.apilarIzquierdosRec(nodo.izquierdo)
+// [EXPLICACIÓN]: El nodo es mayor que 'hasta'.
+// [DEFENSA]: "Me pasé del límite por arriba. Tampoco lo apilo. Pero en este caso, 
+// a su izquierda SÍ puede haber valores menores que entren en el rango, así que 
+// llamo recursivamente hacia la izquierda."
+
+	} else {
+		iter.pila.Apilar(nodo)
+		iter.apilarIzquierdosRec(nodo.izquierdo)
+	}
+// [EXPLICACIÓN]: El nodo está dentro del rango válido.
+// [DEFENSA]: "Acá es un nodo útil. Lo apilo y, siguiendo la lógica In-Order, 
+// sigo bajando hacia la izquierda todo lo que pueda."
+}
+
+func (iter *iteradorAbb[K, V]) HayAlgoMas() bool {
+	return !iter.pila.EstaVacia()
+}
+// [EXPLICACIÓN]: O(1). Si la pila tiene nodos, el iterador no terminó.
+
+func (iter *iteradorAbb[K, V]) VerActual() (K, V) {
+	if !iter.HayAlgoMas() {
+		panic("El iterador termino de iterar")
+	}
+	nodo := iter.pila.VerTope()
+	return nodo.clave, nodo.dato
+}
+// [EXPLICACIÓN]: O(1). Veo el tope sin sacarlo de la pila.
+
+func (iter *iteradorAbb[K, V]) Avanzar() {
+	if !iter.HayAlgoMas() {
+		panic("El iterador termino de iterar")
+	}
+	nodo := iter.pila.Desapilar()
+	iter.apilarIzquierdosRec(nodo.derecho)
+}
+// [EXPLICACIÓN]: Amortizado O(1). 
+// [DEFENSA]: "Desapilo el nodo que acabo de procesar (es como procesar la raíz 
+// en In-Order). Ahora me toca procesar el subárbol derecho de ese nodo. Por eso 
+// llamo a apilarIzquierdosRec pasándole nodo.derecho."
+
+
+-----------------------------------------------------------------------------------------
+ARCHIVO: diccionario_ordenado_test.go (LAS PRUEBAS EXHAUSTIVAS)
+-----------------------------------------------------------------------------------------
+
+func cmpInts(a, b int) int {
+	return a - b
+}
+// [EXPLICACIÓN]: Función de comparación.
+// [DEFENSA]: "El profe me hizo notar que 'return a - b' reemplaza un bloque enorme 
+// de if/else. Si a=10 y b=5, 10-5=5 (positivo, A es mayor). Matemáticamente perfecto 
+// para enteros que no desbordan el límite de 32/64 bits."
+
+// (En TestABBVacio pasamos 'strings.Compare' directo a CrearABB).
+// [DEFENSA]: "Eliminé la función wrapper 'cmpStrings' porque strings.Compare de Go 
+// ya tiene la firma func(string, string) int, así que se la puedo inyectar directo 
+// a CrearABB. Es código mucho más limpio."
+
+// (Los TestABBInsertarYBuscar, TestABBReemplazoDato, TestABBBorrarCasos, 
+// TestABBClaveVacia y TestABBValorNulo son réplicas exactas de los requerimientos 
+// de la cátedra para Diccionarios. No hay mucho misterio: validan comportamientos 
+// base O(log N)).
+
+type basico struct {
+	a string
+	b int
+}
+
+func cmpBasico(b1, b2 basico) int {
+	cmpA := strings.Compare(b1.a, b2.a)
+	if cmpA != 0 {
+		return cmpA
+	}
+	return b1.b - b2.b
+}
+// [EXPLICACIÓN Y DEFENSA DE LOS STRUCTS]: "Para probar claves con Structs, armé 
+// una estructura 'basico'. La función cmpBasico evalúa primero el campo string 
+// ('a'). Si los strings son iguales (Compare da 0), el desempate lo hace usando 
+// el campo entero ('b') con el truco b1.b - b2.b."
+
+func TestABBVolumenTremendo(t *testing.T) {
+	abb := diccionario.CrearABB[int, int](cmpInts)
+	volumen := 10000
+
+	for i := 0; i < volumen; i++ {
+		clave := (i * 37) % volumen
+		abb.Guardar(clave, i)
+	}
+// [EXPLICACIÓN Y DEFENSA DEL VOLUMEN ALEATORIZADO]:
+// "Esta es mi mejor prueba. Si inserto 10000 elementos ordenados (1, 2, 3...), 
+// el Árbol Binario se va a ir siempre hacia la derecha y se degenera en una 
+// Lista Enlazada de O(N). Para probar realmente el tiempo O(log N), tengo que 
+// insertar las claves de forma desordenada. Usar '(i * 37) % volumen' (37 es 
+// primo) es un generador congruencial lineal básico que me escupe los 10000 
+// números pero totalmente mezclados. Garantiza que el árbol quede balanceado."
+
+// (TestIteradorInternoRangos y TestIteradorExternoRangos)
+// [DEFENSA RANGOS]: "Armé un árbol con {50, 30, 70, 20, 40, 60, 80} porque mentalmente 
+// forma un triángulo perfecto (raíz 50, hijos 30 y 70, etc). Probé 4 escenarios: 
+// todo el árbol (nil, nil), excluyendo la izquierda (desde: 40, nil), excluyendo 
+// la derecha (nil, hasta: 60) y un rango en el corazón del árbol (30 a 70).
+// Esto me asegura que el Pruning (poda de ramas) de mis funciones recursivas 
+// funciona perfecto y no gasta ciclos de CPU en nodos inútiles."
+
+// (TestIteradorInternoCorte)
+// [DEFENSA CORTE]: "Iterar un árbol de 1 a 10 e ir sumando. La condición es 
+// 'return suma < 15'. Cuando suma 1+2+3+4+5 llega a 15, la condición da false, 
+// Bárbara frena la iteración y el número 6 no llega a sumarse jamás."
+
+=========================================================================================
+FIN DEL ARCHIVO DE DEFENSA ABB
+=========================================================================================

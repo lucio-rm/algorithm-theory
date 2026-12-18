@@ -1,0 +1,81 @@
+/*
+ejercicio 1:
+Se tiene un AVL cuyas claves son números enteros, y cuyo estado inicial puede reconstruirse a partir del siguiente recorrido Pre-order: 50, 25, 10, 30, 75, 60, 80.
+Realizar el seguimiento en papel de insertar, en este orden exacto, los elementos: 28, 26. (Mostrando las rotaciones intermedias simples o dobles que ocurran).
+Luego de las inserciones, realizar el seguimiento de eliminar el elemento 50 (asumir que se utiliza el reemplazante in-order).
+Indicar cómo queda el recorrido "Por Niveles" (BFS) del árbol resultante final.
+*/
+
+/*
+ejercicio 2:
+Para un Árbol Binario (AB), definimos la primitiva 'Anchura() int'. La anchura se define como la cantidad máxima de nodos que conforman el camino más largo posible entre dos hojas cualesquiera del árbol (el camino no necesariamente tiene que pasar por la raíz principal).
+Implementar en Go la primitiva para el AB.
+Restricción estricta: La complejidad temporal de la primitiva DEBE ser O(N). Si el algoritmo procesa o recorre un mismo nodo más de una vez (por ejemplo, llamando a otra primitiva de forma anidada), el ejercicio se considerará inválido. Indicar y justificar la complejidad.
+
+type ab[T any] struct {
+izq *ab[T]
+der *ab[T]
+dato T
+}
+*/
+
+/*
+ejercicio 3:
+En un Árbol Binario de Búsqueda (ABB) que almacena números enteros, se solicita implementar una primitiva 'PrimosEnRango(desde, hasta int) []int' que devuelva un slice ordenado de menor a mayor con todos los números primos que se encuentren guardados en el ABB y que estén estrictamente dentro del rango [desde, hasta].
+Restricción estricta: La complejidad DEBE ser O(log N + K), donde K es la cantidad de nodos que se encuentran en el rango. (Asumir que ya existe una función O(1) 'esPrimo(n int) bool' que pueden invocar).
+Justificar detalladamente cómo se logra la complejidad solicitada y por qué no es O(N).
+*/
+
+/*
+ejercicio 4:
+Definimos un "quiebre" en un camino desde la raíz hacia una hoja como el momento en que se cambia de dirección (por ejemplo, se venía bajando por un hijo izquierdo y el siguiente nodo del camino es un hijo derecho, o viceversa).
+Implementar una primitiva para el Árbol Binario (AB) 'CantidadQuiebres() int' que devuelva la suma total de "quiebres" contabilizados sumando los trayectos desde la raíz hasta absolutamente todas las hojas del árbol.
+Indicar y justificar la complejidad del algoritmo implementado mediante el Teorema Maestro.
+*/
+
+/*
+ejercicio 5:
+Se tiene un Árbol Binario (AB) que representa la fase eliminatoria de un mundial (desde octavos de final). En dicho árbol, únicamente las hojas contienen datos válidos (los nombres de los equipos). Los nodos internos están creados, pero sus datos son strings vacíos ("").
+Implementar una primitiva 'CompletarTorneo(ganador func(string, string) string) string' que reciba por parámetro una función que dados dos equipos devuelve quién de los dos ganó el encuentro. La primitiva debe completar los nodos internos con los ganadores de cada fase (subiendo desde las hojas hasta la raíz) y devolver el nombre del equipo campeón (el dato que quede en la raíz).
+Justificar la complejidad de la función.
+*/
+
+/*
+ejercicio 6:
+Debido a un error cósmico (literalmente un rayo afectó la memoria), en un Árbol Binario de Búsqueda (ABB) exactamente DOS nodos adyacentes (es decir, consecutivos si hiciéramos un recorrido in-order) intercambiaron accidentalmente sus posiciones/datos, rompiendo así la propiedad de ABB.
+Implementar una primitiva en Go 'RepararABB()' que detecte estos dos nodos y vuelva a intercambiar sus claves para restaurar el ABB a la normalidad.
+Restricción estricta: La complejidad temporal debe ser O(N) y la complejidad espacial DEBE ser estrictamente O(1) (solo se permiten punteros auxiliares, prohibido usar slices, arreglos o cualquier estructura extra).
+*/
+
+/*
+ejercicio 7:
+Diseñar e implementar un Iterador Externo para un Árbol Binario (AB) que recorra sus elementos en POST-ORDER.
+Debes definir:
+
+El struct del iterador.
+
+La primitiva 'CrearIteradorPost() *IteradorPost' (ligada al árbol).
+
+Las primitivas del iterador: 'VerActual() T', 'HaySiguiente() bool' y 'Siguiente() T'.
+Restricción: El iterador debe consumir a lo sumo O(H) de memoria, donde H es la altura del árbol.
+*/
+
+/*
+ejercicio 8:
+Se dice que dos Árboles Binarios son "Espejos" si tienen exactamente la misma forma pero invertida simétricamente (el subárbol izquierdo de uno es estructuralmente idéntico al subárbol derecho del otro, y viceversa), y si además coinciden los datos almacenados en esas respectivas posiciones.
+Implementar la primitiva func (arbol *ab[T]) EsEspejo(otro *ab[T], cmp func(T, T) bool) bool que determine si el árbol actual es espejo del 'otro'.
+Indicar y justificar la complejidad mediante el Teorema Maestro.
+*/
+
+/*
+ejercicio 9:
+Implementar en un ABB una primitiva 'Distancia(clave1, clave2 K) int' que devuelva la "distancia" (cantidad de aristas) que hay que atravesar para ir desde el nodo que contiene a 'clave1' hasta el nodo que contiene a 'clave2'.
+Se garantiza por precondición que ambas claves existen dentro del ABB.
+Restricción estricta: La complejidad debe ser estrictamente O(H) en el peor de los casos, donde H es la altura del árbol. (No se permite recorrer todo el árbol en O(N)).
+*/
+
+/*
+ejercicio 10:
+Implementar una primitiva para el Árbol Binario (AB) llamada 'Niveles() [][]T' que devuelva un arreglo de arreglos. El arreglo devuelto debe contener en su índice 'i' un sub-arreglo con todos los elementos del nivel 'i' del árbol, ordenados de izquierda a derecha. (El nivel de la raíz es el 0).
+Por ejemplo, si la raíz es 5, con hijo izquierdo 3 y derecho 8. Deberá devolver: [[5], [3, 8]].
+In

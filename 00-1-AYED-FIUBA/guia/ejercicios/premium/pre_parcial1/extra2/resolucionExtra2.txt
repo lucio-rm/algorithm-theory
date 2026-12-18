@@ -1,0 +1,516 @@
+- EJERCICIO 1:
+package extra2
+
+/*
+Ejercicio 1
+
+Implementar una primitiva Dividir() (Cola[T], Cola[T]) que devuelva dos colas: una con los elementos de las posiciones pares, y otra con los elementos de las posiciones impares (el primero de la cola puede considerarse como elemento en la posición 0)
+. La cola original debe quedar en el mismo estado inicial
+. Indicar y justificar la complejidad de la primitiva
+*/
+type nodoCola[T any] struct {
+	dato      T
+	siguiente *nodoCola[T]
+}
+
+type Cola[T any] struct {
+	primero *nodoCola[T]
+	ultimo  *nodoCola[T]
+}
+
+// Método auxiliar para encolar de forma primitiva en nuestra propia estructura
+func (cola *Cola[T]) encolarPrimitivo(dato T) {
+	nuevo := &nodoCola[T]{dato: dato, siguiente: nil}
+	if cola.primero == nil {
+		cola.primero = nuevo
+	} else {
+		cola.ultimo.siguiente = nuevo
+	}
+	cola.ultimo = nuevo
+}
+
+func (cola *Cola[T]) Dividir() (Cola[T], Cola[T]) {
+	// Inicializamos las dos colas con nuestra propia estructura del paquete
+	var colaPares Cola[T]
+	var colaImpares Cola[T]
+
+	if cola.primero == nil {
+		return colaPares, colaImpares
+	}
+
+	actual := cola.primero
+	esPar := true // Usamos una bandera para alternar posiciones (0 = par, 1 = impar)
+
+	// Recorremos la cola original nodo por nodo de forma segura
+	for actual != nil {
+		if esPar {
+			colaPares.encolarPrimitivo(actual.dato)
+		} else {
+			colaImpares.encolarPrimitivo(actual.dato)
+		}
+
+		// Avanzamos de a uno solo por seguridad (evita nil pointer dereference)
+		actual = actual.siguiente
+		esPar = !esPar // Alternamos el estado de la bandera
+	}
+
+	return colaPares, colaImpares
+}
+
+/*
+===============================================================================
+                       RESPUESTA TEÓRICA DEL EXAMEN
+===============================================================================
+
+JUSTIFICACIÓN DE LA COMPLEJIDAD
+
+1. Complejidad Temporal: Es O(N), siendo N la cantidad de elementos de la cola
+   original. El algoritmo realiza un único recorrido lineal a través de los nodos
+   desde 'cola.primero' hasta 'cola.ultimo'. En cada iteración se realiza una
+   operación de inserción en tiempo constante O(1) mediante el método auxiliar
+   'encolarPrimitivo' (ya que la estructura cuenta con puntero al 'ultimo' y no
+   necesita recorrer la cola para insertar). El estado de la cola original se
+   mantiene intacto debido a que solo se leen sus datos sin modificar ningún
+   puntero interno de sus nodos.
+
+2. Complejidad Espacial: Es O(N). El algoritmo crea N nodos nuevos repartidos
+   entre las dos colas de salida (N/2 nodos en cada una aproximadamente) para
+   almacenar las copias de los datos. El espacio utilizado escala de manera
+   perfectamente lineal con respecto al tamaño de la cola original.
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO 2:
+package extra2
+
+/*
+
+Ejercicio 2
+
+Implementar un algoritmo que ordene un arreglo con puntos (valores (x,y)) que se encuentran dentro del cuadrado centrado en el origen, de lado 2 (es decir, ∣∣x∣∣≤1 y ∣∣y∣∣≤1), sabiendo que la distribución de los puntos es uniforme en dicho dominio
+. El criterio para ordenar es primero por coordenada x y, en caso de igualdad, desempatar por coordenada y
+. En ambos casos, de menor a mayor. Tener en cuenta que los números pueden tener "infinitos" decimales
+. El algoritmo debe ejecutar en tiempo lineal a la cantidad de elementos del arreglo a ordenar
+. Justificar la complejidad del algoritmo propuesto
+
+
+*/
+
+import (
+	"sort"
+)
+
+type Punto struct {
+	X float64
+	Y float64
+}
+
+func OrdenarPuntos(puntos []Punto) []Punto {
+	n := len(puntos)
+	if n <= 1 {
+		return puntos
+	}
+
+	// PASO 1: Crear 'n' baldes. Cada balde va a guardar una lista de Puntos.
+	baldes := make([][]Punto, n)
+
+	// PASO 2: Distribuir los puntos en los baldes según su coordenada X
+	for _, p := range puntos {
+		// Llevamos la X de [-1, 1] a [0, 2] sumándole 1
+		xPositiva := p.X + 1.0
+
+		// Aplicamos la fórmula de proporción: (valor * cantBaldes) / RangoTotal
+		// El rango total es 2 (porque de -1 a 1 hay 2 de distancia)
+		indiceBalde := int((xPositiva * float64(n)) / 2.0)
+
+		// Salvaguarda por si justo viene un X = 1.0 (para que no se pase del índice n-1)
+		if indiceBalde >= n {
+			indiceBalde = n - 1
+		}
+
+		baldes[indiceBalde] = append(baldes[indiceBalde], p)
+	}
+
+	// PASOS 3 y 4: Ordenar cada balde internamente y concatenar todo
+	resultado := make([]Punto, 0, n)
+	for i := 0; i < n; i++ {
+		if len(baldes[i]) > 0 {
+			// Ordenamos el contenido del balde actual.
+			// Criterio: Primero por X de menor a mayor. Si empatan, por Y de menor a mayor.
+			sort.Slice(baldes[i], func(j, k int) bool {
+				if baldes[i][j].X == baldes[i][k].X {
+					return baldes[i][j].Y < baldes[i][k].Y // Desempate por Y
+				}
+				return baldes[i][j].X < baldes[i][k].X // Orden principal por X
+			})
+
+			// Volcamos los puntos ordenados de este balde al resultado final
+			resultado = append(resultado, baldes[i]...)
+		}
+	}
+
+	return resultado
+}
+
+/*
+===============================================================================
+                       RESPUESTA TEÓRICA DEL EXAMEN
+===============================================================================
+
+JUSTIFICACIÓN DE LA COMPLEJIDAD
+
+1. Elección del Algoritmo:
+Se implementó el algoritmo Bucket Sort. Los ordenamientos comparativos tradicionales
+tienen una cota inferior de O(N log N), pero el enunciado exige un tiempo lineal O(N).
+Esto es posible gracias a que se cumplen las dos precondiciones de Bucket Sort:
+el dominio/rango está perfectamente acotado (X va de -1 a 1) y el enunciado afirma
+explícitamente que la distribución de los puntos en dicho espacio es uniforme.
+
+2. Complejidad Temporal (Caso Promedio):
+- Distribución: Mapear cada uno de los N puntos a su respectivo balde toma tiempo O(N)
+  mediante un cálculo matemático constante O(1).
+- Ordenamiento interno: Debido a la distribución uniforme, el número de elementos
+  que caen en cada balde es, en promedio, una constante (c = N / de baldes).
+  Aplicar un ordenamiento interno (como QuickSort/InsertionSort) sobre una cantidad
+  constante de elementos toma tiempo O(1) por balde. Al haber N baldes, el costo
+  total de ordenamiento es O(N).
+- Concatenación: Vaciar los baldes en el arreglo final toma tiempo O(N).
+Complejidad Temporal Total en el caso promedio: O(N) (Lineal).
+
+*Nota sobre el Peor Caso:* En el peor caso teórico (si todos los puntos tuvieran
+exactamente la misma coordenada X y cayeran en el mismo balde), el algoritmo
+dependería del ordenamiento interno, resultando en O(N log N) u O(N²). Sin embargo,
+por la hipótesis de distribución uniforme del enunciado, asumimos el caso promedio.
+
+3. Complejidad Espacial:
+Se requiere un espacio de memoria adicional de O(N) para almacenar las estructuras
+de los baldes y el arreglo de resultado final, el cual escala proporcionalmente
+con la cantidad de puntos de la entrada.
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO 3:
+package extra2
+
+/*
+
+Ejercicio 3
+
+En un diccionario todas las claves tienen que ser diferentes, no así sus valores
+. Escribir en Go una primitiva para el hash cerrado func (dicc *hashCerrado[K, V]) CantidadValoresDistintos() int que, sin usar el iterador interno, dado un hash devuelva la cantidad de valores diferentes que almacena
+. Se puede suponer que el tipo V (el genérico de los valores) en este caso también es comparable, como lo son las claves
+. Indicar y justificar el orden del algoritmo
+
+
+*/
+import "tdas/diccionario"
+
+const (
+	VACIO   = "VACIO"
+	OCUPADO = "OCUPADO"
+	BORRADO = "BORRADO"
+)
+
+type nodoClaveValor[K comparable, V comparable] struct {
+	estado string
+	clave  K
+	dato   V
+}
+type hashCerrado[K comparable, V comparable] struct {
+	tabla    []nodoClaveValor[K, V]
+	cantidad int
+	tamanio  int
+}
+
+func (dicc *hashCerrado[K, V]) CantidadValoresDistintos() int {
+	if dicc.cantidad == 0 {
+		return 0
+	}
+
+	// 1. Instanciamos el hash auxiliar de la biblioteca.
+	// La CLAVE del nuevo hash es el VALOR (V) del hash original.
+	// El VALOR del nuevo hash puede ser un bool (actúa como Set).
+	valoresUnicos := diccionario.CrearHash[V, bool]()
+
+	// 2. Recorremos la tabla física del hash cerrado
+	for i := 0; i < dicc.tamanio; i++ {
+		if dicc.tabla[i].estado == OCUPADO {
+			// 3. Guardamos SOLAMENTE el dato (V) en nuestro "Set"
+			// No hace falta validar con Pertenece, Guardar() lo pisa automáticamente
+			valoresUnicos.Guardar(dicc.tabla[i].dato, true)
+		}
+	}
+
+	// 4. La cantidad de elementos en el hash auxiliar es tu respuesta
+	return valoresUnicos.Cantidad()
+}
+
+/*
+===============================================================================
+                       RESPUESTA TEÓRICA DEL EXAMEN
+===============================================================================
+
+JUSTIFICACIÓN DE LA COMPLEJIDAD
+
+1. Complejidad Temporal: Es O(M) en el caso promedio, siendo M el tamaño físico
+   de la tabla del diccionario (dicc.tamanio). El algoritmo realiza un único
+   recorrido lineal por el arreglo de celdas para inspeccionar el estado de cada
+   una. Por cada celda en estado OCUPADO, realiza una operación de inserción en
+   un mapa nativo de Go, el cual por debajo utiliza una estructura de Hash Abierto.
+   Dado que las operaciones de inserción en una tabla de Hash toman tiempo constante
+   O(1) en el caso promedio, el costo total del ciclo se mantiene lineal respecto
+   al tamaño total del arreglo contenedor.
+
+2. Complejidad Espacial: Es O(N) en el peor de los casos, siendo N la cantidad de
+   elementos efectivos almacenados (dicc.cantidad). En el escenario de que todos
+   los valores del diccionario sean diferentes, el mapa auxiliar 'valoresUnicos'
+   deberá almacenar una clave por cada elemento ocupado, requiriendo un espacio de
+   memoria extra que escala de manera lineal con el volumen de datos reales.
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO 4:
+package extra2
+
+/*
+
+
+Ejercicio 4
+
+Implementar un algoritmo que determine si un arreglo se encuentra ordenado ascendentemente, o no
+. No está permitido iterar el arreglo de manera secuencial tradicional; el algoritmo debe resolverlo partiendo el problema en subproblemas más pequeños de forma recursiva (utilizando el paradigma adecuado para esto)
+. Indicar y justificar la complejidad del algoritmo implementado
+
+
+
+*/
+
+func OrdenadoAscendentemente(arr []int) bool {
+	if len(arr) <= 1 {
+		return true
+	}
+	return buscoRecursivamente(arr, 0, len(arr)-1)
+}
+
+func buscoRecursivamente(arr []int, inicio, fin int) bool {
+	// Caso base: si el subarreglo tiene 1 solo elemento o ninguno, está ordenado
+	if inicio >= fin {
+		return true
+	}
+
+	medio := (inicio + fin) / 2
+
+	// 1. PASO CLAVE DE COMBINACIÓN (El puente entre las dos mitades)
+	// Chequeamos si el último elemento de la mitad izquierda es mayor al primero de la derecha.
+	// Si pasa eso, el arreglo global ya está desordenado, cortamos la recursión inmediatamente.
+	if arr[medio] > arr[medio+1] {
+		return false
+	}
+
+	// 2. PASO DE CONQUISTA
+	// Evaluamos si la mitad izquierda está ordenada AND si la mitad derecha también lo está.
+	// Al usar el operador '&&', si la izquierda da false, Go ni siquiera ejecuta la derecha (ahorra tiempo).
+	izqOrdenada := buscoRecursivamente(arr, inicio, medio)
+	derOrdenada := buscoRecursivamente(arr, medio+1, fin)
+
+	return izqOrdenada && derOrdenada
+}
+
+/*
+===============================================================================
+                       RESPUESTA TEÓRICA DEL EXAMEN
+===============================================================================
+
+JUSTIFICACIÓN DE LA COMPLEJIDAD MEDIANTE TEOREMA MAESTRO
+
+Para analizar la complejidad de este algoritmo de División y Conquista, planteamos
+la ecuación de recurrencia del Teorema Maestro:
+
+T(N) = A * T(N / B) + O(N^C)
+
+Donde los parámetros para el peor caso son:
+- A = 2: Cantidad de llamadas recursivas. Dado que un arreglo desordenado puede
+  tener el error en cualquier parte (o estar perfectamente ordenado), nos vemos
+  obligados a procesar de forma exhaustiva tanto la mitad izquierda como la derecha.
+- B = 2: Factor de división. El problema se divide exactamente a la mitad calculando
+  el índice 'medio' en cada paso.
+- C = 0: Costo del trabajo local. Las comparaciones de índices, el cálculo del medio
+  y el chequeo de la unión (arr[medio] > arr[medio+1]) toman tiempo constante O(1),
+  lo que equivale a O(N^0).
+
+Evaluación del Teorema:
+Calculamos log_B(A) -> log_2(2) = 1.
+Al comparar este resultado con el exponente C de los costos locales (0), vemos
+que se cumple la primera condición del teorema: log_B(A) > C  (1 > 0).
+
+Según el Teorema Maestro, cuando se cumple esta relación, la complejidad está
+dominada por el costo del árbol de recursión profunda, resultando en:
+T(N) = O(N^(log_B(A))) -> O(N^(log_2(2))) => O(N)
+
+Conclusión:
+La complejidad temporal en el peor caso (arreglo ordenado o casi ordenado) es O(N)
+(Lineal). Esto demuestra que, aunque usemos División y Conquista, el algoritmo sigue
+teniendo que inspeccionar de alguna manera los N elementos para asegurar el orden,
+lo cual es óptimo ya que es imposible verificar el orden de un arreglo sin mirar
+todos sus componentes.
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO 5:
+package extra2
+
+/*
+Ejercicio 5
+
+Se tiene una cadena que se asegura que en caso de borrar algunos paréntesis la cadena será balanceada
+. Se pide implementar una función func cantBorradosBalanceada(cadena string) int que dada una cadena de este tipo, devuelva la cantidad mínima de paréntesis que se deben borrar para que la cadena esté balanceada
+. Indicar y justificar la complejidad del algoritmo
+. Ejemplos:
+cadena: '()' -> 0
+cadena: ')(' -> 2
+cadena: '(()' -> 1
+cadena: ')(()' -> 2
+*/
+const (
+	PARENT_A = '('
+	PARENT_C = ')'
+)
+
+func CantBorradosBalanceada(cadena string) int {
+	borrados := 0
+	abiertos := 0
+
+	for i := 0; i < len(cadena); i++ {
+		char := cadena[i]
+
+		if char == PARENT_A {
+			// Un paréntesis abre: espera un cierre en el futuro
+			abiertos++
+		} else if char == PARENT_C {
+			// Un paréntesis cierra: intentamos emparejarlo con uno abierto
+			if abiertos > 0 {
+				abiertos-- // Pareja exitosa, consumimos un abierto
+			} else {
+				borrados++ // No hay nadie que lo abra, este ')' se debe borrar
+			}
+		}
+	}
+
+	// Al final, los '(' que quedaron colgados sin su ')' también se deben borrar
+	return borrados + abiertos
+}
+
+/*
+===============================================================================
+                       RESPUESTA TEÓRICA DEL EXAMEN
+===============================================================================
+
+JUSTIFICACIÓN DE LA COMPLEJIDAD
+
+1. Complejidad Temporal: Es O(n) (Lineal), siendo 'n' la longitud de la cadena de
+   caracteres. El algoritmo realiza un único recorrido secuencial de izquierda a
+   derecha evaluando cada componente una sola vez. Dentro del ciclo, todas las
+   operaciones son comparaciones lógicas e incrementos/decrementos numéricos de
+   costo constante O(1). No es posible optimizar este orden, ya que es obligatorio
+   inspeccionar cada caracter para determinar el estado de balanceo global.
+
+2. Complejidad Espacial: Es O(1) (Constante). A diferencia de una resolución clásica
+   de balanceo que utiliza una estructura de Pila (Stack) dinámica de costo O(n),
+   al contar con un único tipo de delimitador podemos sustituirla eficazmente por
+   dos variables contadoras ('borrados' y 'abiertos'). La memoria utilizada no
+   escala en absoluto con el tamaño de la cadena de entrada.
+*/

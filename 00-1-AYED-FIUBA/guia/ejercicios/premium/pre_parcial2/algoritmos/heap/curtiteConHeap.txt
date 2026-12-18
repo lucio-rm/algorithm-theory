@@ -1,0 +1,89 @@
+/*
+ejercicio 1:
+Dado el siguiente arreglo de enteros: [12, 4, 8, 1, 9, 7, 15, 3]
+a) Realizar el seguimiento paso a paso de convertir este arreglo en un Heap de Máximos utilizando el algoritmo de Heapify (in-place). Mostrar el estado del arreglo luego de cada Downheap (hundir) relevante.
+b) Sobre el Heap resultante del punto A, realizar el seguimiento de las siguientes operaciones en orden:
+
+Desencolar()
+
+Encolar(14)
+
+Encolar(6)
+
+Desencolar()
+Mostrar el estado del arreglo interno del Heap luego de CADA UNA de estas cuatro operaciones.
+*/
+
+/*
+ejercicio 2:
+Se tiene un Heap implementado sobre un arreglo. Se requiere implementar una primitiva interna func (heap *Heap[T]) Reemplazar(viejo T, nuevo T) que busque absolutamente TODAS las apariciones del elemento 'viejo' en el Heap y las reemplace por el elemento 'nuevo'.
+Restricción estricta: Una vez realizados todos los reemplazos, el Heap debe quedar en un estado válido. La complejidad temporal total de la primitiva DEBE ser O(N), donde N es la cantidad de elementos en el Heap.
+Indicar y justificar detalladamente cómo se logra la complejidad solicitada.
+*/
+
+/*
+ejercicio 3:
+Se tiene un Heap de Mínimos. Implementar una función EXTERNA K_Menores(heap *Heap[int], k int) []int que devuelva un slice con los 'k' elementos más chicos del heap, ordenados de menor a mayor.
+Restricciones estrictas:
+
+NO se puede desarmar, vaciar ni alterar el heap original (no podés hacer Desencolar sobre él).
+
+NO se puede hacer una copia completa del heap (copiar el arreglo entero cuesta O(N) y está prohibido).
+
+La complejidad temporal DEBE ser estrictamente O(K * log K).
+Indicar y justificar la complejidad de tu algoritmo.
+*/
+
+/*
+ejercicio 4:
+Nos piden diseñar el TDA Mediana. Este TDA se utilizará en un sistema que recibe un flujo constante de millones de números.
+Debe soportar dos primitivas:
+
+Agregar(numero int): Añade un nuevo número al flujo.
+
+VerMediana() float64: Devuelve la mediana de todos los números vistos hasta el momento.
+Restricción: La primitiva Agregar() debe ser O(log N) y la primitiva VerMediana() DEBE ser O(1).
+Explicar qué estructuras internas utilizará tu TDA para lograr estas complejidades e implementar ambas primitivas en Go.
+*/
+
+/*
+ejercicio 5:
+Implementar la primitiva interna func (heap *Heap[T]) Invertir() para el TDA Heap. Esta primitiva debe invertir el comportamiento de la función de comparación interna del Heap (es decir, si el Heap era de Máximos, ahora debe comportarse como un Heap de Mínimos, y viceversa).
+Restricción: Luego de llamar a Invertir(), el Heap debe quedar en un estado completamente válido para su nueva función de comparación. La complejidad temporal del algoritmo DEBE ser O(N). Justificar por qué no es posible lograrlo en O(1).
+*/
+
+/*
+ejercicio 6:
+Nos contratan para armar un playlist gigante. Nos dan 'K' arreglos de canciones. Cada arreglo ya viene ordenado por año de lanzamiento de menor a mayor. En total, sumando las canciones de todos los 'K' arreglos, hay 'N' canciones.
+Implementar una función que reciba estos 'K' arreglos y devuelva un único slice con las 'N' canciones ordenadas por año de menor a mayor.
+Restricción estricta: La complejidad de la función debe ser exactamente O(N * log K). Justificar por qué la complejidad de tu algoritmo es la solicitada.
+*/
+
+/*
+ejercicio 7:
+Dado un slice genérico de elementos y una función de comparación, implementar una función recursiva por División y Conquista func EsHeap[T any](arr []T, cmp func(T, T) int) bool que determine si el slice representa un Heap válido (asumiendo que el índice 0 es la raíz).
+Restricción: La complejidad temporal debe ser estrictamente O(N). Justificar la complejidad matemáticamente utilizando el Teorema Maestro. (Cuidado: un planteo recursivo ingenuo podría derivar en O(N log N), lo cual desaprobaría el ejercicio).
+*/
+
+/*
+ejercicio 8:
+Dado un arreglo de enteros desordenado y un valor K, se desea realizar una compresión. En cada paso de compresión, se deben extraer los dos números más chicos presentes en ese momento, y generar uno nuevo con la fórmula:
+Nuevo Número = (el más chico) + 2 * (el segundo más chico)
+Este nuevo número se vuelve a insertar en el conjunto. El proceso se repite hasta que absolutamente todos los números del conjunto sean mayores o iguales a K.
+Implementar una función que reciba el arreglo inicial y el valor K, y devuelva la cantidad MÍNIMA de operaciones de compresión necesarias para lograr el objetivo. Si es imposible, devolver -1.
+Indicar y justificar la complejidad de la solución propuesta.
+*/
+
+/*
+ejercicio 9:
+En una entrevista laboral te piden implementar el TDA Pila, pero el lenguaje de programación que vas a usar se quedó sin memoria contigua y sin punteros, por lo que NO podés usar Arreglos (slices) ni Nodos enlazados. La ÚNICA estructura dinámica a la que tenés acceso es a un TDA Heap ya implementado por un compañero.
+Explicar detalladamente cómo modelarías los datos internos del struct de tu Pila para que funcione utilizando únicamente un Heap.
+Implementar las primitivas Apilar(T) y Desapilar() T bajo este modelo. Indicar y justificar qué complejidad temporal tendrán estas dos primitivas.
+*/
+
+/*
+ejercicio 10:
+Implementar una primitiva interna para el Heap func (heap *Heap[T]) Diferencia(otro *Heap[T]) *Heap[T] que devuelva un NUEVO Heap que contenga únicamente los elementos del heap original que NO se encuentran presentes en el 'otro' heap. La función de comparación del nuevo heap debe ser la misma que la del heap original.
+Consideración: Asumir que los elementos del Heap son un tipo de dato que se puede hashear en O(1).
+Restricción: La complejidad de la primitiva DEBE ser O(N + M), donde N y M son las cantidades de elementos del primer y segundo heap respectivamente. Justificar detalladamente el orden propuesto.
+*/

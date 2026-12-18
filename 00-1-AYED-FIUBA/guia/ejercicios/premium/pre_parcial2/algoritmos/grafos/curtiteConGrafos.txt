@@ -1,0 +1,81 @@
+"""
+ejercicio 1:
+El Doc Brown está intentando volver al futuro viajando desde la ciudad origen 'O' hasta la ciudad destino 'D'. Tiene mapeado el terreno como un grafo dirigido y pesado, donde los vértices son ciudades y las aristas son rutas cuyo peso es la cantidad de plutonio que se consume al transitarlas.
+El DeLorean tiene una mejora: el Condensador de Flujo permite, en cualquier momento del viaje, activar un "Salto Cuántico" que permite transitar UNA ruta consumiendo exactamente 0 unidades de plutonio. Debido a la inestabilidad del núcleo, este salto puede usarse como MÁXIMO 2 veces en todo el trayecto.
+Modelar la solución e implementar un algoritmo que devuelva la cantidad mínima de plutonio necesaria para llegar de 'O' a 'D'. Indicar y justificar la complejidad del algoritmo.
+"""
+
+"""
+ejercicio 2:
+Dado el siguiente grafo dirigido G, representado por sus listas de adyacencias:
+A: [B]
+B: [C, D]
+C: [A, F]
+D: [E]
+E: [F]
+F: [D]
+
+Realizar el seguimiento paso a paso del Algoritmo de Tarjan para hallar las Componentes Fuertemente Conexas (CFC), comenzando el recorrido desde el vértice A.
+Debe mostrarse explícitamente y en cada paso de la recursión cómo evolucionan las estructuras auxiliares (orden, mb/low-link, pila, visitados) y en qué momento exacto se extrae y conforma cada CFC.
+"""
+
+"""
+ejercicio 3:
+El Ministerio de Transporte va a pavimentar caminos de tierra para conectar a todos los pueblos de una provincia de forma tal que siempre se pueda ir de un pueblo a otro, minimizando el costo total de la obra (el grafo original es conexo, no dirigido y pesado).
+Sin embargo, el Intendente es dueño de 3 empresas constructoras y le exige al Ministerio que 3 rutas específicas (que él mismo eligió) sean pavimentadas SÍ O SÍ y formen parte de la red final. Se sabe que estas 3 rutas elegidas por el intendente no forman ningún ciclo entre sí.
+Diseñar un algoritmo que, dado el grafo de pueblos y rutas, y un arreglo con las 3 aristas obligatorias, devuelva el Árbol de Tendido Mínimo que respete la imposición del Intendente. Indicar y justificar la complejidad.
+"""
+
+"""
+ejercicio 4:
+Queremos planificar nuestra cursada para recibirnos de Ingenieros en la menor cantidad de cuatrimestres posibles. Tenemos un grafo dirigido donde los vértices son las materias y las aristas (v, w) indican que 'v' es correlativa de 'w'.
+Asumiendo que no existen restricciones de horarios ni de cantidad máxima de materias que podemos hacer por cuatrimestre, implementar un algoritmo que devuelva un arreglo de arreglos, donde el arreglo en el índice 'i' contenga los nombres de todas las materias que debemos cursar en el cuatrimestre 'i'.
+Indicar y justificar la complejidad temporal y espacial del algoritmo.
+"""
+
+"""
+ejercicio 5:
+Se está organizando un contingente para un viaje de egresados y hay que dividir a los estudiantes en exactamente dos micros. El centro de estudiantes armó un grafo no dirigido donde cada vértice es un estudiante, y una arista entre 'A' y 'B' indica que 'A' y 'B' se odian y bajo ningún punto de vista pueden ir en el mismo micro.
+Implementar un algoritmo que reciba este grafo y devuelva dos conjuntos (o listas) con los estudiantes asignados a cada micro.
+Si por la configuración de odios es matemáticamente imposible dividirlos en solo dos micros, el algoritmo debe devolver nil, nil.
+Indicar y justificar la complejidad.
+"""
+
+"""
+ejercicio 6:
+El Banco Central sospecha de la existencia de un "bucle de arbitraje" en el mercado de criptomonedas. Se tiene un grafo dirigido donde los vértices son diferentes criptomonedas (Bitcoin, Ethereum, etc.) y las aristas indican que existe una casa de cambio que permite convertir de la moneda 'V' a la 'W'. El peso de la arista es la tasa de conversión (ej: si 1 BTC = 20 ETH, el peso es 20).
+El objetivo del arbitraje es arrancar con 1 unidad de una moneda, hacer una serie de cambios sucesivos y terminar con MÁS de 1 unidad de la moneda original.
+Sabiendo que la tasa de cambio de una ruta es el producto de los pesos de sus aristas, modelar matemáticamente cómo transformar este problema para poder resolverlo con los algoritmos vistos en clase. Luego, proponer el algoritmo que detecte si existe al menos una oportunidad de arbitraje. Justificar la complejidad.
+"""
+
+"""
+ejercicio 7:
+Se define como "Vértice Madre" de un grafo dirigido a aquel vértice desde el cual es posible alcanzar a absolutamente todos los demás vértices del grafo mediante algún camino dirigido. Un grafo puede tener cero, uno o múltiples vértices madre.
+Diseñar un algoritmo que, dado un grafo dirigido, encuentre UN vértice madre (en caso de existir) o devuelva 'nil' si no existe ninguno.
+Restricción estricta: El algoritmo debe ejecutar en tiempo lineal O(V + E). Justificar minuciosamente cómo se logra dicha complejidad.
+"""
+
+"""
+ejercicio 8:
+Inventar un pequeño grafo conexo, no dirigido y con pesos en sus aristas (de entre 4 y 6 vértices), tal que:
+a) Al ejecutar el Algoritmo de Kruskal, la primera arista seleccionada para el MST NO incida en el vértice 'A'.
+b) Realizar el seguimiento completo del Algoritmo de Prim arrancando desde el vértice 'A', mostrando el estado del TDA subyacente (Heap o Cola de Prioridad) en cada paso.
+c) Realizar el seguimiento completo del Algoritmo de Kruskal sobre ese mismo grafo, mostrando el estado del TDA subyacente (Union-Find) en cada paso.
+Verificar que ambos produzcan un árbol de mismo costo total.
+"""
+
+"""
+ejercicio 9:
+Tenemos un sistema de microservicios representados como un grafo dirigido. Nos informan que el sistema ha entrado en un "Deadlock" debido a que alguien introdujo una dependencia circular (un ciclo).
+Implementar un algoritmo que reciba el grafo y devuelva una lista con los vértices que componen exactamente UNO de los ciclos presentes en el sistema. El orden de los vértices en la lista devuelta debe representar el camino del ciclo (ej: [A, B, C, A]).
+Si no hay ciclos, devolver una lista vacía. Indicar y justificar la complejidad.
+"""
+
+"""
+ejercicio 10:
+Tenemos un grafo conexo, no dirigido y pesado que representa un archipiélago. Queremos viajar desde la isla de inicio 'I' hasta la isla de fin 'F'.
+El problema es que somos turistas y queremos pasar a sacar fotos obligatoriamente por una isla intermedia 'K'.
+Implementar un algoritmo que devuelva una lista con el recorrido completo del camino más corto para ir desde 'I' hasta 'F', garantizando que en algún momento del trayecto se pasó por el vértice 'K'.
+(Aclaración: al no existir restricciones de no repetir islas, es totalmente lícito que el camino pase por un mismo vértice más de una vez si eso garantiza el menor peso total).
+Indicar y justificar la complejidad.
+"""

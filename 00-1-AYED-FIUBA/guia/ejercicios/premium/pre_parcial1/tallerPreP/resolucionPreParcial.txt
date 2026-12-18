@@ -1,0 +1,401 @@
+- EJERCICIO k-ULTIMO:
+
+
+package pre_parcial
+
+/*
+ANTE-K-ÚLTIMO
+Dada una lista enlazada implementada con las siguientes estructuras:
+
+	type nodoLista[T any] struct {
+	   prox *nodoLista[T]
+	   dato T
+	}
+
+	type ListaEnlazada[T any] struct {
+	   prim *nodoLista[T]
+	}
+
+Escribir una primitiva de lista que devuelva el elemento que esté a k posiciones del final (el ante-k-último), recorriendo la lista una sola vez y sin usar estructuras auxiliares.
+Considerar que k es siempre menor al largo de la lista.
+
+Por ejemplo, si se recibe la lista [1, 5, 10, 3, 6, 8], y k = 4, debe devolver 10.
+
+Indicar y justificar el orden de complejidad de la primitiva.
+*/
+type nodoLista[T any] struct {
+	prox *nodoLista[T]
+	dato T
+}
+
+type ListaEnlazada[T any] struct {
+	prim *nodoLista[T]
+}
+
+func (l *ListaEnlazada[T]) ObtenerKUltimo(k int) T {
+	rapido := l.prim
+	lento := l.prim
+
+	for range k {
+		rapido = rapido.prox
+	}
+
+	for rapido.prox != nil {
+		rapido = rapido.prox
+		lento = lento.prox
+	}
+
+	return lento.dato
+}
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO ELIMINAR REPETIDOS:
+package pre_parcial
+
+/*
+ELIMINAR REPETIDOS
+
+Dada una Lista[T], implementar una función que devuelva una nueva Lista[T] con todos los elementos de la lista original que no estén repetidos, y en el mismo orden relativo a la lista original con un orden de complejidad de O(N).
+
+Ejemplos:
+[1, 2, 1, 3, 4, 2, 1, 5, 0, 5] → [3, 4, 0]
+["a","b","a","q","a", "q"] → []
+
+Justificar el orden de complejidad de la primitiva.
+*/
+
+/* rta:
+func eliminarRepetidos[T comparable](lista tdas.Lista[T]) tdas.Lista[T] {
+	contadores := tdas.CrearHash[T, int]()
+
+	lista.Iterar(func(t T) bool { // O(n)
+		if !contadores.Pertenece(t) {
+			contadores.Guardar(t, 1)
+		} else {
+			contadores.Guardar(t, contadores.Obtener(t)+1)
+		}
+		return true
+	})
+
+	res := tdas.CrearListaEnlazada[T]()
+	lista.Iterar(func(t T) bool {
+		if contadores.Obtener(t) == 1 {
+			res.InsertarUltimo(t)
+		}
+		return true
+	})
+	return res
+}
+
+// T(n) = O(n) + O(n) = 2 O(n) = O(n)
+
+*/
+
+
+
+
+
+
+
+
+
+- EJERCICIO MERGE PILAS:
+package pre_parcial
+
+/*
+MERGE PILAS
+
+Dadas dos pilas de enteros positivos (con posibles valores repetidos) cuyos elementos fueron ingresados de menor a mayor.
+se pide implementar una función func MergePilas(pila1, pila2 Pila[int]) []int que devuelva un slice ordenado de menor a mayor con todos los valores de ambas pilas sin repeticiones.
+Detallar y justificar la complejidad del algoritmo considerando que el tamaño de las pilas es N y M respectivamente.
+*/
+
+/*
+func apilarSiNoEstaEnTope(aux Pila[int], elem int) {
+	if aux.EstaVacia() || aux.VerTope() != elem {
+		aux.Apilar(elem)
+	}
+}
+
+func MergePilas(pila1, pila2 Pila[int]) []int {
+	aux := CrearPilaDinamica[int]()
+	for !pila1.EstaVacia() && !pila2.EstaVacia() { // O(min(N, M))
+		if pila1.VerTope() > pila2.VerTope() {
+			apilarSiNoEstaEnTope(aux, pila1.Desapilar())
+		} else {
+			apilarSiNoEstaEnTope(aux, pila2.Desapilar())
+		}
+	}
+	for !pila1.EstaVacia() { // O(N)
+		apilarSiNoEstaEnTope(aux, pila1.Desapilar()) // O(1)
+	}
+	for !pila2.EstaVacia() {
+		apilarSiNoEstaEnTope(aux, pila2.Desapilar())
+	}
+	res := make([]int, 0)
+	for !aux.EstaVacia() {
+		res = append(res, aux.Desapilar())
+	}
+	return res
+}
+
+// T(N, M) = O(min(N, M)) + O(N) + O(M) = O(N + M)
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO ORDENAMIENTO POR NOTACION CIENTIFICA:
+// package main
+package pre_parcial
+
+/*
+
+ORDENAMIENTO NOTACION CIENTIFICA
+
+Se tiene una larga lista de números de tres cifras abc que representan números en notación científica de la forma a,b⋅10c
+
+Por ejemplo 123 se representaría como 1,2⋅103 es decir a=1 b=2 c=3
+
+Diseñe un algoritmo para ordenar los números según su valor en notación científica. ¿De qué orden es?
+Muestre cómo se ordena la siguiente lista de números con el algoritmo que diseñó:
+
+[122,369,332,180,486,349,326,101]
+estos representan:
+[1,2⋅102;3,6⋅109;3,3⋅102;1,8⋅100;4,8⋅106;3,4⋅109;3,2⋅106;1,0⋅101] o
+[120;3600000000;330;1,8;4800000;3400000000;3200000;10] en formato decimal
+
+C > A > B
+a
+b
+c
+
+indice
+valor -> n1n2n3 (123)
+n1 = a, n2 = b -> a,b -> n1,n2 = n1 + n2*0.1
+n3 = 10^c
+valor[0] =
+n1 = valor / 100 -> 1,22 -> 1
+n2 = ( valor / 10 ) % 10 -> 2
+n3 =  valor % 10 -> 3
+
+F() =(a , b) x (10 ^ C)
+
+
+
+modulo -> se queda con el resto
+
+
+
+
+
+calcular la nueva lista
+
+ordenar
+
+C , A, B
+C=1 < C= 2
+
+1.
+ordena la lista por B ->
+
+2.
+ordena la lista por A
+
+3.
+ordena la lista por C
+
+"hola"
+palabra[0] = h
+
+1		2		3		4	...
+113		025		038		646
+412		222		139		547
+
+
+[113, 412, 025, 222, 038, 139, 646, 547]
+
+
+[[], [113, 412], [025, 222], [038, 139], [646, 547], [], [], [], [], []]
+funcionemi (1 , 113)
+*/
+
+//hola
+
+func funcionemi(lista *[]int, obtenerDigito func(int) int) []int {
+	var bucket = make([][]int, 10)
+
+	for _, valor := range *lista {
+		pos := obtenerDigito(valor)
+		bucket[pos] = append(bucket[pos], valor)
+	}
+
+	devuelvo := make([]int, 0, len(*lista))
+
+	for _, val := range bucket {
+		devuelvo = append(devuelvo, val...)
+	}
+
+	return devuelvo
+}
+
+func Ordenamiento_N_C(lista *[]int) {
+
+	ordB := funcionemi(lista, func(valor int) int {
+		return (valor / 10) % 10
+	})
+
+	ordA := funcionemi(&ordB, func(valor int) int {
+		return valor / 100
+	})
+
+	ordC := funcionemi(&ordA, func(valor int) int {
+		return valor % 10
+	})
+
+	*lista = ordC
+}
+
+/*
+Justificación para la facultad:
+Estás usando Radix Sort (específicamente la versión LSD). La complejidad temporal del Radix Sort es $O(d \cdot (N + K))$, donde $d$ es la cantidad de pasadas (3 dígitos), $N$ es el tamaño de la lista, y $K$ es el tamaño de la base o cantidad de cubetas (10). Como tanto $d$ como $K$ son constantes pequeñas, se desprecian asintóticamente, resultando en una complejidad final directamente proporcional a la cantidad de elementos: $O(N)$.
+
+*/
+
+func main() {
+	lista := []int{122, 369, 332, 180, 486, 349, 326, 101}
+	Ordenamiento_N_C(&lista)
+
+	//fmt.Println("%d", lista)
+}
+
+/*
+RESOLUCION PROFESOR:
+package notacion_cientifica
+
+import "strconv"
+
+func countingSort[T any](arr []T, k int, f func(T) int) []T {
+	frecuencias := make([]int, k)
+
+	for _, e := range arr {
+		frecuencias[f(e)]++
+	}
+
+	inicios := make([]int, k)
+
+	for i := 1; i < k; i++ {
+		inicios[i] = inicios[i-1] + frecuencias[i-1]
+	}
+
+	ordenado := make([]T, len(arr))
+
+	for _, elem := range arr {
+		pos := inicios[f(elem)]
+		ordenado[pos] = elem
+		inicios[f(elem)]++
+	}
+
+	return ordenado
+}
+
+func toInt(c uint8) int {
+	num, _ := strconv.Atoi(string(c))
+	return num
+}
+
+func OrdenarNotacionCientifica(arr []string) []string {
+	const (
+		a = iota
+		b
+		c
+	)
+	arr = countingSort(arr, 10, func(s string) int {
+		return toInt(s[b])
+	}) //  b
+	arr = countingSort(arr, 9, func(s string) int {
+		return toInt(s[a]) - 1
+	}) // a
+	arr = countingSort(arr, 10, func(s string) int {
+		return toInt(s[c])
+	}) // c
+
+	return arr
+}
+
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- EJERCICIO PARTE ENTERA DE RAIZ:
+
+package pre_parcial
+
+/*
+PARTE ENTERA DE LA RAIZ
+
+Implementar una función que, por división y conquista, permita obtener la parte entera de la raíz cuadrada de un número N en tiempo O(log N).
+Por ejemplo:
+n = 10 -> debe devolver 3
+n = 25 -> debe devolver 5
+*/
+
+func cuadrado(n int) int {
+	return n * n
+}
+
+func parteEnteraRaiz(n, ini, fin int) int {
+	if ini > fin {
+		return fin
+	}
+	mitad := (ini + fin) / 2
+	if cuadrado(mitad) == n {
+		return mitad
+	}
+	if cuadrado(mitad) > n {
+		return parteEnteraRaiz(n, ini, mitad-1)
+	} else {
+		return parteEnteraRaiz(n, mitad+1, fin)
+	}
+}
+
+func ParteEnteraRaiz(n int) int {
+	return parteEnteraRaiz(n, 0, n)
+}
+

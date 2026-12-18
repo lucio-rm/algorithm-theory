@@ -1,0 +1,223 @@
+3. GRAFOS (En Python)
+Tip para el "Bien": Siempre definí qué significa el grafo. 
+Ejemplo: "Uso un grafo Dirigido, Pesado. Los vértices son ciudades, las aristas son rutas".
+
+
+A. TDA Grafo (Diccionario de diccionarios)
+Python
+# Así se asume usualmente un grafo en las primitivas de FIUBA en Python
+grafo = {
+    "A": {"B": 10, "C": 5}, # Vértice A conecta con B (peso 10) y C (peso 5)
+    "B": {"A": 10},
+    "C": {"A": 5}
+}
+# Para iterar adyacentes de v: for w in grafo[v]:
+B. Componentes Conexas (Undirected)Un simple BFS o DFS para ver quiénes están conectados.
+Python
+from collections import deque
+
+def obtener_componentes_conexas(grafo):
+    visitados = set()
+    componentes = []
+    
+    for v in grafo: # Itero todos los vértices del grafo
+        if v not in visitados:
+            comp = bfs_componente(grafo, v, visitados)
+            componentes.append(comp)
+    return componentes
+
+def bfs_componente(grafo, origen, visitados):
+    cola = deque([origen])
+    visitados.add(origen)
+    componente = []
+    
+    while cola:
+        v = cola.popleft()
+        componente.append(v)
+        for w in grafo[v]:
+            if w not in visitados:
+                visitados.add(w)
+                cola.append(w)
+    return componente
+C. Algoritmo de Tarjan (Puntos de Articulación y CFC)
+Te van a pedir uno u otro. Tienen una pequeña diferencia. Usan array de orden de descubrimiento (d) y el más bajo alcanzable (mb).
+
+1. Puntos de Articulación (Undirected): (Nodos que si los borras, desconectas el grafo).
+Python
+
+def puntos_articulacion(grafo):
+    visitados = set()
+    d = {}
+    mb = {}
+    puntos = set()
+    tiempo = [0] # Usamos lista para pasarlo por referencia
+
+    for v in grafo:
+        if v not in visitados:
+            dfs_pa(grafo, v, None, visitados, d, mb, puntos, tiempo)
+    return puntos
+
+def dfs_pa(grafo, v, padre, visitados, d, mb, puntos, tiempo):
+    visitados.add(v)
+    d[v] = mb[v] = tiempo[0]
+    tiempo[0] += 1
+    hijos = 0
+
+    for w in grafo[v]:
+        if w == padre: continue
+        if w in visitados:
+            # Arista de retroceso
+            mb[v] = min(mb[v], d[w])
+        else:
+            hijos += 1
+            dfs_pa(grafo, w, v, visitados, d, mb, puntos, tiempo)
+            mb[v] = min(mb[v], mb[w])
+            
+            # Condición de Punto de Articulación (salvo para la raíz)
+            if padre is not None and mb[w] >= d[v]:
+                puntos.add(v)
+    
+    # Caso especial para la raíz del DFS
+    if padre is None and hijos > 1:
+        puntos.add(v)
+        
+
+2. Componentes Fuertemente Conexas - CFC (Directed): 
+python
+def cfc_tarjan(grafo):
+    visitados = set()
+    d = {}
+    mb = {}
+    apilados = set()
+    pila = []
+    cfcs = []
+    tiempo = [0]
+    for v in grafo:
+        if v not in visitados:
+            dfs_cfc(grafo, v, visitados, d, mb, apilados, pila, cfcs, tiempo)
+    return cfcs
+    
+def dfs_cfc(grafo, v, visitados, d, mb, apilados, pila, cfcs, tiempo):
+    visitados.add(v)
+    d[v] = mb[v] = tiempo[0]
+    tiempo[0] += 1
+    pila.append(v)
+    apilados.add(v)
+    for w in grafo[v]:
+        if w not in visitados:
+            dfs_cfc(grafo, w, visitados, d, mb, apilados, pila, cfcs, tiempo)
+            mb[v] = min(mb[v], mb[w])
+        elif w in apilados: # ¡Importante! Solo si está en la pila actual
+            mb[v] = min(mb[v], d[w])
+    # Si d[v] == mb[v], V es la raíz de una CFC
+    if d[v] == mb[v]:
+        nueva_cfc = []
+        while True:
+            w = pila.pop()
+            apilados.remove(w)
+            nueva_cfc.append(w)
+            if w == v:
+                break
+        cfcs.append(nueva_cfc)
+
+        
+
+D. Camino Mínimo y TGM
+**1. Dijkstra (Sin pesos negativos):**
+python
+import heapq
+
+def dijkstra(grafo, origen):
+    distancias = {v: float('inf') for v in grafo}
+    padres = {v: None for v in grafo}
+    distancias[origen] = 0
+    
+    pq = [(0, origen)] # Heapq en python ordena por el primer elemento de la tupla
+    
+    while pq:
+        dist_actual, v = heapq.heappop(pq)
+        
+        # Optimización importante: si sacamos algo desactualizado del heap, lo ignoramos
+        if dist_actual > distancias[v]: continue
+            
+        for w, peso in grafo[v].items():
+            nueva_dist = dist_actual + peso
+            if nueva_dist < distancias[w]:
+                distancias[w] = nueva_dist
+                padres[w] = v
+                heapq.heappush(pq, (nueva_dist, w))
+                
+    return distancias, padres
+    
+2. Prim (Árbol de Tendido Mínimo - TGM): (Usa un Heap de aristas, igual a Dijkstra pero guarda el peso de la arista, no el acumulado).Pythonimport heapq
+
+def prim(grafo):
+    origen = list(grafo.keys())[0] # Agarro un vértice cualquiera
+    visitados = set([origen])
+    arbol = [] # Lista de tuplas (origen, destino, peso)
+    pq = []
+    
+    for w, peso in grafo[origen].items():
+        heapq.heappush(pq, (peso, origen, w))
+        
+    while pq and len(visitados) < len(grafo):
+        peso, v, w = heapq.heappop(pq)
+        if w in visitados: continue
+            
+        visitados.add(w)
+        arbol.append((v, w, peso))
+        
+        for ady, p in grafo[w].items():
+            if ady not in visitados:
+                heapq.heappush(pq, (p, w, ady))
+                
+    return arbol
+    
+3. Bellman-Ford (Con pesos negativos): O(V*E). 
+Relaja todas las aristas V-1 veces. 
+Si en la iteración V sigue relajando, hay ciclo negativo.
+
+E. TDA Union-Find (y Kruskal)
+Union-find sirve para saber rápido si dos nodos están en el mismo conjunto. Fundamental para Kruskal.Pythonclass UnionFind:
+    def __init__(self, vertices):
+        self.padre = {v: v for v in vertices}
+        
+    def find(self, v):
+        if self.padre[v] != v:
+            # Path compression: achato el árbol para que las próximas sean O(1)
+            self.padre[v] = self.find(self.padre[v]) 
+        return self.padre[v]
+        
+    def union(self, u, v):
+        raiz_u = self.find(u)
+        raiz_v = self.find(v)
+        if raiz_u != raiz_v:
+            self.padre[raiz_u] = raiz_v
+
+def kruskal(grafo):
+    # 1. Obtener todas las aristas y ordenarlas por peso (de menor a mayor)
+    aristas = []
+    for v in grafo:
+        for w, peso in grafo[v].items():
+            aristas.append((peso, v, w))
+    aristas.sort() # Ordena por el primer elemento (el peso)
+    
+    uf = UnionFind(grafo.keys())
+    arbol = []
+    
+    for peso, v, w in aristas:
+        if uf.find(v) != uf.find(w): # Si no forman ciclo
+            uf.union(v, w)
+            arbol.append((v, w, peso))
+            
+    return arbol
+F. CENTRALIDAD (Betweenness) - ¡Ojo acá!
+
+Concepto: La centralidad betweenness (o de intermediación) de un nodo v es: "De todos los caminos mínimos que existen en el grafo entre pares de nodos, ¿en cuántos de ellos mi nodo v está en el medio?". Sirve para encontrar los "cuellos de botella" o nodos más críticos en una red.
+
+¿Cómo se calcula para un parcial?
+Inicias un diccionario centralidad de todos los nodos en 0.
+Haces un for origen in grafo:
+- Calculás caminos mínimos desde origen a todos (con BFS si es sin peso, con Dijkstra si tiene peso).
+- Reconstruis el camino mínimo para cada destino. Por cada vértice que pase por el medio (que no sea origen ni destino), le sumás +1 a centralidad[v].
+- Al final, los que tienen los números más grandes son los más céntricos.(En la vida real se usa el algoritmo de Brandes que es O(VE), pero en un parcial en FIUBA con explicar este concepto usando BFS/Dijkstra y sumando las frecuencias suele bastar, justificando que su orden será O(V * (V+E)) para BFS o O(V * E log V) para Dijkstra).
