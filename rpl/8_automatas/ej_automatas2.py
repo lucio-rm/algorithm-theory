@@ -11,3 +11,25 @@ Se recomienda el uso del sitio de autómatas (https://www.cs.odu.edu/~zeil/autom
 
 Recordar que lo que recibirá el autómata serán strings (no números). Es un error común poner números para las transiciones, y es sutil y difícil de notar de la salida de error.
 """
+
+from automata import Automata
+
+def automata_pares_1y0():
+    a = Automata()
+    
+    a.estado("PP", es_inicial=True, es_final=True) # 0 par, 1 par
+    a.estado("PI") # 0 par, 1 impar
+    a.estado("IP") # 0 impar, 1 par
+    a.estado("II") # 0 impar, 1 impar
+    #nashe
+    a.transicion_estado("PP", "IP", "0")
+    a.transicion_estado("PP", "PI", "1")
+    a.transicion_estado("IP", "PP", "0")
+    a.transicion_estado("IP", "II", "1")
+    a.transicion_estado("PI", "II", "0")
+    a.transicion_estado("PI", "PP", "1")
+    a.transicion_estado("II", "PI", "0")
+    a.transicion_estado("II", "IP", "1")
+    
+    return a
+
