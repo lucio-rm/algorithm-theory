@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 00C: Graph Foundations — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 0 · Prerequisites · 00.3</span>
+        <span class="deck-title-bar">Lecture 00C: Graph Foundations &amp; Traversal Invariants</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage 0 · Prerequisites · Module 00.3</span>
+          <h1>Graph Representations, Traversals, Connectivity &amp; Spanning Trees</h1>
+          <p class="lecture-subtitle">
+            From Handshaking Lemmas and BFS/DFS invariants to Topological Sorting, Tarjan's Strongly Connected Components, Articulation Points, Dijkstra, Bellman-Ford, and Minimum Spanning Tree exchange proofs.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Traversals &amp; DAGs</h4>
+              <p>BFS shortest unweighted distances &amp; bipartiteness, DFS parenthesis &amp; edge taxonomy, Kahn's &amp; post-order topological sort.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Structural Decomposition</h4>
+              <p>Tarjan's linear-time SCCs &amp; condensation DAG, plus Hopcroft-Tarjan low-link articulation points and bridges.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Shortest Paths &amp; MSTs</h4>
+              <p>Dijkstra's non-negative cut invariant, Bellman-Ford negative cycles, and Cut/Cycle exchange proofs for Prim &amp; Kruskal.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Lecture 00C matches Module 00.3 (`00-prerequisites/graph-foundations/`). Graphs unify nearly every subsequent TDA paradigm: flows, DP on DAGs, 2-SAT, TSP approximations, and spectral cuts.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: GRAPH DEFINITIONS & REPRESENTATIONS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Foundations</span>
+              <h2>Handshaking Lemma &amp; Adjacency Representations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sparse graphs demand O(V + E) adjacency lists; matrices consume &Theta;(V&sup2;)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="theorem-box">
+              <div class="box-title"><span>Handshaking Lemma</span></div>
+              <div class="math-block" style="font-size:0.86rem;">
+                &Sigma;<sub>v&isin;V</sub> deg(v) = 2|E| &nbsp;&nbsp;|&nbsp;&nbsp; &Sigma;<sub>v</sub> deg<sup>+</sup>(v) = &Sigma;<sub>v</sub> deg<sup>&minus;</sup>(v) = |E|
+              </div>
+              <p style="font-size:0.79rem;margin:0;">
+                <strong>Corollary:</strong> Every undirected graph has an even number of odd-degree vertices. A simple graph has |E| &le; |V|(|V|&minus;1)/2; planar graphs satisfy |E| &le; 3|V|&minus;6.
+              </p>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.76rem;">
+                <thead><tr><th>Representation</th><th>Space</th><th>Check (u,v)</th><th>Iterate N(u)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Adjacency Matrix</strong></td><td>&Theta;(V<sup>2</sup>)</td><td>O(1)</td><td>&Theta;(V)</td></tr>
+                  <tr><td><strong>Adjacency List / Map</strong></td><td>&Theta;(V + E)</td><td>O(deg(u)) or O(1)</td><td>&Theta;(deg(u))</td></tr>
+                  <tr><td><strong>Edge List</strong></td><td>&Theta;(E)</td><td>O(E)</td><td>&Theta;(E)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that scanning all neighborhoods via adjacency lists touches each edge twice (undirected) or once (directed), proving O(V + E) total traversal time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: BFS & BIPARTITENESS (SVG #1) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breadth-First Search</span>
+              <h2>BFS Distance Monotonicity &amp; Bipartite 2-Coloring</h2>
+            </div>
+            <span class="slide-KeyTakeaway">FIFO queue enforces non-decreasing layers; G is bipartite &hArr; no odd cycle</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>FIFO Layer Invariant</span></div>
+                <p style="font-size:0.79rem;line-height:1.38;margin:0;">
+                  At all times, queue Q holds at most two consecutive distance layers [d, d+1], non-decreasing from head to tail. Therefore every vertex u reachable from s enters Q exactly once at exact shortest hop distance <strong>&delta;(s, u)</strong>!
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Theorem: Bipartite &hArr; No Odd Cycle</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  2-color BFS layers alternating Red (even d) / Blue (odd d). An edge (u,v) within the same color means d(u)=d(v) (or same parity), closing with their LCA in the BFS tree an odd-length cycle 2k+1! &blacksquare;
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="BFS Layer Rings and Same-Level Odd Cycle Witness">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">BFS Distance Layers &amp; Odd-Cycle Certificate</text>
+                <rect x="42" y="48" width="90" height="170" rx="8" fill="rgba(16,185,129,0.08)" stroke="var(--accent-emerald)" stroke-dasharray="3,3" />
+                <text x="87" y="68" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">d = 0 (Red)</text>
+                <rect x="172" y="48" width="120" height="170" rx="8" fill="rgba(96,165,250,0.08)" stroke="var(--accent-primary)" stroke-dasharray="3,3" />
+                <text x="232" y="68" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">d = 1 (Blue)</text>
+                <rect x="332" y="48" width="160" height="170" rx="8" fill="rgba(16,185,129,0.08)" stroke="var(--accent-emerald)" stroke-dasharray="3,3" />
+                <text x="412" y="68" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">d = 2 (Red)</text>
+
+                <line x1="103" y1="135" x2="216" y2="95" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="103" y1="135" x2="216" y2="175" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="248" y1="95" x2="392" y2="95" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="248" y1="175" x2="392" y2="175" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="408" y1="111" x2="408" y2="159" stroke="var(--accent-rose)" stroke-width="2.6" />
+                <text x="454" y="138" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">Same layer!</text>
+                <text x="454" y="152" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5">&rArr; C&#x2085; odd cycle</text>
+
+                <circle cx="87" cy="135" r="16" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="87" y="139" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">s</text>
+                <circle cx="232" cy="95" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="232" y="99" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">a</text>
+                <circle cx="232" cy="175" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="232" y="179" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">b</text>
+                <circle cx="408" cy="95" r="16" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="408" y="99" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">c</text>
+                <circle cx="408" cy="175" r="16" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="408" y="179" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">d</text>
+              </svg>
+              <div class="diagram-caption">Figure 00C.1: Any edge inside the same parity layer witnesses an odd cycle through the LCA in the BFS tree.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            BFS bipartiteness testing runs in O(V+E) and is the entry gate to bipartite matching and Hopcroft-Karp.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: DFS PARENTHESIS THEOREM & EDGE TYPES (SVG #2) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Depth-First Search</span>
+              <h2>Discovery/Finish Timestamps, Parenthesis Theorem &amp; Cycles</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A directed graph has a cycle &hArr; DFS discovers a Back Edge to an active ancestor</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Parenthesis Theorem &amp; Edge Taxonomy</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.25rem;">
+                  Intervals [d[u], f[u]] and [d[v], f[v]] are either completely <strong>disjoint</strong> or one is strictly <strong>nested</strong> inside the other (descendant!). Edge (u, v) by target color at exploration:
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>WHITE:</strong> Tree edge (discovers new vertex).</li>
+                  <li>&bull; <strong>GRAY (on stack):</strong> <strong>Back edge</strong> (u &rarr; ancestor &rArr; CYCLE!).</li>
+                  <li>&bull; <strong>BLACK:</strong> Forward (d[u]&lt;d[v]) or Cross (d[u]&gt;d[v]).</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Topological Sort Theorem</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  <strong>Proof (Parenthesis Theorem):</strong> For any edge u&rarr;v, at u's discovery u is GRAY. If v is WHITE, v becomes a descendant so [d[v],f[v]] &sub; [d[u],f[u]] &rArr; f[v] &lt; f[u]. If v is BLACK, f[v] &lt; d[u] &lt; f[u]. Since a DAG has no GRAY back edges, every edge has <strong>f[u] &gt; f[v]</strong>, so descending f[u] yields a valid topological order in O(V+E)!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="DFS Intervals Parenthesis Theorem and Edge Classification">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">DFS Nested Intervals [d, f] &amp; Back Edge Cycle Detection</text>
+
+                <rect x="34" y="54" width="320" height="28" rx="6" fill="rgba(96,165,250,0.14)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <text x="194" y="72" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">u: [1 .................................. 8] (GRAY until t=8)</text>
+
+                <rect x="66" y="96" width="210" height="28" rx="6" fill="rgba(20,184,166,0.14)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="171" y="114" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">v: [2 ..................... 5]</text>
+
+                <rect x="96" y="138" width="120" height="28" rx="6" fill="rgba(245,158,11,0.16)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="156" y="156" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">w: [3 ... 4]</text>
+
+                <path d="M 216 152 Q 395 152 354 68" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="4,2" />
+                <text x="435" y="112" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">w &rarr; u (GRAY)</text>
+                <text x="435" y="128" text-anchor="middle" fill="var(--accent-rose)" font-size="9">Back Edge = Cycle!</text>
+
+                <rect x="380" y="180" width="132" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="446" y="200" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">z: [9 ... 10] Disjoint</text>
+
+                <text x="270" y="236" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">Note: Undirected graphs have ONLY Tree &amp; Back edges (no Forward/Cross!)</text>
+              </svg>
+              <div class="diagram-caption">Figure 00C.2: Nesting of active DFS intervals guarantees back edges always close directed cycles.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize why undirected cycle detection uses a parent check rather than visited check, while directed cycle detection needs 3-color (WHITE/GRAY/BLACK) tracking!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: TARJAN SCC & BICONNECTIVITY (SVG #3) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Low-Link Algorithms</span>
+              <h2>Tarjan's SCCs, Articulation Points &amp; Bridges in O(V + E)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">low[u] tracks the earliest reachable discovery time in the current component/subtree</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Tarjan SCC &amp; Condensation DAG</span></div>
+                <div class="math-block" style="font-size:0.82rem;">
+                  low[u] = min(disc[u], min<sub>u&rarr;v in stack</sub> disc[v], min<sub>tree u&rarr;v</sub> low[v])
+                </div>
+                <p style="font-size:0.78rem;line-height:1.38;margin:0;">
+                  When <strong>low[u] == disc[u]</strong> after exploring u's subtree, u is the head of an SCC: pop the active stack down to u! Contracting each SCC gives an acyclic Condensation DAG (used directly in O(V+E) 2-SAT solvers!).
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Hopcroft-Tarjan Bridges &amp; Cut Vertices</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Undirected tree edge (u,v) is a <strong>Bridge</strong> iff <strong>low[v] &gt; disc[u]</strong>; non-root u is an <strong>Articulation Point</strong> iff some child v has <strong>low[v] &ge; disc[u]</strong> (root needs &ge;2 DFS children).
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Tarjan SCC Condensation and Bridge Low-Link Condition">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">SCCs &amp; Bridge Criterion: low[v] &gt; disc[u]</text>
+
+                <ellipse cx="128" cy="128" rx="88" ry="68" fill="rgba(16,185,129,0.10)" stroke="var(--accent-emerald)" stroke-width="1.8" stroke-dasharray="4,3" />
+                <text x="128" y="48" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">SCC #1 (low = disc = 1)</text>
+                <circle cx="88" cy="108" r="15" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="88" y="112" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">A (1)</text>
+                <circle cx="168" cy="108" r="15" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="168" y="112" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">B (2)</text>
+                <circle cx="128" cy="166" r="15" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="128" y="170" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">C (3)</text>
+                <line x1="103" y1="108" x2="153" y2="108" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="160" y1="121" x2="136" y2="153" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="118" y1="153" x2="96" y2="121" stroke="var(--accent-teal)" stroke-width="1.8" />
+
+                <line x1="183" y1="108" x2="314" y2="108" stroke="var(--accent-rose)" stroke-width="2.8" />
+                <text x="248" y="96" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Bridge / Cut Edge</text>
+                <text x="248" y="128" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5">low[D]=4 &gt; disc[B]=2</text>
+
+                <ellipse cx="412" cy="128" rx="92" ry="68" fill="rgba(96,165,250,0.10)" stroke="var(--accent-primary)" stroke-width="1.8" stroke-dasharray="4,3" />
+                <text x="412" y="48" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">SCC #2 (low = disc = 4)</text>
+                <circle cx="330" cy="108" r="15" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="330" y="112" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">D (4)</text>
+                <circle cx="458" cy="108" r="15" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="458" y="112" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">E (5)</text>
+                <circle cx="394" cy="166" r="15" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="394" y="170" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">F (6)</text>
+                <line x1="345" y1="108" x2="443" y2="108" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="448" y1="121" x2="404" y2="153" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <line x1="384" y1="153" x2="340" y2="121" stroke="var(--accent-teal)" stroke-width="1.8" />
+
+                <text x="270" y="232" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Crucial in Tarjan SCC: Only update low[u] from back edges whose target is ON STACK!</text>
+              </svg>
+              <div class="diagram-caption">Figure 00C.3: Low-link tracking unifies linear-time SCC condensation and biconnectivity cut detection.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the subtle bug students always hit in Tarjan SCC: updating low[u] across a cross edge to an already-popped SCC corrupts components! Check `on_stack[v]`.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: DIJKSTRA VS BELLMAN-FORD (SVG #4) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Shortest Paths</span>
+              <h2>Dijkstra's Non-Negative Cut Proof vs. Bellman-Ford DP</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Edge relaxation succeeds once per node in Dijkstra only when all weights &ge; 0</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Why Dijkstra Locks Optimal Distances (w &ge; 0)</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.25rem;">
+                  Suppose u is the first settled vertex whose settled dist[u] &gt; &delta;(s, u). Follow a true shortest path s&rarr;&hellip;&rarr;x&rarr;y&rarr;&hellip;&rarr;u at its first edge (x,y) leaving settled set S (x &isin; S, y &notin; S). When x settled, dist[x] = &delta;(s,x) relaxed (x,y), guaranteeing dist[y] &le; dist[x] + w(x,y) = &delta;(s,y). Since all weights &ge; 0, &delta;(s,y) &le; &delta;(s,u) &lt; dist[u], yet Dijkstra chose min-key u so dist[u] &le; dist[y] &le; &delta;(s,y)—contradiction! &blacksquare;
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Negative-Weight Failure &amp; Bellman-Ford</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Triangle s&rarr;a (weight 5), s&rarr;b (weight 10), b&rarr;a (weight &minus;8): Dijkstra permanently locks a=5 before seeing b&rarr;a giving 2! <strong>Bellman-Ford</strong> runs V&minus;1 relaxation sweeps in O(VE); a V-th improvement witnesses a <strong>negative cycle</strong>!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Dijkstra Negative Edge Counterexample vs Cut Relaxation">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">Counterexample Breaking Dijkstra: w(b,a) = -8 &lt; 0</text>
+
+                <circle cx="96" cy="128" r="20" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="96" y="132" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">s (0)</text>
+
+                <circle cx="315" cy="74" r="20" fill="rgba(244,63,94,0.16)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="315" y="78" text-anchor="middle" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">a (5!)</text>
+
+                <circle cx="315" cy="184" r="20" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="315" y="188" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">b (10)</text>
+
+                <line x1="115" y1="120" x2="295" y2="78" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="195" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">+5 (locked 1st!)</text>
+
+                <line x1="115" y1="136" x2="295" y2="180" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="195" y="176" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">+10</text>
+
+                <line x1="315" y1="164" x2="315" y2="94" stroke="var(--accent-rose)" stroke-width="2.6" stroke-dasharray="4,2" />
+                <text x="412" y="128" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">-8 (Bellman-Ford finds 10-8 = 2!)</text>
+
+                <rect x="52" y="218" width="436" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                <text x="270" y="236" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Dijkstra O((V+E) log V) needs w &ge; 0 | Bellman-Ford O(VE) allows w &lt; 0</text>
+              </svg>
+              <div class="diagram-caption">Figure 00C.4: A single negative edge outside the settled set invalidates Dijkstra's greedy lock-in invariant.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note Johnson's trick: one Bellman-Ford pass computes vertex potentials h(v) that reweight all edges non-negatively so V Dijkstra runs compute All-Pairs Shortest Paths in O(VE + V<sup>2</sup> log V)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: MST CUT & CYCLE EXCHANGE PROOFS (SVG #5) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Minimum Spanning Trees</span>
+              <h2>MST Cut &amp; Cycle Properties: Prim vs. Kruskal Exchange Proofs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every lightest edge crossing ANY cut (S, V&#x2216;S) is safe for an MST</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Cut Property Proof (Exchange Argument)</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin:0;">
+                  Let e = (u,v) be the minimum-weight edge crossing cut (S, V&minus;S). Suppose optimal MST T* omits e. Adding e to T* forms a unique cycle C that crosses the cut at least once elsewhere via some e' with w(e') &ge; w(e). Swapping <strong>T' = T* &cup; {e} &minus; {e'}</strong> keeps connectivity and has weight &le; w(T*)! &blacksquare;
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Prim vs. Kruskal</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  &bull; <strong>Prim (Cut S = current tree):</strong> Min-Heap grows 1 tree in O((V+E) log V).<br/>
+                  &bull; <strong>Kruskal (Cut S = component of u):</strong> Sort edges O(E log E) + DisjointSet O(E &alpha;(V)).
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="MST Cut Property Edge Swap Cycle Exchange">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <rect x="28" y="34" width="204" height="196" rx="16" fill="rgba(96,165,250,0.08)" stroke="var(--accent-primary)" stroke-width="1.5" stroke-dasharray="4,3" />
+                <text x="130" y="56" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Cut Side S</text>
+
+                <rect x="308" y="34" width="204" height="196" rx="16" fill="rgba(20,184,166,0.08)" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4,3" />
+                <text x="410" y="56" text-anchor="middle" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">Cut Side V &#x2216; S</text>
+
+                <circle cx="164" cy="96" r="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="164" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">u</text>
+                <circle cx="164" cy="176" r="14" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="164" y="180" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">x</text>
+
+                <circle cx="376" cy="96" r="14" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <text x="376" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">v</text>
+                <circle cx="376" cy="176" r="14" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <text x="376" y="180" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">y</text>
+
+                <line x1="164" y1="110" x2="164" y2="162" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="376" y1="110" x2="376" y2="162" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <line x1="178" y1="96" x2="362" y2="96" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="270" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Lightest e (w=2): ADD</text>
+
+                <line x1="178" y1="176" x2="362" y2="176" stroke="var(--accent-rose)" stroke-width="2.4" stroke-dasharray="5,3" />
+                <text x="270" y="198" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">Other crossing e' (w=7): DROP</text>
+              </svg>
+              <div class="diagram-caption">Figure 00C.5: Dual Cycle Property states symmetrically that the heaviest edge on any cycle is never needed in an MST.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Challenge students: If all edge weights are distinct, does the graph have a unique MST? Yes—prove by the Cut Property that every greedy choice is strictly forced!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: WORKED TRACE — KAHN TOPOSORT & TARJAN -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Worked Execution Trace</span>
+              <h2>DAG Topological Ordering &amp; Cycle Detection in Action</h2>
+            </div>
+            <span class="slide-KeyTakeaway">If Kahn's queue processes fewer than |V| vertices, the remaining subgraph contains a cycle</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Kahn's In-Degree Trace on 5-Vertex DAG</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin-bottom:0.25rem;">
+                Edges: <code>A&rarr;C, B&rarr;C, C&rarr;D, C&rarr;E, D&rarr;E</code>. Initial in-degrees: A:0, B:0, C:2, D:1, E:2.
+              </p>
+              <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                <li>1. Queue = <code>[A, B]</code>. Pop <strong>A</strong> &rArr; indeg[C]=1.</li>
+                <li>2. Pop <strong>B</strong> &rArr; indeg[C]=0 &rArr; push C.</li>
+                <li>3. Pop <strong>C</strong> &rArr; indeg[D]=0, indeg[E]=1 &rArr; push D.</li>
+                <li>4. Pop <strong>D</strong> &rArr; indeg[E]=0 &rArr; push E.</li>
+                <li>5. Output: <strong>[A, B, C, D, E]</strong> (count = 5 = |V| &rArr; Acyclic!).</li>
+              </ul>
+            </div>
+            <div class="theorem-box">
+              <div class="box-title"><span>Uniqueness of Topological Sort</span></div>
+              <p style="font-size:0.80rem;line-height:1.4;margin:0;">
+                <strong>Theorem:</strong> A DAG admits a <em>unique</em> topological ordering if and only if it contains a directed <strong>Hamiltonian path</strong> (equivalently, Kahn's queue size never exceeds 1 at any step)!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Kahn's queue-size-1 invariant gives an effortless O(V+E) check for unique dependency schedules.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: SHORTEST-PATH & MST COMPLEXITY MATRIX -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithm Selection Guide</span>
+              <h2>Choosing the Right Graph Algorithm by Constraints</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Never deploy O(VE) Bellman-Ford when O(V + E) DAG DP or BFS suffices</span>
+          </div>
+          <div class="slide-body">
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.77rem;">
+                <thead><tr><th>Problem / Graph Constraint</th><th>Optimal Algorithm</th><th>Time Complexity</th><th>Key Invariant / Prerequisite</th></tr></thead>
+                <tbody>
+                  <tr><td>Unweighted SSSP</td><td><strong>BFS</strong></td><td>O(V + E)</td><td>FIFO queue layers non-decreasing</td></tr>
+                  <tr><td>DAG SSSP (any weights &lt; 0)</td><td><strong>Topo-Sort + Relax</strong></td><td>O(V + E)</td><td>Predecessors settled before u</td></tr>
+                  <tr><td>Non-negative weighted SSSP</td><td><strong>Dijkstra (Binary Heap)</strong></td><td>O((V + E) log V)</td><td>All weights w(e) &ge; 0</td></tr>
+                  <tr><td>General weights / Neg. Cycle check</td><td><strong>Bellman-Ford</strong></td><td>O(V &middot; E)</td><td>V&minus;1 sweeps converge shortest paths</td></tr>
+                  <tr><td>Minimum Spanning Tree (sparse)</td><td><strong>Kruskal + DSU</strong></td><td>O(E log E)</td><td>Cut property + Rank &amp; Compression</td></tr>
+                  <tr><td>Strongly Connected Components</td><td><strong>Tarjan / Kosaraju</strong></td><td>O(V + E)</td><td>low[u] == disc[u] roots SCC</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Every row here becomes a subroutine inside Stage I network flows, Stage I DP on DAGs, and Stage II dynamic graph connectivity.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON LABORATORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Dijkstra &amp; Kahn Topological Sort</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Standard-library heapq &amp; deque implement textbook invariants cleanly</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>import heapq
+from collections import deque
+
+def dijkstra(adj: dict[int, list[tuple[int, float]]], src: int) -&gt; dict[int, float]:
+    dist = {src: 0.0}
+    pq = [(0.0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d &gt; dist.get(u, float("inf")):
+            continue
+        for v, w in adj.get(u, []):
+            nd = d + w
+            if nd &lt; dist.get(v, float("inf")):
+                dist[v] = nd
+                heapq.heappush(pq, (nd, v))
+    return dist
+
+def kahn_toposort(n: int, edges: list[tuple[int, int]]) -&gt; list[int] | None:
+    adj = [[] for _ in range(n)]
+    indeg = [0] * n
+    for u, v in edges:
+        adj[u].append(v); indeg[v] += 1
+    q = deque(i for i in range(n) if indeg[i] == 0)
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return order if len(order) == n else None
+
+g = {0: [(1, 4), (2, 1)], 2: [(1, 2)], 1: []}
+assert dijkstra(g, 0) == {0: 0.0, 2: 1.0, 1: 3.0}
+assert kahn_toposort(3, [(0, 2), (2, 1)]) == [0, 2, 1]</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Lazy Deletion &amp; Verified Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  Notice <code>if d &gt; dist[u]: continue</code> implements <strong>lazy heap deletion</strong>: instead of needing an indexed <code>decrease-key</code> pointer, stale heap entries are discarded in O(1) upon pop, preserving O((V+E) log V) time!
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>00-prerequisites/graph-foundations/python/graph_algorithms.py</code>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Lazy deletion makes Python `heapq` clean and fast without external Fibonacci-heap machinery.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Graph Foundations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify mastery of low-link conditions, Dijkstra invariants, and MST uniqueness</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Which condition certifies an undirected tree edge (u, v) is a Bridge in Hopcroft-Tarjan DFS?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! low[v] > disc[u] proves no vertex in v's subtree has a back edge reaching u or any ancestor of u, so removing (u,v) disconnects the graph!">
+                  <span class="opt-letter">A</span> low[v] &gt; disc[u]
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. low[v] >= disc[u] tests articulation point (cut vertex), allowing back edges back to u itself (a cycle!).">
+                  <span class="opt-letter">B</span> low[v] &ge; disc[u]
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. disc[v] < disc[u] occurs on back edges, never tree edges.">
+                  <span class="opt-letter">C</span> disc[v] &lt; disc[u]
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. low[v] == low[u] typically happens inside a biconnected cycle.">
+                  <span class="opt-letter">D</span> low[v] == low[u]
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> In Tarjan's SCC algorithm, why do we ignore edge u&rarr;v when updating low[u] if v is already popped off the stack?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Cross edges between distinct SCCs are completely legal in directed graphs.">
+                  <span class="opt-letter">A</span> Because cross edges cannot exist in directed graphs
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A popped BLACK vertex belongs to a finalized sink SCC that cannot reach u; merging its earlier disc[v] would falsely connect separate SCCs!">
+                  <span class="opt-letter">B</span> Because v belongs to an already-completed SCC with no path back to u
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Stack popping preserves O(V+E) runtime regardless.">
+                  <span class="opt-letter">C</span> To avoid O(V<sup>2</sup>) time complexity
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. SCCs do not require undirected edges.">
+                  <span class="opt-letter">D</span> Only undirected graphs use low-link
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> If G is a connected graph where ALL edge weights are distinct, how many distinct Minimum Spanning Trees can G have?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By the Cycle Property, the strictly heaviest edge on every cycle is excluded from every MST, forcing a single unique MST!">
+                  <span class="opt-letter">A</span> Exactly 1 unique MST
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Only equal-weight ties create multiple valid MSTs.">
+                  <span class="opt-letter">B</span> At least 2 unless G is a tree
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Prim and Kruskal always construct the exact same MST when weights are distinct.">
+                  <span class="opt-letter">C</span> Prim and Kruskal can pick different trees
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Negative distinct edges still give a unique MST (only shortest paths break on negative cycles).">
+                  <span class="opt-letter">D</span> Zero if any edge weight is negative
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Quiz Q1 highlights the exact strict vs non-strict boundary between bridges (>) and articulation points (>=).
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: SUMMARY & STAGE I CONNECTIONS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Downstream Connections</span>
+              <h2>Graph Foundations &rarr; Stage I Core TDA Bridge</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Traversals, condensation, shortest paths, and cuts underpin Stage I algorithms</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>Where Each Subroutine Reappears</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&bull; <strong>BFS &amp; Augmenting Paths:</strong> Edmonds-Karp &amp; Dinic Level Graphs (`01.06`)</li>
+                <li>&bull; <strong>Topological Sort:</strong> DAG Longest Path &amp; DP Ordering (`01.04`)</li>
+                <li>&bull; <strong>Tarjan SCCs:</strong> Linear-Time 2-SAT Solver (`01.07`)</li>
+                <li>&bull; <strong>MST Cut/Cycle:</strong> Metric TSP 2-Approx (`01.08`) &amp; Gomory-Hu (`02.08`)</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Mastery Checklist &amp; Next Lecture</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&check; Prove bipartiteness equivalence via BFS parity layers</li>
+                <li>&check; Identify bridges/cut vertices via <code>low[v]</code> invariants</li>
+                <li>&check; Prove why Dijkstra requires w &ge; 0 and prove Cut Property</li>
+                <li>&check; Next: <strong>Lecture 00D: Elementary Algorithms &amp; Sorting</strong></li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            Move next to `00d-elementary-algorithms-and-sorting.html` to complete the Stage 0 Prerequisite spine.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 17: Algorithmic Robotics and Motion Planning &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 17</span>
+        <span class="deck-title-bar">Algorithmic Robotics &amp; Motion Planning</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & CLASSIFICATION -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 17 &middot; Disciplinary Code 03.17 &middot; Algorithmic Intensive Neighbor</span>
+          <h1>Algorithmic Robotics &amp; Motion Planning</h1>
+          <p class="lecture-subtitle">
+            Navigating high-dimensional configuration manifolds <span class="math">&Cscr;<sub>free</sub></span> without explicit boundary reconstruction &mdash; from PSPACE-complete polyhedral movers and Canny roadmaps to asymptotically optimal RRT* and kinodynamic control.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Core TDA <code>01.07</code> (Randomized Algorithms) and Stage 02 <code>02.08</code> (Computational Geometry &amp; TDA).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[GEOM] Configuration Space</h4>
+              <p>Collapsing articulated bodies into a single point <span class="math">q &isin; &Cscr;</span> via Minkowski differences <span class="math">&Cscr;<sub>obs</sub> = B &oplus; (&minus;A)</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[TREE] Asymptotic Optimality</h4>
+              <p>Shrinking-radius rewiring <span class="math">r<sub>n</sub> &ge; &gamma;* (log n / n)<sup>1/d</sup></span> guarantees almost-sure shortest paths.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[CTRL] Kinodynamic Systems</h4>
+              <p>Embedding differential equations <span class="math">x&#x0307; = f(x, u)</span> and non-holonomic constraints into collision-free search.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 17: Algorithmic Robotics and Motion Planning. While shortest paths in 2D Euclidean polygons take O(n log n) via visibility graphs, high-DOF robot arms live in non-Euclidean configuration manifolds where exact algebraic cell decomposition scales exponentially in dimension k.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: INTUITION & COMPUTATIONAL BOTTLENECK -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Intuition &amp; Bottleneck</span>
+              <h2>Why Explicit Obstacle Geometry Collapses in High DOF</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Trading explicit semi-algebraic cell construction for randomized collision-oracle probing</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Curse of Dimensionality in Geometry</span></div>
+                <ul>
+                  <li><strong>2D Visibility Illusion:</strong> A point robot moving around <span class="math">n</span> polygonal vertices in <span class="math">&#x211D;<sup>2</sup></span> admits an exact shortest path in <span class="math">O(n<sup>2</sup>)</span> or <span class="math">O(n log n)</span> time.</li>
+                  <li><strong>7-DOF Arm Reality:</strong> A 7-joint manipulator moves in <span class="math">k = 7</span> angular dimensions. Discretizing just 100 grid ticks per joint creates <span class="math">100<sup>7</sup> = 10<sup>14</sup></span> vertices!</li>
+                  <li><strong>PSPACE Barrier:</strong> Reif (1979) proved the Generalized Mover&rsquo;s Problem for linked polyhedra in 3D is PSPACE-hard &mdash; no polynomial-in-<span class="math">k</span> exact planner exists unless <span class="math">P = PSPACE</span>.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Core Insight: Point-in-Collision Oracle</h3>
+                <p>
+                  Instead of algebraically solving coupled trigonometric inequalities to draw <span class="math">&#x2202;&Cscr;<sub>obs</sub></span>, query a fast collision oracle <span class="math">IsValid(q) &isin; {True, False}</span> at random configurations <span class="math">q</span> and stitch collision-free segments into a roadmap or tree.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Three Architectural Breakthroughs</span></div>
+                <ol>
+                  <li><strong>Lozano-P&eacute;rez Configuration Space:</strong> Shrink the physical robot <span class="math">A(q)</span> to a single geometric point while inflating workspace obstacles via Minkowski difference.</li>
+                  <li><strong>Probabilistic Roadmaps &amp; RRT:</strong> Cover <span class="math">&Cscr;<sub>free</sub></span> by Voronoi-biased random exploration, achieving probabilistic completeness even in <span class="math">k &ge; 12</span> dimensions.</li>
+                  <li><strong>Local Rewiring (RRT*):</strong> Fixing parent links within a carefully shrinking radius <span class="math">r<sub>n</sub> = &Theta;((log n / n)<sup>1/d</sup>)</span> turns feasible meandering paths into optimal geodesics.</li>
+                </ol>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Physical Constraint Warning</span></div>
+                <p>
+                  Cars, fixed-wing UAVs, and satellites cannot teleport sideways along straight Euclidean chords: differential dynamics <span class="math">x&#x0307; = f(x, u)</span> couple kinematics with admissible trajectories.
+                </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Curse of Dimensionality Grid vs Sampling Oracle">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Explicit Grid: O(Mᵏ) Collapse</text>
+                  <g stroke="var(--border-strong)" stroke-width="1">
+                    <line x1="65" y1="54" x2="210" y2="54" /><line x1="65" y1="74" x2="210" y2="74" /><line x1="65" y1="94" x2="210" y2="94" /><line x1="65" y1="114" x2="210" y2="114" />
+                    <line x1="65" y1="54" x2="65" y2="114" /><line x1="101" y1="54" x2="101" y2="114" /><line x1="137" y1="54" x2="137" y2="114" /><line x1="173" y1="54" x2="173" y2="114" /><line x1="210" y1="54" x2="210" y2="114" />
+                  </g>
+                  <text x="137" y="136" text-anchor="middle" fill="var(--accent-rose)" font-size="8.8" font-weight="bold">k=7 DOFs &rArr; 100⁷ = 10¹⁴ cells!</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Sampling Oracle IsValid(q)</text>
+                  <circle cx="325" cy="74" r="4" fill="var(--accent-teal)" /><circle cx="375" cy="64" r="4" fill="var(--accent-teal)" />
+                  <circle cx="425" cy="84" r="4" fill="var(--accent-teal)" /><circle cx="475" cy="68" r="4" fill="var(--accent-emerald)" />
+                  <line x1="325" y1="74" x2="375" y2="64" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="375" y1="64" x2="425" y2="84" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="425" y1="84" x2="475" y2="68" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <circle cx="355" cy="108" r="4" fill="var(--accent-rose)" />
+                  <text x="397" y="136" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.8" font-weight="bold">Probabilistic Completeness in k &ge; 12</text>
+                </svg>
+                <div class="diagram-caption">Figure 17.0: Exponential grid explosion vs. collision-oracle sampling roadmaps.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the huge transition from Stage 02 Computational Geometry (low-dimensional polygons, Delaunay/Voronoi) to Stage 03 Robotics: once k >= 6, explicit geometric construction fails exponentially, forcing randomized sampling with collision oracles.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: FORMAL DEFINITIONS & MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &middot; Formal Definitions</span>
+              <h2>Configuration Manifolds, Minkowski Obstacles &amp; Kinodynamics</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every joint angle, pose, and velocity becomes a point on a smooth topological manifold</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Configuration Space <span class="math">&Cscr;</span> &amp; Obstacle Mapping</h3>
+                <ul style="font-size:0.89rem;">
+                  <li><strong>Manifold Topologies:</strong> Rigid 3D drone pose lies in <span class="math">&#x211D;<sup>3</sup> &times; SO(3) &cong; SE(3)</span>; an articulated <span class="math">k</span>-revolute arm lives on the <span class="math">k</span>-torus <span class="math">&#x1D54B;<sup>k</sup> = (S<sup>1</sup>)<sup>k</sup></span>.</li>
+                  <li><strong>Minkowski Difference:</strong> For translational robot <span class="math">A</span> and obstacle <span class="math">B &sub; &#x211D;<sup>w</sup></span>:
+                    <div class="math-block"><span class="math">&Cscr;<sub>obs</sub>(B) = B &oplus; (&minus;A) = { b &minus; a : b &isin; B, a &isin; A }</span></div>
+                  </li>
+                  <li><strong>Free Space:</strong> <span class="math">&Cscr;<sub>free</sub> = &Cscr; &#x2216; &Union;<sub>i</sub> &Cscr;<sub>obs</sub>(B<sub>i</sub>)</span>; valid plan is continuous <span class="math">&sigma; : [0, 1] &rarr; &Cscr;<sub>free</sub></span> with <span class="math">&sigma;(0)=q<sub>start</sub>, &sigma;(1)=q<sub>goal</sub></span>.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>2. Completeness &amp; Optimality Guarantees</h3>
+                <ul style="font-size:0.89rem;">
+                  <li><strong>Probabilistic Completeness:</strong> <span class="math">lim<sub>n&rarr;&infin;</sub> P(&exist; valid &sigma;<sub>n</sub> found) = 1</span> whenever a strictly <span class="math">&delta;</span>-clear path exists.</li>
+                  <li><strong>Asymptotic Optimality:</strong> <span class="math">P(lim<sub>n&rarr;&infin;</sub> c(&sigma;<sub>n</sub>) = c*) = 1</span>, where <span class="math">c*</span> is the infimum cost over robustly feasible paths.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. Differential &amp; Kinodynamic Extension (17.3)</h3>
+                <p style="font-size:0.89rem;">
+                  Lift configuration to phase/state space <span class="math">X = &Cscr; &times; &Cscr;&#x0307;</span> with state <span class="math">x = (q, q&#x0307;) &isin; X<sub>free</sub></span> and control inputs <span class="math">u(t) &isin; U</span>:
+                </p>
+                <div class="math-block"><span class="math">x&#x0307;(t) = f(x(t), u(t)), &nbsp;&nbsp; min<sub>u(&middot;)</sub> &int;<sub>0</sub><sup>T</sup> L(x(t), u(t)) dt</span></div>
+                <ul style="font-size:0.86rem;">
+                  <li><strong>Non-Holonomic Constraints:</strong> Non-integrable Pfaffian velocity constraints <span class="math">&omega;(q)<sup>T</sup> q&#x0307; = 0</span> forbid lateral tire slip even though the car can parallel-park globally.</li>
+                  <li><strong>Two-Point BVP:</strong> Steering from <span class="math">x<sub>1</sub></span> to <span class="math">x<sub>2</sub></span> solves an exact optimal control two-point boundary value problem (e.g., Dubins curves for bounded-curvature forward cars).</li>
+                </ul>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Configuration Manifold Torus T^2 and Non-Holonomic Dubins Steering">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">2-Link Arm on Torus T&sup2; = S&sup1;&times;S&sup1;</text>
+                  <ellipse cx="137" cy="84" rx="72" ry="34" fill="rgba(96, 165, 250, 0.14)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <ellipse cx="137" cy="84" rx="26" ry="11" fill="var(--svg-bg)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <path d="M 85 84 Q 137 52 190 84" fill="none" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                  <text x="137" y="136" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Wrap-around angles &theta;_1, &theta;_2 mod 2&pi;</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Dubins Non-Holonomic Arcs</text>
+                  <path d="M 310 105 C 310 60, 365 60, 395 85 L 440 85 C 465 85, 480 60, 480 55" fill="none" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <circle cx="310" cy="105" r="4" fill="var(--accent-emerald)" />
+                  <circle cx="480" cy="55" r="4" fill="var(--accent-rose)" />
+                  <text x="397" y="136" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5">Bounded curvature &kappa; &le; 1/R_min</text>
+                </svg>
+                <div class="diagram-caption">Figure 17.1b: Joint-space torus manifold T&sup2; (left) vs. Dubins curvature-constrained trajectories (right).</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students distinguish workspace W (R<sup>2</sup> or R<sup>3</sup>) from configuration space C (often non-Euclidean SO(3) or T<sup>k</sup>) and state space X (tangent bundle TC). Every symbol is explicitly introduced before use.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: WORKED NUMERICAL TRACE -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage C &middot; Concrete Worked Trace</span>
+              <h2>Step-by-Step RRT vs. RRT* Rewiring in 2D Free Space</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How a single newly sampled vertex shortcut eliminates a zig-zag suboptimal bend</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="card" style="padding:0.7rem 1rem;">
+              <p style="font-size:0.89rem;margin:0;">
+                <strong>Setup:</strong> <span class="math">&Cscr; = [0, 10]<sup>2</sup></span>, step bound <span class="math">&eta; = 2.0</span>, <span class="math">q<sub>start</sub> = (1, 1)</span> (cost <span class="math">0</span>), <span class="math">q<sub>goal</sub> = (9, 9)</span>, circular obstacle at <span class="math">c = (5, 5)</span> with radius <span class="math">r = 2.0</span>. Any segment closer than <span class="math">2.0</span> to <span class="math">(5, 5)</span> collides.
+              </p>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Iteration</th>
+                    <th>Sample <span class="math">q<sub>rand</sub></span></th>
+                    <th>Nearest <span class="math">q<sub>near</sub></span></th>
+                    <th>Steered <span class="math">q<sub>new</sub></span> &amp; Clearance</th>
+                    <th>Parent &amp; Path Cost</th>
+                    <th>RRT* Action &amp; Rewire</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1</strong></td>
+                    <td><span class="math">(7, 1)</span></td>
+                    <td><span class="math">(1, 1)</span></td>
+                    <td><span class="math">v = (6, 0), &#x2225;v&#x2225; = 6 &rarr; q<sub>new</sub> = (3, 1)</span><br>dist to <span class="math">(5,5)</span> = <span class="math">&radic;20 &approx; 4.47 &gt; 2</span></td>
+                    <td>Parent <span class="math">(1, 1)</span><br><span class="math">cost = 2.000</span></td>
+                    <td>Only <span class="math">(1, 1)</span> in radius; insert <span class="math">(3, 1)</span>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2</strong></td>
+                    <td><span class="math">(3, 5)</span></td>
+                    <td><span class="math">(3, 1)</span><br>(dist 4 vs 4.47)</td>
+                    <td><span class="math">v = (0, 4) &rarr; q<sub>new</sub> = (3, 3)</span><br>dist to <span class="math">(5,5)</span> = <span class="math">&radic;8 &approx; 2.83 &gt; 2</span></td>
+                    <td>Parent <span class="math">(3, 1)</span><br><span class="math">cost = 2 + 2 = 4.000</span></td>
+                    <td>Direct <span class="math">(1,1)&rarr;(3,3)</span> has length <span class="math">&radic;8 &approx; 2.828</span> &gt; <span class="math">&eta; = 2.0</span>, so kept via <span class="math">(3,1)</span>.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-highlight"><strong>3 (RRT*)</strong></td>
+                    <td class="cell-highlight"><span class="math">(3, 3)</span> / diagonal</td>
+                    <td class="cell-highlight"><span class="math">(1, 1)</span></td>
+                    <td class="cell-highlight"><span class="math">q<sub>new</sub> = (2.5, 2.5)</span><br>dist to <span class="math">(1,1)</span> = <span class="math">&radic;4.5 &approx; 2.12</span></td>
+                    <td class="cell-optimal">Parent <span class="math">(1, 1)</span><br><span class="math">cost = 2.121</span></td>
+                    <td class="cell-optimal"><strong>Rewire check on <span class="math">(3, 3)</span>:</strong><br><span class="math">2.121 + &#x2225;(3,3)&minus;(2.5,2.5)&#x2225; = 2.121 + 0.707 = 2.828 &lt; 4.000</span>! Rewire <span class="math">(3,3)</span> parent from <span class="math">(3,1)</span> to <span class="math">(2.5,2.5)</span>!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="insight-box">
+              <div class="box-title"><span>Why Standard RRT Freezes Suboptimality Forever</span></div>
+              <p>
+                Plain RRT permanently locks <span class="math">(3, 3)</span>&rsquo;s parent pointer to <span class="math">(3, 1)</span> at cost <span class="math">4.000</span> even after <span class="math">(2.5, 2.5)</span> appears. RRT* reduces cost at <span class="math">(3, 3)</span> by <strong>29.3%</strong> immediately and cascades <span class="math">&Delta;cost = &minus;1.172</span> to all descendants of <span class="math">(3, 3)</span>.
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk carefully through all distances: sqrt(1.5<sup>2</sup> + 1.5<sup>2</sup>) = sqrt(4.5) ~= 2.121, plus sqrt(0.5<sup>2</sup> + 0.5<sup>2</sup>) = sqrt(0.5) ~= 0.707 equals sqrt(8) ~= 2.828 along the straight diagonal (1,1)->(2.5,2.5)->(3,3). Thus RRT* snaps onto the true Euclidean geodesic!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: CUSTOM INLINE SVG DIAGRAM 1 -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Geometry &middot; Configuration Space Mapping</span>
+              <h2>Minkowski Difference: Workspace Collision to Point Navigation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Inflating workspace obstacles <span class="math">B</span> by <span class="math">&minus;A</span> converts rigid-body collision into point membership</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="diagram-card">
+              <svg viewBox="0 0 920 340" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minkowski difference transforms a square robot avoiding a polygonal obstacle in workspace into a point navigating around inflated C-obstacle">
+                <defs>
+                  <marker id="arrow-cspace-17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary)" />
+                  </marker>
+                  <marker id="arrow-path-17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="0" y="0" width="920" height="340" rx="12" fill="var(--svg-bg)" />
+
+                <!-- Left Panel: Workspace W -->
+                <rect x="24" y="22" width="380" height="296" rx="10" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="214" y="48" text-anchor="middle" fill="var(--accent-primary)" font-size="14" font-weight="700">Physical Workspace W &sub; &#x211D;&sup2;</text>
+
+                <!-- Workspace Obstacle B -->
+                <polygon points="180,145 270,145 270,225 180,225" fill="rgba(244,63,94,0.22)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="225" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="700">Obstacle B</text>
+
+                <!-- Robot A (square with reference dot at bottom-left/center) -->
+                <rect x="74" y="102" width="44" height="44" rx="4" fill="rgba(56,189,248,0.22)" stroke="var(--accent-teal)" stroke-width="2" />
+                <circle cx="96" cy="124" r="4" fill="var(--accent-teal)" />
+                <text x="96" y="92" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="600">Robot A(q)</text>
+
+                <!-- Valid & invalid configurations -->
+                <path d="M 96 124 Q 140 82 295 104 T 350 250" fill="none" stroke="var(--accent-emerald)" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-path-17)" />
+                <rect x="328" y="228" width="44" height="44" rx="4" fill="rgba(16,185,129,0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <circle cx="350" cy="250" r="4" fill="var(--accent-emerald)" />
+                <text x="342" y="290" text-anchor="middle" fill="var(--accent-emerald)" font-size="12">Goal Pose</text>
+
+                <!-- Middle Transformation Arrow -->
+                <path d="M 418 168 L 492 168" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" marker-end="url(#arrow-cspace-17)" />
+                <text x="455" y="152" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="700">B &oplus; (&minus;A)</text>
+                <text x="455" y="190" text-anchor="middle" fill="var(--svg-muted)" font-size="12">Inflate by A</text>
+
+                <!-- Right Panel: Configuration Space C -->
+                <rect x="508" y="22" width="388" height="296" rx="10" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="702" y="48" text-anchor="middle" fill="var(--accent-teal)" font-size="14" font-weight="700">Configuration Space &Cscr; = &Cscr;free &cup; &Cscr;obs</text>
+
+                <!-- Inflated C-obstacle B + (-A) -->
+                <rect x="618" y="118" width="134" height="124" rx="8" fill="rgba(244,63,94,0.28)" stroke="var(--accent-rose)" stroke-width="2.2" />
+                <rect x="640" y="140" width="90" height="80" fill="none" stroke="var(--accent-rose)" stroke-width="1.2" stroke-dasharray="4,4" />
+                <text x="685" y="176" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="700">&Cscr;obs(B)</text>
+                <text x="685" y="195" text-anchor="middle" fill="var(--svg-muted)" font-size="12">Forbidden Points</text>
+
+                <!-- Point robot path in C_free -->
+                <circle cx="556" cy="124" r="5.5" fill="var(--accent-teal)" />
+                <text x="556" y="106" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="700">Point q_start</text>
+                <path d="M 556 124 L 602 92 L 772 96 L 838 250" fill="none" stroke="var(--accent-emerald)" stroke-width="2.6" marker-end="url(#arrow-path-17)" />
+                <circle cx="602" cy="92" r="4" fill="var(--accent-emerald)" />
+                <circle cx="772" cy="96" r="4" fill="var(--accent-emerald)" />
+                <circle cx="838" cy="250" r="5.5" fill="var(--accent-emerald)" />
+                <text x="838" y="274" text-anchor="middle" fill="var(--accent-emerald)" font-size="12" font-weight="700">Point q_goal</text>
+                <text x="702" y="302" text-anchor="middle" fill="var(--accent-emerald)" font-size="12">Piecewise chord segment in &Cscr;free</text>
+              </svg>
+              <div class="diagram-caption">
+                Figure 1: Translating robot <span class="math">A</span> becomes a single point <span class="math">q</span> once obstacle <span class="math">B</span> is dilated by <span class="math">&minus;A</span>. Any line segment missing <span class="math">&Cscr;<sub>obs</sub></span> is collision-free.
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the dashed inner box inside C_obs: that is the original B. The margin around it has width equal to half-width of A on every side, meaning the center dot of A can touch the outer boundary of C_obs iff the body of A grazes B.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: ALGORITHM CONSTRUCTION & PURE PYTHON -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &middot; Algorithm &amp; Pure Python</span>
+              <h2>Exact Segment Collision &amp; RRT* Shrinking-Radius Rewiring</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Direct excerpts from <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/robotics_motion_planning.py</code></span>
+          </div>
+          <div class="slide-body col-60-40">
+            <pre class="code-block"><code>class RRTStarPlanner(RRTPlanner):
+    def near_neighbors(self, point: Point2D) -&gt; List[TreeNode]:
+        n = len(self.nodes)
+        if n &lt;= 1:
+            return [self.nodes[0]]
+        radius = min(
+            self.step_size * 2.5,
+            self.gamma * math.sqrt(math.log(n + 1) / (n + 1)),
+        )
+        radius = max(radius, self.step_size)
+        return [nd for nd in self.nodes if nd.point.distance_to(point) &lt;= radius]
+
+    def plan(self, goal_bias: float = 0.1) -&gt; Optional[List[Point2D]]:
+        for _ in range(self.max_iter):
+            q_rand = self.goal if self.rng.random() &lt; goal_bias else self.sample_free()
+            nearest = self.nearest_neighbor(q_rand)
+            q_new = self.steer(nearest.point, q_rand)
+            if not self.space.is_collision_free_segment(nearest.point, q_new):
+                continue
+
+            near_nodes = self.near_neighbors(q_new)
+            best_parent, min_cost = nearest, nearest.cost + nearest.point.distance_to(q_new)
+            for nb in near_nodes:
+                d = nb.point.distance_to(q_new)
+                if nb.cost + d &lt; min_cost and self.space.is_collision_free_segment(nb.point, q_new):
+                    best_parent, min_cost = nb, nb.cost + d
+
+            new_node = TreeNode(point=q_new, parent=best_parent, cost=min_cost)
+            best_parent.children.append(new_node); self.nodes.append(new_node)
+            for nb in near_nodes:
+                if nb is best_parent: continue
+                d = new_node.point.distance_to(nb.point)
+                if new_node.cost + d &lt; nb.cost and self.space.is_collision_free_segment(q_new, nb.point):
+                    if nb.parent is not None: nb.parent.children.remove(nb)
+                    nb.parent, nb.cost = new_node, new_node.cost + d
+                    new_node.children.append(nb); self._update_child_costs(nb)</code></pre>
+            <div class="stack">
+              <div class="card">
+                <h3>Analytic Collision Primitive</h3>
+                <p style="font-size:0.86rem;">
+                  <code>CircularObstacle.intersects_segment(p1, p2)</code> computes clamped projection parameter
+                  <span class="math">t = clamp(&langle;c &minus; p<sub>1</sub>, p<sub>2</sub> &minus; p<sub>1</sub>&rangle; / &#x2225;p<sub>2</sub> &minus; p<sub>1</sub>&#x2225;<sup>2</sup>, 0, 1)</span>
+                  and tests <span class="math">&#x2225;p<sub>1</sub> + t(p<sub>2</sub> &minus; p<sub>1</sub>) &minus; c&#x2225;<sup>2</sup> &le; r<sup>2</sup></span>, avoiding sampling-discretization tunneling!
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Two-Pass Tree Maintenance</span></div>
+                <ol style="font-size:0.86rem;">
+                  <li><strong>Choose Best Parent:</strong> Scan <span class="math">X<sub>near</sub></span> to attach <span class="math">q<sub>new</sub></span> at minimum feasible cost.</li>
+                  <li><strong>Rewire Neighbors:</strong> Reroute existing <span class="math">nb &isin; X<sub>near</sub></span> through <span class="math">q<sub>new</sub></span> and propagate cost drops via <code>_update_child_costs</code>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the subtle tree bookkeeping invariant: removing nb from old nb.parent.children and calling _update_child_costs(nb) recursively ensures the entire subtree stays cost-consistent after every rewire. Notice also Liang-Barsky handles axis-aligned RectangularObstacle segment intersection without discretization gaps.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: CORE THEOREMS & PROOF INTUITION -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage E &middot; Main Theorem &amp; Proof</span>
+              <h2>Asymptotic Optimality of RRT* (Karaman &amp; Frazzoli 2011)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why <span class="math">r<sub>n</sub> = &Omega;((log n / n)<sup>1/d</sup>)</span> hits every ball along the optimal corridor</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 7.1 (RRT* Almost-Sure Convergence)</span></div>
+                <p>
+                  Let <span class="math">&Cscr;<sub>free</sub> &sub; &#x211D;<sup>d</sup></span> be open and bounded with unit ball volume <span class="math">&zeta;<sub>d</sub></span> and free measure <span class="math">&mu;(&Cscr;<sub>free</sub>)</span>. If RRT* uses rewiring radius
+                </p>
+                <div class="math-block"><span class="math">r<sub>n</sub> &ge; &gamma;* (log n / n)<sup>1/d</sup>, &nbsp; &gamma;* &gt; 2 (1 + 1/d)<sup>1/d</sup> (&mu;(&Cscr;<sub>free</sub>) / &zeta;<sub>d</sub>)<sup>1/d</sup></span></div>
+                <p>
+                  and there exists a path of cost <span class="math">c*</span> approachable by <span class="math">&delta;</span>-clear paths, then <span class="math">P(lim<sub>n&rarr;&infin;</sub> c(&sigma;<sub>n</sub>) = c*) = 1</span>.
+                </p>
+              </div>
+              <div class="card">
+                <h3>Why Fixed Radius or Plain RRT Fails</h3>
+                <p style="font-size:0.88rem;">
+                  In plain RRT, the first path entering a neighborhood permanently traps edges; Karaman &amp; Frazzoli proved RRT converges to a strictly suboptimal cost with probability <span class="math">1</span>! Meanwhile, shrinking <span class="math">r<sub>n</sub></span> slower than <span class="math">(log n / n)<sup>1/d</sup></span> keeps average neighbor degree <span class="math">O(log n)</span> while avoiding disconnected clusters.
+                </p>
+              </div>
+            </div>
+            <div class="proof-box">
+              <div class="box-title"><span>5-Step Proof Architecture</span></div>
+              <ol style="font-size:0.86rem;">
+                <li><strong>Corridor Regularization:</strong> Fix arbitrary <span class="math">&epsilon; &gt; 0</span> and a robustly feasible path <span class="math">&sigma;<sub>&epsilon;</sub></span> of cost <span class="math">&le; (1 + &epsilon;/2) c*</span> and clearance <span class="math">&delta; &gt; 0</span>.</li>
+                <li><strong>Overlapping Ball Cover:</strong> Partition <span class="math">&sigma;<sub>&epsilon;</sub></span> into <span class="math">m<sub>n</sub> = &Theta;((n / log n)<sup>1/d</sup>)</span> balls <span class="math">B<sub>1</sub>, &hellip;, B<sub>m<sub>n</sub></sub></span> of radius <span class="math">&beta; r<sub>n</sub></span> spaced so any two points in <span class="math">B<sub>i</sub></span> and <span class="math">B<sub>i+1</sub></span> lie within distance <span class="math">&le; r<sub>n</sub></span> and clear all obstacles once <span class="math">r<sub>n</sub> &lt; &delta;</span>.</li>
+                <li><strong>Coupon-Collector / Poisson Hit:</strong> The probability an individual ball <span class="math">B<sub>i</sub></span> receives zero uniform samples among <span class="math">n</span> draws is <span class="math">&le; (1 &minus; &zeta;<sub>d</sub> (&beta; r<sub>n</sub>)<sup>d</sup> / &mu;(&Cscr;<sub>free</sub>))<sup>n</sup> &le; n<sup>&minus;c</sup></span> for <span class="math">c &gt; 1 + 1/d</span> because <span class="math">&gamma;*</span> exceeds the critical threshold.</li>
+                <li><strong>Borel-Cantelli Lemma:</strong> Summing <span class="math">m<sub>n</sub> &middot; n<sup>&minus;c</sup></span> over <span class="math">n &ge; 1</span> converges (<span class="math">&sum; n<sup>&minus;1&minus;&alpha;</sup> &lt; &infin;</span>), so almost surely for all large <span class="math">n</span>, <em>every</em> ball contains a tree node!</li>
+                <li><strong>Rewiring Telescopes Geodesic Cost:</strong> Best-parent selection and rewiring enforce <span class="math">cost(v<sub>i+1</sub>) &le; cost(v<sub>i</sub>) + &#x2225;v<sub>i+1</sub> &minus; v<sub>i</sub>&#x2225;</span>, bounding total tree path cost by <span class="math">(1 + O(&beta;)) c(&sigma;<sub>&epsilon;</sub>) &rarr; c*</span>.</li>
+              </ol>
+            </div>
+          </div>
+          <aside class="notes">
+            This proof mirrors percolation and random geometric graph connectivity thresholds: n * Vol(ball of radius r<sub>n</sub>) ~ gamma<sup>d</sup> log n ensures union bound over O(n^(1/d)) balls still decays faster than 1/n so Borel-Cantelli applies!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: CUSTOM INLINE SVG DIAGRAM 2 -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Algorithm Dynamics &middot; Tree Rewiring</span>
+              <h2>Plain RRT Suboptimal Freeze vs. RRT* Geodesic Relaxation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Numerical comparison from Slide 4: cost <span class="math">4.000</span> drops to <span class="math">2.828</span> via one rewire edge</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="diagram-card">
+              <svg viewBox="0 0 920 340" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison between frozen suboptimal RRT tree and rewired RRT-star tree in 2D space">
+                <defs>
+                  <marker id="arrow-rrt-17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-amber)" />
+                  </marker>
+                  <marker id="arrow-star-17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="0" y="0" width="920" height="340" rx="12" fill="var(--svg-bg)" />
+
+                <!-- Left Panel: Standard RRT -->
+                <rect x="24" y="20" width="420" height="300" rx="10" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="234" y="46" text-anchor="middle" fill="var(--accent-amber)" font-size="14" font-weight="700">Standard RRT (Locked Parent Pointers)</text>
+                <circle cx="290" cy="145" r="52" fill="rgba(244,63,94,0.22)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="290" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="600">Obs (5,5)</text>
+
+                <!-- RRT Edges -->
+                <line x1="88" y1="265" x2="188" y2="265" stroke="var(--accent-amber)" stroke-width="2.5" marker-end="url(#arrow-rrt-17)" />
+                <line x1="188" y1="265" x2="188" y2="175" stroke="var(--accent-amber)" stroke-width="2.5" marker-end="url(#arrow-rrt-17)" />
+                <line x1="88" y1="265" x2="156" y2="205" stroke="var(--svg-muted)" stroke-width="1.8" stroke-dasharray="4,4" />
+
+                <circle cx="88" cy="265" r="6" fill="var(--accent-teal)" />
+                <text x="88" y="288" text-anchor="middle" fill="var(--svg-text)" font-size="12">(1,1) c=0</text>
+                <circle cx="188" cy="265" r="5.5" fill="var(--accent-amber)" />
+                <text x="218" y="288" text-anchor="middle" fill="var(--accent-amber)" font-size="12">(3,1) c=2.00</text>
+                <circle cx="188" cy="175" r="5.5" fill="var(--accent-amber)" />
+                <text x="150" y="158" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="700">(3,3) c=4.000</text>
+                <circle cx="156" cy="205" r="5" fill="var(--svg-muted)" />
+                <text x="115" y="198" text-anchor="middle" fill="var(--svg-muted)" font-size="12">(2.5,2.5)</text>
+                <text x="234" y="310" text-anchor="middle" fill="var(--accent-rose)" font-size="12" font-weight="600">Never replaces (3,1) &rarr; (3,3) edge</text>
+
+                <!-- Right Panel: RRT* Rewired -->
+                <rect x="476" y="20" width="420" height="300" rx="10" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="686" y="46" text-anchor="middle" fill="var(--accent-emerald)" font-size="14" font-weight="700">RRT* (Best Parent + Neighborhood Rewire)</text>
+                <circle cx="742" cy="145" r="52" fill="rgba(244,63,94,0.22)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="742" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="600">Obs (5,5)</text>
+
+                <!-- Shrinking radius ball around (2.5,2.5) -->
+                <circle cx="608" cy="205" r="68" fill="rgba(16,185,129,0.08)" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="5,4" />
+                <text x="676" y="220" text-anchor="start" fill="var(--accent-teal)" font-size="12">Rewire radius rₙ</text>
+
+                <!-- Pruned old edge & active shortest path -->
+                <line x1="540" y1="265" x2="640" y2="265" stroke="var(--accent-teal)" stroke-width="2" />
+                <line x1="640" y1="265" x2="640" y2="175" stroke="var(--accent-rose)" stroke-width="1.8" stroke-dasharray="4,5" />
+                <text x="665" y="242" text-anchor="start" fill="var(--accent-rose)" font-size="12">Pruned!</text>
+
+                <line x1="540" y1="265" x2="608" y2="205" stroke="var(--accent-emerald)" stroke-width="3" marker-end="url(#arrow-star-17)" />
+                <line x1="608" y1="205" x2="640" y2="175" stroke="var(--accent-emerald)" stroke-width="3" marker-end="url(#arrow-star-17)" />
+
+                <circle cx="540" cy="265" r="6" fill="var(--accent-teal)" />
+                <text x="540" y="288" text-anchor="middle" fill="var(--svg-text)" font-size="12">(1,1) c=0</text>
+                <circle cx="640" cy="265" r="5" fill="var(--accent-teal)" />
+                <circle cx="608" cy="205" r="6" fill="var(--accent-emerald)" />
+                <text x="556" y="198" text-anchor="middle" fill="var(--accent-emerald)" font-size="12" font-weight="700">2.121</text>
+                <circle cx="640" cy="175" r="6" fill="var(--accent-emerald)" />
+                <text x="640" y="156" text-anchor="middle" fill="var(--accent-emerald)" font-size="12" font-weight="700">(3,3) c=2.828</text>
+                <text x="686" y="310" text-anchor="middle" fill="var(--accent-emerald)" font-size="12" font-weight="600">Cascade updates all children of (3,3)</text>
+              </svg>
+              <div class="diagram-caption">
+                Figure 2: Inside rewiring radius <span class="math">r<sub>n</sub></span> around <span class="math">q<sub>new</sub> = (2.5, 2.5)</span>, RRT* cuts edge <span class="math">(3,1)&rarr;(3,3)</span> and reconnects <span class="math">(1,1)&rarr;(2.5,2.5)&rarr;(3,3)</span>, eliminating zig-zag excess length.
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the dashed pruned edge on the right panel and the rewiring radius circle r<sub>n</sub> around (2.5, 2.5). Emphasize that in high dimensions, kd-trees or ball-trees find near_neighbors in O(log n) average query time before local collision checks dominate.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY DERIVATIONS & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Complexity &amp; Lower Bounds</span>
+              <h2>Exact Algebraic Barriers vs. Sampling Query Costs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Per-iteration cost <span class="math">O(log N &middot; T<sub>col</sub>)</span> scales mildly with samples while avoiding <span class="math">(nd)<sup>O(k)</sup></span> blowup</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm / Paradigm</th>
+                    <th>Completeness</th>
+                    <th>Optimality</th>
+                    <th>Time / Per-Step Complexity</th>
+                    <th>Bottleneck / Trade-off</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Reif / Canny Exact CAD</strong></td>
+                    <td>Exact</td>
+                    <td>Optimal (or exact feasible)</td>
+                    <td><span class="math">(n d)<sup>O(k)</sup></span> (PSPACE-hard in <span class="math">k</span>)</td>
+                    <td>Intractable above <span class="math">k &approx; 4</span> algebraic constraints</td>
+                  </tr>
+                  <tr>
+                    <td><strong>PRM (Probabilistic Roadmap)</strong></td>
+                    <td>Probabilistic</td>
+                    <td>Suboptimal</td>
+                    <td><span class="math">O(N (log N + k<sub>nb</sub> T<sub>col</sub>))</span></td>
+                    <td>Multi-query reuse; fixed <span class="math">k<sub>nb</sub></span> misses optimal limit</td>
+                  </tr>
+                  <tr>
+                    <td><strong>PRM* (Shrinking Radius)</strong></td>
+                    <td>Probabilistic</td>
+                    <td>Asymptotically Optimal</td>
+                    <td><span class="math">O(N log N &middot; T<sub>col</sub>)</span> total</td>
+                    <td>Precomputes dense roadmap across entire free space</td>
+                  </tr>
+                  <tr>
+                    <td><strong>RRT (Single-Query Tree)</strong></td>
+                    <td>Probabilistic</td>
+                    <td>Suboptimal w.p. 1</td>
+                    <td><span class="math">O(log N + T<sub>col</sub>)</span> per step</td>
+                    <td>Voronoi bias explores quickly; permanent bends</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>RRT* (Rewiring Tree)</strong></td>
+                    <td class="cell-optimal">Probabilistic</td>
+                    <td class="cell-optimal">Asymptotically Optimal</td>
+                    <td class="cell-optimal"><span class="math">O(log N &middot; T<sub>col</sub>)</span> per step</td>
+                    <td class="cell-optimal">Balances fast tree growth with <span class="math">&Theta;(log N)</span> local rewires</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Reif (1979) PSPACE-Completeness Barrier</span></div>
+                <p style="font-size:0.88rem;">
+                  Moving an arbitrary articulated polyhedron tree of <span class="math">k</span> links through a 3D maze of obstacles simulates polynomial-space Turing machine transitions via mechanical latches, establishing worst-case PSPACE-hardness in degrees of freedom <span class="math">k</span>.
+                </p>
+              </div>
+              <div class="card">
+                <h3>Where Runtime Actually Goes: <span class="math">T<sub>col</sub></span></h3>
+                <p style="font-size:0.88rem;">
+                  Wait-free spatial nearest-neighbor search (<span class="math">O(log N)</span>) is almost always dominated by local segment collision verification <span class="math">T<sub>col</sub></span> (often 80&ndash;95% of wall-clock time). Lazy-evaluation variants (Lazy RRT* / BIT*) defer collision checks until a candidate vertex improves current best path cost.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Here n is obstacle polynomial complexity, d is polynomial degree, k is C-space dimension (DOFs), N is sample count, and T_col is local edge collision-checking cost. Clarify why RRT* only adds a logarithmic factor O(log N) per iteration over RRT!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: COUNTEREXAMPLES & FAILURE MODES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Counterexamples &amp; Pathologies</span>
+              <h2>Three Failure Modes: Narrow Passages, Non-Holonomy &amp; Momentum</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Where naive uniform Euclidean sampling stalls exponentially or violates physics</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: The Narrow Passage Measure Collapse</span></div>
+                <p style="font-size:0.88rem;">
+                  Suppose two large rooms in <span class="math">&Cscr; = [0,1]<sup>k</sup></span> are connected only by a hypercube tunnel of side <span class="math">&epsilon; = 0.05</span>. Its <span class="math">k</span>-dimensional volume is <span class="math">&epsilon;<sup>k</sup></span>! In <span class="math">k = 6</span> DOFs, expected uniform samples to hit the tunnel once exceed <span class="math">0.05<sup>&minus;6</sup> = 6.4 &times; 10<sup>7</sup></span>!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);font-size:0.87rem;">
+                  <strong>Mitigation:</strong> Gaussian sampling, Bridge Test (midpoint in <span class="math">&Cscr;<sub>free</sub></span> between two colliding samples), or Informed / Workspace-guided sampling.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: Non-Holonomic Sideways Teleportation</span></div>
+                <p style="font-size:0.88rem;">
+                  A car obeys <span class="math">x&#x0307; = v cos &theta;, y&#x0307; = v sin &theta;, &theta;&#x0307; = u</span> (<span class="math">&minus;sin &theta; x&#x0307; + cos &theta; y&#x0307; = 0</span>). Straight-line interpolation in <span class="math">(x, y, &theta;)</span> crabs sideways across tires!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);font-size:0.87rem;">
+                  <strong>Mitigation:</strong> Replace Euclidean <code>steer()</code> with exact Dubins / Reeds-Shepp paths or forward control rollouts.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 3: Kinodynamic Metric Collapse</span></div>
+                <p style="font-size:0.88rem;">
+                  Consider a double integrator <span class="math">x&#x0307; = v, v&#x0307; = u</span> with <span class="math">|u| &le; u<sub>max</sub></span> approaching a wall at high velocity <span class="math">v</span>. Under Euclidean distance on <span class="math">(x, v)</span>, a state just behind the robot has tiny Euclidean separation yet requires enormous braking time and space!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);font-size:0.87rem;">
+                  <strong>Mitigation:</strong> Use true Cost-to-Go / Reachability metrics or Stable Sparse RRT (SST) without requiring an analytic two-point BVP solver.
+                </p>
+              </div>
+              <div class="card">
+                <h3>Non-Euclidean Topology Trap (<span class="math">SO(3)</span> &amp; <span class="math">T<sup>k</sup></span>)</h3>
+                <p style="font-size:0.88rem;">
+                  Wrapping joint angles <span class="math">&minus;&pi;</span> and <span class="math">+&pi;</span> linearly instead of modular shortest angular geodesic sends a robot arm spinning <span class="math">358&deg;</span> backward instead of <span class="math">2&deg;</span> across the seam!
+                </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Narrow Passage Epsilon^k Collapse and Bridge Test Mitigation">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="25" y="24" width="150" height="118" rx="8" fill="rgba(52, 211, 153, 0.10)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <rect x="175" y="68" width="110" height="28" fill="rgba(251, 191, 36, 0.16)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <rect x="285" y="24" width="150" height="118" rx="8" fill="rgba(52, 211, 153, 0.10)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <circle cx="230" cy="52" r="4.5" fill="var(--accent-rose)" />
+                  <circle cx="230" cy="112" r="4.5" fill="var(--accent-rose)" />
+                  <line x1="230" y1="52" x2="230" y2="112" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="3 2" />
+                  <circle cx="230" cy="82" r="5" fill="var(--accent-emerald)" stroke="#ffffff" stroke-width="1.2" />
+                  <text x="100" y="86" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Room A</text>
+                  <text x="360" y="86" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Room B</text>
+                  <text x="230" y="136" text-anchor="middle" fill="var(--accent-amber)" font-size="8.8" font-weight="bold">Bridge Test Midpoint</text>
+                  <rect x="446" y="24" width="76" height="118" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.2" />
+                  <text x="484" y="66" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">Vol = &epsilon;^k</text>
+                  <text x="484" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="8">Uniform:</text>
+                  <text x="484" y="104" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">6.4e7 tries</text>
+                </svg>
+                <div class="diagram-caption">Figure 17.3: Narrow passage volume collapse (&epsilon;^k) resolved by Bridge-Test collision-midpoint sampling.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make the numerical estimate for narrow passages concrete: 0.05<sup>6</sup> = 1.56e-8, meaning tens of millions of samples. That single calculation makes students immediately appreciate why narrow-passage heuristics and informed ellipsoids exist.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: DOCUMENTED INDUSTRIAL APPLICATIONS -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Practice &amp; Engineering Ecosystem</span>
+              <h2>Documented Software Ecosystems &amp; Industrial Use</h2>
+            </div>
+            <span class="slide-KeyTakeaway">From peer-reviewed sampling theory directly into ROS MoveIt and OMPL production stacks</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>OMPL (Open Motion Planning Library)</h3>
+                <p style="font-size:0.88rem;">
+                  Designed by Sucan, Moll &amp; Kavraki (<em>IEEE RAM 2012</em>), OMPL isolates abstract geometric and control-based planners (RRT, RRT*, PRM*, KPIECE, BIT*, EST) from robot kinematics and collision checking, serving as the algorithmic core across academic and commercial robotics.
+                </p>
+              </div>
+              <div class="card">
+                <h3>ROS MoveIt Manipulation Stack</h3>
+                <p style="font-size:0.88rem;">
+                  MoveIt pairs OMPL sampling planners with FCL (Flexible Collision Library) BVH bounding-volume hierarchies and KDL / Pinocchio inverse kinematics to generate collision-free 6&ndash;14 DOF trajectories for warehouse pick-and-place, manufacturing assembly arms, and surgical manipulators.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Engineering Roles &amp; Core Skill Stack</span></div>
+                <ul style="font-size:0.88rem;">
+                  <li><strong>Motion Planning Engineer (Autonomy / AV):</strong> Lattice + continuous kinodynamic trajectory optimization, Dubins/Reeds-Shepp smoothing, real-time replanning under moving obstacles.</li>
+                  <li><strong>Robotics Manipulation Software Engineer:</strong> Rigid-body transforms (<span class="math">SE(3)</span> quaternions), BVH collision pipelines, OMPL/MoveIt plugin tuning, torque-limited B-spline time parameterization.</li>
+                  <li><strong>Key Portfolio Benchmark:</strong> Build a reproducible multi-obstacle 2D/6-DOF arm planner contrasting RRT vs. RRT* path lengths, BVH queries, and obstacle clearance margins.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Keep industrial claims strictly grounded in documented open-source libraries (OMPL, MoveIt, FCL) and Sucan et al. (2012) rather than inventing internal company deployment numbers.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: FRONTIER PREVIEW & PRIMARY LITERATURE -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Research Frontier &amp; Citations</span>
+              <h2>Level 5&ndash;6 Research Questions &amp; Primary Literature</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verified primary monographs &amp; open kinodynamic / neural planning frontiers</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 5&ndash;6 Research Frontiers</span></div>
+                <ul style="font-size:0.86rem;">
+                  <li><strong>BVP-Free Kinodynamic Optimality:</strong> Removing exact two-point boundary-value solvers via Sparse RRT (SST) while bounding worst-case convergence rates under arbitrary Lipschitz dynamics.</li>
+                  <li><strong>Informed Neural Samplers:</strong> Combining learned non-uniform proposal distributions over narrow passages with hard classical rewiring guarantees so probabilistic completeness never breaks.</li>
+                  <li><strong>Certified Multi-Robot Coordination:</strong> Joint <span class="math">m</span>-agent <span class="math">&Cscr;<sub>1</sub> &times; &hellip; &times; &Cscr;<sub>m</sub></span> planning balancing coupled optimal cost against conflict-based decoupling.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Verified Primary Bibliography</h3>
+                <ul style="font-size:0.82rem;line-height:1.45;">
+                  <li>Reif (1979): <em>Complexity of the Mover&rsquo;s Problem and Generalizations</em>, FOCS &middot; <a href="https://doi.org/10.1109/SFCS.1979.10" target="_blank" rel="noopener">doi:10.1109/SFCS.1979.10</a></li>
+                  <li>Canny (1988): <em>The Complexity of Robot Motion Planning</em>, MIT Press &middot; ISBN 9780262031363</li>
+                  <li>Kavraki, &Scaron;vestka, Latombe &amp; Overmars (1996): <em>Probabilistic Roadmaps</em>, IEEE TRA &middot; <a href="https://doi.org/10.1109/70.508439" target="_blank" rel="noopener">doi:10.1109/70.508439</a></li>
+                  <li>LaValle &amp; Kuffner (2001): <em>Randomized Kinodynamic Planning (RRT)</em>, IJRR &middot; <a href="https://doi.org/10.1177/02783640122067453" target="_blank" rel="noopener">doi:10.1177/02783640122067453</a></li>
+                  <li>Karaman &amp; Frazzoli (2011): <em>Sampling-Based Optimal Motion Planning (RRT*)</em>, IJRR &middot; <a href="https://doi.org/10.1177/0278364911406761" target="_blank" rel="noopener">doi:10.1177/0278364911406761</a></li>
+                  <li>&Scedil;ucan, Moll &amp; Kavraki (2012): <em>The Open Motion Planning Library</em>, IEEE RAM &middot; <a href="https://doi.org/10.1109/MRA.2012.2205651" target="_blank" rel="noopener">doi:10.1109/MRA.2012.2205651</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            All six DOIs and ISBNs are verified directly against published IEEE, SAGE IJRR, and MIT Press records. Notice the conceptual unity: Reif establishes the PSPACE hardness baseline, Canny achieves single-exponential exactness, Kavraki and LaValle unlock practical high-DOF sampling, and Karaman-Frazzoli restore asymptotic optimality.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: SELF-ASSESSMENT QUIZ (Q1 & Q2) -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Self-Assessment &middot; Part 1</span>
+              <h2>Checkpoint Quiz: Geometry, Complexity &amp; Rewiring Radius</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Select an option to verify understanding immediately</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Why does exact algebraic decomposition fail for high-DOF robot arms while PRM/RRT succeeds practically?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Even 2D visibility graphs are exact in O(n²) time; the explosion comes from dimension k.">
+                  <span class="opt-letter">A</span> Even 2D planar polygonal motion planning is undecidable without randomness.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Exact planning is PSPACE-hard in dimension k (Reif 1979) and Canny's exact algorithm scales as (nd)^O(k), whereas sampling-based planners probe C_free via fast collision oracles without constructing algebraic boundaries.">
+                  <span class="opt-letter">B</span> Exact motion planning scales single-exponentially <span class="math">(nd)<sup>O(k)</sup></span> (PSPACE-hard in <span class="math">k</span>), whereas sampling avoids explicit <span class="math">&Cscr;<sub>obs</sub></span> boundary construction.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minkowski difference formalizes C_obs conceptually, but rotating articulated arms in Tᵏ still yield high-degree semi-algebraic surfaces.">
+                  <span class="opt-letter">C</span> Minkowski differences only exist for non-convex obstacles in dimension <span class="math">k &le; 3</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Probabilistic roadmaps guarantee probabilistic completeness, not zero collision checks.">
+                  <span class="opt-letter">D</span> RRT never evaluates obstacle collisions during planning.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> In Karaman &amp; Frazzoli (2011), why must RRT* shrink its rewiring radius as <span class="math">r<sub>n</sub> &ge; &gamma;* (log n / n)<sup>1/d</sup></span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Shrinking proportional to (log n / n)^(1/d) with gamma* above the percolation threshold ensures O(log n) neighbors per step while Borel-Cantelli hits every ball along an optimal delta-clear corridor almost surely.">
+                  <span class="opt-letter">A</span> It maintains <span class="math">&Theta;(log n)</span> expected neighbors per step while ensuring every ball covering the optimal corridor gets sampled almost surely.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. A constant radius r keeps O(n) neighbors per vertex, blowing total runtime up to Omega(n²).">
+                  <span class="opt-letter">B</span> A constant radius <span class="math">r = 1</span> causes RRT* to lose probabilistic completeness.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. O((1/n)^(1/d)) has bounded O(1) expected neighbors, which breaks connectivity percolation along the corridor.">
+                  <span class="opt-letter">C</span> Even faster decay <span class="math">r<sub>n</sub> = (1/n)<sup>1/d</sup></span> gives stronger asymptotic optimality.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Step-size eta alone without parent rewiring leaves RRT suboptimal with probability 1.">
+                  <span class="opt-letter">D</span> Without shrinking <span class="math">r<sub>n</sub></span>, the steering function becomes non-holonomic.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Check the subtlety in Q2 Option C: removing the log(n) factor reduces expected degree to O(1), causing random geometric graph percolation failure along the corridor.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: SELF-ASSESSMENT QUIZ (Q3 & Q4) -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Self-Assessment &middot; Part 2</span>
+              <h2>Checkpoint Quiz: Worked Trace &amp; Failure Modes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Diagnosing rewiring shortcuts, narrow passages &amp; differential constraints</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> In our 2D worked trace (<span class="math">q<sub>start</sub>=(1,1)</span>, existing node <span class="math">(3,3)</span> via <span class="math">(3,1)</span> at cost <span class="math">4.0</span>), what happens when <span class="math">(2.5, 2.5)</span> is added within rewiring radius?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. RRT* explicitly checks whether routing neighbors through the newly inserted node lowers their cost.">
+                  <span class="opt-letter">A</span> <span class="math">(2.5, 2.5)</span> connects to <span class="math">(3,3)</span> only as a child of <span class="math">(3,3)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. sqrt(1.5² + 1.5²) + sqrt(0.5² + 0.5²) = 2.121 + 0.707 = 2.828, strictly less than 4.000.">
+                  <span class="opt-letter">B</span> Rewiring is rejected because <span class="math">2.121 + 0.707 &gt; 4.000</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Connecting (1,1) -> (2.5,2.5) -> (3,3) lowers (3,3)'s cost from 4.000 to ~2.828, so RRT* rewires (3,3)'s parent pointer and cascades the -1.172 savings to all descendants.">
+                  <span class="opt-letter">C</span> RRT* detaches <span class="math">(3,3)</span> from <span class="math">(3,1)</span>, sets <span class="math">(2.5,2.5)</span> as parent (cost <span class="math">2.828</span>), and updates descendants.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The segment from (1,1) to (2.5,2.5) and (2.5,2.5) to (3,3) stays well outside radius r=2 around (5,5).">
+                  <span class="opt-letter">D</span> Rewiring fails collision check against the circle centered at <span class="math">(5,5)</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q4:</strong> Which pathology breaks straight-line Euclidean interpolation inside <code>steer(q_near, q_rand)</code> even in completely obstacle-free space?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Narrow passages reduce sampling efficiency, not straight-line feasibility in obstacle-free space.">
+                  <span class="opt-letter">A</span> High-dimensional narrow-passage volume collapse <span class="math">O(&epsilon;<sup>k</sup>)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Non-holonomic Pfaffian velocity constraints (like zero lateral wheel slip on a Dubins car) render sideways Euclidean chords physically impossible, requiring exact BVP or Dubins/Reeds-Shepp steering.">
+                  <span class="opt-letter">B</span> Non-holonomic velocity constraints <span class="math">&omega;(q)<sup>T</sup> q&#x0307; = 0</span> forbidding sideways slip.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Circular obstacles do not exist in obstacle-free space.">
+                  <span class="opt-letter">C</span> Liang-Barsky bounding-box intersection tests.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Updating child costs only propagates tree cost changes after rewiring.">
+                  <span class="opt-letter">D</span> Recursive propagation inside <code>_update_child_costs</code>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review Q3 and Q4: students should connect concrete numerical edge rewiring in 2D with why physical differential constraints force us out of Euclidean chords in Sub-Branch 17.3.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: MASTERY SUMMARY & WORKSPACE POINTERS -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mastery Summary &amp; Pathways</span>
+              <h2>Summary, Workspace Pointers &amp; Connected Branches</h2>
+            </div>
+            <span class="slide-KeyTakeaway">From geometric intuition to verified RRT* implementation and Level 0&ndash;6 exercises</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Core Takeaways Acquired</span></div>
+                <ul>
+                  <li><strong>Configuration Manifolds:</strong> Minkowski difference <span class="math">&Cscr;<sub>obs</sub> = B &oplus; (&minus;A)</span> reduces articulated motion to point navigation on <span class="math">SE(3)</span> or <span class="math">&Cscr;<sub>free</sub></span>.</li>
+                  <li><strong>Hardness vs. Sampling:</strong> Reif (1979) PSPACE-hardness motivates PRM/RRT sampling via fast collision oracles.</li>
+                  <li><strong>RRT* Rewiring:</strong> Shrinking <span class="math">r<sub>n</sub> &ge; &gamma;* (log n / n)<sup>1/d</sup></span> guarantees almost-sure geodesic convergence via Borel-Cantelli.</li>
+                  <li><strong>Physical Realism:</strong> Narrow passages, <span class="math">SO(3)</span> seams, non-holonomy, and momentum demand problem-aware metrics and BVP steering.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace &amp; Verification Files</h3>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/README.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/robotics_motion_planning.py</code></li>
+                  <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/exercises/</code></li>
+                  <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.17-algorithmic-robotics-and-motion-planning.md</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Recommended Multiverse Next Steps</h3>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Stage 02 <code>02.08</code> (Computational Geometry):</strong> Voronoi diagrams, Delaunay triangulations, and persistent homology of free space.</li>
+                  <li><strong>Branch 19 (Operations Research):</strong> Trajectory optimization as sequential quadratic / convex programming.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Run python3 03-beyond-tda/branches/17-algorithmic-robotics-and-motion-planning/robotics_motion_planning.py to benchmark RRT vs RRT* path length convergence around circular and rectangular obstacles, then attempt the Level 5-6 double-integrator metric exercise!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

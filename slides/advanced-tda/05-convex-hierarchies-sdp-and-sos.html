@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 05: Convex Hierarchies (SDP &amp; SoS) — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage II · Advanced TDA · 02.1</span>
+        <span class="deck-title-bar">Lecture 05: Convex Hierarchies — Semidefinite Programming &amp; Sum-of-Squares</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage II · Advanced TDA · Convex Hierarchies</span>
+          <h1>Semidefinite Programming &amp; The Sum-of-Squares Hierarchy</h1>
+          <p class="lecture-subtitle">
+            Transcending polyhedral linear relaxations: Positive Semidefinite spectrahedra, Gram vector embeddings, Goemans-Williamson's 0.87856 Max-Cut rounding, Lov&aacute;sz &vartheta;(G) sandwich theorem, and degree-d Lasserre/SoS pseudo-expectations.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>LP Failure &rarr; Spectrahedra</h4>
+              <p>Why Max-Cut LP stalls at 0.5 and how S<sub>+</sub><sup>n</sup> encodes global Euclidean angles &langle;v<sub>i</sub>, v<sub>j</sub>&rangle;.</p>
+            </div>
+            <div class="meta-card">
+              <h4>GW Rounding &amp; &vartheta;(G)</h4>
+              <p>Random hyperplane geometry achieving &alpha;<sub>GW</sub> &approx; 0.87856 and Lov&aacute;sz's exact perfect-graph bound.</p>
+            </div>
+            <div class="meta-card">
+              <h4>SoS / Lasserre &amp; UGC</h4>
+              <p>Degree-d moment matrices, polynomial positivity proofs, UGC optimality, and Planted Clique lower bounds.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Dedicated Stage II lecture corresponding to `02-advanced-tda/convex-hierarchies-sdp-and-sos/`.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: WHY LP FAILS ON MAX-CUT & INDEPENDENT SET (SVG #1) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Limits of Polyhedra</span>
+              <h2>Why Polyhedral LP Relaxations Stall at Factor 1/2</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Triangle inequalities only see triples; SDP sees global Euclidean angles</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Max-Cut Metric LP Integrality Gap = 2</span></div>
+                <p style="font-size:0.79rem;line-height:1.38;margin-bottom:0.25rem;">
+                  Even with triangle inequalities d<sub>uv</sub> &le; d<sub>uw</sub> + d<sub>wv</sub> and d<sub>uv</sub>+d<sub>uw</sub>+d<sub>wv</sub> &le; 2, setting <strong>d<sub>uv</sub> = 1/2</strong> everywhere satisfies all constraints with LP value |E|/2 (or |E| on sparse odd cycles), giving no advantage over random coin flips!
+                </p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>Lifting Scalars to Unit Vectors</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Replace x<sub>i</sub> &isin; {&minus;1, +1} with unit vectors <strong>v<sub>i</sub> &isin; S<sup>n&minus;1</sup></strong> (&Vert;v<sub>i</sub>&Vert;=1) so matrix X<sub>ij</sub> = &langle;v<sub>i</sub>, v<sub>j</sub>&rangle; is symmetric Positive Semidefinite (X &succeq; 0, diag(X)=<strong>1</strong>)!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="LP Polytope vs Smooth Spectrahedral Cone Lifting Vectors">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="135" y="28" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">Polyhedral LP (Corner Cuts)</text>
+                <polygon points="135,54 222,126 175,204 95,204 48,126" fill="rgba(244,63,94,0.10)" stroke="var(--accent-rose)" stroke-width="1.8" />
+                <circle cx="135" cy="134" r="22" fill="rgba(244,63,94,0.18)" stroke="var(--accent-rose)" stroke-dasharray="3,2" />
+                <text x="135" y="138" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">d_uv = 1/2</text>
+                <text x="135" y="230" text-anchor="middle" fill="var(--svg-text)" font-size="9">Local facets miss global geometry</text>
+
+                <line x1="270" y1="24" x2="270" y2="240" stroke="var(--border-subtle)" stroke-dasharray="3,3" />
+                <text x="405" y="28" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">SDP Spectrahedron X &succeq; 0</text>
+                <ellipse cx="405" cy="132" rx="88" ry="68" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <line x1="405" y1="132" x2="342" y2="96" stroke="var(--accent-primary)" stroke-width="2.2" />
+                <line x1="405" y1="132" x2="472" y2="160" stroke="var(--accent-amber)" stroke-width="2.2" />
+                <circle cx="405" cy="132" r="4" fill="var(--svg-text)" />
+                <text x="336" y="88" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">v_u</text>
+                <text x="478" y="154" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">v_v</text>
+                <text x="405" y="114" text-anchor="middle" fill="var(--accent-teal)" font-size="9">&theta;_uv &le; &pi;</text>
+                <text x="405" y="230" text-anchor="middle" fill="var(--accent-emerald)" font-size="9">Max-Cut pushes &langle;v_u, v_v&rangle; &rarr; -1!</text>
+              </svg>
+              <div class="diagram-caption">Figure 05.1: Smooth PSD constraints replace flat polyhedral facets with global Euclidean angle constraints.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice on C<sub>5</sub> (the 5-cycle), Max-Cut is 4, LP says 5, whereas SDP arranges the 5 unit vectors as a pentagram at angle 4pi/5!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: PRIMAL-DUAL SDP & SLATER'S CONDITION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Convex Duality</span>
+              <h2>Primal &amp; Dual Semidefinite Programs and Weak Duality Proof</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Slater strict feasibility (X &succ; 0) guarantees zero duality gap</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="theorem-box">
+              <div class="box-title"><span>Primal-Dual SDP Pair</span></div>
+              <div class="math-block" style="font-size:0.81rem;">
+                (P): sup &langle;C, X&rangle; s.t. &langle;A<sub>i</sub>, X&rangle; = b<sub>i</sub>, X &succeq; 0
+              </div>
+              <div class="math-block" style="font-size:0.81rem;">
+                (D): inf b<sup>T</sup>y s.t. S = &Sigma;<sub>i</sub> y<sub>i</sub> A<sub>i</sub> &minus; C &succeq; 0
+              </div>
+              <p style="font-size:0.78rem;margin:0;">
+                Ellipsoid and Interior-Point Methods solve SDPs to &epsilon;-accuracy in <strong>polynomial time</strong> O(n<sup>3.5</sup> log(1/&epsilon;)).
+              </p>
+            </div>
+            <div class="proof-box">
+              <div class="box-title"><span>Proof of SDP Weak Duality</span></div>
+              <p style="font-size:0.78rem;line-height:1.4;margin-bottom:0.25rem;">
+                b<sup>T</sup>y &minus; &langle;C, X&rangle; = &Sigma; y<sub>i</sub>&langle;A<sub>i</sub>, X&rangle; &minus; &langle;C, X&rangle; = &langle;S, X&rangle; = Tr(SX).
+              </p>
+              <p style="font-size:0.78rem;line-height:1.4;margin:0;">
+                Spectral decompose X = &Sigma; &lambda;<sub>j</sub> u<sub>j</sub> u<sub>j</sub><sup>T</sup> with &lambda;<sub>j</sub> &ge; 0. Then Tr(SX) = &Sigma; &lambda;<sub>j</sub> (u<sub>j</sub><sup>T</sup> S u<sub>j</sub>) &ge; 0 since S &succeq; 0! Thus &langle;C, X&rangle; &le; b<sup>T</sup>y always. &blacksquare;
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Caution: unlike LPs, SDPs without Slater's condition can exhibit a positive duality gap or unattained optima! Always check strict feasibility X &succ; 0 (e.g. X = I for Max-Cut).
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: GOEMANS-WILLIAMSON MAX-CUT SDP & ROUNDING (SVG #2) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Landmark 0.87856 Rounding</span>
+              <h2>Goemans-Williamson (1995): Random Hyperplane Rounding</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Cut probability &theta;/&pi; beats algebraic weight (1 &minus; cos &theta;)/2 by factor &ge; 0.87856!</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>GW Geometric Proof</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  For non-negative weights <span class="math">w<sub>uv</sub> &ge; 0</span>, solve SDP: max &Sigma;<sub>(u,v)</sub> w<sub>uv</sub>(1 &minus; &langle;v<sub>u</sub>, v<sub>v</sub>&rangle;)/2 s.t. &Vert;v<sub>u</sub>&Vert;<sup>2</sup> = 1. Sample standard Gaussian <strong>r ~ N(0, I)</strong> and output S = {u : &langle;v<sub>u</sub>, r&rangle; &ge; 0}.
+                </p>
+                <div class="math-block" style="font-size:0.82rem;">
+                  Pr[sgn(&langle;v<sub>u</sub>, r&rangle;) &ne; sgn(&langle;v<sub>v</sub>, r&rangle;)] = &theta;<sub>uv</sub> / &pi;
+                </div>
+                <p style="font-size:0.78rem;margin:0;">
+                  By linearity of expectation, E[Cut] / OPT<sub>SDP</sub> &ge; min<sub>0&lt;&theta;&le;&pi;</sub> [(&theta;/&pi;) / ((1&minus;cos &theta;)/2)] &approx; <strong>0.878567</strong>! &blacksquare;
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Goemans Williamson Random Hyperplane Cut Geometry">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="155" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">2D Projection of Unit Vectors</text>
+                <circle cx="155" cy="135" r="78" fill="rgba(96,165,250,0.06)" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="155" y1="135" x2="225" y2="100" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <line x1="155" y1="135" x2="96" y2="184" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <line x1="65" y1="78" x2="245" y2="192" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="5,3" />
+                <text x="234" y="96" fill="var(--accent-emerald)" font-size="10" font-weight="bold">v_u (+1)</text>
+                <text x="80" y="198" fill="var(--accent-amber)" font-size="10" font-weight="bold">v_v (-1)</text>
+                <text x="242" y="206" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Hyperplane r&perp;</text>
+                <text x="155" y="122" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">&theta;_uv</text>
+
+                <rect x="295" y="42" width="222" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="406" y="68" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">GW Ratio Curve</text>
+                <text x="406" y="98" text-anchor="middle" fill="var(--svg-text)" font-size="9">&bull; &theta; = &pi;: cut prob = 1.000</text>
+                <text x="406" y="120" text-anchor="middle" fill="var(--svg-text)" font-size="9">&bull; &theta; = 2&pi;/3: prob=2/3 vs 3/4 = 0.889</text>
+                <text x="406" y="146" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">&bull; Min at &theta; &approx; 2.331 rad (133.5&deg;):</text>
+                <text x="406" y="168" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">&alpha;_GW = 0.878567...</text>
+                <text x="406" y="204" text-anchor="middle" fill="var(--accent-teal)" font-size="8.8">Optimal assuming UGC (Khot+ 2007)!</text>
+              </svg>
+              <div class="diagram-caption">Figure 05.2: Rotational invariance of Gaussian vectors ensures separation probability depends solely on angle &theta;_uv.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Even the 5-cycle C<sub>5</sub> matches the GW tightness ratio closely: SDP places adjacent vertices at 144 deg (4pi/5), giving exact SDP gap!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: LOVASZ THETA SANDWICH THEOREM (SVG #3) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Spectral Graph Capacity</span>
+              <h2>Lov&aacute;sz &vartheta;(G) Sandwich Theorem: Tractable Between Two NP-Hard Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">&alpha;(G) &le; &vartheta;(G) &le; &chi;(G&#x0304;) puts an exact polynomial SDP between two NP-hard invariants!</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Orthonormal Representations &amp; &vartheta;(G)</span></div>
+                <div class="math-block" style="font-size:0.83rem;">
+                  &alpha;(G) &le; &vartheta;(G) &le; &chi;(G&#x0304;) &nbsp;|&nbsp; &omega;(G) &le; &vartheta;(G&#x0304;) &le; &chi;(G)
+                </div>
+                <p style="font-size:0.78rem;line-height:1.38;margin:0;">
+                  An orthonormal representation maps non-adjacent vertices to orthogonal vectors (&langle;u<sub>i</sub>, u<sub>j</sub>&rangle; = 0 for ij &notin; E). Minimizing max<sub>i</sub> 1/&langle;c, u<sub>i</sub>&rangle;<sup>2</sup> over unit handle c gives an SDP solvable in polynomial time! On C<sub>5</sub>: &alpha;(C<sub>5</sub>) = 2 &lt; <strong>&vartheta;(C<sub>5</sub>) = &radic;5 &approx; 2.236</strong> &lt; &chi;(C&#x0304;<sub>5</sub>) = 3!
+                </p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Perfect Graphs Breakthrough</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  For any <strong>perfect graph</strong> (&omega;(H)=&chi;(H)), &alpha;(G) = &vartheta;(G) = &chi;(G&#x0304;), giving the ONLY known polynomial-time algorithm for Max Independent Set &amp; Chromatic Number on perfect graphs (GLS 1981)!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Lovasz Umbrella Orthonormal Representation on C5">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Lov&aacute;sz Umbrella on C&#x2085;: &vartheta;(C&#x2085;) = &radic;5 (Shannon Capacity!)</text>
+
+                <ellipse cx="170" cy="148" rx="108" ry="38" fill="rgba(20,184,166,0.10)" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4,2" />
+                <line x1="170" y1="60" x2="170" y2="215" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="170" y="52" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Handle c (cone axis)</text>
+
+                <line x1="170" y1="215" x2="82" y2="146" stroke="var(--accent-primary)" stroke-width="2" />
+                <line x1="170" y1="215" x2="132" y2="118" stroke="var(--accent-primary)" stroke-width="2" />
+                <line x1="170" y1="215" x2="215" y2="118" stroke="var(--accent-primary)" stroke-width="2" />
+                <line x1="170" y1="215" x2="258" y2="146" stroke="var(--accent-primary)" stroke-width="2" />
+                <line x1="170" y1="215" x2="170" y2="178" stroke="var(--accent-primary)" stroke-width="2" />
+                <circle cx="82" cy="146" r="5" fill="var(--accent-emerald)" />
+                <circle cx="132" cy="118" r="5" fill="var(--accent-emerald)" />
+                <circle cx="215" cy="118" r="5" fill="var(--accent-emerald)" />
+                <circle cx="258" cy="146" r="5" fill="var(--accent-emerald)" />
+                <circle cx="170" cy="178" r="5" fill="var(--accent-emerald)" />
+
+                <rect x="305" y="66" width="212" height="156" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="411" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">Sandwich Theorem</text>
+                <text x="411" y="118" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5">&alpha;(G) (NP-hard)</text>
+                <text x="411" y="138" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">&le;</text>
+                <text x="411" y="158" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">&vartheta;(G) (Poly-Time SDP!)</text>
+                <text x="411" y="178" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">&le;</text>
+                <text x="411" y="198" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5">&chi;(G&#x0304;) (NP-hard)</text>
+              </svg>
+              <div class="diagram-caption">Figure 05.3: Opening the 5-rib umbrella until non-adjacent ribs are orthogonal pins cos&sup2;&theta; = 1/&radic;5, resolving Shannon capacity &Theta;(C&#x2085;)=&radic;5.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Lovasz 1979 famously resolved Shannon's 23-year-old zero-error capacity problem for the pentagon channel C<sub>5</sub> via this 3D umbrella!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SUM-OF-SQUARES (LASSERRE) HIERARCHY & PSEUDO-EXPECTATIONS (SVG #4) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Higher-Degree Convex Hierarchies</span>
+              <h2>Degree-d Sum-of-Squares (SoS): Pseudo-Expectations &amp; Moment Matrices</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Level-d SoS matches n<sup>O(d)</sup> runtime with stronger non-negativity certificates</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Pseudo-Expectations E&#x0303; &amp; Moment Matrix</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  A <strong>degree-d pseudo-expectation</strong> E&#x0303; maps polynomials deg &le; d to &reals; satisfying:
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>Linearity &amp; Unit:</strong> E&#x0303;[1] = 1, E&#x0303;[a p + b q] = a E&#x0303;[p] + b E&#x0303;[q].</li>
+                  <li>&bull; <strong>SoS Positivity:</strong> E&#x0303;[p(x)<sup>2</sup>] &ge; 0 for all deg(p) &le; d/2! Equivalently, the O(n<sup>d/2</sup>)&times;O(n<sup>d/2</sup>) moment matrix <strong>M<sub>S,T</sub> = E&#x0303;[x<sup>S</sup> x<sup>T</sup>] &succeq; 0</strong>!</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Primal-Dual Positivstellensatz</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Dual to E&#x0303; is an explicit algebraic proof f(x) = &Sigma;<sub>i</sub> s<sub>i</sub>(x)<sup>2</sup> + &Sigma;<sub>j</sub> &sigma;<sub>j</sub>(x)<sup>2</sup> g<sub>j</sub>(x) certifying non-negativity in n<sup>O(d)</sup> time!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Hierarchy of Convex Relaxations LP to SDP to SoS Degree n">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Convex Relaxation Hierarchy: Tightness vs Runtime n^O(d)</text>
+
+                <rect x="44" y="54" width="452" height="178" rx="14" fill="rgba(244,63,94,0.08)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                <text x="270" y="74" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Basic LP (Level 0, poly(n)): Large Gaps (Max-Cut 1/2)</text>
+
+                <rect x="82" y="88" width="376" height="132" rx="12" fill="rgba(245,158,11,0.10)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                <text x="270" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Degree-2 SoS = Standard SDP (GW 0.87856, &vartheta;(G))</text>
+
+                <rect x="122" y="122" width="296" height="86" rx="10" fill="rgba(20,184,166,0.12)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="270" y="142" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Degree-d SoS (n^O(d)): Subexponential / Arora-Barak-Steurer</text>
+
+                <rect x="164" y="156" width="212" height="40" rx="8" fill="rgba(16,185,129,0.20)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="270" y="180" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Degree-2n SoS = Exact Integral Hull!</text>
+              </svg>
+              <div class="diagram-caption">Figure 05.4: Higher SoS degrees monotonically tighten feasible sets toward the exact integer convex hull.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight Barak-Raghavendra-Steurer / Arora-Barak-Steurer: degree n^epsilon SoS solves Unique Games in subexponential time, and degree-4 SoS resolves many planted statistical estimation tasks!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: UGC OPTIMALITY & PLANTED CLIQUE BARRIER (SVG #5) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Hardness &amp; SoS Lower Bounds</span>
+              <h2>Unique Games Conjecture &amp; Barak et al. Planted Clique Lower Bound</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Assuming UGC, NO polynomial algorithm beats 0.87856 — not even degree-O(1) SoS!</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>KKMO (2007): UGC &rArr; GW Optimality</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin:0;">
+                  Khot, Kindler, Mossel &amp; O'Donnell proved via Majority Is Stablest that beating <strong>&alpha;<sub>GW</sub> &minus; &epsilon;</strong> on Max-Cut is UG-hard! Raghavendra (STOC 2008) generalized this: for EVERY constraint satisfaction problem (CSP), the optimal poly-time approximation equals the basic SDP integrality gap (assuming UGC)!
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Pseudo-Calibration &amp; Planted Clique</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  In G(n, 1/2), true clique size is ~2 log<sub>2</sub> n. Barak et al. (FOCS 2016) proved degree-d SoS falsely believes a clique of size <strong>k &le; n<sup>1/2 &minus; O(d/log n)</sup></strong> exists via pseudo-calibrated moment matrices!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Planted Clique Regimes and SoS Pseudocalibration Barrier">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Planted Clique Recovery Thresholds in G(n, 1/2)</text>
+
+                <line x1="48" y1="128" x2="492" y2="128" stroke="var(--svg-edge)" stroke-width="3" />
+                <rect x="48" y="88" width="120" height="32" rx="6" fill="rgba(244,63,94,0.16)" stroke="var(--accent-rose)" />
+                <text x="108" y="108" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">k &lt; 2 log&#x2082; n (Impossible)</text>
+
+                <rect x="176" y="88" width="154" height="32" rx="6" fill="rgba(245,158,11,0.16)" stroke="var(--accent-amber)" />
+                <text x="253" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Hard / SoS Blind Spot</text>
+
+                <rect x="338" y="88" width="154" height="32" rx="6" fill="rgba(16,185,129,0.18)" stroke="var(--accent-emerald)" />
+                <text x="415" y="108" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">k = &Omega;(&radic;n) Spectral Poly</text>
+
+                <circle cx="172" cy="128" r="6" fill="var(--accent-rose)" />
+                <text x="172" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="9">2 log&#x2082; n</text>
+                <circle cx="334" cy="128" r="6" fill="var(--accent-emerald)" />
+                <text x="334" y="152" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">&radic;n (Alon-Krivelevich-Sudakov)</text>
+
+                <rect x="64" y="176" width="412" height="58" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                <text x="270" y="198" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Barak et al. (2016): Degree-d SoS cannot rule out k &le; n^(1/2 - c)</text>
+                <text x="270" y="218" text-anchor="middle" fill="var(--svg-text)" font-size="9">Evidence that the &radic;n statistical-to-computational gap is fundamental</text>
+              </svg>
+              <div class="diagram-caption">Figure 05.5: SoS lower bounds explain why spectral methods stall cleanly at the &radic;n barrier in random graphs.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the contrast: Information-theoretically a planted clique is detectable down to 2 log_2 n, yet ALL known polynomial algorithms stall at sqrt(n)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: WORKED NUMERIC TRACE — C_3 AND C_5 MAX-CUT SDP -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Worked Numerical Example</span>
+              <h2>Exact SDP Optima vs. LP on Triangle K&#x2083; &amp; Pentagon C&#x2085;</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Vector SDP closes much of the K&#x2083; and C&#x2085; integrality gap cleanly</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Triangle K&#x2083; (OPT_cut = 2)</span></div>
+              <ul class="clean-list" style="font-size:0.78rem;line-height:1.4;margin:0;">
+                <li>&bull; <strong>LP value:</strong> Naive Edge LP (without triangle cuts) sets <span class="math">d<sub>e</sub> = 1 &rArr; LP = 3</span>; Metric LP (with <span class="math">d<sub>12</sub> + d<sub>23</sub> + d<sub>13</sub> &le; 2</span>) achieves <span class="math">LP = 2 = OPT<sub>cut</sub></span> at <span class="math">d<sub>e</sub> = 2/3</span>.</li>
+                <li>&bull; <strong>SDP vectors:</strong> Place 3 unit vectors 120&deg; apart (&langle;v<sub>i</sub>, v<sub>j</sub>&rangle; = &minus;1/2). Each edge gets (1&minus;(&minus;1/2))/2 = 3/4 &rArr; <strong>SDP = 9/4 = 2.25</strong>!</li>
+                <li>&bull; <strong>GW random hyperplane:</strong> Every hyperplane cuts 2 of 3 edges &rArr; E[Cut] = 2 (ratio 2 / 2.25 = 8/9 &approx; <strong>0.8889 &ge; 0.87856</strong>!).</li>
+              </ul>
+            </div>
+            <div class="theorem-box">
+              <div class="box-title"><span>Pentagon C&#x2085; (OPT_cut = 4)</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                Place adjacent vectors at angle <strong>4&pi;/5 = 144&deg;</strong> (&langle;v<sub>i</sub>, v<sub>i+1</sub>&rangle; = cos(144&deg;) &approx; &minus;0.8090). SDP objective = 5 &middot; (1 + 0.809)/2 &approx; <strong>4.5225</strong>. GW expected cut = 5 &middot; (4/5) = 4, ratio 4 / 4.5225 &approx; <strong>0.8845</strong>!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walking through exact coordinates on K<sub>3</sub> and C<sub>5</sub> demystifies how vectors embed into the unit sphere.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: SDP vs LP vs SoS COMPARISON TABLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity &amp; Power</span>
+              <h2>Comparing Convex Relaxation Families</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Stronger cones resolve quadratic/polynomial obstructions at higher solver cost</span>
+          </div>
+          <div class="slide-body">
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.77rem;">
+                <thead><tr><th>Relaxation</th><th>Variables / Matrix</th><th>Max-Cut Ratio</th><th>Runtime</th><th>Key Strength</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Basic LP</strong></td><td>O(n + m) scalars</td><td>0.500</td><td>Nearly-linear / Poly</td><td>Fast, LP duality, integer on bipartite/TU</td></tr>
+                  <tr><td><strong>Basic SDP (GW)</strong></td><td>n&times;n matrix X &succeq; 0</td><td><strong>0.87856</strong></td><td>Poly (IPM / Ellipsoid)</td><td>Captures angles, Lov&aacute;sz &vartheta;(G)</td></tr>
+                  <tr><td><strong>SoS Degree-d</strong></td><td>O(n<sup>d/2</sup>)&times;O(n<sup>d/2</sup>) moment</td><td>&ge; 0.87856 (UGC tight)</td><td>n<sup>O(d)</sup></td><td>Generalizes LP + SDP; subexponential UG</td></tr>
+                  <tr><td><strong>SoS Degree-2n</strong></td><td>2<sup>n</sup> moment matrix</td><td>1.000 (Exact)</td><td>Exponential</td><td>Recovers exact integral polytope P<sub>I</sub></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Note that even degree-2 SoS strictly dominates basic LPs on non-bipartite quadratic constraints!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON LABORATORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Goemans-Williamson Hyperplane Rounder</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Pure-Python dot-product hyperplane rounding on exact C&#x2085; SDP vectors</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>import math, random
+
+def gw_round_vectors(vectors: list[list[float]], edges: list[tuple[int, int]],
+                     trials: int = 200, seed: int = 42) -&gt; int:
+    rng = random.Random(seed)
+    dim = len(vectors[0])
+    best_cut = 0
+    for _ in range(trials):
+        r = [rng.gauss(0.0, 1.0) for _ in range(dim)]
+        side = [sum(v[k] * r[k] for k in range(dim)) &gt;= 0.0 for v in vectors]
+        cut = sum(1 for u, v in edges if side[u] != side[v])
+        best_cut = max(best_cut, cut)
+    return best_cut
+
+# Optimal C_5 SDP embedding: adjacent vertices placed 144 deg apart
+c5_vecs = [[math.cos(4 * math.pi * i / 5), math.sin(4 * math.pi * i / 5)]
+           for i in range(5)]
+c5_edges = [(i, (i + 1) % 5) for i in range(5)]
+sdp_val = sum((1.0 - sum(c5_vecs[u][k]*c5_vecs[v][k] for k in (0,1))) / 2.0
+              for u, v in c5_edges)
+cut = gw_round_vectors(c5_vecs, c5_edges)
+assert abs(sdp_val - 4.522542) &lt; 1e-4 and cut == 4
+print(f"C_5 SDP={sdp_val:.4f}, GW best cut={cut}, ratio={cut/sdp_val:.4f}")</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  On C<sub>5</sub>, the exact SDP objective evaluates to <code>4.5225</code> while GW hyperplane rounding immediately discovers the optimal integer cut <code>4</code> (ratio <code>0.8845 &gt; 0.87856</code>).
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>02-advanced-tda/convex-hierarchies-sdp-and-sos/python/sdp_rounding.py</code>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why Gaussian vectors `rng.gauss(0, 1)` give an exact uniform direction on the unit sphere without needing normalization!
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: SDP &amp; SoS</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Validate mastery of Gram matrices, GW rounding, and Lov&aacute;sz &vartheta;(G)</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> What is the geometric role of requiring matrix X &succeq; 0 in the Max-Cut SDP?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By the Spectral Theorem, X >= 0 (PSD) iff X is the Gram matrix of Euclidean vectors v_1..v_n with X_ij = <v_i, v_j>.">
+                  <span class="opt-letter">A</span> It forces X<sub>ij</sub> = &langle;v<sub>i</sub>, v<sub>j</sub>&rangle; for valid Euclidean vectors
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. An SDP relaxation allows fractional/vector solutions, not integer entries.">
+                  <span class="opt-letter">B</span> It forces all entries X<sub>ij</sub> to be integers &plusmn;1
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. X >= 0 means eigenvalues >= 0, not matrix entries >= 0 (Max-Cut desires negative inner products!).">
+                  <span class="opt-letter">C</span> It enforces every matrix entry X<sub>ij</sub> &ge; 0
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. X is generally full-rank until rounded.">
+                  <span class="opt-letter">D</span> It forces rank(X) = 1 directly
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> Why does Lov&aacute;sz's &vartheta;(G) solve Max Independent Set on Perfect Graphs in polynomial time?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Perfect graphs can contain arbitrarily large cliques and cycles (except odd holes/antiholes).">
+                  <span class="opt-letter">A</span> Perfect graphs have bounded treewidth
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By the Sandwich Theorem alpha(G) <= theta(G) <= chi(G_bar); on perfect graphs alpha(G) = chi(G_bar) collapses the sandwich to equality!">
+                  <span class="opt-letter">B</span> Sandwich inequality collapses: &alpha;(G) = &vartheta;(G) = &chi;(G&#x0304;)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LP relaxation alone still has gaps on odd cycles vs perfect graphs unless clique facets are added.">
+                  <span class="opt-letter">C</span> Standard edge LP already has integrality gap 1
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Random hyperplane rounding is for Max-Cut, not &vartheta;(G).">
+                  <span class="opt-letter">D</span> Goemans-Williamson rounding is exact on them
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What does a degree-d Sum-of-Squares relaxation require of its pseudo-expectation E&#x0303;?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Pseudo-expectations only approximate true probability distributions up to degree d!">
+                  <span class="opt-letter">A</span> It must correspond to a true probability distribution over {0,1}<sup>n</sup>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! E~[1]=1, linearity, and E~[p^2] >= 0 for all polynomials of degree <= d/2 (making the moment matrix PSD).">
+                  <span class="opt-letter">B</span> E&#x0303;[1] = 1, linearity, and E&#x0303;[p(x)<sup>2</sup>] &ge; 0 for deg(p) &le; d/2
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Moment matrices grow as n^O(d), not linear n.">
+                  <span class="opt-letter">C</span> Only linear O(n) inequality checks
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Even odd-degree products can have negative values.">
+                  <span class="opt-letter">D</span> Every monomial moment E&#x0303;[x<sub>S</sub>] &ge; 0
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Clarify Option C of Q1: students frequently confuse PSD (eigenvalues &ge; 0) with entrywise nonnegativity!
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: FRONTIER & MASTERY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Connections</span>
+              <h2>Connections: Cutting Planes, Statistical Physics &amp; Quantum</h2>
+            </div>
+            <span class="slide-KeyTakeaway">SDP/SoS bridges polyhedral lifts, spin-glass TAP landscapes, and QMA/quantum entanglement</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>Downstream Connections</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&bull; <strong>Module 02.2 (Cutting Planes):</strong> Lov&aacute;sz-Schrijver N<sub>+</sub> uses &vartheta;(G) PSD cuts!</li>
+                <li>&bull; <strong>Beyond-TDA 11 (Stat Physics):</strong> Sherrington-Kirkpatrick &amp; SoS lower bounds</li>
+                <li>&bull; <strong>Beyond-TDA 04 (Quantum):</strong> Non-commutative NPA SoS hierarchy (Bell inequalities)</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Mastery Checklist</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&check; Prove SDP weak duality via trace of two PSD matrices</li>
+                <li>&check; Derive the Goemans-Williamson &theta;/&pi; cut probability formula</li>
+                <li>&check; State the Lov&aacute;sz &vartheta;(G) Sandwich Theorem on C<sub>5</sub> and perfect graphs</li>
+                <li>&check; Explain Barak et al.'s Planted Clique SoS &radic;n barrier</li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            End of Lecture 05. Next in Stage II: Lecture 06 on Cutting Planes and Lift-and-Project Hierarchies (`06-cutting-planes-and-lift-and-project.html`).
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

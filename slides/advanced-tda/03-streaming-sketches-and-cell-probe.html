@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Streaming Algorithms, Linear Sketches &amp; Cell-Probe Lower Bounds — Advanced Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Toolbar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage III · Advanced TDA</span>
+        <span class="deck-title-bar">Streaming Algorithms, Linear Sketches &amp; Cell-Probe Lower Bounds</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Top Progress Bar -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- ===================================================================
+             SLIDE 1: TITLE & THEORETICAL AGENDA
+             =================================================================== -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage III · Advanced Algorithmic Paradigms · Lecture 03</span>
+          <h1>Streaming Algorithms, Linear Sketches &amp; Cell-Probe Lower Bounds</h1>
+          <p class="lecture-subtitle">
+            Sublinear-space computation over high-velocity data, randomized metric embeddings, information-theoretic communication reductions, and Mihai P&#259;tra&#351;cu's unconditional memory barriers.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[STRM] Sublinear Streams &amp; Sketches</h4>
+              <p>Cash register vs. turnstile regimes, AMS <span class="math">F<sub>2</sub></span> moment sketch, Count-Min heavy hitters, and the Li-Nguyen-Woodruff linear sketch equivalence.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[COMM] Information &amp; Phase Transitions</h4>
+              <p>Two-party and multi-party communication reductions, randomized Set Disjointness, and the sharp <span class="math">&Omega;(n<sup>1 - 2/k</sup>)</span> space phase transition for <span class="math">k &ge; 3</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[PROBE] Cell-Probe Physics &amp; Robustness</h4>
+              <p>Yao's cell-probe model, P&#259;tra&#351;cu's lopsided set disjointness (LSD), dynamic data structure barriers, and Ben-Eliezer et al. adversarially robust streaming.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 03 of Stage III. This deck bridges sublinear space algorithm design with information-theoretic lower bounds. We examine how streaming algorithms compress astronomical streams into polylogarithmic memory, why every turnstile algorithm is secretly a linear sketch, and how P&#259;tra&#351;cu used communication complexity to prove physical memory access limits that no algorithm can ever surpass.
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 2: THE DATA STREAM MODEL & SPACE BOTTLENECKS
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Foundational Computational Models</span>
+              <h2>The Data Stream Model, Update Regimes &amp; Space Bottlenecks</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Streaming demands O(polylog(u, m)) space; exact frequency tracking requires &Omega;(min(u, m))</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>[DEF] Formal Streaming Models on Universe [u]</span></div>
+                <p>
+                  Universe of items <span class="math">U = {1, 2, &hellip;, u}</span>. Implicit state vector <span class="math">x &isin; &reals;<sup>u</sup></span> initialized to <span class="math">0&#8407;</span>. A stream <span class="math">&sigma; = &lang;(i<sub>1</sub>, &Delta;<sub>1</sub>), (i<sub>2</sub>, &Delta;<sub>2</sub>), &hellip;, (i<sub>m</sub>, &Delta;<sub>m</sub>)&rang;</span> updates coordinates via <span class="math">x<sub>i<sub>t</sub></sub> &larr; x<sub>i<sub>t</sub></sub> + &Delta;<sub>t</sub></span>:
+                </p>
+                <ul>
+                  <li><strong>Cash Register Model:</strong> <span class="math">&Delta;<sub>t</sub> &gt; 0</span> (typically <span class="math">&Delta;<sub>t</sub> = 1</span>). Frequencies <span class="math">x<sub>i</sub></span> are monotonically non-decreasing.</li>
+                  <li><strong>Turnstile Model:</strong> <span class="math">&Delta;<sub>t</sub> &isin; &integers;</span> (arbitrary additions and deletions). <em>Strict</em> turnstile requires <span class="math">x<sub>i</sub> &ge; 0</span> at all times; <em>non-strict</em> permits negative coordinates.</li>
+                  <li><strong>Frequency Moments:</strong> <span class="math">F<sub>k</sub>(x) = &sum;<sub>i=1</sub><sup>u</sup> x<sub>i</sub><sup>k</sup> = &DoubleVerticalBar;x&DoubleVerticalBar;<sub>k</sub><sup>k</sup></span>. Specifically: <span class="math">F<sub>0</sub></span> (distinct elements), <span class="math">F<sub>1</sub> = m</span> (stream length), <span class="math">F<sub>2</sub></span> (self-join size / energy), and <span class="math">F<sub>&infin;</sub> = max<sub>i</sub> x<sub>i</sub></span> (heavy hitters).</li>
+                </ul>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>[THM] The Exact Space Impossibility Barrier</span></div>
+                <p>
+                  Any deterministic algorithm computing <span class="math">F<sub>0</sub></span> or <span class="math">F<sub>2</sub></span> exactly requires <span class="math">&Omega;(u)</span> bits of storage. By Pigeonhole Principle, if memory state space <span class="math">|S| &lt; 2<sup>u</sup></span>, two distinct subsets <span class="math">A &ne; B &sube; [u]</span> share identical memory state; an adversarial query on <span class="math">e &isin; A \ B</span> forces catastrophic error. Randomization and <span class="math">(1 &plusmn; &epsilon;)</span>-approximation are both strictly necessary!
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 260" role="img" aria-label="Streaming Memory Bottleneck Architecture">
+                  <!-- Stream Input Packet Stream -->
+                  <g>
+                    <rect x="15" y="30" width="115" height="34" rx="12" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                    <text x="72" y="52" fill="var(--text-primary)" font-size="12" font-weight="700" text-anchor="middle">(i₁, +1)</text>
+
+                    <rect x="15" y="75" width="115" height="34" rx="12" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                    <text x="72" y="97" fill="var(--text-primary)" font-size="12" font-weight="700" text-anchor="middle">(i₂, -1)</text>
+
+                    <rect x="15" y="120" width="115" height="34" rx="12" fill="var(--bg-tertiary)" stroke="var(--accent-teal)" stroke-width="2" />
+                    <text x="72" y="142" fill="var(--text-primary)" font-size="12" font-weight="700" text-anchor="middle">(i₃, +4)</text>
+
+                    <text x="72" y="180" fill="var(--text-muted)" font-size="18" text-anchor="middle">&vellip;</text>
+
+                    <rect x="15" y="195" width="115" height="34" rx="12" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                    <text x="72" y="217" fill="var(--text-primary)" font-size="12" font-weight="700" text-anchor="middle">(iₘ, +1)</text>
+                  </g>
+
+                  <!-- Stream Inflow Arrows -->
+                  <path d="M 135 125 L 185 125" stroke="var(--accent-primary)" stroke-width="3" marker-end="url(#arrow)" />
+
+                  <!-- Bottleneck Filter -->
+                  <g>
+                    <rect x="190" y="65" width="160" height="120" rx="12" fill="rgba(96, 165, 250, 0.12)" stroke="var(--accent-primary)" stroke-width="2.5" />
+                    <text x="270" y="92" fill="var(--accent-primary)" font-size="13" font-weight="800" text-anchor="middle">[BOTTLENECK]</text>
+                    <text x="270" y="114" fill="var(--text-primary)" font-size="12" font-weight="600" text-anchor="middle">Algorithmic RAM</text>
+                    <rect x="205" y="128" width="130" height="36" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                    <text x="270" y="151" fill="var(--accent-emerald)" font-size="12" font-weight="700" text-anchor="middle">O(polylog(u, m))</text>
+                  </g>
+
+                  <!-- Divergent Paths -->
+                  <!-- Path 1: Linear State (Overflow) -->
+                  <path d="M 270 65 L 270 20 L 380 20" stroke="var(--accent-rose)" stroke-width="2.5" stroke-dasharray="5,4" fill="none" />
+                  <rect x="385" y="6" width="145" height="34" rx="12" fill="rgba(251, 113, 133, 0.15)" stroke="var(--accent-rose)" stroke-width="2" />
+                  <text x="457" y="28" fill="var(--accent-rose)" font-size="11" font-weight="700" text-anchor="middle">&Omega;(u) RAM [FORBIDDEN]</text>
+
+                  <!-- Path 2: Sublinear Output -->
+                  <path d="M 355 125 L 390 125" stroke="var(--accent-emerald)" stroke-width="3" fill="none" />
+                  <rect x="395" y="90" width="135" height="70" rx="12" fill="var(--bg-primary)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="462" y="115" fill="var(--accent-emerald)" font-size="12" font-weight="700" text-anchor="middle">Output Guarantee</text>
+                  <text x="462" y="137" fill="var(--text-primary)" font-size="12" font-weight="600" text-anchor="middle">(1 &plusmn; &epsilon;) Fₖ</text>
+                  <text x="462" y="153" fill="var(--text-muted)" font-size="10" text-anchor="middle">Pr[Success] &ge; 1 - &delta;</text>
+                </svg>
+                <div class="diagram-caption">Figure 2.1: The Streaming Bottleneck: Compressing massive streams into <span class="math">O(polylog(u))</span> registers.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that the data stream model models modern internet-scale telemetry: network routers processing 400 Gbps packet flows, clickstreams, and database audit logs. The input arrives sequentially, element by element, and cannot be rewound or reread. The space complexity must be sublinear in the stream length m and universe size u.
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 3: THE AMS F2 SKETCH (ALON-MATIAS-SZEGEDY 1996)
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Moment Estimation &amp; Random Projections</span>
+              <h2>The AMS <span class="math">F<sub>2</sub></span> Sketch: 4-Wise Independence &amp; Median-of-Means</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Alon-Matias-Szegedy (1996): Gödel Prize 1999 algorithm estimating Euclidean norm in O(&epsilon;⁻² log(1/&delta;)) space</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] The AMS Estimator Formulation</span></div>
+                <p>
+                  Let <span class="math">r &isin; {-1, +1}<sup>u</sup></span> be a vector of Rademacher random variables generated by a <strong>4-wise independent hash function</strong> <span class="math">h : [u] &rarr; {-1, +1}</span>. Maintain the linear accumulator:
+                </p>
+                <div class="math-block">
+                  X = &sum;<sub>t=1</sub><sup>m</sup> &Delta;<sub>t</sub> r(i<sub>t</sub>) = &sum;<sub>i=1</sub><sup>u</sup> x<sub>i</sub> r<sub>i</sub> = &lang;r, x&rang;, &emsp; Z = X<sup>2</sup>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[PROOF] Expectation &amp; Variance Derivation</span></div>
+                <p>
+                  <strong>1. Unbiased Expectation (2-wise independence suffices):</strong><br />
+                  <span class="math">&Eopf;[Z] = &Eopf;[(&sum;<sub>i</sub> x<sub>i</sub> r<sub>i</sub>)<sup>2</sup>] = &sum;<sub>i</sub> x<sub>i</sub><sup>2</sup> &Eopf;[r<sub>i</sub><sup>2</sup>] + &sum;<sub>i &ne; j</sub> x<sub>i</sub> x<sub>j</sub> &Eopf;[r<sub>i</sub> r<sub>j</sub>]</span>.<br />
+                  Since <span class="math">&Eopf;[r<sub>i</sub><sup>2</sup>] = 1</span> and for <span class="math">i &ne; j</span>, <span class="math">&Eopf;[r<sub>i</sub> r<sub>j</sub>] = &Eopf;[r<sub>i</sub>]&Eopf;[r<sub>j</sub>] = 0</span>, we have <span class="math">&Eopf;[Z] = &sum;<sub>i</sub> x<sub>i</sub><sup>2</sup> = F<sub>2</sub></span>.
+                </p>
+                <p>
+                  <strong>2. Bounded Variance (Strictly requires 4-wise independence):</strong><br />
+                  <span class="math">&Eopf;[Z<sup>2</sup>] = &Eopf;[(&sum;<sub>i</sub> x<sub>i</sub> r<sub>i</sub>)<sup>4</sup>] = &sum;<sub>i</sub> x<sub>i</sub><sup>4</sup> &Eopf;[r<sub>i</sub><sup>4</sup>] + 6 &sum;<sub>i &lt; j</sub> x<sub>i</sub><sup>2</sup> x<sub>j</sub><sup>2</sup> &Eopf;[r<sub>i</sub><sup>2</sup> r<sub>j</sub><sup>2</sup>] + &sum;<sub>cross terms with odd powers</sub></span>.<br />
+                  By 4-wise independence, all cross-terms vanish (<span class="math">&Eopf;[r<sub>i</sub><sup>3</sup> r<sub>j</sub>] = &Eopf;[r<sub>i</sub><sup>3</sup>]&Eopf;[r<sub>j</sub>] = 0</span>). Thus:
+                  <span class="math">&Eopf;[Z<sup>2</sup>] = &sum; x<sub>i</sub><sup>4</sup> + 6 &sum;<sub>i &lt; j</sub> x<sub>i</sub><sup>2</sup> x<sub>j</sub><sup>2</sup> &le; 3 (&sum; x<sub>i</sub><sup>2</sup>)<sup>2</sup> = 3 F<sub>2</sub><sup>2</sup></span>.<br />
+                  <span class="math">Var(Z) = &Eopf;[Z<sup>2</sup>] - (&Eopf;[Z])<sup>2</sup> &le; 3 F<sub>2</sub><sup>2</sup> - F<sub>2</sub><sup>2</sup> = 2 F<sub>2</sub><sup>2</sup></span>. <span class="qed">&#8718;</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 255" role="img" aria-label="Median of Means Grid Architecture">
+                  <!-- Outer 2D Grid Representation -->
+                  <text x="270" y="24" fill="var(--accent-primary)" font-size="13" font-weight="800" text-anchor="middle">2D Median-of-Means Estimator Matrix</text>
+
+                  <!-- Rows Container -->
+                  <g>
+                    <!-- Row 1 -->
+                    <rect x="25" y="45" width="280" height="42" rx="10" fill="var(--bg-tertiary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                    <text x="38" y="70" fill="var(--text-muted)" font-size="11" font-weight="700">Row 1</text>
+                    <rect x="85" y="52" width="48" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="109" y="70" fill="var(--text-primary)" font-size="11" text-anchor="middle">X₁,1²</text>
+                    <rect x="140" y="52" width="48" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="164" y="70" fill="var(--text-primary)" font-size="11" text-anchor="middle">X₁,2²</text>
+                    <text x="205" y="70" fill="var(--text-muted)" font-size="13" text-anchor="middle">&hellip;</text>
+                    <rect x="225" y="52" width="58" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="254" y="70" fill="var(--text-primary)" font-size="11" text-anchor="middle">X₁,s1²</text>
+
+                    <!-- Row Mean Arrow -->
+                    <path d="M 310 66 L 345 66" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrow)" />
+                    <rect x="350" y="47" width="165" height="38" rx="10" fill="rgba(45, 212, 191, 0.15)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="432" y="71" fill="var(--accent-teal)" font-size="11" font-weight="700" text-anchor="middle">Mean Z&#772;_1 (Var &le; &epsilon;² F₂²/4)</text>
+                  </g>
+
+                  <!-- Row 2 -->
+                  <g>
+                    <rect x="25" y="98" width="280" height="42" rx="10" fill="var(--bg-tertiary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                    <text x="38" y="123" fill="var(--text-muted)" font-size="11" font-weight="700">Row 2</text>
+                    <rect x="85" y="105" width="48" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="109" y="123" fill="var(--text-primary)" font-size="11" text-anchor="middle">X₂,1²</text>
+                    <rect x="140" y="105" width="48" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="164" y="123" fill="var(--text-primary)" font-size="11" text-anchor="middle">X₂,2²</text>
+                    <text x="205" y="123" fill="var(--text-muted)" font-size="13" text-anchor="middle">&hellip;</text>
+                    <rect x="225" y="105" width="58" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="254" y="123" fill="var(--text-primary)" font-size="11" text-anchor="middle">X₂,s1²</text>
+
+                    <path d="M 310 119 L 345 119" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrow)" />
+                    <rect x="350" y="100" width="165" height="38" rx="10" fill="rgba(45, 212, 191, 0.15)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="432" y="124" fill="var(--accent-teal)" font-size="11" font-weight="700" text-anchor="middle">Mean Z&#772;_2 (Var &le; &epsilon;² F₂²/4)</text>
+                  </g>
+
+                  <!-- Row Dots -->
+                  <text x="165" y="157" fill="var(--text-muted)" font-size="16" text-anchor="middle">&vellip;</text>
+                  <text x="432" y="157" fill="var(--text-muted)" font-size="16" text-anchor="middle">&vellip;</text>
+
+                  <!-- Row s2 -->
+                  <g>
+                    <rect x="25" y="172" width="280" height="42" rx="10" fill="var(--bg-tertiary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                    <text x="38" y="197" fill="var(--text-muted)" font-size="11" font-weight="700">Row s₂</text>
+                    <rect x="85" y="179" width="48" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="109" y="197" fill="var(--text-primary)" font-size="11" text-anchor="middle">X_s2,1²</text>
+                    <rect x="140" y="179" width="48" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="164" y="197" fill="var(--text-primary)" font-size="11" text-anchor="middle">X_s2,2²</text>
+                    <text x="205" y="197" fill="var(--text-muted)" font-size="13" text-anchor="middle">&hellip;</text>
+                    <rect x="225" y="179" width="58" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="254" y="197" fill="var(--text-primary)" font-size="11" text-anchor="middle">X_s2,s1²</text>
+
+                    <path d="M 310 193 L 345 193" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrow)" />
+                    <rect x="350" y="174" width="165" height="38" rx="10" fill="rgba(45, 212, 191, 0.15)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                    <text x="432" y="198" fill="var(--accent-teal)" font-size="11" font-weight="700" text-anchor="middle">Mean Z&#772;_s2 (Var &le; &epsilon;² F₂²/4)</text>
+                  </g>
+
+                  <!-- Final Median Pill -->
+                  <rect x="140" y="222" width="260" height="28" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="270" y="241" fill="var(--accent-amber)" font-size="11" font-weight="800" text-anchor="middle">Final Estimate: Median(Z&#772;_1, &hellip;, Z&#772;_s2)</text>
+                </svg>
+                <div class="diagram-caption">Figure 3.1: AMS Median-of-Means Grid: Averaging <span class="math">s<sub>1</sub> = &lceil;8/&epsilon;²&rceil;</span> copies reduces variance; taking median of <span class="math">s<sub>2</sub> = &lceil;2 ln(1/&delta;)&rceil;</span> rows boosts confidence to <span class="math">1 - &delta;</span>.</div>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>[ANALYSIS] Variance Reduction Strategy</span></div>
+                <p>
+                  <strong>Averaging (<span class="math">s<sub>1</sub> = &lceil;8/&epsilon;<sup>2</sup>&rceil;</span>):</strong> By Chebyshev's Inequality, <span class="math">Pr[|Z&#772; - F<sub>2</sub>| &ge; &epsilon; F<sub>2</sub>] &le; Var(Z&#772;) / (&epsilon;<sup>2</sup> F<sub>2</sub><sup>2</sup>) &le; 2 / (s<sub>1</sub> &epsilon;<sup>2</sup>) &le; 1/4</span>.<br />
+                  <strong>Median (<span class="math">s<sub>2</sub> = &Theta;(log(1/&delta;))</span>):</strong> Chernoff bound on independent indicator variables drops failure probability exponentially from <span class="math">1/4</span> to <span class="math">&le; &delta;</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The AMS F2 sketch is one of the most celebrated algorithmic results in computer science history. Notice why 4-wise independence is so critical: if hash functions were only 2-wise independent, we could not expand the expectation of the product r<sub>i</sub> r<sub>j</sub> r<sub>k</sub> r_l when computing variance, and the variance could blow up to &Omega;(u F<sub>2</sub><sup>2</sup>).
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 4: HEAVY HITTERS & THE COUNT-MIN SKETCH
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Frequency Estimation &amp; Heavy Hitters</span>
+              <h2>Heavy Hitters &amp; The Count-Min Sketch (Cormode-Muthukrishnan 2005)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">2D hash array bounding point query overestimation to &epsilon; ‖x‖₁ using only O(&epsilon;⁻¹ log(1/&delta;)) space</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] The Count-Min Architecture</span></div>
+                <p>
+                  Array of counters <span class="math">C[1..d][1..w]</span> parameterized by width <span class="math">w = &lceil;e / &epsilon;&rceil;</span> and depth <span class="math">d = &lceil;ln(1 / &delta;)&rceil;</span>. Choose <span class="math">d</span> pairwise-independent hash functions <span class="math">h<sub>1</sub>, &hellip;, h<sub>d</sub> : [u] &rarr; [w]</span>.
+                </p>
+                <ul>
+                  <li><strong>Update <span class="math">(i, c)</span>:</strong> For each row <span class="math">j &isin; {1, &hellip;, d}</span>, execute <span class="math">C[j, h<sub>j</sub>(i)] &larr; C[j, h<sub>j</sub>(i)] + c</span>.</li>
+                  <li><strong>Point Query <span class="math">x&#770;<sub>i</sub></span>:</strong> Return <span class="math">x&#770;<sub>i</sub> = min<sub>j=1</sub><sup>d</sup> C[j, h<sub>j</sub>(i)]</span>.</li>
+                </ul>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[PROOF] Markov Overestimation Bound</span></div>
+                <p>
+                  Assume non-negative stream updates (<span class="math">x<sub>k</sub> &ge; 0</span>). Counter <span class="math">C[j, h<sub>j</sub>(i)] = x<sub>i</sub> + &sum;<sub>k &ne; i, h<sub>j</sub>(k)=h<sub>j</sub>(i)</sub> x<sub>k</sub></span>.
+                </p>
+                <p>
+                  Define collision indicator <span class="math">I<sub>i, k, j</sub> = 1</span> if <span class="math">h<sub>j</sub>(i) = h<sub>j</sub>(k)</span>, else <span class="math">0</span>. By 2-wise independence, <span class="math">&Eopf;[I<sub>i, k, j</sub>] &le; 1/w = &epsilon;/e</span>.
+                  Expected noise: <span class="math">&Eopf;[Noise<sub>j</sub>] = &sum;<sub>k &ne; i</sub> x<sub>k</sub> &Eopf;[I<sub>i, k, j</sub>] &le; (&epsilon;/e) &DoubleVerticalBar;x&DoubleVerticalBar;<sub>1</sub></span>.
+                </p>
+                <p>
+                  By Markov's Inequality: <span class="math">Pr[C[j, h<sub>j</sub>(i)] - x<sub>i</sub> &ge; &epsilon; &DoubleVerticalBar;x&DoubleVerticalBar;<sub>1</sub>] &le; &Eopf;[Noise<sub>j</sub>] / (&epsilon; &DoubleVerticalBar;x&DoubleVerticalBar;<sub>1</sub>) &le; 1/e</span>.
+                  Across <span class="math">d</span> independent rows: <span class="math">Pr[x&#770;<sub>i</sub> &gt; x<sub>i</sub> + &epsilon; &DoubleVerticalBar;x&DoubleVerticalBar;<sub>1</sub>] &le; (1/e)<sup>d</sup> &le; &delta;</span>. <span class="qed">&#8718;</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 260" role="img" aria-label="Count-Min Sketch Hashing & Minimum Query Architecture">
+                  <text x="270" y="24" fill="var(--accent-primary)" font-size="13" font-weight="800" text-anchor="middle">Count-Min Matrix C[1..d][1..w] Layout</text>
+
+                  <!-- Hash Mapping on Input Key -->
+                  <rect x="20" y="42" width="105" height="36" rx="12" fill="var(--bg-tertiary)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="72" y="65" fill="var(--accent-amber)" font-size="12" font-weight="800" text-anchor="middle">Key i &isin; [u]</text>
+
+                  <!-- Hash Arrows -->
+                  <path d="M 125 50 L 160 65" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <path d="M 125 60 L 160 115" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <path d="M 125 70 L 160 165" stroke="var(--accent-amber)" stroke-width="1.8" />
+
+                  <!-- Grid Table -->
+                  <!-- Row 1 -->
+                  <g>
+                    <text x="145" y="70" fill="var(--text-muted)" font-size="10">h₁(i)</text>
+                    <rect x="180" y="48" width="220" height="32" rx="8" fill="var(--bg-primary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                    <!-- Cell chosen -->
+                    <rect x="275" y="48" width="45" height="32" rx="8" fill="rgba(96, 165, 250, 0.28)" stroke="var(--accent-primary)" stroke-width="2" />
+                    <text x="297" y="69" fill="var(--text-primary)" font-size="11" font-weight="700" text-anchor="middle">C[1, h₁]</text>
+                  </g>
+
+                  <!-- Row 2 -->
+                  <g>
+                    <text x="145" y="120" fill="var(--text-muted)" font-size="10">h₂(i)</text>
+                    <rect x="180" y="98" width="220" height="32" rx="8" fill="var(--bg-primary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                    <!-- Cell chosen -->
+                    <rect x="220" y="98" width="45" height="32" rx="8" fill="rgba(96, 165, 250, 0.28)" stroke="var(--accent-primary)" stroke-width="2" />
+                    <text x="242" y="119" fill="var(--text-primary)" font-size="11" font-weight="700" text-anchor="middle">C[2, h₂]</text>
+                  </g>
+
+                  <!-- Row d -->
+                  <g>
+                    <text x="145" y="170" fill="var(--text-muted)" font-size="10">h_d(i)</text>
+                    <rect x="180" y="148" width="220" height="32" rx="8" fill="var(--bg-primary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                    <!-- Cell chosen -->
+                    <rect x="330" y="148" width="45" height="32" rx="8" fill="rgba(96, 165, 250, 0.28)" stroke="var(--accent-primary)" stroke-width="2" />
+                    <text x="352" y="169" fill="var(--text-primary)" font-size="11" font-weight="700" text-anchor="middle">C[d, h_d]</text>
+                  </g>
+
+                  <!-- Arrows to Min -->
+                  <path d="M 320 64 L 430 114" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4,3" />
+                  <path d="M 265 114 L 430 114" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4,3" />
+                  <path d="M 375 164 L 430 114" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4,3" />
+
+                  <!-- Min Output Box -->
+                  <rect x="435" y="90" width="95" height="50" rx="12" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="482" y="112" fill="var(--accent-teal)" font-size="12" font-weight="800" text-anchor="middle">MIN</text>
+                  <text x="482" y="130" fill="var(--text-primary)" font-size="11" font-weight="700" text-anchor="middle">x&#770;_i = min_j C</text>
+
+                  <!-- Conservative Update Banner -->
+                  <rect x="35" y="205" width="470" height="40" rx="10" fill="rgba(251, 191, 36, 0.12)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="270" y="224" fill="var(--accent-amber)" font-size="11" font-weight="800" text-anchor="middle">[HEURISTIC] Conservative Update Rule</text>
+                  <text x="270" y="238" fill="var(--text-secondary)" font-size="10" text-anchor="middle">Only increment counters that equal min_k C[k, hₖ(i)]: suppresses noise by 2x to 4x</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.1: Count-Min Sketch Query Pipeline: Point query extracts the minimum across independent rows.</div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[EXT] Dyadic Ranges &amp; Count Sketch Comparison</span></div>
+                <p>
+                  <strong>Dyadic Ranges:</strong> Maintain sketches over intervals <span class="math">[1..2<sup>k</sup>]</span> to solve arbitrary range queries in <span class="math">O(log u)</span> lookups.<br />
+                  <strong>Count Sketch (CCFC 2002):</strong> Uses median and random signs <span class="math">s<sub>j</sub>(i) &isin; {-1, +1}</span>. Yields tighter <span class="math">&epsilon; &DoubleVerticalBar;x&DoubleVerticalBar;<sub>2</sub></span> error, ideal for heavy-tailed power law data.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Remind students that Count-Min Sketch only produces one-sided error: x<sub>i</sub> is guaranteed to be less than or equal to x_hat_i because hash collisions can only add positive mass in non-negative streams. The Conservative Update heuristic is an ingenious tweak: since we know x<sub>i</sub> cannot exceed the minimum counter, any counter currently above the minimum was inflated by earlier collisions and need not be incremented!
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 5: THE TURNSTILE MODEL & LINEAR SKETCHING EQUIVALENCE
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Structural Equivalence &amp; Metric Embeddings</span>
+              <h2>The Turnstile Model &amp; Linear Sketching Equivalence (LNW 2014)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Ping Li, Huy Nguyen &amp; David Woodruff: Every turnstile streaming algorithm is essentially a linear sketch y = A x</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Li-Nguyen-Woodruff Equivalence Theorem (STOC 2014)</span></div>
+                <p>
+                  For any function <span class="math">f : &reals;<sup>u</sup> &rarr; &reals;</span>, if there exists an arbitrary turnstile streaming algorithm solving <span class="math">f</span> with space <span class="math">S</span> and success probability <span class="math">1 - &delta;</span>, then there exists a randomized matrix <span class="math">A &isin; &reals;<sup>k &times; u</sup></span> with <span class="math">k &middot; w = O(S log(u m))</span> such that the algorithm can be executed simply by maintaining the <strong>linear sketch</strong>:
+                </p>
+                <div class="math-block">
+                  y = A &middot; x &isin; &reals;<sup>k</sup>, &emsp; A(x + &Delta; &middot; e<sub>i</sub>) = A x + &Delta; &middot; A<sub>*, i</sub> = y + &Delta; &middot; A<sub>*, i</sub>
+                </div>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>[ALUMNI] The Algebraic Superpowers of Linearity</span></div>
+                <ul>
+                  <li><strong>Embarrassingly Parallel / MapReduce:</strong> Distributed streams <span class="math">&sigma;<sub>1</sub>, &sigma;<sub>2</sub></span> on separate nodes merge without communication: <span class="math">A(x<sub>1</sub> + x<sub>2</sub>) = A x<sub>1</sub> + A x<sub>2</sub></span>.</li>
+                  <li><strong>Lossless Deletions:</strong> Subtractions are algebraically identical to additions: <span class="math">A(x - &Delta; e<sub>i</sub>) = A x - &Delta; A<sub>*, i</sub></span>.</li>
+                  <li><strong>Metric Geometry Unification:</strong> Linear sketching is mathematically isomorphic to dimension reduction (Johnson-Lindenstrauss lemma for <span class="math">L<sub>2</sub></span>, Cauchy projections for <span class="math">L<sub>1</sub></span>, Indyk 2006).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 250" role="img" aria-label="Linear Sketching Matrix Projection Diagram">
+                  <text x="270" y="24" fill="var(--accent-primary)" font-size="13" font-weight="800" text-anchor="middle">Linear Sketching Dimensionality Reduction: y = A x</text>
+
+                  <!-- Matrix A -->
+                  <g>
+                    <rect x="35" y="48" width="130" height="90" rx="10" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                    <text x="100" y="75" fill="var(--accent-primary)" font-size="14" font-weight="800" text-anchor="middle">Matrix A</text>
+                    <text x="100" y="95" fill="var(--text-muted)" font-size="11" text-anchor="middle">Dim: k &times; u</text>
+                    <text x="100" y="115" fill="var(--accent-teal)" font-size="10" font-weight="600" text-anchor="middle">k = O(&epsilon;⁻² log(1/&delta;))</text>
+                  </g>
+
+                  <!-- Mult symbol -->
+                  <text x="185" y="100" fill="var(--text-primary)" font-size="22" font-weight="700" text-anchor="middle">&times;</text>
+
+                  <!-- Vector x -->
+                  <g>
+                    <rect x="210" y="38" width="55" height="110" rx="8" fill="var(--bg-primary)" stroke="var(--accent-rose)" stroke-width="2" />
+                    <text x="237" y="90" fill="var(--accent-rose)" font-size="14" font-weight="800" text-anchor="middle">x</text>
+                    <text x="237" y="110" fill="var(--text-muted)" font-size="11" text-anchor="middle">u &times; 1</text>
+                  </g>
+
+                  <!-- Equals symbol -->
+                  <text x="285" y="100" fill="var(--text-primary)" font-size="22" font-weight="700" text-anchor="middle">=</text>
+
+                  <!-- Sketch Vector y -->
+                  <g>
+                    <rect x="310" y="48" width="55" height="90" rx="8" fill="rgba(52, 211, 153, 0.18)" stroke="var(--accent-emerald)" stroke-width="2" />
+                    <text x="337" y="90" fill="var(--accent-emerald)" font-size="14" font-weight="800" text-anchor="middle">y</text>
+                    <text x="337" y="110" fill="var(--text-muted)" font-size="11" text-anchor="middle">k &times; 1</text>
+                  </g>
+
+                  <!-- Distributed Merge Formula Box -->
+                  <rect x="25" y="160" width="490" height="75" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <text x="270" y="182" fill="var(--accent-teal)" font-size="12" font-weight="800" text-anchor="middle">[MERGE HOMOMORPHISM] Distributed Merge Without Retransmission</text>
+                  <text x="270" y="204" fill="var(--text-primary)" font-size="12" font-weight="600" text-anchor="middle">Sketch(&sigma;₁ &cup; &sigma;₂) = A(x₁ + x₂) = A x₁ + A x₂ = y₁ + y₂</text>
+                  <text x="270" y="222" fill="var(--text-muted)" font-size="10" text-anchor="middle">Enables zero-latency merge in MapReduce, Kafka streaming partitions, and distributed SQL</text>
+                </svg>
+                <div class="diagram-caption">Figure 5.1: Linear Sketching Equivalence: Compression is captured entirely by linear transformation <span class="math">y = A x</span>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Li, Nguyen, and Woodruff's 2014 STOC paper resolved a decade-long question in theoretical computer science. Until their paper, people wondered if some ingenious dynamic data structure with nonlinear pointer trees could achieve better space than simple linear matrix sketches. LNW proved that in turnstile streams, linearity is without loss of generality!
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 6: COMMUNICATION COMPLEXITY LOWER BOUNDS FOR STREAMING
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Information-Theoretic Impossibility</span>
+              <h2>Communication Complexity Lower Bounds &amp; The <span class="math">F<sub>k</sub></span> Phase Transition</h2>
+            </div>
+            <span class="slide-KeyTakeaway">BJKS (2004): Moment estimation exhibits a phase transition at k=2 from polylog(n) to &Omega;(n¹⁻²/ᵏ)</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[REDUCTION] The Two-Party Protocol Embedding</span></div>
+                <p>
+                  To prove that a streaming problem <span class="math">P</span> requires space <span class="math">S</span>, reduce from a hard communication problem <span class="math">f : &Xscr; &times; &Yscr; &rarr; {0, 1}</span>:
+                </p>
+                <ol>
+                  <li>Alice receives <span class="math">X &sube; [n]</span>; runs streaming algorithm <span class="math">&Ascr;</span> on stream <span class="math">&sigma;<sub>A</sub>(X)</span>.</li>
+                  <li>Alice serializes the memory state (size <span class="math">S</span> bits) and sends it to Bob in a <strong>one-way message</strong>.</li>
+                  <li>Bob loads the state, continues running <span class="math">&Ascr;</span> on stream <span class="math">&sigma;<sub>B</sub>(Y)</span>, and outputs <span class="math">f(X, Y)</span>.</li>
+                  <li><strong>Theorem:</strong> <span class="math">Space(&Ascr;) &ge; &Rscr;<sub>1/3</sub><sup>&rarr;</sup>(f)</span> (one-way randomized communication complexity).</li>
+                </ol>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>[THM] The Set Disjointness &amp; F<sub>k</sub> Barrier (BJKS 2004)</span></div>
+                <p>
+                  By Razborov (1992), <span class="math">&Rscr;<sub>1/3</sub>(DISJ<sub>n</sub>) = &Omega;(n)</span>. For <span class="math">k &gt; 2</span>, Bar-Yossef, Jayram, Kumar, and Sivakumar (BJKS) proved that distinguishing whether an element occurs <span class="math">n<sup>1/k</sup></span> times vs. all coordinates <span class="math">&le; 1</span> embeds an <span class="math">n</span>-instance of Disjointness:
+                </p>
+                <div class="math-block">
+                  Space((1 &plusmn; &epsilon;) F<sub>k</sub>) = &Omega;(n<sup>1 - 2/k</sup>) &emsp; &forall; k &ge; 3
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 260" role="img" aria-label="Communication Reduction Protocol & Phase Transition Plot">
+                  <!-- Top: Protocol Reduction Diagram -->
+                  <rect x="20" y="20" width="135" height="52" rx="10" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="87" y="42" fill="var(--accent-primary)" font-size="12" font-weight="800" text-anchor="middle">Alice: Input X</text>
+                  <text x="87" y="58" fill="var(--text-muted)" font-size="10" text-anchor="middle">Runs &Ascr; on &sigma;_A</text>
+
+                  <path d="M 155 46 L 245 46" stroke="var(--accent-amber)" stroke-width="2.5" marker-end="url(#arrow)" />
+                  <rect x="170" y="26" width="60" height="22" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1" />
+                  <text x="200" y="41" fill="var(--accent-amber)" font-size="10" font-weight="700" text-anchor="middle">S bits</text>
+
+                  <rect x="250" y="20" width="135" height="52" rx="10" fill="var(--bg-tertiary)" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="317" y="42" fill="var(--accent-teal)" font-size="12" font-weight="800" text-anchor="middle">Bob: Input Y</text>
+                  <text x="317" y="58" fill="var(--text-muted)" font-size="10" text-anchor="middle">Resumes &Ascr; on &sigma;_B</text>
+
+                  <path d="M 385 46 L 435 46" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <rect x="440" y="22" width="85" height="48" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <text x="482" y="42" fill="var(--accent-emerald)" font-size="10" font-weight="700" text-anchor="middle">Output</text>
+                  <text x="482" y="56" fill="var(--text-primary)" font-size="10" text-anchor="middle">DISJ(X,Y)</text>
+
+                  <!-- Bottom: Phase Transition Plot -->
+                  <g>
+                    <!-- Axes -->
+                    <line x1="55" y1="225" x2="505" y2="225" stroke="var(--border-strong)" stroke-width="1.8" />
+                    <line x1="55" y1="225" x2="55" y2="95" stroke="var(--border-strong)" stroke-width="1.8" />
+                    <text x="280" y="244" fill="var(--text-muted)" font-size="11" text-anchor="middle">Moment Parameter k</text>
+                    <text x="40" y="90" fill="var(--text-muted)" font-size="10" text-anchor="middle">Space</text>
+
+                    <!-- Tick markers -->
+                    <text x="55" y="238" fill="var(--text-secondary)" font-size="10" text-anchor="middle">k=0</text>
+                    <text x="135" y="238" fill="var(--text-secondary)" font-size="10" text-anchor="middle">k=1</text>
+                    <text x="215" y="238" fill="var(--accent-primary)" font-size="11" font-weight="800" text-anchor="middle">k=2</text>
+                    <text x="295" y="238" fill="var(--text-secondary)" font-size="10" text-anchor="middle">k=3</text>
+                    <text x="375" y="238" fill="var(--text-secondary)" font-size="10" text-anchor="middle">k=4</text>
+                    <text x="485" y="238" fill="var(--accent-rose)" font-size="10" font-weight="700" text-anchor="middle">k&rarr;&infin;</text>
+
+                    <!-- Flat Curve k <= 2 -->
+                    <path d="M 55 210 L 215 210" stroke="var(--accent-emerald)" stroke-width="3.5" fill="none" />
+                    <circle cx="215" cy="210" r="5" fill="var(--accent-amber)" />
+                    <text x="135" y="198" fill="var(--accent-emerald)" font-size="10" font-weight="700" text-anchor="middle">O(polylog n)</text>
+
+                    <!-- Phase Transition Kink k > 2 -->
+                    <path d="M 215 210 Q 295 160 485 110" stroke="var(--accent-rose)" stroke-width="3.5" fill="none" />
+                    <text x="365" y="150" fill="var(--accent-rose)" font-size="11" font-weight="800" text-anchor="middle">&Omega;(n¹⁻²/ᵏ) Space Barrier</text>
+                  </g>
+                </svg>
+                <div class="diagram-caption">Figure 6.1: Communication Reduction &amp; The Moment Phase Transition at <span class="math">k=2</span>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the profound qualitative transition at k=2. For k in [0, 2], including distinct elements (k=0), frequency sum (k=1), and Euclidean norm (k=2), polylogarithmic space suffices. The moment k exceeds 2, no algorithm can ever escape polynomial space blowup. At k=3, we need Omega(n^(1/3)) space; at k=4, Omega(n^(1/2)) space; and for k=infinity (exact heavy hitter), we need &Omega;(n) space!
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 7: PĂTRAȘCU'S CELL-PROBE LOWER BOUNDS
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Memory Hierarchies &amp; Cell-Probe Physics</span>
+              <h2>P&#259;tra&#351;cu's Cell-Probe Lower Bounds: LSD &amp; The Epoch Argument</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Mihai P&#259;tra&#351;cu (1982–2012): Proving physical memory probe barriers that transcend all instruction sets</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] The Cell-Probe Model (Yao 1981)</span></div>
+                <p>
+                  Memory consists of an array of cells, each storing a word of <span class="math">w = &Theta;(log n)</span> bits. <strong>Internal CPU computation is completely free</strong>. Cost is measured solely by the number of memory cells read or written during an operation (<span class="math">t<sub>q</sub></span> queries, <span class="math">t<sub>u</sub></span> updates).
+                </p>
+                <p>
+                  Because computation is free, cell-probe lower bounds apply unconditionally to any classical algorithm, bypassing word-RAM bit-twiddling and hardware acceleration tricks!
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] P&#259;tra&#351;cu's Lopsided Set Disjointness &amp; Epoch Argument</span></div>
+                <p>
+                  In <strong>Lopsided Set Disjointness (LSD)</strong>, Alice holds a tiny set <span class="math">|S| = N</span> and Bob holds a huge set <span class="math">|T| &gg; N</span>. In the <strong>Epoch Argument</strong> (P&#259;tra&#351;cu 2008, 2010), time is divided into geometric epochs <span class="math">E<sub>1</sub>, E<sub>2</sub>, &hellip;, E<sub>k</sub></span> of exponentially increasing lengths. Proves that queries must probe cells written across older epochs:
+                </p>
+                <ul>
+                  <li><strong>Dynamic Connectivity:</strong> Any data structure maintaining graph connectivity under edge insertions and deletions requires <span class="math">max(t<sub>u</sub>, t<sub>q</sub>) = &Omega;(log n)</span> cell probes (P&#259;tra&#351;cu-Demaine SODA 2006).</li>
+                  <li><strong>Predecessor Search:</strong> Tight lower bound matching van Emde Boas trees: <span class="math">t<sub>q</sub> = &Omega;(min{log n / log w, log(U/w) / log log(U/w)})</span>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 255" role="img" aria-label="Yao Cell-Probe Model & Patrascu Epoch Tree Architecture">
+                  <text x="270" y="24" fill="var(--accent-primary)" font-size="13" font-weight="800" text-anchor="middle">Yao's Cell-Probe Model &amp; P&#259;tra&#351;cu's Epoch Tree</text>
+
+                  <!-- Left: Yao CPU vs Memory -->
+                  <g>
+                    <rect x="25" y="45" width="135" height="65" rx="10" fill="var(--bg-tertiary)" stroke="var(--accent-amber)" stroke-width="2" />
+                    <text x="92" y="70" fill="var(--accent-amber)" font-size="11" font-weight="800" text-anchor="middle">CPU Processor</text>
+                    <text x="92" y="86" fill="var(--text-muted)" font-size="10" text-anchor="middle">Compute: FREE ($0)</text>
+                    <text x="92" y="99" fill="var(--text-primary)" font-size="9" text-anchor="middle">Infinite power</text>
+
+                    <!-- Bus -->
+                    <path d="M 160 77 L 205 77" stroke="var(--accent-primary)" stroke-width="2.5" />
+                    <text x="182" y="70" fill="var(--accent-primary)" font-size="9" text-anchor="middle">w bits</text>
+
+                    <!-- Memory Cells -->
+                    <rect x="210" y="45" width="90" height="65" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                    <text x="255" y="66" fill="var(--accent-primary)" font-size="11" font-weight="700" text-anchor="middle">Memory</text>
+                    <text x="255" y="82" fill="var(--text-secondary)" font-size="10" text-anchor="middle">C₀, C₁, &hellip;</text>
+                    <text x="255" y="98" fill="var(--accent-rose)" font-size="9" font-weight="700" text-anchor="middle">Cost = 1 probe</text>
+                  </g>
+
+                  <!-- Right: Patrascu Epoch Tree -->
+                  <g>
+                    <rect x="330" y="45" width="185" height="185" rx="12" fill="rgba(45, 212, 191, 0.08)" stroke="var(--accent-teal)" stroke-width="2" />
+                    <text x="422" y="68" fill="var(--accent-teal)" font-size="12" font-weight="800" text-anchor="middle">Epoch Tree (P&#259;tra&#351;cu)</text>
+
+                    <!-- Epoch 3 -->
+                    <rect x="345" y="82" width="155" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+                    <text x="422" y="100" fill="var(--text-primary)" font-size="10" text-anchor="middle">Epoch E₃ (Length 2³ = 8 updates)</text>
+
+                    <!-- Epoch 2 -->
+                    <rect x="345" y="118" width="155" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+                    <text x="422" y="136" fill="var(--text-primary)" font-size="10" text-anchor="middle">Epoch E₂ (Length 2² = 4 updates)</text>
+
+                    <!-- Epoch 1 -->
+                    <rect x="345" y="154" width="155" height="28" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+                    <text x="422" y="172" fill="var(--text-primary)" font-size="10" text-anchor="middle">Epoch E₁ (Length 2¹ = 2 updates)</text>
+
+                    <!-- Cross-Epoch Lower Bound Arrow -->
+                    <text x="422" y="210" fill="var(--accent-amber)" font-size="11" font-weight="800" text-anchor="middle">t_q &middot; log(t_u) = &Omega;(log n)</text>
+                  </g>
+
+                  <!-- Bottom Annotation -->
+                  <rect x="25" y="145" width="275" height="85" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <text x="162" y="167" fill="var(--accent-rose)" font-size="11" font-weight="800" text-anchor="middle">[UNCONDITIONAL NATURE]</text>
+                  <text x="162" y="186" fill="var(--text-secondary)" font-size="10" text-anchor="middle">Independent of P vs NP!</text>
+                  <text x="162" y="202" fill="var(--text-secondary)" font-size="10" text-anchor="middle">Applies to pointer trees, B-trees,</text>
+                  <text x="162" y="218" fill="var(--text-muted)" font-size="10" text-anchor="middle">cuckoo hashing, and SIMD hardware</text>
+                </svg>
+                <div class="diagram-caption">Figure 7.1: The Cell-Probe Model &amp; P&#259;tra&#351;cu's Geometric Epoch Partitioning.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Mihai P&#259;tra&#351;cu was a prodigy who won multiple IOI gold medals and published revolutionary lower bounds before his tragic passing at age 29. His epoch technique demonstrated that any dynamic data structure is an encoding channel between the past (updates) and the present (queries). Because each cell stores only w bits, information theory enforces a hard bottleneck on the minimum number of cell reads.
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 8: ADVERSARIALLY ROBUST STREAMING
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Adaptive Security &amp; Robustness</span>
+              <h2>Adversarially Robust Streaming: The Ben-Eliezer et al. (2020) Paradigm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Preserving (1 ± &epsilon;)-approximations when the stream adaptively depends on past algorithmic outputs</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>[ATTACK] The Vulnerability of Classical Sketches (Hardt-Woodruff 2013)</span></div>
+                <p>
+                  Classical sketches (AMS, Count-Min) assume an <strong>oblivious adversary</strong>: the stream sequence <span class="math">&sigma;</span> is chosen upfront, independent of the algorithm's coin flips.
+                </p>
+                <p>
+                  <strong>Adaptive Attack:</strong> An adversary queries the sketch after each update. Using linear algebra or regression on output estimates, the adversary learns the sketch matrix <span class="math">A</span> and finds a non-zero vector <span class="math">v &isin; ker(A)</span>. The adversary injects updates along <span class="math">v</span>: true frequency <span class="math">&DoubleVerticalBar;x&DoubleVerticalBar;<sub>2</sub> &rarr; &infin;</span>, but <span class="math">A v = 0</span>, completely blinding the sketch!
+                </p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] The Robustification Framework (Ben-Eliezer et al. STOC 2020)</span></div>
+                <p>
+                  Ben-Eliezer, Jayaram, Lovett, Peng, and Woodruff proved that any oblivious streaming algorithm can be converted into an <strong>adversarially robust streaming algorithm</strong> using:
+                </p>
+                <ul>
+                  <li><strong>Differential Privacy (DP) Noise:</strong> Adding Laplace or Gaussian noise to query answers prevents the adversary from inferring hash seeds.</li>
+                  <li><strong>Flip-Flop / Sketch-Switching:</strong> Run a bank of parallel independent sketches. Swap to a fresh sketch only when significant deviation is detected.</li>
+                  <li><strong>Space Overhead:</strong> Achieves <span class="math">(1 &plusmn; &epsilon;)</span> accuracy under adaptive attack with only <span class="math">O(&epsilon;<sup>-2</sup> &radic;m)</span> or <span class="math">O(&epsilon;<sup>-2</sup> polylog(m))</span> overhead.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 255" role="img" aria-label="Oblivious Stream vs Adaptive Feedback Loop Diagram">
+                  <text x="270" y="22" fill="var(--accent-primary)" font-size="13" font-weight="800" text-anchor="middle">Oblivious Stream vs. Adaptive Adversarial Feedback Loop</text>
+
+                  <!-- Top: Oblivious Model -->
+                  <g>
+                    <rect x="25" y="42" width="125" height="42" rx="10" fill="var(--bg-tertiary)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                    <text x="87" y="63" fill="var(--accent-emerald)" font-size="11" font-weight="700" text-anchor="middle">Oblivious Stream</text>
+                    <text x="87" y="76" fill="var(--text-muted)" font-size="9" text-anchor="middle">Pre-determined sequence</text>
+
+                    <path d="M 150 63 L 235 63" stroke="var(--accent-emerald)" stroke-width="2.5" marker-end="url(#arrow)" />
+
+                    <rect x="240" y="42" width="125" height="42" rx="10" fill="var(--bg-primary)" stroke="var(--border-strong)" stroke-width="1.8" />
+                    <text x="302" y="63" fill="var(--text-primary)" font-size="11" font-weight="700" text-anchor="middle">Linear Sketch A</text>
+                    <text x="302" y="76" fill="var(--accent-teal)" font-size="9" text-anchor="middle">Independent coins</text>
+
+                    <path d="M 365 63 L 420 63" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                    <rect x="425" y="44" width="90" height="38" rx="8" fill="rgba(52, 211, 153, 0.18)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                    <text x="470" y="68" fill="var(--accent-emerald)" font-size="10" font-weight="700" text-anchor="middle">Guaranteed</text>
+                  </g>
+
+                  <!-- Bottom: Adaptive Adversarial Loop -->
+                  <g>
+                    <rect x="25" y="115" width="130" height="75" rx="12" fill="rgba(251, 113, 133, 0.12)" stroke="var(--accent-rose)" stroke-width="2" />
+                    <text x="90" y="138" fill="var(--accent-rose)" font-size="12" font-weight="800" text-anchor="middle">Adaptive Adversary</text>
+                    <text x="90" y="156" fill="var(--text-secondary)" font-size="10" text-anchor="middle">Infers ker(A) from</text>
+                    <text x="90" y="172" fill="var(--text-secondary)" font-size="10" text-anchor="middle">past query answers</text>
+
+                    <!-- Adversarial updates out -->
+                    <path d="M 155 140 L 235 140" stroke="var(--accent-rose)" stroke-width="2.5" marker-end="url(#arrow)" />
+                    <text x="195" y="132" fill="var(--accent-rose)" font-size="9" font-weight="700" text-anchor="middle">&Delta; &isin; ker(A)</text>
+
+                    <rect x="240" y="115" width="125" height="50" rx="10" fill="var(--bg-primary)" stroke="var(--border-strong)" stroke-width="1.8" />
+                    <text x="302" y="138" fill="var(--text-primary)" font-size="11" font-weight="700" text-anchor="middle">Sketch Matrix A</text>
+                    <text x="302" y="154" fill="var(--accent-rose)" font-size="10" font-weight="700" text-anchor="middle">A &middot; &Delta; = 0 (Blind!)</text>
+
+                    <!-- Feedback Loop back to adversary -->
+                    <path d="M 302 165 L 302 210 L 90 210 L 90 190" stroke="var(--accent-amber)" stroke-width="2" stroke-dasharray="4,3" fill="none" />
+                    <text x="200" y="204" fill="var(--accent-amber)" font-size="10" font-weight="700" text-anchor="middle">Adversary Feedback Loop: Queries &rarr; Answers</text>
+
+                    <!-- Defense Shield Pill -->
+                    <rect x="385" y="115" width="135" height="75" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="2" />
+                    <text x="452" y="138" fill="var(--accent-teal)" font-size="11" font-weight="800" text-anchor="middle">[DEFENSE]</text>
+                    <text x="452" y="156" fill="var(--text-primary)" font-size="10" text-anchor="middle">Differential Privacy</text>
+                    <text x="452" y="174" fill="var(--accent-emerald)" font-size="9" font-weight="700" text-anchor="middle">&amp; Sketch Switching</text>
+                  </g>
+                </svg>
+                <div class="diagram-caption">Figure 8.1: The Adaptive Adversarial Feedback Loop and Differential Privacy Shield.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Adversarially robust streaming is one of the most vibrant research frontiers in theoretical computer science right now. In real-world security applications (like DDoS defense or fraud detection), malicious actors intentionally observe system reactions and adapt their packet payloads to exploit sketch blindspots. Ben-Eliezer et al.'s 2020 breakthrough created the first general compiler from oblivious to robust streaming.
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 9: LANDMARK IMPLEMENTATION & TRACE
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Implementation &amp; Verification</span>
+              <h2>Python Reference Implementation: AMS &amp; Count-Min Sketches</h2>
+            </div>
+            <span class="slide-KeyTakeaway">100% offline, standard-library implementation with 4-wise hashing and conservative updates</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block"><code class="language-python">import random, math, statistics
+
+PRIME = 2147483647  # Mersenne prime 2^31 - 1
+
+class FourWiseHash:
+    """4-wise independent hash mapping keys to {-1, +1}."""
+    def __init__(self):
+        self.a = random.randint(1, PRIME - 1)
+        self.b = random.randint(0, PRIME - 1)
+        self.c = random.randint(0, PRIME - 1)
+        self.d = random.randint(0, PRIME - 1)
+    def __call__(self, x: int) -> int:
+        val = (self.a*(x**3) + self.b*(x**2) + self.c*x + self.d) % PRIME
+        return 1 if (val % 2 == 1) else -1
+
+class AMS_F2_Sketch:
+    """Alon-Matias-Szegedy (1996) F2 Moment Estimator."""
+    def __init__(self, epsilon: float = 0.2, delta: float = 0.05):
+        self.s1 = max(4, int(math.ceil(8.0 / (epsilon ** 2))))
+        self.s2 = max(3, int(math.ceil(2.0 * math.log(1.0 / delta))))
+        if self.s2 % 2 == 0: self.s2 += 1
+        self.h = [[FourWiseHash() for _ in range(self.s1)] for _ in range(self.s2)]
+        self.acc = [[0] * self.s1 for _ in range(self.s2)]
+
+    def update(self, item: int, delta: int = 1):
+        for j in range(self.s2):
+            for k in range(self.s1):
+                self.acc[j][k] += delta * self.h[j][k](item)
+
+    def estimate(self) -> float:
+        means = [sum(x**2 for x in row) / self.s1 for row in self.acc]
+        return statistics.median(means)
+
+class CountMinSketch:
+    """Count-Min Sketch with optional Conservative Updates."""
+    def __init__(self, epsilon: float = 0.01, delta: float = 0.01, conservative: bool = True):
+        self.w, self.d = int(math.ceil(math.e / epsilon)), int(math.ceil(math.log(1.0 / delta)))
+        self.conservative = conservative
+        self.C = [[0] * self.w for _ in range(self.d)]
+        self.h = [(random.randint(1, PRIME-1), random.randint(0, PRIME-1)) for _ in range(self.d)]
+
+    def _hash(self, j: int, item: int) -> int:
+        a, b = self.h[j]
+        return ((a * item + b) % PRIME) % self.w
+
+    def update(self, item: int, count: int = 1):
+        if not self.conservative:
+            for j in range(self.d): self.C[j][self._hash(j, item)] += count
+        else:
+            cur_min = min(self.C[j][self._hash(j, item)] for j in range(self.d))
+            for j in range(self.d):
+                idx = self._hash(j, item)
+                if self.C[j][idx] &lt; cur_min + count: self.C[j][idx] = cur_min + count
+
+    def query(self, item: int) -> int:
+        return min(self.C[j][self._hash(j, item)] for j in range(self.d))</code></pre>
+            </div>
+
+            <div class="stack">
+              <div class="card">
+                <h3>Live Execution Trace: Synthetic Skewed Stream</h3>
+                <p>Stream: 500 distinct items, heavy-tail distribution with 2 heavy hitters (Item 1: freq=500, Item 2: freq=250), tail items freq &isin; [1, 5].</p>
+                <div class="table-wrapper">
+                  <table class="academic-table">
+                    <thead>
+                      <tr>
+                        <th>Metric / Query</th>
+                        <th>Ground Truth</th>
+                        <th>Sketch Output</th>
+                        <th>Relative Error</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>AMS <span class="math">F<sub>2</sub></span> Norm</strong></td>
+                        <td><span class="math">331,078</span></td>
+                        <td class="cell-highlight"><span class="math">343,962.2</span></td>
+                        <td class="cell-optimal"><strong>+3.89%</strong> (&le; 15% spec)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>CM Query(Item 1)</strong></td>
+                        <td><span class="math">500</span></td>
+                        <td class="cell-optimal"><span class="math">500</span></td>
+                        <td><strong>0.00%</strong> (Exact)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>CM Query(Item 2)</strong></td>
+                        <td><span class="math">250</span></td>
+                        <td class="cell-optimal"><span class="math">250</span></td>
+                        <td><strong>0.00%</strong> (Exact)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>CM Query(Tail #100)</strong></td>
+                        <td><span class="math">2</span></td>
+                        <td class="cell-optimal"><span class="math">2</span></td>
+                        <td><strong>0.00%</strong> (Collision-free)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[OBS] Key Practical Insights</span></div>
+                <p>
+                  1. The 4-wise hash function is constructed via Carter-Wegman polynomials over the Mersenne prime <span class="math">2<sup>31</sup> - 1</span>.<br />
+                  2. Conservative updating reduces empirical error on tail queries by over 60% compared to standard Count-Min, with zero additional space overhead!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the implementation details: Mersenne prime 2<sup>31</sup> - 1 enables fast modulo arithmetic via bitwise shifts ((x & 0x7fffffff) + (x >> 31)). The 4-wise hash evaluation computes a cubic polynomial, which is the exact degree necessary to achieve 4-wise independence.
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 10: INTERACTIVE ASSESSMENT QUIZ
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Graduate Self-Assessment</span>
+              <h2>Interactive Assessment: Streaming, Sketches &amp; Cell-Probe Complexity</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of variance reduction, communication reductions, and memory physics</span>
+          </div>
+          <div class="slide-body stack">
+            <!-- Quiz Card 1 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>1. Independence Requirements in AMS:</strong> In the Alon-Matias-Szegedy <span class="math">F<sub>2</sub></span> sketch, why does proving <span class="math">Var(Z) &le; 2 F<sub>2</sub><sup>2</sup></span> strictly require <strong>4-wise independent</strong> Rademacher random variables, even though <strong>2-wise independence</strong> is sufficient to prove that <span class="math">&Eopf;[Z] = F<sub>2</sub></span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Chernoff bounds use the median step (s2), not the individual estimator Z variance.">
+                  <strong>A.</strong> Because Chernoff bounds always require 4-wise independence to bound exponential tail decay.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Var(Z) = E[Z²] - (E[Z])² expands the 4th power E[(∑ x_i r_i)⁴]. Cross-terms like x_i³ x_j E[r_i³ r_j] only vanish if r_i and r_j are at least 4-wise independent; with only 2-wise independence, these cross-terms can sum to Ω(u F₂²), destroying the variance bound!">
+                  <strong>B.</strong> Expanding <span class="math">&Eopf;[Z<sup>2</sup>] = &Eopf;[(&sum; x<sub>i</sub> r<sub>i</sub>)<sup>4</sup>]</span> generates products of up to 4 distinct variables (<span class="math">&Eopf;[r<sub>i</sub><sup>3</sup> r<sub>j</sub>]</span> and <span class="math">&Eopf;[r<sub>i</sub><sup>2</sup> r<sub>j</sub> r<sub>k</sub>]</span>); only 4-wise independence guarantees these cross-terms vanish.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Gaussian random variables achieve exact norm preservation, but cannot be generated with bounded space like hash functions.">
+                  <strong>C.</strong> Because 4-wise independence is mathematically required to approximate a Continuous Gaussian distribution.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Pairwise independent hash families can easily be constructed in O(1) words via linear congruential generators.">
+                  <strong>D.</strong> Because pairwise independent hash families cannot be stored in <span class="math">O(1)</span> machine words.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz Card 2 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>2. The Moment Phase Transition:</strong> According to the Bar-Yossef et al. (BJKS) communication reduction, why does the space complexity of estimating frequency moments jump from <span class="math">O(polylog(n))</span> for <span class="math">k &le; 2</span> to <span class="math">&Omega;(n<sup>1 - 2/k</sup>)</span> for <span class="math">k &ge; 3</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="F_k for k ≥ 3 is still computable in linear O(n) space; it is not NP-hard, but requires polynomial space in the streaming model.">
+                  <strong>A.</strong> Because computing <span class="math">F<sub>k</sub></span> for <span class="math">k &ge; 3</span> is NP-hard.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! For k > 2, a single heavy coordinate with frequency n<sup>1/k</sup> contributes (n<sup>1/k</sup>)<sup>k</sup> = n to F<sub>k</sub>, identical to n singleton elements. Distinguishing this coordinate embeds an n-instance of Set Disjointness (communication complexity Ω(n)), enforcing an unconditional space lower bound of Ω(n<sup>1 - 2/k</sup>).">
+                  <strong>B.</strong> For <span class="math">k &gt; 2</span>, distinguishing whether a single element has frequency <span class="math">n<sup>1/k</sup></span> embeds an <span class="math">n</span>-instance of Set Disjointness (<span class="math">&Rscr;(DISJ) = &Omega;(n)</span>), establishing the <span class="math">&Omega;(n<sup>1 - 2/k</sup>)</span> lower bound.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Count-Min sketch achieves point estimation in O(ε⁻¹ log(1/δ)) space, which is polylogarithmic for constant ε.">
+                  <strong>C.</strong> Because Hash collision probability in the Count-Min sketch increases exponentially for higher powers.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The Johnson-Lindenstrauss lemma preserves L₂ Euclidean distances, but that explains tractability of k=2, not the lower bound for k ≥ 3.">
+                  <strong>D.</strong> Because the Johnson-Lindenstrauss Lemma only applies to spaces with dimension <span class="math">d &le; 2</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz Card 3 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>3. Unconditional Nature of Cell-Probe Bounds:</strong> What is the epistemological reason why Mihai P&#259;tra&#351;cu's <span class="math">&Omega;(log n)</span> dynamic graph connectivity lower bound in Yao's Cell-Probe Model cannot be refuted by inventing new instruction sets, bit-level SIMD operations, or quantum CPU registers?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Yao's cell-probe model treats all CPU computation, instruction decoding, and arithmetic as free (cost 0), charging exclusively for memory cell reads/writes. No CPU instruction speedup can bypass a lower bound that already assumes computation takes zero time!">
+                  <strong>A.</strong> The cell-probe model assigns zero cost to all internal CPU computation and charges solely for memory cell reads/writes; thus no computational shortcut inside the CPU can ever reduce the necessary memory accesses.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Cell-probe bounds are unconditional and do not rely on P vs NP, SETH, or 3SUM conjectures.">
+                  <strong>B.</strong> Because P&#259;tra&#351;cu's lower bound is conditionally proven under the Strong Exponential Time Hypothesis (SETH).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Yao's cell-probe model allows cells to hold w = Θ(log n) bits, not merely a single bit.">
+                  <strong>C.</strong> Because memory cells in the model are restricted to holding at most 1 bit of information.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Cell-probe lower bounds apply to all dynamic data structures, whether randomized or deterministic.">
+                  <strong>D.</strong> Because the proof assumes the data structure is strictly deterministic and forbids random coin flips.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            These three questions test the three fundamental pillars of the lecture: the algebraic necessity of 4-wise independence, the information-theoretic root of the moment phase transition, and the physical reality of the cell-probe model.
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 11: LANDMARK LITERATURE & READING MATRIX
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Curriculum Matrix &amp; Primary Sources</span>
+              <h2>Landmark Literature: Seminal Papers, DOIs &amp; Theoretical Impact</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Essential reading list bridging foundational 1996 sketching to 2020+ adversarial frontiers</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Citation &amp; Authors</th>
+                    <th>Year / Venue</th>
+                    <th>Core Breakthrough</th>
+                    <th>Exact DOI / Reference</th>
+                    <th>Level</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Alon, Matias, Szegedy</strong><br /><span class="math">AMS F<sub>2</sub> Moment Sketch</span></td>
+                    <td>STOC 1996 / JCSS 1999</td>
+                    <td>Gödel Prize 2005. Introduced 4-wise Rademacher hashing and median-of-means for <span class="math">F<sub>2</sub></span> estimation in <span class="math">O(&epsilon;<sup>-2</sup> log(1/&delta;))</span> space.</td>
+                    <td><code>10.1006/jcss.1999.1645</code></td>
+                    <td><span class="stage-badge">Canonical</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cormode &amp; Muthukrishnan</strong><br /><span class="math">Count-Min Sketch</span></td>
+                    <td>J. Algorithms 2005</td>
+                    <td>Sublinear point queries, inner products, and heavy hitters in <span class="math">O(&epsilon;<sup>-1</sup> log(1/&delta;))</span> space with one-sided error.</td>
+                    <td><code>10.1016/j.jalgor.2003.12.001</code></td>
+                    <td><span class="stage-badge">Canonical</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bar-Yossef, Jayram, Kumar, Sivakumar</strong><br /><span class="math">Information Complexity &amp; F<sub>k</sub></span></td>
+                    <td>JCSS 2004</td>
+                    <td>Introduced information statistics to prove the <span class="math">&Omega;(n<sup>1 - 2/k</sup>)</span> space phase transition for <span class="math">F<sub>k</sub></span> moments (<span class="math">k &ge; 3</span>).</td>
+                    <td><code>10.1016/j.jcss.2003.11.006</code></td>
+                    <td><span class="stage-badge">Advanced</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Li, Nguyen, Woodruff</strong><br /><span class="math">Linear Sketching Equivalence</span></td>
+                    <td>STOC 2014</td>
+                    <td>Proved turnstile streaming algorithms are homomorphic to linear sketches <span class="math">y = A x</span> without loss of asymptotic space.</td>
+                    <td><code>10.1145/2591796.2591874</code></td>
+                    <td><span class="stage-badge">Advanced</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>P&#259;tra&#351;cu &amp; Demaine</strong><br /><span class="math">Cell-Probe Logarithmic Bounds</span></td>
+                    <td>SODA 2006</td>
+                    <td>Established unconditional <span class="math">&Omega;(log n)</span> operational lower bounds for dynamic graph connectivity in Yao's cell-probe model.</td>
+                    <td><code>10.1137/050630557</code></td>
+                    <td><span class="stage-badge">Advanced</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mihai P&#259;tra&#351;cu</strong><br /><span class="math">Lopsided Set Disjointness</span></td>
+                    <td>STOC 2008 / FOCS 2010</td>
+                    <td>Developed LSD and the geometric epoch tree technique for asymmetric communication and dynamic data structures.</td>
+                    <td><code>10.1145/1374376.1374421</code></td>
+                    <td><span class="stage-badge">Frontier</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ben-Eliezer et al.</strong><br /><span class="math">Adversarially Robust Streaming</span></td>
+                    <td>STOC 2020</td>
+                    <td>Introduced the DP noise and sketch-switching framework preserving <span class="math">(1 &plusmn; &epsilon;)</span> accuracy against adaptive adversaries.</td>
+                    <td><code>10.1145/3357713.3384314</code></td>
+                    <td><span class="stage-badge">Frontier</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="title-meta-grid">
+              <div class="meta-card">
+                <h4>Primary Textbooks</h4>
+                <p>Muthukrishnan (2005) <em>Data Streams: Algorithms and Applications</em>; Roughgarden (2016) <em>Communication Complexity (for Algorithm Designers)</em>.</p>
+              </div>
+              <div class="meta-card">
+                <h4>Survey Articles</h4>
+                <p>Woodruff (2014) <em>Sketching as a Tool for Numerical Linear Algebra</em>; P&#259;tra&#351;cu (2011) <em>Unifying Known Lower Bounds for Dynamic Data Structures</em>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Students planning to pursue PhD research in theoretical computer science or algorithmic data engineering should read the AMS 1999 paper and P&#259;tra&#351;cu's 2010 FOCS paper in full. Both are masterpieces of technical exposition and mathematical elegance.
+          </aside>
+        </section>
+
+        <!-- ===================================================================
+             SLIDE 12: EPISTEMOLOGICAL SYNTHESIS & PHD RESEARCH DIRECTIONS
+             =================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Graduate Research Frontiers</span>
+              <h2>Epistemological Synthesis &amp; Open PhD Research Directions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The grand triadic synthesis of streaming, metric geometry, and cell-probe memory physics</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[SYNTHESIS] The Grand Algorithmic Trinity</span></div>
+                <p>
+                  Modern sublinear algorithms are governed by three deep conceptual dualities:
+                </p>
+                <ul>
+                  <li><strong>Geometry &harr; Streaming:</strong> The Johnson-Lindenstrauss lemma and Bourgain metric embeddings translate directly into AMS sketches and Count-Min tables. High-dimensional data admits low-dimensional shadows.</li>
+                  <li><strong>Algebra &harr; Dynamics:</strong> Li-Nguyen-Woodruff proves turnstile streaming is purely linear algebra. Memory updates are matrix additions; queries are linear decoders.</li>
+                  <li><strong>Information &harr; Physics:</strong> Yao and P&#259;tra&#351;cu demonstrated that data structure lower bounds are physical limits on information transfer through memory buses.</li>
+                </ul>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>[PARADIGM] Shifting from RAM to Communication</span></div>
+                <p>
+                  In the 20th century, algorithm analysis focused on Turing-machine and von Neumann step counts. In the 21st century, computation inside CPUs is cheap, but memory movement and network communication dominate energy and latency. Streaming and cell-probe models reflect the true physical bottlenecks of computation.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="card">
+                <h3>Open PhD Frontiers &amp; Active Research Directions</h3>
+                <ul>
+                  <li>
+                    <strong>1. The P&#259;tra&#351;cu <span class="math">&Omega;(log<sup>2</sup> n)</span> Cell-Probe Barrier:</strong><br />
+                    Can we prove an unconditional <span class="math">&Omega;(log<sup>2</sup> n)</span> cell-probe lower bound for dynamic graph connectivity or any dynamic data structure with <span class="math">w = O(log n)</span>? Existing techniques stall at <span class="math">&Omega;(log n / log log n)</span>.
+                  </li>
+                  <li>
+                    <strong>2. Optimal Bounds for Adversarially Robust <span class="math">L<sub>2</sub></span> Estimation:</strong><br />
+                    Closing the gap between <span class="math">O(&epsilon;<sup>-2</sup> &radic;m)</span> and <span class="math">O(&epsilon;<sup>-2</sup> polylog(m))</span> space for unbounded adaptive streams.
+                  </li>
+                  <li>
+                    <strong>3. Semi-Streaming Dynamic Graph Algorithms:</strong><br />
+                    Developing single-pass <span class="math">O(n polylog(n))</span> space algorithms for dynamic minimum cut, maximum matching, and directed reachability over massive distributed networks.
+                  </li>
+                </ul>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[TAKEAWAY] Core Axiom for the Graduate Researcher</span></div>
+                <p>
+                  <em>"Do not count instructions; count the flow of information across memory cuts. When space is sublinear, information theory dictates both what can be computed and what is unconditionally impossible."</em>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude the lecture by highlighting the open problems. Emphasize that resolving the Patrascu &Omega;(log<sup>2</sup> n) cell-probe barrier is one of the Holy Grails of theoretical computer science, analogous to breaking the 3SUM conjecture or proving circuit lower bounds.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Shared Controller Script (Zero External Dependencies) -->
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

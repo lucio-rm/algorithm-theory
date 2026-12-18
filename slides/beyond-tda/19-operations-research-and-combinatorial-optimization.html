@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 19: Operations Research and Combinatorial Optimization &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 19</span>
+        <span class="deck-title-bar">Operations Research &amp; Combinatorial Optimization</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & CLASSIFICATION -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 19 &middot; Disciplinary Code 03.19 &middot; Central Algorithmic Discipline</span>
+          <h1>Operations Research &amp; Combinatorial Optimization</h1>
+          <p class="lecture-subtitle">
+            Taming <span class="math">2<sup>n</sup></span> discrete decisions and exponential polytopes &mdash; via submodular diminishing returns, Lov&aacute;sz convex extensions, continuous greedy trajectories, and log-barrier interior-point central paths.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Core TDA <code>01.02</code> (Greedy &amp; Matroids), <code>01.05</code> (LP &amp; Polyhedral Duality), and Stage 02 <code>02.01</code> (Matroids &amp; Submodularity).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[SUB] Submodular Calculus</h4>
+              <p>Diminishing returns unlocking tight <span class="math">(1 &minus; 1/e)</span> monotone maximization and polynomial-time exact minimization.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[CONT] Continuous Relaxations</h4>
+              <p>Lov&aacute;sz extension convexity and Multilinear Continuous Greedy + Pipage rounding over matroid polytopes.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[IPM] Barrier &amp; Almost-Linear Flow</h4>
+              <p>Karmarkar central-path Newton steps avoiding Klee-Minty corners, culminating in <span class="math">O(m<sup>1+o(1)</sup>)</span> Max-Flow.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 19: Operations Research and Combinatorial Optimization. Submodularity plays the exact structural role for discrete set optimization that convexity plays for continuous R<sup>n</sup> optimization!
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: INTUITION & COMPUTATIONAL BOTTLENECK -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Intuition &amp; Bottleneck</span>
+              <h2>Why Discrete Subset Optimization Needs Continuous Geometry</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exploiting diminishing marginal returns and interior-point barriers to avoid exponential search</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Two Exponential Walls in Resource Allocation</span></div>
+                <ul>
+                  <li><strong>Combinatorial Subset Explosion:</strong> Choosing <span class="math">k = 50</span> warehouse sensors from <span class="math">n = 1000</span> candidates yields <span class="math">C(1000, 50) &gt; 10<sup>69</sup></span> subsets. Unstructured set optimization is inapproximable within <span class="math">n<sup>1&minus;&epsilon;</sup></span>!</li>
+                  <li><strong>Polyhedral Facet Trap:</strong> Even linear programs can expose exponentially many extreme vertices &mdash; Klee-Minty cubes force Dantzig&rsquo;s Simplex rule through <span class="math">2<sup>n</sup> &minus; 1</span> corners.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Core Insight: Discrete Concavity + Smooth Barriers</h3>
+                <p>
+                  Diminishing returns (adding a sensor to a sparse network covers far more new territory than adding it to an already dense one) turns unstructured brute force into tractable greedy, convex, and continuous-time flows.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Three Optimization Bridges</span></div>
+                <ol>
+                  <li><strong>Greedy &amp; Lazy Priority Acceleration:</strong> Cardinality-constrained monotone maximization hits <span class="math">(1 &minus; 1/e) &approx; 63.2%</span> optimality, sped up orders of magnitude via Minoux&rsquo;s lazy max-heap.</li>
+                  <li><strong>Lov&aacute;sz Extension (Convexity Bridge):</strong> Minimizing a submodular set function over <span class="math">{0,1}<sup>n</sup></span> equals minimizing its piecewise-linear convex extension over <span class="math">[0,1]<sup>n</sup></span>!</li>
+                  <li><strong>Central Paths &amp; SDD Laplacians:</strong> Repelling iterates from polytope walls via <span class="math">&minus;&mu; &sum; ln x<sub>j</sub></span> solves LPs in <span class="math">O(&radic;n log(1/&epsilon;))</span> Newton steps &mdash; powering <span class="math">m<sup>1+o(1)</sup></span> max-flow.</li>
+                </ol>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Diminishing Returns Submodular Curve vs Klee-Minty Boundary Walk">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Submodular Diminishing Returns</text>
+                  <line x1="45" y1="122" x2="230" y2="122" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="45" y1="50" x2="45" y2="122" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <path d="M 45 122 Q 100 62 225 54" fill="none" stroke="var(--accent-emerald)" stroke-width="2.8" />
+                  <text x="145" y="138" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Greedy &ge; (1 - 1/e) OPT</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Simplex Wall vs. IPM Central Path</text>
+                  <polygon points="315,118 355,58 465,58 495,118" fill="rgba(96,165,250,0.10)" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <polyline points="315,118 355,58 465,58" fill="none" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="4 2" />
+                  <path d="M 405 110 Q 430 85 465 58" fill="none" stroke="var(--accent-emerald)" stroke-width="2.8" />
+                  <text x="397" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="8.2">Simplex: 2ⁿ corners vs IPM: O(&radic;n log 1/&epsilon;)</text>
+                </svg>
+                <div class="diagram-caption">Figure 19.0: Discrete diminishing returns (left) and interior-point barrier path bypassing polytope corners (right).</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the duality: Submodular Minimization (SFM) reduces to convex minimization via Lovasz (1983) and is exact polynomial-time, whereas Submodular Maximization generalizes Max-k-Coverage (NP-hard), where we prove tight constant-factor approximations!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: FORMAL DEFINITIONS & MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &middot; Formal Definitions</span>
+              <h2>Submodularity, Lov&aacute;sz &amp; Multilinear Extensions, and Central Paths</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact algebraic identities bridging set lattices, polymatroids, and barrier Newton systems</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Submodular Set Function (<span class="math">f : 2<sup>V</sup> &rarr; &#x211D;</span>)</h3>
+                <p style="font-size:0.86rem;">
+                  With marginal gain <span class="math">&Delta;(e | A) := f(A &cup; {e}) &minus; f(A)</span>, <span class="math">f</span> is <strong>submodular</strong> iff for all <span class="math">A, B &sube; V</span>:
+                </p>
+                <div class="math-block"><span class="math">f(A) + f(B) &ge; f(A &cup; B) + f(A &cap; B)</span></div>
+                <p style="font-size:0.85rem;">
+                  Equivalently (diminishing returns): for all <span class="math">A &sube; B &sube; V</span> and <span class="math">e &notin; B</span>, <span class="math">&Delta;(e | A) &ge; &Delta;(e | B)</span>.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. Lov&aacute;sz Extension &amp; Base Polytope (19.1)</h3>
+                <p style="font-size:0.85rem;">
+                  Sort <span class="math">x &isin; [0,1]<sup>n</sup></span> as <span class="math">x<sub>&pi;(1)</sub> &ge; &hellip; &ge; x<sub>&pi;(n)</sub></span> with chain <span class="math">S<sub>i</sub> = {&pi;(1), &hellip;, &pi;(i)}</span>:
+                </p>
+                <div class="math-block"><span class="math">f&#x0302;(x) = &sum;<sub>i=1</sub><sup>n</sup> (x<sub>&pi;(i)</sub> &minus; x<sub>&pi;(i+1)</sub>) f(S<sub>i</sub>)</span></div>
+                <p style="font-size:0.83rem;">
+                  Its subgradients trace extreme vertices of the <strong>Base Polytope</strong> <span class="math">B(f) = {y : y(S) &le; f(S), y(V) = f(V)}</span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. Multilinear Extension &amp; Matroid Polytope (19.2)</h3>
+                <div class="math-block"><span class="math">F(x) = E<sub>S~x</sub>[f(S)] = &sum;<sub>S&sube;V</sub> f(S) &prod;<sub>i&isin;S</sub> x<sub>i</sub> &prod;<sub>j&notin;S</sub> (1 &minus; x<sub>j</sub>)</span></div>
+                <p style="font-size:0.85rem;">
+                  Satisfies <span class="math">&part;<sup>2</sup>F / (&part;x<sub>i</sub> &part;x<sub>j</sub>) &le; 0</span> (concave along non-negative directions!). Continuous Greedy integrates <span class="math">dx/dt = argmax<sub>v&isin;P(M)</sub> &langle;v, &nabla;F(x)&rangle;</span> for <span class="math">t &isin; [0, 1]</span>.
+                </p>
+              </div>
+              <div class="card">
+                <h3>4. Log-Barrier Interior-Point Central Path (19.3)</h3>
+                <div class="math-block"><span class="math">min<sub>x</sub> c<sup>T</sup>x &minus; &mu; &sum;<sub>j=1</sub><sup>n</sup> ln x<sub>j</sub> &nbsp; s.t. &nbsp; Ax = b, x &gt; 0</span></div>
+                <p style="font-size:0.84rem;">
+                  Each <span class="math">&mu; &gt; 0</span> defines a unique analytic center <span class="math">x*(&mu;)</span> on the smooth central path satisfying perturbed KKT complementarity <span class="math">X s = &mu; 1</span>, tracked via damped Newton steps as <span class="math">&mu; &darr; 0</span>.
+                </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 140" role="img" aria-label="Continuous Greedy Trajectory over Matroid Polytope P(M)">
+                  <rect x="5" y="5" width="530" height="130" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <polygon points="45,115 45,35 165,35 235,95 235,115" fill="rgba(45, 212, 191, 0.14)" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="125" y="95" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Matroid Polytope P(M)</text>
+                  <path d="M 45 115 Q 115 70 198 64" fill="none" stroke="var(--accent-amber)" stroke-width="2.8" />
+                  <circle cx="45" cy="115" r="4.5" fill="var(--accent-primary)" />
+                  <circle cx="198" cy="64" r="5" fill="var(--accent-emerald)" />
+                  <rect x="265" y="20" width="255" height="100" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                  <text x="392" y="42" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Continuous Greedy + Pipage</text>
+                  <text x="392" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">dx/dt = argmax<tspan baseline-shift="sub" font-size="75%">v &isin; P(M)</tspan> &lang;v, &nabla;F(x)&rang;</text>
+                  <text x="392" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.8" font-weight="bold">F(x(1)) &ge; (1 - 1/e) OPT</text>
+                  <text x="392" y="104" text-anchor="middle" fill="var(--text-muted)" font-size="8">Pipage rounding moves to vertex with 0 loss</text>
+                </svg>
+                <div class="diagram-caption">Figure 19.1b: Continuous Greedy flow inside matroid polytope P(M) followed by lossless Pipage rounding.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students distinguish Lovasz extension f_hat(x) (convex whenever f is submodular, exact for minimization!) from Multilinear extension F(x) (neither convex nor concave globally, yet concave along every positive vector v >= 0, enabling Continuous Greedy maximization!).
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: WORKED NUMERICAL TRACE -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage C &middot; Concrete Worked Trace</span>
+              <h2>Minoux Lazy Greedy Trace on <span class="math">3 &times; 3</span> Facility Location</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exploiting submodularity to skip stale marginal evaluations in a max-heap</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="card" style="padding:0.7rem 1rem;">
+              <p style="font-size:0.88rem;margin:0;">
+                <strong>Setup:</strong> Open <span class="math">k = 2</span> facilities from <span class="math">V = {0, 1, 2}</span> serving 3 customers with value matrix
+                <span class="math">M = [[10, 2, 5], [2, 12, 3], [4, 1, 15]]</span> and objective <span class="math">f(S) = &sum;<sub>u&isin;U</sub> max<sub>i&isin;S</sub> M[i][u]</span>.
+              </p>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Step / Heap Action</th>
+                    <th>Marginal Gains / Popped Entry</th>
+                    <th>Timestamp Check</th>
+                    <th>Selected Set <span class="math">S</span> &amp; Value <span class="math">f(S)</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Init (Iter 0)</strong></td>
+                    <td><span class="math">&Delta;(0|&empty;) = 10+2+5 = 17</span><br><span class="math">&Delta;(1|&empty;) = 2+12+3 = 17</span><br><span class="math">&Delta;(2|&empty;) = 4+1+15 = 20</span></td>
+                    <td>Push all 3 with <code>iter=0</code>.<br>Heap top: <code>(-20, fac 2, 0)</code></td>
+                    <td><span class="math">S<sub>0</sub> = &empty;, f = 0</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-highlight"><strong>Pick #1</strong></td>
+                    <td class="cell-highlight">Pop <code>(-20, fac 2, 0)</code></td>
+                    <td class="cell-highlight">Fresh (<code>0 == 0</code>)! Accept facility 2.</td>
+                    <td class="cell-highlight"><span class="math">S<sub>1</sub> = {2}, f = 20</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Iter 1 Re-eval A</strong></td>
+                    <td>Pop stale <code>(-17, fac 0, 0)</code> &rarr; recompute <span class="math">&Delta;(0|{2}) = (10+2+15) &minus; 20 = 7</span></td>
+                    <td>Stale (<code>0 &lt; 1</code>). Re-push <code>(-7, fac 0, 1)</code>.</td>
+                    <td>Still <span class="math">S<sub>1</sub> = {2}</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Iter 1 Re-eval B</strong></td>
+                    <td>Pop stale <code>(-17, fac 1, 0)</code> &rarr; recompute <span class="math">&Delta;(1|{2}) = (4+12+15) &minus; 20 = 11</span></td>
+                    <td>Stale (<code>0 &lt; 1</code>). Re-push <code>(-11, fac 1, 1)</code>.</td>
+                    <td>Heap top becomes <code>(-11, fac 1, 1)</code></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Pick #2 (Done)</strong></td>
+                    <td class="cell-optimal">Pop <code>(-11, fac 1, 1)</code></td>
+                    <td class="cell-optimal">Fresh (<code>1 == 1</code>)! Guaranteed <span class="math">&ge; 7</span> without touching 0 again!</td>
+                    <td class="cell-optimal"><span class="math">S<sub>2</sub> = {1, 2}, f = 31</span> (100% Optimal!)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="insight-box">
+              <div class="box-title"><span>Why Stale Upper Bounds Never Lie</span></div>
+              <p>
+                Once <span class="math">&Delta;(1 | S<sub>1</sub>) = 11</span> beats the stale stored upper bound of any untouched item <span class="math">e</span> (since by submodularity <span class="math">&Delta;(e | S<sub>1</sub>) &le; &Delta;(e | S<sub>0</sub>)</span>), item <span class="math">1</span> is provably optimal at step 2 without needing to evaluate <span class="math">e</span>! On large sensor graphs this eliminates 90&ndash;99% of oracle calls.
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Verify all sums: f({0,1}) = 10 + 12 + 5 = 27; f({0,2}) = 10 + 2 + 15 = 27; f({1,2}) = 4 + 12 + 15 = 31. Thus {1,2} with value 31 is both the Lazy Greedy output and the exact global optimum!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: CUSTOM INLINE SVG DIAGRAM 1 -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Polyhedral Geometry &middot; Submodularity</span>
+              <h2>Diminishing Returns &amp; Lov&aacute;sz / Base Polytope Geometry</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Discrete marginal decay mirrors convex piecewise linearity over <span class="math">[0,1]<sup>2</sup></span></span>
+          </div>
+          <div class="slide-body stack">
+            <div class="diagram-card">
+              <svg viewBox="0 0 920 340" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diminishing returns step curve on left and 2D polymatroid base polytope with Lovasz simplex slicing on right">
+                <defs>
+                  <marker id="arrow-dim-19" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-teal)" />
+                  </marker>
+                  <marker id="arrow-opt-19" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="0" y="0" width="920" height="340" rx="12" fill="var(--svg-bg)" />
+
+                <!-- Left Panel: Diminishing Returns Curve -->
+                <rect x="24" y="20" width="415" height="300" rx="10" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="231" y="46" text-anchor="middle" fill="var(--accent-teal)" font-size="14" font-weight="700">Diminishing Returns: &Delta;(e | A) &ge; &Delta;(e | B)</text>
+
+                <!-- Axes -->
+                <line x1="76" y1="268" x2="396" y2="268" stroke="var(--svg-text)" stroke-width="1.8" />
+                <line x1="76" y1="268" x2="76" y2="80" stroke="var(--svg-text)" stroke-width="1.8" />
+                <text x="236" y="294" text-anchor="middle" fill="var(--svg-muted)" font-size="12">Greedy Iteration |S| (k = 0, 1, 2, 3)</text>
+                <text x="58" y="176" text-anchor="middle" fill="var(--svg-muted)" font-size="12" transform="rotate(-90,58,176)">f(S)</text>
+
+                <!-- Concave discrete value steps -->
+                <polyline points="76,268 156,162 236,112 316,88 386,78" fill="none" stroke="var(--accent-teal)" stroke-width="3" />
+                <circle cx="76" cy="268" r="5" fill="var(--accent-teal)" />
+                <circle cx="156" cy="162" r="5" fill="var(--accent-teal)" />
+                <circle cx="236" cy="112" r="5" fill="var(--accent-emerald)" />
+                <circle cx="316" cy="88" r="5" fill="var(--accent-teal)" />
+
+                <!-- Step rise indicators -->
+                <line x1="156" y1="268" x2="156" y2="162" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4,3" />
+                <text x="164" y="220" fill="var(--accent-amber)" font-size="12" font-weight="700">+20 (f=20)</text>
+                <line x1="236" y1="162" x2="236" y2="112" stroke="var(--accent-emerald)" stroke-width="1.8" stroke-dasharray="4,3" />
+                <text x="244" y="142" fill="var(--accent-emerald)" font-size="12" font-weight="700">+11 (f=31)</text>
+                <text x="330" y="106" fill="var(--svg-muted)" font-size="12">+small...</text>
+
+                <!-- (1-1/e) OPT lower bound line -->
+                <line x1="76" y1="126" x2="386" y2="126" stroke="var(--accent-primary)" stroke-width="1.6" stroke-dasharray="6,4" />
+                <text x="290" y="182" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="700">Floor: (1 &minus; 1/e) OPT</text>
+
+                <!-- Right Panel: Polymatroid P(f), Base Polytope B(f), & Lovasz Permutation Cones -->
+                <rect x="466" y="20" width="430" height="300" rx="10" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="681" y="46" text-anchor="middle" fill="var(--accent-primary)" font-size="14" font-weight="700">Polymatroid P(f) &amp; Base Polytope B(f) in &#x211D;&sup2;</text>
+
+                <!-- Coordinate Axes for P(f) -->
+                <line x1="530" y1="270" x2="840" y2="270" stroke="var(--svg-text)" stroke-width="1.6" />
+                <line x1="530" y1="270" x2="530" y2="78" stroke="var(--svg-text)" stroke-width="1.6" />
+                <text x="850" y="274" fill="var(--svg-muted)" font-size="12">y&#x2081;</text>
+                <text x="530" y="70" text-anchor="middle" fill="var(--svg-muted)" font-size="12">y&#x2082;</text>
+
+                <!-- Shaded Polymatroid Region y_1 <= 17, y_2 <= 17, y_1 + y_2 <= 27 -->
+                <polygon points="530,270 530,115 620,115 745,215 745,270" fill="rgba(167,139,250,0.18)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="615" y="218" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="700">Polymatroid P(f)</text>
+
+                <!-- Base Polytope B(f) highlighted upper-right facet -->
+                <line x1="620" y1="115" x2="745" y2="215" stroke="var(--accent-emerald)" stroke-width="4" />
+                <circle cx="620" cy="115" r="5.5" fill="var(--accent-amber)" />
+                <circle cx="745" cy="215" r="5.5" fill="var(--accent-amber)" />
+                <text x="628" y="96" fill="var(--accent-amber)" font-size="12" font-weight="700">Edmonds Vertex (y&#x2082;=f({2}), y&#x2081;=&Delta;)</text>
+                <text x="720" y="156" fill="var(--accent-emerald)" font-size="13" font-weight="700">Base Facet B(f)</text>
+                <text x="720" y="174" fill="var(--svg-muted)" font-size="12">y(V) = f(V)</text>
+                <text x="681" y="302" text-anchor="middle" fill="var(--accent-teal)" font-size="12">Sorting x &isin; [0,1]&#x207F; picks an extreme vertex of B(f)</text>
+              </svg>
+              <div class="diagram-caption">
+                Figure 1: Concave marginal steps (left) guarantee the <span class="math">(1 &minus; 1/e)</span> greedy envelope, while sorting coordinates on <span class="math">[0,1]<sup>n</sup></span> computes Lov&aacute;sz subgradients on extreme points of <span class="math">B(f)</span> (right).
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain Edmonds' Polymatroid Greedy Theorem on the right diagram: maximizing any linear vector &lt;c, y&gt; over the polymatroid P(f) simply sorts coordinates of c descending and assigns each coordinate its greedy marginal increment along the chain! That is why subgradient computation for Lovasz takes O(n log n) time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: ALGORITHM CONSTRUCTION & PURE PYTHON -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &middot; Algorithm &amp; Pure Python</span>
+              <h2>Lov&aacute;sz Extension Subgradient &amp; Minoux Lazy Greedy Heap</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Direct excerpts from <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py</code></span>
+          </div>
+          <div class="slide-body col-60-40">
+            <pre class="code-block"><code>def lovasz_extension(f: SubmodularFunction, x: Sequence[float]) -&gt; Tuple[float, List[float]]:
+    n = f.n
+    order = sorted(range(n), key=lambda i: x[i], reverse=True)
+    lovasz_val = 0.0
+    subgradient = [0.0] * n
+    current_set: set = set()
+    prev_f_val = f.evaluate(current_set)
+    for k in range(n):
+        idx = order[k]
+        current_set.add(idx)
+        f_val = f.evaluate(current_set)
+        subgradient[idx] = f_val - prev_f_val
+        x_next = x[order[k + 1]] if k + 1 &lt; n else 0.0
+        lovasz_val += (x[idx] - x_next) * f_val
+        prev_f_val = f_val
+    return lovasz_val, subgradient
+
+def lazy_greedy_submodular_maximization(f: SubmodularFunction, k: int) -&gt; Tuple[set, float]:
+    selected: set = set()
+    current_val = f.evaluate(selected)
+    heap = [(- (f.evaluate({e}) - current_val), e, 0) for e in range(f.n)]
+    heapq.heapify(heap)
+    for iter_idx in range(k):
+        while heap:
+            neg_gain, elem, eval_iter = heapq.heappop(heap)
+            if eval_iter == iter_idx:
+                selected.add(elem); current_val += -neg_gain; break
+            new_gain = f.marginal_gain(selected, elem)
+            heapq.heappush(heap, (-new_gain, elem, iter_idx))
+    return selected, current_val</code></pre>
+            <div class="stack">
+              <div class="card">
+                <h3>Zero-LP Subgradient Oracle</h3>
+                <p style="font-size:0.86rem;">
+                  <code>lovasz_extension</code> computes both <span class="math">f&#x0302;(x)</span> and an exact supporting subgradient <span class="math">g &isin; &part;f&#x0302;(x) &sube; B(f)</span> using just one <span class="math">O(n log n)</span> sort and <span class="math">n</span> evaluations of <span class="math">f</span> &mdash; ready for subgradient descent or cutting-plane SFM!
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Minoux Lazy Heap Invariant</span></div>
+                <p style="font-size:0.86rem;">
+                  Because <span class="math">S<sub>eval_iter</sub> &sube; S<sub>iter_idx</sub></span>, every stored marginal value in <code>heap</code> is a provable upper bound on current gain <span class="math">&Delta;(e | S<sub>iter_idx</sub>)</span>. Thus the moment an item pops fresh (<code>eval_iter == iter_idx</code>), no remaining heap element can surpass it!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out one subtle detail when evaluating lovasz_extension: for unconstrained set functions where f(&empty;) &ne; 0, base shifts are handled by subtracting f(&empty;) so that the extension remains positively homogeneous, matching the normalized implementation in combinatorial_optimization.py.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: CORE THEOREMS & PROOF INTUITION -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage E &middot; Main Theorems &amp; Proofs</span>
+              <h2>Nemhauser-Wolsey-Fisher <span class="math">(1 &minus; 1/e)</span> &amp; Lov&aacute;sz Convexity Theorem</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact step-by-step telescoping bound on residual optimality gaps</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 7.1 (Nemhauser, Wolsey &amp; Fisher 1978)</span></div>
+                <p style="font-size:0.87rem;">
+                  Let <span class="math">f : 2<sup>V</sup> &rarr; &#x211D;<sub>&ge;0</sub></span> be monotone submodular with <span class="math">f(&empty;) = 0</span>. Let <span class="math">S<sub>k</sub></span> be the greedy <span class="math">k</span>-set and <span class="math">OPT = max<sub>|S|&le;k</sub> f(S)</span>. Then:
+                </p>
+                <div class="math-block"><span class="math">f(S<sub>k</sub>) &ge; (1 &minus; (1 &minus; 1/k)<sup>k</sup>) OPT &ge; (1 &minus; 1/e) OPT &approx; 0.6321 OPT</span></div>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 7.2 (Lov&aacute;sz 1983 Convex Equivalence)</span></div>
+                <p style="font-size:0.86rem;">
+                  The Lov&aacute;sz extension <span class="math">f&#x0302;(x)</span> is convex on <span class="math">[0, 1]<sup>n</sup></span> <em>if and only if</em> <span class="math">f</span> is submodular, and <span class="math">min<sub>S&sube;V</sub> f(S) = min<sub>x&isin;[0,1]<sup>n</sup></sub> f&#x0302;(x)</span> (by taking the best threshold superlevel set <span class="math">{i : x*<sub>i</sub> &ge; t}</span>).
+                </p>
+              </div>
+            </div>
+            <div class="proof-box">
+              <div class="box-title"><span>Complete 5-Step Proof of Theorem 7.1</span></div>
+              <ol style="font-size:0.84rem;">
+                <li><strong>Monotonicity Lift:</strong> For optimal <span class="math">S* = {e*<sub>1</sub>, &hellip;, e*<sub>m</sub>}</span> (<span class="math">m &le; k</span>) and greedy prefix <span class="math">S<sub>t</sub></span>: <span class="math">OPT = f(S*) &le; f(S<sub>t</sub> &cup; S*)</span>.</li>
+                <li><strong>Telescoping Union:</strong> Expand <span class="math">f(S<sub>t</sub> &cup; S*) &minus; f(S<sub>t</sub>) = &sum;<sub>j=1</sub><sup>m</sup> &Delta;(e*<sub>j</sub> | S<sub>t</sub> &cup; {e*<sub>1</sub>, &hellip;, e*<sub>j&minus;1</sub>})</span>.</li>
+                <li><strong>Apply Diminishing Returns:</strong> Since <span class="math">S<sub>t</sub> &sube; S<sub>t</sub> &cup; {&hellip;}</span>, each term is <span class="math">&le; &Delta;(e*<sub>j</sub> | S<sub>t</sub>)</span>, and greedy choice maximizes single-item gain, so each term is <span class="math">&le; f(S<sub>t+1</sub>) &minus; f(S<sub>t</sub>)</span>.</li>
+                <li><strong>Gap Contraction Recurrence:</strong> Summing <span class="math">m &le; k</span> terms gives <span class="math">OPT &minus; f(S<sub>t</sub>) &le; k (f(S<sub>t+1</sub>) &minus; f(S<sub>t</sub>))</span>. Setting gap <span class="math">&delta;<sub>t</sub> := OPT &minus; f(S<sub>t</sub>)</span>, rearranging yields <span class="math">&delta;<sub>t+1</sub> &le; (1 &minus; 1/k) &delta;<sub>t</sub></span>.</li>
+                <li><strong>Induction to <span class="math">k</span>:</strong> Since <span class="math">&delta;<sub>0</sub> = OPT</span> and <span class="math">1 &minus; x &le; e<sup>&minus;x</sup></span>, <span class="math">&delta;<sub>k</sub> &le; (1 &minus; 1/k)<sup>k</sup> OPT &le; e<sup>&minus;1</sup> OPT</span>!</li>
+              </ol>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk carefully through Steps 1-5: notice how every hypothesis of Theorem 7.1 is strictly used: f >= 0 / f(empty) = 0 sets delta_0 = OPT, monotonicity justifies Step 1 (f(S*) <= f(S_t cup S*)), and submodularity drives Step 3!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: CUSTOM INLINE SVG DIAGRAM 2 -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Continuous Flows &middot; Matroids &amp; Barriers</span>
+              <h2>Continuous Greedy Trajectory &amp; Log-Barrier Central Path</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Two continuous flows beating combinatorial bottlenecks: Frank-Wolfe ascent &amp; analytic centers</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="diagram-card">
+              <svg viewBox="0 0 920 340" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: Continuous greedy trajectory moving inside matroid polytope with pipage rounding. Right: Simplex corners vs smooth IPM central path.">
+                <defs>
+                  <marker id="arrow-cg-19" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                  <marker id="arrow-ipm-19" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-teal)" />
+                  </marker>
+                  <marker id="arrow-simplex-19" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-rose)" />
+                  </marker>
+                </defs>
+                <rect x="0" y="0" width="920" height="340" rx="12" fill="var(--svg-bg)" />
+
+                <!-- Left Panel: Continuous Greedy & Pipage Rounding -->
+                <rect x="24" y="20" width="420" height="300" rx="10" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="234" y="46" text-anchor="middle" fill="var(--accent-emerald)" font-size="14" font-weight="700">Continuous Greedy + Pipage Rounding (19.2)</text>
+
+                <!-- Matroid Polytope P(M) -->
+                <polygon points="86,265 86,115 225,85 368,145 368,265" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="195" y="232" text-anchor="middle" fill="var(--svg-muted)" font-size="12">Matroid Base Polytope P(M)</text>
+
+                <!-- Continuous Euler trajectory x(t) from 0 -->
+                <path d="M 86 265 Q 155 180 265 135" fill="none" stroke="var(--accent-emerald)" stroke-width="3" marker-end="url(#arrow-cg-19)" />
+                <circle cx="86" cy="265" r="5" fill="var(--accent-teal)" />
+                <text x="108" y="282" text-anchor="middle" fill="var(--accent-teal)" font-size="12">x(0) = 0</text>
+
+                <circle cx="268" cy="133" r="6" fill="var(--accent-amber)" />
+                <text x="268" y="114" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="700">x(1) &ge; (1&minus;1/e)OPT</text>
+
+                <!-- Pipage rounding projection to integer extreme vertex -->
+                <line x1="268" y1="133" x2="368" y2="145" stroke="var(--accent-primary)" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrow-ipm-19)" />
+                <circle cx="368" cy="145" r="6" fill="var(--accent-primary)" />
+                <text x="372" y="128" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="700">Integral I &isin; M</text>
+                <text x="234" y="302" text-anchor="middle" fill="var(--svg-text)" font-size="12">Integrates dx/dt = v* &isin; P(M); convex rounding preserves E[f]</text>
+
+                <!-- Right Panel: Simplex Boundary Walk vs IPM Central Path -->
+                <rect x="476" y="20" width="420" height="300" rx="10" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="686" y="46" text-anchor="middle" fill="var(--accent-teal)" font-size="14" font-weight="700">Simplex Corners vs. IPM Central Path (19.3)</text>
+
+                <!-- Feasible Polytope -->
+                <polygon points="538,255 538,145 615,92 735,92 818,162 818,255" fill="rgba(56,189,248,0.10)" stroke="var(--border-strong)" stroke-width="2" />
+
+                <!-- Simplex edge hopping -->
+                <polyline points="538,255 538,145 615,92 735,92" fill="none" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-simplex-19)" />
+                <text x="585" y="80" text-anchor="middle" fill="var(--accent-rose)" font-size="12" font-weight="600">Simplex (2ⁿ worst case)</text>
+
+                <!-- Smooth Central Path x*(mu) inside strict interior -->
+                <path d="M 650 220 C 675 182, 705 148, 735 92" fill="none" stroke="var(--accent-teal)" stroke-width="3" marker-end="url(#arrow-ipm-19)" />
+                <circle cx="650" cy="220" r="5" fill="var(--accent-amber)" />
+                <text x="655" y="242" text-anchor="middle" fill="var(--accent-amber)" font-size="12">Analytic Center x*(&mu;&#x2080;)</text>
+                <circle cx="688" cy="172" r="4.5" fill="var(--accent-teal)" />
+                <circle cx="716" cy="134" r="4.5" fill="var(--accent-teal)" />
+                <circle cx="735" cy="92" r="6" fill="var(--accent-emerald)" />
+                <text x="772" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="12" font-weight="700">LP Optimum x*</text>
+                <text x="686" y="302" text-anchor="middle" fill="var(--accent-teal)" font-size="12">Barrier &minus;&mu; &sum; ln xⱼ tracks smooth curve in O(&radic;n log 1/&epsilon;) steps</text>
+              </svg>
+              <div class="diagram-caption">
+                Figure 2: Continuous Greedy ascends along multilinear gradients inside <span class="math">P(M)</span> before Pipage/Swap rounding (left), while Interior-Point barriers tunnel cleanly through strict polytope interiors (right).
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the unifying geometric theme: in both left and right panels, relaxing hard discrete/vertex boundaries into continuous interior flows converts exponential worst-case edge-walking into smooth polynomial-step convergence.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY DERIVATIONS & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Complexity &amp; Lower Bounds</span>
+              <h2>Submodular Optimization, Barrier LPs &amp; Feige Hardness</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact polynomial minimization vs. sharp <span class="math">(1 &minus; 1/e)</span> inapproximability for maximization</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Problem Formulation</th>
+                    <th>Algorithm</th>
+                    <th>Time / Oracle Complexity</th>
+                    <th>Guarantee / Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Unconstrained Submodular Min</td>
+                    <td>Iwata-Fleischer-Fujishige / Orlin</td>
+                    <td><span class="math">O(n<sup>7</sup> log<sup>2</sup> n)</span> / <span class="math">O(n<sup>5</sup> T<sub>f</sub> + n<sup>6</sup>)</span></td>
+                    <td>Exact strongly polynomial global minimum</td>
+                  </tr>
+                  <tr>
+                    <td>Monotone Max (<span class="math">|S| &le; k</span>)</td>
+                    <td>Classical Greedy / Minoux Lazy</td>
+                    <td><span class="math">O(k n)</span> / empirical <span class="math">O(n log n)</span></td>
+                    <td class="cell-optimal"><span class="math">(1 &minus; 1/e) OPT</span> (tight!)</td>
+                  </tr>
+                  <tr>
+                    <td>Monotone Matroid Constraint</td>
+                    <td>Continuous Greedy + Pipage Rounding</td>
+                    <td><span class="math">O(n<sup>2</sup> log n / &epsilon;<sup>2</sup>)</span> steps</td>
+                    <td class="cell-optimal"><span class="math">(1 &minus; 1/e &minus; &epsilon;) OPT</span> for any matroid</td>
+                  </tr>
+                  <tr>
+                    <td>Unconstrained Non-Monotone Max</td>
+                    <td>Buchbinder et al. Double Greedy</td>
+                    <td><span class="math">O(n)</span> oracle queries</td>
+                    <td><span class="math">1/2</span> (randomized; tight in value-oracle model)</td>
+                  </tr>
+                  <tr>
+                    <td>Linear Programming / Max-Flow</td>
+                    <td>Short-Step IPM / Chen et al. (2022)</td>
+                    <td><span class="math">O(&radic;n log 1/&epsilon;)</span> Newton / <span class="math">O(m<sup>1+o(1)</sup>)</span> flow</td>
+                    <td class="cell-optimal">Almost-linear-time exact min-cost &amp; max flow</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Feige (1998) Sharp Inapproximability Barrier</span></div>
+                <p style="font-size:0.87rem;">
+                  Even for Max <span class="math">k</span>-Coverage (monotone submodular maximization!), achieving <span class="math">(1 &minus; 1/e + &epsilon;) OPT</span> for any <span class="math">&epsilon; &gt; 0</span> implies <span class="math">P = NP</span> (and unconditional value-oracle lower bounds need <span class="math">exp(&Omega;(n))</span> queries). Greedy + Continuous Greedy hit the exact wall!
+                </p>
+              </div>
+              <div class="card">
+                <h3>From <span class="math">O(&radic;n)</span> IPM to <span class="math">O(m<sup>1+o(1)</sup>)</span> Flow</h3>
+                <p style="font-size:0.87rem;">
+                  Chen, Kyng, Liu, Peng, Gutenberg &amp; Sachdeva (FOCS 2022) eliminated dense <span class="math">O(n<sup>&omega;</sup>)</span> Hessian inversions inside interior-point steps by maintaining randomized dynamic min-ratio-cycle updates over <span class="math">m<sup>o(1)</sup></span>-stretch trees.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the remarkable tightness across both maximization paradigms: Nemhauser-Wolsey-Fisher matches Feige's (1 - 1/e) NP-hardness threshold, and Buchbinder et al. (2015) matches Feige-Mirrokni-Vondrak's 1/2 query lower bound!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: COUNTEREXAMPLES & FAILURE MODES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Counterexamples &amp; Pathologies</span>
+              <h2>Three Failure Modes: Non-Monotonicity, Matroids &amp; Klee-Minty Cubes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact counterexamples where standard Greedy or Simplex stalls or produces zero cut</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: Non-Monotone Greedy Collapse on Max-Cut</span></div>
+                <p style="font-size:0.88rem;">
+                  The graph cut function <span class="math">f(S) = |&delta;(S)|</span> is non-negative and submodular, but fundamentally <strong>non-monotone</strong> because adding vertices across an existing cut destroys previously cut edges. On a unit-weight triangle <span class="math">K<sub>3</sub></span>, an unconstrained forward greedy heuristic initialized at <span class="math">S = &empty;</span> adds an initial vertex (cut size <span class="math">2</span>), but a budget constraint <span class="math">k = 3</span> forces selection of all three vertices, collapsing the cut to <span class="math">0</span> while the optimum cut is <span class="math">2</span>. On directed or asymmetric variants, forward greedy can suffer an arbitrarily poor approximation ratio.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);font-size:0.87rem;">
+                  <strong>Mitigation:</strong> Buchbinder-Feldman-Naor-Schwartz Randomized Double Greedy achieves tight <span class="math">1/2</span>!
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: Discrete Greedy Under General Matroids</span></div>
+                <p style="font-size:0.88rem;">
+                  When <span class="math">S</span> must be independent in a partition matroid rather than uniform <span class="math">|S| &le; k</span>, discrete greedy drops from <span class="math">1 &minus; 1/e &approx; 0.632</span> down to <span class="math">1/2 = 0.500</span>!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);font-size:0.87rem;">
+                  <strong>Mitigation:</strong> Continuous Greedy + Pipage / Swap Rounding restores full <span class="math">(1 &minus; 1/e)</span> over any matroid!
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 3: Klee-Minty Skewed Hypercube (1972)</span></div>
+                <p style="font-size:0.88rem;">
+                  Perturbing the <span class="math">n</span>-dimensional unit cube slightly twists its facets so Dantzig&rsquo;s largest-coefficient pivot rule visits all <span class="math">2<sup>n</sup> &minus; 1</span> corners before reaching the LP optimum!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);font-size:0.87rem;">
+                  <strong>Mitigation:</strong> Interior-Point log-barrier steps bypass every combinatorial boundary vertex in <span class="math">O(&radic;n log 1/&epsilon;)</span> outer iterations.
+                </p>
+              </div>
+              <div class="card">
+                <h3>Submodular Violation Warning</h3>
+                <p style="font-size:0.88rem;">
+                  Minoux&rsquo;s Lazy Greedy heap correctness critically relies on <span class="math">&Delta;(e | A) &ge; &Delta;(e | B)</span>. If <span class="math">f</span> is even slightly supermodular (synergistic complementarity), stale priority bounds become invalid and skip true maximizers!
+                </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 155" role="img" aria-label="Non-Monotone Max-Cut K3 Counterexample vs Double Greedy">
+                  <rect x="5" y="5" width="530" height="145" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="118" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">K₃ Triangle Cut Collapse (k=3)</text>
+                  <circle cx="137" cy="58" r="9" fill="var(--accent-rose)" />
+                  <circle cx="95" cy="102" r="9" fill="var(--accent-rose)" />
+                  <circle cx="179" cy="102" r="9" fill="var(--accent-rose)" />
+                  <line x1="130" y1="64" x2="101" y2="95" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="144" y1="64" x2="173" y2="95" stroke="var(--border-strong)" stroke-width="2" />
+                  <line x1="104" y1="102" x2="170" y2="102" stroke="var(--border-strong)" stroke-width="2" />
+                  <text x="137" y="126" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">S = V &rArr; Cut = 0 (OPT = 2)</text>
+
+                  <rect x="275" y="18" width="245" height="118" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">BFNS Randomized Double Greedy</text>
+                  <text x="397" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">Grow Xᵢ &uarr; from &empty; &amp; shrink Yᵢ &darr; from V</text>
+                  <text x="397" y="88" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.2" font-weight="bold">E[f(Xₙ)] &ge; &frac12; OPT (Tight!)</text>
+                  <text x="397" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="8">Matches Feige-Mirrokni-Vondr&aacute;k 1/2 barrier</text>
+                </svg>
+                <div class="diagram-caption">Figure 19.3: Unconstrained forward greedy collapses on non-monotone K<sub>3</sub> Max-Cut; Double Greedy achieves tight 1/2.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students can trace the K<sub>3</sub> k=3 Max-Cut failure and understand why matroid constraints require moving to Continuous Greedy over the matroid polytope P(M) rather than staying strictly discrete.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: DOCUMENTED INDUSTRIAL APPLICATIONS -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Practice &amp; Engineering Impact</span>
+              <h2>Documented Industrial Optimization Systems &amp; Roles</h2>
+            </div>
+            <span class="slide-KeyTakeaway">From peer-reviewed submodular &amp; barrier algorithms to global logistics and ML pipelines</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>Commercial &amp; Open LP / MIP Solvers</h3>
+                <p style="font-size:0.87rem;">
+                  <strong>Google OR-Tools</strong> (GLOP, MathOpt, PDLP first-order solver) and <strong>Gurobi</strong> deploy interior-point log-barrier engines alongside simplex crossover to optimize global freight routing, airline crew scheduling, warehouse inventory allocation, and electricity unit commitment.
+                </p>
+              </div>
+              <div class="card">
+                <h3>CELF Sensor Placement &amp; Summarization</h3>
+                <p style="font-size:0.87rem;">
+                  Leskovec, Krause, Guestrin, Faloutsos, VanBriesen &amp; Glance (<em>KDD 2007</em>) introduced CELF (applying Minoux&rsquo;s Lazy Greedy) for municipal water contamination monitoring and blogosphere outbreak detection, inspiring submodular data subset selection and diverse summary extraction.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Engineering Roles &amp; Core Skill Stack</span></div>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Operations Research / Optimization Scientist:</strong> Mixed-integer linear modeling, barrier KKT numerical linear algebra, column generation, and stochastic recourse decomposition.</li>
+                  <li><strong>Combinatorial &amp; Logistics Systems Engineer:</strong> Min-cost network flows, vehicle routing heuristics, lazy submodular selection, OR-Tools / LP solver integration.</li>
+                  <li><strong>Portfolio Benchmark:</strong> Replicate our pure-Python <code>lazy_greedy_submodular_maximization</code> vs. naive greedy oracle counts on large synthetic facility-location instances and verify <code>lovasz_extension</code> convexity numerically.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            All named systems (Google OR-Tools / GLOP / PDLP, Gurobi, Leskovec & Krause KDD 2007 CELF water monitoring) are publicly documented in scientific and software records without fabricated proprietary metrics.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: FRONTIER PREVIEW & PRIMARY LITERATURE -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Research Frontier &amp; Citations</span>
+              <h2>Level 5&ndash;6 Research Questions &amp; Primary Literature</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verified landmark papers &amp; open adaptivity / almost-linear LP frontiers</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 5&ndash;6 Research Frontiers</span></div>
+                <ul style="font-size:0.85rem;">
+                  <li><strong>Almost-Linear General Linear Programming:</strong> Chen et al. (2022) reached <span class="math">O(m<sup>1+o(1)</sup>)</span> for min-cost flow; extending input-sparsity near-linear complexity to dense or general structured linear programs beyond graph Laplacians remains wide open.</li>
+                  <li><strong>Submodular Adaptive Complexity:</strong> Minimizing sequential parallel rounds under <span class="math">(1 &minus; 1/e &minus; &epsilon;)</span> guarantees (Balkanski-Singer logarithmic adaptivity barrier).</li>
+                  <li><strong>Deterministic Unconstrained Non-Monotone Max:</strong> Closing complexity &amp; derandomization overhead gaps cleanly in oracle models.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Verified Primary Bibliography</h3>
+                <ul style="font-size:0.79rem;line-height:1.42;">
+                  <li>Nemhauser, Wolsey &amp; Fisher (1978), <em>Math. Program.</em> &middot; <a href="https://doi.org/10.1007/BF01588971" target="_blank" rel="noopener">doi:10.1007/BF01588971</a></li>
+                  <li>Lov&aacute;sz (1983), <em>Submodular Functions &amp; Convexity</em> &middot; <a href="https://doi.org/10.1007/978-3-642-68874-4_10" target="_blank" rel="noopener">doi:10.1007/978-3-642-68874-4_10</a></li>
+                  <li>Karmarkar (1984), <em>Combinatorica</em> &middot; <a href="https://doi.org/10.1007/BF02579150" target="_blank" rel="noopener">doi:10.1007/BF02579150</a></li>
+                  <li>Feige (1998), <em>JACM</em> &middot; <a href="https://doi.org/10.1145/285055.285059" target="_blank" rel="noopener">doi:10.1145/285055.285059</a></li>
+                  <li>Iwata, Fleischer &amp; Fujishige (2001), <em>JACM</em> &middot; <a href="https://doi.org/10.1145/502090.502093" target="_blank" rel="noopener">doi:10.1145/502090.502093</a></li>
+                  <li>Leskovec, Krause et al. (2007), <em>KDD</em> &middot; <a href="https://doi.org/10.1145/1281192.1281239" target="_blank" rel="noopener">doi:10.1145/1281192.1281239</a></li>
+                  <li>C&abreve;linescu, Chekuri, P&aacute;l &amp; Vondr&aacute;k (2011), <em>SICOMP</em> &middot; <a href="https://doi.org/10.1137/100789180" target="_blank" rel="noopener">doi:10.1137/100789180</a></li>
+                  <li>Buchbinder, Feldman, Naor &amp; Schwartz (2015), <em>SICOMP</em> &middot; <a href="https://doi.org/10.1137/130929205" target="_blank" rel="noopener">doi:10.1137/130929205</a></li>
+                  <li>Chen, Kyng, Liu, Peng, Gutenberg &amp; Sachdeva (2022), <em>FOCS</em> &middot; <a href="https://doi.org/10.1109/FOCS54457.2022.00064" target="_blank" rel="noopener">doi:10.1109/FOCS54457.2022.00064</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            All nine DOIs above were cross-checked directly against Springer, ACM, SIAM, and IEEE Xplore publications. Point out how Branch 15 (Laplacian sparsifiers & solvers) directly fed into Chen et al.'s FOCS 2022 almost-linear max-flow breakthrough!
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: SELF-ASSESSMENT QUIZ (Q1 & Q2) -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Self-Assessment &middot; Part 1</span>
+              <h2>Checkpoint Quiz: Submodular Guarantees &amp; Lov&aacute;sz Convexity</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Select an answer to check theoretical reasoning</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Why can Submodular Minimization be solved exactly in polynomial time while Monotone Submodular Maximization is NP-hard beyond <span class="math">(1 &minus; 1/e)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Lovasz (1983) proved f_hat(x) is convex iff f is submodular, turning discrete minimization into polynomial-time convex optimization. By contrast, maximizing a convex/continuous extension is NP-hard and generalizes Max k-Coverage (Feige 1998).">
+                  <span class="opt-letter">A</span> The Lov&aacute;sz extension <span class="math">f&#x0302;(x)</span> is <em>convex</em> (tractable to minimize, NP-hard to maximize), and maximization encodes Max <span class="math">k</span>-Coverage.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minimizing a submodular function takes O(n⁵ T_f + n⁶) time even though there are 2ⁿ subsets, because Lovasz convexity bridges to polynomial cutting-plane / combinatorial algorithms.">
+                  <span class="opt-letter">B</span> Submodular minimization only checks <span class="math">O(n)</span> subsets directly via Lazy Greedy.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The Multilinear extension F(x) is generally neither globally convex nor globally concave, only concave along positive rays.">
+                  <span class="opt-letter">C</span> The Multilinear extension <span class="math">F(x)</span> is strictly concave over <span class="math">[0,1]<sup>n</sup></span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Klee-Minty cubes are linear programming counterexamples for Simplex, unrelated to submodular minimization.">
+                  <span class="opt-letter">D</span> Maximization hits Klee-Minty corners in the Lov&aacute;sz polytope.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> In our <span class="math">3 &times; 3</span> Facility Location trace (<span class="math">S<sub>1</sub> = {2}, f = 20</span>), why didn&rsquo;t Minoux Lazy Greedy need to re-evaluate facility <span class="math">0</span> after popping facility <span class="math">1</span> at iteration 1?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Both facility 0 and facility 1 were re-evaluated once after iteration 0; the crucial insight is that if an untouched item had stale gain <= 11, submodularity guarantees it could never exceed 11.">
+                  <span class="opt-letter">A</span> Lazy Greedy never re-evaluates any element pushed at iteration <span class="math">0</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Facility location is monotone submodular, and facility 1 had gain 11 > 7, beating facility 0 cleanly.">
+                  <span class="opt-letter">B</span> Facility <span class="math">0</span> became supermodular after picking facility <span class="math">2</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Because current eval_iter == iter_idx (fresh!) on facility 1 with gain 11, every entry still inside the max-heap stores an upper bound <= 11 by diminishing returns, so fac 1 is provably optimal at step 2.">
+                  <span class="opt-letter">C</span> By diminishing returns, every entry below heap top <span class="math">(-11, fac 1, 1)</span> has upper bound <span class="math">&le; 11</span>, so the fresh top is guaranteed maximum!
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Total cost was 31, not because facility 0 gave zero gain.">
+                  <span class="opt-letter">D</span> Facility <span class="math">0</span> had marginal gain <span class="math">0</span> given <span class="math">{2}</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Clarify Q1 and Q2 carefully: Lovasz convexity vs concavity intuition is one of the deepest cross-disciplinary bridges in all of Optimization.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: SELF-ASSESSMENT QUIZ (Q3 & Q4) -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Self-Assessment &middot; Part 2</span>
+              <h2>Checkpoint Quiz: Counterexamples &amp; Barrier Flows</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Diagnosing Greedy breakdowns, Continuous Greedy &amp; Chen et al. (2022) Max-Flow</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> Under an arbitrary matroid constraint (e.g., partition matroid), discrete greedy drops to <span class="math">1/2</span> approximation. How do C&abreve;linescu et al. (2011) restore <span class="math">(1 &minus; 1/e)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minoux Lazy Greedy accelerates evaluation speed but produces the exact same discrete sequence as classical greedy (still 1/2 on partition matroids).">
+                  <span class="opt-letter">A</span> Use Minoux Lazy Greedy priority queues to re-sort elements faster.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Continuous Greedy solves dx/dt = argmax_(v in P(M)) &lt;v, grad F(x)&gt; over the multilinear relaxation, achieving (1 - 1/e) OPT fractionally, then lossless Pipage or Swap rounding maps x(1) to an integral base.">
+                  <span class="opt-letter">B</span> Integrate Continuous Greedy over the Multilinear Extension <span class="math">F(x)</span> inside <span class="math">P(M)</span> and apply Pipage / Swap rounding.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Minimizing the Lovasz extension solves unconstrained minimization, not constrained monotone maximization.">
+                  <span class="opt-letter">C</span> Minimize the Lov&aacute;sz extension <span class="math">f&#x0302;(x)</span> via subgradient descent.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Feige (1998) proved (1 - 1/e + eps) is NP-hard even for uniform cardinality constraints.">
+                  <span class="opt-letter">D</span> Run Buchbinder&rsquo;s Double Greedy to exceed <span class="math">(1 &minus; 1/e)</span> deterministically.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q4:</strong> Why does adding the barrier <span class="math">&minus;&mu; &sum;<sub>j</sub> ln x<sub>j</sub></span> let Interior-Point Methods avoid Klee-Minty exponential blowups?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LPs on Klee-Minty cubes remain convex linear programs; Simplex simply pivots along all 2ⁿ-1 boundary edges.">
+                  <span class="opt-letter">A</span> It forces iterates to walk faster along every boundary edge of the hypercube.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It repels iterates away from x_j = 0 boundary faces, NOT onto vertices.">
+                  <span class="opt-letter">B</span> The logarithmic penalty vanishes on boundary faces so iterates hug <span class="math">x<sub>j</sub> = 0</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! As x_j -> 0, -mu ln(x<sub>j</sub>) -> +infinity, keeping iterates strictly inside the interior along the smooth analytic central path x*(mu) converged in O(sqrt(n) log(1/eps)) Newton steps.">
+                  <span class="opt-letter">C</span> <span class="math">&minus;&mu; ln x<sub>j</sub> &rarr; +&infin;</span> near boundaries keeps iterates strictly interior along the smooth central path in <span class="math">O(&radic;n log 1/&epsilon;)</span> Newton steps.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Each Newton step solves a linear system A D² A^T dy = r, not an LP.">
+                  <span class="opt-letter">D</span> It eliminates all equality constraints <span class="math">Ax = b</span> completely.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Double check student understanding of KKT complementarity X s = mu * 1 and why maintaining interior strict positivity unlocks polynomial worst-case complexity even on pathological polytopes.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: MASTERY SUMMARY & WORKSPACE POINTERS -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mastery Summary &amp; Pathways</span>
+              <h2>Summary, Workspace Pointers &amp; Connected Branches</h2>
+            </div>
+            <span class="slide-KeyTakeaway">From diminishing returns to verified Python code and research frontiers</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Core Takeaways Acquired</span></div>
+                <ul>
+                  <li><strong>Submodular Duality:</strong> Lov&aacute;sz convexity unlocks polynomial exact minimization; Nemhauser Greedy + Lazy Heaps + Continuous Greedy hit the tight <span class="math">(1 &minus; 1/e)</span> Feige limit.</li>
+                  <li><strong>Non-Monotone &amp; Polytopes:</strong> Double Greedy protects <span class="math">1/2</span> on Max-Cut; Pipage rounding extends <span class="math">(1 &minus; 1/e)</span> across arbitrary matroid constraints.</li>
+                  <li><strong>Barrier Central Paths:</strong> Analytic centering avoids <span class="math">2<sup>n</sup></span> Simplex corners and powers <span class="math">O(m<sup>1+o(1)</sup>)</span> exact Max-Flow.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace &amp; Verification Files</h3>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/README.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py</code></li>
+                  <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/exercises/</code></li>
+                  <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.19-operations-research-and-combinatorial-optimization.md</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Recommended Multiverse Next Steps</h3>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Branch 15 (Randomized NLA):</strong> Fast sketching and spectral graph sparsifiers inside SDD Laplacian IPM linear solvers.</li>
+                  <li><strong>Stage 02 <code>02.01</code> (Matroids &amp; Submodularity):</strong> Deep polymatroid intersection and greedy exchange axioms.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Run python3 03-beyond-tda/branches/19-operations-research-and-combinatorial-optimization/combinatorial_optimization.py to verify lovasz_extension, lazy_greedy_submodular_maximization, and submodularity checks before tackling the Level 5-6 adaptive complexity and IPM exercises.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

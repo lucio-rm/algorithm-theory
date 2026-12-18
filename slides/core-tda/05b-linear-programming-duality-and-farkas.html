@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 05b: LP Duality &amp; Farkas' Lemma — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 05b</span>
+        <span class="deck-title-bar">05b · Linear Programming: Duality Theory, Farkas' Lemma &amp; Complementary Slackness</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>LP Duality, Farkas' Lemma &amp; Slackness</h1>
+          <p class="lecture-subtitle">
+            Optimization as certification: how linear combinations of constraints bound objectives, Farkas geometric separation, zero duality gaps, and the Primal-Dual algorithmic paradigm.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How can we prove that a candidate solution is globally optimal without inspecting any other point in the polytope?</p>
+            </div>
+            <div class="meta-card">
+              <h4>The Golden Equalities</h4>
+              <p>Strong Duality: <span class="math">max c^ᵀ x = min b^ᵀ y</span> · Complementary Slackness: <span class="math">y<sub>i</sub> (b - Ax)<sub>i</sub> = 0</span></p>
+            </div>
+            <div class="meta-card">
+              <h4>Key Theorems</h4>
+              <p>Farkas' Lemma, Kuhn-Tucker Slackness, Hoffman-Kruskal Total Unimodularity</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 05b. Duality is arguably the most profound concept in mathematical programming. It transforms optimization into certification: whenever you find an optimal primal solution, you also obtain a dual certificate that proves no better solution exists in the entire universe.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: THE PRIMAL-DUAL PAIR
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mathematical Formulation</span>
+              <h2>The Primal-Dual Pair: Canonical Construction</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every linear program has a twin dual program; variables and constraints exchange roles</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Primal Program (P)</span></div>
+                <p>Maximize profit subject to resource limits:</p>
+                <div class="math-block">
+                  <span class="math">max<sub>x</sub>   c^ᵀ x s.t. Ax ≤ b, x ≥ 0</span>
+                </div>
+                <ul class="clean-list">
+                  <li>Variables: <span class="math">x ∈ ℝ<sup>n</sup></span> (production quantities)</li>
+                  <li>Constraints: <span class="math">m</span> resources (<span class="math">A ∈ ℝ<sup>m × n</sup></span>, <span class="math">b ∈ ℝ<sup>m</sup></span>)</li>
+                </ul>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Constraint Combination View</span></div>
+                <p>To upper-bound <span class="math">c^ᵀ x</span>, take a linear combination of constraints with non-negative multipliers <span class="math">y<sub>i</sub> ≥ 0</span>. If <span class="math">y^ᵀ A ≥ c^ᵀ</span>, then <span class="math">c^ᵀ x ≤ y^ᵀ A x ≤ y^ᵀ b</span>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Dual Program (D)</span></div>
+                <p>Minimize resource valuation subject to profit coverage:</p>
+                <div class="math-block">
+                  <span class="math">min<sub>y</sub>   b^ᵀ y s.t. A^ᵀ y ≥ c, y ≥ 0</span>
+                </div>
+                <ul class="clean-list">
+                  <li>Variables: <span class="math">y ∈ ℝ<sup>m</sup></span> (shadow prices per resource)</li>
+                  <li>Constraints: <span class="math">n</span> production activities (<span class="math">A^ᵀ ∈ ℝ<sup>n × m</sup></span>)</li>
+                </ul>
+              </div>
+
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Primal Component</th>
+                      <th>Dual Equivalent</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="math">m</span> Constraints (<span class="math">≤ b</span>)</td>
+                      <td class="cell-optimal"><span class="math">m</span> Variables (<span class="math">y ≥ 0</span>)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="math">n</span> Variables (<span class="math">x ≥ 0</span>)</td>
+                      <td class="cell-optimal"><span class="math">n</span> Constraints (<span class="math">≥ c</span>)</td>
+                    </tr>
+                    <tr>
+                      <td>Objective Vector <span class="math">c</span></td>
+                      <td class="cell-optimal">RHS Vector <span class="math">c</span></td>
+                    </tr>
+                    <tr>
+                      <td>RHS Vector <span class="math">b</span></td>
+                      <td class="cell-optimal">Objective Vector <span class="math">b</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the symmetry: if you take the dual of the dual, you get back the primal! The matrix A is simply transposed, and the vectors c and b swap their roles between objective and constraints.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: ECONOMIC INTERPRETATION: SHADOW PRICES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Economic Intuition</span>
+              <h2>Economic Interpretation: Shadow Prices &amp; Renting</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Dual variable <span class="math">y<sub>i</sub>^*</span> is the marginal worth <span class="math">∂ z<sup>*</sup> / ∂ b<sub>i</sub></span> of an extra unit of resource <span class="math">i</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Manufacturer vs. Buyer Analogy</span></div>
+                <p><strong>Primal Player (Manufacturer):</strong> Uses resources (steel, labor) to produce goods <span class="math">x</span> to maximize revenue <span class="math">c^ᵀ x</span>.</p>
+                <p><strong>Dual Player (Buyer):</strong> Offers to buy all the manufacturer's resources at unit prices <span class="math">y</span>.</p>
+                <p>To convince the manufacturer not to produce, the buyer must offer at least as much as the goods would earn:</p>
+                <div class="math-block">
+                  <span class="math">A^ᵀ y ≥ c (Opportunity Cost Constraint)</span>
+                </div>
+                <p>The buyer minimizes total acquisition expense <span class="math">b^ᵀ y</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Mathematical Derivative: Shadow Price</span></div>
+                <p>If the optimal basis remains non-degenerate under a small perturbation <span class="math">Δ b<sub>i</sub></span>:</p>
+                <div class="math-block">
+                  <span class="math">y<sub>i</sub>^* = (∂ z<sup>*</sup> / ∂ b<sub>i</sub>)</span>
+                </div>
+                <p>If you increase capacity of resource <span class="math">i</span> by 1 unit, optimal profit increases by exactly <span class="math">y<sub>i</sub>^*</span> dollars!</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Zero Shadow Price for Surplus</span></div>
+                <p>If a resource is not fully utilized at optimality (<span class="math">(Ax<sup>*</sup>)<sub>i</sub> < b<sub>i</sub></span>), an extra unit of that resource has value <strong><span class="math">y<sub>i</sub>^* = 0</span></strong>! Having more surplus does not increase profit.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the economic equilibrium: by Strong Duality, the maximum profit the manufacturer can make equals the minimum fair valuation of their raw resources!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: WEAK DUALITY THEOREM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Fundamental Bound</span>
+              <h2>The Weak Duality Theorem &amp; Mutual Bounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every feasible dual objective provides an unconditional upper bound on all primal objectives</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Weak Duality Theorem</span></div>
+                <p>If <span class="math">x</span> is feasible for Primal (<span class="math">Ax ≤ b, x ≥ 0</span>) and <span class="math">y</span> is feasible for Dual (<span class="math">A^ᵀ y ≥ c, y ≥ 0</span>), then:</p>
+                <div class="math-block">
+                  <span class="math">c^ᵀ x ≤ b^ᵀ y</span>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Proof in Three Inequalities</span></div>
+                <div class="math-block">
+                  <span class="math">c^ᵀ x = x^ᵀ c ≤ x^ᵀ (A^ᵀ y) = (Ax)^ᵀ y ≤ b^ᵀ y ∎</span>
+                </div>
+                <p>First step uses <span class="math">A^ᵀ y ≥ c</span> and <span class="math">x ≥ 0</span>.</p>
+                <p>Second step uses <span class="math">Ax ≤ b</span> and <span class="math">y ≥ 0</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Optimality Certificate Corollary</span></div>
+                <p>If we find a primal feasible <span class="math">x<sup>*</sup></span> and dual feasible <span class="math">y<sup>*</sup></span> such that:</p>
+                <div class="math-block">
+                  <span class="math">c^ᵀ x<sup>*</sup> = b^ᵀ y<sup>*</sup></span>
+                </div>
+                <p>Then <strong>both are simultaneously optimal</strong>!</p>
+                <p><span class="math">x<sup>*</sup></span> maximizes the primal and <span class="math">y<sup>*</sup></span> minimizes the dual. The duality gap is <strong>zero</strong>.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Unboundedness Corollary</span></div>
+                <p>If the Primal is unbounded (<span class="math">OPT = +∞</span>), the Dual must be <strong>infeasible</strong>! (If Dual had any feasible point <span class="math">y</span>, <span class="math">b^ᵀ y</span> would bound the primal, contradiction!)</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The 3-line proof of weak duality is one of the most elegant proofs in mathematics. Make sure students notice where non-negativity of x and y is used to preserve the direction of the inequality signs.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: FARKAS' LEMMA: SEPARATING HYPERPLANES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Geometric Theorem of Alternatives</span>
+              <h2>Farkas' Lemma (1902): Separating Hyperplanes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Either a vector lies inside a convex cone, or a hyperplane strictly separates them</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Farkas' Lemma (Theorem of the Alternative)</span></div>
+                <p>Let <span class="math">A ∈ ℝ<sup>m × n</sup></span> and <span class="math">b ∈ ℝ<sup>m</sup></span>. <strong>Exactly one</strong> of the following two systems has a solution:</p>
+                <ol class="clean-list">
+                  <li><strong>System 1:</strong> <span class="math">∃ x ∈ ℝ<sup>n</sup></span> such that <span class="math">Ax = b</span> and <span class="math">x ≥ 0</span>.</li>
+                  <li><strong>System 2:</strong> <span class="math">∃ y ∈ ℝ<sup>m</sup></span> such that <span class="math">A^ᵀ y ≥ 0</span> and <span class="math">b^ᵀ y < 0</span>.</li>
+                </ol>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Why Both Cannot Hold</span></div>
+                <p>If both held simultaneously: <span class="math">0 > b^ᵀ y = (Ax)^ᵀ y = x^ᵀ (A^ᵀ y) ≥ 0</span>, contradiction!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Geometric Meaning: Convex Cones</span></div>
+                <p>System 1 says <span class="math">b</span> belongs to the <strong>convex cone</strong> generated by the columns of <span class="math">A</span>:</p>
+                <div class="math-block">
+                  <span class="math">K = Cone(A<sub>1</sub>, …, A<sub>n</sub>) = { ∑<sub>j=1</sub><sup>n</sup> x<sub>j</sub> A<sub>j</sub>  |  x<sub>j</sub> ≥ 0 }</span>
+                </div>
+                <p>If <span class="math">b ∉ K</span>, because <span class="math">K</span> is closed and convex, the <strong>Separating Hyperplane Theorem</strong> guarantees a hyperplane <span class="math">{z | y^ᵀ z = 0}</span> separating <span class="math">b</span> from <span class="math">K</span>!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Infeasibility Certificate</span></div>
+                <p>Farkas' Lemma means you never need to believe an algorithm that claims an LP is infeasible: it must present the vector <span class="math">y</span> as an irrefutable certificate!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Farkas' Lemma is the continuous analogue of the Nullstellensatz in algebraic geometry. It underpins the proof of Strong Duality: the dual optimum is literally the separating hyperplane at the boundary of feasibility!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: INLINE SVG: FARKAS' SEPARATING HYPERPLANE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Alternatives</span>
+              <h2>Geometric Separation: Cone <span class="math">K</span> vs. Vector <span class="math">b</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Vector <span class="math">y</span> defines a hyperplane with cone on one side and <span class="math">b</span> strictly on the other</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="Farkas Lemma Separating Hyperplane Geometry">
+                <!-- Origin (180, 240) -->
+                <circle cx="180" cy="240" r="4" fill="#ffffff" />
+                <text x="170" y="255" fill="#7e92b5" font-size="10">Origin 0</text>
+
+                <!-- Convex Cone K (Shaded Green/Indigo) -->
+                <!-- Ray A1: direction (2.5, -1) -> from (180, 240) to (480, 120) -->
+                <!-- Ray A2: direction (1, -2.5) -> from (180, 240) to (300, 30) -->
+                <polygon points="180,240 480,120 380,30 300,30" fill="rgba(6, 182, 212, 0.15)" stroke="#06b6d4" stroke-width="2" />
+                <text x="320" y="130" fill="#06b6d4" font-size="12" font-weight="bold">Cone K = Cone(A)</text>
+
+                <!-- Column Rays A1, A2 -->
+                <line x1="180" y1="240" x2="440" y2="135" stroke="#06b6d4" stroke-width="2.5" />
+                <polygon points="440,135 428,136 433,144" fill="#06b6d4" />
+                <text x="445" y="145" fill="#06b6d4" font-size="11" font-weight="bold">A₁</text>
+
+                <line x1="180" y1="240" x2="280" y2="45" stroke="#06b6d4" stroke-width="2.5" />
+                <polygon points="280,45 272,55 281,59" fill="#06b6d4" />
+                <text x="270" y="38" fill="#06b6d4" font-size="11" font-weight="bold">A₂</text>
+
+                <!-- Separating Hyperplane y^T z = 0 (Passing through origin, angle ~ 65 deg) -->
+                <line x1="80" y1="290" x2="420" y2="80" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,5" />
+                <text x="380" y="70" fill="#f59e0b" font-size="10" font-weight="bold">Hyperplane: yᵀz = 0</text>
+
+                <!-- Normal Vector y (Perpendicular to hyperplane, pointing towards cone: y^T A >= 0) -->
+                <line x1="250" y1="185" x2="310" y2="280" stroke="#f59e0b" stroke-width="2.5" />
+                <polygon points="310,280 308,268 299,274" fill="#f59e0b" />
+                <text x="320" y="275" fill="#f59e0b" font-size="11" font-weight="bold">Normal y (yᵀA ≥ 0)</text>
+
+                <!-- Infeasible Target Vector b (Outside cone, on negative side: b^T y < 0) -->
+                <line x1="180" y1="240" x2="80" y2="130" stroke="#f43f5e" stroke-width="3" />
+                <polygon points="80,130 92,135 86,143" fill="#f43f5e" />
+                <circle cx="80" cy="130" r="5" fill="#f43f5e" />
+                <text x="55" y="125" fill="#f43f5e" font-size="12" font-weight="bold">Vector b</text>
+
+                <rect x="35" y="150" width="120" height="26" rx="4" fill="rgba(244, 63, 94, 0.15)" stroke="#f43f5e" stroke-width="1.2" />
+                <text x="95" y="167" fill="#f43f5e" font-size="9" font-weight="bold" text-anchor="middle">bᵀy &lt; 0 (Strictly Outside)</text>
+              </svg>
+              <div class="diagram-caption">
+                Farkas geometric separation: Target vector <span class="math">b</span> lies strictly outside the cone <span class="math">K = Cone(A)</span>. The gold separating hyperplane has all cone generators on its positive side (<span class="math">A^ᵀ y ≥ 0</span>) while <span class="math">b</span> lies on its strictly negative side (<span class="math">b^ᵀ y < 0</span>).
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Separation Theorem Invariant</span></div>
+                <p>For any closed convex set <span class="math">C</span> and point <span class="math">b ∉ C</span>, there exists a unique closest point <span class="math">z<sup>*</sup> = arg min<sub>z</sub> ∈ C \|z - b\|<sub>2</sub></span>.</p>
+                <p>The normal vector <span class="math">y = z<sup>*</sup> - b</span> strictly separates <span class="math">b</span> from <span class="math">C</span>!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Connection to Convex Hierarchies</span></div>
+                <p>In Stage 2 (Advanced TDA), separating hyperplanes become <strong>Cutting Planes</strong> (Chvátal-Gomory cuts) that slice off fractional solutions in integer programs!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the physical intuition: imagine the cone K is a solid wedge made of wood rooted at the origin. If vector b is floating in the air outside the wedge, you can slide a flat sheet of cardboard (the hyperplane) between them.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: STRONG DUALITY THEOREM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Crown Jewel of LP</span>
+              <h2>The Strong Duality Theorem (Von Neumann, 1947)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero duality gap: If primal has an optimum, dual has an identical optimum</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="theorem-box">
+              <div class="box-title"><span>The Strong Duality Theorem</span></div>
+              <p>If either the Primal or Dual problem has a finite optimal solution, then both problems have optimal solutions, and their optimal objective values are <strong>strictly equal</strong>:</p>
+              <div class="math-block">
+                <span class="math">max<sub>x</sub> : Ax ≤ b, x ≥ 0 c^ᵀ x  =  min<sub>y</sub> : A^ᵀ y ≥ c, y ≥ 0 b^ᵀ y</span>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Primal \ Dual Status</th>
+                    <th>Dual Feasible &amp; Bounded</th>
+                    <th>Dual Unbounded (<span class="math">-∞</span>)</th>
+                    <th>Dual Infeasible</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Primal Feasible &amp; Bounded</strong></td>
+                    <td class="cell-optimal"><strong>Strong Duality (<span class="math">c^ᵀ x<sup>*</sup> = b^ᵀ y<sup>*</sup></span>)</strong></td>
+                    <td>Impossible (by Weak Duality)</td>
+                    <td>Impossible</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Primal Unbounded (<span class="math">+∞</span>)</strong></td>
+                    <td>Impossible</td>
+                    <td>Impossible</td>
+                    <td class="cell-optimal"><strong>Possible</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Primal Infeasible</strong></td>
+                    <td>Impossible</td>
+                    <td class="cell-optimal"><strong>Possible</strong></td>
+                    <td class="cell-optimal"><strong>Possible (Both Infeasible!)</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="insight-box">
+                <div class="box-title"><span>The 4th Possibility: Both Infeasible</span></div>
+                <p>Can both Primal and Dual be infeasible? <strong>YES!</strong> Example: <span class="math">max 2x<sub>1</sub> + x<sub>2</sub></span> s.t. <span class="math">x<sub>1</sub> - x<sub>2</sub> ≤ 1, -x<sub>1</sub> + x<sub>2</sub> ≤ -2, x<sub>1</sub>, x<sub>2</sub> ≥ 0</span> has both primal and dual infeasible.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Simplex Row 0 as Dual Certificate</span></div>
+                <p>When Simplex terminates at an optimal tableau, the entries in <strong>Row 0 under the slack columns</strong> directly reveal the optimal dual vector <span class="math">y<sup>*</sup> = c<sub>B</sub>^ᵀ A<sub>B</sub><sup>-1</sup></span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the duality matrix: there are only 4 valid combinations out of the 9 possibilities. Strong Duality says that as long as one problem has a finite optimum, there is NO duality gap whatsoever.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: COMPLEMENTARY SLACKNESS THEOREM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Optimality Criteria</span>
+              <h2>Complementary Slackness (Kuhn-Tucker Conditions)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A constraint with slack has zero multiplier; a positive variable forces tight dual constraint</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Complementary Slackness Theorem</span></div>
+                <p>Let <span class="math">x</span> be primal feasible and <span class="math">y</span> be dual feasible. Then <span class="math">x</span> and <span class="math">y</span> are <strong>both optimal</strong> if and only if:</p>
+                <ol class="clean-list">
+                  <li class="fragment"><strong>Primal Slackness:</strong> For every constraint <span class="math">i ∈ {1, …, m}</span>:
+                    <div class="math-block">
+                      <span class="math">y<sub>i</sub> · ( b<sub>i</sub> - (Ax)<sub>i</sub> ) = 0</span>
+                    </div>
+                    <em>If constraint <span class="math">i</span> is loose (<span class="math">(Ax)<sub>i</sub> < b<sub>i</sub></span>), then <span class="math">y<sub>i</sub> = 0</span>!</em>
+                  </li>
+                  <li class="fragment"><strong>Dual Slackness:</strong> For every variable <span class="math">j ∈ {1, …, n}</span>:
+                    <div class="math-block">
+                      <span class="math">x<sub>j</sub> · ( (A^ᵀ y)<sub>j</sub> - c<sub>j</sub> ) = 0</span>
+                    </div>
+                    <em>If variable <span class="math">x<sub>j</sub> > 0</span>, then dual constraint <span class="math">j</span> is tight (<span class="math">(A^ᵀ y)<sub>j</sub> = c<sub>j</sub></span>)!</em>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Proof via Duality Gap</span></div>
+                <p>The duality gap can be factored as a sum of non-negative products:</p>
+                <div class="math-block">
+                  <span class="math">b^ᵀ y - c^ᵀ x = ∑<sub>i=1</sub><sup>m</sup> y<sub>i</sub> (b<sub>i</sub> - (Ax)<sub>i</sub>) + ∑<sub>j=1</sub><sup>n</sup> x<sub>j</sub> ((A^ᵀ y)<sub>j</sub> - c<sub>j</sub>)</span>
+                </div>
+                <p>Because <span class="math">x ≥ 0, y ≥ 0</span>, and all slacks are <span class="math">≥ 0</span>, every single term in both sums is non-negative!</p>
+                <p>The total sum is 0 if and only if <strong>every individual term is identically zero</strong>! <span class="qed">∎</span></p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Instant Solution Verification</span></div>
+                <p>To verify if <span class="math">x<sup>*</sup></span> is optimal: inspect its tight constraints, write a linear system for <span class="math">y<sup>*</sup></span>, and solve. If <span class="math">y<sup>*</sup> ≥ 0</span>, optimality is certified in <span class="math">O(n)</span> without running Simplex!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the mnemonic: "Slack times Multiplier equals Zero". If there is leftover surplus in resource i, its marginal price is 0. If product j is manufactured in positive quantity, its cost must balance its revenue with zero margin.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: INLINE SVG: COMPLEMENTARY SLACKNESS BALANCE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Duality Equilibrium</span>
+              <h2>Complementary Slackness as a Duality Balance Scale</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Whenever one side has slack (surplus), the opposing multiplier is locked to zero</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="Complementary Slackness Balance Scale Diagram">
+                <!-- Fulcrum Triangle -->
+                <polygon points="310,210 280,270 340,270" fill="#1e293b" stroke="#7e92b5" stroke-width="2" />
+                <circle cx="310" cy="210" r="6" fill="#f59e0b" />
+
+                <!-- Balance Beam (Level = Zero Gap) -->
+                <line x1="100" y1="210" x2="520" y2="210" stroke="#f59e0b" stroke-width="4" />
+                <text x="310" y="195" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">ZERO DUALITY GAP BALANCE</text>
+
+                <!-- Left Pan: Primal (x) -->
+                <line x1="130" y1="210" x2="130" y2="150" stroke="#7e92b5" stroke-width="2" />
+                <rect x="50" y="70" width="160" height="80" rx="6" fill="rgba(6, 182, 212, 0.15)" stroke="#06b6d4" stroke-width="2" />
+                <text x="130" y="92" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">Primal Constraint i</text>
+                <text x="130" y="112" fill="#f0f4fc" font-size="10" text-anchor="middle">Slack sᵢ = bᵢ - (Ax)_i</text>
+                <text x="130" y="132" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">If sᵢ &gt; 0 (Loose)</text>
+
+                <!-- Right Pan: Dual (y) -->
+                <line x1="490" y1="210" x2="490" y2="150" stroke="#7e92b5" stroke-width="2" />
+                <rect x="410" y="70" width="160" height="80" rx="6" fill="rgba(244, 63, 94, 0.15)" stroke="#f43f5e" stroke-width="2" />
+                <text x="490" y="92" fill="#f43f5e" font-size="11" font-weight="bold" text-anchor="middle">Dual Multiplier yᵢ</text>
+                <text x="490" y="112" fill="#f0f4fc" font-size="10" text-anchor="middle">Shadow Price yᵢ</text>
+                <text x="490" y="132" fill="#f43f5e" font-size="10" font-weight="bold" text-anchor="middle">FORCED: yᵢ = 0 ◆</text>
+
+                <!-- Equilibrium Clamp -->
+                <path d="M 210,110 L 410,110" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,4" />
+                <text x="310" y="105" fill="#f59e0b" font-size="9" text-anchor="middle">yᵢ · sᵢ = 0</text>
+
+                <!-- Bottom Status Box -->
+                <rect x="70" y="275" width="480" height="25" rx="4" fill="#0f172a" stroke="#28365e" stroke-width="1.2" />
+                <text x="310" y="291" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">
+                  Economic Truth: You cannot charge a positive price for a surplus resource!
+                </text>
+              </svg>
+              <div class="diagram-caption">
+                The duality balance: If resource constraint <span class="math">i</span> has unused slack (<span class="math">s<sub>i</sub> > 0</span>), its corresponding dual shadow price <span class="math">y<sub>i</sub></span> is clamped to zero. Conversely, if <span class="math">y<sub>i</sub> > 0</span>, the constraint must be 100% tight!
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Duality Invariant</span></div>
+                <p>Every constraint in an optimization problem either:</p>
+                <ul class="clean-list">
+                  <li>Is <strong>strictly binding</strong> (<span class="math">s<sub>i</sub> = 0</span>), or</li>
+                  <li>Has <strong>zero shadow price</strong> (<span class="math">y<sub>i</sub> = 0</span>).</li>
+                </ul>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Primal-Dual Algorithms</span></div>
+                <p>Combinatorial algorithms (Hungarian method for matching, Ford-Fulkerson for flow) maintain dual feasibility and incrementally satisfy complementary slackness!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review the balance scale: notice how the equality beam symbolizes strong duality. The mathematical constraint y<sub>i</sub> * s<sub>i</sub> = 0 means that the two pans cannot both be strictly positive simultaneously.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: TOTAL UNIMODULARITY (TU)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Integrality Theory</span>
+              <h2>Total Unimodularity &amp; Integral Polytopes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When matrix <span class="math">A</span> is Totally Unimodular, continuous LP solutions are naturally integers</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Definition: Totally Unimodular (TU)</span></div>
+                <p>A matrix <span class="math">A</span> is <strong>Totally Unimodular (TU)</strong> if every square submatrix has determinant in <span class="math">{-1, 0, +1}</span>.</p>
+                <p><strong>Hoffman-Kruskal Theorem (1956):</strong> If <span class="math">A</span> is TU and <span class="math">b</span> is an integer vector, then:</p>
+                <div class="math-block">
+                  <span class="math">Every extreme point (vertex) of  P = {x | Ax ≤ b, x ≥ 0}  is strictly INTEGER!</span>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Cramer's Rule Proof</span></div>
+                <p>By Cramer's rule, basic solution coordinates are:</p>
+                <div class="math-block">
+                  <span class="math">x<sub>Bi</sub> = (det(A<sub>B</sub><sup>(i)</sup>) / det(A<sub>B</sub>))</span>
+                </div>
+                <p>Since <span class="math">A</span> is TU, <span class="math">det(A<sub>B</sub>) = ± 1</span>. Because <span class="math">b</span> is integer, the numerator is an integer. Dividing by <span class="math">± 1</span> leaves an <strong>exact integer</strong>! <span class="qed">∎</span></p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Sufficient Conditions for Total Unimodularity</span></div>
+                <p>A <span class="math">{0, ± 1}</span> matrix <span class="math">A</span> is TU if:</p>
+                <ol class="clean-list">
+                  <li>Each column contains at most two non-zero entries.</li>
+                  <li>The rows can be partitioned into <span class="math">V<sub>1</sub>, V<sub>2</sub></span> such that if a column has two entries of the same sign, they belong to different parts.</li>
+                </ol>
+                <p><strong>Canonical Example:</strong> The directed node-arc incidence matrix of <em>any</em> directed graph is TU! This proves that <strong>Maximum Flow and Minimum-Cost Flow always have integer optima</strong>!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Bipartite Matching TU</span></div>
+                <p>The vertex-edge incidence matrix of an undirected graph is TU if and only if the graph is <strong>bipartite</strong> (no odd cycles)!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the magic of Total Unimodularity: you solve an NP-hard integer program using a continuous polynomial LP solver, and the LP solver automatically hands you integer answers because the polytope vertices are all integer lattice points!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: INTEGRALITY GAPS & FRACTIONAL VERTICES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Approximation Foundations</span>
+              <h2>Integrality Gaps: When Non-Unimodularity Bites</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Fractional vertices create an integrality gap between continuous LP and integer IP</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Definition: Integrality Gap</span></div>
+                <p>For an Integer Linear Program (ILP) and its continuous LP relaxation:</p>
+                <div class="math-block">
+                  <span class="math">Integrality Gap ≜ max<sub>I</sub> (OPT<sub>ILP</sub>(I) / OPT<sub>LP</sub>(I)) (for minimization)</span>
+                </div>
+                <p>Measures how far the continuous lower bound can fall below the discrete reality.</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Vertex Cover on Clique <span class="math">K<sub>n</sub></span></span></div>
+                <p>Consider the complete graph <span class="math">K<sub>n</sub></span>. Integer vertex cover must select at least <span class="math">n - 1</span> vertices: <span class="math">OPT<sub>ILP</sub> = n - 1</span>.</p>
+                <p>In LP relaxation (<span class="math">x<sub>u</sub> + x<sub>v</sub> ≥ 1</span>), assign <span class="math">x<sub>u</sub> = 1/2</span> to all vertices:</p>
+                <div class="math-block">
+                  <span class="math">OPT<sub>LP</sub> = ∑<sub>u=1</sub><sup>n</sup> (1 / 2) = (n / 2)</span>
+                </div>
+                <p>The integrality gap is <span class="math">(n - 1 / n/2) = 2 - (2 / n) → 2</span> as <span class="math">n → ∞</span>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Problem</th>
+                      <th>Constraint Matrix</th>
+                      <th>LP Optimum</th>
+                      <th>Integrality Gap</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Bipartite Matching</strong></td>
+                      <td>Totally Unimodular</td>
+                      <td>Strictly Integer <span class="math">{0, 1}</span></td>
+                      <td class="cell-optimal"><strong>1.0 (Exact)</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Network Flows</strong></td>
+                      <td>Totally Unimodular</td>
+                      <td>Strictly Integer</td>
+                      <td class="cell-optimal"><strong>1.0 (Exact)</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Vertex Cover</strong></td>
+                      <td>Contains odd cycles (<span class="math">K<sub>3</sub></span>)</td>
+                      <td>Half-integral <span class="math">{0, (1 / 2), 1}</span></td>
+                      <td><strong>2.0</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Set Cover</strong></td>
+                      <td>General 0/1 Matrix</td>
+                      <td>Fractional fractions</td>
+                      <td><span class="math">Θ(ln n)</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Bridge to Approximation (Lecture 08)</span></div>
+                <p>Because the gap for Vertex Cover is at most 2, rounding every <span class="math">x<sub>v</sub>^* ≥ 1/2</span> to 1 provably yields a <strong>2-approximation algorithm</strong>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the K<sub>n</sub> example: every edge (u, v) needs sum >= 1. Choosing x = 1/2 satisfies every edge because 1/2 + 1/2 = 1. But half-a-vertex does not exist in graph theory! You need integer rounding.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: THE PRIMAL-DUAL ALGORITHM SCHEMA
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Design Pattern</span>
+              <h2>The Primal-Dual Algorithmic Paradigm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Maintain dual feasibility; make primal moves only on tight dual constraints</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Primal-Dual Blueprint</span></div>
+                <ol class="clean-list">
+                  <li class="fragment"><strong>Start Dual Feasible:</strong> Set <span class="math">y = 0</span> (or an easy dual feasible point) and primal <span class="math">x = 0</span>.</li>
+                  <li class="fragment"><strong>Identify Tight Dual Constraints:</strong> Let <span class="math">E = {j | (A^ᵀ y)<sub>j</sub> = c<sub>j</sub>}</span>. By Complementary Slackness, only variables in <span class="math">E</span> are allowed to be non-zero!</li>
+                  <li class="fragment"><strong>Primal Step:</strong> Try to find a feasible primal solution using only active variables in <span class="math">E</span>.</li>
+                  <li class="fragment"><strong>Dual Step:</strong> If no primal solution exists, compute a dual ascent direction that increases <span class="math">b^ᵀ y</span> until a new dual constraint becomes tight!</li>
+                  <li class="fragment"><strong>Terminate:</strong> When primal feasibility is achieved, solutions are optimal!</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Famous Primal-Dual Instantiations</span></div>
+                <ul class="clean-list">
+                  <li><strong>Dijkstra's SSSP:</strong> Dual variables are node potentials <span class="math">d(v)</span>. Relaxing an edge makes a dual constraint tight.</li>
+                  <li><strong>Hungarian Algorithm (1955):</strong> Solves weighted bipartite matching in <span class="math">O(n<sup>3</sup>)</span> via primal-dual potential updates.</li>
+                  <li><strong>Goemans-Williamson (1995):</strong> 2-approximation for Generalized Steiner Tree using dual moat growing!</li>
+                </ul>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>No Matrix Inversion Required</span></div>
+                <p>Primal-Dual combinatorial algorithms never compute <span class="math">A<sup>-1</sup></span>! They operate purely via combinatorial graph searches (BFS / Dijkstra) on active subgraphs.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The Primal-Dual method is one of the crown jewels of TCS: you use continuous duality theory to guide the design of purely discrete algorithms that run in strongly polynomial time without floating-point math!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON REFERENCE IMPLEMENTATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Primal-Dual Certificate Verifier in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Certify optimality of any candidate pair in <span class="math">O(mn)</span> via duality gap and slackness</span>
+          </div>
+          <div class="slide-body stack">
+            <pre class="code-block"><code><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">verify_primal_dual</span>(c, A, b, x, y, tol=<span class="num">1e-7</span>):
+    <span class="cm"># 1. Check Primal Feasibility: Ax &lt;= b, x >= 0</span>
+    primal_slack = b - A @ x
+    <span class="kw">if</span> np.any(x &lt; -tol) <span class="kw">or</span> np.any(primal_slack &lt; -tol):
+        <span class="kw">return</span> <span class="kw">False</span>, <span class="str">"Primal Infeasible"</span>
+
+    <span class="cm"># 2. Check Dual Feasibility: A^T y >= c, y >= 0</span>
+    dual_slack = A.T @ y - c
+    <span class="kw">if</span> np.any(y &lt; -tol) <span class="kw">or</span> np.any(dual_slack &lt; -tol):
+        <span class="kw">return</span> <span class="kw">False</span>, <span class="str">"Dual Infeasible"</span>
+
+    <span class="cm"># 3. Check Complementary Slackness: y_i * s_i == 0 and x_j * d_j == 0</span>
+    cs_primal = np.abs(y * primal_slack)
+    cs_dual = np.abs(x * dual_slack)
+    <span class="kw">if</span> np.max(cs_primal) &gt; tol <span class="kw">or</span> np.max(cs_dual) &gt; tol:
+        <span class="kw">return</span> <span class="kw">False</span>, <span class="str">"Complementary Slackness Violated"</span>
+
+    <span class="cm"># 4. Check Zero Duality Gap: c^T x == b^T y</span>
+    primal_obj = np.dot(c, x)
+    dual_obj = np.dot(b, y)
+    <span class="kw">if</span> np.abs(primal_obj - dual_obj) &gt; tol:
+        <span class="kw">return</span> <span class="kw">False</span>, <span class="str">"Duality Gap Non-Zero"</span>
+
+    <span class="kw">return</span> <span class="kw">True</span>, f<span class="str">"Optimal Certified! Value = {primal_obj:.6f}"</span>
+</code></pre>
+            <div class="insight-box">
+              <div class="box-title"><span>Verification Note</span></div>
+              <p>This verifier runs in strictly <span class="math">O(mn)</span> time using two matrix-vector products. Even if a solver took hours on a supercomputer to find <span class="math">(x<sup>*</sup>, y<sup>*</sup>)</span>, this certificate proves global optimality in milliseconds!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through the 4 steps: Primal feasibility, Dual feasibility, Complementary Slackness, and Zero Gap. This Python function is an exact digital implementation of the Strong Duality theorem.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Duality &amp; Slackness</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your understanding of shadow prices, slackness conditions, and integrality</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> You solve a maximization LP with 3 constraints. In the optimal solution <span class="math">x<sup>*</sup></span>, constraint 1 is tight (<span class="math">(Ax)<sub>1</sub> = b<sub>1</sub></span>), constraint 2 has slack (<span class="math">(Ax)<sub>2</sub> = 8 < b<sub>2</sub> = 15</span>), and constraint 3 is tight. What can you immediately conclude about the optimal dual vector <span class="math">y<sup>*</sup></span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Complementary Slackness, y_2 * (b_2 - (Ax)_2) = 0. Since the slack is 15 - 8 = 7 > 0, dual variable y<sub>2</sub>* must be strictly 0!">
+                  <strong>A.</strong> <span class="math">y<sub>2</sub>^* = 0</span>, because non-binding constraints have zero shadow price.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Slack equals 7, which forces the multiplier y_2 to be 0, not 7.">
+                  <strong>B.</strong> <span class="math">y<sub>2</sub>^* = 7</span>, equal to the slack value.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Slack forces the dual variable to 0, not positive.">
+                  <strong>C.</strong> <span class="math">y<sub>2</sub>^* > 0</span>, because leftover capacity increases profit.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Dual variables for <= constraints in a maximization problem must be >= 0.">
+                  <strong>D.</strong> <span class="math">y<sub>2</sub>^* = -7</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Why does solving the continuous LP relaxation of Maximum Bipartite Matching always yield an integer matching, whereas solving the LP relaxation of Vertex Cover on a triangle <span class="math">K<sub>3</sub></span> yields <span class="math">(1/2, 1/2, 1/2)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Both are continuous LPs; the difference is the determinant structure of matrix A.">
+                  <strong>A.</strong> Because matching has fewer variables than vertex cover.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! The incidence matrix of a bipartite graph has no odd cycles and is Totally Unimodular (all subdeterminants in {-1, 0, 1}). An odd cycle like K_3 has a submatrix with determinant -2, producing fractional extreme points!">
+                  <strong>B.</strong> The bipartite incidence matrix is Totally Unimodular (<span class="math">det ∈ {-1, 0, 1}</span>), whereas odd cycles like <span class="math">K<sub>3</sub></span> have subdeterminants <span class="math">± 2</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Strong duality holds for all feasible bounded LPs, including K_3.">
+                  <strong>C.</strong> Because Strong Duality fails on graphs with odd cycles.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Simplex finds extreme points for both problems; K_3's unique optimal extreme point is fractional.">
+                  <strong>D.</strong> Because Simplex only works on bipartite graphs.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 05b by bridging directly to Lecture 06 (Network Flows): because flow networks have totally unimodular incidence matrices, Max-Flow Min-Cut is an exact manifestation of Strong Duality!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

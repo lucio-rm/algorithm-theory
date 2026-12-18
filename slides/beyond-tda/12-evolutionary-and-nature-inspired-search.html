@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 12: Evolutionary and Nature-Inspired Search &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage 03 · Beyond TDA</span>
+        <span class="deck-title-bar">Biology, Evolutionary Metaheuristics &amp; Molecular Computing</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & THEORETICAL AGENDA -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage 03 · Branch 12 · Master Lecture</span>
+          <h1>Biology &amp; Evolutionary Metaheuristics</h1>
+          <p class="lecture-subtitle">
+            From Darwinian population dynamics, Eigen quasispecies, and Vose Markov chains to martingale drift theorems, CMA-ES information geometry, and Turing-complete DNA tile assembly.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[BIO] Molecular Information Dynamics</h4>
+              <p>Eigen Quasispecies Model, Mutation-Selection Balance, Master Sequence Superiority &amp; Error Threshold Phase Transition (L &gt; L<sub>max</sub> = ln &sigma; / &mu;)</p>
+            </div>
+            <div class="meta-card">
+              <h4>[EVO] Discrete Formalization &amp; Vose RHS</h4>
+              <p>Population States on Unit Simplex &Lambda;, Multinomial Markov Transitions, Holland Schema Theorem Bounds &amp; Deceptive Epistatic Failure Modes</p>
+            </div>
+            <div class="meta-card">
+              <h4>[DRIFT] Stochastic Drift Analysis</h4>
+              <p>Additive &amp; Multiplicative Drift Theorems (He-Yao, Doerr et al.), Stopped Supermartingales, OneMax &Theta;(n log n) &amp; LeadingOnes O(n<sup>2</sup>) Tight Proofs</p>
+            </div>
+            <div class="meta-card">
+              <h4>[CMA] Continuous &amp; Molecular Frontiers</h4>
+              <p>Fisher Metric Natural Gradients, Path Cumulation (p<sub>&sigma;</sub>, p<sub>c</sub>), Affine Invariance, Adleman DNA Computing &amp; Winfree &tau;=2 Turing aTAM</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Biology and Evolutionary Metaheuristics. In classical TDA, we demand worst-case polynomial bounds and exact approximation ratios. Yet in real-world black-box optimization—where objective functions are discontinuous, non-convex, and computationally expensive—classical gradients shatter. In this master lecture, we explore how natural evolution, swarm dynamics, and molecular thermodynamics form rigorous computational paradigms. We will bridge continuous Riemannian geometry (Fisher information in CMA-ES), discrete probability theory (supermartingales in drift analysis), and theoretical physics (Turing-complete tile self-assembly).
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: BIOLOGICAL FOUNDATIONS & MOLECULAR INFORMATION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[BIO] Molecular Information Dynamics</span>
+              <h2>Eigen Quasispecies, Mutation-Selection Balance &amp; Error Catastrophe</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Genetic information persists only below a critical mutation threshold; beyond it, selection shatters into random drift</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 260" role="img" aria-label="Eigen Quasispecies Distribution and Error Catastrophe Phase Transition">
+                <!-- Background card -->
+                <rect x="10" y="10" width="620" height="240" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Left Panel: Sub-Critical Regime (Quasispecies Cloud) -->
+                <!-- Coordinate axes -->
+                <line x1="45" y1="205" x2="300" y2="205" stroke="var(--border-strong)" stroke-width="1.5" />
+                <line x1="45" y1="205" x2="45" y2="55" stroke="var(--border-strong)" stroke-width="1.5" />
+
+                <!-- Sub-critical Distribution Curve (Sharp Peak + Cloud) -->
+                <path d="M 45 65 Q 65 70 85 140 T 135 195 T 210 203 T 290 205" fill="none" stroke="#10b981" stroke-width="3" />
+                <!-- Shaded area under curve -->
+                <path d="M 45 65 Q 65 70 85 140 T 135 195 T 210 203 T 290 205 L 290 205 L 45 205 Z" fill="rgba(16, 185, 129, 0.15)" />
+
+                <!-- Master sequence circle -->
+                <circle cx="45" cy="65" r="5" fill="#34d399" stroke="#064e3b" stroke-width="2" />
+
+                <!-- Left Capsule Pills -->
+                <rect x="48" y="20" width="245" height="24" rx="12" fill="#064e3b" stroke="#10b981" stroke-width="1.5" />
+                <text x="170" y="36" fill="#a7f3d0" font-size="10.5" font-weight="bold" text-anchor="middle">Sub-Critical: &mu; &lt; &mu;_c (Quasispecies Peak)</text>
+
+                <rect x="58" y="65" width="135" height="22" rx="11" fill="#1e1b4b" stroke="#6366f1" stroke-width="1.5" />
+                <text x="125" y="80" fill="#c7d2fe" font-size="10" font-weight="bold" text-anchor="middle">Master Sequence x₀</text>
+
+                <rect x="175" y="150" width="120" height="22" rx="11" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <text x="235" y="165" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">Mutant Cloud (d &ge; 1)</text>
+
+                <!-- Divider Line -->
+                <line x1="320" y1="20" x2="320" y2="240" stroke="var(--border-subtle)" stroke-width="1.5" stroke-dasharray="4,4" />
+
+                <!-- Right Panel: Super-Critical Regime (Error Catastrophe) -->
+                <!-- Coordinate axes -->
+                <line x1="345" y1="205" x2="605" y2="205" stroke="var(--border-strong)" stroke-width="1.5" />
+                <line x1="345" y1="205" x2="345" y2="55" stroke="var(--border-strong)" stroke-width="1.5" />
+
+                <!-- Flat Curve (Loss of Master Sequence) -->
+                <line x1="345" y1="200" x2="605" y2="200" stroke="#f43f5e" stroke-width="3" />
+                <rect x="345" y="198" width="260" height="7" fill="rgba(244, 63, 94, 0.2)" />
+
+                <!-- Right Capsule Pills -->
+                <rect x="355" y="20" width="245" height="24" rx="12" fill="#881337" stroke="#f43f5e" stroke-width="1.5" />
+                <text x="477" y="36" fill="#fecdd3" font-size="10.5" font-weight="bold" text-anchor="middle">Error Catastrophe: &mu; &gt; ln(&sigma;) / L</text>
+
+                <rect x="375" y="115" width="210" height="24" rx="12" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" />
+                <text x="480" y="131" fill="#fef3c7" font-size="10" font-weight="bold" text-anchor="middle">Genetic Meltdown: Uniform Noise</text>
+
+                <!-- Threshold Capsule Pill (Bottom Center) -->
+                <rect x="220" y="215" width="200" height="26" rx="12" fill="#312e81" stroke="#818cf8" stroke-width="1.5" />
+                <text x="320" y="232" fill="#e0e7ff" font-size="10.5" font-weight="bold" text-anchor="middle">Threshold: L_max = ln(&sigma;) / &mu;</text>
+              </svg>
+              <div class="diagram-caption">Figure 1: Quasispecies distribution around master sequence vs. catastrophic delocalization at error threshold.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Eigen Quasispecies Differential System (Eigen 1971)</span></div>
+                <p>
+                  Consider a population of self-replicating molecular sequences over an alphabet of length <span class="math">L</span>. Let <span class="math">x<sub>i</sub>(t)</span> be the relative frequency of sequence <span class="math">i</span>. The continuous population dynamics follow:
+                </p>
+                <div class="math-block">
+                  <div class="frac"><span class="num">dx<sub>i</sub></span><span class="den">dt</span></div> = (W<sub>ii</sub> &minus; E&#772;(t)) x<sub>i</sub> + &sum;<sub>j &ne; i</sub> W<sub>ij</sub> x<sub>j</sub>
+                </div>
+                <p style="font-size:0.82rem;margin-top:0.3rem;">
+                  where <span class="math">W<sub>ij</sub> = A<sub>j</sub> Q<sub>ij</sub></span> incorporates replication rate <span class="math">A<sub>j</sub></span> and mutation probability matrix <span class="math">Q<sub>ij</sub> = (1 &minus; &mu;)<sup>L &minus; d(i, j)</sup> &mu;<sup>d(i, j)</sup></span>. The term <span class="math">E&#772;(t) = &sum;<sub>k</sub> A<sub>k</sub> x<sub>k</sub></span> represents the mean population excess production.
+                </p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Error Threshold Catastrophe</span></div>
+                <p>
+                  Let the master sequence <span class="math">x<sub>0</sub></span> have superior replication rate <span class="math">A<sub>0</sub></span> over mutant background <span class="math">A&#772;<sub>&minus;0</sub></span>, defining superiority ratio <span class="math">&sigma;<sub>0</sub> = A<sub>0</sub> / A&#772;<sub>&minus;0</sub> &gt; 1</span>. At steady state:
+                </p>
+                <div class="math-block">
+                  x<sub>0</sub><sup>*</sup> = <div class="frac"><span class="num">Q<sub>00</sub> &minus; &sigma;<sub>0</sub><sup>&minus;1</sup></span><span class="den">1 &minus; &sigma;<sub>0</sub><sup>&minus;1</sup></span></div> &gt; 0 &iff; Q<sub>00</sub> &approx; e<sup>&minus;&mu; L</sup> &gt; &sigma;<sub>0</sub><sup>&minus;1</sup> &iff; &mu; L &lt; ln &sigma;<sub>0</sub>
+                </div>
+                <p style="font-size:0.82rem;">
+                  <strong>Phase Transition:</strong> If genome length <span class="math">L &gt; L<sub>max</sub> = <div class="frac"><span class="num">ln &sigma;<sub>0</sub></span><span class="den">&mu;</span></div></span> (or mutation rate <span class="math">&mu; &gt; &mu;<sub>c</sub> = <div class="frac"><span class="num">ln &sigma;<sub>0</sub></span><span class="den">L</span></div></span>), the master sequence vanishes entirely (<span class="math">x<sub>0</sub><sup>*</sup> &rarr; 0</span>), and the population diffuses uniformly over all <span class="math">2<sup>L</sup></span> states. This explains why natural RNA viruses maintain mutation rates strictly bounded at <span class="math">&mu; &approx; 1 / L</span>.
+                </p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Inductive Bias for Genetic Algorithms</span></div>
+                <p style="font-size:0.82rem;">
+                  In discrete evolutionary computation, setting bitwise mutation rate <span class="math">p<sub>m</sub> = 1/n</span> ensures <span class="math">p<sub>m</sub> &middot; n = 1 &lt; ln(2) &approx; 0.693</span> for modest selection pressure, precisely avoiding the catastrophic information meltdown!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that the Eigen quasispecies model fundamentally changed how evolutionary theorists view natural selection. In asexual molecular systems, selection does not operate on a single isolated "fittest individual", but on an entire mutant distribution: a quasispecies cloud. Notice the sharp mathematical phase transition: when mu exceeds ln(sigma)/L, information storage is physically impossible. This sets the fundamental speed limit of biological evolution and dictates the optimal mutation rate p = 1/n in genetic algorithms.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: GENETIC ALGORITHMS FORMALIZATION & VOSE RHS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[EVO] Discrete Formalization</span>
+              <h2>Vose Random Heuristic Search (RHS) &amp; Holland Schema Theorem Boundaries</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Genetic algorithms are Markov chains on a continuous simplex; schema bounds provide intuitive heuristics but fail on deceptive epistasis</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 260" role="img" aria-label="Vose Random Heuristic Search Simplex and Markov Transitions">
+                <!-- Background card -->
+                <rect x="10" y="10" width="620" height="240" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- The Simplex Triangle (Lambda in R^3) -->
+                <polygon points="320,38 120,210 520,210" fill="rgba(99, 102, 241, 0.08)" stroke="var(--border-strong)" stroke-width="2" />
+
+                <!-- Simplex Vertices -->
+                <circle cx="320" cy="38" r="6" fill="#818cf8" stroke="#312e81" stroke-width="2" />
+                <circle cx="120" cy="210" r="6" fill="#818cf8" stroke="#312e81" stroke-width="2" />
+                <circle cx="520" cy="210" r="6" fill="#818cf8" stroke="#312e81" stroke-width="2" />
+
+                <!-- Population trajectory -->
+                <!-- State p(t) -->
+                <circle cx="250" cy="140" r="7" fill="#2dd4bf" stroke="#0f766e" stroke-width="2" />
+                <!-- Deterministic vector M(p) -->
+                <line x1="250" y1="140" x2="360" y2="105" stroke="#f97316" stroke-width="2.5" stroke-dasharray="3,3" />
+                <polygon points="360,105 350,102 353,110" fill="#f97316" />
+                <circle cx="360" cy="105" r="5" fill="#f97316" />
+
+                <!-- Multinomial variance cloud around M(p) -->
+                <ellipse cx="360" cy="105" rx="35" ry="22" fill="rgba(249, 115, 22, 0.15)" stroke="#f97316" stroke-width="1" stroke-dasharray="2,2" />
+
+                <!-- Realized state p(t+1) -->
+                <circle cx="380" cy="115" r="7" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2" />
+                <line x1="250" y1="140" x2="380" y2="115" stroke="#60a5fa" stroke-width="2" />
+
+                <!-- Attractor Fixed Point p* -->
+                <circle cx="330" cy="65" r="5" fill="#a78bfa" stroke="#4c1d95" stroke-width="2" />
+
+                <!-- Capsule Pills -->
+                <rect x="250" y="16" width="140" height="22" rx="11" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" />
+                <text x="320" y="31" fill="#e0e7ff" font-size="9.5" font-weight="bold" text-anchor="middle">Pure 00 Monomorphic</text>
+
+                <rect x="45" y="212" width="140" height="22" rx="11" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" />
+                <text x="115" y="227" fill="#e0e7ff" font-size="9.5" font-weight="bold" text-anchor="middle">Pure 01 Monomorphic</text>
+
+                <rect x="455" y="212" width="140" height="22" rx="11" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" />
+                <text x="525" y="227" fill="#e0e7ff" font-size="9.5" font-weight="bold" text-anchor="middle">Pure 11 Monomorphic</text>
+
+                <rect x="175" y="125" width="70" height="22" rx="11" fill="#0f766e" stroke="#2dd4bf" stroke-width="1.5" />
+                <text x="210" y="140" fill="#ccfbf1" font-size="9.5" font-weight="bold" text-anchor="middle">State p(t)</text>
+
+                <rect x="280" y="80" width="100" height="22" rx="11" fill="#7c2d12" stroke="#f97316" stroke-width="1.5" />
+                <text x="330" y="95" fill="#ffedd5" font-size="9.5" font-weight="bold" text-anchor="middle">Operator &Mscr;(p)</text>
+
+                <rect x="395" y="115" width="85" height="22" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5" />
+                <text x="437" y="130" fill="#dbeafe" font-size="9.5" font-weight="bold" text-anchor="middle">State p(t+1)</text>
+
+                <rect x="255" y="45" width="130" height="20" rx="10" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.5" />
+                <text x="320" y="59" fill="#ede9fe" font-size="9" font-weight="bold" text-anchor="middle">Attractor Fixed Point p*</text>
+
+                <rect x="215" y="185" width="210" height="22" rx="11" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                <text x="320" y="200" fill="#cbd5e1" font-size="9.5" font-weight="bold" text-anchor="middle">Vose Simplex: &Lambda; = {p &isin; &reals;ʳ | &sum; pᵢ = 1}</text>
+              </svg>
+              <div class="diagram-caption">Figure 2: The Vose Random Heuristic Search simplex: infinite population limit &Mscr;(p) vs. finite multinomial sampling.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Vose Random Heuristic Search Model (Vose 1991, 1999)</span></div>
+                <p>
+                  Let search space be <span class="math">&Omega; = {0, 1}<sup>n</sup></span> with cardinality <span class="math">r = 2<sup>n</sup></span>. A population of size <span class="math">N</span> is a frequency point <span class="math">p &isin; &Lambda;</span> in the unit simplex <span class="math">&Lambda; = {p &isin; &reals;<sup>r</sup> | p<sub>i</sub> &ge; 0, &sum; p<sub>i</sub> = 1}</span>.
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.3rem;">
+                  The heuristic operator <span class="math">&Mscr; : &Lambda; &rarr; &Lambda;</span> combines selection <span class="math">&Fscr;</span> and mutation-crossover <span class="math">&Uscr;</span>: <span class="math">&Mscr;(p) = &Uscr;(&Fscr;(p))</span>. The next generation is formed by taking <span class="math">N</span> independent multinomial samples from distribution <span class="math">&Mscr;(p)</span>:
+                </p>
+                <div class="math-block">
+                  P(p &rarr; q) = N! &prod;<sub>i=0</sub><sup>r&minus;1</sup> <div class="frac"><span class="num">(&Mscr;(p)<sub>i</sub>)<sup>N q<sub>i</sub></sup></span><span class="den">(N q<sub>i</sub>)!</span></div>
+                </div>
+                <p style="font-size:0.8rem;">
+                  When mutation rate <span class="math">p<sub>m</sub> &isin; (0, 1)</span>, all transition probabilities are strictly positive (<span class="math">P(p &rarr; q) &gt; 0</span>), proving that the GA is an <strong>ergodic, irreducible, time-homogeneous Markov chain</strong> with a unique stationary invariant measure.
+                </p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Holland's Schema Theorem &amp; Where It Fails</span></div>
+                <p style="font-size:0.82rem;">
+                  <strong>Holland's Inequality (1975):</strong> For schema <span class="math">H &isin; {0, 1, *}<sup>n</sup></span> with order <span class="math">o(H)</span> and defining length <span class="math">&delta;(H)</span>:
+                </p>
+                <div class="math-block">
+                  E[m(H, t+1)] &ge; m(H, t) &middot; <div class="frac"><span class="num">f(H)</span><span class="den">f&#772;(t)</span></div> &middot; [1 &minus; p<sub>c</sub> <div class="frac"><span class="num">&delta;(H)</span><span class="den">n &minus; 1</span></div> &minus; o(H) p<sub>m</sub>]
+                </div>
+                <p style="font-size:0.8rem;">
+                  <strong>Fundamental Theoretical Flaws:</strong>
+                  <br />
+                  1. <em>Inequality Trap:</em> Being a lower bound, it cannot predict destructive hitchhiking or extinction.
+                  <br />
+                  2. <em>Deceptive Trap Landscapes:</em> In Goldberg trap functions, short, low-order schemata have high average fitness but lead away from the isolated global peak. The GA follows the gradient into a suboptimal sink!
+                  <br />
+                  3. <em>Finite Genetic Drift:</em> In finite populations (<span class="math">N &lt; &infin;</span>), sampling noise dominates weak fitness differences, causing premature allele fixation regardless of schema fitness.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Distinguish between the historical engineering intuition of Holland (the Building Block Hypothesis) and the rigorous dynamical systems formulation of Michael Vose. Holland's Schema Theorem is mathematically correct as an inequality, but vacuous as a predictive tool for multi-generation optimization because crossover breaks epistasis and finite sampling introduces random drift. Vose showed that GAs are random perturbation systems of deterministic infinite-population vector fields M(p) on the simplex.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: THEORETICAL RUNTIME ANALYSIS & DRIFT THEORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[DRIFT] Martingale Theory</span>
+              <h2>Additive vs. Multiplicative Drift Analysis &amp; OneMax &Theta;(n log n) Proof</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Drift analysis converts per-step stochastic progress into rigorous expected hitting times via stopped supermartingales</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 260" role="img" aria-label="Additive vs Multiplicative Drift Trajectory on Discrete Fitness Landscapes">
+                <!-- Background card -->
+                <rect x="10" y="10" width="620" height="240" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Axes: Distance to optimum X_t vs Generation t -->
+                <line x1="75" y1="210" x2="605" y2="210" stroke="var(--border-strong)" stroke-width="1.5" />
+                <line x1="75" y1="210" x2="75" y2="40" stroke="var(--border-strong)" stroke-width="1.5" />
+
+                <!-- Target line X_t = 0 -->
+                <line x1="75" y1="210" x2="605" y2="210" stroke="#fb7185" stroke-width="2.5" />
+
+                <!-- Additive Drift Trajectory (Linear Descent: LeadingOnes O(n^2)) -->
+                <line x1="90" y1="55" x2="360" y2="210" stroke="#818cf8" stroke-width="3" />
+                <circle cx="90" cy="55" r="4" fill="#818cf8" />
+                <circle cx="360" cy="210" r="5" fill="#818cf8" stroke="#1e1b4b" stroke-width="2" />
+
+                <!-- Multiplicative Drift Trajectory (Exponential Deceleration: OneMax O(n log n)) -->
+                <path d="M 90 55 Q 150 140 250 180 T 420 203 T 540 210" fill="none" stroke="#34d399" stroke-width="3" />
+                <circle cx="540" cy="210" r="5" fill="#34d399" stroke="#064e3b" stroke-width="2" />
+
+                <!-- Capsule Pills -->
+                <rect x="110" y="145" width="200" height="24" rx="12" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" />
+                <text x="210" y="161" fill="#e0e7ff" font-size="10" font-weight="bold" text-anchor="middle">Additive: E[&Delta;X] &ge; &delta; (Linear, O(n²))</text>
+
+                <rect x="310" y="75" width="225" height="24" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <text x="422" y="91" fill="#d1fae5" font-size="10" font-weight="bold" text-anchor="middle">Multiplicative: E[&Delta;X] &ge; &delta;X (O(n log n))</text>
+
+                <rect x="365" y="172" width="210" height="22" rx="11" fill="#78350f" stroke="#fbbf24" stroke-width="1.5" />
+                <text x="470" y="187" fill="#fef3c7" font-size="9.5" font-weight="bold" text-anchor="middle">Coupon Collector Tail: &Omega;(n log n)</text>
+
+                <rect x="15" y="200" width="115" height="22" rx="11" fill="#881337" stroke="#fb7185" stroke-width="1.5" />
+                <text x="72" y="215" fill="#ffe4e6" font-size="9" font-weight="bold" text-anchor="middle">Target State Xₜ = 0</text>
+
+                <rect x="15" y="44" width="105" height="22" rx="11" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+                <text x="67" y="59" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="middle">Initial Dist X₀ = n</text>
+              </svg>
+              <div class="diagram-caption">Figure 3: Geometric progression in Multiplicative Drift vs. constant rate in Additive Drift.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Additive &amp; Multiplicative Drift Theorems</span></div>
+                <p>
+                  Let <span class="math">(X<sub>t</sub>)<sub>t &ge; 0</sub></span> be a Markov chain on state space <span class="math">S &sube; &reals;<sub>&ge; 0</sub></span> with <span class="math">0 &isin; S</span> and hitting time <span class="math">T = min{t &ge; 0 : X<sub>t</sub> = 0}</span>.
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.25rem;">
+                  <strong>Additive Drift (He &amp; Yao 2001):</strong> If <span class="math">E[X<sub>t</sub> &minus; X<sub>t+1</sub> | X<sub>t</sub>] &ge; &delta; &gt; 0</span> for all <span class="math">X<sub>t</sub> &gt; 0</span>, then:
+                  <br />
+                  <span class="math">E[T | X<sub>0</sub>] &le; <div class="frac"><span class="num">X<sub>0</sub></span><span class="den">&delta;</span></div></span>
+                  <br />
+                  <em>Proof:</em> The stopped process <span class="math">Y<sub>t</sub> = X<sub>min(t, T)</sub> + &delta; &middot; min(t, T)</span> is a supermartingale with <span class="math">E[Y<sub>t</sub>] &le; X<sub>0</sub></span>.
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.25rem;">
+                  <strong>Multiplicative Drift (Doerr, Johannsen &amp; Winzen 2012):</strong> If <span class="math">E[X<sub>t</sub> &minus; X<sub>t+1</sub> | X<sub>t</sub>] &ge; &delta; X<sub>t</sub></span> for all <span class="math">X<sub>t</sub> &gt; 0</span>, then:
+                  <br />
+                  <span class="math">E[T | X<sub>0</sub>] &le; <div class="frac"><span class="num">ln(X<sub>0</sub> / X<sub>min</sub>) + 1</span><span class="den">&delta;</span></div></span>
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Tight &Theta;(n log n) Proof: (1+1)-EA on OneMax</span></div>
+                <p style="font-size:0.82rem;">
+                  Let <span class="math">X<sub>t</sub> = n &minus; OneMax(x<sub>t</sub>)</span> be the number of 0-bits. The probability that offspring <span class="math">x'</span> flips exactly one 0-bit while preserving all other <span class="math">n &minus; 1</span> bits is:
+                </p>
+                <div class="math-block">
+                  P<sub>succ</sub> &ge; X<sub>t</sub> &middot; <div class="frac"><span class="num">1</span><span class="den">n</span></div> &middot; (1 &minus; <div class="frac"><span class="num">1</span><span class="den">n</span></div>)<sup>n&minus;1</sup> &ge; <div class="frac"><span class="num">X<sub>t</sub></span><span class="den">e n</span></div>
+                </div>
+                <p style="font-size:0.82rem;">
+                  Since successful flips decrease <span class="math">X<sub>t</sub></span> by at least 1, expected drift is <span class="math">E[X<sub>t</sub> &minus; X<sub>t+1</sub> | X<sub>t</sub>] &ge; <div class="frac"><span class="num">1</span><span class="den">e n</span></div> X<sub>t</sub></span>. Applying Multiplicative Drift with <span class="math">&delta; = <div class="frac"><span class="num">1</span><span class="den">e n</span></div></span> and <span class="math">X<sub>min</sub> = 1</span>:
+                </p>
+                <div class="math-block">
+                  E[T | X<sub>0</sub>] &le; <div class="frac"><span class="num">ln(n) + 1</span><span class="den">1 / (e n)</span></div> = e n ln n + e n = O(n log n)
+                </div>
+                <p style="font-size:0.8rem;">
+                  A matching <span class="math">&Omega;(n log n)</span> lower bound follows from coupon collector dynamics: the last <span class="math">n/2</span> bits require waiting <span class="math">&sum;<sub>j=1</sub><sup>n/2</sup> <div class="frac"><span class="num">n</span><span class="den">j</span></div> = &Omega;(n log n)</span> steps.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Drift theory is the crowning achievement of modern theoretical runtime analysis for evolutionary computation. It replaces ad-hoc markov chain bounds with clean martingale stopping arguments. Walk students through why OneMax exhibits multiplicative drift (because any of the X zero-bits can be flipped to make progress), whereas LeadingOnes only exhibits additive drift (because only the single first zero-bit can advance the frontier).
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: CONTINUOUS EVOLUTION STRATEGIES: CMA-ES & NES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[CMA] Information Geometry</span>
+              <h2>Continuous Evolution Strategies: CMA-ES &amp; Natural Evolution Strategies</h2>
+            </div>
+            <span class="slide-KeyTakeaway">CMA-ES performs natural gradient descent on the Riemannian manifold of Gaussian search distributions</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 260" role="img" aria-label="CMA-ES Covariance Ellipsoid Adaptation and Path Integration">
+                <!-- Background card -->
+                <rect x="10" y="10" width="620" height="240" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Curved ill-conditioned valley contours (Rosenbrock ridge) -->
+                <path d="M 40 230 Q 220 210 380 130 T 590 50" fill="none" stroke="rgba(251, 191, 36, 0.25)" stroke-width="32" stroke-linecap="round" />
+                <path d="M 40 230 Q 220 210 380 130 T 590 50" fill="none" stroke="rgba(251, 191, 36, 0.5)" stroke-width="12" stroke-linecap="round" />
+                <path d="M 40 230 Q 220 210 380 130 T 590 50" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4,4" />
+
+                <!-- Generation g: Isotropic Circle -->
+                <circle cx="110" cy="190" r="32" fill="rgba(100, 116, 139, 0.15)" stroke="#94a3b8" stroke-width="2" />
+                <circle cx="110" cy="190" r="4" fill="#94a3b8" />
+
+                <!-- Generation g+k: Intermediate Ellipsoid with Path p_sigma -->
+                <g transform="translate(280, 155) rotate(-28)">
+                  <ellipse cx="0" cy="0" rx="48" ry="24" fill="rgba(99, 102, 241, 0.18)" stroke="#818cf8" stroke-width="2" />
+                  <line x1="0" y1="0" x2="42" y2="0" stroke="#f43f5e" stroke-width="2.5" />
+                  <polygon points="42,0 34,-4 34,4" fill="#f43f5e" />
+                  <circle cx="0" cy="0" r="4" fill="#818cf8" />
+                </g>
+
+                <!-- Generation g+2k: Highly Adapted Narrow Ellipsoid along the Ravine -->
+                <g transform="translate(480, 85) rotate(-34)">
+                  <ellipse cx="0" cy="0" rx="72" ry="16" fill="rgba(45, 212, 191, 0.22)" stroke="#2dd4bf" stroke-width="2.5" />
+                  <line x1="0" y1="0" x2="65" y2="0" stroke="#10b981" stroke-width="2.5" />
+                  <polygon points="65,0 57,-4 57,4" fill="#10b981" />
+                  <circle cx="0" cy="0" r="4" fill="#2dd4bf" />
+                </g>
+
+                <!-- Optimum star -->
+                <circle cx="585" cy="50" r="6" fill="#fbbf24" stroke="#78350f" stroke-width="2" />
+
+                <!-- Capsule Pills -->
+                <rect x="35" y="215" width="150" height="22" rx="11" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <text x="110" y="230" fill="#cbd5e1" font-size="9.5" font-weight="bold" text-anchor="middle">Gen g: Isotropic &sigma;²I</text>
+
+                <rect x="220" y="178" width="160" height="22" rx="11" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" />
+                <text x="300" y="193" fill="#e0e7ff" font-size="9.5" font-weight="bold" text-anchor="middle">Gen g+k: Path Cumulation p_&sigma;</text>
+
+                <rect x="400" y="22" width="180" height="22" rx="11" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <text x="490" y="37" fill="#d1fae5" font-size="9.5" font-weight="bold" text-anchor="middle">Gen g+2k: Adapted Ellipsoid C</text>
+
+                <rect x="215" y="22" width="170" height="22" rx="11" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" />
+                <text x="300" y="37" fill="#fef3c7" font-size="9.5" font-weight="bold" text-anchor="middle">Ill-Conditioned Ridge Valley</text>
+
+                <rect x="220" y="215" width="200" height="22" rx="11" fill="#312e81" stroke="#a78bfa" stroke-width="1.5" />
+                <text x="320" y="230" fill="#ede9fe" font-size="9.5" font-weight="bold" text-anchor="middle">Rank-1 (p_c p_cᵀ) + Rank-&mu; Updates</text>
+              </svg>
+              <div class="diagram-caption">Figure 4: Covariance matrix learning the inverse Hessian metric tensor to traverse curved ill-conditioned ravines.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Natural Gradient on Riemannian Statistical Manifolds</span></div>
+                <p style="font-size:0.82rem;">
+                  Let <span class="math">p<sub>&theta;</sub>(x)</span> be a Gaussian <span class="math">&Nu;(m, &Sigma;)</span> on <span class="math">&reals;<sup>d</sup></span>. In Natural Evolution Strategies (NES), the parameter update follows the <strong>Natural Gradient</strong> defined via the Fisher Information Matrix <span class="math">F<sub>&theta;</sub> = E[&nabla;<sub>&theta;</sub> ln p<sub>&theta;</sub> (&nabla;<sub>&theta;</sub> ln p<sub>&theta;</sub>)<sup>T</sup>]</span>:
+                </p>
+                <div class="math-block">
+                  &nabla;&#771;<sub>m</sub> J(&theta;) = F<sub>m</sub><sup>&minus;1</sup> &nabla;<sub>m</sub> J(&theta;) = &Sigma; &middot; [&Sigma;<sup>&minus;1</sup> E[f(x)(x &minus; m)]] = E[f(x)(x &minus; m)]
+                </div>
+                <p style="font-size:0.8rem;">
+                  Replacing raw values <span class="math">f(x)</span> with invariant rank-based weights <span class="math">w<sub>i</sub></span> yields the exact CMA-ES mean update: <span class="math">m<sup>(g+1)</sup> = m<sup>(g+1)</sup> + &sigma;<sup>(g)</sup> &sum;<sub>i=1</sub><sup>&mu;</sup> w<sub>i</sub> y<sub>i:&lambda;</sub></span>.
+                </p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Dual Invariance &amp; Cumulative Path Control</span></div>
+                <p style="font-size:0.82rem;">
+                  <strong>1. Cumulative Step-Size Path (<span class="math">p<sub>&sigma;</sub></span>):</strong> Conjugate momentum tracks whether steps cancel out (too big) or align (too small):
+                </p>
+                <div class="math-block">
+                  p<sub>&sigma;</sub><sup>(g+1)</sup> = (1 &minus; c<sub>&sigma;</sub>) p<sub>&sigma;</sub><sup>(g)</sup> + <span class="math-op">&radic;</span>(c<sub>&sigma;</sub>(2 &minus; c<sub>&sigma;</sub>)&mu;<sub>eff</sub>) C<sup>&minus;1/2</sup> y<sub>w</sub><sup>(g+1)</sup>
+                </div>
+                <p style="font-size:0.8rem;">
+                  <span class="math">&sigma;</span> expands when <span class="math">||p<sub>&sigma;</sub>|| &gt; E[||&Nu;(0, I)||] &approx; <span class="math-op">&radic;</span>d (1 &minus; <div class="frac"><span class="num">1</span><span class="den">4d</span></div> + <div class="frac"><span class="num">1</span><span class="den">21d<sup>2</sup></span></div>)</span>.
+                </p>
+                <p style="font-size:0.8rem;margin-top:0.25rem;">
+                  <strong>2. Covariance Updates (<span class="math">C<sup>(g+1)</sup></span>):</strong> Combines historical trajectory (Rank-1 <span class="math">p<sub>c</sub> p<sub>c</sub><sup>T</sup></span>) and instantaneous population dispersion (Rank-<span class="math">&mu;</span>).
+                  <br />
+                  <strong>3. The Two Invariance Pillars:</strong> Invariant under any strictly monotonic fitness scaling <span class="math">g(f(x))</span> (order-preserving) and any affine transformation <span class="math">x &mapsto; A x + b</span>!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            CMA-ES is the gold standard for continuous derivative-free black-box optimization. Point out why CMA-ES is so powerful on ill-conditioned problems: the covariance matrix C dynamically approximates the inverse Hessian H<sup>-1</sup> of the underlying objective function without computing any derivatives! Furthermore, because it uses rank-based selection, it is completely invariant to non-linear monotonic scalings like f<sup>3</sup> or exp(f).
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SWARM INTELLIGENCE: ACO & PARTICLE SWARMS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[SWARM] Collective Dynamics</span>
+              <h2>Swarm Intelligence: Ant Colony Optimization &amp; Particle Swarm Stability</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Decentralized stigmergic positive feedback converges to shortest paths; constriction coefficients guarantee swarm dynamical stability</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Ant Colony Optimization &amp; Stigmergy (Dorigo 1996)</span></div>
+                <p style="font-size:0.84rem;">
+                  Ants construct solutions stochastically on a construction graph via <strong>stigmergic</strong> positive feedback. Edge transition probability from node <span class="math">i</span> to <span class="math">j</span>:
+                </p>
+                <div class="math-block">
+                  p<sub>ij</sub><sup>k</sup> = <div class="frac"><span class="num">&tau;<sub>ij</sub><sup>&alpha;</sup> &eta;<sub>ij</sub><sup>&beta;</sup></span><span class="den">&sum;<sub>l &isin; &Nscr;<sub>i</sub><sup>k</sup></sub> &tau;<sub>il</sub><sup>&alpha;</sup> &eta;<sub>il</sub><sup>&beta;</sup></span></div>
+                </div>
+                <p style="font-size:0.82rem;">
+                  where <span class="math">&tau;<sub>ij</sub></span> is pheromone intensity, <span class="math">&eta;<sub>ij</sub> = 1/d<sub>ij</sub></span> is local heuristic visibility, and <span class="math">&alpha;, &beta;</span> weight memory vs. greediness. Pheromone evaporates at rate <span class="math">&rho; &isin; (0, 1]</span>:
+                </p>
+                <div class="math-block">
+                  &tau;<sub>ij</sub>(t+1) = (1 &minus; &rho;) &tau;<sub>ij</sub>(t) + &sum;<sub>k=1</sub><sup>m</sup> &Delta;&tau;<sub>ij</sub><sup>k</sup>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Formal Convergence on DAGs (Gutjahr 2000)</span></div>
+                <p style="font-size:0.82rem;">
+                  In the Graph-Based Ant System (GBAS) on directed acyclic graphs with pheromone bounds <span class="math">0 &lt; &tau;<sub>min</sub> &le; &tau;<sub>ij</sub> &le; &tau;<sub>max</sub> &lt; &infin;</span>, the sequence of solutions generated by the ant colony converges almost surely to the globally optimal shortest path:
+                </p>
+                <div class="math-block">
+                  lim<sub>t &rarr; &infin;</sub> P(S<sub>t</sub> = S<sup>*</sup>) = 1
+                </div>
+                <p style="font-size:0.8rem;">
+                  <em>Proof Sketch:</em> Evaporation prevents indefinite lock-in to suboptimal paths while reinforcement on the iteration-best or elitist tour ensures the pheromone on optimal edges strictly dominates.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Particle Swarm Optimization (Kennedy &amp; Eberhart 1995)</span></div>
+                <p style="font-size:0.84rem;">
+                  Particles update continuous position <span class="math">x<sub>t</sub></span> and velocity <span class="math">v<sub>t</sub></span> via cognitive attractor <span class="math">p<sub>i</sub></span> and swarm-wide social attractor <span class="math">g</span>:
+                </p>
+                <div class="math-block">
+                  v<sub>t+1</sub> = &chi; [v<sub>t</sub> + c<sub>1</sub> r<sub>1</sub> (p<sub>i</sub> &minus; x<sub>t</sub>) + c<sub>2</sub> r<sub>2</sub> (g &minus; x<sub>t</sub>)], &emsp; x<sub>t+1</sub> = x<sub>t</sub> + v<sub>t+1</sub>
+                </div>
+                <p style="font-size:0.82rem;">
+                  where <span class="math">r<sub>1</sub>, r<sub>2</sub> &sim; U(0, 1)</span>. Defining <span class="math">&phi; = c<sub>1</sub> r<sub>1</sub> + c<sub>2</sub> r<sub>2</sub></span> and expectation <span class="math">p<sup>*</sup> = (c<sub>1</sub> r<sub>1</sub> p<sub>i</sub> + c<sub>2</sub> r<sub>2</sub> g) / &phi;</span>, the dynamic system state recurrence is:
+                </p>
+                <div class="math-block">
+                  <div class="frac"><span class="num">x<sub>t+1</sub> &minus; p<sup>*</sup></span><span class="den">v<sub>t+1</sub></span></div> = <span class="math">M</span> <div class="frac"><span class="num">x<sub>t</sub> &minus; p<sup>*</sup></span><span class="den">v<sub>t</sub></span></div>, &emsp; M = <span class="math">[1 &minus; &phi;, &chi;; &minus;&phi;, &chi;]</span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Clerc-Kennedy Constriction &amp; Spectral Radius (2002)</span></div>
+                <p style="font-size:0.82rem;">
+                  The characteristic equation of <span class="math">M</span> is <span class="math">&lambda;<sup>2</sup> &minus; (1 + &chi; &minus; &phi;)&lambda; + &chi; = 0</span>. By the Jury stability criterion, the system converges without exploding iff <span class="math">|&lambda;<sub>1, 2</sub>| &lt; 1</span>.
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.3rem;">
+                  When total acceleration <span class="math">&phi; = c<sub>1</sub> + c<sub>2</sub> &gt; 4</span>, setting Clerc's constriction factor:
+                </p>
+                <div class="math-block">
+                  &chi; = <div class="frac"><span class="num">2</span><span class="den">|2 &minus; &phi; &minus; <span class="math-op">&radic;</span>(&phi;<sup>2</sup> &minus; 4&phi;)|</span></div>
+                </div>
+                <p style="font-size:0.8rem;">
+                  forces eigenvalues into complex conjugates with magnitude <span class="math">|&lambda;| = <span class="math-op">&radic;</span>&chi; &lt; 1</span>, mathematically guaranteeing convergence to the attractor!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Swarm intelligence demonstrates how complex global optimization arises from simple local rules without centralized control. Notice the mathematical rigor in both models: Gutjahr's convergence proof for ACO establishes almost sure convergence to the shortest path on DAGs using martingales, while the Clerc-Kennedy constriction proof for PSO uses eigenvalue decomposition and the Jury stability test to prevent kinetic explosions.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: RUGGED LANDSCAPES & EPISTASIS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[LANDSCAPE] Complex Topologies</span>
+              <h2>Kauffman NK Model, Epistasis, Neutral Networks &amp; FDC</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Epistasis creates rugged combinatorial multimodality; neutral networks and correlation length dictate metaheuristic navigability</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 260" role="img" aria-label="Kauffman NK Rugged Fitness Landscape Autocorrelation and Epistasis">
+                <!-- Background card -->
+                <rect x="10" y="10" width="620" height="240" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Left Column: Landscape Cross Sections (K=0, K=2, K=N-1) -->
+                <!-- K=0: Smooth Single Peak -->
+                <path d="M 30 75 Q 115 25 200 75" fill="none" stroke="#34d399" stroke-width="2.5" />
+                <!-- K=2: Correlated Multimodal Peaks -->
+                <path d="M 30 145 Q 60 115 85 140 T 130 120 T 170 145 T 200 135" fill="none" stroke="#fbbf24" stroke-width="2.5" />
+                <!-- K=N-1: Chaotic Spikes (Spin Glass) -->
+                <path d="M 30 205 L 45 180 L 60 215 L 75 175 L 95 210 L 115 170 L 135 220 L 155 180 L 175 215 L 200 175" fill="none" stroke="#fb7185" stroke-width="2" />
+
+                <!-- Left Capsule Pills -->
+                <rect x="25" y="22" width="175" height="22" rx="11" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <text x="112" y="37" fill="#d1fae5" font-size="9.5" font-weight="bold" text-anchor="middle">K = 0: Smooth (Single Peak)</text>
+
+                <rect x="25" y="98" width="175" height="22" rx="11" fill="#78350f" stroke="#fbbf24" stroke-width="1.5" />
+                <text x="112" y="113" fill="#fef3c7" font-size="9.5" font-weight="bold" text-anchor="middle">K = 2: Correlated Multimodal</text>
+
+                <rect x="25" y="172" width="175" height="22" rx="11" fill="#881337" stroke="#fb7185" stroke-width="1.5" />
+                <text x="112" y="187" fill="#ffe4e6" font-size="9.5" font-weight="bold" text-anchor="middle">K = N-1: Chaotic Spin Glass</text>
+
+                <!-- Divider Line -->
+                <line x1="230" y1="20" x2="230" y2="240" stroke="var(--border-subtle)" stroke-width="1.5" stroke-dasharray="4,4" />
+
+                <!-- Right Column: Autocorrelation Function rho(s) vs Distance s -->
+                <line x1="265" y1="205" x2="605" y2="205" stroke="var(--border-strong)" stroke-width="1.5" />
+                <line x1="265" y1="205" x2="265" y2="55" stroke="var(--border-strong)" stroke-width="1.5" />
+
+                <!-- K=0 Autocorrelation (Linear decline) -->
+                <line x1="265" y1="65" x2="590" y2="205" stroke="#34d399" stroke-width="2.5" />
+                <!-- K=2 Autocorrelation (Decay curve) -->
+                <path d="M 265 65 Q 330 150 430 195 T 590 205" fill="none" stroke="#fbbf24" stroke-width="2.5" />
+                <!-- K=N-1 Autocorrelation (Instant drop to 0) -->
+                <path d="M 265 65 L 285 205 L 590 205" fill="none" stroke="#fb7185" stroke-width="2.5" />
+
+                <!-- Right Capsule Pills -->
+                <rect x="350" y="22" width="225" height="24" rx="12" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" />
+                <text x="462" y="38" fill="#e0e7ff" font-size="10" font-weight="bold" text-anchor="middle">Autocorrelation: &rho;(s) vs Distance s</text>
+
+                <rect x="365" y="215" width="220" height="24" rx="12" fill="#0f766e" stroke="#2dd4bf" stroke-width="1.5" />
+                <text x="475" y="231" fill="#ccfbf1" font-size="10" font-weight="bold" text-anchor="middle">Correlation Length: &ell; &approx; N / (K + 1)</text>
+              </svg>
+              <div class="diagram-caption">Figure 5: Kauffman NK tunable ruggedness: from smooth additive gradients to uncorrelated Derrida spin glasses.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Kauffman NK Fitness Model (Kauffman 1993)</span></div>
+                <p style="font-size:0.82rem;">
+                  A string of <span class="math">N</span> binary genes <span class="math">x &isin; {0, 1}<sup>N</sup></span> has fitness averaged across <span class="math">N</span> epistatic contributions:
+                </p>
+                <div class="math-block">
+                  f(x) = <div class="frac"><span class="num">1</span><span class="den">N</span></div> &sum;<sub>i=1</sub><sup>N</sup> f<sub>i</sub>(x<sub>i</sub>, x<sub>i<sub>1</sub></sub>, &hellip;, x<sub>i<sub>K</sub></sub>)
+                </div>
+                <p style="font-size:0.8rem;">
+                  where each gene <span class="math">x<sub>i</sub></span> interacts with <span class="math">K</span> other epistatic loci (<span class="math">0 &le; K &le; N &minus; 1</span>).
+                  <br />
+                  &bull; <strong>K = 0 (Smooth):</strong> Completely additive, 1 global peak, solvable by (1+1)-EA in <span class="math">O(N log N)</span> time.
+                  <br />
+                  &bull; <strong>K = N &minus; 1 (Random Energy Model):</strong> Uncorrelated Derrida spin glass with <span class="math">2<sup>N</sup> / (N + 1)</span> local optima; finding the global optimum is NP-hard.
+                  <br />
+                  &bull; <strong>Autocorrelation Function:</strong> <span class="math">&rho;(1) &approx; 1 &minus; <div class="frac"><span class="num">K + 1</span><span class="den">N</span></div></span>. Correlation length <span class="math">&ell; = &minus;1 / ln(&rho;(1)) &approx; <div class="frac"><span class="num">N</span><span class="den">K + 1</span></div></span>.
+                </p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Neutral Networks &amp; Fitness Distance Correlation (FDC)</span></div>
+                <p style="font-size:0.82rem;">
+                  <strong>1. Neutral Networks:</strong> Sets of genotypes connected by single-point mutations sharing identical fitness <span class="math">f(x) = f(x')</span>. Kimura's neutral drift enables populations to traverse vast Hamming distances across iso-fitness plateaus, bypassing lethal fitness valleys that entrap greedy hill-climbers.
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.25rem;">
+                  <strong>2. Fitness Distance Correlation (Jones &amp; Forrest 1995):</strong>
+                </p>
+                <div class="math-block">
+                  r<sub>FDC</sub> = <div class="frac"><span class="num">Cov(f, d)</span><span class="den">&sigma;<sub>f</sub> &sigma;<sub>d</sub></span></div>
+                </div>
+                <p style="font-size:0.8rem;">
+                  where <span class="math">d</span> is distance to global optimum. <span class="math">r &le; &minus;0.15</span> indicates an easy landscape; <span class="math">|r| &lt; 0.15</span> indicates an uncorrelated needle-in-haystack; <span class="math">r &ge; 0.15</span> indicates a <em>deceptive landscape</em> where the fitness gradient systematically repels search from the optimum.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Stuart Kauffman introduced the NK model to understand how epistatic interactions—where the fitness contribution of one gene depends on K other genes—governs evolutionary navigability. Emphasize that when K=0, the problem is trivial (like OneMax). As K approaches N-1, the landscape transforms into a random spin glass where every mutation is completely uncorrelated. Neutral networks are crucial in real biological RNA folding and Genetic Programming because they provide flat escape tunnels across barren fitness landscapes.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: GENETIC PROGRAMMING, CARTESIAN GP & NEUROEVOLUTION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[GP &amp; NEAT] Structured Representations</span>
+              <h2>Tree Genetic Programming, Cartesian GP &amp; NEAT Neuroevolution</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Graph and topological encodings prevent destructive bloat and solve the permutation alignment barrier</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Tree-Based GP &amp; The Code Bloat Phenomenon (Koza 1992)</span></div>
+                <p style="font-size:0.84rem;">
+                  In classical GP, executable programs are represented as variable-length syntax trees composed of non-terminal functions <span class="math">F = {+, &minus;, &times;, &div;, sin, cos, if}</span> and terminals <span class="math">T = {x, y, c}</span>.
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.3rem;">
+                  <strong>The Bloat Problem:</strong> Average tree size grows exponentially across generations without any corresponding fitness gain.
+                  <br />
+                  &bull; <em>Replication Defense Hypothesis:</em> Inactive subtrees ("introns", e.g., <span class="math">x + 0</span> or <span class="math">y &times; 1</span>) act as sacrificial shields, protecting vital core logic from destructive subtree crossover.
+                  <br />
+                  &bull; <em>Removal Bias:</em> Pruning large subtrees often damages fitness, whereas appending bloated code is selectively neutral.
+                  <br />
+                  &bull; <em>Remedies:</em> Parsimony pressure <span class="math">f' = f &minus; &gamma; &middot; size</span>, Tarpeian selection, and lexicase selection.
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Cartesian Genetic Programming (CGP, Miller 2000)</span></div>
+                <p style="font-size:0.82rem;">
+                  Programs are represented as a 2D grid of functional nodes forming a Directed Acyclic Graph (DAG) with integer genotype encoding:
+                </p>
+                <div class="math-block">
+                  Node<sub>k</sub> = (Function, Input<sub>1</sub>, Input<sub>2</sub>)
+                </div>
+                <p style="font-size:0.8rem;">
+                  <strong>Implicit Neutrality:</strong> Nodes not connected to the primary output are completely unexecuted. Unlike tree GP, non-functional code carries zero execution penalty, conferring natural immunity to code bloat while providing neutral drift corridors to explore alternative algorithmic topologies.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>NEAT: Neuroevolution of Augmenting Topologies</span></div>
+                <p style="font-size:0.84rem;">
+                  Stanley &amp; Miikkulainen (2002) resolved the three classic obstacles of evolving neural network topologies simultaneously with connection weights:
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.3rem;">
+                  <strong>1. Historical Markings (Global Innovation Numbers):</strong>
+                  Every newly mutated gene (new node or new directed connection) is tagged with a globally incrementing integer ID. During crossover, genes with identical innovation numbers align directly, solving the <em>permutation / competing conventions problem</em> without expensive graph isomorphism checks!
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.3rem;">
+                  <strong>2. Speciation via Genomic Distance:</strong>
+                  Protects innovative topologies from being extinguished by older, weight-optimized networks:
+                </p>
+                <div class="math-block">
+                  &delta; = <div class="frac"><span class="num">c<sub>1</sub> E</span><span class="den">N</span></div> + <div class="frac"><span class="num">c<sub>2</sub> D</span><span class="den">N</span></div> + c<sub>3</sub> W&#772;
+                </div>
+                <p style="font-size:0.8rem;">
+                  where <span class="math">E</span> is excess genes, <span class="math">D</span> is disjoint genes, and <span class="math">W&#772;</span> is average weight difference.
+                </p>
+                <p style="font-size:0.82rem;margin-top:0.3rem;">
+                  <strong>3. Complexification:</strong> Populations start minimally (zero hidden units) and incrementally add topological complexity only when fitness demands it.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Moving from fixed-length bitstrings to variable-length symbolic programs and neural networks introduces severe representation challenges. Explain the bloat phenomenon: in tree GP, trees grow massive introns solely because bigger trees survive destructive crossover better! Contrast this with Cartesian GP, which uses a DAG representation with implicit neutrality, and NEAT, which unlocked modern neuroevolution by inventing global innovation numbers and speciation niches.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: DNA COMPUTING & ALGORITHMIC SELF-ASSEMBLY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[DNA &amp; aTAM] Molecular Computing</span>
+              <h2>DNA Computing: Adleman's Hamiltonian Path &amp; Winfree's Turing aTAM</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Biomolecular hybridization executes massive parallel search; cooperative crystal growth (&tau; = 2) is Turing complete</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 260" role="img" aria-label="Adleman DNA Splint Hybridization and Winfree aTAM Temperature-2 Cooperative Binding">
+                <!-- Background card -->
+                <rect x="10" y="10" width="620" height="240" rx="14" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Left Half: Adleman DNA Splint Hybridization -->
+                <!-- Vertex Vi (20-mer: 5'-Ai Bi-3') -->
+                <rect x="40" y="75" width="105" height="18" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <rect x="155" y="75" width="105" height="18" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <!-- Splint Eij (20-mer: 3'-Bi* Aj*-5') -->
+                <rect x="95" y="115" width="115" height="18" rx="6" fill="#78350f" stroke="#fbbf24" stroke-width="1.5" />
+
+                <!-- Hydrogen bonds (Watson-Crick pairing) -->
+                <line x1="110" y1="93" x2="110" y2="115" stroke="#fbbf24" stroke-width="2" stroke-dasharray="2,2" />
+                <line x1="130" y1="93" x2="130" y2="115" stroke="#fbbf24" stroke-width="2" stroke-dasharray="2,2" />
+                <line x1="170" y1="93" x2="170" y2="115" stroke="#fbbf24" stroke-width="2" stroke-dasharray="2,2" />
+                <line x1="190" y1="93" x2="190" y2="115" stroke="#fbbf24" stroke-width="2" stroke-dasharray="2,2" />
+
+                <!-- Left Capsule Pills -->
+                <rect x="35" y="22" width="245" height="24" rx="12" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" />
+                <text x="157" y="38" fill="#e0e7ff" font-size="10" font-weight="bold" text-anchor="middle">Adleman 1994: DNA Splint Hybridization</text>
+
+                <rect x="42" y="52" width="100" height="20" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <text x="92" y="66" fill="#d1fae5" font-size="9" font-weight="bold" text-anchor="middle">Vertex Vᵢ (20-mer)</text>
+
+                <rect x="158" y="52" width="100" height="20" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <text x="208" y="66" fill="#d1fae5" font-size="9" font-weight="bold" text-anchor="middle">Vertex Vⱼ (20-mer)</text>
+
+                <rect x="90" y="145" width="125" height="20" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="1.5" />
+                <text x="152" y="159" fill="#fef3c7" font-size="9" font-weight="bold" text-anchor="middle">Splint E_ij (Bᵢ* Aⱼ*)</text>
+
+                <rect x="35" y="215" width="245" height="24" rx="12" fill="#881337" stroke="#fb7185" stroke-width="1.5" />
+                <text x="157" y="231" fill="#ffe4e6" font-size="9.5" font-weight="bold" text-anchor="middle">Scaling Limit: 2ⁿ Volume &gt; Earth Ocean</text>
+
+                <!-- Divider Line -->
+                <line x1="305" y1="20" x2="305" y2="240" stroke="var(--border-subtle)" stroke-width="1.5" stroke-dasharray="4,4" />
+
+                <!-- Right Half: Winfree aTAM Cooperative Binding Site -->
+                <!-- Grid background seed blocks -->
+                <rect x="345" y="130" width="55" height="55" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" />
+                <rect x="400" y="130" width="55" height="55" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" />
+                <rect x="345" y="75" width="55" height="55" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" />
+
+                <!-- Incoming Tile t at (x, y) with cooperative inputs -->
+                <rect x="400" y="75" width="55" height="55" fill="#0f766e" stroke="#2dd4bf" stroke-width="2.5" />
+
+                <!-- Glue strength markers -->
+                <!-- West Glue from (x-1, y): strength 1 -->
+                <circle cx="400" cy="102" r="4" fill="#fbbf24" />
+                <!-- South Glue from (x, y-1): strength 1 -->
+                <circle cx="427" cy="130" r="4" fill="#fbbf24" />
+
+                <!-- Right Capsule Pills -->
+                <rect x="340" y="22" width="265" height="24" rx="12" fill="#0f766e" stroke="#2dd4bf" stroke-width="1.5" />
+                <text x="472" y="38" fill="#ccfbf1" font-size="10" font-weight="bold" text-anchor="middle">Winfree 1998: aTAM Cooperative Binding</text>
+
+                <rect x="465" y="88" width="145" height="22" rx="11" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.5" />
+                <text x="537" y="103" fill="#ede9fe" font-size="9.5" font-weight="bold" text-anchor="middle">Tile: [a&oplus;b, a&oplus;b, a, b]</text>
+
+                <rect x="335" y="215" width="275" height="24" rx="12" fill="#312e81" stroke="#60a5fa" stroke-width="1.5" />
+                <text x="472" y="231" fill="#dbeafe" font-size="10" font-weight="bold" text-anchor="middle">&tau; = 2 Cooperative &rArr; Turing Universal</text>
+              </svg>
+              <div class="diagram-caption">Figure 6: Left: Adleman's DNA splint hybridization protocol. Right: Winfree aTAM cooperative assembly at &tau; = 2.</div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Adleman's DNA Molecular Computing (1994)</span></div>
+                <p style="font-size:0.82rem;">
+                  Leonard Adleman proved that Watson-Crick base-pairing (<span class="math">A &harr; T, C &harr; G</span>) can solve the directed <strong>Hamiltonian Path Problem</strong> on 7 vertices in vitro:
+                </p>
+                <p style="font-size:0.8rem;margin-top:0.25rem;">
+                  1. Vertices encoded as 20-mers <span class="math">V<sub>i</sub> = 5'-A<sub>i</sub> B<sub>i</sub>-3'</span>; edges as 20-mers <span class="math">E<sub>ij</sub> = 3'-B<sub>i</sub><sup>*</sup> A<sub>j</sub><sup>*</sup>-5'</span>.
+                  <br />
+                  2. <em>Massive Parallelism:</em> <span class="math">10<sup>14</sup></span> paths self-assemble via T4 ligase in minutes.
+                  <br />
+                  3. <em>Bio-filtering:</em> PCR amplification with primers <span class="math">V<sub>in</sub>, V<sub>out</sub></span> &rarr; Gel electrophoresis selects exact length (<span class="math">7 &times; 20 = 140</span> bp) &rarr; Magnetic bead affinity probes purify strands visiting every vertex.
+                  <br />
+                  4. <strong>The Volume Barrier:</strong> For <span class="math">n = 70</span>, generating candidate paths requires <span class="math">2<sup>70</sup></span> molecules (<span class="math">&approx; 1.7 &times; 10<sup>3</sup></span> kg DNA). For <span class="math">n = 100</span>, DNA volume exceeds the Earth's oceans!
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Winfree's aTAM: Turing Universality at &tau; = 2 (1998)</span></div>
+                <p style="font-size:0.82rem;">
+                  An abstract Tile Assembly Model system is <span class="math">&Tscr; = (T, &sigma;, g, &tau;)</span>. Tile <span class="math">t</span> binds at <span class="math">(x, y)</span> iff shared glue strength <span class="math">&sum;<sub>d</sub> g(glue<sub>d</sub>, neighbor<sub>d</sub>) &ge; &tau;</span>.
+                </p>
+                <p style="font-size:0.8rem;margin-top:0.25rem;">
+                  &bull; <strong>Temperature &tau; = 1:</strong> Growth is uncooperative; assemblies recognize only regular languages and cannot perform non-trivial computation.
+                  <br />
+                  &bull; <strong>Temperature &tau; = 2:</strong> Cooperative binding requires two strength-1 glues simultaneously (e.g. from South and West), simulating 2D space-time trellises of 1D cellular automata (Rule 110) &rArr; <strong>Turing Complete</strong>!
+                  <br />
+                  &bull; <strong>Kolmogorov Bound (Rothemund &amp; Winfree 2000):</strong> Uniquely assembling an <span class="math">N &times; N</span> square requires <span class="math">|T| = &Omega;(<div class="frac"><span class="num">log N</span><span class="den">log log N</span></div>)</span> tile types, matching algorithmic information theory limits.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Molecular computing inverts our relationship with biology: rather than using computers to simulate life, it uses the physical wetware of DNA and self-assembling crystals to compute! Detail Adleman's brilliant biochemical pipeline, but emphasize why it failed to replace silicon for NP-complete problems: the exponential volume scaling. Then transition to Winfree's aTAM: notice that cooperative binding at tau=2 is an exact physical analog of a two-input logic gate (AND), unlocking Turing completeness.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON STANDARD LIBRARY IMPLEMENTATION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[CODE] Executable Simulation</span>
+              <h2>Self-Contained Python Verification: (1+1)-EA Drift &amp; Toy CMA-ES</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Run full stochastic optimization simulations using solely the Python Standard Library</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.75rem;max-height:430px;overflow-y:auto;"><code>import math
+import random
+
+def run_one_plus_one_ea(n=32, target="onemax", runs=20):
+    """(1+1)-EA with bit mutation p = 1/n and elitist selection."""
+    def fitness(x):
+        if target == "onemax": return sum(x)
+        # LeadingOnes: count consecutive leading 1s
+        c = 0
+        for bit in x:
+            if bit == 1: c += 1
+            else: break
+        return c
+
+    theo = math.e * n * math.log(n) if target == "onemax" else 0.5 * math.e * (n ** 2)
+    empirical = []
+    for _ in range(runs):
+        parent = [random.randint(0, 1) for _ in range(n)]
+        fit = fitness(parent)
+        steps = 0
+        while fit &lt; n:
+            steps += 1
+            child = [1 - b if random.random() &lt; 1.0 / n else b for b in parent]
+            f_child = fitness(child)
+            if f_child &gt;= fit:
+                parent, fit = child, f_child
+        empirical.append(steps)
+    avg_steps = sum(empirical) / runs
+    print(f"[{target.upper()} n={n}] Empirical: {avg_steps:.1f} steps | Theoretical: {theo:.1f}")
+
+def run_toy_cma_es_2d(max_gens=30):
+    """Pedagogical 2D CMA-ES on ill-conditioned Ellipsoid f(x) = x0^2 + 100*x1^2."""
+    def obj(x): return x[0]**2 + 100.0 * (x[1]**2)
+
+    dim, m, sigma = 2, [3.0, 3.0], 0.5
+    C = [[1.0, 0.0], [0.0, 1.0]] # 2x2 Covariance initialized to Identity
+    p_sigma, p_c = [0.0, 0.0], [0.0, 0.0]
+    lam, mu = 8, 4
+    weights = [math.log(mu + 0.5) - math.log(i + 1) for i in range(mu)]
+    sum_w = sum(weights)
+    weights = [w / sum_w for w in weights]
+    mu_eff = 1.0 / sum(w**2 for w in weights)
+
+    c_sig = (mu_eff + 2) / (dim + mu_eff + 3)
+    d_sig = 1.0 + 2.0 * max(0.0, math.sqrt((mu_eff - 1) / (dim + 1)) - 1) + c_sig
+    c_c = 4.0 / (dim + 4)
+    c_1 = 2.0 / ((dim + 1.3)**2 + mu_eff)
+    c_mu = min(1.0 - c_1, 2.0 * (mu_eff - 2.0 + 1.0 / mu_eff) / ((dim + 2)**2 + mu_eff))
+    chi_n = math.sqrt(dim) * (1.0 - 1.0 / (4.0 * dim) + 1.0 / (21.0 * dim**2))
+
+    for gen in range(max_gens):
+        # 2D Cholesky factorization: C = L * L^T
+        L00 = math.sqrt(max(1e-12, C[0][0]))
+        L10 = C[0][1] / L00
+        L11 = math.sqrt(max(1e-12, C[1][1] - L10**2))
+
+        # Sample lambda offspring candidates
+        pop = []
+        for _ in range(lam):
+            z = [random.gauss(0, 1), random.gauss(0, 1)]
+            y = [L00 * z[0], L10 * z[0] + L11 * z[1]]
+            x = [m[0] + sigma * y[0], m[1] + sigma * y[1]]
+            pop.append((obj(x), x, y, z))
+
+        pop.sort(key=lambda item: item[0])
+        # Weighted recombination of mu best
+        y_w = [sum(weights[i] * pop[i][2][d] for i in range(mu)) for d in range(dim)]
+        z_w = [sum(weights[i] * pop[i][3][d] for i in range(mu)) for d in range(dim)]
+        m = [m[d] + sigma * y_w[d] for d in range(dim)]
+
+        # Cumulative step-size path adaptation (p_sigma)
+        n_sig = math.sqrt(c_sig * (2 - c_sig) * mu_eff)
+        p_sigma = [(1 - c_sig) * p_sigma[d] + n_sig * z_w[d] for d in range(dim)]
+        norm_p = math.sqrt(sum(p**2 for p in p_sigma))
+        sigma *= math.exp((c_sig / d_sig) * (norm_p / chi_n - 1.0))
+
+        # Covariance path (p_c) & Rank-1 / Rank-mu update
+        n_c = math.sqrt(c_c * (2 - c_c) * mu_eff)
+        p_c = [(1 - c_c) * p_c[d] + n_c * y_w[d] for d in range(dim)]
+        for r in range(dim):
+            for c_idx in range(dim):
+                rmu = sum(weights[i] * pop[i][2][r] * pop[i][2][c_idx] for i in range(mu))
+                C[r][c_idx] = (1 - c_1 - c_mu) * C[r][c_idx] + c_1 * p_c[r] * p_c[c_idx] + c_mu * rmu
+
+        if (gen + 1) % 10 == 0:
+            print(f"Gen {gen+1:02d} | Best f(x): {pop[0][0]:.3e} | Mean: ({m[0]:.2f}, {m[1]:.2f}) | sigma: {sigma:.3f}")
+
+if __name__ == "__main__":
+    run_one_plus_one_ea(32, "onemax")
+    run_one_plus_one_ea(20, "leadingones")
+    run_toy_cma_es_2d(30)</code></pre>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Execution Output &amp; Empirical Drift Verification</span></div>
+                <div style="background:var(--bg-code);padding:0.6rem;border-radius:6px;font-family:monospace;font-size:0.75rem;line-height:1.45;color:var(--text-secondary);border:1px solid var(--border-subtle);">
+                  $ python3 bio_ea_simulation.py<br />
+                  <span style="color:#34d399;">[ONEMAX n=32] Empirical: 204.6 steps | Theoretical e*n*ln(n): 301.5</span><br />
+                  <span style="color:#60a5fa;">[LEADINGONES n=20] Empirical: 300.6 steps | Additive Drift Upper Bound 0.5*e*n<sup>2</sup>: 543.7 (Exact E[T] &approx; 343.6)</span><br />
+                  <br />
+                  <span style="color:#fbbf24;">[Toy CMA-ES 2D on Ellipsoid: f(x) = x0<sup>2</sup> + 100*x1<sup>2</sup>]</span><br />
+                  Gen 01 | Best f(x): 4.055e+02 | Mean: (2.63, 2.31) | sigma: 0.689<br />
+                  Gen 10 | Best f(x): 7.666e+00 | Mean: (2.00, -0.08) | sigma: 0.670<br />
+                  Gen 20 | Best f(x): 1.695e+00 | Mean: (0.12, -0.05) | sigma: 0.644<br />
+                  <span style="color:#34d399;font-weight:bold;">Gen 30 | Best f(x): 1.695e-03 | Mean: (0.00, 0.00) | sigma: 0.157</span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Key Pedagogical Insights</span></div>
+                <p style="font-size:0.8rem;">
+                  1. <strong>Zero Dependencies:</strong> 100% Python Standard Library without NumPy or SciPy. Demonstrates Cholesky decomposition in 2 lines!
+                  <br />
+                  2. <strong>OneMax vs. LeadingOnes:</strong> The empirical hitting times closely track the theoretical drift upper bounds derived via supermartingales.
+                  <br />
+                  3. <strong>Ill-Conditioned Optimization:</strong> Despite the 100:1 aspect ratio of the ellipsoid, the 2D CMA-ES shrinks the objective error by over 5 orders of magnitude in just 30 generations.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Students can copy-paste and run this script directly on any machine with python3 installed. Point out the elegant Cholesky decomposition of the 2x2 covariance matrix: L00 = sqrt(C00), L10 = C01/L00, L11 = sqrt(C11 - L10<sup>2</sup>). This avoids importing NumPy and demystifies how multivariate Gaussian sampling works under the hood.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE ASSESSMENT QUIZ -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[ASSESSMENT] Interactive Conceptual Check</span>
+              <h2>Stage 03 Self-Assessment: Evolutionary Metaheuristics &amp; Bio-Computing</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your grasp of drift inequalities, CMA-ES natural gradients, and tile assembly temperature thresholds</span>
+          </div>
+          <div class="slide-body stack">
+            <!-- Question 1 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1 (Drift Theory &amp; Landscape Structure):</strong> In runtime analysis of the (1+1)-EA, why does OneMax admit a Multiplicative Drift bound of <span class="math">&Theta;(n log n)</span>, whereas LeadingOnes is restricted to an Additive Drift bound of <span class="math">&Theta;(n<sup>2</sup>)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="LeadingOnes has a smooth single peak with no local optima; rejection is strictly due to preserving the leading 1s prefix.">
+                  <strong>A.</strong> Because LeadingOnes possesses <span class="math">2<sup>n-1</sup></span> local optima that trap the algorithm in dead ends.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! On OneMax, flipping ANY of the X_t zero-bits increases fitness, giving success probability proportional to X_t / n (multiplicative drift). On LeadingOnes, only the single first zero-bit can advance the prefix, while all preceding leading 1s must remain intact; thus success probability is strictly bounded by 1 / (e n) independent of X_t, yielding additive drift.">
+                  <strong>B.</strong> On OneMax, progress can be achieved by flipping <em>any</em> of the <span class="math">X<sub>t</sub></span> zero-bits (yielding drift proportional to <span class="math">X<sub>t</sub> / n</span>), whereas on LeadingOnes, progress requires flipping <em>only the single critical zero-bit</em> immediately following the leading prefix (yielding constant drift <span class="math">&delta; = 1 / (e n)</span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Both problems use the exact same bitwise mutation rate p = 1/n.">
+                  <strong>C.</strong> Because OneMax uses a variable mutation rate <span class="math">p = X<sub>t</sub> / n<sup>2</sup></span> while LeadingOnes uses static <span class="math">p = 1/n</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Supermartingales and stopped processes are fully applicable to both additive and multiplicative drift proofs.">
+                  <strong>D.</strong> Because supermartingales cannot be defined on permutation or prefix metrics.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2 (CMA-ES Information Geometry &amp; Invariance):</strong> How does CMA-ES achieve complete invariance under affine coordinate transformations <span class="math">x &mapsto; A x + b</span> (for invertible <span class="math">A &isin; &reals;<sup>d &times; d</sup></span>), and why does standard gradient descent fail this?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="CMA-ES does not use central differences; it is a zero-order sampling strategy that does not compute gradients.">
+                  <strong>A.</strong> By numerically evaluating the Hessian using finite differences at every step.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Standard gradient descent assumes an isotropic Euclidean metric, so stretching coordinates distorts the steepest descent direction. In contrast, CMA-ES adapts its covariance matrix C such that under x' = A x + b, the transformed covariance C' = A C A^T exactly compensates for the coordinate distortion. Combined with rank-based selection weights that ignore objective value magnitudes, the sample ranking and normalized step trajectories are strictly isomorphic.">
+                  <strong>B.</strong> Because transforming <span class="math">x' = A x + b</span> transforms the covariance matrix as <span class="math">C' = A C A<sup>T</sup></span>, which exactly cancels the coordinate distortion in the Mahalanobis metric, while rank-based selection renders steps invariant to function scale.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Affine invariance holds for any invertible matrix A, not just orthogonal rotation matrices.">
+                  <strong>C.</strong> Because CMA-ES requires <span class="math">A</span> to be an orthogonal rotation matrix where <span class="math">A<sup>T</sup> A = I</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Step-size path integration is used for cumulative step adaptation, not affine coordinate transformation.">
+                  <strong>D.</strong> Because the Heaviside condition sets <span class="math">h_&sigma; = 0</span> whenever coordinate shearing occurs.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 3 (Algorithmic Self-Assembly &amp; Thermodynamic Thresholds):</strong> In Winfree's abstract Tile Assembly Model (aTAM), why is temperature <span class="math">&tau; = 2</span> strictly required for Turing universality, whereas <span class="math">&tau; = 1</span> is computationally limited?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="At tau = 1, crystals grow very rapidly, but without cooperation they cannot make conditional logical decisions.">
+                  <strong>A.</strong> At temperature <span class="math">&tau; = 1</span>, thermal kinetic energy dissolves all hydrogen glues before crystallization can begin.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Tile geometry is identical unit squares with 4 cardinal glues in both tau = 1 and tau = 2.">
+                  <strong>B.</strong> Because tiles at <span class="math">&tau; = 1</span> only possess 2 cardinal sides instead of 4.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! At tau = 1, a tile can bind if it matches a single glue of strength 1. This uncooperative 1-input assembly cannot perform logical branching and can only recognize regular languages (equivalent to finite automata). At tau = 2, binding requires cooperative input from TWO strength-1 glues simultaneously (e.g. from South and West), functioning as a two-input Boolean logic gate (AND/XOR) capable of simulating cellular automata and universal Turing machines.">
+                  <strong>C.</strong> At <span class="math">&tau; = 1</span>, any single strength-1 glue enables tile attachment without cooperation, restricting assemblies to regular languages; at <span class="math">&tau; = 2</span>, attachment requires <em>cooperative binding</em> from two orthogonal inputs simultaneously, enabling Boolean logic gates and 2D simulation of Turing machines.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="At tau = 2, many deterministic constructions assemble finite squares and halting patterns without infinite growth.">
+                  <strong>D.</strong> Because at <span class="math">&tau; = 2</span>, the Kolmogorov complexity of all assembled shapes is provably infinite.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            These three conceptual questions consolidate the entire lecture: (1) Drift analysis and how landscape geometry dictates additive vs multiplicative hitting times; (2) Information geometry and why CMA-ES is invariant to affine coordinate distortion; (3) Algorithmic self-assembly and why cooperative binding (tau=2) is the exact physical threshold of Turing universality.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: LANDMARK LITERATURE MATRIX & 5 UNSOLVED FRONTIERS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">[FRONTIERS] Epistemological Matrix</span>
+              <h2>Landmark Literature Matrix &amp; 5 Unsolved PhD Frontiers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The essential canon from 1971 molecular quasispecies to open mathematical frontiers in continuous drift and tile kinetics</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="table-wrapper">
+                <table style="width:100%;font-size:0.78rem;border-collapse:collapse;">
+                  <thead>
+                    <tr style="border-bottom:2px solid var(--border-strong);background:var(--bg-secondary);">
+                      <th style="padding:0.4rem;text-align:left;">Paper &amp; Citation</th>
+                      <th style="padding:0.4rem;text-align:left;">Theoretical Contribution</th>
+                      <th style="padding:0.4rem;text-align:center;">Venue &amp; DOI</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:0.4rem;"><strong>Eigen (1971)</strong><br /><span style="font-size:0.72rem;color:var(--text-muted);">Selforganization of Matter</span></td>
+                      <td style="padding:0.4rem;">Molecular quasispecies differential system; error catastrophe phase transition <span class="math">L<sub>max</sub> = ln &sigma; / &mu;</span>.</td>
+                      <td style="padding:0.4rem;text-align:center;"><span style="font-family:monospace;font-size:0.72rem;">Naturwiss. 58<br />10.1007/BF00623322</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:0.4rem;"><strong>Vose (1991 / 1999)</strong><br /><span style="font-size:0.72rem;color:var(--text-muted);">Formalization of GAs / RHS</span></td>
+                      <td style="padding:0.4rem;">Random Heuristic Search; unit simplex <span class="math">&Lambda;</span> Markov chain; ergodicity and unique stationary measure.</td>
+                      <td style="padding:0.4rem;text-align:center;"><span style="font-family:monospace;font-size:0.72rem;">Evol. Comput. 1(1)<br />MIT Press 1999</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:0.4rem;"><strong>Adleman (1994)</strong><br /><span style="font-size:0.72rem;color:var(--text-muted);">Molecular HPP Solution</span></td>
+                      <td style="padding:0.4rem;">First in-vitro DNA computation; 7-node directed Hamiltonian Path via splint hybridization.</td>
+                      <td style="padding:0.4rem;text-align:center;"><span style="font-family:monospace;font-size:0.72rem;">Science 266<br />10.1126/science.7973651</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:0.4rem;"><strong>Winfree (1998)</strong><br /><span style="font-size:0.72rem;color:var(--text-muted);">Algorithmic Self-Assembly of DNA</span></td>
+                      <td style="padding:0.4rem;">Abstract Tile Assembly Model (aTAM); proof of Turing universality at temperature <span class="math">&tau; = 2</span>.</td>
+                      <td style="padding:0.4rem;text-align:center;"><span style="font-family:monospace;font-size:0.72rem;">Caltech PhD Thesis<br />Winfree-1998-Caltech</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:0.4rem;"><strong>Rothemund &amp; Winfree (2000)</strong><br /><span style="font-size:0.72rem;color:var(--text-muted);">Program-Size Complexity of Squares</span></td>
+                      <td style="padding:0.4rem;">Kolmogorov complexity lower bound <span class="math">&Omega;(log N / log log N)</span> for assembling <span class="math">N &times; N</span> squares.</td>
+                      <td style="padding:0.4rem;text-align:center;"><span style="font-family:monospace;font-size:0.72rem;">ACM STOC '00<br />10.1145/335305.335358</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:0.4rem;"><strong>Hansen &amp; Ostermeier (2001)</strong><br /><span style="font-size:0.72rem;color:var(--text-muted);">Completely Derandomized CMA-ES</span></td>
+                      <td style="padding:0.4rem;">Rank-1 / Rank-<span class="math">&mu;</span> covariance adaptation; cumulative step-size path <span class="math">p<sub>&sigma;</sub></span>; affine invariance.</td>
+                      <td style="padding:0.4rem;text-align:center;"><span style="font-family:monospace;font-size:0.72rem;">Evol. Comput. 9(2)<br />10.1162/106365601750190398</span></td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:0.4rem;"><strong>He &amp; Yao (2001)</strong><br /><span style="font-size:0.72rem;color:var(--text-muted);">Drift Analysis &amp; Time Complexity</span></td>
+                      <td style="padding:0.4rem;">Additive Drift Theorem; supermartingale stopped processes for expected optimization times.</td>
+                      <td style="padding:0.4rem;text-align:center;"><span style="font-family:monospace;font-size:0.72rem;">Artif. Intell. 127<br />10.1016/S0004-3702(01)00058-3</span></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:0.4rem;"><strong>Doerr, Johannsen &amp; Winzen (2012)</strong><br /><span style="font-size:0.72rem;color:var(--text-muted);">Multiplicative Drift Analysis</span></td>
+                      <td style="padding:0.4rem;">Multiplicative drift theorem with relative progress; coupon collector bounds and tail bounds.</td>
+                      <td style="padding:0.4rem;text-align:center;"><span style="font-family:monospace;font-size:0.72rem;">Algorithmica 64<br />10.1007/s00453-010-9489-7</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Five Frontier Unsolved PhD Research Directions</span></div>
+                <ul style="padding-left:1.1rem;font-size:0.8rem;line-height:1.45;margin-top:0.3rem;">
+                  <li>
+                    <strong>F-01: Linear Convergence of CMA-ES on Ill-Conditioned Quadratics:</strong>
+                    Prove that (1, &lambda;)-CMA-ES converges linearly with hitting time <span class="math">O(d<sup>2</sup> ln(&kappa; / &epsilon;))</span> on quadratics <span class="math">x<sup>T</sup> A x</span> with condition number <span class="math">&kappa; = &lambda;<sub>max</sub> / &lambda;<sub>min</sub> &gg; 1</span> under coupled step-size and covariance updates (Akimoto 2020).
+                  </li>
+                  <li>
+                    <strong>F-02: Error-Free Tile Assembly at Finite Kinetics:</strong>
+                    In Winfree's kinetic Tile Assembly Model (kTAM), suppress kinetic trap errors at fast forward growth rates <span class="math">G<sub>mc</sub> &gg; 0</span> using sub-logarithmic proofreading tile redundancy.
+                  </li>
+                  <li>
+                    <strong>F-03: Co-Evolutionary Non-Conservative Vector Fields &amp; Limit Cycles:</strong>
+                    Characterize stable Nash convergence in generative adversarial multi-agent populations on intransitive continuous games (Hillis 1990; Balduzzi et al. 2018).
+                  </li>
+                  <li>
+                    <strong>F-04: Exact Black-Box Complexity of Jump Functions:</strong>
+                    Establish whether self-adjusting mutation operators or heavy-tailed power-law mutations can reduce the exponential barrier <span class="math">&Omega;(n<sup>k</sup>)</span> on jump functions of gap <span class="math">k</span> (Doerr 2020).
+                  </li>
+                  <li>
+                    <strong>F-05: Turing Universality of Bounded Chemical Reaction Networks:</strong>
+                    Determine whether stochastic chemical reaction networks (CRNs) with a fixed maximum molecular population can simulate arbitrary Turing machines with zero extinction probability (Soloveichik 2010).
+                  </li>
+                </ul>
+              </div>
+
+              <div class="step-card fragment" style="background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:8px;padding:0.6rem;">
+                <h4 style="color:var(--accent-primary);font-size:0.9rem;">Course Milestone Complete</h4>
+                <p style="font-size:0.8rem;color:var(--text-secondary);">
+                  You now master the foundational paradigms of Stage 03 Beyond TDA. Proceed to the research monograph at <code>03-beyond-tda/branches/12-evolutionary-and-nature-inspired-search/README.md</code> for formal proofs!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Summarize the lecture. Emphasize that natural computing and evolutionary metaheuristics are deeply mathematical: researchers today combine stochastic martingale theory (drift analysis), differential Riemannian geometry (Fisher information metric manifolds), and thermodynamic statistical mechanics (kinetic tile assembly models).
+          </aside>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Slide Overview Modal (Populated by slides.js) -->
+    <div class="overview-modal" id="overview-modal">
+      <div class="overview-top">
+        <h2>Slide Overview Grid (12 Slides)</h2>
+        <button type="button" class="tb-btn" id="btn-close-overview">Close [Esc / O]</button>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

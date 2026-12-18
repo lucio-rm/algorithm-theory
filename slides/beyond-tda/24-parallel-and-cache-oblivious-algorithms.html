@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 24: Parallel, External-Memory &amp; Cache-Oblivious Algorithms &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 24</span>
+        <span class="deck-title-bar">Parallel, External-Memory &amp; Cache-Oblivious Algorithms</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & OVERVIEW -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 24 &middot; Disciplinary Code 03.24 &middot; Parallelism &amp; Memory Hierarchies</span>
+          <h1>Parallel, External-Memory &amp; Cache-Oblivious Algorithms</h1>
+          <p class="lecture-subtitle">
+            Designing work-efficient parallel algorithms and optimal multi-level memory-hierarchy data structures via PRAM Work-Span DAGs, Brent&rsquo;s Scheduling Theorem, Blelloch Prefix Scans, the Aggarwal-Vitter I/O Model, and Cache-Oblivious van Emde Boas &amp; Funnelsort layouts.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Stage 00 <code>00-sorting</code> (Comparison Lower Bounds) and Core TDA <code>01-dyc</code> (Divide-and-Conquer Recurrences) &amp; <code>01-rand</code>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.24.1] PRAM &amp; Work-Span</h4>
+              <p>EREW/CREW/CRCW PRAMs, Work <span class="math">W</span> vs. Span <span class="math">D</span>, Brent&rsquo;s Theorem <span class="math">T<sub>P</sub> &le; W/P + D</span>, and Blelloch <span class="math">O(n)</span>-work parallel scan.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.24.2] External-Memory I/O</h4>
+              <p>Aggarwal-Vitter <span class="math">(N, M, B)</span> DAM model, tight <span class="math">&Theta;((N/B) log<sub>M/B</sub>(N/B))</span> external sorting bound, and B-trees.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.24.3] Cache-Oblivious</h4>
+              <p>Frigo-Leiserson-Prokop ideal-cache model, tall-cache <span class="math">M = &Omega;(B<sup>2</sup>)</span>, van Emde Boas tree layout, and <span class="math">k</span>-Funnelsort.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 24: Parallel, External-Memory, and Cache-Oblivious Algorithms. Classical RAM analysis assumes 1 processor and uniform O(1) memory access. On modern hardware, a single L3/DRAM/NVMe cache miss costs 100 to 100,000 arithmetic operations, and computation spans thousands of cores. Branch 24 formalizes both axes: Work-Span parallelism and (M, B) I/O optimality.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: CONCRETE PROBLEM & MOTIVATION -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Concrete Problem &amp; Motivation</span>
+              <h2>The Sequential Dependency Trap &amp; The Memory-Hierarchy Wall</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why sequential prefix loops waste 10,000 GPU cores and pointer-chasing BSTs thrash L1/L2/L3/SSD</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Three Failures of Naive RAM Algorithms</span></div>
+                <ul>
+                  <li><strong>False Sequential Dependencies:</strong> Prefix sum <span class="math">y[i] = y[i&minus;1] + x[i]</span> looks inherently sequential (<span class="math">D = &Theta;(n)</span>), yet associative tree restructuring collapses span to <span class="math">D = &Theta;(log n)</span> while keeping <span class="math">W = &Theta;(n)</span>!</li>
+                  <li><strong>Work-Inefficient Parallelism:</strong> Hillis-Steele parallel scan achieves <span class="math">O(log n)</span> depth but performs <span class="math">&Theta;(n log n)</span> work &mdash; running <em>slower</em> than 1 CPU core whenever <span class="math">P &lt; log n</span>.</li>
+                  <li><strong>Pointer-Chasing I/O Thrashing:</strong> A standard pointer-based binary search tree incurs <span class="math">&Theta;(log<sub>2</sub> N)</span> block transfers per query, wasting <span class="math">B &minus; 1</span> words of every <span class="math">B</span>-word cache line fetched!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Three Algorithmic Golden Rules</span></div>
+                <ol>
+                  <li><strong>Work-Efficiency First (Brent&rsquo;s Law):</strong> Design parallel algorithms with <span class="math">W(n) = &Theta;(T<sub>seq</sub>(n))</span> and polylogarithmic span <span class="math">D(n) = O(log<sup>k</sup> n)</span>.</li>
+                  <li><strong>Block-Aware Fanout (<span class="math">B</span>-Trees &amp; <span class="math">M/B</span>-Merging):</strong> Match node fanout to block size <span class="math">&Theta;(B)</span> (<span class="math">O(log<sub>B</sub> N)</span> search) and merge <span class="math">&Theta;(M/B)</span> sorted runs simultaneously.</li>
+                  <li><strong>Recursive Divide-and-Conquer (Cache-Oblivious):</strong> Recurse down to base size <span class="math">O(1)</span> so some recursion level automatically fits inside <em>every</em> unknown cache level <span class="math">(M<sub>L</sub>, B<sub>L</sub>)</span> simultaneously!</li>
+                </ol>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Base-2 to Base-<span class="math">B</span> &amp; Base-<span class="math">M/B</span> Speedup</span></div>
+                <p>
+                  When <span class="math">N = 10<sup>12</sup></span>, <span class="math">M = 10<sup>9</sup></span>, <span class="math">B = 4096</span>: <span class="math">log<sub>2</sub> N &approx; 40</span> random I/Os, whereas <span class="math">log<sub>B</sub> N &approx; 3.3</span> B-tree I/Os and <span class="math">log<sub>M/B</sub>(N/B) &approx; 1.5</span> external sort passes!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the numerical contrast in the bottom right box: changing the logarithm base from 2 to B=4096 reduces search I/Os by 12x, and changing the merge fanout from 2-way to (M/B)-way reduces external sorting from 40 disk passes to just 2 passes!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: WORKED NUMERICAL WALKTHROUGH -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &amp; C &middot; Worked Numerical Walkthrough</span>
+              <h2>Hand Trace: Blelloch 8-Element Prefix Scan, Brent Schedule &amp; vEB Jumps</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Step-by-step arithmetic verification of <span class="math">2(n&minus;1)</span> parallel scan operations and <span class="math">O(log<sub>B</sub> N)</span> vEB cache misses</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Brent&rsquo;s Theorem Schedule Trace</h3>
+                <p>
+                  Suppose a computation DAG has <span class="math">W = 15</span> unit tasks across <span class="math">D = 4</span> levels with level widths <span class="math">(W<sub>1</sub>, W<sub>2</sub>, W<sub>3</sub>, W<sub>4</sub>) = (8, 4, 2, 1)</span> on <span class="math">P = 3</span> processors:
+                </p>
+                <ul>
+                  <li>Level 1: <span class="math">&lceil;8/3&rceil; = 3</span> steps; Level 2: <span class="math">&lceil;4/3&rceil; = 2</span> steps; Level 3: <span class="math">&lceil;2/3&rceil; = 1</span> step; Level 4: <span class="math">&lceil;1/3&rceil; = 1</span> step.</li>
+                  <li>Total <span class="math">T<sub>3</sub> = 3+2+1+1 = 7 &le; &lfloor;(W&minus;D)/P&rfloor; + D = &lfloor; 11/3 &rfloor; + 4 = 7</span>!</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>2. van Emde Boas Tree Layout Trace (<span class="math">H=4, N=15, B=3</span>)</span></div>
+                <p>
+                  Splitting height <span class="math">H=4</span> into top tree of height <span class="math">2</span> (<span class="math">3</span> nodes) and <span class="math">4</span> bottom trees of height <span class="math">2</span> (<span class="math">3</span> nodes each) stores each 3-node subtree contiguously in <strong>1 cache block of size <span class="math">B=3</span></strong>. Any root-to-leaf path of length 4 touches only <strong>2 blocks</strong> instead of 4!
+                </p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Blelloch Scan Phase</th>
+                    <th>Array State <span class="math">A[0..7]</span> (Input: <span class="math">[3, 1, 7, 0, 4, 1, 6, 3]</span>)</th>
+                    <th>Parallel Stride / Active Indices</th>
+                    <th>Ops in Step</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Up-Sweep <span class="math">d=0</span> (stride 2)</strong></td>
+                    <td><span class="math">[3, <strong>4</strong>, 7, <strong>7</strong>, 4, <strong>5</strong>, 6, <strong>9</strong>]</span></td>
+                    <td><span class="math">A[1]+=A[0], A[3]+=A[2], A[5]+=A[4], A[7]+=A[6]</span></td>
+                    <td>4 adds</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Up-Sweep <span class="math">d=1</span> (stride 4)</strong></td>
+                    <td><span class="math">[3, 4, 7, <strong>11</strong>, 4, 5, 6, <strong>14</strong>]</span></td>
+                    <td><span class="math">A[3]+=A[1], A[7]+=A[5]</span></td>
+                    <td>2 adds</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Up-Sweep <span class="math">d=2</span> (stride 8)</strong></td>
+                    <td><span class="math">[3, 4, 7, 11, 4, 5, 6, <strong>25</strong>]</span> (Total sum = 25; set <span class="math">A[7]&larr;0</span>)</td>
+                    <td><span class="math">A[7]+=A[3]</span>, then clear root <span class="math">A[7] = 0</span></td>
+                    <td>1 add</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Down-Sweep <span class="math">d=2, 1</span></strong></td>
+                    <td><span class="math">d=2: [3,4,7,<strong>0</strong>,4,5,6,<strong>11</strong>] &rarr; d=1: [3,<strong>0</strong>,7,<strong>4</strong>,4,<strong>11</strong>,6,<strong>16</strong>]</span></td>
+                    <td><span class="math">(L, R) &larr; (R, L + R)</span> on tree children</td>
+                    <td>1 + 2 adds</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Down-Sweep <span class="math">d=0</span> (Output)</strong></td>
+                    <td class="cell-optimal"><span class="math">[<strong>0, 3, 4, 11, 11, 15, 16, 22</strong>]</span> (Exact Exclusive Scan!)</td>
+                    <td class="cell-optimal"><span class="math">d=0</span> pairs <span class="math">(0,1),(2,3),(4,5),(6,7)</span></td>
+                    <td class="cell-optimal">4 adds (Total: 14)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Count the total operations in the Blelloch scan table: Up-Sweep performs 4 + 2 + 1 = 7 additions (n - 1), and Down-Sweep performs 1 + 2 + 4 = 7 additions and swaps (n - 1), totaling 2(n - 1) = 14 operations across 2 log_2(8) = 6 parallel steps!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: CORE MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &amp; E &middot; Core Mathematical Foundations</span>
+              <h2>Work-Span Laws, Blelloch Scan Operators &amp; Tall-Cache Assumption</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Formalizing <span class="math">T<sub>P</sub> = &Theta;(W/P + D)</span>, associative prefix trees, and ideal-cache parameters <span class="math">(M, B)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Work, Span &amp; Brent&rsquo;s Bounds (Brent 1974; Blumofe-Leiserson 1999)</span></div>
+                <p>
+                  In a computation DAG <span class="math">G=(V,E)</span> with total work <span class="math">W = T<sub>1</sub> = |V|</span> and critical-path span <span class="math">D = T<sub>&infin;</sub></span>, execution time <span class="math">T<sub>P</sub></span> on <span class="math">P</span> processors obeys:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">max(W / P, D) &le; T<sub>P</sub> &le; (W &minus; D) / P + D</span>
+                </div>
+                <p>
+                  Parallelism <span class="math">W / D</span> is the maximum processor count yielding linear speedup.
+                </p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Ideal-Cache Model &amp; Tall-Cache Axiom (Frigo et al. 1999)</span></div>
+                <p>
+                  A two-level ideal cache holds <span class="math">M</span> words partitioned into cache lines of <span class="math">B</span> words with optimal offline eviction (simulated within <span class="math">2&times;</span> by LRU with <span class="math">2M</span> cache). The <strong>Tall-Cache Assumption</strong> <span class="math">M = &Omega;(B<sup>2</sup>)</span> ensures an <span class="math">O(B) &times; O(B)</span> submatrix or <span class="math">k</span>-funnel buffer fits completely in cache.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Blelloch Parallel Prefix-Sum Up-Sweep Reduce and Down-Sweep Distribute Trees">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="24" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Blelloch (1990) Work-Efficient Parallel Scan: W = 2(n&minus;1) = O(n), Span D = 2 log2(n)</text>
+
+                  <!-- Left Panel: Phase 1 Up-Sweep (Balanced Binary Reduction Tree) -->
+                  <rect x="16" y="36" width="246" height="162" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                  <text x="139" y="54" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">1. Up-Sweep (Reduce): n&minus;1 Adds</text>
+                  <!-- 4 leaves at y=160: x=54(3), 110(1), 166(7), 222(0) -> level 1 at y=115: x=110(4), 222(7) -> root at y=72: x=222(11) -->
+                  <line x1="54" y1="148" x2="110" y2="122" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="110" y1="148" x2="110" y2="122" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="166" y1="148" x2="222" y2="122" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="222" y1="148" x2="222" y2="122" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="110" y1="102" x2="222" y2="82" stroke="var(--accent-primary)" stroke-width="2.2" />
+                  <line x1="222" y1="102" x2="222" y2="82" stroke="var(--accent-primary)" stroke-width="2.2" />
+
+                  <circle cx="54" cy="156" r="12" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="1.5" /><text x="54" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="9">3</text>
+                  <circle cx="110" cy="156" r="12" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="1.5" /><text x="110" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="9">1</text>
+                  <circle cx="166" cy="156" r="12" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="1.5" /><text x="166" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="9">7</text>
+                  <circle cx="222" cy="156" r="12" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="1.5" /><text x="222" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="9">0</text>
+
+                  <circle cx="110" cy="112" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.8" /><text x="110" y="116" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">4</text>
+                  <circle cx="222" cy="112" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.8" /><text x="222" y="116" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">7</text>
+                  <circle cx="222" cy="72" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" /><text x="222" y="76" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">11</text>
+                  <text x="139" y="187" text-anchor="middle" fill="var(--text-secondary)" font-size="8">Bottom-up partial sums in place</text>
+
+                  <!-- Right Panel: Phase 2 Down-Sweep ((L, R) <- (R, L + R)) -->
+                  <rect x="278" y="36" width="246" height="162" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="401" y="54" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">2. Down-Sweep: (L, R) &larr; (R, L+R)</text>
+                  <!-- Root set to 0 at (484, 72) -> distributes to (372, 112)=0 and (484, 112)=4 -> leaves at y=156: 316(0), 372(3), 428(4), 484(11) -->
+                  <line x1="484" y1="84" x2="372" y2="100" stroke="var(--accent-teal)" stroke-width="2" stroke-dasharray="3 2" />
+                  <line x1="484" y1="84" x2="484" y2="100" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                  <line x1="372" y1="124" x2="316" y2="144" stroke="var(--accent-teal)" stroke-width="2" stroke-dasharray="3 2" />
+                  <line x1="372" y1="124" x2="372" y2="144" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <line x1="484" y1="124" x2="428" y2="144" stroke="var(--accent-teal)" stroke-width="2" stroke-dasharray="3 2" />
+                  <line x1="484" y1="124" x2="484" y2="144" stroke="var(--accent-emerald)" stroke-width="2" />
+
+                  <circle cx="484" cy="72" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" /><text x="484" y="76" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">0</text>
+                  <text x="415" y="75" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Clear root &rarr;</text>
+                  <circle cx="372" cy="112" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.8" /><text x="372" y="116" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">0</text>
+                  <circle cx="484" cy="112" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.8" /><text x="484" y="116" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">4</text>
+
+                  <circle cx="316" cy="156" r="12" fill="rgba(52, 211, 153, 0.18)" stroke="var(--accent-emerald)" stroke-width="1.8" /><text x="316" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">0</text>
+                  <circle cx="372" cy="156" r="12" fill="rgba(52, 211, 153, 0.18)" stroke="var(--accent-emerald)" stroke-width="1.8" /><text x="372" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">3</text>
+                  <circle cx="428" cy="156" r="12" fill="rgba(52, 211, 153, 0.18)" stroke="var(--accent-emerald)" stroke-width="1.8" /><text x="428" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">4</text>
+                  <circle cx="484" cy="156" r="12" fill="rgba(52, 211, 153, 0.18)" stroke="var(--accent-emerald)" stroke-width="1.8" /><text x="484" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">11</text>
+                  <text x="401" y="187" text-anchor="middle" fill="var(--accent-emerald)" font-size="8" font-weight="bold">Exact Exclusive Prefix Sums [0, 3, 4, 11] ★</text>
+                </svg>
+                <div class="diagram-caption">Figure 24.1: Blelloch (1990) two-phase work-efficient parallel prefix scan on <span class="math">[3, 1, 7, 0]</span>: Up-Sweep computes subtree reductions; Down-Sweep propagates prefix sums top-down.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the Down-Sweep invariant in Figure 24.1: every internal node receives the exact sum of all elements strictly to the left of its entire subtree. It passes that prefix sum unchanged to its left child (dashed teal edge) and adds the left child's Up-Sweep total before passing to its right child (solid emerald edge)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUB-BRANCH 1 DEEP DIVE (PRAM WORK-SPAN & BRENT'S THEOREM) -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.24.1 &middot; Deep Dive</span>
+              <h2>Work-Span DAGs, Brent&rsquo;s Theorem &amp; Cilk Work-Stealing</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why greedy list scheduling and randomized work-stealing achieve <span class="math">T<sub>P</sub> &le; W/P + O(D)</span></span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>PRAM Concurrency Hierarchy (J&aacute;J&aacute; 1992)</h3>
+                <ul>
+                  <li><strong>EREW (Exclusive Read / Exclusive Write):</strong> Weakest model; simulating <span class="math">P</span>-way broadcast takes <span class="math">O(log P)</span> span.</li>
+                  <li><strong>CREW (Concurrent Read / Exclusive Write):</strong> Allows <span class="math">O(1)</span> shared lookup tables.</li>
+                  <li><strong>CRCW (Common / Arbitrary / Priority):</strong> <span class="math">O(1)</span> boolean OR reduction; simulated on EREW with <span class="math">O(log P)</span> slowdown.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Complete Step vs. Incomplete Step Accounting</span></div>
+                <p>
+                  In any greedy <span class="math">P</span>-processor schedule, every clock step is either a <strong>Complete Step</strong> (all <span class="math">P</span> processors execute ready tasks &rArr; at most <span class="math">&lfloor;(W&minus;D)/P&rfloor;</span> such steps) or an <strong>Incomplete Step</strong> (<span class="math">&lt; P</span> ready tasks &rArr; every maximal unexecuted chain decreases in length by 1 &rArr; at most <span class="math">D</span> such steps!).
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Work-Span Computation DAG Critical Path and Brent Theorem P-Processor Schedule">
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left Panel: Computation DAG (Work W = 12, Span D = 4) -->
+                <rect x="18" y="18" width="276" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="156" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">1. Computation DAG (W = 12, Span D = 4)</text>
+
+                <!-- Level 1 (y=74): 5 nodes x=52, 104, 156, 208, 260 -->
+                <!-- Level 2 (y=130): 4 nodes x=68, 126, 184, 242 -->
+                <!-- Level 3 (y=186): 2 nodes x=116, 196 -->
+                <!-- Level 4 (y=242): 1 node x=156 -->
+                <!-- Edges (Critical path in thick amber: (52,74)->(68,130)->(116,186)->(156,242)) -->
+                <line x1="52" y1="74" x2="68" y2="130" stroke="var(--accent-amber)" stroke-width="2.8" />
+                <line x1="104" y1="74" x2="68" y2="130" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="104" y1="74" x2="126" y2="130" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="156" y1="74" x2="126" y2="130" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="208" y1="74" x2="184" y2="130" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="260" y1="74" x2="242" y2="130" stroke="var(--border-strong)" stroke-width="1.4" />
+
+                <line x1="68" y1="130" x2="116" y2="186" stroke="var(--accent-amber)" stroke-width="2.8" />
+                <line x1="126" y1="130" x2="116" y2="186" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="184" y1="130" x2="196" y2="186" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="242" y1="130" x2="196" y2="186" stroke="var(--border-strong)" stroke-width="1.4" />
+
+                <line x1="116" y1="186" x2="156" y2="242" stroke="var(--accent-amber)" stroke-width="2.8" />
+                <line x1="196" y1="186" x2="156" y2="242" stroke="var(--border-strong)" stroke-width="1.4" />
+
+                <!-- Level 1 nodes -->
+                <circle cx="52" cy="74" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.2" /><text x="52" y="78" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">t1</text>
+                <circle cx="104" cy="74" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.6" /><text x="104" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">t2</text>
+                <circle cx="156" cy="74" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.6" /><text x="156" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">t3</text>
+                <circle cx="208" cy="74" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.6" /><text x="208" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">t4</text>
+                <circle cx="260" cy="74" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.6" /><text x="260" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">t5</text>
+
+                <!-- Level 2 nodes -->
+                <circle cx="68" cy="130" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.2" /><text x="68" y="134" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">t6</text>
+                <circle cx="126" cy="130" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.6" /><text x="126" y="134" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">t7</text>
+                <circle cx="184" cy="130" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.6" /><text x="184" y="134" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">t8</text>
+                <circle cx="242" cy="130" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.6" /><text x="242" y="134" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">t9</text>
+
+                <!-- Level 3 nodes -->
+                <circle cx="116" cy="186" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.2" /><text x="116" y="190" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">t10</text>
+                <circle cx="196" cy="186" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.6" /><text x="196" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">t11</text>
+
+                <!-- Level 4 node -->
+                <circle cx="156" cy="242" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.4" /><text x="156" y="246" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">t12</text>
+                <text x="156" y="268" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Amber Chain = Critical Span D = 4</text>
+
+                <!-- Right Panel: P = 3 Processor Greedy Schedule (T_3 = 5 steps <= (12-4)/3 + 4 = 6.67) -->
+                <rect x="306" y="18" width="276" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="444" y="38" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">2. Greedy Schedule on P = 3 Processors</text>
+
+                <!-- Column headers P1 (x=370), P2 (x=444), P3 (x=518) -->
+                <text x="370" y="56" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Proc 1</text>
+                <text x="444" y="56" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Proc 2</text>
+                <text x="518" y="56" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Proc 3</text>
+
+                <!-- Step 1 (y=66): Complete step [t1, t2, t3] -->
+                <text x="324" y="82" fill="var(--text-secondary)" font-size="8.5">s=1</text>
+                <rect x="342" y="66" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="370" y="82" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t1 (Full)</text>
+                <rect x="416" y="66" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="444" y="82" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t2 (Full)</text>
+                <rect x="490" y="66" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="518" y="82" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t3 (Full)</text>
+
+                <!-- Step 2 (y=98): Complete step [t4, t5, t6] -->
+                <text x="324" y="114" fill="var(--text-secondary)" font-size="8.5">s=2</text>
+                <rect x="342" y="98" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="370" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t4 (Full)</text>
+                <rect x="416" y="98" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="444" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t5 (Full)</text>
+                <rect x="490" y="98" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="518" y="114" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t6 (Full)</text>
+
+                <!-- Step 3 (y=130): Complete step [t7, t8, t9] -->
+                <text x="324" y="146" fill="var(--text-secondary)" font-size="8.5">s=3</text>
+                <rect x="342" y="130" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="370" y="146" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t7 (Full)</text>
+                <rect x="416" y="130" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="444" y="146" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t8 (Full)</text>
+                <rect x="490" y="130" width="56" height="24" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.5" /><text x="518" y="146" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">t9 (Full)</text>
+
+                <!-- Step 4 (y=162): Incomplete step [t10, t11, IDLE] -->
+                <text x="324" y="178" fill="var(--text-secondary)" font-size="8.5">s=4</text>
+                <rect x="342" y="162" width="56" height="24" rx="4" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.5" /><text x="370" y="178" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">t10</text>
+                <rect x="416" y="162" width="56" height="24" rx="4" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.5" /><text x="444" y="178" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">t11</text>
+                <rect x="490" y="162" width="56" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.2" stroke-dasharray="3 2" /><text x="518" y="178" text-anchor="middle" fill="var(--text-muted)" font-size="8">idle</text>
+
+                <!-- Step 5 (y=194): Incomplete step [t12, IDLE, IDLE] -->
+                <text x="324" y="210" fill="var(--text-secondary)" font-size="8.5">s=5</text>
+                <rect x="342" y="194" width="56" height="24" rx="4" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.5" /><text x="370" y="210" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">t12</text>
+                <rect x="416" y="194" width="56" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.2" stroke-dasharray="3 2" /><text x="444" y="210" text-anchor="middle" fill="var(--text-muted)" font-size="8">idle</text>
+                <rect x="490" y="194" width="56" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.2" stroke-dasharray="3 2" /><text x="518" y="210" text-anchor="middle" fill="var(--text-muted)" font-size="8">idle</text>
+
+                <rect x="322" y="226" width="244" height="42" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.2" />
+                <text x="444" y="243" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">3 Complete Steps (&le; W/P) + 2 Incomplete (&le; D)</text>
+                <text x="444" y="258" text-anchor="middle" fill="var(--svg-text)" font-size="8">T₃ = 5 &le; &lfloor;(12 &minus; 4)/3&rfloor; + 4 = 6 ★</text>
+              </svg>
+              <div class="diagram-caption">Figure 24.2: Work-Span DAG with <span class="math">W=12, D=4</span> (left) and its greedy 3-processor schedule (right) illustrating Graham-Brent Complete vs. Incomplete step accounting.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the right panel of Figure 24.2: every time a step is incomplete (steps s=4 and s=5, where at least one processor is idle), every ready task at the head of the remaining DAG is executed immediately, which strictly shrinks the remaining span D by 1! That is why there can never be more than D incomplete steps.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SUB-BRANCH 2 DEEP DIVE (AGGARWAL-VITTER EXTERNAL MEMORY & B-TREES) -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.24.2 &middot; Deep Dive</span>
+              <h2>Aggarwal-Vitter External-Memory Model (<span class="math">N, M, B</span>) &amp; B-Trees</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exploiting block spatial locality <span class="math">B</span> and <span class="math">(M/B)</span>-way multi-way merging</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Aggarwal-Vitter DAM Primitives (1988)</h3>
+                <ul>
+                  <li><strong>Scanning <span class="math">scan(N) = &Theta;(N / B)</span>:</strong> Sequential streaming uses all <span class="math">B</span> items per block transfer.</li>
+                  <li><strong>Sorting <span class="math">sort(N) = &Theta;((N/B) log<sub>M/B</sub>(N/B))</span>:</strong> Phase 1 forms <span class="math">N/M</span> sorted runs of size <span class="math">M</span>; Phase 2 merges <span class="math">k = M/B &minus; 1</span> runs per pass using 1 input block buffer per stream + 1 output buffer.</li>
+                  <li><strong>B-Tree Search <span class="math">&Theta;(log<sub>B</sub> N)</span>:</strong> Choosing branching factor <span class="math">d = &Theta;(B)</span> aligns each tree node with 1 disk page.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Arge&rsquo;s Buffer Tree (1995) for Batched Updates</span></div>
+                <p>
+                  Standard B-trees cost <span class="math">O(log<sub>B</sub> N)</span> I/Os per individual random insertion. Attaching size-<span class="math">M</span> lazy buffers to internal nodes batches insertions down the tree in <span class="math">O((1/B) log<sub>M/B</sub>(N/B))</span> amortized I/Os per update!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Aggarwal-Vitter External Memory Hierarchy M and B Block Transfers and B-Tree Page Node">
+                <defs>
+                  <marker id="arr-io24-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-teal)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">Aggarwal-Vitter (N, M, B) External-Memory DAM Architecture &amp; B-Tree Page Alignment</text>
+
+                <!-- Top Section: CPU -> Internal Memory M (k = M/B buffers) <-> External Disk N -->
+                <!-- CPU Box -->
+                <rect x="20" y="44" width="90" height="86" rx="8" fill="var(--bg-primary)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="65" y="76" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">CPU ALU</text>
+                <text x="65" y="96" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">0 I/O Cost</text>
+                <text x="65" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="8">Register File</text>
+
+                <!-- Internal Memory M Box (x=136..364) -->
+                <rect x="136" y="44" width="228" height="86" rx="8" fill="var(--bg-primary)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <text x="250" y="62" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">Internal Memory (Size M = k &middot; B)</text>
+                <!-- M/B - 1 Input Block Buffers + 1 Output Block Buffer -->
+                <rect x="148" y="72" width="44" height="44" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="170" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="8" font-weight="bold">Run 1</text>
+                <text x="170" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">B words</text>
+
+                <rect x="198" y="72" width="44" height="44" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="220" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="8" font-weight="bold">Run 2</text>
+                <text x="220" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">B words</text>
+
+                <rect x="248" y="72" width="44" height="44" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="270" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="8" font-weight="bold">Run k</text>
+                <text x="270" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">B words</text>
+
+                <rect x="306" y="72" width="46" height="44" rx="4" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="329" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="8" font-weight="bold">Out Buf</text>
+                <text x="329" y="106" text-anchor="middle" fill="var(--accent-emerald)" font-size="7.5">B words</text>
+
+                <!-- Block Transfer Arrow B -->
+                <line x1="366" y1="86" x2="418" y2="86" stroke="var(--accent-amber)" stroke-width="2.4" marker-end="url(#arr-io24-2)" />
+                <text x="392" y="76" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">1 I/O = B</text>
+
+                <!-- External Disk N Box (x=422..578) -->
+                <rect x="422" y="44" width="156" height="86" rx="8" fill="var(--bg-primary)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                <text x="500" y="62" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">External SSD / Disk (N)</text>
+                <rect x="434" y="72" width="132" height="18" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+                <text x="500" y="84" text-anchor="middle" fill="var(--svg-text)" font-size="8">Page 0: [ B contiguous items ]</text>
+                <rect x="434" y="96" width="132" height="18" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.2" />
+                <text x="500" y="108" text-anchor="middle" fill="var(--svg-text)" font-size="8">Page 1: [ B contiguous items ]</text>
+
+                <!-- Bottom Section: B-Tree Node with Branching Factor Theta(B) -->
+                <rect x="20" y="146" width="558" height="130" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="299" y="166" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">B-Tree Page-Sized Node (1 Disk Block = &Theta;(B) Keys &rArr; Height H = O(log_B N))</text>
+
+                <!-- Root B-Tree Node (x=175..425, y=176..204) -->
+                <rect x="175" y="176" width="250" height="28" rx="5" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="300" y="194" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">[ ptr0 | k1=17 | ptr1 | k2=42 | ptr2 | k3=85 | ptr3 ]</text>
+
+                <!-- 4 Child B-Tree Page Nodes at y=230..258 -->
+                <rect x="34" y="230" width="120" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="94" y="248" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">[ 3 | 8 | 12 | 15 ]</text>
+
+                <rect x="168" y="230" width="120" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="228" y="248" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">[ 19 | 24 | 31 | 39 ]</text>
+
+                <rect x="302" y="230" width="120" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="362" y="248" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">[ 45 | 58 | 67 | 79 ]</text>
+
+                <rect x="436" y="230" width="128" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="500" y="248" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">[ 88 | 91 | 96 | 99 ]</text>
+
+                <!-- Pointers from root to children -->
+                <line x1="192" y1="204" x2="94" y2="230" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <line x1="264" y1="204" x2="228" y2="230" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <line x1="336" y1="204" x2="362" y2="230" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <line x1="408" y1="204" x2="500" y2="230" stroke="var(--accent-emerald)" stroke-width="1.5" />
+              </svg>
+              <div class="diagram-caption">Figure 24.3: Aggarwal-Vitter <span class="math">(N, M, B)</span> I/O model with <span class="math">k = &Theta;(M/B)</span> multi-way merge buffers (top) and block-aligned B-tree nodes achieving <span class="math">&Theta;(log<sub>B</sub> N)</span> search I/Os (bottom).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the top half of Figure 24.3: during external merge sort, internal memory M only needs to hold ONE block of size B from each of the k active sorted runs plus ONE output block of size B. That allows merging k = M/B - 1 runs simultaneously in a single linear scan of the data!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: SUB-BRANCH 3 DEEP DIVE (CACHE-OBLIVIOUS & VAN EMDE BOAS LAYOUT) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.24.3 &middot; Deep Dive</span>
+              <h2>Cache-Oblivious van Emde Boas Tree Layout &amp; Recursive Divide-and-Conquer</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Achieving <span class="math">O(log<sub>B</sub> N)</span> search across all cache levels simultaneously without knowing <span class="math">B</span></span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>van Emde Boas (vEB) Recursive Layout (Prokop 1999)</h3>
+                <p>
+                  To lay out a complete binary tree of height <span class="math">H = log<sub>2</sub>(N+1)</span> in a contiguous array <span class="math">A[0..N&minus;1]</span> without tuning for <span class="math">B</span>:
+                </p>
+                <ol>
+                  <li>Split the tree at middle height <span class="math">h<sub>top</sub> = &lfloor;H/2&rfloor;</span> into 1 <strong>top subtree <span class="math">T<sub>0</sub></span></strong> of size <span class="math">&approx; &radic;N</span> and <span class="math">k &approx; &radic;N</span> <strong>bottom subtrees <span class="math">T<sub>1</sub>,&hellip;,T<sub>k</sub></span></strong> of height <span class="math">h<sub>bot</sub> = &lceil;H/2&rceil;</span>.</li>
+                  <li>Place <span class="math">T<sub>0</sub></span> first in memory, followed contiguously by <span class="math">T<sub>1</sub>, T<sub>2</sub>, &hellip;, T<sub>k</sub></span>, applying the layout <strong>recursively</strong> inside each subtree!</li>
+                </ol>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Why vEB Automatically Matches Unknown <span class="math">B</span></span></div>
+                <p>
+                  Recurse until subtree height <span class="math">h<sup>*</sup> &le; (1/2) log<sub>2</sub> B</span> (size <span class="math">&le; &radic;B &le; B</span>). Every such subtree fits in at most <strong>2 cache blocks</strong>, so a root-to-leaf path of length <span class="math">log<sub>2</sub> N</span> crosses at most <span class="math">(log<sub>2</sub> N) / ((1/2) log<sub>2</sub> B) = 2 log<sub>B</sub> N</span> subtrees = <span class="math">O(log<sub>B</sub> N)</span> cache misses!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Cache-Oblivious van Emde Boas Recursive Tree Layout and Linear Memory Array Mapping">
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">Cache-Oblivious van Emde Boas (vEB) Recursive Tree Layout (H = 4, N = 15 Nodes)</text>
+
+                <!-- Top Section: 4-Level Binary Tree Split at H/2 = 2 into Top Tree T0 and 4 Bottom Trees T1..T4 -->
+                <!-- T0 Triangle Enclosure (Root + 2 children: indices 0, 1, 2 in vEB order) -->
+                <rect x="195" y="38" width="210" height="82" rx="10" fill="rgba(96, 165, 250, 0.12)" stroke="var(--accent-primary)" stroke-width="1.8" stroke-dasharray="5 3" />
+                <text x="372" y="54" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Top T0 (&radic;N)</text>
+
+                <!-- T0 nodes: v0(300, 56), v1(240, 96), v2(360, 96) -->
+                <line x1="300" y1="56" x2="240" y2="96" stroke="var(--accent-primary)" stroke-width="2" />
+                <line x1="300" y1="56" x2="360" y2="96" stroke="var(--accent-primary)" stroke-width="2" />
+
+                <!-- Cross-split edges from T0 leaves to T1..T4 roots -->
+                <line x1="240" y1="96" x2="95" y2="148" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="3 2" />
+                <line x1="240" y1="96" x2="232" y2="148" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="3 2" />
+                <line x1="360" y1="96" x2="368" y2="148" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="3 2" />
+                <line x1="360" y1="96" x2="505" y2="148" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="3 2" />
+
+                <circle cx="300" cy="56" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" /><text x="300" y="60" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">0</text>
+                <circle cx="240" cy="96" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" /><text x="240" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">1</text>
+                <circle cx="360" cy="96" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" /><text x="360" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">2</text>
+
+                <!-- 4 Bottom Subtrees T1..T4 at y=132..208 -->
+                <!-- T1 (x=34..156): nodes 3, 4, 5 -->
+                <rect x="34" y="132" width="122" height="76" rx="8" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.6" stroke-dasharray="4 2" />
+                <text x="52" y="146" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">T1</text>
+                <line x1="95" y1="150" x2="65" y2="188" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <line x1="95" y1="150" x2="125" y2="188" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <circle cx="95" cy="150" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.8" /><text x="95" y="154" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">3</text>
+                <circle cx="65" cy="188" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.8" /><text x="65" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">4</text>
+                <circle cx="125" cy="188" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.8" /><text x="125" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">5</text>
+
+                <!-- T2 (x=171..293): nodes 6, 7, 8 -->
+                <rect x="171" y="132" width="122" height="76" rx="8" fill="rgba(45, 212, 191, 0.12)" stroke="var(--accent-teal)" stroke-width="1.6" stroke-dasharray="4 2" />
+                <text x="189" y="146" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">T2</text>
+                <line x1="232" y1="150" x2="202" y2="188" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <line x1="232" y1="150" x2="262" y2="188" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <circle cx="232" cy="150" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.8" /><text x="232" y="154" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">6</text>
+                <circle cx="202" cy="188" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.8" /><text x="202" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">7</text>
+                <circle cx="262" cy="188" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.8" /><text x="262" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">8</text>
+
+                <!-- T3 (x=307..429): nodes 9, 10, 11 -->
+                <rect x="307" y="132" width="122" height="76" rx="8" fill="rgba(245, 158, 11, 0.12)" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 2" />
+                <text x="325" y="146" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">T3</text>
+                <line x1="368" y1="150" x2="338" y2="188" stroke="var(--accent-amber)" stroke-width="1.8" />
+                <line x1="368" y1="150" x2="398" y2="188" stroke="var(--accent-amber)" stroke-width="1.8" />
+                <circle cx="368" cy="150" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.8" /><text x="368" y="154" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">9</text>
+                <circle cx="338" cy="188" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.8" /><text x="338" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">10</text>
+                <circle cx="398" cy="188" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.8" /><text x="398" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">11</text>
+
+                <!-- T4 (x=444..566): nodes 12, 13, 14 -->
+                <rect x="444" y="132" width="122" height="76" rx="8" fill="rgba(244, 63, 94, 0.12)" stroke="var(--accent-rose)" stroke-width="1.6" stroke-dasharray="4 2" />
+                <text x="462" y="146" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">T4</text>
+                <line x1="505" y1="150" x2="475" y2="188" stroke="var(--accent-rose)" stroke-width="1.8" />
+                <line x1="505" y1="150" x2="535" y2="188" stroke="var(--accent-rose)" stroke-width="1.8" />
+                <circle cx="505" cy="150" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="1.8" /><text x="505" y="154" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">12</text>
+                <circle cx="475" cy="188" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="1.8" /><text x="475" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">13</text>
+                <circle cx="535" cy="188" r="11" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="1.8" /><text x="535" y="192" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">14</text>
+
+                <!-- Bottom Section: Contiguous 1D Memory Array [ T0 | T1 | T2 | T3 | T4 ] -->
+                <rect x="24" y="222" width="552" height="54" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="238" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Contiguous Linear Memory Array Layout: [ T0 (0..2) | T1 (3..5) | T2 (6..8) | T3 (9..11) | T4 (12..14) ]</text>
+
+                <rect x="38" y="246" width="98" height="22" rx="4" fill="rgba(96, 165, 250, 0.20)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                <text x="87" y="261" text-anchor="middle" fill="var(--accent-primary)" font-size="8.5" font-weight="bold">T0: [ 0 | 1 | 2 ]</text>
+
+                <rect x="144" y="246" width="98" height="22" rx="4" fill="rgba(52, 211, 153, 0.20)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="193" y="261" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">T1: [ 3 | 4 | 5 ]</text>
+
+                <rect x="250" y="246" width="98" height="22" rx="4" fill="rgba(45, 212, 191, 0.20)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="299" y="261" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">T2: [ 6 | 7 | 8 ]</text>
+
+                <rect x="356" y="246" width="100" height="22" rx="4" fill="rgba(245, 158, 11, 0.20)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                <text x="406" y="261" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">T3: [ 9 | 10 | 11 ]</text>
+
+                <rect x="464" y="246" width="98" height="22" rx="4" fill="rgba(244, 63, 94, 0.20)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                <text x="513" y="261" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">T4: [12|13|14]</text>
+              </svg>
+              <div class="diagram-caption">Figure 24.4: Cache-oblivious van Emde Boas tree layout splits height <span class="math">H</span> into top tree <span class="math">T<sub>0</sub></span> and bottom trees <span class="math">T<sub>1</sub>..T<sub>4</sub></span> stored contiguously, achieving <span class="math">O(log<sub>B</sub> N)</span> transfers for any block size <span class="math">B</span>.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare Figure 24.4 against a standard BFS (heap) array layout: in BFS layout, levels 2, 3, and 4 are stored in breadth-first rows of width 4, 8, 16..., so every step down the tree jumps across exponentially distant memory addresses and incurs 1 cache miss per level (O(log_2 N)). In vEB layout, every subtree of size &le; B is packed contiguously into 1-2 cache blocks!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: COMPLETE STEP-BY-STEP THEOREM PROOF -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Complete Step-by-Step Proof</span>
+              <h2>Proofs: Brent&rsquo;s Scheduling Theorem &amp; Aggarwal-Vitter Sorting Bound</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Rigorous derivations of the two fundamental inequalities of parallel and external-memory computing</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 24.1 (Brent 1974; Graham 1969 — Work-Span Bound)</span></div>
+                <p>
+                  For any computation DAG with total work <span class="math">W</span> and critical-path span <span class="math">D</span>, any greedy (no-unnecessary-idleness) schedule on <span class="math">P</span> processors finishes in time:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">T<sub>P</sub> &le; &lfloor;(W &minus; D) / P&rfloor; + D &le; W / P + D</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Step-by-Step Proof</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.82rem;">
+                  <li><strong>Partition Time Steps:</strong> Partition the <span class="math">T<sub>P</sub></span> steps into <span class="math">C</span> <em>complete steps</em> (all <span class="math">P</span> processors busy) and <span class="math">I</span> <em>incomplete steps</em> (<span class="math">1 &le; k<sub>t</sub> &le; P&minus;1</span> processors busy).</li>
+                  <li class="fragment"><strong>Bound Incomplete Steps (<span class="math">I &le; D</span>):</strong> At the start of any incomplete step <span class="math">t</span>, fewer than <span class="math">P</span> tasks have in-degree 0 in the unexecuted sub-DAG <span class="math">G<sub>t</sub></span>. Therefore a greedy scheduler executes <em>every</em> source vertex of <span class="math">G<sub>t</sub></span> during step <span class="math">t</span>, reducing the longest directed path of <span class="math">G<sub>t</sub></span> by 1. Since <span class="math">path(G<sub>0</sub>) = D</span>, <span class="math">I &le; D</span>.</li>
+                  <li class="fragment"><strong>Bound Complete Steps:</strong> Each of the <span class="math">I</span> incomplete steps executes at least 1 task, leaving at most <span class="math">W &minus; I</span> tasks for the <span class="math">C</span> complete steps: <span class="math">P &middot; C &le; W &minus; I &rArr; C &le; &lfloor;(W &minus; I)/P&rfloor;</span>. Thus <span class="math">T<sub>P</sub> = C + I &le; &lfloor;(W &minus; I)/P&rfloor; + I &le; &lfloor;(W &minus; D)/P&rfloor; + D</span>.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 24.2 (Aggarwal &amp; Vitter 1988 — External Sorting Lower Bound)</span></div>
+                <p>
+                  In the comparison I/O model with internal memory <span class="math">M</span> and block transfer size <span class="math">B</span>, sorting <span class="math">N</span> elements requires at least:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">I/O<sub>sort</sub>(N) = &Omega;( (N / B) &middot; [ log(N/B) / log(M/B) ] )</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Information-Theoretic Decision-Tree Proof</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.82rem;">
+                  <li><strong>Initial Uncertainty:</strong> There are <span class="math">N!</span> possible permutations. Assuming input blocks of size <span class="math">B</span> can be pre-sorted internally in <span class="math">N/B</span> reads, <span class="math">N! / (B!)<sup>N/B</sup></span> inter-block orderings remain.</li>
+                  <li class="fragment"><strong>Information Gain per Block Read:</strong> When a block of <span class="math">B</span> elements is read into internal memory containing at most <span class="math">M &minus; B</span> prior elements, those <span class="math">B</span> elements can be interleaved among the <span class="math">M &minus; B</span> resident elements in at most <span class="math">C(M, B) &le; (e M / B)<sup>B</sup></span> relative outcomes.</li>
+                  <li class="fragment"><strong>Branching Bound:</strong> After <span class="math">t</span> I/Os, the decision tree has at most <span class="math">C(M, B)<sup>t</sup></span> leaves: <span class="math">((e M / B)<sup>B</sup>)<sup>t</sup> &ge; N! / (B!)<sup>N/B</sup> &approx; (N / B)<sup>N</sup></span>. Taking <span class="math">log</span> and dividing by <span class="math">B log(M/B)</span> gives <span class="math">t = &Omega;((N/B) log<sub>M/B</sub>(N/B))</span>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Study Step 2 of Theorem 24.2 carefully: in standard RAM sorting, 1 comparison yields 2 outcomes (1 bit), giving log_2(N!) = N log_2 N. In the Aggarwal-Vitter I/O model, 1 block read brings in B items that can be compared for free against M - B items in RAM, yielding (M choose B) ~ (M/B)^B outcomes (B log_2(M/B) bits), which divides N log_2(N/B) by B log_2(M/B)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity &amp; Lower Bounds</span>
+              <h2>Unified Parallel &amp; Memory-Hierarchy Complexity Matrix</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Simultaneous work-span and cache-oblivious I/O optimality across fundamental problems</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm / Data Structure</th>
+                    <th>Work <span class="math">W(N)</span></th>
+                    <th>Parallel Span <span class="math">D(N)</span></th>
+                    <th>I/O Transfers <span class="math">Q(N, M, B)</span></th>
+                    <th>Cache-Oblivious?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Hillis-Steele Prefix Scan</strong></td>
+                    <td><span class="math">&Theta;(N log N)</span> (suboptimal)</td>
+                    <td><span class="math">&Theta;(log N)</span></td>
+                    <td><span class="math">&Theta;((N/B) log N)</span></td>
+                    <td>Yes</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Blelloch Work-Efficient Scan</strong></td>
+                    <td class="cell-optimal"><span class="math">&Theta;(N)</span> (<span class="math">2N &minus; 2</span> ops)</td>
+                    <td class="cell-optimal"><span class="math">&Theta;(log N)</span></td>
+                    <td class="cell-optimal"><span class="math">&Theta;(N / B)</span></td>
+                    <td class="cell-optimal">Yes</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Aggarwal-Vitter <span class="math">(M/B)</span>-Merge Sort</strong></td>
+                    <td><span class="math">&Theta;(N log N)</span></td>
+                    <td><span class="math">&Theta;(N)</span> sequential merge</td>
+                    <td><span class="math">&Theta;((N/B) log<sub>M/B</sub>(N/B))</span></td>
+                    <td>No (requires <span class="math">M, B</span>)</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Cache-Oblivious <span class="math">k</span>-Funnelsort</strong></td>
+                    <td class="cell-optimal"><span class="math">&Theta;(N log N)</span></td>
+                    <td class="cell-optimal"><span class="math">O(log<sup>3</sup> N)</span> parallel</td>
+                    <td class="cell-optimal"><span class="math">&Theta;((N/B) log<sub>M/B</sub>(N/B))</span></td>
+                    <td class="cell-optimal">Yes (Tall Cache <span class="math">M &ge; B<sup>2</sup></span>)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Paged B-Tree / <span class="math">B<sup>+</sup></span>-Tree</strong></td>
+                    <td><span class="math">O(log<sub>2</sub> N)</span> per search</td>
+                    <td><span class="math">O(log<sub>B</sub> N)</span></td>
+                    <td><span class="math">&Theta;(log<sub>B</sub> N)</span></td>
+                    <td>No (node size <span class="math">= B</span>)</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>van Emde Boas Static Tree Layout</strong></td>
+                    <td class="cell-optimal"><span class="math">O(log<sub>2</sub> N)</span> per search</td>
+                    <td class="cell-optimal"><span class="math">O(log<sub>2</sub> N)</span></td>
+                    <td class="cell-optimal"><span class="math">&Theta;(log<sub>B</sub> N)</span></td>
+                    <td class="cell-optimal">Yes (all <span class="math">B</span> simultaneously!)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Recursive Matrix Multiply (<span class="math">n &times; n</span>)</strong></td>
+                    <td><span class="math">&Theta;(n<sup>3</sup>)</span></td>
+                    <td><span class="math">&Theta;(log<sup>2</sup> n)</span></td>
+                    <td><span class="math">&Theta;(n<sup>3</sup> / (B &radic;M))</span></td>
+                    <td>Yes (matches Hong-Kung!)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Hong-Kung (STOC 1981) Peebling Lower Bound for GEMM</span></div>
+                <p>
+                  Via the red-blue pebble game on the standard <span class="math">n<sup>3</sup></span> matrix multiplication DAG, any execution with cache size <span class="math">M</span> and block size <span class="math">B</span> requires <span class="math">&Omega;(n<sup>3</sup> / (B &radic;M))</span> I/O transfers &mdash; matched without knowing <span class="math">M</span> or <span class="math">B</span> by 8-way recursive block splitting!
+                </p>
+              </div>
+              <div class="card">
+                <h3>Brodal-Fagerberg (2003) Tall-Cache Necessity</h3>
+                <p>
+                  Proved that without the tall-cache assumption <span class="math">M = &Omega;(B<sup>1+&epsilon;</sup>)</span>, <strong>no cache-oblivious comparison sort</strong> can simultaneously achieve optimal <span class="math">O((N/B) log<sub>M/B</sub>(N/B))</span> I/Os across all <span class="math">(M, B)</span> pairs.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the last two boxes on Slide 9: Hong and Kung (1981) proved that every cache refill of M words can compute at most O(M<sup>3/2</sup>) scalar multiply-adds of C = A * B, forcing Omega(n<sup>3</sup> / (B sqrt(M))) cache misses. Recursive 8-way divide-and-conquer hits this lower bound automatically across L1, L2, L3, and DRAM simultaneously!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: FAILURE MODES & COUNTEREXAMPLES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Failure Modes &amp; Counterexamples</span>
+              <h2>Parallel &amp; Cache Pathologies: False Sharing, Row-Major Thrashing &amp; <span class="math">k</span>-Funnels</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why naive 2-way merge sort misses the <span class="math">log<sub>M/B</sub></span> factor and how <span class="math">k</span>-Funnelsort repairs it</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: Why Standard 2-Way Merge Sort is NOT Cache-Optimal</span></div>
+                <p>
+                  <strong>Pathology:</strong> Standard recursive 2-way Merge Sort fits subproblems of size <span class="math">&le; M</span> in cache, but above size <span class="math">M</span> it still performs <span class="math">log<sub>2</sub>(N/M)</span> two-way merge levels, costing <span class="math">&Theta;((N/B) log<sub>2</sub>(N/M))</span> I/Os instead of base-<span class="math">(M/B)</span>!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Frigo et al. (1999) <strong>Funnelsort</strong> divides the array into <span class="math">N<sup>1/3</sup></span> segments of size <span class="math">N<sup>2/3</sup></span> and merges them through a recursive binary tree of FIFO buffers (a <strong><span class="math">k</span>-Funnel</strong>) that fits in cache at scale <span class="math">k<sup>3</sup> &le; M/c</span>.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: Row-Major Matrix Transpose Stride-<span class="math">n</span> Cache Thrashing</span></div>
+                <p>
+                  <strong>Pathology:</strong> Looping <code>B[j][i] = A[i][j]</code> sequentially along rows of <span class="math">A</span> writes to column <span class="math">i</span> of <span class="math">B</span> with stride <span class="math">n &gt; M</span>. Every single write to <span class="math">B</span> suffers a cache miss (<span class="math">&Theta;(n<sup>2</sup>)</span> I/Os instead of <span class="math">&Theta;(n<sup>2</sup>/B)</span>)!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Cache-oblivious recursive splitting along <span class="math">max(rows, cols)</span> down to <span class="math">O(1)</span> tiles achieves <span class="math">O(n<sup>2</sup>/B)</span> under <span class="math">M = &Omega;(B<sup>2</sup>)</span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Funnelsort Recursive k-Funnel Binary Merger Tree with Cubic Buffer Sizing">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Cache-Oblivious k-Funnel Architecture: Merging k Sorted Streams in O((k&sup3;/B) log<tspan baseline-shift="sub" font-size="75%">M/B</tspan>(k&sup3;/B)) I/Os</text>
+
+                  <!-- Top Output Buffer (k^3 elements) -->
+                  <rect x="170" y="38" width="200" height="28" rx="6" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <text x="270" y="56" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Top &radic;k-Funnel Output (k&sup3; Sorted Items)</text>
+
+                  <!-- Middle Buffer Layer: sqrt(k) FIFO Circular Buffers of Size k^{3/2} each (Total Space k^2) -->
+                  <text x="48" y="102" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">FIFO Buffers</text>
+                  <text x="48" y="114" fill="var(--text-secondary)" font-size="8">Size O(k<tspan baseline-shift="super" font-size="75%">3/2</tspan>)</text>
+
+                  <rect x="120" y="90" width="84" height="28" rx="5" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <text x="162" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf 1 (k<tspan baseline-shift="super" font-size="75%">3/2</tspan>)</text>
+
+                  <rect x="228" y="90" width="84" height="28" rx="5" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <text x="270" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf 2 (k<tspan baseline-shift="super" font-size="75%">3/2</tspan>)</text>
+
+                  <rect x="336" y="90" width="84" height="28" rx="5" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <text x="378" y="108" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Buf &radic;k (k<tspan baseline-shift="super" font-size="75%">3/2</tspan>)</text>
+
+                  <!-- Bottom Layer: sqrt(k) Sub-Funnels of Order sqrt(k) -->
+                  <polygon points="162,126 122,166 202,166" fill="rgba(45, 212, 191, 0.14)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <text x="162" y="158" text-anchor="middle" fill="var(--accent-teal)" font-size="8" font-weight="bold">&radic;k-Funnel 1</text>
+
+                  <polygon points="270,126 230,166 310,166" fill="rgba(45, 212, 191, 0.14)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <text x="270" y="158" text-anchor="middle" fill="var(--accent-teal)" font-size="8" font-weight="bold">&radic;k-Funnel 2</text>
+
+                  <polygon points="378,126 338,166 418,166" fill="rgba(45, 212, 191, 0.14)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <text x="378" y="158" text-anchor="middle" fill="var(--accent-teal)" font-size="8" font-weight="bold">&radic;k-Funnel &radic;k</text>
+
+                  <!-- Arrows up through buffers into top funnel -->
+                  <line x1="162" y1="90" x2="230" y2="66" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <line x1="270" y1="90" x2="270" y2="66" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <line x1="378" y1="90" x2="310" y2="66" stroke="var(--accent-emerald)" stroke-width="1.8" />
+
+                  <line x1="162" y1="126" x2="162" y2="118" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <line x1="270" y1="126" x2="270" y2="118" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <line x1="378" y1="126" x2="378" y2="118" stroke="var(--accent-amber)" stroke-width="1.8" />
+
+                  <!-- Bottom explanation caption bar -->
+                  <rect x="20" y="175" width="500" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.1" />
+                  <text x="270" y="191" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Base Sub-Funnel fits in cache when j&sup2; &le; M/4 &rArr; refills j&sup3; items with 1 sequential scan per stream!</text>
+                </svg>
+                <div class="diagram-caption">Figure 24.5: Frigo-Leiserson-Prokop-Ramachandran (1999) <span class="math">k</span>-Funnel merger: recursive <span class="math">&radic;k</span>-funnels separated by size-<span class="math">k<sup>3/2</sup></span> FIFO buffers achieve <span class="math">(M/B)</span>-way merging without knowing <span class="math">M</span> or <span class="math">B</span>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at how the k-Funnel in Figure 24.5 solves the cache-oblivious sorting puzzle: because a k-funnel occupies O(k<sup>2</sup>) space and merges k<sup>3</sup> elements, at whatever recursion level j satisfies j<sup>2</sup> ~ M, that entire j-funnel stays resident in cache while streaming j<sup>3</sup> elements across j input queues—giving base-(M/B) logarithmic merging automatically!
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: PYTHON IMPLEMENTATION ARCHITECTURE -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Pure Python 3 Implementation</span>
+              <h2>Companion Module: <code>parallel_and_cache_oblivious.py</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero-dependency implementations of Work-Span DAGs, Blelloch Scan, DAM B-Trees, vEB Layouts &amp; Funnelsort</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.75rem;max-height:365px;overflow-y:auto;"><code>def blelloch_exclusive_scan(arr: Sequence[int]) -> Tuple[List[int], int]:
+    """Work-efficient O(n)-work, O(log n)-span parallel prefix sum (Blelloch 1990)."""
+    n = len(arr)
+    if n == 0:
+        return [], 0
+    # Pad to power of two for balanced binary tree sweep
+    m = 1 &lt;&lt; (n - 1).bit_length()
+    tree = list(arr) + [0] * (m - n)
+    # 1. Up-Sweep (Reduce Phase): m - 1 additions across log2(m) levels
+    stride = 1
+    while stride &lt; m:
+        step = stride * 2
+        for i in range(step - 1, m, step):
+            tree[i] += tree[i - stride]
+        stride = step
+    total_sum = tree[m - 1]
+    tree[m - 1] = 0  # Identity element at root
+    # 2. Down-Sweep (Distribute Phase): m - 1 additions & swaps
+    stride = m // 2
+    while stride >= 1:
+        step = stride * 2
+        for i in range(step - 1, m, step):
+            left_idx = i - stride
+            tree[left_idx], tree[i] = tree[i], tree[left_idx] + tree[i]
+        stride //= 2
+    return tree[:n], total_sum</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Components in Repository</span></div>
+                <ul>
+                  <li><strong>Work-Span &amp; PRAM:</strong> <code>WorkSpanDAG</code>, <code>brent_greedy_schedule</code> verifying <span class="math">T<sub>P</sub> &le; (W&minus;D)/P + D</span>, <code>blelloch_exclusive_scan</code>, and Wyllie pointer-jumping list ranking.</li>
+                  <li><strong>External-Memory <span class="math">(N,M,B)</span>:</strong> <code>ExternalMemorySimulator</code>, <code>external_kway_mergesort</code>, and paged <code>ExternalBTree</code> with exact block I/O counters.</li>
+                  <li><strong>Cache-Oblivious Engine:</strong> <code>IdealCacheSimulator</code> (LRU block cache), <code>cache_oblivious_transpose</code>, <code>VanEmdeBoasTreeLayout</code>, and <code>funnelsort</code>.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Verification Command</h3>
+                <p>
+                  Run <code>python3 -B 03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/parallel_and_cache_oblivious.py</code> to verify vEB vs. BFS cache miss ratios and Brent bounds.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            When you run parallel_and_cache_oblivious.py, our IdealCacheSimulator empirically measures cache misses for van Emde Boas tree layout versus standard BFS layout across multiple block sizes B without changing a single line of the tree search code!
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: INDUSTRIAL SYSTEMS & REAL-WORLD DEPLOYMENTS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance &amp; Production Systems</span>
+              <h2>GPU Thrust/CUB, Work-Stealing Runtimes &amp; Storage Engines</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How NVIDIA CUDA CUB, Intel oneTBB/Rayon, FFTW, and RocksDB/WiredTiger deploy Branch 24</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. NVIDIA CUDA CUB / Thrust &amp; Decoupled Look-Back Scan</h3>
+                <p>
+                  NVIDIA&rsquo;s <strong>CUB (<code>DeviceScan::ExclusiveSum</code>)</strong> and <strong>Thrust</strong> implement Blelloch&rsquo;s work-efficient up-sweep/down-sweep scan inside GPU shared-memory warps (using padding to avoid 32-way shared-memory bank conflicts), powering stream compaction, radix sort, and LLM token sampling.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. Cilk, Intel oneTBB, Rust Rayon &amp; Go Scheduler</h3>
+                <p>
+                  Production multi-core runtimes (<strong>Rust <code>rayon</code></strong>, <strong>Intel oneTBB</strong>, <strong>Java <code>ForkJoinPool</code></strong>, and <strong>Go goroutines</strong>) implement Blumofe-Leiserson randomized <strong>work-stealing deques</strong>, achieving Brent&rsquo;s <span class="math">W/P + O(D)</span> time bound with <span class="math">O(P &middot; D)</span> stack space.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. FFTW, PostgreSQL/WiredTiger B-Trees &amp; TokuDB Fractal Trees</h3>
+                <p>
+                  <strong>FFTW</strong> (Frigo &amp; Johnson) uses cache-oblivious Cooley-Tukey recursion for L1/L2/L3 locality; <strong>PostgreSQL</strong>, <strong>SQLite</strong>, and <strong>MongoDB WiredTiger</strong> align <span class="math">B<sup>+</sup></span>-tree nodes to 4KB/16KB OS/NVMe pages; and <strong>TokuDB / PerconaFT</strong> deploys Arge&rsquo;s buffered B-trees (<span class="math">B<sup>&epsilon;</sup></span>-trees) for high-throughput write ingestion.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Target Engineering Roles &amp; Skills</span></div>
+                <ul>
+                  <li><strong>Roles:</strong> GPU Kernel &amp; Parallel Runtime Engineer, Database Storage Engine Architect, High-Frequency Low-Latency Systems Engineer.</li>
+                  <li><strong>Core Skills:</strong> Work-span profiling, cache-line / vEB layout optimization, and NVMe block-aligned I/O scheduling.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out how pervasive these algorithms are: every time you call rayon::par_iter() in Rust, thrust::exclusive_scan() on an NVIDIA GPU, or execute an indexed query in PostgreSQL/SQLite, you are executing the exact algorithms proved in this deck.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE MASTERY QUIZZES 1-3 -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Interactive Mastery Quizzes</span>
+              <h2>Self-Assessment: Brent&rsquo;s Law, Aggarwal-Vitter I/O &amp; Cache-Oblivious vEB</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Click an option in each quiz card to verify your mathematical understanding</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Why is Blelloch&rsquo;s two-phase parallel prefix scan (<span class="math">W = 2n &minus; 2</span>, <span class="math">D = 2 log<sub>2</sub> n</span>) superior to the Hillis-Steele prefix scan (<span class="math">W = n log<sub>2</sub> n</span>, <span class="math">D = log<sub>2</sub> n</span>) on <span class="math">P &ll; n</span> processors?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Brents Theorem T_P = Theta(W/P + D). Hillis-Steele takes Theta((n log n)/P + log n), wasting a log n factor of work, whereas Blelloch is work-efficient with W = O(n), running in optimal O(n/P + log n) time.">
+                  <span class="opt-letter">A</span> By Brent&rsquo;s Theorem, Blelloch is <strong>work-efficient</strong> (<span class="math">T<sub>P</sub> = O(n/P + log n)</span>), whereas Hillis-Steele wastes a <span class="math">log n</span> factor of work (<span class="math">&Theta;((n log n)/P)</span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Hillis-Steele actually has a 2x smaller span (log_2 n vs 2 log_2 n), not larger span.">
+                  <span class="opt-letter">B</span> Hillis-Steele has linear <span class="math">&Theta;(n)</span> critical-path span.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Both algorithms require an associative binary operator (such as addition or min).">
+                  <span class="opt-letter">C</span> Blelloch scan works on non-associative operators whereas Hillis-Steele does not.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> Where does the <span class="math">log<sub>M/B</sub>(N/B)</span> factor in the Aggarwal-Vitter external sorting bound <span class="math">&Theta;((N/B) log<sub>M/B</sub>(N/B))</span> come from?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 2-way merging only uses 3 blocks of memory and requires log_2(N/M) passes, failing to exploit internal memory M.">
+                  <span class="opt-letter">A</span> It merges only 2 sorted runs at a time using <span class="math">M/B</span> redundant copies.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Internal memory of size M holds one B-element buffer for each of k = Theta(M/B) sorted runs simultaneously, so each linear O(N/B)-I/O pass multiplies run length by Theta(M/B).">
+                  <span class="opt-letter">B</span> Internal memory <span class="math">M</span> holds one <span class="math">B</span>-word buffer for each of <span class="math">k = &Theta;(M/B)</span> runs, merging <span class="math">&Theta;(M/B)</span> runs in each <span class="math">O(N/B)</span>-I/O pass.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Reading N elements in blocks of size B already requires at least N/B I/Os for a single scan.">
+                  <span class="opt-letter">C</span> Disk drives can sort <span class="math">M/B</span> blocks in hardware without reading them into RAM.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> How does the cache-oblivious van Emde Boas (vEB) static BST layout achieve <span class="math">O(log<sub>B</sub> N)</span> block transfers per query <em>without</em> knowing the block size <span class="math">B</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Querying OS hardware registers makes an algorithm cache-aware, not cache-oblivious.">
+                  <span class="opt-letter">A</span> It queries the CPU <code>CPUID</code> instruction at runtime to discover <span class="math">B</span> and rebuilds a B-tree.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Standard level-by-level BFS layout puts children at index 2i and 2i+1, causing 1 cache miss per tree level beyond log_2 B, which is O(log_2 N) misses.">
+                  <span class="opt-letter">B</span> It stores nodes in standard breadth-first heap order <span class="math">2i, 2i+1</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By recursively splitting the tree at half-height H/2 and packing the top subtree and bottom subtrees contiguously, subtrees at recursion depth where size &le; B have height Theta(log_2 B) and reside in O(1) cache lines.">
+                  <span class="opt-letter">C</span> Recursive half-height (<span class="math">H/2</span>) splitting packs subtrees of size <span class="math">&le; B</span> (height <span class="math">&Theta;(log<sub>2</sub> B)</span>) contiguously into <span class="math">O(1)</span> cache blocks at every scale.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review the three answers: work-efficiency in Blelloch scan, (M/B)-way buffer fanout in external merge sort, and recursive half-height contiguous packing in van Emde Boas layouts.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: VERIFIED PRIMARY BIBLIOGRAPHY -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature &middot; Verified Bibliography</span>
+              <h2>Canonical References with Active DOIs (`data/references.json`)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">100% primary peer-reviewed literature anchoring every theorem in Branch 24</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>Parallel PRAM, Work-Span &amp; Derandomization</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Brent (1974)</strong> [<code>brent1974parallel</code>]: <em>The Parallel Evaluation of General Arithmetic Expressions.</em> J. ACM 21(2): 201&ndash;206. <a href="https://doi.org/10.1145/321812.321815" target="_blank" rel="noopener">doi:10.1145/321812.321815</a></li>
+                  <li><strong>Blelloch (1990)</strong> [<code>blelloch1990prefix</code>]: <em>Prefix Sums and Their Applications.</em> Tech. Rep. CMU-CS-90-190. <a href="https://www.cs.cmu.edu/~guyb/papers/Ble90.pdf" target="_blank" rel="noopener">CMU-CS-90-190 PDF</a></li>
+                  <li><strong>J&aacute;J&aacute; (1992)</strong> [<code>jaja1992introduction</code>]: <em>An Introduction to Parallel Algorithms.</em> Addison-Wesley. <a href="https://www.worldcat.org/isbn/9780201548563" target="_blank" rel="noopener">ISBN 978-0201548563</a></li>
+                  <li><strong>Ghaffari, Grunau &amp; Rozho&#x0148; (2023/2024)</strong> [<code>ghaffari2023work</code>, <code>ghaffari2024work</code>]: <em>Work-Efficient Parallel Derandomization I &amp; II (FOCS 2023 &amp; STOC 2024).</em> <a href="https://arxiv.org/abs/2311.13764" target="_blank" rel="noopener">arXiv:2311.13764</a> / <a href="https://arxiv.org/abs/2311.13771" target="_blank" rel="noopener">arXiv:2311.13771</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>External-Memory I/O &amp; Cache-Oblivious Algorithms</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Aggarwal &amp; Vitter (1988)</strong> [<code>aggarwal1988input</code>]: <em>The Input/Output Complexity of Sorting and Related Problems.</em> Commun. ACM 31(9): 1116&ndash;1127. <a href="https://doi.org/10.1145/48529.48535" target="_blank" rel="noopener">doi:10.1145/48529.48535</a></li>
+                  <li><strong>Frigo, Leiserson, Prokop &amp; Ramachandran (1999/2012)</strong> [<code>frigo1999cache</code>]: <em>Cache-Oblivious Algorithms.</em> FOCS 1999 / ACM Trans. Algorithms 8(1): Art. 4. <a href="https://doi.org/10.1145/2071379.2071383" target="_blank" rel="noopener">doi:10.1145/2071379.2071383</a></li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Contemporary 2023&ndash;2024 Breakthrough Note</span></div>
+                <p>
+                  Ghaffari, Grunau, and Rozho&#x0148; (FOCS 2023, STOC 2024) resolved a 35-year open problem in PRAM theory by showing how to derandomize pairwise-independent parallel algorithms <em>without</em> losing work efficiency!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Every reference key listed in brackets resolves in data/references.json and docs/bibliography.md.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: FRONTIER RESEARCH CHALLENGES -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Level 5 &amp; Level 6 &middot; Frontier Research Challenges</span>
+              <h2>Open Parallel &amp; I/O Frontiers &amp; Multiverse Connections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Work-efficient deterministic parallel graph algorithms and asymmetric NVM/HBM cache-oblivious bounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 5 &amp; Level 6 Open Research Challenges</span></div>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Frontier 1 &mdash; Work-Efficient Deterministic Parallel Graph Reachability &amp; Shortest Paths:</strong> Closing the remaining polylogarithmic work and span overheads in deterministic parallel directed reachability, <span class="math">(1+&epsilon;)</span>-shortest paths, and maximum flow via work-efficient parallel derandomization (Ghaffari-Grunau-Rozho&#x0148; 2024).</li>
+                  <li><strong>Frontier 2 &mdash; Asymmetric Read/Write &amp; Multi-Core Private/Shared Cache-Oblivious Hierarchies:</strong> Designing resource-oblivious data structures simultaneously optimal for parallel work-stealing multi-level caches and asymmetric write-cost Non-Volatile Memory / CXL tiers.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace Deliverables &amp; Study Path</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Sub-Branch 1:</strong> <code>03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/03-parallel-01-pram-work-span-and-brent-theorem/README.md</code></li>
+                  <li><strong>Sub-Branch 2:</strong> <code>03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/03-parallel-02-external-memory-io-model-and-btrees/README.md</code></li>
+                  <li><strong>Sub-Branch 3:</strong> <code>03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/03-parallel-03-cache-oblivious-algorithms-and-veb-layouts/README.md</code></li>
+                  <li><strong>Python Module:</strong> <code>03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/parallel_and_cache_oblivious.py</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Cross-Branch Multiverse Links</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Historically Derived From:</strong> Core TDA (<code>01-dyc</code> Divide-and-Conquer) &amp; Stage 00 (<code>00-sorting</code>).</li>
+                  <li><strong>Prerequisite Of:</strong> Branch 16 (<code>03-dbtheory</code>), Branch 23 (<code>03-scicomp</code>), and Stage 04 (<code>04-modern-ds</code>).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This concludes Branch 24. Run parallel_and_cache_oblivious.py to verify Brent's scheduling theorem, Blelloch parallel prefix scan, Aggarwal-Vitter external B-trees, and cache-oblivious van Emde Boas layouts.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

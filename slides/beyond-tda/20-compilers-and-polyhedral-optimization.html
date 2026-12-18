@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 20: Compilers, Polyhedral Scheduling &amp; Equality Saturation &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 20</span>
+        <span class="deck-title-bar">Compilers, Polyhedral Scheduling &amp; Equality Saturation</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & OVERVIEW -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 20 &middot; Disciplinary Code 03.20 &middot; Algorithmic Systems &amp; Compilation</span>
+          <h1>Compilers, Polyhedral Scheduling &amp; Equality Saturation</h1>
+          <p class="lecture-subtitle">
+            Transforming imperative control-flow graphs, algebraic term DAGs, and nested tensor loops into provably optimal machine code via Static Single Assignment dominance frontiers, E-graph congruence closure, and Affine Farkas LP duality.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Core TDA <code>00-ds</code> (Union-Find), <code>00-graphs</code> (DFS Dominators), <code>01-lp</code> (Farkas Lemma), and <code>03-verif</code> (Congruence Closure).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.20.1] SSA &amp; Register Allocation</h4>
+              <p>Lengauer-Tarjan dominators, iterated dominance frontiers for minimal &phi;-placement, and chordal SSA interference graph coloring.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.20.2] E-Graphs &amp; Saturation</h4>
+              <p>Nelson-Oppen congruence closure, deferred rebuilding in <code>egg</code>, Datalog unification in <code>egglog</code>, and NP-hard DAG extraction.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.20.3] Polyhedral Scheduling</h4>
+              <p>Integer iteration polyhedra, Affine Farkas Lemma LP reduction, Feautrier multidimensional schedules, and Pluto cache-locality tiling.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 20: Compilers, Polyhedral Scheduling, and Equality Saturation. Modern optimizing compilers and deep-learning tensor compilers (MLIR, XLA, TVM, Triton) rely on three deep algorithmic pillars: graph-theoretic SSA and chordal coloring, algebraic E-graph equality saturation, and polyhedral linear programming via the Affine Farkas Lemma.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: CONCRETE PROBLEM & MOTIVATION -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Concrete Problem &amp; Motivation</span>
+              <h2>The Phase-Ordering Cliff &amp; Memory-Wall Bottleneck</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why greedy peephole passes get trapped in local minima and naive loops starve SIMD units</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Three Classical Compiler Bottlenecks</span></div>
+                <ul>
+                  <li><strong>Def-Use Chain Explosion:</strong> Without SSA, <span class="math">M</span> definitions and <span class="math">N</span> uses across <span class="math">K</span> control-flow merges require <span class="math">&Theta;(M &middot; N)</span> def-use edges.</li>
+                  <li><strong>Destructive Rewrite Phase-Ordering:</strong> Applying <span class="math">(a &times; 2) / 2</span> greedily via <span class="math">a &times; 2 &rarr; a &ll; 1</span> produces <span class="math">(a &ll; 1) / 2</span>, permanently hiding the algebraic cancellation <span class="math">a &times; (2/2) &rarr; a</span>!</li>
+                  <li><strong>Loop Dependence &amp; Cache Thrashing:</strong> Deep tensor stencils exhibit <span class="math">&Theta;(N<sup>3</sup>)</span> capacity misses unless iteration spaces are tilted by affine hyperplanes.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Algorithmic Compiler Paradigm Shift</span></div>
+                <p>
+                  Replace heuristic pass sequences with exact combinatorial representations: <strong>Iterated Dominance Frontiers</strong> (<span class="math">DF<sup>+</sup></span>) for sparse def-use trees, <strong>E-graphs</strong> to retain all exponentially many equivalent terms simultaneously, and <strong>Farkas Duality</strong> to synthesize tileable affine loop schedules via Linear Programming.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Chaitin-Briggs Register Interference Graph vs Chordal SSA Simplicial Elimination">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <!-- Left panel: General NP-Hard vs Chordal SSA Interference Graph -->
+                  <rect x="16" y="16" width="248" height="182" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="140" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">General Non-SSA Interference (C4 Hole)</text>
+                  <!-- 4-cycle C4: v1(80,75), v2(200,75), v3(200,145), v4(80,145) -->
+                  <line x1="80" y1="75" x2="200" y2="75" stroke="var(--accent-rose)" stroke-width="2" />
+                  <line x1="200" y1="75" x2="200" y2="145" stroke="var(--accent-rose)" stroke-width="2" />
+                  <line x1="200" y1="145" x2="80" y2="145" stroke="var(--accent-rose)" stroke-width="2" />
+                  <line x1="80" y1="145" x2="80" y2="75" stroke="var(--accent-rose)" stroke-width="2" />
+                  <circle cx="80" cy="75" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                  <text x="80" y="79" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">v1</text>
+                  <circle cx="200" cy="75" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="200" y="79" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">v2</text>
+                  <circle cx="200" cy="145" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                  <text x="200" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">v3</text>
+                  <circle cx="80" cy="145" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="80" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">v4</text>
+                  <text x="140" y="176" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Chordless C4 cycle &rArr; General k-Color NP-Complete</text>
+                  <text x="140" y="190" text-anchor="middle" fill="var(--text-muted)" font-size="8">Chaitin-Briggs degree &lt; k stack may spill suboptimally</text>
+
+                  <!-- Right panel: Chordal SSA Interference Graph -->
+                  <rect x="276" y="16" width="248" height="182" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="400" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Strict SSA Interference (Chordal Tree)</text>
+                  <!-- Chordal graph with diagonal chord (340,75)-(460,145) -->
+                  <line x1="340" y1="75" x2="460" y2="75" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="460" y1="75" x2="460" y2="145" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="460" y1="145" x2="340" y2="145" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="340" y1="145" x2="340" y2="75" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="340" y1="75" x2="460" y2="145" stroke="var(--accent-emerald)" stroke-width="2.4" stroke-dasharray="4 2" />
+                  <circle cx="340" cy="75" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="340" y="79" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">x1</text>
+                  <circle cx="460" cy="75" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="460" y="79" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">x2</text>
+                  <circle cx="460" cy="145" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="460" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">x3</text>
+                  <circle cx="340" cy="145" r="15" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="340" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">x4</text>
+                  <text x="400" y="176" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">&chi;(G) = &omega;(G) = 3 (Exact in O(|V|+|E|) via PEO!)</text>
+                  <text x="400" y="190" text-anchor="middle" fill="var(--text-muted)" font-size="8">Dominator-tree subtrees intersect only as nested intervals</text>
+                </svg>
+                <div class="diagram-caption">Figure 20.1: Chaitin-Briggs general register interference graph vs. chordal SSA interference graph admitting exact linear-time coloring via Perfect Elimination Ordering (PEO).</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Observe the contrast in Figure 20.1: general register allocation by graph coloring (Chaitin 1981) is NP-complete because non-SSA live ranges can form arbitrary chordless cycles (like C4). Under strict SSA form, every variable's live range is a connected subtree of the dominator tree, and the intersection graph of subtrees of a tree is chordal!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: WORKED NUMERICAL WALKTHROUGH -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &amp; C &middot; Worked Numerical Walkthrough</span>
+              <h2>Hand Trace: Diamond-Loop CFG, E-Graph Rewrite &amp; 1D Farkas Schedule</h2>
+            </div>
+            <span class="slide-KeyTakeaway">End-to-end numerical verification across all three compiler sub-branches</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Diamond-Loop SSA &phi;-Placement</h3>
+                <p>
+                  Consider CFG <span class="math">B<sub>0</sub> &rarr; B<sub>1</sub></span>, branch <span class="math">B<sub>1</sub> &rarr; {B<sub>2</sub>, B<sub>3</sub>}</span>, merge <span class="math">{B<sub>2</sub>, B<sub>3</sub>} &rarr; B<sub>4</sub></span>, back-edge <span class="math">B<sub>4</sub> &rarr; B<sub>1</sub></span>, exit <span class="math">B<sub>4</sub> &rarr; B<sub>5</sub></span>. Variable <span class="math">x</span> is defined in <span class="math">{B<sub>0</sub>, B<sub>2</sub>}</span>:
+                </p>
+                <ul>
+                  <li><strong>Immediate Dominators:</strong> <span class="math">idom(B<sub>1</sub>)=B<sub>0</sub></span>, <span class="math">idom(B<sub>2</sub>)=idom(B<sub>3</sub>)=idom(B<sub>4</sub>)=B<sub>1</sub></span>, <span class="math">idom(B<sub>5</sub>)=B<sub>4</sub></span>.</li>
+                  <li><strong>Dominance Frontiers:</strong> <span class="math">DF(B<sub>2</sub>) = {B<sub>4</sub>}</span>, <span class="math">DF(B<sub>4</sub>) = {B<sub>1</sub>}</span>.</li>
+                  <li><strong>Iterated Frontier:</strong> <span class="math">DF<sup>+</sup>({B<sub>0</sub>, B<sub>2</sub>}) = {B<sub>4</sub>, B<sub>1</sub>}</span> &rArr; place <span class="math">x<sub>2</sub> = &phi;(x<sub>1</sub>, x<sub>0</sub>)</span> at <span class="math">B<sub>4</sub></span> and <span class="math">x<sub>0</sub> = &phi;(x<sub>init</sub>, x<sub>2</sub>)</span> at <span class="math">B<sub>1</sub></span>.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>3. 1D Affine Farkas Schedule Synthesis</span></div>
+                <p>
+                  For loop <span class="math">for i = 1..N: A[i] = A[i&minus;1] + 1</span>, dependence <span class="math">i' = i + 1</span> requires <span class="math">&Theta;(i') &minus; &Theta;(i) &ge; 1</span> for <span class="math">&Theta;(i) = &alpha; i + &beta;</span>. Farkas dualization yields <span class="math">&alpha;(i+1) &minus; &alpha; i = &alpha; &ge; 1</span> &rArr; <span class="math">&alpha;<sup>*</sup> = 1, &beta;<sup>*</sup> = 0</span> (<span class="math">&Theta;(i) = i</span>).
+                </p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Saturation Step</th>
+                    <th>Rewrite Rule / Action on <span class="math">e<sub>0</sub> = (a &times; 2) / 2</span></th>
+                    <th>E-Class Congruence State</th>
+                    <th>Min-Cost Extracted Term</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>0. Initial AST</strong></td>
+                    <td>Insert <span class="math">c<sub>1</sub>={a}, c<sub>2</sub>={2}, c<sub>3</sub>={c<sub>1</sub>&times;c<sub>2</sub>}, c<sub>4</sub>={c<sub>3</sub>/c<sub>2</sub>}</span></td>
+                    <td>4 singleton E-classes; root is <span class="math">c<sub>4</sub></span></td>
+                    <td><span class="math">(a &times; 2) / 2</span> (cost = 10)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>1. Strength Red.</strong></td>
+                    <td>Match <span class="math">?x &times; 2 &rarr; ?x &ll; 1</span> on <span class="math">c<sub>3</sub></span></td>
+                    <td><span class="math">c<sub>3</sub> = {c<sub>1</sub> &times; c<sub>2</sub>, c<sub>1</sub> &ll; c<sub>5</sub>(1)}</span> (non-destructive!)</td>
+                    <td><span class="math">(a &ll; 1) / 2</span> (cost = 7)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Associativity</strong></td>
+                    <td>Match <span class="math">(?x &times; ?y) / ?z &rarr; ?x &times; (?y / ?z)</span> on <span class="math">c<sub>4</sub></span></td>
+                    <td>Because <span class="math">c<sub>1</sub> &times; c<sub>2</sub></span> is still in <span class="math">c<sub>3</sub></span>, adds <span class="math">c<sub>1</sub> &times; c<sub>6</sub>(2/2)</span> to <span class="math">c<sub>4</sub></span></td>
+                    <td><span class="math">(a &ll; 1) / 2</span> (cost = 7)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Div Identity</strong></td>
+                    <td>Match <span class="math">?x / ?x &rarr; 1</span> on <span class="math">c<sub>6</sub> = {c<sub>2</sub> / c<sub>2</sub>}</span></td>
+                    <td>Union <span class="math">merge(c<sub>6</sub>, c<sub>5</sub>(1))</span>; deferred <code>rebuild()</code> canonicalizes <span class="math">c<sub>1</sub> &times; c<sub>5</sub></span></td>
+                    <td><span class="math">a &times; 1</span> (cost = 6)</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>4. Mul Identity</strong></td>
+                    <td class="cell-optimal">Match <span class="math">?x &times; 1 &rarr; ?x</span> on <span class="math">c<sub>4</sub></span></td>
+                    <td class="cell-optimal">Union <span class="math">merge(c<sub>4</sub>, c<sub>1</sub>)</span> &rArr; root E-class contains <span class="math">a</span>!</td>
+                    <td class="cell-optimal"><span class="math">a</span> (optimal cost = 1)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Trace step 2 carefully in the table: if step 1 had destructively overwritten a*2 with a&lt;&lt;1, rule 2 ((x*y)/z -&gt; x*(y/z)) would never have matched! Because E-graphs retain both e-nodes inside E-class c<sub>3</sub>, rule 2 fires on the next iteration and collapses the entire expression to a.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: CORE MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &amp; E &middot; Core Mathematical Foundations</span>
+              <h2>Dominance Lattices, Congruence Relations &amp; Affine Farkas Duality</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Unifying graph-theoretic dominance, algebraic congruence, and polyhedral conic duality</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Dominance &amp; Iterated Dominance Frontier (Cytron et al. 1991)</span></div>
+                <p>
+                  Node <span class="math">d</span> dominates <span class="math">n</span> (<span class="math">d dom n</span>) if every path from <span class="math">entry</span> to <span class="math">n</span> contains <span class="math">d</span>. Strict dominance (<span class="math">d sdom n</span>) has a unique closest immediate dominator <span class="math">idom(n)</span> forming a tree. The <strong>Dominance Frontier</strong> is the exact boundary where dominance stops:
+                </p>
+                <div class="math-block">
+                  <span class="math">DF(X) = { Y &isin; V : (&exist; P &isin; Pred(Y), X dom P) &and; &not;(X sdom Y) }</span>
+                </div>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Affine Farkas Lemma (Farkas 1902; Feautrier 1992)</span></div>
+                <p>
+                  An affine form <span class="math">&psi;(x) = c<sup>T</sup> x + c<sub>0</sub></span> is non-negative over a non-empty polyhedron <span class="math">D = { x &isin; &#x211D;<sup>d</sup> : A x + b &ge; 0 }</span> if and only if there exist non-negative multipliers <span class="math">&lambda;<sub>0</sub> &ge; 0, &lambda; &isin; &#x211D;<sub>+</sub><sup>m</sup></span> such that:
+                </p>
+                <div class="math-block">
+                  <span class="math">&psi;(x) &equiv; &lambda;<sub>0</sub> + &lambda;<sup>T</sup>(A x + b) &emsp; (&forall; x &isin; &#x211D;<sup>d</sup>)</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Tiling Hyperplane Transformation of 2D Stencil Iteration Space">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <!-- Left: Skewed Untiled Stencil (t, i) with negative dependence (1, -1) -->
+                  <rect x="16" y="16" width="245" height="182" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="138" y="34" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Original Coordinates (t, i): Not Rectangularly Tileable</text>
+                  <!-- Grid points t=0..2 (y=145,105,65), i=0..3 (x=55,105,155,205) -->
+                  <line x1="40" y1="155" x2="235" y2="155" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="40" y1="155" x2="40" y2="48" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <text x="242" y="158" fill="var(--text-secondary)" font-size="8.5">i</text>
+                  <text x="32" y="54" fill="var(--text-secondary)" font-size="8.5">t</text>
+                  <!-- Backwards diagonal dependency arrows (t, i) -> (t+1, i-1) -->
+                  <line x1="105" y1="140" x2="62" y2="105" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <line x1="155" y1="140" x2="112" y2="105" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <line x1="205" y1="140" x2="162" y2="105" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <line x1="105" y1="100" x2="62" y2="65" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <line x1="155" y1="100" x2="112" y2="65" stroke="var(--accent-rose)" stroke-width="1.8" />
+                  <!-- Lattice points -->
+                  <circle cx="55" cy="140" r="4" fill="var(--accent-primary)" /><circle cx="105" cy="140" r="4" fill="var(--accent-primary)" /><circle cx="155" cy="140" r="4" fill="var(--accent-primary)" /><circle cx="205" cy="140" r="4" fill="var(--accent-primary)" />
+                  <circle cx="55" cy="100" r="4" fill="var(--accent-primary)" /><circle cx="105" cy="100" r="4" fill="var(--accent-primary)" /><circle cx="155" cy="100" r="4" fill="var(--accent-primary)" /><circle cx="205" cy="100" r="4" fill="var(--accent-primary)" />
+                  <circle cx="55" cy="60" r="4" fill="var(--accent-primary)" /><circle cx="105" cy="60" r="4" fill="var(--accent-primary)" /><circle cx="155" cy="60" r="4" fill="var(--accent-primary)" /><circle cx="205" cy="60" r="4" fill="var(--accent-primary)" />
+                  <text x="138" y="176" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Dep d = (&Delta;t=1, &Delta;i=&minus;1) has negative component!</text>
+                  <text x="138" y="190" text-anchor="middle" fill="var(--text-muted)" font-size="8">2D boxes create cyclic tile-to-tile deadlock</text>
+
+                  <!-- Right: Skewed Pluto Hyperplane (phi1 = t, phi2 = t + i) -->
+                  <rect x="276" y="16" width="248" height="182" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="400" y="34" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Pluto Hyperplane (&phi;1 = t, &phi;2 = t + i): Tileable Cone</text>
+                  <line x1="298" y1="155" x2="502" y2="155" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="298" y1="155" x2="298" y2="48" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <text x="510" y="158" fill="var(--text-secondary)" font-size="8.5">&phi;2</text>
+                  <text x="286" y="54" fill="var(--text-secondary)" font-size="8.5">&phi;1</text>
+                  <!-- Tile boxes in transformed space -->
+                  <rect x="308" y="88" width="84" height="60" rx="4" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.3" stroke-dasharray="3 2" />
+                  <rect x="398" y="88" width="84" height="60" rx="4" fill="rgba(45, 212, 191, 0.12)" stroke="var(--accent-teal)" stroke-width="1.3" stroke-dasharray="3 2" />
+                  <!-- Non-negative dependence arrows (1, 0) and (1, 2) -->
+                  <line x1="322" y1="140" x2="322" y2="100" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <line x1="322" y1="140" x2="372" y2="100" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <line x1="372" y1="140" x2="372" y2="100" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <line x1="372" y1="140" x2="422" y2="100" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <circle cx="322" cy="140" r="4" fill="var(--accent-emerald)" /><circle cx="372" cy="140" r="4" fill="var(--accent-emerald)" /><circle cx="422" cy="140" r="4" fill="var(--accent-teal)" /><circle cx="472" cy="140" r="4" fill="var(--accent-teal)" />
+                  <circle cx="322" cy="100" r="4" fill="var(--accent-emerald)" /><circle cx="372" cy="100" r="4" fill="var(--accent-emerald)" /><circle cx="422" cy="100" r="4" fill="var(--accent-teal)" /><circle cx="472" cy="100" r="4" fill="var(--accent-teal)" />
+                  <text x="400" y="176" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">All &Delta;&phi; &isin; {(1,0), (1,1), (1,2)} &ge; 0 componentwise!</text>
+                  <text x="400" y="190" text-anchor="middle" fill="var(--text-muted)" font-size="8">Diamond wave-front tiles execute deadlock-free in L1 cache</text>
+                </svg>
+                <div class="diagram-caption">Figure 20.2: Tiling hyperplane transformation <span class="math">(&phi;<sub>1</sub>, &phi;<sub>2</sub>) = (t, t+i)</span> converts negative stencil dependences into the positive quadrant so rectangular tiles are valid.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how the Affine Farkas Lemma eliminates the universal quantifier &forall;x &isin; D: because D is defined by linear inequalities Ax + b &ge; 0, we equate the polynomial coefficients of x on both sides of psi(x) = &lambda;<sub>0</sub> + lambda<sup>T</sup>(Ax + b), turning an infinite constraint set into a finite linear program.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUB-BRANCH 1 DEEP DIVE (SSA & REGISTER ALLOCATION) -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.20.1 &middot; Deep Dive</span>
+              <h2>SSA Form, Lengauer-Tarjan Dominators &amp; Chordal Coloring</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Semidominator path compression achieves <span class="math">O(|E| &alpha;(|E|,|V|))</span>; strict SSA live ranges are chordal</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Lengauer-Tarjan Semidominators (1979)</h3>
+                <p>
+                  Number vertices <span class="math">dfn(v)</span> in DFS preorder. The <strong>semidominator</strong> <span class="math">sdom(w)</span> is the minimum-DFS-numbered ancestor shortcut bypassing tree edges:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;">
+                  <span class="math">sdom(w) = min { v : &exist;(v=v<sub>0</sub>,&hellip;,v<sub>k</sub>=w) with dfn(v<sub>i</sub>) &gt; dfn(w) &forall; 1 &le; i &lt; k }</span>
+                </div>
+                <p>
+                  Processed in reverse DFS order using <code>LINK(v,w)</code> and path-compressing <code>EVAL(v)</code> in <span class="math">O(|E| &alpha;(|E|,|V|))</span> time.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Minimal SSA &amp; Chordal Live Ranges</span></div>
+                <ul>
+                  <li><strong>Cytron Worklist:</strong> Iterates <span class="math">DF<sup>+</sup>(Defs(v))</span> in <span class="math">O(|E| + &sum; |DF(n)|)</span> time to place minimal <span class="math">&phi;</span>-functions.</li>
+                  <li><strong>Hack-Goos-Bouchez Theorem:</strong> Every strict SSA variable is dominated by its unique definition, so its live range is a connected subtree of the dominator tree <span class="math">T<sub>dom</sub></span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 300" role="img" aria-label="Control Flow Graph vs Dominator Tree and Iterated Dominance Frontier SSA Phi Placement">
+                <defs>
+                  <marker id="arr-c20-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary)" />
+                  </marker>
+                  <marker id="arr-t20-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-teal)" />
+                  </marker>
+                  <marker id="arr-a20-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-amber)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="288" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left Panel: Control Flow Graph with SSA Phi Nodes -->
+                <rect x="18" y="18" width="290" height="264" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="163" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">1. Diamond-Loop CFG &amp; Minimal &phi;-Placement</text>
+
+                <!-- B0 -->
+                <rect x="118" y="48" width="90" height="30" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="163" y="67" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">B0: x_init = 1</text>
+
+                <!-- B1 (Loop header in DF+) -->
+                <rect x="93" y="96" width="140" height="34" rx="6" fill="rgba(245, 158, 11, 0.14)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="163" y="117" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">B1: x0 = &phi;(x_init, x2)</text>
+
+                <!-- B2 (Def) and B3 -->
+                <rect x="32" y="150" width="110" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="87" y="170" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">B2: x1 = x0 + 1</text>
+
+                <rect x="184" y="150" width="110" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="1.8" />
+                <text x="239" y="170" text-anchor="middle" fill="var(--text-secondary)" font-size="10">B3: (no def of x)</text>
+
+                <!-- B4 (Merge in DF(B2)) -->
+                <rect x="93" y="202" width="140" height="34" rx="6" fill="rgba(245, 158, 11, 0.14)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="163" y="223" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">B4: x2 = &phi;(x1, x0)</text>
+
+                <!-- B5 (Exit) -->
+                <rect x="118" y="250" width="90" height="24" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="163" y="266" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">B5: return x2</text>
+
+                <!-- CFG Edges -->
+                <line x1="163" y1="78" x2="163" y2="92" stroke="var(--accent-primary)" stroke-width="1.8" marker-end="url(#arr-c20-1)" />
+                <line x1="135" y1="130" x2="96" y2="147" stroke="var(--accent-primary)" stroke-width="1.8" marker-end="url(#arr-c20-1)" />
+                <line x1="191" y1="130" x2="230" y2="147" stroke="var(--accent-primary)" stroke-width="1.8" marker-end="url(#arr-c20-1)" />
+                <line x1="96" y1="182" x2="135" y2="199" stroke="var(--accent-primary)" stroke-width="1.8" marker-end="url(#arr-c20-1)" />
+                <line x1="230" y1="182" x2="191" y2="199" stroke="var(--accent-primary)" stroke-width="1.8" marker-end="url(#arr-c20-1)" />
+                <line x1="163" y1="236" x2="163" y2="247" stroke="var(--accent-primary)" stroke-width="1.8" marker-end="url(#arr-c20-1)" />
+                <!-- Back-edge B4 -> B1 -->
+                <path d="M 93 219 C 16 219, 16 113, 89 113" fill="none" stroke="var(--accent-amber)" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-a20-1)" />
+
+                <!-- Right Panel: Dominator Tree T_dom & DF table -->
+                <rect x="322" y="18" width="260" height="264" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="452" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="11.5" font-weight="bold">2. Dominator Tree T_dom (idom)</text>
+
+                <!-- Dom tree nodes: B0(452,65) -> B1(452,118) -> B2(368,175), B3(452,175), B4(536,175) -> B5(536,232) -->
+                <circle cx="452" cy="65" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="452" y="69" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">B0</text>
+
+                <circle cx="452" cy="118" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="452" y="122" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">B1</text>
+
+                <circle cx="368" cy="175" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="368" y="179" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">B2</text>
+
+                <circle cx="452" cy="175" r="16" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="2" />
+                <text x="452" y="179" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="bold">B3</text>
+
+                <circle cx="536" cy="175" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="536" y="179" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">B4</text>
+
+                <circle cx="536" cy="232" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="536" y="236" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">B5</text>
+
+                <!-- Tree edges -->
+                <line x1="452" y1="81" x2="452" y2="98" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arr-t20-1)" />
+                <line x1="439" y1="128" x2="382" y2="161" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arr-t20-1)" />
+                <line x1="452" y1="134" x2="452" y2="155" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arr-t20-1)" />
+                <line x1="465" y1="128" x2="522" y2="161" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arr-t20-1)" />
+                <line x1="536" y1="191" x2="536" y2="212" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arr-t20-1)" />
+
+                <!-- Dominance frontier callout -->
+                <rect x="334" y="210" width="176" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.2" />
+                <text x="422" y="226" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Iterated Frontier DF+({B0,B2})</text>
+                <text x="422" y="242" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">DF(B2) = {B4} &rarr; triggers B4</text>
+                <text x="422" y="257" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">DF(B4) = {B1} &rarr; triggers B1</text>
+              </svg>
+              <div class="diagram-caption">Figure 20.3: Diamond-loop Control Flow Graph (left) and its Immediate Dominator Tree <span class="math">T<sub>dom</sub></span> (right). <span class="math">&phi;</span>-nodes are inserted exactly at <span class="math">DF<sup>+</sup>({B<sub>0</sub>, B<sub>2</sub>}) = {B<sub>4</sub>, B<sub>1</sub>}</span>.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice in Figure 20.3 why B4 is in DF(B2): B2 dominates its own outgoing edge into B4, yet B2 does not strictly dominate B4 because B1 can also reach B4 via B3. Once B4 receives a phi-node, B4 itself becomes a definition site of x, which propagates along the back-edge into DF(B4) = {B1}.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SUB-BRANCH 2 DEEP DIVE (E-GRAPHS & EQUALITY SATURATION) -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.20.2 &middot; Deep Dive</span>
+              <h2>Congruence Closure, E-Graphs &amp; Amortized Rebuilding (<code>egg</code>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Deferred congruence rebuilding achieves <span class="math">O(m log m)</span> amortized maintenance across saturation batches</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>E-Graph Data Structure (Willsey et al. 2021)</h3>
+                <p>
+                  An <strong>E-graph</strong> <span class="math">(U, M, H)</span> stores an equivalence relation over terms using:
+                </p>
+                <ul>
+                  <li><strong>Union-Find <span class="math">U</span>:</strong> Disjoint-set over E-class IDs.</li>
+                  <li><strong>E-Classes <span class="math">M[c]</span>:</strong> Set of e-nodes <span class="math">f(c<sub>1</sub>, &hellip;, c<sub>k</sub>)</span> whose arguments are child <em>E-class IDs</em>, plus parent repair lists.</li>
+                  <li><strong>Hashcons <span class="math">H</span>:</strong> Maps canonical e-node <span class="math">f(find(c<sub>1</sub>), &hellip;, find(c<sub>k</sub>))</span> to its owning E-class ID.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Deferred <code>rebuild()</code> Invariant</span></div>
+                <p>
+                  Instead of repairing upwards congruence after every single <code>merge(c1, c2)</code>, <code>egg</code> batches all rewrites in a saturation pass and then drains the worklist by canonicalizing dirty parent e-nodes once per pass, eliminating redundant intermediate cascades.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="E-Graph Equality Saturation and Congruence Class Merging for (a * 2) / 2">
+                <defs>
+                  <marker id="arr-e20-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-teal)" />
+                  </marker>
+                  <marker id="arr-m20-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Top Title Banner -->
+                <text x="300" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="bold">E-Graph Equality Saturation on (a &times; 2) / 2: Dashed Boxes = E-Classes, Solid Nodes = E-Nodes</text>
+
+                <!-- E-Class c4 (Root E-Class) -->
+                <rect x="30" y="44" width="540" height="72" rx="10" fill="rgba(52, 211, 153, 0.08)" stroke="var(--accent-emerald)" stroke-width="1.8" stroke-dasharray="5 3" />
+                <text x="90" y="62" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Root E-Class c4 &equiv; c1</text>
+
+                <!-- 4 equivalent e-nodes inside root E-class c4 -->
+                <rect x="44" y="70" width="110" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <text x="99" y="91" text-anchor="middle" fill="var(--svg-text)" font-size="10.5" font-weight="bold">div(c3, c2)</text>
+
+                <rect x="176" y="70" width="120" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="236" y="91" text-anchor="middle" fill="var(--svg-text)" font-size="10.5" font-weight="bold">mul(c1, c6)</text>
+
+                <rect x="318" y="70" width="120" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="378" y="91" text-anchor="middle" fill="var(--svg-text)" font-size="10.5" font-weight="bold">mul(c1, c5)</text>
+
+                <rect x="460" y="70" width="96" height="34" rx="6" fill="rgba(52, 211, 153, 0.22)" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                <text x="508" y="91" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">var(&quot;a&quot;) ★</text>
+
+                <!-- Middle Row: E-Class c3 and E-Class c6 == c5 -->
+                <rect x="30" y="142" width="250" height="68" rx="10" fill="rgba(96, 165, 250, 0.08)" stroke="var(--accent-primary)" stroke-width="1.6" stroke-dasharray="5 3" />
+                <text x="155" y="158" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">E-Class c3: {a &times; 2, a &ll; 1}</text>
+                <rect x="44" y="166" width="102" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                <text x="95" y="186" text-anchor="middle" fill="var(--svg-text)" font-size="10">mul(c1, c2)</text>
+                <rect x="162" y="166" width="104" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                <text x="214" y="186" text-anchor="middle" fill="var(--svg-text)" font-size="10">shl(c1, c5)</text>
+
+                <rect x="310" y="142" width="260" height="68" rx="10" fill="rgba(45, 212, 191, 0.08)" stroke="var(--accent-teal)" stroke-width="1.6" stroke-dasharray="5 3" />
+                <text x="440" y="158" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Merged E-Class c6 &equiv; c5: {2 / 2, 1}</text>
+                <rect x="326" y="166" width="108" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                <text x="380" y="186" text-anchor="middle" fill="var(--svg-text)" font-size="10">div(c2, c2)</text>
+                <rect x="452" y="166" width="102" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="503" y="186" text-anchor="middle" fill="var(--svg-text)" font-size="10">const(1)</text>
+
+                <!-- Bottom Row: E-Class c2 = {2} and Extraction Legend -->
+                <rect x="30" y="230" width="160" height="44" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="4 2" />
+                <text x="110" y="256" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">E-Class c2: [ const(2) ]</text>
+
+                <rect x="214" y="230" width="356" height="44" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                <text x="392" y="249" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Congruence Closure: merge(c6, c5) &rArr; mul(c1,c6) &equiv; mul(c1,c5) &equiv; c1</text>
+                <text x="392" y="265" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Tree Extraction DP picks var(&quot;a&quot;) ★ with cost 1 vs. (a &ll; 1)/2 with cost 7</text>
+
+                <!-- Pointers from e-nodes to child E-classes -->
+                <line x1="99" y1="104" x2="125" y2="139" stroke="var(--accent-teal)" stroke-width="1.6" marker-end="url(#arr-e20-2)" />
+                <line x1="236" y1="104" x2="365" y2="139" stroke="var(--accent-teal)" stroke-width="1.6" marker-end="url(#arr-e20-2)" />
+                <line x1="378" y1="104" x2="465" y2="139" stroke="var(--accent-emerald)" stroke-width="1.6" marker-end="url(#arr-m20-2)" />
+                <line x1="95" y1="198" x2="105" y2="227" stroke="var(--accent-teal)" stroke-width="1.6" marker-end="url(#arr-e20-2)" />
+              </svg>
+              <div class="diagram-caption">Figure 20.4: E-graph equality saturation on <span class="math">(a &times; 2) / 2</span>. Every E-class (dashed box) contains equivalent E-nodes whose children point to E-classes rather than fixed subtrees.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at Figure 20.4: an E-node's operands are E-class IDs, not single AST nodes. Therefore, when div(c2, c2) merges with const(1) inside E-class c6 == c5, the parent E-node mul(c1, c6) automatically represents a * 1, allowing the identity rewrite x * 1 -&gt; x to merge the root class c4 with c1 (a)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: SUB-BRANCH 3 DEEP DIVE (POLYHEDRAL SCHEDULING) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.20.3 &middot; Deep Dive</span>
+              <h2>Polyhedral Iteration Domains, Feautrier Schedules &amp; Pluto Tiling</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Affine Farkas multipliers convert infinite polyhedral causality constraints into a finite LP</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Dependence Polyhedra &amp; Feautrier (1992)</h3>
+                <p>
+                  For statement <span class="math">S</span> with iteration domain <span class="math">D<sub>S</sub> = { i &isin; &#x2124;<sup>d</sup> : A<sub>S</sub> i + b<sub>S</sub> &ge; 0 }</span>, each RAW/WAR/WAW dependence <span class="math">e = (S &rarr; T)</span> defines a polyhedron <span class="math">P<sub>e</sub> = { (i, j) : C<sub>e</sub> [i; j] + d<sub>e</sub> &ge; 0 }</span>.
+                </p>
+                <p>
+                  A 1D affine schedule <span class="math">&Theta;<sub>S</sub>(i) = u<sub>S</sub><sup>T</sup> i + w<sub>S</sub></span> is causal iff:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;">
+                  <span class="math">&forall; (i,j) &isin; P<sub>e</sub>, &ensp; &Delta;<sub>e</sub>(i,j) = &Theta;<sub>T</sub>(j) &minus; &Theta;<sub>S</sub>(i) &minus; 1 &ge; 0</span>
+                </div>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Pluto Band Permutability (Bondhugula 2008)</span></div>
+                <p>
+                  A band of independent affine hyperplanes <span class="math">&phi;<sub>1</sub>, &hellip;, &phi;<sub>k</sub></span> can be rectangularly tiled for cache locality iff every <span class="math">&phi;<sub>r</sub></span> satisfies weak forward dependence <span class="math">&phi;<sub>r</sub>(j) &minus; &phi;<sub>r</sub>(i) &ge; 0</span> on all <span class="math">(i,j) &isin; P<sub>e</sub></span>, and minimizes communication distance <span class="math">&delta;<sub>e</sub>(i,j) &le; u<sup>T</sup> i + w</span>.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Polyhedral Iteration Domain and Affine Farkas Iso-Time Wavefront Schedule">
+                <defs>
+                  <marker id="arr-p20-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-amber)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left: 2D Iteration Polyhedron D_S with Wavefront Hyperplanes Theta(i,j) = i + j -->
+                <rect x="18" y="18" width="305" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="170" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">Iteration Polyhedron D &amp; Iso-Time Wavefronts</text>
+
+                <!-- Axes i (horizontal: 60..260), j (vertical: 225..65) -->
+                <line x1="55" y1="230" x2="285" y2="230" stroke="var(--border-strong)" stroke-width="1.8" />
+                <line x1="55" y1="230" x2="55" y2="55" stroke="var(--border-strong)" stroke-width="1.8" />
+                <text x="295" y="233" fill="var(--text-secondary)" font-size="10" font-weight="bold">i</text>
+                <text x="42" y="62" fill="var(--text-secondary)" font-size="10" font-weight="bold">j</text>
+
+                <!-- Diagonal Iso-Time Hyperplanes Theta(i,j) = i + j = c -->
+                <line x1="65" y1="155" x2="145" y2="235" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="65" y1="100" x2="200" y2="235" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="115" y1="95" x2="255" y2="235" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="170" y1="95" x2="265" y2="190" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="255" y="84" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">&Theta;(i,j) = i + j = const</text>
+
+                <!-- Dependence Arrows (1,0) and (0,1) across 3x3 lattice: x = 85, 140, 195, 250; y = 205, 150, 95 -->
+                <!-- Horizontal (1,0) arrows -->
+                <line x1="91" y1="205" x2="132" y2="205" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="146" y1="205" x2="187" y2="205" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="91" y1="150" x2="132" y2="150" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="146" y1="150" x2="187" y2="150" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="91" y1="95" x2="132" y2="95" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="146" y1="95" x2="187" y2="95" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <!-- Vertical (0,1) arrows -->
+                <line x1="85" y1="199" x2="85" y2="158" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="85" y1="144" x2="85" y2="103" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="140" y1="199" x2="140" y2="158" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="140" y1="144" x2="140" y2="103" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="195" y1="199" x2="195" y2="158" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+                <line x1="195" y1="144" x2="195" y2="103" stroke="var(--accent-amber)" stroke-width="1.8" marker-end="url(#arr-p20-3)" />
+
+                <!-- Lattice points -->
+                <circle cx="85" cy="205" r="5" fill="var(--accent-primary)" />
+                <circle cx="140" cy="205" r="5" fill="var(--accent-teal)" /><circle cx="85" cy="150" r="5" fill="var(--accent-teal)" />
+                <circle cx="195" cy="205" r="5" fill="var(--accent-emerald)" /><circle cx="140" cy="150" r="5" fill="var(--accent-emerald)" /><circle cx="85" cy="95" r="5" fill="var(--accent-emerald)" />
+                <circle cx="195" cy="150" r="5" fill="var(--accent-amber)" /><circle cx="140" cy="95" r="5" fill="var(--accent-amber)" />
+                <circle cx="195" cy="95" r="5" fill="var(--accent-rose)" />
+
+                <text x="170" y="256" text-anchor="middle" fill="var(--svg-text)" font-size="9">Points on each dashed diagonal execute in SIMD parallel!</text>
+
+                <!-- Right: Affine Farkas Dualization LP Bridge -->
+                <rect x="335" y="18" width="247" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="458" y="38" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">Affine Farkas LP Reduction</text>
+
+                <rect x="348" y="52" width="220" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.4" />
+                <text x="458" y="70" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">1. Infinite Quantified Constraint</text>
+                <text x="458" y="87" text-anchor="middle" fill="var(--svg-text)" font-size="9">&forall; x &isin; P_e = {C_e x + d_e &ge; 0}:</text>
+                <text x="458" y="101" text-anchor="middle" fill="var(--svg-text)" font-size="9">&Theta;_T(j) &minus; &Theta;_S(i) &minus; 1 &ge; 0</text>
+
+                <rect x="348" y="122" width="220" height="68" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <text x="458" y="140" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">2. Farkas Conic Combination (&lambda; &ge; 0)</text>
+                <text x="458" y="157" text-anchor="middle" fill="var(--svg-text)" font-size="9">&Theta;_T(j) &minus; &Theta;_S(i) &minus; 1 &equiv;</text>
+                <text x="458" y="173" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">&lambda;_0 + &lambda;<tspan baseline-shift="super" font-size="7.5">T</tspan>(C_e x + d_e)</text>
+
+                <rect x="348" y="202" width="220" height="64" rx="7" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="458" y="220" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">3. Equate Polynomial Coefficients</text>
+                <text x="458" y="237" text-anchor="middle" fill="var(--svg-text)" font-size="9">[&minus;u_S; u_T] = C_e<tspan baseline-shift="super" font-size="7.5">T</tspan> &lambda;</text>
+                <text x="458" y="253" text-anchor="middle" fill="var(--svg-text)" font-size="9">w_T &minus; w_S &minus; 1 = &lambda;_0 + d_e<tspan baseline-shift="super" font-size="7.5">T</tspan> &lambda;</text>
+              </svg>
+              <div class="diagram-caption">Figure 20.5: Polyhedral iteration domain <span class="math">D</span> with dependence vectors <span class="math">(1,0), (0,1)</span> scheduled by wavefront hyperplanes <span class="math">&Theta;(i,j) = i + j</span> synthesized via the Affine Farkas LP.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the 3 boxes on the right of Figure 20.5: because the identity holds identically for all x in R<sup>d</sup>, we equate the linear coefficients of i and j and the scalar constant term. That immediately eliminates the loop variables (i, j) and yields a finite linear program over the schedule coefficients (u, w) and Farkas multipliers lambda &ge; 0!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: COMPLETE STEP-BY-STEP THEOREM PROOF -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Complete Step-by-Step Proof</span>
+              <h2>Proofs: Affine Farkas Dualization &amp; Chordal SSA Coloring</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact LP equivalence for polyhedral scheduling and <span class="math">O(|V|+|E|)</span> exact register allocation on strict SSA</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 20.1 (Affine Farkas Schedule Synthesis)</span></div>
+                <p>
+                  Let <span class="math">P<sub>e</sub> = { x &isin; &#x211D;<sup>2d</sup> : C<sub>e</sub> x + d<sub>e</sub> &ge; 0 }</span> be non-empty. An affine delay <span class="math">&Delta;<sub>e</sub>(x) = g<sup>T</sup> x + g<sub>0</sub></span> satisfies <span class="math">&Delta;<sub>e</sub>(x) &ge; 0</span> for all <span class="math">x &isin; P<sub>e</sub></span> iff the finite linear system <span class="math">g = C<sub>e</sub><sup>T</sup> &lambda;</span>, <span class="math">g<sub>0</sub> = &lambda;<sub>0</sub> + d<sub>e</sub><sup>T</sup> &lambda;</span> with <span class="math">&lambda;<sub>0</sub> &ge; 0, &lambda; &ge; 0</span> is feasible.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Proof via Strong LP Duality</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.84rem;">
+                  <li><strong>Sufficiency (&lArr;):</strong> For any <span class="math">x &isin; P<sub>e</sub></span>, <span class="math">C<sub>e</sub> x + d<sub>e</sub> &ge; 0</span>. Since <span class="math">&lambda; &ge; 0, &lambda;<sub>0</sub> &ge; 0</span>, <span class="math">g<sup>T</sup> x + g<sub>0</sub> = &lambda;<sub>0</sub> + &lambda;<sup>T</sup>(C<sub>e</sub> x + d<sub>e</sub>) &ge; 0</span>.</li>
+                  <li class="fragment"><strong>Necessity (&rArr;):</strong> Consider the primal LP <span class="math">p<sup>*</sup> = min { g<sup>T</sup> x : C<sub>e</sub> x &ge; &minus;d<sub>e</sub> }</span>. Since <span class="math">P<sub>e</sub> &ne; &empty;</span> and <span class="math">g<sup>T</sup> x + g<sub>0</sub> &ge; 0</span> on <span class="math">P<sub>e</sub></span>, the primal objective is bounded below by <span class="math">&minus;g<sub>0</sub></span>.</li>
+                  <li class="fragment"><strong>Dual Identification:</strong> By Strong LP Duality, the dual <span class="math">max { &minus;d<sub>e</sub><sup>T</sup> &lambda; : C<sub>e</sub><sup>T</sup> &lambda; = g, &lambda; &ge; 0 }</span> attains <span class="math">d<sup>*</sup> = p<sup>*</sup> &ge; &minus;g<sub>0</sub></span>. Setting <span class="math">&lambda;<sub>0</sub> = g<sub>0</sub> &minus; d<sub>e</sub><sup>T</sup> &lambda; &ge; 0</span> yields the exact Farkas identity.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 20.2 (Hack, Goos &amp; Bouchez 2006 — Chordal SSA)</span></div>
+                <p>
+                  The register interference graph <span class="math">G<sub>SSA</sub></span> of any strict SSA program is <strong>chordal</strong>, and its chromatic number <span class="math">&chi;(G<sub>SSA</sub>) = &omega;(G<sub>SSA</sub>)</span> is computable in <span class="math">O(|V| + |E|)</span> time.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Proof via Tree-Subtree Intersection (Gavril 1974)</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.84rem;">
+                  <li><strong>Dominance Subtree Property:</strong> In strict SSA, every use of variable <span class="math">v</span> is dominated by its unique definition site <span class="math">def(v)</span>. Hence the live range <span class="math">L(v)</span> forms a connected subtree of the dominator tree <span class="math">T<sub>dom</sub></span> rooted at <span class="math">def(v)</span>.</li>
+                  <li class="fragment"><strong>Helly &amp; Simplicial Leaf Invariant:</strong> Two variables interfere iff <span class="math">L(u) &cap; L(v) &ne; &empty;</span>. Choosing the deepest subtree root <span class="math">r = def(v<sup>*</sup>)</span> in <span class="math">T<sub>dom</sub></span> ensures that every neighbor <span class="math">u</span> of <span class="math">v<sup>*</sup></span> must contain <span class="math">r</span>, so all neighbors of <span class="math">v<sup>*</sup></span> pairwise intersect at <span class="math">r</span> (forming a clique!).</li>
+                  <li class="fragment"><strong>Perfect Elimination Ordering:</strong> Ordering variables by decreasing dominator depth yields a PEO where greedy coloring uses exactly <span class="math">&omega;(G<sub>SSA</sub>)</span> registers.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Theorem 20.2 was a landmark discovery in compiler theory (2005-2006): for 25 years after Chaitin (1981), textbooks taught that register allocation was monolithically NP-complete. Hack, Goos, and Bouchez proved that in SSA form, coloring the interference graph takes linear time; NP-hardness lives exclusively in spilling and phi-coalescing!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity &amp; Lower Bounds</span>
+              <h2>Asymptotic Complexity &amp; NP-Hardness Boundaries</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Separating tractable polynomial cores from NP-complete extraction and coalescing steps</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Compiler Problem / Algorithm</th>
+                    <th>Time Complexity</th>
+                    <th>Space Complexity</th>
+                    <th>Optimality &amp; Complexity Class</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Lengauer-Tarjan Dominator Tree</strong></td>
+                    <td><span class="math">O(|E| &alpha;(|E|, |V|))</span></td>
+                    <td><span class="math">O(|V| + |E|)</span></td>
+                    <td>Optimal (Buchsbaum et al. <span class="math">O(|E|)</span> RAM refinement)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cytron et al. Iterated Frontier <span class="math">DF<sup>+</sup></span></strong></td>
+                    <td><span class="math">O(|E| + &sum;<sub>n</sub> |DF(n)|)</span></td>
+                    <td><span class="math">O(|V| + |DF|)</span></td>
+                    <td>Minimal &phi;-placement (<span class="math">&Theta;(|V|<sup>2</sup>)</span> worst-case ladder CFG)</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Strict SSA Chordal Coloring (PEO)</strong></td>
+                    <td class="cell-optimal"><span class="math">O(|V| + |E|)</span></td>
+                    <td class="cell-optimal"><span class="math">O(|V| + |E|)</span></td>
+                    <td class="cell-optimal">Exact <span class="math">&chi;(G) = &omega;(G)</span> via Maximum Cardinality Search</td>
+                  </tr>
+                  <tr>
+                    <td><strong>General Register Coloring / Coalescing</strong></td>
+                    <td><span class="math">O((|V|+|E|) log |V|)</span> heuristic</td>
+                    <td><span class="math">O(|V| + |E|)</span></td>
+                    <td><strong>NP-Complete</strong> for <span class="math">k &ge; 3</span> (Chaitin 1981; Bouchez 2007)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Nelson-Oppen / <code>egg</code> Rebuilding</strong></td>
+                    <td><span class="math">O(m log m)</span> amortized</td>
+                    <td><span class="math">O(m)</span></td>
+                    <td>Exact congruence closure on <span class="math">m</span> ground term edges</td>
+                  </tr>
+                  <tr>
+                    <td><strong>E-Graph Tree vs. DAG Cost Extraction</strong></td>
+                    <td>Tree: <span class="math">O(|N| log |C|)</span>; DAG: ILP</td>
+                    <td><span class="math">O(|N| + |C|)</span></td>
+                    <td>Additive Tree DP in <strong>P</strong>; Shared DAG is <strong>NP-Hard</strong> (Set Cover)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Feautrier / Pluto Farkas LP Schedule</strong></td>
+                    <td><span class="math">poly(|Ineq|, d)</span> per LP</td>
+                    <td><span class="math">O(|Ineq| &middot; d)</span></td>
+                    <td>LP in <strong>P</strong>; integer ILP tiling/unrolling is <strong>NP-Hard</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>NP-Hardness of Shared DAG Extraction from E-Graphs</span></div>
+                <p>
+                  When common subexpressions are counted once (DAG cost <span class="math">&sum;<sub>n &isin; T</sub> cost(n)</span>), choosing one e-node per required E-class reduces directly from <strong>Minimum Weight Set Cover</strong>: each candidate e-node covers a subset of parent requests while sharing child E-classes.
+                </p>
+              </div>
+              <div class="card">
+                <h3>Decidability Horizon of Equality Saturation</h3>
+                <p>
+                  While ground congruence closure terminates in <span class="math">O(m log m)</span> time, general term rewriting with expanding rules (<span class="math">x &rarr; x + 0</span>) can simulate Turing machines (Word Problem is undecidable), requiring resource budgets or termination orderings.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the exact P vs NP boundary in both register allocation and E-graphs: in register allocation, SSA coloring is in P while spilling/coalescing is NP-hard; in E-graphs, congruence closure and additive tree extraction are in P while common-subexpression DAG extraction is NP-hard.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: FAILURE MODES & COUNTEREXAMPLES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Failure Modes &amp; Counterexamples</span>
+              <h2>Compiler Pathologies: Lost-Copy Anomaly, E-Graph Blowup &amp; Non-Affine Guards</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Subtle bugs that break naive SSA destruction, associative E-graphs, and polyhedral front-ends</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: Briggs Lost-Copy &amp; Swap Anomaly in SSA Destruction</span></div>
+                <p>
+                  <strong>Pathology:</strong> Parallel <span class="math">&phi;</span>-nodes at a loop header execute <em>simultaneously</em>: <span class="math">(a<sub>1</sub>, b<sub>1</sub>) = &phi;((a<sub>0</sub>, b<sub>0</sub>), (b<sub>1</sub>, a<sub>1</sub>))</span>. Lowering <span class="math">&phi;</span>-nodes naively to sequential copies at the end of the latch block overwrites <span class="math">a<sub>1</sub> &larr; b<sub>1</sub></span> before <span class="math">b<sub>1</sub> &larr; a<sub>1</sub></span> reads the old value!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Split critical edges (edges from a block with <span class="math">&gt;1</span> successor to a block with <span class="math">&gt;1</span> predecessor) and lower parallel copies as a permutation cycle using a temporary register on swap cycles.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: Associative-Commutative (AC) E-Graph Combinatorial Explosion</span></div>
+                <p>
+                  <strong>Pathology:</strong> Applying <span class="math">x + y &harr; y + x</span> and <span class="math">(x + y) + z &harr; x + (y + z)</span> on a sum of <span class="math">k</span> variables populates <span class="math">2<sup>k</sup> &minus; 1</span> subset E-classes and <span class="math">&Theta;(3<sup>k</sup>)</span> e-nodes in memory within <span class="math">O(k)</span> saturation rounds.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Canonicalize variadic AC flat-lists or enforce Datalog lattice analyses (`egglog`) with explicit node caps.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 3: Non-Affine Subscripts &amp; Empty Polyhedron Farkas Fallacy</span></div>
+                <p>
+                  <strong>Pathology 3A:</strong> Indirect sparse indexing <span class="math">A[idx[i]] = B[i]</span> violates Presburger arithmetic; conservative over-approximation collapses parallelism to <span class="math">O(1)</span> sequential execution.
+                </p>
+                <p>
+                  <strong>Pathology 3B:</strong> The Affine Farkas Lemma requires <span class="math">P<sub>e</sub> &ne; &empty;</span>! If a dependence system <span class="math">C<sub>e</sub> x + d<sub>e</sub> &ge; 0</span> has no real solutions (e.g., <span class="math">i &ge; 5</span> and <span class="math">&minus;i &ge; &minus;3</span>), <span class="math">&Delta;<sub>e</sub>(x) &ge; 0</span> holds vacuously even when no Farkas dual <span class="math">[&minus;u<sub>S</sub>; u<sub>T</sub>] = C<sub>e</sub><sup>T</sup> &lambda;</span> exists.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Filter empty dependence polyhedra via Phase-I Simplex / Fourier-Motzkin before adding Farkas constraints to the global scheduling LP.
+                </p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Tree DP vs. Shared DAG Cost Gap</span></div>
+                <p>
+                  Suppose <span class="math">E = T + T</span> where <span class="math">T</span> has tree cost 10 (<span class="math">c<sub>1</sub></span>) or a shared sub-DAG of two identical nodes of cost 6 (<span class="math">c<sub>2</sub></span>: tree cost <span class="math">6+6=12</span>, DAG cost <span class="math">6</span>). Greedy bottom-up Tree DP selects <span class="math">c<sub>1</sub></span> (total <span class="math">11</span>) and misses <span class="math">c<sub>2</sub></span> (true shared DAG cost <span class="math">7</span>).
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize Pathology 3B: every practical polyhedral compiler (like Pluto or ISL) must run an emptiness check on P_e first. If P_e is empty, there is no dependence edge and generating Farkas equations for an infeasible polyhedron can over-constrain or render the global schedule LP infeasible!
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: PYTHON IMPLEMENTATION ARCHITECTURE -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Pure Python 3 Implementation</span>
+              <h2>Companion Module: <code>compilers_and_polyhedral.py</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero-dependency implementation of Lengauer-Tarjan, <code>EGraph.rebuild()</code>, and exact rational Farkas LP</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.76rem;max-height:365px;overflow-y:auto;"><code>class EGraph:
+    def add(self, node: ENode) -> int:
+        canon = ENode(node.op, tuple(self.find(c) for c in node.children))
+        if canon in self.hashcons:
+            return self.find(self.hashcons[canon])
+        cid = len(self.parent_uf)
+        self.parent_uf.append(cid)
+        self.eclasses[cid] = {canon}
+        self.parents[cid] = []
+        self.hashcons[canon] = cid
+        for child in canon.children:
+            self.parents[child].append((canon, cid))
+        return cid
+
+    def rebuild(self) -> None:
+        while self.worklist:
+            todo = {self.find(c) for c in self.worklist}
+            self.worklist.clear()
+            for cid in todo:
+                self._repair_eclass(cid)
+
+# Exact rational Affine Farkas certificate verifier (fractions.Fraction):
+def verify_farkas_certificate(C, d, g, g0, lam, lam0) -> bool:
+    # Verifies g == C^T lam and g0 == lam0 + d^T lam with lam >= 0, lam0 >= 0
+    if lam0 &lt; 0 or any(v &lt; 0 for v in lam):
+        return False
+    m, n = len(C), len(g)
+    for j in range(n):
+        if sum(C[i][j] * lam[i] for i in range(m)) != g[j]:
+            return False
+    return sum(d[i] * lam[i] for i in range(m)) + lam0 == g0</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Components in Repository</span></div>
+                <ul>
+                  <li><strong>SSA &amp; Coloring:</strong> <code>lengauer_tarjan_idom</code>, <code>iterated_dominance_frontier</code>, <code>chaitin_briggs_color</code>, and <code>is_chordal_and_simplicial</code> (MCS).</li>
+                  <li><strong>Equality Saturation:</strong> <code>nelson_oppen_congruence_closure</code>, <code>EGraph</code> with deferred <code>rebuild()</code>, recursive <code>ematch()</code>, and Bellman-Ford <code>extract_min_cost()</code>.</li>
+                  <li><strong>Polyhedral Farkas Engine:</strong> Exact <code>fractions.Fraction</code> two-phase Simplex solver <code>solve_lp_fraction</code>, <code>synthesize_affine_schedule</code>, and <code>check_pluto_tilability</code>.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Verification Command</h3>
+                <p>
+                  Run <code>python3 -B 03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/compilers_and_polyhedral.py</code> to execute all self-tests and exact rational Farkas certificates.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out why our Python polyhedral engine uses Python's standard library fractions.Fraction in its two-phase Simplex solver: floating-point rounding in Farkas multipliers can violate strict integer causality by 1e-15, whereas exact rational arithmetic guarantees mathematically sound schedule certificates.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: INDUSTRIAL SYSTEMS & REAL-WORLD DEPLOYMENTS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance &amp; Production Compilers</span>
+              <h2>Real-World Compiler Infrastructure &amp; ML Accelerators</h2>
+            </div>
+            <span class="slide-KeyTakeaway">From LLVM and GCC production pipelines to MLIR, Cranelift Isle, and Tensor Compilers</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. LLVM, GCC &amp; V8 TurboFan (SSA &amp; Dominance)</h3>
+                <p>
+                  LLVM's <code>PromoteMemoryToRegister</code> (<code>mem2reg</code>) implements Cytron-Ferrante-Rosen-Wegman-Zadeck iterated dominance frontiers and Lengauer-Tarjan dominators to lift stack allocas into SSA virtual registers before greedy/chordal live-range splitting.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. Cranelift WebAssembly JIT &amp; <code>egg</code> / <code>egglog</code></h3>
+                <p>
+                  Bytecode Alliance's production <strong>Cranelift</strong> compiler (used in Wasmtime and Fastly Edge Compute) replaced traditional destructive middle-end passes with <strong>aegraphs</strong> (acyclic E-graphs) and ISLE rewrite rules to eliminate phase-ordering bugs at JIT compile speeds.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. LLVM Polly, MLIR Affine &amp; Deep-Learning Compilers</h3>
+                <p>
+                  <strong>LLVM Polly</strong>, <strong>GCC Graphite</strong>, and the <strong>MLIR <code>affine</code> dialect</strong> (powering Google XLA, Apache TVM, and TensorRT kernels) use Sven Verdoolaege's Integer Set Library (<code>isl</code>) and Pluto's Affine Farkas LP formulation to fuse, tile, and vectorize multi-dimensional GEMM and attention loops.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Target Engineering Roles &amp; Skills</span></div>
+                <ul>
+                  <li><strong>Roles:</strong> ML Compiler Engineer (MLIR/XLA/Triton), LLVM Core Optimizer Engineer, Programming Languages &amp; Automated Reasoning Researcher.</li>
+                  <li><strong>Core Skills:</strong> SSA dominance transformations, E-graph rewrite systems, and polyhedral loop tiling.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how all three sub-branches converge inside modern AI compilers: an MLIR pipeline lowers PyTorch/JAX graphs into SSA IR, runs equality saturation over tensor algebra rewrites, and schedules loop nests onto GPU shared memory / Tensor Cores via polyhedral affine tiling.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE MASTERY QUIZZES 1-3 -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Interactive Mastery Quizzes</span>
+              <h2>Self-Assessment: SSA Dominance, E-Graphs &amp; Polyhedral Farkas LP</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Click an option in each quiz card to verify your mathematical understanding</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> Why can the register interference graph of a strict SSA program be colored optimally in <span class="math">O(|V| + |E|)</span> time, whereas general Chaitin register allocation is NP-complete?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. SSA programs can have arbitrarily high register pressure and clique size omega(G) depending on simultaneous live variables.">
+                  <span class="opt-letter">A</span> SSA guarantees that at most 2 variables are ever live simultaneously.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In strict SSA, every variable live range is a connected subtree of the dominator tree. Intersection graphs of subtrees of a tree are chordal, admitting a Perfect Elimination Ordering with chi(G) = omega(G).">
+                  <span class="opt-letter">B</span> Strict SSA live ranges are subtrees of the dominator tree, making the interference graph chordal with <span class="math">&chi;(G) = &omega;(G)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Bipartite graphs are 2-colorable; SSA interference graphs frequently contain triangles and larger cliques.">
+                  <span class="opt-letter">C</span> Every SSA interference graph is bipartite and planar.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> How does Willsey et al. (2021) <code>egg</code> overcome the classical phase-ordering problem and scale congruence maintenance during equality saturation?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! E-graphs add new equivalent e-nodes into E-classes non-destructively and defer upward hashcons congruence repair to a batched rebuild() step at the end of each rewrite iteration.">
+                  <span class="opt-letter">A</span> Non-destructive E-class unions retain all rewrites simultaneously and batch upward hashcons repair in deferred <code>rebuild()</code> passes.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Destructively deleting older terms re-introduces the exact phase-ordering problem.">
+                  <span class="opt-letter">B</span> It destructively overwrites the AST whenever a local rewrite decreases depth.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shared DAG cost extraction from an E-graph is NP-hard via reduction from Minimum Weight Set Cover; only additive tree cost is polynomial.">
+                  <span class="opt-letter">C</span> It solves common-subexpression shared DAG extraction in <span class="math">O(1)</span> greedy time.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> What role does the <strong>Affine Farkas Lemma</strong> play in Feautrier and Pluto polyhedral loop scheduling?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The Affine Farkas Lemma operates over non-empty polyhedra defined by linear inequalities, not arbitrary non-linear indirect pointer accesses.">
+                  <span class="opt-letter">A</span> It resolves arbitrary pointer aliasing without static bounds.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Enumerating every integer lattice point takes exponential time in the loop bounds N; Farkas dualization is independent of N.">
+                  <span class="opt-letter">B</span> It enumerates all <span class="math">O(N<sup>d</sup>)</span> integer iteration points explicitly at compile time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By expressing the non-negative schedule delay as a non-negative conic combination of the dependence polyhedron inequalities and equating coefficients, it eliminates the universal quantifier over loop indices.">
+                  <span class="opt-letter">C</span> It converts universally quantified causality constraints <span class="math">&forall;(i,j) &isin; P<sub>e</sub></span> into a finite LP over schedule coefficients and non-negative multipliers <span class="math">&lambda; &ge; 0</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Use these three quizzes to verify mastery of the core theorems across all three sub-branches: chordality of strict SSA interference graphs, non-destructive E-graph congruence rebuilding, and Affine Farkas elimination of universally quantified loop indices.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: VERIFIED PRIMARY BIBLIOGRAPHY -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature &middot; Verified Bibliography</span>
+              <h2>Canonical References with Active DOIs (`data/references.json`)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">100% primary peer-reviewed literature anchoring every theorem in Branch 20</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>SSA, Register Allocation &amp; Congruence Closure</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Nelson &amp; Oppen (1980)</strong> [<code>nelson1980fast</code>]: <em>Fast Decision Procedures Based on Congruence Closure.</em> J. ACM 27(2): 356&ndash;364. <a href="https://doi.org/10.1145/322186.322198" target="_blank" rel="noopener">doi:10.1145/322186.322198</a></li>
+                  <li><strong>Chaitin et al. (1981)</strong> [<code>chaitin1981register</code>]: <em>Register Allocation via Coloring.</em> Comput. Lang. 6(1): 47&ndash;57. <a href="https://doi.org/10.1016/0096-0551(81)90048-5" target="_blank" rel="noopener">doi:10.1016/0096-0551(81)90048-5</a></li>
+                  <li><strong>Cytron, Ferrante, Rosen, Wegman &amp; Zadeck (1991)</strong> [<code>cytron1991efficiently</code>]: <em>Efficiently Computing Static Single Assignment Form and the Control Dependence Graph.</em> ACM TOPLAS 13(4): 451&ndash;490. <a href="https://doi.org/10.1145/115372.115320" target="_blank" rel="noopener">doi:10.1145/115372.115320</a></li>
+                  <li><strong>Aho, Lam, Sethi &amp; Ullman (2006)</strong> [<code>aho2006compilers</code>]: <em>Compilers: Principles, Techniques, and Tools (2nd Ed.).</em> Addison-Wesley. <a href="https://www.worldcat.org/isbn/9780321486813" target="_blank" rel="noopener">ISBN 978-0321486813</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>Polyhedral Scheduling &amp; Equality Saturation</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Feautrier (1992)</strong> [<code>feautrier1992some</code>]: <em>Some Efficient Solutions to the Affine Scheduling Problem. Part I. One-Dimensional Time.</em> Int. J. Parallel Program. 21(5): 313&ndash;347. <a href="https://doi.org/10.1007/BF01407835" target="_blank" rel="noopener">doi:10.1007/BF01407835</a></li>
+                  <li><strong>Bondhugula, Hartono, Ramanujam &amp; Sadayappan (2008)</strong> [<code>bondhugula2008practical</code>]: <em>A Practical Automatic Polyhedral Parallelizer and Locality Optimizer (Pluto).</em> PLDI. <a href="https://doi.org/10.1145/1375581.1375595" target="_blank" rel="noopener">doi:10.1145/1375581.1375595</a></li>
+                  <li><strong>Tate, Stepp, Tatlock &amp; Lerner (2009)</strong> [<code>tate2009equality</code>]: <em>Equality Saturation: A New Approach to Optimization.</em> POPL. <a href="https://doi.org/10.1145/1480881.1480915" target="_blank" rel="noopener">doi:10.1145/1480881.1480915</a></li>
+                  <li><strong>Willsey, Nandi, Wang, Flatt, Tatlock &amp; Panchekha (2021)</strong> [<code>willsey2021egg</code>]: <em>egg: Fast and Extensible Equality Saturation.</em> PACMPL 5(POPL). <a href="https://doi.org/10.1145/3434304" target="_blank" rel="noopener">doi:10.1145/3434304</a></li>
+                  <li><strong>Zhang et al. (2023)</strong> [<code>zhang2023better</code>]: <em>Better Together: Unifying Datalog and Equality Saturation (egglog).</em> PACMPL 7(PLDI). <a href="https://doi.org/10.1145/3591239" target="_blank" rel="noopener">doi:10.1145/3591239</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Every reference key listed in brackets resolves directly in data/references.json and docs/bibliography.md with verified DOIs.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: FRONTIER RESEARCH CHALLENGES -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Level 5 &amp; Level 6 &middot; Frontier Research Challenges</span>
+              <h2>Open Compiler Frontiers &amp; Multiverse Connections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Parameterized E-graph DAG extraction and unified polyhedral-E-graph tensor co-optimization</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 5 &amp; Level 6 Open Research Challenges</span></div>
+                <ul style="font-size:0.85rem;">
+                  <li><strong>Frontier 1 &mdash; FPT &amp; Treewidth-Bounded E-Graph DAG Extraction:</strong> While general shared-subexpression E-graph DAG extraction is NP-hard, real E-graphs generated by algebraic tensor rules often have low treewidth. Characterizing exact fixed-parameter tractable (FPT) extraction algorithms and approximation ratios remains an active PLDI/POPL frontier.</li>
+                  <li><strong>Frontier 2 &mdash; Unified Polyhedral &amp; E-Graph Co-Optimization:</strong> Algebraic rewrites (e.g., factoring attention or flash-attention softmax tiles) alter the loop iteration polyhedron, while polyhedral tiling unlocks new SIMD algebraic rewrites. Jointly optimizing over the product of E-graphs and Farkas schedule cones without exponential blowup is open.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace Deliverables &amp; Study Path</h3>
+                <ul style="font-size:0.85rem;">
+                  <li><strong>Sub-Branch 1:</strong> <code>03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/03-compilers-01-ssa-dominance-and-register-allocation/README.md</code></li>
+                  <li><strong>Sub-Branch 2:</strong> <code>03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/03-compilers-02-congruence-closure-and-equality-saturation/README.md</code></li>
+                  <li><strong>Sub-Branch 3:</strong> <code>03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/03-compilers-03-polyhedral-farkas-scheduling-and-tiling/README.md</code></li>
+                  <li><strong>Python Module:</strong> <code>03-beyond-tda/branches/20-compilers-and-polyhedral-optimization/compilers_and_polyhedral.py</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Cross-Branch Multiverse Links</h3>
+                <ul style="font-size:0.85rem;">
+                  <li><strong>Shares Mathematics With:</strong> Branch 06 (<code>03-verif-01</code> Nelson-Oppen SMT) and Stage 02 (<code>02-cutting-planes</code> Farkas/ILP).</li>
+                  <li><strong>Applies To:</strong> Branch 24 (<code>03-parallel</code> Cache-Oblivious &amp; SIMD Schedules).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This concludes Branch 20. Students should run compilers_and_polyhedral.py and inspect the exact Farkas LP certificates and E-graph saturation traces before moving on to the exercises.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

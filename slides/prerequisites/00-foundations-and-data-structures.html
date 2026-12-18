@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 00: Foundations, Proof Techniques &amp; Core Data Structures — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage I · Prerequisites</span>
+        <span class="deck-title-bar">Lecture 00: Mathematical Foundations, Amortized Analysis &amp; Data Structures</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 13</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage I · Prerequisites &amp; Mathematical Foundations · Lecture 00</span>
+          <h1>Mathematical Proof Techniques, Amortized Analysis &amp; Core Data Structures</h1>
+          <p class="lecture-subtitle">
+            Establishing the formal language of algorithm design: structural induction, loop invariants, potential-function amortization, universal hashing, balanced trees, and fundamental graph explorations.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Learning Objectives</h4>
+              <p>Prove correctness via invariants, bound amortized sequences via potential functions Φ, and master O(1)/O(log n) data structures.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Core Pillars</h4>
+              <p>Strong Induction · Asymptotics · Potential Method · Universal Hashing · AVL &amp; Heaps · BFS/DFS/Dijkstra</p>
+            </div>
+            <div class="meta-card">
+              <h4>Bridge to Core TDA</h4>
+              <p>Every Divide &amp; Conquer, Greedy, DP, and Flow algorithm relies on these structural building blocks.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 00. Before diving into the nine core algorithmic paradigms of Theory of Algorithms, this foundational lecture ensures every student shares a rigorous toolkit in mathematical proofs, asymptotic analysis, amortized potential functions, and data structure invariants.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: PROOF TECHNIQUES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Formal Verification</span>
+              <h2>The Four Pillars of Algorithmic Proof</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Algorithms are mathematical theorems that execute</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Loop Invariants (Iterative Correctness)</span></div>
+                <p>To prove an iterative algorithm computes property <span class="math">P</span>, establish three clauses for invariant <span class="math">I(k)</span>:</p>
+                <ul>
+                  <li><strong>Initialization:</strong> <span class="math">I(0)</span> holds prior to the first iteration.</li>
+                  <li><strong>Maintenance:</strong> If <span class="math">I(k)</span> holds before iteration <span class="math">k</span>, then <span class="math">I(k+1)</span> holds after.</li>
+                  <li><strong>Termination:</strong> When the loop exits at <span class="math">k = T</span>, <span class="math">I(T)</span> combined with the exit condition implies correctness.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>2. Strong Structural Induction</span></div>
+                <p>Essential for recursive algorithms (Divide &amp; Conquer, DP, Trees): assume correctness for <em>all</em> strictly smaller sub-instances <span class="math">|I'| &lt; |I|</span>, then prove correctness for <span class="math">I</span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>3. Proof by Contradiction &amp; Extremal Principle</span></div>
+                <p>Assume an algorithm fails or is suboptimal. Choose a <strong>minimal counterexample</strong> (or an optimal solution maximizing agreement with our algorithm) and derive a logical contradiction.</p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>4. Disproof by Concrete Counterexample</span></div>
+                <p>A single small instance where a heuristic produces an infeasible or suboptimal output suffices to refute a universal claim <span class="math">∀ I,  A(I) = OPT(I)</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that in Theory of Algorithms, writing pseudocode is only 40% of the solution; proving termination, correctness via invariants, and asymptotic complexity is the remaining 60%.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: STEP-BY-STEP INVARIANT PROOF -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Progressive Proof Walkthrough</span>
+              <h2>Loop Invariant Proof: Binary Search &amp; Termination Measure</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Press Space / → to reveal each formal proof step</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="theorem-box">
+              <div class="box-title"><span>Theorem 0.1 (Correctness &amp; Termination of Binary Search)</span></div>
+              <p>Given a sorted array <span class="math">A[0 … n-1]</span> and target <span class="math">x</span>, binary search determines whether <span class="math">x ∈ A</span> in at most <span class="math">⌊ log<sub>2</sub> n ⌋ + 1</span> comparisons.</p>
+            </div>
+            <div class="proof-box stack">
+              <div class="box-title"><span>Formal Proof via Invariant &amp; Potential Variant</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Invariant Statement <span class="math">I</span>:</strong> At the start of each iteration with active range <span class="math">[ℓ, r]</span>, if <span class="math">x ∈ A</span>, then there exists an index <span class="math">i ∈ [ℓ, r]</span> such that <span class="math">A[i] = x</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Initialization:</strong> Initially <span class="math">ℓ = 0</span> and <span class="math">r = n - 1</span>, spanning the entire array <span class="math">A[0 … n-1]</span>. Thus <span class="math">I</span> holds trivially.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Maintenance:</strong> Let <span class="math">m = ⌊(ℓ + r)/2⌋</span>. If <span class="math">A[m] &lt; x</span>, sortedness <span class="math">A[0] ≤ … ≤ A[m] &lt; x</span> guarantees <span class="math">x ∉ A[ℓ … m]</span>, so setting <span class="math">ℓ' = m + 1</span> preserves <span class="math">I</span>. Symmetrically, if <span class="math">A[m] &gt; x</span>, setting <span class="math">r' = m - 1</span> preserves <span class="math">I</span>.</p>
+              <p class="fragment"><span class="step-badge">4</span><strong>Termination &amp; Complexity:</strong> Define the strictly decreasing integer measure <span class="math">L = r - ℓ + 1 ≥ 0</span>. Each unsuccessful comparison reduces <span class="math">L</span> to at most <span class="math">⌊ L/2 ⌋</span>. When <span class="math">ℓ &gt; r</span> (<span class="math">L = 0</span>), the range is empty, so by <span class="math">I</span>, <span class="math">x ∉ A</span>. <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out a classic implementation bug: if one sets `l = m` instead of `l = m + 1` when `r = l + 1`, then `m = l` and the measure `L` fails to strictly decrease, causing an infinite loop!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: ASYMPTOTIC HIERARCHY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Asymptotic Analysis</span>
+              <h2>Asymptotic Notation &amp; Growth Rate Hierarchy</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Separating machine constants from intrinsic scaling behavior</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Notation</th>
+                    <th>Formal Quantifier Definition (<span class="math">n ≥ n<sub>0</sub></span>)</th>
+                    <th>Limit Criterion (<span class="math">n → ∞</span>)</th>
+                    <th>Analogy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="math">f(n) = O(g(n))</span></td>
+                    <td><span class="math">∃ c &gt; 0, n<sub>0</sub> : 0 ≤ f(n) ≤ c · g(n)</span></td>
+                    <td><span class="math">lim sup (f(n) / g(n)) &lt; ∞</span></td>
+                    <td><span class="math">≤</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="math">f(n) = Ω(g(n))</span></td>
+                    <td><span class="math">∃ c &gt; 0, n<sub>0</sub> : 0 ≤ c · g(n) ≤ f(n)</span></td>
+                    <td><span class="math">lim inf (f(n) / g(n)) &gt; 0</span></td>
+                    <td><span class="math">≥</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="math">f(n) = Θ(g(n))</span></td>
+                    <td><span class="math">∃ c<sub>1</sub>, c<sub>2</sub> &gt; 0, n<sub>0</sub> : c<sub>1</sub> g(n) ≤ f(n) ≤ c<sub>2</sub> g(n)</span></td>
+                    <td><span class="math">0 &lt; lim (f(n) / g(n)) &lt; ∞</span></td>
+                    <td><span class="math">=</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="math">f(n) = o(g(n))</span></td>
+                    <td><span class="math">∀ c &gt; 0, ∃ n<sub>0</sub> : 0 ≤ f(n) &lt; c · g(n)</span></td>
+                    <td><span class="math">lim (f(n) / g(n)) = 0</span></td>
+                    <td><span class="math">&lt;</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="math">f(n) = ω(g(n))</span></td>
+                    <td><span class="math">∀ c &gt; 0, ∃ n<sub>0</sub> : 0 ≤ c · g(n) &lt; f(n)</span></td>
+                    <td><span class="math">lim (f(n) / g(n)) = ∞</span></td>
+                    <td><span class="math">&gt;</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="stack">
+              <div class="insight-box">
+                <div class="box-title"><span>Canonical Growth Chain</span></div>
+                <div class="math-block">
+                  1 ≪ log log n ≪ log n ≪ (log n)<sup>k</sup> ≪ n<sup>ε</sup> ≪ n ≪ n log n ≪ n<sup>2</sup> ≪ 2<sup>n</sup> ≪ n!
+                </div>
+              </div>
+              <div class="card">
+                <h3>Stirling's Factorial Bound</h3>
+                <p>Since <span class="math">(n/2)<sup>n/2</sup> ≤ n! ≤ n<sup>n</sup></span>, taking logarithms yields:</p>
+                <div class="math-block">log₂(n!) = n log₂ n − n log₂ e + Θ(log n) = Θ(n log n)</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Remind students that Big-O is an upper bound on a function (which may describe worst-case, average-case, or amortized time). Never conflate "Big-O" with "worst-case input"!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: AMORTIZED ANALYSIS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Amortized Complexity</span>
+              <h2>Aggregate, Accounting &amp; Potential Function Methods</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Deterministic worst-case guarantees over operation sequences</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="card stack">
+              <h3>1. Aggregate Method</h3>
+              <p>Bound the total actual cost of any sequence of <span class="math">m</span> operations directly by <span class="math">T(m)</span>.</p>
+              <div class="math-block">
+                Amortized Cost = <span class="frac"><span class="num">T(m)</span><span class="den">m</span></span>
+              </div>
+              <p><em>Example:</em> Binary counter increments flip bit <span class="math">k</span> every <span class="math">2<sup>k</sup></span> steps: <span class="math">∑<sub>k=0</sub><sup>∞</sup> ⌊ m/2<sup>k</sup> ⌋ &lt; 2m ⇒ O(1)</span>.</p>
+            </div>
+            <div class="card stack">
+              <h3>2. Accounting (Banker's) Method</h3>
+              <p>Charge each operation an allocated fee <span class="math">ĉ<sub>i</sub></span>. When <span class="math">ĉ<sub>i</sub> &gt; c<sub>i</sub></span>, store the surplus as <strong>credit</strong> on specific data structure elements.</p>
+              <div class="invariant-box">
+                <div class="box-title"><span>Non-Negative Credit Rule</span></div>
+                <p>Assuming <span class="math">Φ(D<sub>i</sub>) ≥ Φ(D<sub>0</sub>)</span> for all <span class="math">i</span>, total stored credit must satisfy <span class="math">∑<sub>i=1</sub><sup>m</sup> ĉ<sub>i</sub> − ∑<sub>i=1</sub><sup>m</sup> c<sub>i</sub> ≥ 0</span> at every step <span class="math">m</span>.</p>
+              </div>
+            </div>
+            <div class="card stack">
+              <h3>3. Potential Function (<span class="math">Φ</span>)</h3>
+              <p>Map data structure state <span class="math">D<sub>i</sub></span> to a real potential <span class="math">Φ(D<sub>i</sub>) ≥ Φ(D<sub>0</sub>) = 0</span>. Define:</p>
+              <div class="math-block">
+                ĉ<sub>i</sub> = c<sub>i</sub> + Φ(D<sub>i</sub>) − Φ(D<sub>i−1</sub>)
+              </div>
+              <p>Telescoping over <span class="math">m</span> operations guarantees:</p>
+              <div class="math-block">
+                ∑ c<sub>i</sub> = ∑ ĉ<sub>i</sub> − Φ(D<sub>m</sub>) ≤ ∑ ĉ<sub>i</sub>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Clarify the distinction between Amortized Analysis and Average-Case Analysis: Amortized bounds make ZERO probabilistic assumptions about inputs—they hold against an adversarial sequence of operations.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: DYNAMIC ARRAY & TWO-STACK QUEUE SVG -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Amortized Case Study</span>
+              <h2>Dynamic Table Doubling &amp; Two-Stack Queue Potential Proof</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Potential Φ absorbs expensive O(n) rebuilds into O(1) amortized steps</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 280" role="img" aria-label="Dynamic Table Doubling Potential Diagram">
+                <!-- Axes -->
+                <line x1="60" y1="230" x2="560" y2="230" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="60" y1="30" x2="60" y2="230" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="310" y="262" text-anchor="middle" fill="var(--svg-text)" font-size="13">Insertions n (Capacity doubles at n = 2, 4, 8, 16)</text>
+                <text x="24" y="130" text-anchor="middle" fill="var(--svg-text)" font-size="13" transform="rotate(-90 24 130)">Cost / Potential Φ</text>
+                <!-- Sawtooth Potential Line Φ = 2n - C -->
+                <polyline points="60,230 120,170 120,230 220,130 220,230 380,70 380,230 530,110" fill="none" stroke="var(--accent-teal)" stroke-width="3" />
+                <!-- Cost spikes -->
+                <line x1="120" y1="230" x2="120" y2="160" stroke="var(--accent-rose)" stroke-width="4" stroke-dasharray="4,3" />
+                <line x1="220" y1="230" x2="220" y2="115" stroke="var(--accent-rose)" stroke-width="4" stroke-dasharray="4,3" />
+                <line x1="380" y1="230" x2="380" y2="55" stroke="var(--accent-rose)" stroke-width="4" stroke-dasharray="4,3" />
+                <!-- Constant amortized line -->
+                <line x1="60" y1="185" x2="550" y2="185" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="465" y="176" fill="var(--accent-primary)" font-size="12" font-weight="bold">Amortized Cost ĉ_i = 3</text>
+                <text x="305" y="95" fill="var(--accent-teal)" font-size="12" font-weight="bold">Φ(D) = 2n − C</text>
+                <text x="385" y="45" fill="var(--accent-rose)" font-size="12" font-weight="bold">Resize Spike cᵢ = n + 1</text>
+              </svg>
+              <div class="diagram-caption">Figure 0.1: Potential <span class="math">Φ = 2n - C</span> builds linearly from <span class="math">0</span> (at half-full) to <span class="math">C</span> (at full), paying for the <span class="math">O(n)</span> copy spike.</div>
+            </div>
+            <div class="proof-box stack">
+              <div class="box-title"><span>Potential Proof (<span class="math">Φ = 2n - C</span>)</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Non-Expansion (<span class="math">n<sub>i</sub> ≤ C<sub>i-1</sub></span>):</strong> <span class="math">c<sub>i</sub> = 1</span> and <span class="math">ΔΦ = 2(n<sub>i-1</sub>+1) − C − (2n<sub>i-1</sub>−C) = 2</span>. Thus <span class="math">ĉ<sub>i</sub> = 1 + 2 = 3</span>.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Table Doubling (<span class="math">n<sub>i-1</sub> = C</span>, <span class="math">C<sub>i</sub> = 2C</span>):</strong> Actual cost to copy <span class="math">C</span> items and insert 1 is <span class="math">c<sub>i</sub> = C + 1</span>.</p>
+              <p class="fragment"><span class="step-badge">3</span><strong>Potential Drop:</strong> <span class="math">Φ(D<sub>i-1</sub>) = 2C − C = C</span>, while <span class="math">Φ(D<sub>i</sub>) = 2(C+1) − 2C = 2</span>. Hence <span class="math">ĉ<sub>i</sub> = (C+1) + (2 − C) = 3 = O(1)</span>. <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Ask students: What happens if we grow the array by a constant additive amount `C + 100` instead of doubling `2C`? Answer: Total cost becomes Arithmetic Series `Θ(n<sup>2</sup>)`, yielding `Θ(n)` amortized time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: UNIVERSAL HASHING -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Randomized Data Structures</span>
+              <h2>Hash Tables &amp; Carter-Wegman Universal Hashing</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Randomizing the hash function defeats adversarial key distributions</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why Fixed Deterministic Hash Functions Fail</span></div>
+                <p>By the Pigeonhole Principle, for any fixed deterministic hash function <span class="math">h : U → {0, …, m-1}</span> with <span class="math">|U| ≥ n · m</span>, there exists a bucket containing at least <span class="math">n</span> keys. An adversary (e.g., HashDoS attack) feeding those colliding keys degrades lookup from <span class="math">O(1)</span> to <span class="math">Θ(n)</span>.</p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 0.2 (Universal Hash Family Guarantee)</span></div>
+                <p>A family <span class="math">H</span> is <strong>universal</strong> if for all distinct <span class="math">x ≠ y ∈ U</span>:</p>
+                <div class="math-block">
+                  Pr<sub>h ∼ H</sub>[h(x) = h(y)] ≤ <span class="frac"><span class="num">1</span><span class="den">m</span></span>
+                </div>
+                <p>For any arbitrary set <span class="math">S</span> of <span class="math">n</span> keys, expected chain length for <span class="math">x</span> is <span class="math">1 + ∑<sub>y ∈ S  ∖  {x}</sub> Pr[h(x)=h(y)] ≤ 1 + (n / m) = 1 + α = O(1)</span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Carter-Wegman Construction</span></div>
+                <p>Choose prime <span class="math">p &gt; |U|</span>. Draw random <span class="math">a ∈ {1, …, p-1}</span> and <span class="math">b ∈ {0, …, p-1}</span>:</p>
+                <div class="math-block">h<sub>a,b</sub>(x) = ((a·x + b) mod p) mod m</div>
+              </div>
+              <pre class="code-block"><code class="language-python">import random
+
+class UniversalHashTable:
+    def __init__(self, m: int = 1024, p: int = (1 &lt;&lt; 31) - 1):
+        self.m, self.p = m, p
+        self.a = random.randint(1, p - 1)
+        self.b = random.randint(0, p - 1)
+        self.buckets = [[] for _ in range(m)]
+
+    def _hash(self, key: int) -> int:
+        return ((self.a * key + self.b) % self.p) % self.m</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            Connect this to Lecture 09 (Randomized Algorithms) and Stage V (Bender et al. FOCS 2024 Elastic Hashing). Universal hashing shifts randomness from the input distribution to the algorithm's internal coin flips.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: AVL TREES & BINARY HEAPS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Logarithmic Order &amp; Priority Structures</span>
+              <h2>AVL Balanced Search Trees &amp; <span class="math">O(n)</span> Binary Heap Construction</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Maintaining height O(log n) via rotations and bottom-up sifting</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 260" role="img" aria-label="AVL Right Rotation Diagram">
+                <!-- Left tree (Unbalanced at y) -->
+                <text x="135" y="25" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">Unbalanced Left-Left (BF = +2)</text>
+                <line x1="165" y1="60" x2="105" y2="120" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="165" y1="60" x2="215" y2="120" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="105" y1="120" x2="65" y2="185" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="105" y1="120" x2="145" y2="185" stroke="var(--svg-edge)" stroke-width="3" />
+                <circle cx="165" cy="60" r="22" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="3" />
+                <text x="165" y="65" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">y</text>
+                <circle cx="105" cy="120" r="22" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="105" y="125" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">x</text>
+                <polygon points="65,175 40,225 90,225" fill="var(--bg-tertiary)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="65" y="215" text-anchor="middle" fill="var(--svg-text)" font-size="12">T₁</text>
+                <polygon points="145,175 120,225 170,225" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="145" y="215" text-anchor="middle" fill="var(--svg-text)" font-size="12">T₂</text>
+                <polygon points="215,110 190,160 240,160" fill="var(--bg-tertiary)" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="215" y="150" text-anchor="middle" fill="var(--svg-text)" font-size="12">T₃</text>
+
+                <!-- Arrow -->
+                <line x1="255" y1="130" x2="320" y2="130" stroke="var(--svg-highlight)" stroke-width="3" />
+                <polygon points="325,130 313,123 313,137" fill="var(--svg-highlight)" />
+                <text x="290" y="115" text-anchor="middle" fill="var(--svg-highlight)" font-size="12" font-weight="bold">RotateRight(y)</text>
+                <text x="290" y="150" text-anchor="middle" fill="var(--text-muted)" font-size="11">O(1) pointers</text>
+
+                <!-- Right tree (Balanced at x) -->
+                <text x="445" y="25" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">Balanced Subtree (T₁ &lt; x &lt; T₂ &lt; y &lt; T₃)</text>
+                <line x1="445" y1="60" x2="385" y2="120" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="445" y1="60" x2="505" y2="120" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="505" y1="120" x2="465" y2="185" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="505" y1="120" x2="545" y2="185" stroke="var(--svg-edge)" stroke-width="3" />
+                <circle cx="445" cy="60" r="22" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="445" y="65" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">x</text>
+                <circle cx="505" cy="120" r="22" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="505" y="125" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">y</text>
+                <polygon points="385,110 360,160 410,160" fill="var(--bg-tertiary)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="385" y="150" text-anchor="middle" fill="var(--svg-text)" font-size="12">T₁</text>
+                <polygon points="465,175 440,225 490,225" fill="var(--bg-tertiary)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="465" y="215" text-anchor="middle" fill="var(--svg-text)" font-size="12">T₂</text>
+                <polygon points="545,175 520,225 570,225" fill="var(--bg-tertiary)" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="545" y="215" text-anchor="middle" fill="var(--svg-text)" font-size="12">T₃</text>
+              </svg>
+              <div class="diagram-caption">Figure 0.2: AVL tree rotations preserve the in-order BST key invariant <span class="math">T<sub>1</sub> &lt; x &lt; T<sub>2</sub> &lt; y &lt; T<sub>3</sub></span> while restoring balance factor <span class="math">|bf(v)| ≤ 1</span>.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>AVL Fibonacci Height Bound (<span class="math">h(leaf) = 0, h(∅) = −1</span>)</span></div>
+                <p>With <span class="math">N(0) = 1, N(1) = 2</span>, minimum nodes in an AVL tree of height <span class="math">h</span> satisfies <span class="math">N(h) = 1 + N(h−1) + N(h−2) = F<sub>h+3</sub> − 1 ≥ φ<sup>h</sup></span> (since <span class="math">1 + φ<sup>h−1</sup> + φ<sup>h−2</sup> = 1 + φ<sup>h</sup> &gt; φ<sup>h</sup></span>), proving <span class="math">h ≤ ⌊log<sub>φ</sub> n⌋ &lt; 1.4404 log<sub>2</sub> n</span>.</p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Why Floyd's Build-Heap is <span class="math">O(n)</span>, Not <span class="math">O(n log n)</span></span></div>
+                <p>At height <span class="math">h</span> from the leaves, there are at most <span class="math">⌈ n / 2<sup>h+1</sup> ⌉</span> nodes, each doing <span class="math">O(h)</span> work:</p>
+                <div class="math-block">
+                  ∑<sub>h=0</sub><sup>⌊log n⌋</sup> <span class="frac"><span class="num">n</span><span class="den">2<sup>h+1</sup></span></span> · h ≤ <span class="frac"><span class="num">n</span><span class="den">2</span></span> ∑<sub>h=1</sub><sup>∞</sup> <span class="frac"><span class="num">h</span><span class="den">2<sup>h</sup></span></span> = n = O(n)
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Students often assume building a binary heap takes O(n log n) because n insertions take O(n log n). Show how bottom-up `sift_down` exploits the fact that half the nodes are leaves (height 0) and a quarter have height 1.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: DISJOINT SET UNION (UNION-FIND) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Dynamic Connectivity</span>
+              <h2>Disjoint-Set Union (Union-Find): Rank &amp; Path Compression</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Near-constant O(α(n)) amortized time per operation</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Two Synergistic Heuristics</span></div>
+                <ul>
+                  <li><strong>Union by Rank (or Size):</strong> Attach the root of the shorter/smaller tree under the root of the taller/larger tree. Guarantees tree height <span class="math">≤ ⌊ log<sub>2</sub> n ⌋</span> because a tree of rank <span class="math">r</span> contains at least <span class="math">2<sup>r</sup></span> nodes.</li>
+                  <li><strong>Path Compression:</strong> During <code>find(x)</code>, redirect every visited node on the path directly to the root <span class="math">parent[u] ← root</span>.</li>
+                </ul>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 0.3 (Tarjan 1975 — Inverse Ackermann Bound)</span></div>
+                <p>Any sequence of <span class="math">m</span> <code>find</code> and <span class="math">n−1</span> <code>union</code> operations executes in <span class="math">O((m + n) α(n))</span> worst-case time. Under CLRS's Ackermann <span class="math">A<sub>0</sub>(j)=j+1, A<sub>k+1</sub>(j)=A<sub>k</sub><sup>(j+1)</sup>(j)</span> (<span class="math">A<sub>3</sub>(1)=2047</span>, <span class="math">A<sub>4</sub>(1) &gt; 2 ↑↑ 2048 ≫ 2<sup>65536</sup></span>), <span class="math">α(n) ≤ 4</span> for all <span class="math">n ≤ A<sub>4</sub>(1)</span>.</p>
+              </div>
+            </div>
+            <pre class="code-block"><code class="language-python">class DisjointSetUnion:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x: int) -> int:
+        # Path compression flattens the tree
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+
+    def union(self, x: int, y: int) -> bool:
+        rx, ry = self.find(x), self.find(y)
+        if rx == ry:
+            return False
+        # Union by rank keeps height &lt;= log2(n)
+        if self.rank[rx] &lt; self.rank[ry]:
+            rx, ry = ry, rx
+        self.parent[ry] = rx
+        if self.rank[rx] == self.rank[ry]:
+            self.rank[rx] += 1
+        return True</code></pre>
+          </div>
+          <aside class="notes">
+            Union-Find is the backbone of Kruskal's MST algorithm (Lecture 02) and randomized contraction tracking (Lecture 09). Note that by Fredman &amp; Saks (1989), Ω(α(n)) is also a cell-probe lower bound!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: GRAPH TRAVERSALS BFS & DFS SVG -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Graph Exploration Invariants</span>
+              <h2>BFS Shortest-Path Layers &amp; DFS Edge Classification</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Linear O(V + E) graph structural decomposition</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 265" role="img" aria-label="DFS Edge Classification and Parenthesis Theorem">
+                <!-- Nodes -->
+                <circle cx="110" cy="60" r="24" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="110" y="57" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">u</text>
+                <text x="110" y="73" text-anchor="middle" fill="var(--text-muted)" font-size="10">[1, 8]</text>
+
+                <circle cx="240" cy="60" r="24" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="240" y="57" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v</text>
+                <text x="240" y="73" text-anchor="middle" fill="var(--text-muted)" font-size="10">[2, 7]</text>
+
+                <circle cx="240" cy="195" r="24" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="240" y="192" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">w</text>
+                <text x="240" y="208" text-anchor="middle" fill="var(--text-muted)" font-size="10">[3, 6]</text>
+
+                <circle cx="110" cy="195" r="24" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="110" y="192" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">x</text>
+                <text x="110" y="208" text-anchor="middle" fill="var(--text-muted)" font-size="10">[4, 5]</text>
+
+                <rect x="395" y="105" width="70" height="40" rx="12" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="430" y="122" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">z</text>
+                <text x="430" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="10">[9, 10]</text>
+
+                <!-- Tree Edges (Solid Teal) -->
+                <line x1="134" y1="60" x2="216" y2="60" stroke="var(--accent-teal)" stroke-width="3.5" />
+                <text x="175" y="48" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">Tree</text>
+                <line x1="240" y1="84" x2="240" y2="171" stroke="var(--accent-teal)" stroke-width="3.5" />
+                <text x="262" y="130" fill="var(--accent-teal)" font-size="11" font-weight="bold">Tree</text>
+                <line x1="216" y1="195" x2="134" y2="195" stroke="var(--accent-teal)" stroke-width="3.5" />
+                <text x="175" y="215" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">Tree</text>
+
+                <!-- Back Edge x -> u (Rose Dashed) -->
+                <line x1="110" y1="171" x2="110" y2="84" stroke="var(--accent-rose)" stroke-width="3" stroke-dasharray="5,4" />
+                <text x="68" y="130" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">Back (Cycle!)</text>
+
+                <!-- Forward Edge u -> w (Blue Dashed) -->
+                <line x1="128" y1="78" x2="222" y2="177" stroke="var(--accent-primary)" stroke-width="2.5" stroke-dasharray="4,4" />
+                <text x="195" y="118" fill="var(--accent-primary)" font-size="11" font-weight="bold">Forward</text>
+
+                <!-- Cross Edge z -> v (Amber Dashed) -->
+                <line x1="408" y1="115" x2="263" y2="68" stroke="var(--accent-amber)" stroke-width="2.5" stroke-dasharray="4,4" />
+                <text x="350" y="80" fill="var(--accent-amber)" font-size="11" font-weight="bold">Cross</text>
+              </svg>
+              <div class="diagram-caption">Figure 0.3: DFS discovery/finish intervals <span class="math">[d[u], f[u]]</span> satisfy the Parenthesis Theorem and classify all directed edges.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Cycle Detection &amp; Back Edges</span></div>
+                <p>A directed graph <span class="math">G</span> is a <strong>DAG</strong> (Directed Acyclic Graph) if and only if a Depth-First Search of <span class="math">G</span> yields <strong>no back edges</strong> <span class="math">(u, v)</span> where <span class="math">d[v] &lt; d[u] &lt; f[u] &lt; f[v]</span>.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>BFS Queue Two-Level Invariant</span></div>
+                <p>At any moment during BFS, the queue <span class="math">Q = ⟨ v<sub>1</sub>, …, v<sub>r</sub> ⟩</span> contains vertices of at most two consecutive distances, with <span class="math">d[v<sub>r</sub>] ≤ d[v<sub>1</sub>] + 1</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Remind students that in an undirected graph, only Tree edges and Back edges can exist during DFS (Forward and Cross edges are impossible because any edge to an already-visited vertex is traversed immediately).
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: TOPOLOGICAL SORT & SCCS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Directed Graph Decomposition</span>
+              <h2>Topological Ordering &amp; Strongly Connected Components (SCCs)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every directed graph is a DAG of its Strongly Connected Components</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card stack">
+              <h3>Topological Sort of a DAG</h3>
+              <p>A linear ordering of vertices such that every directed edge <span class="math">(u, v) ∈ E</span> goes forward (<span class="math">ord(u) &lt; ord(v)</span>).</p>
+              <ul>
+                <li><strong>DFS Reverse Finish Order:</strong> Ordering vertices by decreasing finish time <span class="math">f[u]</span> is valid because for every edge <span class="math">(u, v)</span> in a DAG, <span class="math">f[u] &gt; f[v]</span>.</li>
+                <li><strong>Kahn's In-Degree Peeling:</strong> Repeatedly extract vertices with <span class="math">in-deg(u) = 0</span>. If fewer than <span class="math">|V|</span> vertices are extracted, a directed cycle exists!</li>
+              </ul>
+            </div>
+            <div class="card stack">
+              <h3>Kosaraju-Sharir &amp; Tarjan SCCs in <span class="math">O(V + E)</span></h3>
+              <p>Vertices <span class="math">u, v</span> lie in the same SCC iff <span class="math">u ⇝ v</span> and <span class="math">v ⇝ u</span>. Contracting each SCC <span class="math">C<sub>i</sub></span> into a supernode yields the acyclic <strong>condensation DAG</strong> <span class="math">G<sup>SCC</sup></span>.</p>
+              <div class="theorem-box">
+                <div class="box-title"><span>Component Finish-Time Lemma</span></div>
+                <p>If <span class="math">C → C'</span> is an edge in <span class="math">G<sup>SCC</sup></span>, then <span class="math">max<sub>u ∈ C</sub> f[u] &gt; max<sub>v ∈ C'</sub> f[v]</span>. Thus the highest-<span class="math">f</span> vertex in <span class="math">G</span> is a sink in the reversed graph <span class="math">G<sup>R</sup></span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Topological ordering of DAGs is the foundation of Dynamic Programming (Lecture 04), while Tarjan/Kosaraju SCC decomposition solves 2-SAT in linear time (Lecture 07).
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: DIJKSTRA & MST VISUAL TOUR -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Weighted Graph Primitives</span>
+              <h2>Dijkstra's Shortest Paths &amp; Why Negative Edges Break It</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Non-negative weights allow greedy permanent settling; negative weights require DP</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Dijkstra's Settled-Set Invariant (<span class="math">w(e) ≥ 0</span>)</span></div>
+                <p>When vertex <span class="math">u ∉ S</span> with minimum <span class="math">d[u]</span> is extracted and added to <span class="math">S</span>, <span class="math">d[u] = δ(s, u)</span>: along any true shortest path crossing from <span class="math">x ∈ S</span> to <span class="math">y ∉ S</span>, relaxing <span class="math">(x, y)</span> when <span class="math">x</span> settled ensured <span class="math">d[y] ≤ d[x] + w(x, y) = δ(s, y)</span>. By <span class="math">w ≥ 0</span>, <span class="math">δ(s, y) ≤ δ(s, u)</span>, and min-heap choice gives <span class="math">d[u] ≤ d[y]</span>, forcing <span class="math">d[u] = δ(s, u)</span> (broken if <span class="math">w &lt; 0</span>, e.g. <span class="math">s→a(5), s→b(2), a→b(−4)</span>).</p>
+              </div>
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Graph Problem</th>
+                      <th>Algorithm</th>
+                      <th>Constraint</th>
+                      <th>Time Complexity</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Unweighted SSSP</td>
+                      <td>Breadth-First Search</td>
+                      <td>Unit weights</td>
+                      <td><span class="math">O(V + E)</span></td>
+                    </tr>
+                    <tr>
+                      <td>DAG SSSP</td>
+                      <td>Topological Relaxation</td>
+                      <td>Acyclic (any <span class="math">w ∈ ℝ</span>)</td>
+                      <td><span class="math">O(V + E)</span></td>
+                    </tr>
+                    <tr>
+                      <td>Non-Negative SSSP</td>
+                      <td>Dijkstra (Binary / Fib Heap)</td>
+                      <td><span class="math">w(e) ≥ 0</span></td>
+                      <td><span class="math">O((V+E)log V)</span> / <span class="math">O(E + Vlog V)</span></td>
+                    </tr>
+                    <tr>
+                      <td>Minimum Spanning Tree</td>
+                      <td>Kruskal (DSU) / Prim (Heap)</td>
+                      <td>Undirected connected</td>
+                      <td><span class="math">O(E log V)</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="counterexample-box stack">
+              <div class="box-title"><span>Counterexample: Negative Edge Failure</span></div>
+              <svg viewBox="0 0 320 190" role="img" aria-label="Dijkstra Negative Edge Counterexample">
+                <line x1="60" y1="95" x2="170" y2="40" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="60" y1="95" x2="170" y2="150" stroke="var(--accent-teal)" stroke-width="3.5" />
+                <line x1="170" y1="40" x2="170" y2="150" stroke="var(--accent-rose)" stroke-width="3.5" />
+                <circle cx="60" cy="95" r="22" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="60" y="100" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">s</text>
+                <circle cx="170" cy="40" r="22" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="3" />
+                <text x="170" y="45" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">u</text>
+                <circle cx="170" cy="150" r="22" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="170" y="155" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v</text>
+                <text x="105" y="55" fill="var(--svg-text)" font-weight="bold">+5</text>
+                <text x="105" y="142" fill="var(--accent-teal)" font-weight="bold">+3 (settled first!)</text>
+                <text x="225" y="100" fill="var(--accent-rose)" font-weight="bold">−4 (missed!)</text>
+              </svg>
+              <p>Dijkstra settles <span class="math">v</span> first with <span class="math">d[v] = 3</span>, missing the true shortest path <span class="math">s → u → v</span> of weight <span class="math">5 + (-4) = 1</span>.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Note that adding a uniform positive offset +C to all edges to make them non-negative ALSO fails because paths with more edges get penalized by a larger multiple of C!
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE QUIZ -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Self-Assessment &amp; Review</span>
+              <h2>Concept Check: Foundations &amp; Data Structures</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your mastery before entering Core TDA</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                1. Suppose a dynamic array starts with capacity <span class="math">C<sub>0</sub> = 1</span> and grows by <strong>adding a fixed constant</strong> <span class="math">+10</span> whenever it becomes full (instead of doubling). What is the amortized cost per insertion over <span class="math">n</span> insertions?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Constant amortized cost O(1) requires geometric growth (e.g., multiplying by 1.5 or 2) so that copy costs form a geometric series.">
+                  <strong>A.</strong> <span class="math">Θ(1)</span> amortized time, just with a larger constant factor.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Reallocations occur at 10, 20, 30, ..., n, costing ∑ₖ₌₁^(n/10) 10k = Θ(n²) total work, which divides by n to Θ(n) amortized cost per insertion.">
+                  <strong>B.</strong> <span class="math">Θ(n)</span> amortized time per insertion because total copy work is an arithmetic series <span class="math">Θ(n<sup>2</sup>)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="There are n/10 resizes, not log n resizes.">
+                  <strong>C.</strong> <span class="math">Θ(log n)</span> amortized time per insertion.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Total cost over n operations is Θ(n²), so per-operation amortized cost is Θ(n²)/n = Θ(n).">
+                  <strong>D.</strong> <span class="math">Θ(n<sup>2</sup>)</span> amortized time per insertion.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                2. A directed graph <span class="math">G = (V, E)</span> has a single negative edge weight <span class="math">w(e) = -5</span> and no negative cycles. Why does shifting every edge weight by <span class="math">w'(e) = w(e) + 5 ≥ 0</span> and running Dijkstra fail to find true shortest paths?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A path with k edges gets +5k added to its total weight. A 3-edge path is penalized by +15 while a 1-edge path is penalized by +5, changing which path is shortest!">
+                  <strong>A.</strong> Shifting adds <span class="math">+5k</span> to a <span class="math">k</span>-edge path, unfairly penalizing paths with more edges and altering the optimal path ordering.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Adding +5 to all edges cannot create negative cycles if all resulting weights are >= 0.">
+                  <strong>B.</strong> Because shifting edge weights creates new negative-weight cycles.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Dijkstra handles zero-weight edges without issue.">
+                  <strong>C.</strong> Because Dijkstra's algorithm cannot handle zero-weight edges <span class="math">w'(e) = 0</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Actually, Johnson's potential reweighting w'(u,v) = w(u,v) + h(u) - h(v) DOES preserve shortest paths because internal vertex potentials telescope!">
+                  <strong>D.</strong> No reweighting scheme can ever preserve shortest paths.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out option D in Question 2: while uniform edge shifting fails, Johnson's potential reweighting `w'(u,v) = w(u,v) + h(u) - h(v)` telescopes along any s-t path to `w(P) + h(s) - h(t)`, preserving shortest paths!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

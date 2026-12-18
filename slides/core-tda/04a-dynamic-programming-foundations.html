@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 04a: Dynamic Programming Foundations — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 04a</span>
+        <span class="deck-title-bar">04a · Dynamic Programming Foundations: Substructure, Memoization &amp; Sequences</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & FOUNDATIONS
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Dynamic Programming Foundations</h1>
+          <p class="lecture-subtitle">
+            From exponential recursive call trees to polynomial tabular execution: Bellman's principle of optimality, memoization, 0/1 Knapsack grids, and sequence alignments.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How do overlapping subproblems and optimal substructure collapse <span class="math">2<sup>n</sup></span> search trees into <span class="math">O(n · W)</span> tables?</p>
+            </div>
+            <div class="meta-card">
+              <h4>The Two Invariants</h4>
+              <p>1. Optimal Substructure · 2. Overlapping Subproblems (DAG of dependencies)</p>
+            </div>
+            <div class="meta-card">
+              <h4>Canonical Problems</h4>
+              <p>Fibonacci, Weighted Intervals, 0/1 Knapsack, LCS, Matrix Chain</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 04a. Dynamic Programming is one of the most powerful paradigms in computer science. Where Divide-and-Conquer partitions into disjoint subproblems, DP handles heavily overlapping subproblems by caching results in memory.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: WHY NAIVE RECURSION EXPLODES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">The Overlapping Subproblem Dilemma</span>
+              <h2>Why Naive Recursion Explodes: The Redundant Call Tree</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Without caching, identical subproblems are solved exponentially many times</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="Recursive Call Tree for Fibonacci showing redundant computations">
+                <!-- Color-coded Tree: Nord palette -->
+                <!-- Root: Fib(5) -->
+                <circle cx="310" cy="30" r="22" fill="#0f172a" stroke="#6366f1" stroke-width="2.5" />
+                <text x="310" y="34" fill="#f0f4fc" font-size="11" font-weight="bold" text-anchor="middle">F(5)</text>
+
+                <!-- Level 1 -->
+                <line x1="298" y1="42" x2="190" y2="85" stroke="#7e92b5" stroke-width="2" />
+                <circle cx="190" cy="95" r="22" fill="#0f172a" stroke="#06b6d4" stroke-width="2.5" />
+                <text x="190" y="99" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">F(4)</text>
+
+                <line x1="322" y1="42" x2="430" y2="85" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="3,3" />
+                <circle cx="430" cy="95" r="22" fill="rgba(244, 63, 94, 0.2)" stroke="#f43f5e" stroke-width="2.5" />
+                <text x="430" y="99" fill="#f43f5e" font-size="11" font-weight="bold" text-anchor="middle">F(3)</text>
+                <text x="495" y="99" fill="#f43f5e" font-size="9">DUPLICATE [X]</text>
+
+                <!-- Level 2 from F(4) -->
+                <line x1="178" y1="107" x2="110" y2="155" stroke="#7e92b5" stroke-width="2" />
+                <circle cx="110" cy="165" r="22" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="110" y="169" fill="#06b6d4" font-size="10" font-weight="bold" text-anchor="middle">F(3)</text>
+
+                <line x1="202" y1="107" x2="260" y2="155" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3,3" />
+                <circle cx="260" cy="165" r="22" fill="rgba(244, 63, 94, 0.2)" stroke="#f43f5e" stroke-width="2" />
+                <text x="260" y="169" fill="#f43f5e" font-size="10" font-weight="bold" text-anchor="middle">F(2)</text>
+                <text x="260" y="190" fill="#f43f5e" font-size="8" text-anchor="middle">DUPLICATE [X]</text>
+
+                <!-- Level 2 from right F(3) -->
+                <line x1="418" y1="107" x2="370" y2="155" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="3,3" />
+                <circle cx="370" cy="165" r="19" fill="rgba(244, 63, 94, 0.2)" stroke="#f43f5e" stroke-width="1.8" />
+                <text x="370" y="169" fill="#f43f5e" font-size="9" text-anchor="middle">F(2)</text>
+
+                <line x1="442" y1="107" x2="490" y2="155" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="3,3" />
+                <circle cx="490" cy="165" r="19" fill="rgba(244, 63, 94, 0.2)" stroke="#f43f5e" stroke-width="1.8" />
+                <text x="490" y="169" fill="#f43f5e" font-size="9" text-anchor="middle">F(1)</text>
+
+                <!-- Level 3 from left F(3) -->
+                <line x1="98" y1="177" x2="60" y2="225" stroke="#7e92b5" stroke-width="2" />
+                <circle cx="60" cy="235" r="19" fill="#0f172a" stroke="#06b6d4" stroke-width="2" />
+                <text x="60" y="239" fill="#06b6d4" font-size="9" text-anchor="middle">F(2)</text>
+
+                <line x1="122" y1="177" x2="160" y2="225" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="3,3" />
+                <circle cx="160" cy="235" r="19" fill="rgba(244, 63, 94, 0.2)" stroke="#f43f5e" stroke-width="1.8" />
+                <text x="160" y="239" fill="#f43f5e" font-size="9" text-anchor="middle">F(1)</text>
+
+                <!-- Level 4 from F(2) -->
+                <line x1="50" y1="247" x2="30" y2="280" stroke="#10b981" stroke-width="2" />
+                <circle cx="30" cy="290" r="17" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="2" />
+                <text x="30" y="294" fill="#10b981" font-size="8" text-anchor="middle">F(1)</text>
+
+                <line x1="70" y1="247" x2="90" y2="280" stroke="#10b981" stroke-width="2" />
+                <circle cx="90" cy="290" r="17" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="2" />
+                <text x="90" y="294" fill="#10b981" font-size="8" text-anchor="middle">F(0)</text>
+
+                <!-- Linear Memo Table on Right/Bottom -->
+                <rect x="230" y="245" width="360" height="48" rx="6" fill="#131b33" stroke="#10b981" stroke-width="2" />
+                <text x="410" y="263" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">DP Memo Table: Exact O(n) Storage</text>
+                <text x="410" y="280" fill="#b8c7e0" font-size="9" text-anchor="middle">[F(0)=0 | F(1)=1 | F(2)=1 | F(3)=2 | F(4)=3 | F(5)=5]</text>
+              </svg>
+              <div class="diagram-caption">
+                The call tree for naive Fibonacci: dashed red subtrees are redundant duplicates. Notice <span class="math">F(3)</span> is solved 2 times, <span class="math">F(2)</span> is solved 3 times. Total calls scale as <span class="math">Φ<sup>n</sup> ≈ 1.618<sup>n</sup></span>.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Recurrence vs. Reality</span></div>
+                <p>Naive tree evaluation satisfies:</p>
+                <div class="math-block">
+                  <span class="math">T(n) = T(n-1) + T(n-2) + O(1) ⇒ Θ(Φ<sup>n</sup>)</span>
+                </div>
+                <p>Yet there are only <strong><span class="math">n + 1</span> distinct subproblems</strong>!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>The DP Contract</span></div>
+                <p>Solve each unique subproblem <strong>exactly once</strong>, store its solution in a table, and look it up in <span class="math">O(1)</span> time on subsequent encounters.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that the issue is not recursion itself, but the lack of memory. The recursion tree branches exponentially, but the number of distinct node labels is strictly linear. DP bridges this gap by caching.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: BELLMAN'S PRINCIPLE OF OPTIMALITY
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mathematical Foundations</span>
+              <h2>Bellman's Principle of Optimality (1957)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">An optimal policy has the property that whatever the initial state, remaining decisions are optimal</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Richard Bellman's Principle</span></div>
+                <p><em>"An optimal policy has the property that whatever the initial state and initial decision are, the remaining decisions must constitute an optimal policy with regard to the state resulting from the first decision."</em></p>
+                <div class="math-block">
+                  <span class="math">OPT(s) = min<sub>a ∈ A(s)</sub> { c(s, a) + OPT(next(s, a)) }</span>
+                </div>
+                <p>If a global solution is optimal, each of its constituent sub-paths must also be locally optimal.</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>When Optimal Substructure Fails</span></div>
+                <p>Longest Simple Path in general graphs does <strong>not</strong> exhibit optimal substructure: combining the longest simple paths from <span class="math">u</span> to <span class="math">w</span> and <span class="math">w</span> to <span class="math">v</span> can create a cycle, violating simplicity!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>The Four Steps of Dynamic Programming</span></div>
+                <ol class="clean-list">
+                  <li class="fragment"><strong>1. Characterize Structure:</strong> Identify what constitutes a subproblem and define the state variables cleanly.</li>
+                  <li class="fragment"><strong>2. Recursive Formulation:</strong> Express the value of an optimal solution recursively in terms of optimal values of smaller subproblems.</li>
+                  <li class="fragment"><strong>3. Compute Bottom-Up / Memoize:</strong> Determine the topological order of subproblem dependencies and evaluate iteratively.</li>
+                  <li class="fragment"><strong>4. Reconstruct Solution:</strong> Trace back through the table to construct the optimal choices, not merely the optimal score.</li>
+                </ol>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>State Space Dimension</span></div>
+                <p>The time complexity of DP is always: <span class="math">(Number of Subproblems) × (Choices per Subproblem)</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the four steps. Students often jump directly to writing a 2D array without defining what the state (i, j) actually means in plain English. Forcing step 1 (precise state definition) prevents 95% of DP bugs.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: MEMOIZATION VS TABULATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Implementation Paradigms</span>
+              <h2>Top-Down Memoization vs. Bottom-Up Tabulation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Memoization explores on demand; Tabulation evaluates in topological order with zero call overhead</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Top-Down Memoization</th>
+                    <th>Bottom-Up Tabulation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Execution Flow</strong></td>
+                    <td>Recursive, on-demand traversal of state space</td>
+                    <td class="cell-optimal">Iterative loops filling a structured table</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Subproblem Evaluation</strong></td>
+                    <td class="cell-optimal">Only evaluates subproblems that are reachable from root</td>
+                    <td>Evaluates all subproblems in the rectangular grid</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Overhead</strong></td>
+                    <td>Call-stack frames, dictionary/hash lookups, recursion limits</td>
+                    <td class="cell-optimal">Cache-friendly contiguous arrays, tight inner loops</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Space Optimization</strong></td>
+                    <td>Requires storing full recursion depth and visited map</td>
+                    <td class="cell-optimal">Easily compressible via rolling arrays (e.g., from <span class="math">O(nW)</span> to <span class="math">O(W)</span>)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cognitive Load</strong></td>
+                    <td class="cell-optimal">Directly mirrors mathematical recurrence formula</td>
+                    <td>Requires figuring out the correct topological ordering of loops</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Memoization Pattern in Python</span></div>
+                <p>Wrap the recursive function with a cache decorator: <code>@functools.lru_cache(maxsize=None)</code> or maintain an explicit <code>memo = {}</code> dictionary.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>When Tabulation Wins Hands Down</span></div>
+                <p>When the subproblem graph is dense (all subproblems are needed), tabulation is 5x to 20x faster in practice due to CPU branch prediction and linear memory access patterns.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain when to use which: if only 5% of all potential states are reachable (e.g. sparse subset sums), Top-Down memoization wins because it skips unreachable cells. If almost all states are reachable, Bottom-Up tabulation wins because of cache locality and rolling space buffers.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: WEIGHTED INTERVAL SCHEDULING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Case Study 1</span>
+              <h2>Weighted Interval Scheduling &amp; Predecessor <span class="math">p(j)</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">When greedy finish-time sorting fails, binary-search predecessor links save the day</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Problem Formulation</span></div>
+                <p>Given <span class="math">n</span> intervals with start <span class="math">s<sub>i</sub></span>, finish <span class="math">f<sub>i</sub></span>, and weight <span class="math">v<sub>i</sub> > 0</span>. Find a mutually compatible subset of maximum total weight.</p>
+                <p>Sort intervals by finish time: <span class="math">f<sub>1</sub> ≤ f<sub>2</sub> ≤ ·s ≤ f<sub>n</sub></span>.</p>
+                <p><strong>Definition:</strong> Let <span class="math">p(j)</span> be the largest index <span class="math">i < j</span> such that interval <span class="math">i</span> is compatible with <span class="math">j</span> (<span class="math">f<sub>i</sub> ≤ s<sub>j</sub></span>). If no such interval exists, <span class="math">p(j) = 0</span>.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Binary Search for <span class="math">p(j)</span></span></div>
+                <p>Because intervals are sorted by finish times, <span class="math">p(j)</span> can be found in <span class="math">O(log n)</span> using binary search. All <span class="math">p(1..n)</span> computed in <span class="math">O(n log n)</span>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Bellman Recurrence</span></div>
+                <p>For interval <span class="math">j</span>, an optimal solution either includes <span class="math">j</span> or excludes <span class="math">j</span>:</p>
+                <div class="math-block">
+                  <span class="math">OPT(j) = max( v<sub>j</sub> + OPT(p(j)),   OPT(j-1) )</span>
+                </div>
+                <p><strong>Base Case:</strong> <span class="math">OPT(0) = 0</span>.</p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>Complexity Breakdown</span></div>
+                <ul class="clean-list">
+                  <li><strong>Sorting:</strong> <span class="math">O(n log n)</span></li>
+                  <li><strong>Predecessor Array <span class="math">p(j)</span>:</strong> <span class="math">n × O(log n) = O(n log n)</span></li>
+                  <li><strong>DP Tabulation:</strong> <span class="math">n</span> iterations of <span class="math">O(1)</span> work <span class="math">= O(n)</span></li>
+                  <li><strong>Total Runtime:</strong> <span class="math">O(n log n)</span> (dominated by sorting!)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Show how the binary choice (include interval j vs exclude interval j) perfectly partitions the solution space: if we take j, we cannot take anything between p(j)+1 and j-1. This is the cleanest example of 1D DP after sorting.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: 0/1 KNAPSACK & 2D TABLE FILL PATH
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Execution Trace</span>
+              <h2>0/1 Knapsack: The 2D DP Table Fill Path</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Each cell <span class="math">dp[i][w]</span> depends strictly on two cells from the previous row</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="2D DP Table Fill Trace for 0/1 Knapsack">
+                <!-- Grid background -->
+                <rect x="20" y="20" width="580" height="270" rx="8" fill="#0f172a" stroke="#28365e" stroke-width="1.5" />
+
+                <!-- Column Headers (w = 0 to 6) -->
+                <text x="60" y="42" fill="#7e92b5" font-size="10" text-anchor="middle">w=0</text>
+                <text x="130" y="42" fill="#7e92b5" font-size="10" text-anchor="middle">w=1</text>
+                <text x="200" y="42" fill="#7e92b5" font-size="10" text-anchor="middle">w=2</text>
+                <text x="270" y="42" fill="#7e92b5" font-size="10" text-anchor="middle">w=3</text>
+                <text x="340" y="42" fill="#7e92b5" font-size="10" text-anchor="middle">w=4</text>
+                <text x="410" y="42" fill="#7e92b5" font-size="10" text-anchor="middle">w=5</text>
+                <text x="480" y="42" fill="#7e92b5" font-size="10" text-anchor="middle">w=6</text>
+
+                <!-- Row Headers (i = 0 to 3) -->
+                <text x="35" y="75" fill="#7e92b5" font-size="10">i=0</text>
+                <text x="35" y="130" fill="#7e92b5" font-size="10">i=1 (v=3,w=2)</text>
+                <text x="35" y="185" fill="#7e92b5" font-size="10">i=2 (v=4,w=3)</text>
+                <text x="35" y="240" fill="#7e92b5" font-size="10">i=3 (v=5,w=4)</text>
+
+                <!-- Grid Cells: i=1 row -->
+                <!-- Cells row i-1 -->
+                <rect x="245" y="112" width="50" height="30" rx="4" fill="rgba(6, 182, 212, 0.15)" stroke="#06b6d4" stroke-width="1.5" />
+                <text x="270" y="131" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">dp[1][3]</text>
+
+                <rect x="455" y="112" width="50" height="30" rx="4" fill="rgba(99, 102, 241, 0.2)" stroke="#6366f1" stroke-width="1.8" />
+                <text x="480" y="131" fill="#6366f1" font-size="11" font-weight="bold" text-anchor="middle">dp[1][6]</text>
+
+                <!-- Current Cell: dp[2][6] -->
+                <rect x="455" y="167" width="50" height="30" rx="4" fill="rgba(16, 185, 129, 0.25)" stroke="#10b981" stroke-width="2.5" />
+                <text x="480" y="186" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">dp[2][6]</text>
+
+                <!-- Dependency Arrow 1: Skip item (straight down from dp[1][6]) -->
+                <line x1="480" y1="144" x2="480" y2="164" stroke="#6366f1" stroke-width="2.5" />
+                <polygon points="480,164 476,155 484,155" fill="#6366f1" />
+                <text x="515" y="156" fill="#6366f1" font-size="9">skip: dp[i-1][w]</text>
+
+                <!-- Dependency Arrow 2: Take item (diagonal from dp[1][6 - 3] = dp[1][3]) -->
+                <path d="M 295,142 Q 380,150 453,172" fill="none" stroke="#06b6d4" stroke-width="2.5" />
+                <polygon points="453,172 443,168 447,177" fill="#06b6d4" />
+                <text x="340" y="150" fill="#06b6d4" font-size="9" font-weight="bold">take: dp[i-1][w - wᵢ] + vᵢ</text>
+
+                <!-- Bottom Banner -->
+                <rect x="50" y="260" width="520" height="24" rx="4" fill="rgba(251, 191, 36, 0.12)" stroke="#f59e0b" stroke-width="1.2" />
+                <text x="310" y="276" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">
+                  Recurrence: dp[i][w] = max( dp[i-1][w],  dp[i-1][w - wᵢ] + vᵢ )
+                </text>
+              </svg>
+              <div class="diagram-caption">
+                Table fill mechanics: Cell <span class="math">dp[2][6]</span> depends only on <span class="math">dp[1][6]</span> (skip item 2) and <span class="math">dp[1][3]</span> (take item 2 with weight 3). Because transitions look only 1 row up, memory can be compressed to <span class="math">O(W)</span>!
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>State Invariant</span></div>
+                <p><span class="math">dp[i][w]</span> is the maximum value attainable using a subset of the first <span class="math">i</span> items with total weight strictly <span class="math">≤ w</span>.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>The Backtracking Path</span></div>
+                <p>To find which items were chosen, start at <span class="math">dp[n][W]</span>. If <span class="math">dp[i][w] == dp[i-1][w]</span>, item <span class="math">i</span> was skipped. Otherwise, item <span class="math">i</span> was taken: record item <span class="math">i</span> and jump to <span class="math">dp[i-1][w - w<sub>i</sub>]</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Trace the diagonal dependency arrow: notice that to compute column 6 at row 2, we need column 6 and column 3 from row 1. Because all dependencies are at columns &lt;= w, iterating backwards from W down to 0 allows updating a single 1D array in place!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: UNBOUNDED KNAPSACK & PSEUDO-POLYNOMIAL TIME
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity Foundations</span>
+              <h2>0/1 vs. Unbounded Knapsack &amp; Pseudo-Polynomial Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway"><span class="math">O(nW)</span> is polynomial in the VALUE of <span class="math">W</span>, but exponential in the BIT-LENGTH <span class="math">log W</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>0/1 vs. Unbounded Variants</span></div>
+                <p><strong>0/1 Knapsack (each item at most once):</strong></p>
+                <div class="math-block">
+                  <span class="math">dp[i][w] = max(dp[i-1][w],   dp[i-1][w - w<sub>i</sub>] + v<sub>i</sub>)</span>
+                </div>
+                <p><strong>Unbounded Knapsack (unlimited copies of each item):</strong></p>
+                <div class="math-block">
+                  <span class="math">dp[w] = max<sub>i : w<sub>i</sub> ≤ w</sub> ( dp[w - w<sub>i</sub>] + v<sub>i</sub> )</span>
+                </div>
+                <p>Notice the 0/1 transition looks at row <span class="math">i-1</span>, while Unbounded looks at the <em>same</em> item set with reduced capacity <span class="math">w - w<sub>i</sub></span>.</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Pseudo-Polynomial Reality</span></div>
+                <p>If capacity <span class="math">W = 2<sup>64</sup></span>, it takes only <strong>64 bits</strong> to write down the input. Yet <span class="math">O(nW) = O(n · 2<sup>64</sup>)</span> requires trillions of operations! The algorithm is exponential in the input size <span class="math">L = O(n log W)</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th>Polynomial Time</th>
+                      <th>Pseudo-Polynomial Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Complexity Metric</strong></td>
+                      <td><span class="math">poly(input bit-length  L)</span></td>
+                      <td><span class="math">poly(n, numeric value  W)</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Unary Encoding</strong></td>
+                      <td>Polynomial</td>
+                      <td class="cell-optimal">Polynomial</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Binary Encoding</strong></td>
+                      <td class="cell-optimal">Polynomial</td>
+                      <td><strong>Exponential</strong> <span class="math">O(n · 2<sup>b</sup>)</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Strong NP-Hardness</strong></td>
+                      <td>No (unless P=NP)</td>
+                      <td>Remains NP-hard even in unary (e.g. 3-Partition)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Weak vs. Strong NP-Hardness</span></div>
+                <p>Knapsack and Subset Sum are only <strong>weakly NP-hard</strong> because they admit pseudo-polynomial DP algorithms. Problems like TSP and Vertex Cover are <strong>strongly NP-hard</strong> and admit no pseudo-polynomial algorithms unless P=NP.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This distinction is crucial for exams: students must understand why Knapsack is NP-hard even though we just solved it in O(nW). W is a number, not the length of the string encoding W.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: LONGEST COMMON SUBSEQUENCE (LCS)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Case Study 2</span>
+              <h2>Longest Common Subsequence (LCS)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Character matches trigger diagonal moves; mismatches split into two subproblems</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Problem Definition</span></div>
+                <p>Given strings <span class="math">X = x<sub>1</sub> x<sub>2</sub> … x<sub>m</sub></span> and <span class="math">Y = y<sub>1</sub> y<sub>2</sub> … y<sub>n</sub></span>, find the length of their longest common subsequence (characters need not be contiguous).</p>
+                <p><strong>Subproblem:</strong> Let <span class="math">L(i, j)</span> be the length of LCS of prefixes <span class="math">X[1..i]</span> and <span class="math">Y[1..j]</span>.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>The LCS Recurrence</span></div>
+                <div class="math-block">
+                  <span class="math">L(i, j) = <span class="cases"> 0 & if  i=0  or  j=0  ; L(i-1, j-1) + 1 & if  x<sub>i</sub> = y<sub>j</sub>  ; max(L(i-1, j),   L(i, j-1)) & if  x<sub>i</sub> ≠ y<sub>j</sub> </span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Proof of the Match Case (<span class="math">x<sub>i</sub> = y<sub>j</sub></span>)</span></div>
+                <p>Suppose <span class="math">x<sub>i</sub> = y<sub>j</sub> = c</span>. There exists an optimal common subsequence that ends with this character <span class="math">c</span>. Stripping <span class="math">c</span> from both strings leaves an optimal common subsequence of <span class="math">X[1..i-1]</span> and <span class="math">Y[1..j-1]</span>.</p>
+                <p>Thus, no branching is needed when characters match: <strong>commit diagonally!</strong></p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Complexity</span></div>
+                <p><span class="math">m × n</span> states, each computed in <span class="math">O(1)</span> time. Total runtime: <span class="math">O(m · n)</span>. Space: <span class="math">O(m · n)</span>, compressible to <span class="math">O(min(m, n))</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the greediness inside the match case: when x<sub>i</sub> == y<sub>j</sub>, we don't need to check max(L(i-1, j), L(i, j-1)) because taking the diagonal step is provably always optimal.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: INLINE SVG: EDIT DISTANCE MATRIX TRACE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Execution Trace</span>
+              <h2>Levenshtein Edit Distance: Alignment Grid Trace</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Optimal sequence alignment corresponds to the shortest path through the edit DAG</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 310" role="img" aria-label="Edit Distance Matrix Trace from EXPONENTIAL to POLYNOMIAL">
+                <!-- Outer Card -->
+                <rect x="15" y="15" width="590" height="280" rx="8" fill="#0f172a" stroke="#28365e" stroke-width="1.5" />
+
+                <!-- Grid Table for SNOWY -> SUNNY -->
+                <!-- Column Letters: S U N N Y -->
+                <text x="75" y="45" fill="#7e92b5" font-size="11" font-weight="bold" text-anchor="middle">ε</text>
+                <text x="145" y="45" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">S</text>
+                <text x="215" y="45" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">U</text>
+                <text x="285" y="45" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">N</text>
+                <text x="355" y="45" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">N</text>
+                <text x="425" y="45" fill="#06b6d4" font-size="11" font-weight="bold" text-anchor="middle">Y</text>
+
+                <!-- Row Letters: S N O W Y -->
+                <text x="40" y="80" fill="#7e92b5" font-size="11" font-weight="bold">ε</text>
+                <text x="40" y="125" fill="#a78bfa" font-size="11" font-weight="bold">S</text>
+                <text x="40" y="170" fill="#a78bfa" font-size="11" font-weight="bold">N</text>
+                <text x="40" y="215" fill="#a78bfa" font-size="11" font-weight="bold">O</text>
+                <text x="40" y="260" fill="#a78bfa" font-size="11" font-weight="bold">W</text>
+
+                <!-- Cells (Row 0: eps) -->
+                <text x="75" y="80" fill="#b8c7e0" font-size="10" text-anchor="middle">0</text>
+                <text x="145" y="80" fill="#b8c7e0" font-size="10" text-anchor="middle">1</text>
+                <text x="215" y="80" fill="#b8c7e0" font-size="10" text-anchor="middle">2</text>
+                <text x="285" y="80" fill="#b8c7e0" font-size="10" text-anchor="middle">3</text>
+                <text x="355" y="80" fill="#b8c7e0" font-size="10" text-anchor="middle">4</text>
+                <text x="425" y="80" fill="#b8c7e0" font-size="10" text-anchor="middle">5</text>
+
+                <!-- Row 1: S -->
+                <text x="75" y="125" fill="#b8c7e0" font-size="10" text-anchor="middle">1</text>
+                <rect x="125" y="108" width="40" height="25" rx="3" fill="rgba(16, 185, 129, 0.25)" stroke="#10b981" stroke-width="2" />
+                <text x="145" y="125" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">0 ◆</text>
+                <text x="215" y="125" fill="#b8c7e0" font-size="10" text-anchor="middle">1</text>
+                <text x="285" y="125" fill="#b8c7e0" font-size="10" text-anchor="middle">2</text>
+                <text x="355" y="125" fill="#b8c7e0" font-size="10" text-anchor="middle">3</text>
+                <text x="425" y="125" fill="#b8c7e0" font-size="10" text-anchor="middle">4</text>
+
+                <!-- Winning Path Arrows -->
+                <!-- (0,0) -> (1,1): Match S=S -->
+                <line x1="85" y1="88" x2="135" y2="114" stroke="#10b981" stroke-width="2.5" />
+
+                <!-- (1,1) -> (1,2): Insert U -->
+                <rect x="195" y="108" width="40" height="25" rx="3" fill="rgba(6, 182, 212, 0.2)" stroke="#06b6d4" stroke-width="1.5" />
+                <line x1="165" y1="120" x2="195" y2="120" stroke="#06b6d4" stroke-width="2.5" />
+                <text x="180" y="105" fill="#06b6d4" font-size="8" text-anchor="middle">+U</text>
+
+                <!-- (1,2) -> (2,3): Match N=N -->
+                <rect x="265" y="153" width="40" height="25" rx="3" fill="rgba(16, 185, 129, 0.25)" stroke="#10b981" stroke-width="2" />
+                <text x="285" y="170" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">1 ◆</text>
+                <line x1="235" y1="130" x2="268" y2="155" stroke="#10b981" stroke-width="2.5" />
+
+                <!-- (2,3) -> (3,4): Replace O with N -->
+                <rect x="335" y="198" width="40" height="25" rx="3" fill="rgba(244, 63, 94, 0.2)" stroke="#f43f5e" stroke-width="2" />
+                <text x="355" y="215" fill="#f43f5e" font-size="11" font-weight="bold" text-anchor="middle">2 [X]</text>
+                <line x1="305" y1="178" x2="338" y2="202" stroke="#f43f5e" stroke-width="2.5" />
+                <text x="330" y="186" fill="#f43f5e" font-size="8">O→N</text>
+
+                <!-- Legend on right -->
+                <rect x="470" y="60" width="120" height="180" rx="6" fill="#131b33" stroke="#3d528c" stroke-width="1.2" />
+                <text x="530" y="80" fill="#f0f4fc" font-size="10" font-weight="bold" text-anchor="middle">Operation Legend</text>
+
+                <line x1="480" y1="105" x2="510" y2="105" stroke="#10b981" stroke-width="2.5" />
+                <text x="518" y="109" fill="#10b981" font-size="9">Match (Cost 0)</text>
+
+                <line x1="480" y1="135" x2="510" y2="135" stroke="#06b6d4" stroke-width="2.5" />
+                <text x="518" y="139" fill="#06b6d4" font-size="9">Insert (Cost 1)</text>
+
+                <line x1="480" y1="165" x2="510" y2="165" stroke="#f59e0b" stroke-width="2.5" />
+                <text x="518" y="169" fill="#f59e0b" font-size="9">Delete (Cost 1)</text>
+
+                <line x1="480" y1="195" x2="510" y2="195" stroke="#f43f5e" stroke-width="2.5" />
+                <text x="518" y="199" fill="#f43f5e" font-size="9">Replace (Cost 1)</text>
+              </svg>
+              <div class="diagram-caption">
+                Edit distance alignment grid. Diagonal green steps represent zero-cost matches; horizontal cyan steps represent insertions; diagonal red steps represent substitutions.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Levenshtein Recurrence</span></div>
+                <div class="math-block">
+                  <span class="math">E(i, j) = min <span class="cases"> E(i-1, j) + 1 & (delete)  ; E(i, j-1) + 1 & (insert)  ; E(i-1, j-1) + I(x<sub>i</sub> ≠ y<sub>j</sub>) & (replace/match) </span></span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>SETH Hardness Barrier</span></div>
+                <p>Backurs and Indyk (STOC 2015) proved that computing Edit Distance in <span class="math">O(n<sup>2-ε</sup>)</span> would refute the Strong Exponential Time Hypothesis (SETH)! The quadratic table is essentially optimal.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the connection to graph theory: the Levenshtein table is literally a DAG where each node (i, j) has 3 outgoing edges with costs {0, 1}. Computing edit distance is finding the shortest path from (0,0) to (m, n) in an acyclic grid!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: MATRIX CHAIN MULTIPLICATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Case Study 3</span>
+              <h2>Matrix Chain Multiplication &amp; Interval DP</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Optimal parenthesization depends on sub-chain lengths, evaluated along diagonals</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Associativity Dilemma</span></div>
+                <p>Multiplying matrix <span class="math">A<sub>p × q</sub></span> with <span class="math">B<sub>q × r</sub></span> takes <span class="math">p · q · r</span> scalar multiplications.</p>
+                <p>Consider three matrices: <span class="math">A<sub>1</sub> (10 × 100)</span>, <span class="math">A<sub>2</sub> (100 × 5)</span>, <span class="math">A<sub>3</sub> (5 × 50)</span>:</p>
+                <ul class="clean-list">
+                  <li><span class="math">((A<sub>1</sub> A<sub>2</sub>) A<sub>3</sub>)</span>: <span class="math">10 · 100 · 5 + 10 · 5 · 50 = 5,000 + 2,500 = 7,500</span> ops.</li>
+                  <li><span class="math">(A<sub>1</sub> (A<sub>2</sub> A<sub>3</sub>))</span>: <span class="math">100 · 5 · 50 + 10 · 100 · 50 = 25,000 + 50,000 = 75,000</span> ops!</li>
+                </ul>
+                <p><strong>A 10x performance difference</strong> purely from parentheses order!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Interval Subproblem State</span></div>
+                <p><span class="math">m[i, j]</span> is the minimum scalar multiplications needed to compute the chain <span class="math">A<sub>i</sub> … A<sub>j</sub></span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Interval Recurrence</span></div>
+                <p>To multiply <span class="math">A<sub>i</sub> … A<sub>j</sub></span>, the final multiplication must split the chain at some index <span class="math">k</span> where <span class="math">i ≤ k < j</span>:</p>
+                <div class="math-block">
+                  <span class="math">m[i, j] = min<sub>i ≤ k < j</sub> ( m[i, k] + m[k+1, j] + p<sub>i-1</sub> · p<sub>k</sub> · p<sub>j</sub> )</span>
+                </div>
+                <p><strong>Base Case:</strong> <span class="math">m[i, i] = 0</span> (chains of length 1 cost 0).</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Order of Evaluation: Diagonal Wavefront</span></div>
+                <p>Notice <span class="math">m[i, j]</span> depends on smaller chain lengths <span class="math">k - i + 1</span> and <span class="math">j - k</span>. Therefore, loop by chain length <span class="math">L = 2, 3, …, n</span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize why standard row-by-row iteration fails here: m[i, j] depends on m[k+1, j] which is in a row below i! The only way to ensure subproblems are solved before their parents is to iterate in order of increasing interval length j - i + 1.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: INLINE SVG: MATRIX CHAIN DIAGONAL TABLE EVALUATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Topological Order</span>
+              <h2>Matrix Chain DP: Diagonal Wavefront Order</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Loops must progress along diagonals <span class="math">L = 2, 3, …, n</span> to satisfy dependencies</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 300" role="img" aria-label="Matrix Chain Table Diagonal Wavefront Filling Order">
+                <!-- Outer Card -->
+                <rect x="20" y="20" width="580" height="265" rx="8" fill="#0f172a" stroke="#28365e" stroke-width="1.5" />
+
+                <!-- Table Header labels -->
+                <text x="90" y="45" fill="#7e92b5" font-size="10" text-anchor="middle">j = 1</text>
+                <text x="160" y="45" fill="#7e92b5" font-size="10" text-anchor="middle">j = 2</text>
+                <text x="230" y="45" fill="#7e92b5" font-size="10" text-anchor="middle">j = 3</text>
+                <text x="300" y="45" fill="#7e92b5" font-size="10" text-anchor="middle">j = 4</text>
+                <text x="370" y="45" fill="#7e92b5" font-size="10" text-anchor="middle">j = 5</text>
+
+                <!-- Row labels -->
+                <text x="45" y="80" fill="#7e92b5" font-size="10">i = 1</text>
+                <text x="45" y="130" fill="#7e92b5" font-size="10">i = 2</text>
+                <text x="45" y="180" fill="#7e92b5" font-size="10">i = 3</text>
+                <text x="45" y="230" fill="#7e92b5" font-size="10">i = 4</text>
+
+                <!-- Main Diagonal (L = 1, Base Cases = 0) -->
+                <rect x="70" y="65" width="40" height="26" rx="3" fill="rgba(100, 116, 139, 0.2)" stroke="#64748b" stroke-width="1.5" />
+                <text x="90" y="82" fill="#7e92b5" font-size="10" text-anchor="middle">0</text>
+
+                <rect x="140" y="115" width="40" height="26" rx="3" fill="rgba(100, 116, 139, 0.2)" stroke="#64748b" stroke-width="1.5" />
+                <text x="160" y="132" fill="#7e92b5" font-size="10" text-anchor="middle">0</text>
+
+                <rect x="210" y="165" width="40" height="26" rx="3" fill="rgba(100, 116, 139, 0.2)" stroke="#64748b" stroke-width="1.5" />
+                <text x="230" y="182" fill="#7e92b5" font-size="10" text-anchor="middle">0</text>
+
+                <rect x="280" y="215" width="40" height="26" rx="3" fill="rgba(100, 116, 139, 0.2)" stroke="#64748b" stroke-width="1.5" />
+                <text x="300" y="232" fill="#7e92b5" font-size="10" text-anchor="middle">0</text>
+
+                <!-- Diagonal L = 2 (Green Wave 1) -->
+                <rect x="140" y="65" width="40" height="26" rx="3" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="2" />
+                <rect x="210" y="115" width="40" height="26" rx="3" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="2" />
+                <rect x="280" y="165" width="40" height="26" rx="3" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="2" />
+
+                <!-- Diagonal L = 3 (Cyan Wave 2) -->
+                <rect x="210" y="65" width="40" height="26" rx="3" fill="rgba(6, 182, 212, 0.25)" stroke="#06b6d4" stroke-width="2" />
+                <rect x="280" y="115" width="40" height="26" rx="3" fill="rgba(6, 182, 212, 0.25)" stroke="#06b6d4" stroke-width="2" />
+
+                <!-- Target Cell m[1, 4] (Amber Goal) -->
+                <rect x="280" y="65" width="40" height="26" rx="3" fill="rgba(251, 191, 36, 0.3)" stroke="#f59e0b" stroke-width="2.5" />
+                <text x="300" y="82" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">m[1,4]</text>
+
+                <!-- Arrows showing diagonal sweep -->
+                <path d="M 120,50 L 320,250" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4,4" />
+                <text x="360" y="210" fill="#10b981" font-size="9" font-weight="bold">Wave 1: L = 2</text>
+
+                <path d="M 190,50 L 320,180" fill="none" stroke="#06b6d4" stroke-width="2" stroke-dasharray="4,4" />
+                <text x="360" y="160" fill="#06b6d4" font-size="9" font-weight="bold">Wave 2: L = 3</text>
+
+                <!-- Legend Card on Right -->
+                <rect x="420" y="60" width="165" height="180" rx="6" fill="#131b33" stroke="#3d528c" stroke-width="1.2" />
+                <text x="502" y="85" fill="#f0f4fc" font-size="10" font-weight="bold" text-anchor="middle">Wavefront Invariant</text>
+                <text x="502" y="110" fill="#b8c7e0" font-size="9" text-anchor="middle">L=1: Chains of len 1 (0 ops)</text>
+                <text x="502" y="135" fill="#10b981" font-size="9" text-anchor="middle">L=2: Pairs (A₁A₂, A₂A₃...)</text>
+                <text x="502" y="160" fill="#06b6d4" font-size="9" text-anchor="middle">L=3: Triplets (A₁..A₃...)</text>
+                <text x="502" y="185" fill="#f59e0b" font-size="9" text-anchor="middle">L=n: Full Chain A₁..Aₙ</text>
+              </svg>
+              <div class="diagram-caption">
+                Diagonal evaluation in Matrix Chain DP: Lower triangle (<span class="math">i > j</span>) is unused. The computation moves along parallel diagonals of increasing sub-chain length <span class="math">L</span>.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Total Operations</span></div>
+                <p>Number of cells is <span class="math">C(n, 2) ≈ (n<sup>2</sup> / 2)</span>. Each cell of length <span class="math">L</span> considers <span class="math">L - 1</span> possible split points <span class="math">k</span>.</p>
+                <div class="math-block">
+                  <span class="math">∑<sub>L=2</sub><sup>n</sup> (n - L + 1)(L - 1) = Θ(n<sup>3</sup>)</span>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Knuth-Yao Optimization</span></div>
+                <p>Because the split points satisfy a quadrangle inequality (monotonicity), <span class="math">k<sup>*</sup>(i, j-1) ≤ k<sup>*</sup>(i, j) ≤ k<sup>*</sup>(i+1, j)</span>, reducing time to <span class="math">Θ(n<sup>2</sup>)</span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the nested loop structure: outer loop over chain length L from 2 to n. Inner loop over start index i from 1 to n - L + 1. End index j = i + L - 1. Innermost loop over split point k from i to j - 1.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: SOLUTION RECONSTRUCTION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Completeness</span>
+              <h2>Solution Reconstruction: The Backtracking Phase</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Dynamic programming doesn't just find the optimal number; it constructs the optimal policy</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Parent Pointer Table vs. On-The-Fly Deduction</span></div>
+                <ol class="clean-list">
+                  <li class="fragment">
+                    <strong>Approach 1 (Auxiliary Pointer Table):</strong>
+                    Store a secondary table <code>parent[i][w]</code> recording which choice was made (e.g. <code>take</code> or <code>skip</code>).
+                    <ul>
+                      <li><em>Pros:</em> Simple backtracking loop.</li>
+                      <li><em>Cons:</em> Doubles memory overhead.</li>
+                    </ul>
+                  </li>
+                  <li class="fragment">
+                    <strong>Approach 2 (On-The-Fly Deduction):</strong>
+                    Do not store pointers! Compare the optimal score against candidate values:
+                    <div class="math-block">
+                      <span class="math">dp[i][w] = (?) dp[i-1][w] ⇒ skip item  i</span>
+                    </div>
+                    Takes <span class="math">O(n)</span> steps with <strong>zero extra memory</strong>!
+                  </li>
+                </ol>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Common Exam Blunder</span></div>
+                <p>Returning only the scalar number (e.g. <code>dp[n][W] = 85</code>) without writing the reconstruction loop. Real-world applications require knowing <em>which</em> items to pack or <em>where</em> to place the parentheses!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Reconstruction Trace Template (Python)</span></div>
+                <pre class="code-block"><code><span class="kw">def</span> <span class="fn">reconstruct_knapsack</span>(dp, items, W):
+    chosen = []
+    w = W
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(items), <span class="num">0</span>, -<span class="num">1</span>):
+        v_i, w_i = items[i - <span class="num">1</span>]
+        <span class="cm"># Check if item i was included</span>
+        <span class="kw">if</span> w &gt;= w_i <span class="kw">and</span> dp[i][w] == dp[i - <span class="num">1</span>][w - w_i] + v_i:
+            chosen.append(i - <span class="num">1</span>)
+            w -= w_i  <span class="cm"># Jump to prior subproblem state</span>
+    <span class="kw">return</span> chosen[::-<span class="num">1</span>]
+</code></pre>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Runtime of Reconstruction</span></div>
+                <p>Reconstructing the full solution takes strictly <span class="math">O(n)</span> steps, completely negligible compared to the <span class="math">O(nW)</span> table filling time!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that the reconstruction code runs backwards from the destination to the origin. Every decision branch in the DP recurrence corresponds to a step in the reconstruction.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON REFERENCE IMPLEMENTATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Knapsack &amp; Matrix Chain Solvers in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Compact, idiomatically typed Python implementations with solution reconstruction</span>
+          </div>
+          <div class="slide-body stack">
+            <pre class="code-block"><code><span class="kw">def</span> <span class="fn">knapsack_01</span>(values, weights, W):
+    n = len(values)
+    dp = [[<span class="num">0</span>] * (W + <span class="num">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(n + <span class="num">1</span>)]
+
+    <span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, n + <span class="num">1</span>):
+        v, w_i = values[i - <span class="num">1</span>], weights[i - <span class="num">1</span>]
+        <span class="kw">for</span> w <span class="kw">in</span> range(W + <span class="num">1</span>):
+            <span class="kw">if</span> w &gt;= w_i:
+                dp[i][w] = max(dp[i - <span class="num">1</span>][w], dp[i - <span class="num">1</span>][w - w_i] + v)
+            <span class="kw">else</span>:
+                dp[i][w] = dp[i - <span class="num">1</span>][w]
+
+    <span class="cm"># Reconstruct chosen item indices</span>
+    chosen, cur_w = [], W
+    <span class="kw">for</span> i <span class="kw">in</span> range(n, <span class="num">0</span>, -<span class="num">1</span>):
+        <span class="kw">if</span> dp[i][cur_w] != dp[i - <span class="num">1</span>][cur_w]:
+            chosen.append(i - <span class="num">1</span>)
+            cur_w -= weights[i - <span class="num">1</span>]
+    <span class="kw">return</span> dp[n][W], chosen[::-<span class="num">1</span>]
+
+<span class="kw">def</span> <span class="fn">matrix_chain_order</span>(p):
+    n = len(p) - <span class="num">1</span>
+    m = [[<span class="num">0</span>] * (n + <span class="num">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(n + <span class="num">1</span>)]
+    <span class="kw">for</span> L <span class="kw">in</span> range(<span class="num">2</span>, n + <span class="num">1</span>):                     <span class="cm"># Diagonal wavefront</span>
+        <span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, n - L + <span class="num">2</span>):
+            j = i + L - <span class="num">1</span>
+            m[i][j] = min(m[i][k] + m[k + <span class="num">1</span>][j] + p[i - <span class="num">1</span>] * p[k] * p[j] <span class="kw">for</span> k <span class="kw">in</span> range(i, j))
+    <span class="kw">return</span> m[<span class="num">1</span>][n]
+</code></pre>
+            <div class="insight-box">
+              <div class="box-title"><span>Verification Note</span></div>
+              <p>Both functions execute in strictly polynomial / pseudo-polynomial time: <code>knapsack_01</code> in <span class="math">O(nW)</span> and <code>matrix_chain_order</code> in <span class="math">O(n<sup>3</sup>)</span>, returning certified exact optimal solutions.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how concise and readable both algorithms are when the state definitions are clear. Matrix chain's min generator expression neatly evaluates all k split points in a single line.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Dynamic Programming Foundations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your mastery of recurrence relations, topological orders, and complexity classes</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> An engineer proposes solving 0/1 Knapsack with capacity <span class="math">W = 10<sup>15</sup></span> and <span class="math">n = 50</span> items using standard bottom-up dynamic programming. Why will this approach fail catastrophically?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="50 items is very small; recursion depth or loop iteration count for n=50 is negligible.">
+                  <strong>A.</strong> Because <span class="math">n = 50</span> items causes the call stack to overflow.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! 0/1 Knapsack DP requires O(nW) operations and memory. When W = 10¹⁵, the table has 50 * 10¹⁵ cells, requiring petabytes of RAM and billions of seconds. Knapsack DP is pseudo-polynomial, not polynomial in the bit-length of W!">
+                  <strong>B.</strong> The table size is <span class="math">O(n · W) = 50 × 10<sup>15</sup></span> cells, requiring petabytes of RAM and millions of years.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Knapsack DP is exact and provably always achieves the global optimum.">
+                  <strong>C.</strong> Dynamic programming only produces an approximate solution, not the exact optimum.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Total Unimodularity applies to network flows and bipartite matching, not Knapsack.">
+                  <strong>D.</strong> Because the constraint matrix of Knapsack is not Totally Unimodular.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In Matrix Chain Multiplication, why can't we fill the table using standard row-by-row loops (<code>for i in 1..n: for j in 1..n</code>)?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Row-by-row loops are syntactically valid in Python, but they violate data dependencies.">
+                  <strong>A.</strong> Because nested loops in Python run in <span class="math">O(n<sup>4</sup>)</span> time.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Computing m[i, j] requires m[k+1, j], which belongs to row k+1 > i. A row-by-row sweep would attempt to access uncomputed cells below row i. Iterating by chain length L = j - i + 1 guarantees all sub-chain dependencies are resolved first!">
+                  <strong>B.</strong> Computing <span class="math">m[i, j]</span> depends on <span class="math">m[k+1, j]</span>, which lies in row <span class="math">k+1 > i</span>; row-by-row iteration attempts to read uncomputed cells from future rows.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix chain is solvable in O(n³) or O(n²); it does not require 2ⁿ space.">
+                  <strong>C.</strong> Because Matrix Chain Multiplication requires exponential memory.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Matrix multiplication is strictly associative, which is the exact property that makes DP valid! failure of commutativity has no bearing on parenthesization.">
+                  <strong>D.</strong> Because matrix multiplication is non-commutative.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 04a: we have mastered the foundations of 1D and 2D DP. In Lecture 04b, we explore advanced DP on general DAGs, tree decompositions, bitmasks for TSP, and the stratified triangular pyramid digraph!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

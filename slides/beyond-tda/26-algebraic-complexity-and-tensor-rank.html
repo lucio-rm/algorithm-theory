@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 26: Algebraic Complexity &amp; Tensor Rank &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 26</span>
+        <span class="deck-title-bar">Algebraic Complexity &amp; Tensor Rank</span>
+      </div>
+      <div class="toolbar-controls">
+        <a class="tb-btn" href="../../index.html" id="btn-dashboard-home" title="Return to Dashboard (View A &amp; View B)" style="text-decoration:none;">&#8962; Dashboard</a>
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 26 &middot; Disciplinary Code 03.26 &middot; Algebraic Complexity Theory</span>
+          <h1>Algebraic Complexity &amp; Tensor Rank</h1>
+          <p class="lecture-subtitle">
+            From Strassen&rsquo;s rank-7 bilinear identity and Bini&rsquo;s border rank to Valiant&rsquo;s <span class="math">VP</span> vs. <span class="math">VNP</span> hierarchy, Baur&ndash;Strassen reverse-mode gradients, Schwartz&ndash;Zippel PIT derandomization, Geometric Complexity Theory obstructions, and constant-depth lower bounds (<span class="math">LST 2025</span>).
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from <code>00-math</code>, <code>01-dyc</code> (Strassen &amp; Karatsuba), <code>01-np</code> (Completeness), <code>01-rand</code> (Schwartz&ndash;Zippel), and <code>02-fine-grained</code>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[26.1] Arithmetic Circuits &amp; VP vs. VNP</h4>
+              <p>Division elimination, Baur&ndash;Strassen <span class="math">&le; 5L</span> gradients, VSBR <span class="math">O(log<sup>2</sup> n)</span> depth reduction, Berkowitz <span class="math">det<sub>n</sub></span> vs. Ryser <span class="math">perm<sub>n</sub></span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[26.2] Tensor Rank, Border Rank &amp; &omega;</h4>
+              <p>Bilinear rank <span class="math">R(T)</span>, Zariski closure border rank <span class="math">R&#818;(T)</span>, Sch&ouml;nhage&rsquo;s Asymptotic Sum Inequality, and the Laser Method (<span class="math">&omega; &lt; 2.371339</span>).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[26.3] PIT, Lower Bounds &amp; GCT</h4>
+              <p>Kabanets&ndash;Impagliazzo hardness-vs-derandomization, Shifted Partial Derivatives, GCT occurrence barriers (<span class="math">BIP 2019</span>), and <span class="math">LST 2025</span>.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 26: Algebraic Complexity &amp; Tensor Rank. This branch studies computation over formal polynomial rings F[x1,...,xn], isolating exact arithmetic gate counts and tensor decompositions from bit-level Turing encodings.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: MOTIVATION & CONCRETE PROBLEM -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Motivation &amp; Core Question</span>
+              <h2>Why Do <span class="math">det<sub>n</sub></span> and <span class="math">perm<sub>n</sub></span> Differ Only by a Sign?</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sign symmetry collapses <span class="math">n!</span> terms to <span class="math">O(n<sup>4</sup>)</span> gates for <span class="math">det<sub>n</sub></span>, while <span class="math">perm<sub>n</sub></span> is <span class="math">VNP</span>-complete</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Algebraic Twin Paradox</span></div>
+                <p>For an <span class="math">n &times; n</span> symbolic matrix <span class="math">X = (x<sub>i,j</sub>)</span> over a field <span class="math">&#x1D53D;</span> (<span class="math">char(&#x1D53D;) &ne; 2</span>):</p>
+                <div class="equation-box">
+                  det<sub>n</sub>(X) = &sum;<sub>&sigma; &isin; S<sub>n</sub></sub> sgn(&sigma;) &prod;<sub>i=1</sub><sup>n</sup> x<sub>i,&sigma;(i)</sub> &nbsp;&isin;&nbsp; <strong>VP</strong><br/>
+                  perm<sub>n</sub>(X) = &sum;<sub>&sigma; &isin; S<sub>n</sub></sub> &prod;<sub>i=1</sub><sup>n</sup> x<sub>i,&sigma;(i)</sub> &nbsp;is&nbsp; <strong>VNP-complete</strong>
+                </div>
+              </div>
+              <div class="invariant-box fragment">
+                <div class="box-title"><span>Why Algebraic Complexity Matters</span></div>
+                <ul>
+                  <li><strong>Clean Lower-Bound Laboratory:</strong> Polynomials carry rigid algebraic invariants (rank, partial derivatives, group symmetries).</li>
+                  <li><strong>Matrix Multiplication Exponent <span class="math">&omega;</span>:</strong> Governs all-pairs shortest paths, parsing, linear systems, and dynamic graph algorithms.</li>
+                  <li><strong>Hardness &hArr; Derandomization:</strong> Derandomizing Polynomial Identity Testing (PIT) directly implies super-polynomial circuit lower bounds.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 500 240" role="img" aria-label="Arithmetic circuit DAG computing determinant versus exponential expansion of permanent">
+                  <rect x="6" y="6" width="488" height="228" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="250" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">Arithmetic Circuit DAG Over &#x1D53D;[x&#x2081;, &hellip;, x&#x2099;]</text>
+                  <rect x="36" y="170" width="60" height="30" rx="6" fill="var(--bg-primary)" stroke="var(--accent-primary)" />
+                  <text x="66" y="189" text-anchor="middle" fill="var(--svg-text)" font-size="11">x&#x2081;&#x2081;</text>
+                  <rect x="120" y="170" width="60" height="30" rx="6" fill="var(--bg-primary)" stroke="var(--accent-primary)" />
+                  <text x="150" y="189" text-anchor="middle" fill="var(--svg-text)" font-size="11">x&#x2082;&#x2082;</text>
+                  <rect x="220" y="170" width="60" height="30" rx="6" fill="var(--bg-primary)" stroke="var(--accent-amber)" />
+                  <text x="250" y="189" text-anchor="middle" fill="var(--svg-text)" font-size="11">x&#x2081;&#x2082;</text>
+                  <rect x="304" y="170" width="60" height="30" rx="6" fill="var(--bg-primary)" stroke="var(--accent-amber)" />
+                  <text x="334" y="189" text-anchor="middle" fill="var(--svg-text)" font-size="11">x&#x2082;&#x2081;</text>
+                  <circle cx="108" cy="116" r="18" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <text x="108" y="121" text-anchor="middle" fill="var(--accent-emerald)" font-size="14" font-weight="bold">&times;</text>
+                  <circle cx="292" cy="116" r="18" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                  <text x="292" y="121" text-anchor="middle" fill="var(--accent-emerald)" font-size="14" font-weight="bold">&times;</text>
+                  <circle cx="200" cy="62" r="19" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="200" y="67" text-anchor="middle" fill="var(--accent-primary)" font-size="14" font-weight="bold">+</text>
+                  <line x1="66" y1="170" x2="98" y2="132" stroke="var(--text-secondary)" stroke-width="1.5" />
+                  <line x1="150" y1="170" x2="118" y2="132" stroke="var(--text-secondary)" stroke-width="1.5" />
+                  <line x1="250" y1="170" x2="282" y2="132" stroke="var(--text-secondary)" stroke-width="1.5" />
+                  <line x1="334" y1="170" x2="302" y2="132" stroke="var(--text-secondary)" stroke-width="1.5" />
+                  <line x1="122" y1="104" x2="184" y2="73" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                  <line x1="278" y1="104" x2="216" y2="73" stroke="var(--accent-rose)" stroke-width="1.6" />
+                  <text x="258" y="84" fill="var(--accent-rose)" font-size="10" font-weight="bold">&minus;1 (det) / +1 (perm)</text>
+                  <rect x="382" y="54" width="100" height="146" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                  <text x="432" y="78" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Char(&#x1D53D;) = 2</text>
+                  <text x="432" y="98" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">&minus;1 = +1</text>
+                  <text x="432" y="116" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">perm = det</text>
+                  <text x="432" y="136" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5">in VP!</text>
+                  <line x1="394" y1="148" x2="470" y2="148" stroke="var(--border-subtle)" />
+                  <text x="432" y="168" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">Char(&#x1D53D;) &ne; 2</text>
+                  <text x="432" y="186" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">VP &ne; VNP?</text>
+                </svg>
+                <p class="diagram-caption">Figure 26.1: Arithmetic circuits compute polynomials via scalar-weighted wires and <span class="math">{+, &times;}</span> gates; over <span class="math">&#x1D53D;<sub>2</sub></span>, <span class="math">perm<sub>n</sub> = det<sub>n</sub></span> collapses.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that arithmetic circuits compute formal polynomials in F[X], not just point functions. Over F<sub>2</sub>, -1 = +1 so permanent equals determinant and falls into VP.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: FORMAL DEFINITIONS & VP/VNP -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage E &middot; Formal Algebraic Classes</span>
+              <h2>Arithmetic Circuits, <span class="math">VP</span>, <span class="math">VNP</span> &amp; <span class="math">p</span>-Projections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Valiant&rsquo;s algebraic analogue of <span class="math">P</span> vs. <span class="math">NP</span> requires polynomial degree and gate count</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="definition-box">
+                <div class="box-title"><span>Formal Complexity Classes (Valiant, 1979)</span></div>
+                <ul>
+                  <li><strong>Circuit Complexity <span class="math">L(f)</span>:</strong> Minimum number of <span class="math">{+, &times;}</span> gates in a DAG computing <span class="math">f &isin; &#x1D53D;[x<sub>1</sub>, &hellip;, x<sub>n</sub>]</span>.</li>
+                  <li><strong>Class <span class="math">VP</span>:</strong> Polynomial families <span class="math">{f<sub>n</sub>}</span> with <span class="math">poly(n)</span> variables, formal degree <span class="math">deg(f<sub>n</sub>) &le; poly(n)</span>, and circuit size <span class="math">L(f<sub>n</sub>) &le; poly(n)</span>.</li>
+                  <li><strong>Class <span class="math">VNP</span>:</strong> Families expressible as <span class="math">f<sub>n</sub>(x) = &sum;<sub>e &isin; {0,1}<sup>m(n)</sup></sub> g<sub>n</sub>(x, e)</span> with <span class="math">{g<sub>n</sub>} &isin; VP</span> and <span class="math">m(n) &le; poly(n)</span>.</li>
+                  <li><strong><span class="math">p</span>-Projection (<span class="math">f &le;<sub>p</sub> g</span>):</strong> <span class="math">f<sub>n</sub>(x) = g<sub>m(n)</sub>(&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>N</sub>)</span> where each <span class="math">&alpha;<sub>j</sub> &isin; {x<sub>1</sub>, &hellip;, x<sub>n</sub>} &cup; &#x1D53D;</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box fragment">
+                <div class="box-title"><span>Strassen Division Elimination &amp; Homogenization</span></div>
+                <p>If an arithmetic circuit with divisions computes a degree-<span class="math">d</span> polynomial <span class="math">f</span> in size <span class="math">s</span> (and is well-defined at a point), power-series truncation yields a <strong>division-free</strong> circuit of size <span class="math">O(d<sup>2</sup> s)</span>.</p>
+                <p>Separating each gate into homogeneous degree layers <span class="math">0, &hellip;, d</span> multiplies size by at most <span class="math">O(d<sup>2</sup>)</span>.</p>
+              </div>
+              <div class="counterexample-box fragment">
+                <div class="box-title"><span>Why Degree Must Be Bounded in <span class="math">VP</span></span></div>
+                <p>Repeated squaring computes <span class="math">x<sup>2<sup>n</sup></sup></span> in <span class="math">n</span> multiplication gates! Bounding <span class="math">deg(f<sub>n</sub>) &le; poly(n)</span> keeps algebraic classes aligned with efficient coefficient evaluation.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Clarify why repeated squaring necessitates the polynomial degree bound in VP, and why Strassen's division elimination lets us work cleanly over {+, *} without losing polynomial size.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: BAUR-STRASSEN & VSBR DEPTH REDUCTION -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Structural Theorems</span>
+              <h2>Baur&ndash;Strassen Gradients &amp; VSBR Depth Reduction</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Reverse-mode differentiation costs <span class="math">&le; 5L</span> gates; every <span class="math">VP</span> circuit compresses to <span class="math">O(log<sup>2</sup> n)</span> depth</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 1: Baur&ndash;Strassen (1983)</span></div>
+                <p>If a circuit <span class="math">C</span> computes <span class="math">f(x<sub>1</sub>, &hellip;, x<sub>n</sub>)</span> with <span class="math">L</span> gates, then <span class="math">(f, &part;f/&part;x<sub>1</sub>, &hellip;, &part;f/&part;x<sub>n</sub>)</span> can be computed simultaneously in <strong>at most <span class="math">5L</span> gates</strong> (and <span class="math">&le; 3L</span> non-scalar multiplications).</p>
+              </div>
+              <div class="proof-box fragment">
+                <div class="box-title"><span>Reverse-Mode Proof Skeleton</span></div>
+                <ol>
+                  <li>Order internal gates topologically <span class="math">g<sub>1</sub>, &hellip;, g<sub>L</sub> = f</span>; set adjoint <span class="math">u<sub>L</sub> = 1</span>.</li>
+                  <li>Propagate backward via chain rule: <span class="math">u<sub>v</sub> = &sum;<sub>j: v &rarr; g<sub>j</sub></sub> u<sub>j</sub> &middot; (&part;g<sub>j</sub>/&part;v)</span>.</li>
+                  <li>Each <span class="math">&times;</span> gate <span class="math">g<sub>j</sub> = a &middot; b</span> adds <span class="math">2</span> mults (<span class="math">u<sub>j</sub> b, u<sub>j</sub> a</span>) and <span class="math">2</span> adds &rarr; <span class="math">&le; 4</span> new gates per gate (<span class="math">5L</span> total).</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box fragment">
+                <div class="box-title"><span>VSBR Depth Reduction (Valiant&ndash;Skyum&ndash;Berkowitz&ndash;Rackoff, 1983)</span></div>
+                <p>Any arithmetic circuit of size <span class="math">s</span> and formal degree <span class="math">d</span> can be restructured into an equivalent circuit of <strong>depth <span class="math">O(log d &middot; log s)</span></strong> and size <span class="math">poly(s, d)</span>.</p>
+                <div class="equation-box">
+                  VP = VNC<sup>2</sup> &nbsp;(depth O(log<sup>2</sup> n) poly-size circuits)
+                </div>
+              </div>
+              <div class="invariant-box fragment">
+                <div class="box-title"><span>Open Caution: <span class="math">VP</span> vs. <span class="math">VBP</span></span></div>
+                <p>VSBR produces <span class="math">O(log<sup>2</sup> n)</span>-depth circuits, <em>not</em> polynomial-size Algebraic Branching Programs (ABPs). Whether <span class="math">VP = VBP</span> remains an open structural question.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Connect Baur-Strassen directly to modern reverse-mode automatic differentiation (backpropagation) in PyTorch and JAX: the 5L gate bound explains why computing a full gradient costs a small constant multiple of one forward pass.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: BERKOWITZ DETERMINANT VS RYSER PERMANENT -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Exact Matrix Polynomials</span>
+              <h2>Berkowitz Division-Free <span class="math">det<sub>n</sub></span> vs. Ryser <span class="math">perm<sub>n</sub></span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Samuelson&ndash;Berkowitz proves <span class="math">det<sub>n</sub> &isin; VNC<sup>2</sup> &sube; VP</span>; Ryser computes <span class="math">perm<sub>n</sub></span> in <span class="math">&Theta;(n 2<sup>n</sup>)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="definition-box">
+                <div class="box-title"><span>Berkowitz&rsquo;s Toeplitz Recurrence (1984)</span></div>
+                <p>Partition <span class="math">A = [[a<sub>11</sub>, R], [C, M]]</span> where <span class="math">M</span> is <span class="math">(n&minus;1)&times;(n&minus;1)</span>. The characteristic polynomial coefficients satisfy:</p>
+                <div class="equation-box">
+                  &chi;<sub>A</sub> = T<sup>(n)</sup> &middot; T<sup>(n&minus;1)</sup> &cdots; T<sup>(1)</sup>, &nbsp; t<sub>0</sub> = 1, &nbsp; t<sub>1</sub> = &minus;a<sub>11</sub>, &nbsp; t<sub>k</sub> = &minus;R M<sup>k&minus;2</sup> C
+                </div>
+                <p><strong>Zero divisions:</strong> works over any commutative ring! Sequential cost <span class="math">O(n<sup>4</sup>)</span>; parallel binary-tree product gives depth <span class="math">O(log<sup>2</sup> n)</span> and size <span class="math">O(n<sup>5</sup> log n)</span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box fragment">
+                <div class="box-title"><span>Ryser&rsquo;s Inclusion&ndash;Exclusion Formula (1963)</span></div>
+                <div class="equation-box">
+                  perm(A) = (&minus;1)<sup>n</sup> &sum;<sub>&empty; &ne; S &sube; [n]</sub> (&minus;1)<sup>|S|</sup> &prod;<sub>i=1</sub><sup>n</sup> (&sum;<sub>j &isin; S</sub> A<sub>ij</sub>)
+                </div>
+                <p>Iterating subsets <span class="math">S</span> in Gray-code order updates row sums in <span class="math">O(n)</span> per step, reducing brute-force <span class="math">O(n &middot; n!)</span> to <span class="math">&Theta;(n 2<sup>n</sup>)</span>.</p>
+              </div>
+              <div class="invariant-box fragment">
+                <div class="box-title"><span>Valiant&rsquo;s <span class="math">VNP</span>-Completeness Reduction</span></div>
+                <p>Parse-tree summation over <span class="math">VP</span> circuits encodes into weighted DAG cycle covers; Valiant&rsquo;s 3-edge <em>iff-gadget</em> enforces consistency using <span class="math">char(&#x1D53D;) &ne; 2</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the distinction between sequential O(n<sup>4</sup>) Berkowitz evaluation (used in algebraic_complexity.py) and parallel O(log<sup>2</sup> n)-depth repeated squaring (O(n<sup>5</sup> log n) size).
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: STRASSEN RANK-7 TENSOR DECOMPOSITION -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage C &middot; Bilinear Tensor Rank</span>
+              <h2>Matrix Multiplication as a 3-Tensor &amp; Strassen&rsquo;s Rank-7 Identity</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Breaking the <span class="math">n<sup>3</sup></span> barrier via <span class="math">R(&lang;2, 2, 2&rang;) = 7 &rArr; O(n<sup>log<sub>2</sub> 7</sup>) &approx; O(n<sup>2.8074</sup>)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="definition-box">
+                <div class="box-title"><span>Matrix Multiplication Tensor <span class="math">&lang;n, m, p&rang;</span></span></div>
+                <div class="equation-box">
+                  &lang;n, m, p&rang; = &sum;<sub>i=1</sub><sup>n</sup> &sum;<sub>j=1</sub><sup>m</sup> &sum;<sub>k=1</sub><sup>p</sup> x<sub>ij</sub> &otimes; y<sub>jk</sub> &otimes; z<sub>ik</sub>
+                </div>
+                <p><strong>Tensor Rank <span class="math">R(T)</span>:</strong> Minimum <span class="math">r</span> such that <span class="math">T = &sum;<sub>&ell;=1</sub><sup>r</sup> u<sub>&ell;</sub> &otimes; v<sub>&ell;</sub> &otimes; w<sub>&ell;</sub></span>. Because Strassen&rsquo;s 7 products are bilinear without assuming commutativity, they recurse on <span class="math">(n/2) &times; (n/2)</span> blocks!</p>
+              </div>
+              <div class="invariant-box fragment">
+                <div class="box-title"><span>Winograd (1971) Optimality</span></div>
+                <p>Exact tensor rank of <span class="math">2 &times; 2</span> matrix multiplication is tightly <span class="math">R(&lang;2,2,2&rang;) = 7</span> (no exact 6-multiplication identity exists over any field).</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 510 240" role="img" aria-label="Strassen rank-7 bilinear factorization mapping A and B entries through 7 products M1 to M7 into C">
+                  <rect x="6" y="6" width="498" height="228" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" />
+                  <text x="255" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">Strassen Rank-7 Bilinear Factorization: &lang;2, 2, 2&rang; = &sum;&#x2097;=1..7 u&#x2097; &otimes; v&#x2097; &otimes; w&#x2097;</text>
+                  <rect x="20" y="46" width="110" height="168" rx="8" fill="var(--bg-primary)" stroke="var(--accent-primary)" />
+                  <text x="75" y="68" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Inputs A, B</text>
+                  <text x="75" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">A&#x2081;&#x2081;, A&#x2081;&#x2082;, A&#x2082;&#x2081;, A&#x2082;&#x2082;</text>
+                  <text x="75" y="124" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">B&#x2081;&#x2081;, B&#x2081;&#x2082;, B&#x2082;&#x2081;, B&#x2082;&#x2082;</text>
+                  <text x="75" y="160" text-anchor="middle" fill="var(--text-muted)" font-size="9">Linear combos</text>
+                  <text x="75" y="176" text-anchor="middle" fill="var(--text-muted)" font-size="9">U (4&times;7), V (4&times;7)</text>
+                  <rect x="175" y="46" width="160" height="168" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="255" y="66" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">7 Block Products</text>
+                  <text x="255" y="88" text-anchor="middle" fill="var(--svg-text)" font-size="9">M&#x2081; = (A&#x2081;&#x2081;+A&#x2082;&#x2082;)(B&#x2081;&#x2081;+B&#x2082;&#x2082;)</text>
+                  <text x="255" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="9">M&#x2082; = (A&#x2082;&#x2081;+A&#x2082;&#x2082;)B&#x2081;&#x2081;</text>
+                  <text x="255" y="124" text-anchor="middle" fill="var(--svg-text)" font-size="9">M&#x2083; = A&#x2081;&#x2081;(B&#x2081;&#x2082;&minus;B&#x2082;&#x2082;)</text>
+                  <text x="255" y="142" text-anchor="middle" fill="var(--svg-text)" font-size="9">M&#x2084; = A&#x2082;&#x2082;(B&#x2082;&#x2081;&minus;B&#x2081;&#x2081;)</text>
+                  <text x="255" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="9">M&#x2085; = (A&#x2081;&#x2081;+A&#x2081;&#x2082;)B&#x2082;&#x2082;</text>
+                  <text x="255" y="178" text-anchor="middle" fill="var(--svg-text)" font-size="9">M&#x2086;, M&#x2087; cross terms</text>
+                  <text x="255" y="200" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">7 &lt; 8 naive mults!</text>
+                  <rect x="380" y="46" width="110" height="168" rx="8" fill="var(--bg-primary)" stroke="var(--accent-purple)" />
+                  <text x="435" y="68" text-anchor="middle" fill="var(--accent-purple)" font-size="10.5" font-weight="bold">Output C = AB</text>
+                  <text x="435" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="9">C&#x2081;&#x2081; = M&#x2081;+M&#x2084;&minus;M&#x2085;+M&#x2087;</text>
+                  <text x="435" y="118" text-anchor="middle" fill="var(--svg-text)" font-size="9">C&#x2081;&#x2082; = M&#x2083;+M&#x2085;</text>
+                  <text x="435" y="140" text-anchor="middle" fill="var(--svg-text)" font-size="9">C&#x2082;&#x2081; = M&#x2082;+M&#x2084;</text>
+                  <text x="435" y="162" text-anchor="middle" fill="var(--svg-text)" font-size="9">C&#x2082;&#x2082; = M&#x2081;&minus;M&#x2082;+M&#x2083;+M&#x2086;</text>
+                  <text x="435" y="194" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">W (4&times;7) exact</text>
+                  <line x1="130" y1="130" x2="173" y2="130" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="335" y1="130" x2="378" y2="130" stroke="var(--accent-emerald)" stroke-width="2" />
+                </svg>
+                <p class="diagram-caption">Figure 26.2: Non-commutative bilinear rank-7 decomposition verified entry-by-entry in <code>algebraic_complexity.py</code>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out that Strassen's identity requires zero commutativity of A_ij and B_jk, which is why it recurses cleanly on matrix blocks and yields T(n) = 7T(n/2) + O(n<sup>2</sup>) = Theta(n<sup>log_2 7</sup>).
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: BORDER RANK & BINI'S CONSTRUCTION -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Zariski Closure &amp; Degeneration</span>
+              <h2>Border Rank <span class="math">R&#818;(T) &lt; R(T)</span> &amp; Bini&rsquo;s Rank-5 Discovery</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Allowing <span class="math">O(&varepsilon;)</span> cancellations strictly drops rank and still yields exact asymptotic <span class="math">&omega;</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Canonical Gap: The <span class="math">W</span>-State Tensor</span></div>
+                <div class="equation-box">
+                  T<sub>W</sub> = x<sub>1</sub>y<sub>1</sub>z<sub>2</sub> + x<sub>1</sub>y<sub>2</sub>z<sub>1</sub> + x<sub>2</sub>y<sub>1</sub>z<sub>1</sub><br/>
+                  R(T<sub>W</sub>) = 3, &nbsp; yet &nbsp; R&#818;(T<sub>W</sub>) = 2!
+                </div>
+                <p>Via <span class="math">T<sub>W</sub> = lim<sub>&varepsilon;&rarr;0</sub> [(x<sub>1</sub>+&varepsilon;x<sub>2</sub>)(y<sub>1</sub>+&varepsilon;y<sub>2</sub>)(z<sub>1</sub>+&varepsilon;z<sub>2</sub>) &minus; x<sub>1</sub>y<sub>1</sub>z<sub>1</sub>] / &varepsilon;</span>. Hence the set <span class="math">{T : R(T) &le; r}</span> is <strong>not Zariski-closed</strong>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box fragment">
+                <div class="box-title"><span>Bini, Capovani, Romani &amp; Lotti (1979)</span></div>
+                <p>Using only <strong>5</strong> <span class="math">&varepsilon;</span>-dependent rank-1 terms, Bini approximated partial <span class="math">2&times;2</span> multiplication (with <span class="math">a<sub>22</sub> = 0</span>) to error <span class="math">O(&varepsilon;)</span>, giving <span class="math">R&#818;(&lang;3, 2, 2&rang;) &le; 10</span> and shattering Strassen&rsquo;s 10-year bound to <span class="math">&omega; &lt; 2.7799</span>!</p>
+                <p><strong>Exact Recovery:</strong> Raising a border-rank-<span class="math">r</span> decomposition to the <span class="math">k</span>-th tensor power grows error degree only linearly (<span class="math">k h</span>), so polynomial interpolation recovers exact rank with factor <span class="math">O(kh)</span> whose <span class="math">k</span>-th root tends to <span class="math">1</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Show students how algebraic_complexity.py checks Bini's rank-5 approximation over exact Python Fractions across eps = 10^-2, 10^-4, 10^-6, verifying O(eps) linear error decay.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: SCHONHAGE & THE LASER METHOD -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Asymptotic Exponent &omega;</span>
+              <h2>Sch&ouml;nhage&rsquo;s Sum Inequality &amp; The Laser Method (<span class="math">&omega; &lt; 2.371339</span>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Packing disjoint tensors beats single-block rank; CW laser powers hit known <span class="math">&ge; 2.168</span> barriers</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 2: Sch&ouml;nhage&rsquo;s Asymptotic Sum Inequality (1981)</span></div>
+                <p>If a direct sum of <span class="math">s</span> disjoint matrix multiplications <span class="math">T = &bigoplus;<sub>i=1</sub><sup>s</sup> &lang;n<sub>i</sub>, m<sub>i</sub>, p<sub>i</sub>&rang;</span> has border rank <span class="math">R&#818;(T) &le; r</span>, then:</p>
+                <div class="equation-box">
+                  &sum;<sub>i=1</sub><sup>s</sup> (n<sub>i</sub> m<sub>i</sub> p<sub>i</sub>)<sup>&omega;/3</sup> &le; r
+                </div>
+              </div>
+              <div class="proof-box fragment">
+                <div class="box-title"><span>3-Step Proof Idea</span></div>
+                <ol>
+                  <li>Take <span class="math">k</span>-th Kronecker power <span class="math">T<sup>&otimes;k</sup></span> and 3-fold cyclic symmetrization &rarr; square blocks <span class="math">&lang;Q<sub>k</sub>, Q<sub>k</sub>, Q<sub>k</sub>&rang;</span> where <span class="math">Q<sub>k</sub> = &prod;<sub>i</sub> (n<sub>i</sub>m<sub>i</sub>p<sub>i</sub>)<sup>k<sub>i</sub></sup></span>.</li>
+                  <li>Choose multinomial frequencies <span class="math">k<sub>i</sub> = &lfloor;k &alpha;<sub>i</sub>&rfloor;</span>: <span class="math">B<sub>k</sub> Q<sub>k</sub><sup>&omega;</sup> &le; poly(k) r<sup>3k</sup></span>.</li>
+                  <li>Take <span class="math">3k</span>-th roots as <span class="math">k &rarr; &infin;</span> and optimize <span class="math">&alpha;<sub>i</sub></span> via Lagrange multipliers.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box fragment">
+                <div class="box-title"><span>Evolution of Upper Bounds &amp; Barriers</span></div>
+                <table class="data-table">
+                  <thead><tr><th>Result</th><th>Bound on &omega;</th><th>Status / Technique</th></tr></thead>
+                  <tbody>
+                    <tr><td>Strassen (1969)</td><td><span class="math">2.807355</span></td><td>Exact rank-7 <span class="math">&lang;2,2,2&rang;</span></td></tr>
+                    <tr><td>Coppersmith&ndash;Winograd (1990)</td><td><span class="math">2.375477</span></td><td>CW tensor + Laser Method</td></tr>
+                    <tr><td>Alman et al. (SODA 2025)</td><td><span class="math">2.371339</span></td><td>Peer-reviewed asymmetric CW</td></tr>
+                    <tr><td>Dupont et al. (2026)</td><td><span class="math">2.371177</span></td><td>arXiv preprint (<code>2608.16884</code>)</td></tr>
+                  </tbody>
+                </table>
+                <p style="margin-top:0.5rem;"><strong>Barrier:</strong> Alman &amp; Vassilevska Williams (FOCS 2018) proved <em>any</em> laser method on CW powers stalls strictly above <span class="math">2.168</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students distinguish peer-reviewed Alman et al. (SODA 2025, omega < 2.371339) from the 2026 arXiv preprint Dupont et al. (2.371177), and understand why beating 2.168 requires a genuinely new base tensor beyond Coppersmith-Winograd.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: SCHWARTZ-ZIPPEL PIT & KABANETS-IMPAGLIAZZO -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Algebraic Derandomization</span>
+              <h2>Schwartz&ndash;Zippel PIT &amp; Kabanets&ndash;Impagliazzo Equivalence</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Black-box PIT sits in <span class="math">coRP</span>; derandomizing PIT proves super-polynomial circuit lower bounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 4a: Schwartz&ndash;Zippel Lemma (1980)</span></div>
+                <p>Let <span class="math">P &isin; &#x1D53D;[x<sub>1</sub>, &hellip;, x<sub>n</sub>]</span> be a nonzero polynomial of total degree <span class="math">d &ge; 0</span> over a field <span class="math">&#x1D53D;</span>, and <span class="math">S &sube; &#x1D53D;</span> finite. For i.i.d. uniform <span class="math">r<sub>i</sub> &sim; S</span>:</p>
+                <div class="equation-box">
+                  Pr[P(r<sub>1</sub>, &hellip;, r<sub>n</sub>) = 0] &le; d / |S|
+                </div>
+                <p><strong>Crucial assumption:</strong> <span class="math">&#x1D53D;</span> must be an integral domain (e.g., prime modulus <span class="math">&#x1D53D;<sub>p</sub></span> with <span class="math">p &gt; d</span>); over composite <span class="math">&#x2124;/4&#x2124;</span>, <span class="math">2x</span> vanishes with probability <span class="math">1/2 &gt; 1/4</span>!</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box fragment">
+                <div class="box-title"><span>Theorem 4b: Kabanets&ndash;Impagliazzo (2004)</span></div>
+                <p>If deterministic polynomial-time PIT exists (<span class="math">PIT &isin; P</span>), then <strong>at least one</strong> of the following major lower bounds holds:</p>
+                <ul>
+                  <li><span class="math">NEXP &nsub; P/poly</span> (Boolean circuit lower bound), OR</li>
+                  <li><span class="math">perm<sub>n</sub> &notin; VP</span> (algebraic circuit lower bound over <span class="math">&#x2124;</span>).</li>
+                </ul>
+              </div>
+              <div class="invariant-box fragment">
+                <div class="box-title"><span>Applications of PIT</span></div>
+                <p>Bipartite &amp; general matching via Edmonds/Tutte matrix rank, Freivalds&rsquo; matrix product verification, and equivalence checking of symbolic hardware/compiler expressions.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the induction proof on n in Schwartz-Zippel (splitting off the leading x<sub>1</sub><sup>k</sup> coefficient polynomial P<sub>k</sub> of degree <= d - k) and explain why composite moduli violate the zero-divisor-free hypothesis.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: GCT OBSTRUCTIONS & LST 2025 LOWER BOUNDS -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage M &middot; Modern Lower Bounds &amp; Barriers</span>
+              <h2>Low-Depth Bounds (<span class="math">LST 2025</span>) vs. GCT Occurrence Obstructions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Set-multilinear lower bounds break constant depth, while pure GCT occurrence obstructions fail</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Limaye, Srinivasan &amp; Tavenas (FOCS 2021 / J. ACM 2025)</span></div>
+                <p>Proved the <strong>first super-polynomial lower bounds</strong> for general constant-depth (<span class="math">&Delta;</span>) arithmetic circuits over fields of characteristic <span class="math">0</span>:</p>
+                <div class="equation-box">
+                  Size<sub>&Delta;</sub>(IMM<sub>n,d</sub>) &ge; n<sup>&Omega;(d<sup>1/(2<sup>&Delta;&minus;1</sup>&minus;1)</sup>)</sup>
+                </div>
+                <p><strong>Technique:</strong> Escalate small set-multilinear circuits to unbalanced word-partition partial derivative matrices and prove full rank for Iterated Matrix Multiplication (<span class="math">IMM</span>).</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box fragment">
+                <div class="box-title"><span>Geometric Complexity Theory Barrier (BIP 2019)</span></div>
+                <p>Mulmuley &amp; Sohoni (2001) proposed separating <span class="math">det<sub>m</sub></span> from padded <span class="math">perm<sub>n</sub></span> via irreducible <span class="math">GL<sub>m<sup>2</sup></sub></span>-representations appearing in one orbit closure but absent in the other (<em>occurrence obstructions</em>).</p>
+                <p><strong>B&uuml;rgisser, Ikenmeyer &amp; Panova (J. AMS 2019):</strong> Proved <em>no occurrence obstructions exist</em> for <span class="math">m &ge; n<sup>25</sup></span>&mdash;forcing GCT toward finer <strong>multiplicity</strong> separations.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast the constructive success of LST (2021/2025) and Andrews-Wigderson (FOCS 2024) VNC<sup>0</sup> hitting-set generators against the negative barrier of BIP (2019) for pure GCT occurrence obstructions.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: PYTHON REFERENCE IMPLEMENTATION -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage J &middot; Pure-Python Stdlib Engine</span>
+              <h2>Exact Rational Verification in <code>algebraic_complexity.py</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero-dependency exact <code>Fraction</code> checks for Strassen, Bini, Berkowitz, Ryser &amp; Prime-Field PIT</span>
+          </div>
+          <div class="slide-body">
+            <pre class="code-block"><code class="language-python"># From 03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/algebraic_complexity.py
+from fractions import Fraction
+
+def schwartz_zippel_witness(poly_eval, degree, num_vars, modulus, trials=20, seed=42):
+    """Search for x in F_p^num_vars with poly_eval(x) != 0 (mod p); enforces prime p &gt; degree."""
+    if degree &lt; 0 or num_vars &lt; 0 or modulus &lt; 2 or trials &lt; 1:
+        raise ValueError("Invalid PIT parameters.")
+    # Prime modulus guard ensures Z / (modulus)Z is a field (no zero divisors)
+    if modulus &gt; 2 and (modulus % 2 == 0 or any(modulus % d == 0 for d in range(3, int(modulus**0.5) + 1, 2))):
+        raise ValueError(f"modulus must be prime, got {modulus}")
+    if degree &gt;= modulus:
+        raise ValueError(f"modulus ({modulus}) must exceed degree ({degree})")
+    rng = random.Random(seed)
+    for _ in range(trials):
+        pt = tuple(rng.randrange(modulus) for _ in range(num_vars))
+        if poly_eval(pt) % modulus != 0:
+            return pt
+    return None  # Error &lt;= (degree / modulus)^trials</code></pre>
+            <p class="slide-footnote">Run directly: <code>python3 03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/algebraic_complexity.py</code> &middot; Tested by <code>tests/test_branches_26_27.py</code>.</p>
+          </div>
+          <aside class="notes">
+            Walk through how algebraic_complexity.py implements Strassen's 2x2 tensor decomposition, Bini's rank-5 border-rank approximation over exact Fractions, division-free Berkowitz determinant, Gray-code Ryser permanent, and prime-field Schwartz-Zippel PIT.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: COMPLEXITY & REGIME COMPARISON -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity Summary</span>
+              <h2>Algebraic Complexity Benchmarks &amp; Algorithmic Landscape</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact arithmetic size vs. algebraic circuit depth across flagship problems</span>
+          </div>
+          <div class="slide-body">
+            <table class="data-table">
+              <thead>
+                <tr><th>Algorithm / Problem</th><th>Arithmetic Size</th><th>Circuit Depth</th><th>Model / Key Guarantee</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Classical MatMul</strong></td><td><span class="math">&Theta;(n<sup>3</sup>)</span></td><td><span class="math">O(log n)</span></td><td>Exact over any semiring</td></tr>
+                <tr><td><strong>Strassen (1969)</strong></td><td><span class="math">&Theta;(n<sup>log<sub>2</sub> 7</sup>) &approx; O(n<sup>2.8074</sup>)</span></td><td><span class="math">O(log<sup>2</sup> n)</span></td><td>Exact rank-7 bilinear over any ring</td></tr>
+                <tr><td><strong>Bini et al. (1979)</strong></td><td><span class="math">O(n<sup>2.7799</sup>)</span></td><td><span class="math">O(log<sup>2</sup> n)</span></td><td>Border rank <span class="math">R&#818;(&lang;3,2,2&rang;) &le; 10</span></td></tr>
+                <tr><td><strong>Alman et al. (SODA 2025)</strong></td><td><span class="math">O(n<sup>2.371339</sup>)</span></td><td>&mdash;</td><td>Asymmetric CW laser method</td></tr>
+                <tr><td><strong>Berkowitz Determinant</strong></td><td><span class="math">O(n<sup>4</sup>)</span> seq. / <span class="math">O(n<sup>5</sup> log n)</span> par.</td><td><span class="math">O(log<sup>2</sup> n)</span></td><td>Division-free; <span class="math">det<sub>n</sub> &isin; VNC<sup>2</sup> &sube; VP</span></td></tr>
+                <tr><td><strong>Ryser Permanent</strong></td><td><span class="math">&Theta;(n 2<sup>n</sup>)</span></td><td>&mdash;</td><td><span class="math">perm<sub>n</sub></span> is <span class="math">VNP</span>-complete (<span class="math">char &ne; 2</span>)</td></tr>
+                <tr><td><strong>Schwartz&ndash;Zippel PIT</strong></td><td><span class="math">O(s)</span> per sample</td><td>&mdash;</td><td><span class="math">coRP</span>, error <span class="math">&le; d / |S|</span> over fields</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="notes">
+            Use this summary table for exam review: emphasize the difference between sequential and parallel Berkowitz costs and the exact characteristic assumption for permanent VNP-completeness.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE SELF-ASSESSMENT QUIZ -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Concept Check</span>
+              <h2>Algebraic Complexity Mastery Check</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify border-rank geometry and <span class="math">VP</span> vs. <span class="math">VNP</span> assumptions</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <h3>Q1: Why does Valiant&rsquo;s <span class="math">VNP</span>-completeness of <span class="math">perm<sub>n</sub></span> fail over <span class="math">&#x1D53D;<sub>2</sub></span>?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Ryser's formula still requires characteristic != 2 only if dividing, whereas over F_2 permanent collapses directly to determinant.">A. Because <span class="math">perm<sub>n</sub></span> has degree <span class="math">2<sup>n</sup></span> over <span class="math">&#x1D53D;<sub>2</sub></span>.</button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Over F_2, -1 = +1 so sgn(sigma) = 1 for every permutation, forcing perm_n(X) = det_n(X) in VP.">B. Because <span class="math">&minus;1 = +1</span> in <span class="math">&#x1D53D;<sub>2</sub></span>, so <span class="math">perm<sub>n</sub>(X) = det<sub>n</sub>(X) &isin; VP</span>.</button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Determinant has division-free O(n⁴) circuits via Berkowitz over every commutative ring, including F_2.">C. Because Berkowitz&rsquo;s algorithm divides by <span class="math">2</span>.</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+            <div class="quiz-card">
+              <h3>Q2: What does the <span class="math">W</span>-tensor (<span class="math">R = 3</span>, <span class="math">R&#818; = 2</span>) prove about tensor rank?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A sequence of rank-2 tensors converges to a rank-3 tensor as eps -> 0, proving {T : R(T) <= 2} is not Zariski-closed.">A. Bounded-rank tensors are not Zariski-closed; limits can jump upward in exact rank.</button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Schönhage's Asymptotic Sum Inequality proves that border rank bounds directly yield exact asymptotic matrix multiplication exponents omega.">B. Border rank cannot yield exact algorithms for matrix multiplication.</button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Matrix rank (2-tensors) IS closed under limits; the strict gap R_bar(T) < R(T) is a genuine phenomenon of order >= 3 tensors.">C. Ordinary 2D matrix rank also increases under limits.</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Have students explain verbally why matrix rank (2-tensors) is lower semi-continuous (defined by vanishing minors, hence Zariski-closed), whereas 3-tensor rank is not!
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: EXERCISES, REFERENCES & NEXT STEPS -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stages K&ndash;P &middot; Study Pathway &amp; Primary Sources</span>
+              <h2>Practice Suite, Verified Literature &amp; Frontier Links</h2>
+            </div>
+            <span class="slide-KeyTakeaway">15 graded exercises, 3 sub-branches, and Level 6 dossiers on <span class="math">&omega; = 2</span> &amp; PIT</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Repository Study Materials</span></div>
+                <ul>
+                  <li><strong>Full Monograph:</strong> <a href="../../03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/README.md">Branch 26 README</a> &amp; Sub-Branches <code>26.1</code>&ndash;<code>26.3</code></li>
+                  <li><strong>Exercises (15 Graded):</strong> <a href="../../03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/exercises/problems.md">problems.md</a> &middot; <a href="../../03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/exercises/hints.md">hints.md</a> &middot; <a href="../../03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/exercises/solutions.md">solutions.md</a></li>
+                  <li><strong>Python Engine &amp; Tests:</strong> <a href="../../03-beyond-tda/branches/26-algebraic-complexity-and-tensor-rank/algebraic_complexity.py">algebraic_complexity.py</a> &middot; <code>tests/test_branches_26_27.py</code></li>
+                  <li><strong>Frontier Dossiers:</strong> <a href="../../04-research-frontier/open-problems/level-6-frontier-dossiers.md">Dossier 7 (&omega; = 2) &amp; Dossier 13 (PIT / VP vs VNP)</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="definition-box">
+                <div class="box-title"><span>Verified Primary Literature (<code>data/references.json</code>)</span></div>
+                <ul>
+                  <li>Strassen (1969), <em>Gaussian Elimination is not Optimal</em> (<code>strassen1969gaussian</code>)</li>
+                  <li>Valiant (1979), <em>Completeness Classes in Algebra</em> (<code>valiant1979completeness</code>)</li>
+                  <li>Bini et al. (1979) &amp; Sch&ouml;nhage (1981) (<code>bini1979</code>, <code>strassen1987relative</code>)</li>
+                  <li>B&uuml;rgisser, Clausen &amp; Shokrollahi (1997), <em>Algebraic Complexity Theory</em> (<code>burgisser1997algebraic</code>)</li>
+                  <li>Kabanets &amp; Impagliazzo (2004), <em>Derandomizing PIT</em> (<code>kabanets2004derandomizing</code>)</li>
+                  <li>B&uuml;rgisser, Ikenmeyer &amp; Panova (J. AMS 2019, <code>burgisser2019no</code>)</li>
+                  <li>Limaye, Srinivasan &amp; Tavenas (J. ACM 2025, <code>limaye2025superpolynomial</code>)</li>
+                  <li>Alman et al. (SODA 2025, <code>alman2025more</code>)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Direct students to solve Exercises 1-5 first, run algebraic_complexity.py self-tests, and then inspect Level 6 Dossiers 7 and 13 for open research barriers.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

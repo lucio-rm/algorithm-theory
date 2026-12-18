@@ -1,0 +1,1 @@
+../../01-core-tda/divide-and-conquer/python/divide_and_conquer.py

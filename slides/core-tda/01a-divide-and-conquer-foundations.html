@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 01a: Divide &amp; Conquer Foundations — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 01a</span>
+        <span class="deck-title-bar">01a · Divide &amp; Conquer: Recurrences, Inversions &amp; Selection</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Divide &amp; Conquer: Recurrences, Inversions &amp; Selection</h1>
+          <p class="lecture-subtitle">
+            From the Master Theorem and Akra-Bazzi asymptotic calculus to Merge-Sort inversion counting and worst-case O(n) Median-of-Medians selection.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Master Theorem</h4>
+              <p>Characterizing the three regimes of <span class="math">T(n) = a T(n/b) + f(n)</span> via the critical leaf exponent <span class="math">c<sub>crit</sub> = log<sub>b</sub> a</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Akra-Bazzi Asymptotics</h4>
+              <p>Solving asymmetric divide-and-conquer recurrences with non-uniform branching <span class="math">∑ a<sub>i</sub> b<sub>i</sub><sup>p</sup> = 1</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Counting Inversions</h4>
+              <p>Piggybacking on Merge Sort to achieve optimal <span class="math">O(n log n)</span> ranking correlation without extra passes.</p>
+            </div>
+            <div class="meta-card">
+              <h4>BFPRT Linear Selection</h4>
+              <p>Worst-case <span class="math">O(n)</span> median selection via columns of 5 and guaranteed 30% pivot dominance.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 01a! Today we establish the foundational engine of Divide and Conquer: solving recurrences accurately via the Master Theorem and Akra-Bazzi, counting inversions via merge-sort invariants, and achieving deterministic linear-time selection via BFPRT Median-of-Medians.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: THE DIVIDE-AND-CONQUER PARADIGM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Algorithmic Paradigm</span>
+              <h2>The Tripartite Anatomy of Divide &amp; Conquer</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Decompose into independent subproblems, solve recursively, and combine efficiently</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Three Fundamental Steps</h4>
+                <ol class="clean-list" style="margin-top:0.4rem;">
+                  <li><strong>1. Divide:</strong> Break the original instance of size <span class="math">n</span> into <span class="math">a ≥ 1</span> independent subproblems, each of smaller size <span class="math">n/b</span> (where <span class="math">b > 1</span>).</li>
+                  <li style="margin-top:0.3rem;"><strong>2. Conquer:</strong> Recursively solve each subproblem. When instances reach base-case size <span class="math">O(1)</span>, solve directly in constant time.</li>
+                  <li style="margin-top:0.3rem;"><strong>3. Combine:</strong> Merge the subproblem solutions into a global solution in <span class="math">f(n)</span> work.</li>
+                </ol>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>The Canonical Recurrence</h4>
+                <div class="math-display">
+                  T(n) = a · T(n/b) + f(n)
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem;">
+                  Where <span class="math">a</span> is branching factor, <span class="math">b</span> is scale factor, and <span class="math">f(n)</span> is combine overhead.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>The Fundamental Tension</h4>
+                <p>
+                  Every divide-and-conquer recurrence is a tug-of-war between two opposing forces:
+                </p>
+                <ul class="clean-list" style="margin-top:0.5rem;">
+                  <li class="fragment"><strong>The Leaf Explosion:</strong> The number of subproblems grows exponentially with tree depth: at depth <span class="math">k</span>, there are <span class="math">a<sup>k</sup></span> problems. At the base level <span class="math">k = log<sub>b</sub> n</span>, total leaves equal <span class="math">a<sup>log<sub>b</sub> n</sup> = n<sup>log<sub>b</sub> a</sup></span>.</li>
+                  <li class="fragment" style="margin-top:0.4rem;"><strong>The Combine Cost:</strong> The root combine cost is <span class="math">f(n)</span>. Does <span class="math">f(n)</span> shrink fast enough to make the leaves dominate, or does root work overpower the subproblems?</li>
+                </ul>
+              </div>
+              <div class="theorem-box fragment" style="margin-top:0.6rem;">
+                <strong>Critical Exponent:</strong>
+                The threshold exponent <span class="math">c<sub>crit</sub> = log<sub>b</sub> a</span> dictates the asymptotic boundary!
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the intuition: the work at depth k is a<sup>k</sup> * f(n/b<sup>k</sup>). If f(n) = n<sup>c</sup>, then at depth k the work is a<sup>k</sup> * (n/b<sup>k</sup>)<sup>c</sup> = n<sup>c</sup> * (a / b<sup>c</sup>)<sup>k</sup>. The ratio (a / b<sup>c</sup>) determines whether it's an increasing, flat, or decreasing geometric series!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: MASTER THEOREM: THE THREE ASYMPTOTIC REGIMES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Recurrence Relations</span>
+              <h2>The Master Theorem: Three Asymptotic Regimes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Comparison of f(n) with n^(log_b a) reveals whether leaves, all levels, or root dominate</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="theorem-box">
+                <h4>Formal Master Theorem (CLRS Form)</h4>
+                <p>
+                  Let <span class="math">a ≥ 1</span> and <span class="math">b > 1</span> be constants, let <span class="math">f(n)</span> be asymptotically positive, and consider:
+                </p>
+                <div class="math-display">
+                  T(n) = a   T(n/b) + f(n)
+                </div>
+                <p style="margin-top:0.4rem; font-size:0.88rem;">
+                  Let <span class="math">c<sub>crit</sub> = log<sub>b</sub> a</span>. Then <span class="math">T(n)</span> falls into one of three cases:
+                </p>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Case 1: Leaves Dominate</h4>
+                <p style="font-size:0.85rem;">
+                  If <span class="math">f(n) = O(n<sup>c<sub>crit</sub></sup> - ε)</span> for some <span class="math">ε > 0</span>:
+                </p>
+                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(n<sup>log_b a</sup>)</div>
+                <p style="font-size:0.8rem; color:var(--text-muted);">
+                  The work grows geometrically toward the leaves; base-case work overwhelms the combine cost.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Case 2: Perfectly Balanced Levels</h4>
+                <p style="font-size:0.85rem;">
+                  If <span class="math">f(n) = Θ(n<sup>c<sub>crit</sub></sup> log<sup>k</sup> n)</span> for some <span class="math">k ≥ 0</span>:
+                </p>
+                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(n<sup>log_b a</sup> log<sup>k+1</sup> n)</div>
+                <p style="font-size:0.8rem; color:var(--text-muted);">
+                  Work is equally distributed across all <span class="math">log<sub>b</sub> n</span> levels; multiply by the depth.
+                </p>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Case 3: Root Dominates</h4>
+                <p style="font-size:0.85rem;">
+                  If <span class="math">f(n) = Ω(n<sup>c<sub>crit</sub></sup> + ε)</span> for <span class="math">ε > 0</span>, AND satisfies the <strong>regularity condition</strong> <span class="math">a f(n/b) ≤ c f(n)</span> for some <span class="math">c < 1</span> and large <span class="math">n</span>:
+                </p>
+                <div class="math-display" style="margin:0.2rem 0;">T(n) = Θ(f(n))</div>
+                <p style="font-size:0.8rem; color:var(--text-muted);">
+                  Work decays geometrically down the tree; the top root call dominates all subproblems combined.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Warn students about the polynomial gap requirement (epsilon > 0). For example, T(n) = 2T(n/2) + n log n cannot be solved by Case 3 because n log n is not polynomially larger than n<sup>1</sup>. It is solved by Extended Case 2 with k = 1: Theta(n log<sup>2</sup> n)!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: INLINE SVG: RECURSION TREE LEVEL SUMS FOR THE 3 REGIMES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Visual Geometry of Recurrences</span>
+              <h2>Recursion Tree Dynamics: Where Does the Work Concentrate?</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Geometric sum behavior distinguishes leaf-heavy, level-balanced, and root-heavy recurrences</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card" style="background:var(--svg-bg, #0b1120); border:1px solid var(--svg-border, #1e293b); border-radius:8px; padding:10px;">
+              <svg viewBox="0 0 680 320" role="img" aria-label="Recursion Tree Diagram with 3 Cases">
+                <!-- Level Guides -->
+                <line x1="20" y1="45" x2="500" y2="45" stroke="#334155" stroke-dasharray="4,4" stroke-width="1" />
+                <line x1="20" y1="125" x2="500" y2="125" stroke="#334155" stroke-dasharray="4,4" stroke-width="1" />
+                <line x1="20" y1="205" x2="500" y2="205" stroke="#334155" stroke-dasharray="4,4" stroke-width="1" />
+                <line x1="20" y1="275" x2="500" y2="275" stroke="#334155" stroke-dasharray="4,4" stroke-width="1" />
+
+                <!-- Tree Edges -->
+                <line x1="250" y1="45" x2="120" y2="125" stroke="#64748b" stroke-width="2" />
+                <line x1="250" y1="45" x2="250" y2="125" stroke="#64748b" stroke-width="2" />
+                <line x1="250" y1="45" x2="380" y2="125" stroke="#64748b" stroke-width="2" />
+
+                <line x1="120" y1="125" x2="80" y2="205" stroke="#64748b" stroke-width="1.5" />
+                <line x1="120" y1="125" x2="160" y2="205" stroke="#64748b" stroke-width="1.5" />
+                <line x1="250" y1="125" x2="220" y2="205" stroke="#64748b" stroke-width="1.5" />
+                <line x1="250" y1="125" x2="280" y2="205" stroke="#64748b" stroke-width="1.5" />
+                <line x1="380" y1="125" x2="340" y2="205" stroke="#64748b" stroke-width="1.5" />
+                <line x1="380" y1="125" x2="420" y2="205" stroke="#64748b" stroke-width="1.5" />
+
+                <!-- Dashed to leaves -->
+                <line x1="80" y1="215" x2="80" y2="265" stroke="#64748b" stroke-dasharray="2,2" stroke-width="1.5" />
+                <line x1="160" y1="215" x2="160" y2="265" stroke="#64748b" stroke-dasharray="2,2" stroke-width="1.5" />
+                <line x1="250" y1="215" x2="250" y2="265" stroke="#64748b" stroke-dasharray="2,2" stroke-width="1.5" />
+                <line x1="340" y1="215" x2="340" y2="265" stroke="#64748b" stroke-dasharray="2,2" stroke-width="1.5" />
+                <line x1="420" y1="215" x2="420" y2="265" stroke="#64748b" stroke-dasharray="2,2" stroke-width="1.5" />
+
+                <!-- Root Node -->
+                <rect x="210" y="25" width="80" height="36" rx="6" fill="#1e293b" stroke="#06b6d4" stroke-width="2.5" />
+                <text x="250" y="47" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">f(n)</text>
+
+                <!-- Level 1 Nodes -->
+                <rect x="85" y="107" width="70" height="32" rx="5" fill="#1e293b" stroke="#6366f1" stroke-width="2" />
+                <text x="120" y="127" text-anchor="middle" fill="#f8fafc" font-size="11">f(n/b)</text>
+
+                <rect x="215" y="107" width="70" height="32" rx="5" fill="#1e293b" stroke="#6366f1" stroke-width="2" />
+                <text x="250" y="127" text-anchor="middle" fill="#f8fafc" font-size="11">f(n/b)</text>
+
+                <rect x="345" y="107" width="70" height="32" rx="5" fill="#1e293b" stroke="#6366f1" stroke-width="2" />
+                <text x="380" y="127" text-anchor="middle" fill="#f8fafc" font-size="11">f(n/b)</text>
+
+                <!-- Leaf row summary -->
+                <rect x="60" y="260" width="380" height="30" rx="5" fill="#10b981" fill-opacity="0.15" stroke="#10b981" stroke-width="1.5" />
+                <text x="250" y="279" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">
+                  Total Leaves = n^(log_b a) × Θ(1)
+                </text>
+
+                <!-- Right Side Level Work Bars -->
+                <!-- Level 0 Work -->
+                <rect x="520" y="32" width="140" height="26" rx="4" fill="#0f172a" stroke="#06b6d4" />
+                <text x="590" y="49" text-anchor="middle" fill="#06b6d4" font-size="11" font-weight="bold">Level 0: f(n)</text>
+
+                <!-- Level 1 Work -->
+                <rect x="520" y="112" width="140" height="26" rx="4" fill="#0f172a" stroke="#6366f1" />
+                <text x="590" y="129" text-anchor="middle" fill="#6366f1" font-size="11" font-weight="bold">Level 1: a · f(n/b)</text>
+
+                <!-- Level k Work -->
+                <rect x="520" y="192" width="140" height="26" rx="4" fill="#0f172a" stroke="#f59e0b" />
+                <text x="590" y="209" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">Level k: aᵏ f(n/bᵏ)</text>
+
+                <!-- Leaves Work -->
+                <rect x="520" y="262" width="140" height="26" rx="4" fill="#0f172a" stroke="#10b981" />
+                <text x="590" y="279" text-anchor="middle" fill="#10b981" font-size="11" font-weight="bold">Leaves: Θ(n^log_b a)</text>
+              </svg>
+            </div>
+            <div>
+              <div class="card">
+                <h4>Geometric Series Interpretation</h4>
+                <p style="font-size:0.85rem;">
+                  Total cost is the sum over all levels <span class="math">j = 0, …, log<sub>b</sub> n</span>:
+                </p>
+                <div class="math-display" style="font-size:0.9rem; margin:0.3rem 0;">
+                  ∑<sub>j=0</sub><sup>log_b n</sup> a<sup>j</sup> f((n / b<sup>j</sup>))
+                </div>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem; border-left:3px solid #f43f5e;">
+                <h5 style="color:#f43f5e; margin:0 0 0.3rem 0;">Case 1 (Ratio &gt; 1)</h5>
+                <p style="font-size:0.82rem;">Geometric increase toward leaves. Last term dominates <span class="math">⇒ Θ(n<sup>log<sub>b</sub> a</sup>)</span>.</p>
+              </div>
+              <div class="card fragment" style="margin-top:0.4rem; border-left:3px solid #6366f1;">
+                <h5 style="color:#6366f1; margin:0 0 0.3rem 0;">Case 2 (Ratio = 1)</h5>
+                <p style="font-size:0.82rem;">Every level contributes equally. Total work <span class="math">⇒ Θ(n<sup>log<sub>b</sub> a</sup> log n)</span>.</p>
+              </div>
+              <div class="card fragment" style="margin-top:0.4rem; border-left:3px solid #06b6d4;">
+                <h5 style="color:#06b6d4; margin:0 0 0.3rem 0;">Case 3 (Ratio &lt; 1)</h5>
+                <p style="font-size:0.82rem;">Geometric decay down the tree. First term (root) dominates <span class="math">⇒ Θ(f(n))</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walking through the diagram: Emphasize that the Master Theorem is simply calculating the sum of a geometric series. When the series ratio is > 1, the largest term is at the bottom (leaves). When ratio = 1, all terms are equal (height * row width). When ratio < 1, the largest term is at the top (root).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: BEYOND MASTER THEOREM: AKRA-BAZZI ASYMPTOTICS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Advanced Recurrence Theory</span>
+              <h2>Beyond Master Theorem: The Akra-Bazzi Theorem</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Akra-Bazzi solves asymmetric recurrences like T(n) = T(n/3) + T(2n/3) + n via continuous integration</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Limitations of the Master Theorem</h4>
+                <p style="font-size:0.88rem;">
+                  The Master Theorem strictly assumes identical subproblem sizes: <span class="math">a</span> subproblems of exact size <span class="math">n/b</span>.
+                </p>
+                <div class="counterexample-box" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>Where Master Theorem Fails:</strong>
+                  <ul class="clean-list" style="margin-top:0.2rem;">
+                    <li>• Asymmetric splits: <span class="math">T(n) = T(n/3) + T(2n/3) + n</span></li>
+                    <li>• Unequal multipliers: <span class="math">T(n) = 2T(n/4) + 3T(n/6) + n<sup>2</sup></span></li>
+                    <li>• Small perturbations: <span class="math">T(n) = 2T(⌊ n/2 ⌋ + 5) + n</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box">
+                <h4>Akra-Bazzi Master Recurrence (1998)</h4>
+                <p style="font-size:0.85rem;">
+                  For recurrences of the form:
+                </p>
+                <div class="math-display" style="margin:0.2rem 0;">
+                  T(x) = g(x) + ∑<sub>i=1</sub>^k a<sub>i</sub> T(b<sub>i</sub> x + h<sub>i</sub>(x))
+                </div>
+                <p style="font-size:0.82rem; margin-top:0.2rem;">
+                  where <span class="math">a<sub>i</sub> > 0</span>, <span class="math">0 < b<sub>i</sub> < 1</span>, and perturbations <span class="math">|h<sub>i</sub>(x)| = O(x / log<sup>2</sup> x)</span>:
+                </p>
+                <ol class="clean-list fragment" style="margin-top:0.3rem; font-size:0.82rem;">
+                  <li><strong>1. Characteristic Equation:</strong> Find unique real <span class="math">p</span> satisfying:
+                    <div class="math-display" style="margin:0.2rem 0;">∑<sub>i=1</sub>^k a<sub>i</sub> b<sub>i</sub>^p = 1</div>
+                  </li>
+                  <li><strong>2. Asymptotic Solution Formula:</strong>
+                    <div class="math-display" style="margin:0.2rem 0;">
+                      T(x) = Θ( x^p ( 1 + ∫_1^x (g(u) / u<sup>p+1)</sup>   du ) )
+                    </div>
+                  </li>
+                </ol>
+              </div>
+              <div class="card fragment" style="margin-top:0.5rem; border-left:3px solid #10b981;">
+                <h4>Example: <span class="math">T(n) = T(n/3) + T(2n/3) + n</span></h4>
+                <p style="font-size:0.82rem;">
+                  <span class="math">(1/3)<sup>p</sup> + (2/3)<sup>p</sup> = 1 ⇒ p = 1</span>.<br />
+                  Integral: <span class="math">∈t<sub>1</sub><sup>n</sup> (u / u<sup>2</sup>) du = ln n ⇒ T(n) = Θ(n log n)</span>!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why the characteristic equation sum(a<sub>i</sub> * b<sub>i</sub>^p) = 1 always has a unique real solution p: each term b<sub>i</sub>^p is strictly decreasing from infinity to 0 as p goes from -inf to +inf. Thus the sum is strictly monotonic, guaranteeing exactly one root p!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: COUNTING INVERSIONS: PROBLEM & MOTIVATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Algorithmic Problem</span>
+              <h2>Ranking Similarity &amp; The Inversion Metric</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Inversion count measures distance between two permutations; naive checking takes Θ(n²)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>What is an Inversion?</h4>
+                <p style="font-size:0.88rem;">
+                  Given an array <span class="math">A[1 … n]</span> of distinct elements, an <strong>inversion</strong> is a pair of indices <span class="math">(i, j)</span> such that:
+                </p>
+                <div class="math-display">
+                  i < j and A[i] > A[j]
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">
+                  Measures how far an array is from being sorted. A sorted array has <span class="math">0</span> inversions; a reversed array has <span class="math">C(n, 2) = Θ(n<sup>2</sup>)</span> inversions.
+                </p>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Real-World Motivation</h4>
+                <ul class="clean-list" style="font-size:0.85rem;">
+                  <li>• <strong>Collaborative Filtering:</strong> Measure user preference similarity (Kendall tau distance).</li>
+                  <li>• <strong>Rank Aggregation:</strong> Voting theory and meta-search rank combination.</li>
+                  <li>• <strong>Genomic Alignment:</strong> Measuring chromosome segment translocations.</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="counterexample-box">
+                <h4>Naive Quadratic Search</h4>
+                <div class="code-block" style="font-size:0.8rem;">
+                  <pre><code class="language-python"># Naive brute-force: O(n^2) comparisons
+inv_count = 0
+for i in range(len(A)):
+    for j in range(i + 1, len(A)):
+        if A[i] > A[j]:
+            inv_count += 1</code></pre>
+                </div>
+                <p style="font-size:0.82rem; margin-top:0.3rem;">
+                  For <span class="math">n = 10<sup>6</sup></span>, <span class="math">n<sup>2</sup> / 2 ≈ 5 × 10<sup>11</sup></span> operations: unacceptable!
+                </p>
+              </div>
+              <div class="card highlight-card fragment" style="margin-top:0.6rem;">
+                <h4>The Divide &amp; Conquer Goal</h4>
+                <p style="font-size:0.85rem;">
+                  Can we count all inversions in <span class="math">O(n log n)</span> time, even when the number of inversions is <span class="math">Θ(n<sup>2</sup>)</span>?
+                </p>
+                <p style="font-size:0.85rem; color:#10b981; font-weight:600; margin-top:0.3rem;">
+                  Yes: Count in bulk during the merge phase!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the key insight: we don't need to list the inversions one by one (which would take Theta(n<sup>2</sup>) in the worst case); we only need to count them. By exploiting sorted order, we count whole blocks of inversions in constant time!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: PIGGYBACKING ON MERGE SORT: THE CROSS-INVERSION INVARIANT
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Merge Invariant</span>
+              <h2>Piggybacking on Merge Sort: The Cross-Inversion Invariant</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When R[j] < L[i], exactly all remaining elements in L form inversions with R[j]</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Three Types of Inversions</h4>
+                <p style="font-size:0.85rem;">
+                  Split array <span class="math">A</span> at midpoint into left half <span class="math">L</span> and right half <span class="math">R</span>. Any inversion <span class="math">(i, j)</span> belongs to exactly one category:
+                </p>
+                <ol class="clean-list" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <li class="fragment"><strong>1. Left Inversions:</strong> <span class="math">i, j ∈ L</span> (computed recursively in <span class="math">L</span>).</li>
+                  <li class="fragment" style="margin-top:0.3rem;"><strong>2. Right Inversions:</strong> <span class="math">i, j ∈ R</span> (computed recursively in <span class="math">R</span>).</li>
+                  <li class="fragment" style="margin-top:0.3rem;"><strong>3. Split / Cross Inversions:</strong> <span class="math">i ∈ L</span> and <span class="math">j ∈ R</span> with <span class="math">L[i] > R[j]</span>.</li>
+                </ol>
+                <div class="math-display fragment" style="margin:0.4rem 0;">
+                  Total Inversions = inv(L) + inv(R) + cross-inv(L, R)
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>The Crucial Cross-Inversion Invariant</h4>
+                <p style="font-size:0.85rem;">
+                  Assume <span class="math">L</span> and <span class="math">R</span> have been sorted recursively:
+                </p>
+                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>Merge Invariant:</strong>
+                  During two-pointer merge, if pointer <span class="math">p<sub>L</sub></span> points to <span class="math">L[i]</span> and pointer <span class="math">p<sub>R</sub></span> points to <span class="math">R[j]</span>, and we observe:
+                  <div class="math-display" style="margin:0.2rem 0;">R[j] < L[i]</div>
+                  Then because <span class="math">L</span> is sorted, <span class="math">R[j]</span> is smaller than <span class="math">L[i]</span> and <strong>every element after <span class="math">L[i]</span> in <span class="math">L</span></strong>!
+                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
+                    Inversions added = |L| - i
+                  </div>
+                </div>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem; border-left:3px solid #6366f1;">
+                <h4>Recurrence and Complexity</h4>
+                <div class="math-display" style="margin:0.2rem 0;">
+                  T(n) = 2 T(n/2) + O(n) = O(n log n)
+                </div>
+                <p style="font-size:0.82rem; margin-top:0.2rem;">
+                  Master Theorem Case 2: exactly the same cost as standard Merge Sort!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through the two pointers: when L[i] <= R[j], no inversions are formed by L[i] with the remaining right elements, so increment i. When R[j] < L[i], R[j] jumps over all remaining elements in L: count len(L) - i at once!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: MERGE-AND-COUNT TRACE & PYTHON IMPLEMENTATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Counting Inversions: Trace &amp; Python Implementation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Simultaneous sorting and counting in O(n log n) without auxiliary memory waste</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Visual Trace: Merge Step</h4>
+                <p style="font-size:0.82rem;">
+                  Sorted halves: <span class="math">L = [2, 4, 8]</span>, <span class="math">R = [1, 3, 5]</span>.
+                </p>
+                <ul class="clean-list" style="font-size:0.8rem; margin-top:0.3rem;">
+                  <li>• Compare <span class="math">L[0]=2</span> vs <span class="math">R[0]=1</span>: <span class="math">1 < 2</span>.<br />
+                    <span style="color:#10b981; font-weight:bold;">Inversions += len(L) - 0 = 3</span> (pairs: (2,1), (4,1), (8,1)). Pick 1.</li>
+                  <li style="margin-top:0.3rem;">• Compare <span class="math">L[0]=2</span> vs <span class="math">R[1]=3</span>: <span class="math">2 ≤ 3</span>. Pick 2.</li>
+                  <li style="margin-top:0.3rem;">• Compare <span class="math">L[1]=4</span> vs <span class="math">R[1]=3</span>: <span class="math">3 < 4</span>.<br />
+                    <span style="color:#10b981; font-weight:bold;">Inversions += len(L) - 1 = 2</span> (pairs: (4,3), (8,3)). Pick 3.</li>
+                  <li style="margin-top:0.3rem;">• Compare <span class="math">L[1]=4</span> vs <span class="math">R[2]=5</span>: <span class="math">4 ≤ 5</span>. Pick 4.</li>
+                  <li style="margin-top:0.3rem;">• Compare <span class="math">L[2]=8</span> vs <span class="math">R[2]=5</span>: <span class="math">5 < 8</span>.<br />
+                    <span style="color:#10b981; font-weight:bold;">Inversions += len(L) - 2 = 1</span> (pair: (8,5)). Pick 5.</li>
+                  <li style="margin-top:0.3rem;">• Flush remaining <span class="math">L[2]=8</span>. <strong>Total cross-inversions = 6</strong>.</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="code-block" style="font-size:0.75rem; max-height:360px; overflow-y:auto;">
+                <pre><code class="language-python">def sort_and_count(arr):
+    if len(arr) &lt;= 1:
+        return arr, 0
+    mid = len(arr) // 2
+    left, inv_l = sort_and_count(arr[:mid])
+    right, inv_r = sort_and_count(arr[mid:])
+    merged, inv_split = merge_and_count(left, right)
+    return merged, inv_l + inv_r + inv_split
+
+def merge_and_count(left, right):
+    merged = []
+    i = j = inv_split = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            # Key step: all remaining left elements are inversions
+            inv_split += len(left) - i
+            j += 1
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged, inv_split</code></pre>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out that returning both the sorted list and the count keeps the code clean and functional. In practice, doing this in-place with an auxiliary buffer avoids slice allocations.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: LINEAR SELECTION: THE MEDIAN-OF-MEDIANS CHALLENGE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Order Statistics</span>
+              <h2>Selection in Worst-Case Linear Time: The Median Challenge</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Hoare's Quickselect is O(n) average but Θ(n²) worst-case; deterministic O(n) requires a guaranteed pivot</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Selection Problem</h4>
+                <p style="font-size:0.85rem;">
+                  Given an unsorted array <span class="math">A</span> of <span class="math">n</span> numbers and rank <span class="math">k ∈ [1, n]</span>, find the <span class="math">k</span>-th smallest element.
+                </p>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.4rem;">
+                  <li>• <span class="math">k = 1</span>: Minimum (<span class="math">n-1</span> comparisons).</li>
+                  <li>• <span class="math">k = n</span>: Maximum (<span class="math">n-1</span> comparisons).</li>
+                  <li>• <span class="math">k = ⌈ n/2 ⌉</span>: Median. Can we find the median in <span class="math">O(n)</span> worst-case time without sorting?</li>
+                </ul>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Quickselect: Average vs. Worst-Case</h4>
+                <p style="font-size:0.82rem;">
+                  Tony Hoare (1961): Choose random pivot <span class="math">p</span>, partition array into <span class="math">L < p</span> and <span class="math">R > p</span>, recurse only into the side containing rank <span class="math">k</span>.
+                </p>
+                <p style="font-size:0.82rem; margin-top:0.2rem; color:#10b981;">
+                  • Average Time: <span class="math">T(n) = T(n/2) + O(n) = O(n)</span>.
+                </p>
+                <p style="font-size:0.82rem; color:#f43f5e;">
+                  • Worst-Case: Bad pivots give <span class="math">T(n) = T(n-1) + O(n) = Θ(n<sup>2</sup>)</span>!
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>The Quest for the Golden Pivot</h4>
+                <p style="font-size:0.85rem;">
+                  To guarantee <span class="math">O(n)</span> worst-case time, we must choose a pivot <span class="math">x</span> in <span class="math">O(n)</span> time such that both sides of the partition are guaranteed to have at least a constant fraction of the elements:
+                </p>
+                <div class="math-display fragment" style="margin:0.4rem 0;">
+                  |L| ≥ α n and |R| ≥ α n (α > 0)
+                </div>
+                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>The BFPRT Insight (1973):</strong>
+                  Blum, Floyd, Pratt, Rivest, and Tarjan discovered how to deterministically find a pivot with <span class="math">α ≥ 3/10 = 30\%</span> using <strong>columns of 5</strong>!
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize who BFPRT are: Manuel Blum, Robert Floyd, Vaughan Pratt, Ronald Rivest, and Robert Tarjan. Four Turing Award winners on one paper! The algorithm is often called Median-of-Medians.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: BFPRT ALGORITHM: FIVE-ELEMENT GROUPING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Deterministic O(n) Algorithm</span>
+              <h2>The BFPRT Median-of-Medians Algorithm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Divide into groups of 5, find their medians, and recursively pick the median of those medians</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Algorithm Steps</h4>
+                <ol class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
+                  <li><strong>Step 1: Divide into 5-tuples.</strong> Partition <span class="math">n</span> elements into <span class="math">⌈ n/5 ⌉</span> groups of 5 elements (last group has <span class="math">≤ 5</span>).</li>
+                  <li style="margin-top:0.3rem;"><strong>Step 2: Find group medians.</strong> Sort each group of 5 in <span class="math">O(1)</span> time (<span class="math">≤ 7</span> comparisons). Collect the <span class="math">⌈ n/5 ⌉</span> medians into array <span class="math">M</span>. Total time: <span class="math">O(n)</span>.</li>
+                  <li style="margin-top:0.3rem;"><strong>Step 3: Recursive median pivot.</strong> Recursively call BFPRT to find the median <span class="math">x</span> of <span class="math">M</span>:
+                    <div class="math-display" style="margin:0.2rem 0;">x = BFPRT(M, ⌈ |M|/2 ⌉)</div>
+                  </li>
+                  <li style="margin-top:0.3rem;"><strong>Step 4: Partition around <span class="math">x</span>.</strong> Partition original array <span class="math">A</span> into <span class="math">L < x</span>, <span class="math">E = x</span>, <span class="math">R > x</span>.</li>
+                  <li style="margin-top:0.3rem;"><strong>Step 5: Recurse into one partition.</strong> Based on rank <span class="math">k</span>, recurse into <span class="math">L</span> or <span class="math">R</span>.</li>
+                </ol>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Why Groups of 5?</h4>
+                <p style="font-size:0.85rem;">
+                  Let <span class="math">x</span> be the median of medians. Look at the <span class="math">⌈ n/5 ⌉</span> groups:
+                </p>
+                <ul class="clean-list fragment" style="font-size:0.82rem; margin-top:0.4rem;">
+                  <li>• At least half of the group medians are <span class="math">≥ x</span>: that is <span class="math">≥ (1 / 2) ⌈ n/5 ⌉ ≈ n/10</span> groups.</li>
+                  <li>• In each such group, the median and the two elements larger than it are <span class="math">≥ x</span>: that is <strong>3 elements per group</strong>!</li>
+                  <li>• Therefore, at least:
+                    <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
+                      3 × ( (1 / 2) ⌈ n/5 ⌉ - 2 ) ≥ (3n / 10) - 6 ≈ 30\%
+                    </div>
+                    elements are guaranteed to be <span class="math">≥ x</span>!
+                  </li>
+                  <li>• Symmetrically, at least <span class="math">30\%</span> are guaranteed to be <span class="math">≤ x</span>!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students understand the 30% bound. Because 3 elements in each of the n/10 groups are guaranteed to be >= x, at least 3n/10 elements are >= x. Consequently, at most 7n/10 elements can be in the remaining recursive call!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: INLINE SVG: BFPRT MEDIAN-OF-MEDIANS MATRIX & 30% GUARANTEE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Visual Proof</span>
+              <h2>Visual Proof: The 30% Pivot Dominance Quadrant</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sorting columns of 5 reveals the two guaranteed 30% quadrants surrounding the pivot x</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-container" style="background:var(--svg-bg, #0b1120); border-radius:8px; border:1px solid var(--svg-border, #1e293b); padding:10px;">
+              <svg viewBox="0 0 880 340" width="100%" height="320" style="display:block; margin:0 auto;" aria-label="BFPRT Median of Medians 5-tuple Grid">
+                <!-- Grid background quadrants -->
+                <!-- Top-Left Quadrant (Guaranteed <= x) -->
+                <rect x="130" y="30" width="280" height="135" rx="8" fill="#06b6d4" fill-opacity="0.15" stroke="#06b6d4" stroke-dasharray="4,4" />
+                <text x="270" y="50" fill="#06b6d4" font-size="12" font-weight="bold" text-anchor="middle">Guaranteed ≤ x (≥ 30% of elements)</text>
+
+                <!-- Bottom-Right Quadrant (Guaranteed >= x) -->
+                <rect x="470" y="150" width="280" height="145" rx="8" fill="#10b981" fill-opacity="0.15" stroke="#10b981" stroke-dasharray="4,4" />
+                <text x="610" y="285" fill="#10b981" font-size="12" font-weight="bold" text-anchor="middle">Guaranteed ≥ x (≥ 30% of elements)</text>
+
+                <!-- Medians horizontal line (Row 3) -->
+                <line x1="80" y1="145" x2="800" y2="145" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,4" />
+                <text x="825" y="149" fill="#f59e0b" font-size="11" font-weight="bold">Medians</text>
+
+                <!-- Pivot column vertical line -->
+                <line x1="440" y1="20" x2="440" y2="300" stroke="#a855f7" stroke-width="2" stroke-dasharray="6,4" />
+                <text x="440" y="315" fill="#a855f7" font-size="11" font-weight="bold" text-anchor="middle">Pivot Column (x)</text>
+
+                <!-- Columns of 5 items (x coords: 160, 230, 300, 370, 440, 510, 580, 650, 720) -->
+                <!-- y coords: 65, 105, 145 (median), 185, 225 -->
+                <!-- Column 1 (Left, small medians) -->
+                <circle cx="170" cy="65" r="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <circle cx="170" cy="105" r="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <circle cx="170" cy="145" r="12" fill="#0284c7" stroke="#38bdf8" stroke-width="2" />
+                <circle cx="170" cy="185" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="170" cy="225" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+
+                <!-- Column 2 -->
+                <circle cx="250" cy="65" r="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <circle cx="250" cy="105" r="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <circle cx="250" cy="145" r="12" fill="#0284c7" stroke="#38bdf8" stroke-width="2" />
+                <circle cx="250" cy="185" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="250" cy="225" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+
+                <!-- Column 3 -->
+                <circle cx="330" cy="65" r="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <circle cx="330" cy="105" r="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2" />
+                <circle cx="330" cy="145" r="12" fill="#0284c7" stroke="#38bdf8" stroke-width="2" />
+                <circle cx="330" cy="185" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="330" cy="225" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+
+                <!-- Center Pivot Column (x) -->
+                <circle cx="440" cy="65" r="10" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+                <circle cx="440" cy="105" r="10" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+                <circle cx="440" cy="145" r="16" fill="#a855f7" stroke="#f3e8ff" stroke-width="3" />
+                <text x="440" y="150" fill="#0f172a" font-weight="900" font-size="14" text-anchor="middle">x</text>
+                <circle cx="440" cy="185" r="10" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+                <circle cx="440" cy="225" r="10" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+
+                <!-- Column 5 (Right, larger medians) -->
+                <circle cx="550" cy="65" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="550" cy="105" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="550" cy="145" r="12" fill="#059669" stroke="#6ee7b7" stroke-width="2" />
+                <circle cx="550" cy="185" r="10" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+                <circle cx="550" cy="225" r="10" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+
+                <!-- Column 6 -->
+                <circle cx="630" cy="65" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="630" cy="105" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="630" cy="145" r="12" fill="#059669" stroke="#6ee7b7" stroke-width="2" />
+                <circle cx="630" cy="185" r="10" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+                <circle cx="630" cy="225" r="10" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+
+                <!-- Column 7 -->
+                <circle cx="710" cy="65" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="710" cy="105" r="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="710" cy="145" r="12" fill="#059669" stroke="#6ee7b7" stroke-width="2" />
+                <circle cx="710" cy="185" r="10" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+                <circle cx="710" cy="225" r="10" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+
+                <!-- Flow arrows showing column sorting (up to down) -->
+                <text x="60" y="105" fill="#94a3b8" font-size="10" text-anchor="middle">↑ small</text>
+                <text x="60" y="205" fill="#94a3b8" font-size="10" text-anchor="middle">↓ large</text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            Walking through the diagram: Columns are sorted from top (smallest) to bottom (largest). The medians are the middle row (y=145). The medians themselves are sorted from left to right, placing x exactly in the middle. The green box covers bottom-right: medians larger than x, and elements larger than those medians. That is 3 * (n/10) = 3n/10 elements guaranteed to be >= x!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: ASYMPTOTIC ANALYSIS: WHY GROUPS OF 5?
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Mathematical Induction</span>
+              <h2>Asymptotic Recurrence: Why Groups of 5 Work and 3 Fail</h2>
+            </div>
+            <span class="slide-KeyTakeaway">1/5 + 7/10 = 9/10 < 1 guarantees linear convergence by mathematical induction</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="theorem-box">
+                <h4>The BFPRT Recurrence</h4>
+                <p style="font-size:0.85rem;">
+                  Total running time <span class="math">T(n)</span> satisfies:
+                </p>
+                <div class="math-display">
+                  T(n) ≤ T(n/5) + T(7n/10) + c · n
+                </div>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.4rem;">
+                  <li>• <span class="math">T(n/5)</span>: Time to recursively find median <span class="math">x</span> of the <span class="math">n/5</span> medians.</li>
+                  <li>• <span class="math">T(7n/10)</span>: Time to recurse on the remaining partition (at most <span class="math">n - 3n/10 = 7n/10</span>).</li>
+                  <li>• <span class="math">c · n</span>: Time to divide into 5-tuples and partition array around <span class="math">x</span>.</li>
+                </ul>
+              </div>
+              <div class="card fragment" style="margin-top:0.6rem;">
+                <h4>Proof that <span class="math">T(n) = O(n)</span></h4>
+                <p style="font-size:0.82rem;">
+                  We claim <span class="math">T(n) ≤ C n</span> for some constant <span class="math">C > 0</span>. By induction:
+                </p>
+                <div class="math-display" style="font-size:0.85rem; margin:0.3rem 0;">
+                  T(n) ≤ C((n / 5)) + C((7n / 10)) + cn = C n ((1 / 5) + (7 / 10)) + cn
+                </div>
+                <div class="math-display" style="font-size:0.85rem; margin:0.3rem 0;">
+                  = C n ((9 / 10)) + cn = C n - ((C n / 10) - cn)
+                </div>
+                <p style="font-size:0.82rem; color:#10b981; font-weight:600;">
+                  Choosing <span class="math">C ≥ 10c</span> gives <span class="math">T(n) ≤ C n</span>! Linear time confirmed!
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="counterexample-box">
+                <h4>What Happens with Groups of 3?</h4>
+                <p style="font-size:0.85rem;">
+                  Divide into <span class="math">n/3</span> groups of 3:
+                </p>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>• Group medians: <span class="math">n/3</span>.</li>
+                  <li>• Median <span class="math">x</span> is larger than <span class="math">n/6</span> medians.</li>
+                  <li>• In each group, 2 elements are <span class="math">≥ x</span>: <span class="math">2 × (n/6) = 2n/6 = n/3</span> guaranteed elements.</li>
+                  <li>• Remaining partition size: <span class="math">n - n/3 = 2n/3</span>.</li>
+                  <li>• Recurrence becomes:
+                    <div class="math-display" style="color:#f43f5e; margin:0.3rem 0;">
+                      T(n) ≤ T(n/3) + T(2n/3) + cn
+                    </div>
+                  </li>
+                  <li>• Sum of fractions: <span class="math">1/3 + 2/3 = 1.0</span>!</li>
+                  <li>• Solution is <span class="math">T(n) = Θ(n log n)</span>: <strong>Fails to achieve linear time!</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This is an unforgettable theoretical punchline: Groups of 3 give 1/3 + 2/3 = 1 -> Theta(n log n). Groups of 5 give 1/5 + 7/10 = 9/10 < 1 -> O(n)! Groups of 7 give 1/7 + 5/7 = 6/7 < 1, which also works but requires more comparisons per group. 5 is the smallest odd number that achieves strictly sub-1 fraction sum!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: COMPARATIVE TAXONOMY: SELECTION & SORTING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Algorithmic Synthesis</span>
+              <h2>Taxonomy of Divide &amp; Conquer Selection &amp; Sorting</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Practical systems use Introselect: Quickselect speed with BFPRT worst-case safety</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>Average Time</th>
+                    <th>Worst-Case Time</th>
+                    <th>Extra Space</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Merge Sort</strong></td>
+                    <td><span class="math">Θ(n log n)</span></td>
+                    <td><span class="math">Θ(n log n)</span></td>
+                    <td><span class="math">O(n)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Quick Sort</strong></td>
+                    <td><span class="math">Θ(n log n)</span></td>
+                    <td><span class="math">Θ(n<sup>2</sup>)</span></td>
+                    <td><span class="math">O(log n)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Quickselect (Hoare)</strong></td>
+                    <td><span class="math">Θ(n)</span></td>
+                    <td><span class="math">Θ(n<sup>2</sup>)</span></td>
+                    <td><span class="math">O(log n)</span></td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <td><strong>BFPRT (Median-of-Medians)</strong></td>
+                    <td><span class="math">Θ(n)</span></td>
+                    <td><span class="math">Θ(n)</span></td>
+                    <td><span class="math">O(n)</span></td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <td><strong>Introselect (Musser 1997)</strong></td>
+                    <td><span class="math">Θ(n)</span></td>
+                    <td><span class="math">Θ(n)</span></td>
+                    <td><span class="math">O(log n)</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>David Musser's Introselect (1997)</h4>
+                <p style="font-size:0.85rem;">
+                  In practice, BFPRT has a relatively large constant factor (<span class="math">C ≈ 16</span>) due to multiple recursive calls and buffer allocations.
+                </p>
+                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>Standard Library Hybridization:</strong>
+                  Modern standard libraries (e.g., C++ <code>std::nth_element</code>) use <strong>Introselect</strong>:
+                  <ul class="clean-list" style="margin-top:0.3rem;">
+                    <li>1. Start with fast randomized Quickselect.</li>
+                    <li>2. Track recursive call depth.</li>
+                    <li>3. If depth exceeds <span class="math">2 log<sub>2</sub> n</span>, switch automatically to Median-of-Medians!</li>
+                  </ul>
+                  Yields the unmatched speed of Quickselect on 99.9% of inputs with a bulletproof <span class="math">O(n)</span> worst-case guarantee!
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Introselect is a great example of algorithm engineering: combining the average-case speed of a simple heuristic with the worst-case theoretical guarantee of a more complex algorithm.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ CARDS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Recurrences, Inversions &amp; Selection</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of Master Theorem cases, Akra-Bazzi intuition, and linear selection</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Consider the recurrence <span class="math">T(n) = 4T(n/2) + n<sup>2</sup> log n</span>. Which case of the Master Theorem applies, and what is the tight asymptotic bound?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="c_crit = log_2 4 = 2. f(n) = n^2 log n is NOT polynomially larger than n^2 (no epsilon > 0 exists such that f(n) = Omega(n^(2+epsilon))). Case 3 does NOT apply!">
+                  <strong>A.</strong> Case 3 applies, yielding <span class="math">Θ(n<sup>2</sup> log n)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Here a=4, b=2, so c_crit = log_2 4 = 2. f(n) = n² log n = Theta(n^c_crit log¹ n) with k=1. By the Extended Master Theorem (Case 2), T(n) = Theta(n^c_crit log^(k+1) n) = Theta(n² log² n)!">
+                  <strong>B.</strong> Extended Case 2 (<span class="math">k=1</span>) applies, yielding <span class="math">Θ(n<sup>2</sup> log<sup>2</sup> n)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="f(n) is larger than n², so leaves do not dominate. Case 1 does not apply.">
+                  <strong>C.</strong> Case 1 applies, yielding <span class="math">Θ(n<sup>2</sup>)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Master Theorem cannot yield n³ when branching is 4 with scale 2.">
+                  <strong>D.</strong> Master Theorem fails completely, yielding <span class="math">Θ(n<sup>3</sup>)</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In the Median-of-Medians selection algorithm, why does partitioning into groups of 3 elements fail to guarantee <span class="math">O(n)</span> worst-case running time?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Sorting 3 elements takes 3 comparisons, which is O(1). Finding group medians is easy.">
+                  <strong>A.</strong> Because finding the median of 3 elements requires <span class="math">Ω(n log n)</span> comparisons.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! With groups of 3, the median-of-medians x guarantees only 2 * (n/6) = n/3 elements >= x. The remaining partition can be of size 2n/3. The recurrence becomes T(n) <= T(n/3) + T(2n/3) + cn. The sum of subproblem fractions is 1/3 + 2/3 = 1.0, which solves to Theta(n log n) instead of O(n)!">
+                  <strong>B.</strong> Because the subproblem fractions sum to <span class="math">1/3 + 2/3 = 1.0</span>, resulting in a balanced tree of depth <span class="math">log n</span> and total work <span class="math">Θ(n log n)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Groups of 3 can be partitioned deterministically.">
+                  <strong>C.</strong> Because 3 is an odd number, creating parity conflicts in the recursive calls.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Akra-Bazzi confirms p=1 for (1/3)^p + (2/3)^p = 1, leading to Theta(n log n).">
+                  <strong>D.</strong> Because Akra-Bazzi cannot solve recurrences with factor 3.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 01a: We have mastered divide-and-conquer recurrences, inversion counting, and worst-case linear selection. In Lecture 01b, we transition to geometric partitioning (2D closest pair) and algebraic transforms (Karatsuba, Strassen, and FFT).
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

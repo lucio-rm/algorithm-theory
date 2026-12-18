@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 07: Polynomial-Time Reductions &amp; NP-Completeness — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 07</span>
+        <span class="deck-title-bar">Polynomial-Time Reductions &amp; NP-Completeness</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- ==================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================== -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Lecture 07</span>
+          <h1>Polynomial-Time Reductions &amp; NP-Completeness</h1>
+          <p class="lecture-subtitle">
+            When Greedy, Divide &amp; Conquer, Dynamic Programming, and Network Flow all stall: classifying computational intractability through Karp reductions, gadget engineering, and complexity classes.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How can we rigorously prove that no polynomial-time algorithm exists for a problem unless <span class="math">P = NP</span>?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Foundational Pillars</h4>
+              <p>Cook-Levin Theorem, Karp Reductions (<span class="math">A ≤<sub>p</sub> B</span>), Gadget Constructions, Strong vs. Weak NP-Completeness</p>
+            </div>
+            <div class="meta-card">
+              <h4>Tractability Boundary</h4>
+              <p>Why <span class="math">2-SAT ∈ P</span> via SCCs in <span class="math">O(V + E)</span> while <span class="math">3-SAT</span> is NP-Complete</p>
+            </div>
+            <div class="meta-card">
+              <h4>Keyboard Shortcuts</h4>
+              <p>[←/→/Space] Navigate · [O] Grid · [N] Notes · [T] Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 07. In Lectures 01–06 we built algorithms that run in polynomial time. Today we ask the converse question: when we cannot find a polynomial-time algorithm for a problem, how do we prove that the problem is intrinsically hard rather than that we simply weren't clever enough? The answer is the theory of polynomial-time reductions and NP-completeness.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 2: OPTIMIZATION VS. DECISION PROBLEMS & A <=_p B
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Formal Foundations</span>
+              <h2>Optimization vs. Decision Problems &amp; Reducibility (<span class="math">A ≤<sub>p</sub> B</span>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Decision versions capture the full hardness of optimization</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>From Optimization to Decision</h3>
+                <p>Complexity classes (<span class="math">P, NP, co-NP</span>) are defined over <strong>decision problems</strong> (languages <span class="math">L ⊆ {0,1}<sup>*</sup></span> with YES/NO answers). Any optimization problem converts to a decision problem by introducing a threshold <span class="math">k</span>:</p>
+                <ul>
+                  <li><strong>Optimization (MAX-IND-SET):</strong> Find a maximum-size independent set in <span class="math">G</span>.</li>
+                  <li><strong>Decision (IND-SET):</strong> Given <span class="math">(G, k)</span>, does <span class="math">G</span> contain an independent set of size <span class="math">≥ k</span>?</li>
+                </ul>
+                <p style="margin-top:0.45rem;">If the optimization problem is solvable in polynomial time, the decision problem is trivially in <span class="math">P</span>; conversely, binary search on <span class="math">k</span> solves optimization using <span class="math">O(log |V|)</span> decision queries.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Verifier Definition of NP</span></div>
+                <p>A decision problem <span class="math">A ∈ NP</span> iff there exists a polynomial-time deterministic <strong>verifier</strong> <span class="math">V(x, c)</span> and polynomial <span class="math">p(|x|)</span> such that:</p>
+                <div class="math-block">
+                  <span class="math">x ∈ A &nbsp;⇔&nbsp; ∃ certificate c with |c| ≤ p(|x|) such that V(x, c) = YES</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Definition: Karp Reduction (A ≤<sub>p</sub> B)</span></div>
+                <p>Language <span class="math">A</span> is <strong>polynomial-time many-one (Karp) reducible</strong> to <span class="math">B</span>, written <span class="math">A ≤<sub>p</sub> B</span>, if there exists a function <span class="math">f : {0,1}<sup>*</sup> → {0,1}<sup>*</sup></span> computable in polynomial time <span class="math">O(|x|<sup>c</sup>)</span> such that for every instance <span class="math">x</span>:</p>
+                <div class="math-block">
+                  <span class="math">x ∈ A &nbsp;⇔&nbsp; f(x) ∈ B</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Key Consequences of A ≤<sub>p</sub> B</span></div>
+                <ul>
+                  <li><strong>Easiness Propagation:</strong> If <span class="math">B ∈ P</span> and <span class="math">A ≤<sub>p</sub> B</span>, then <span class="math">A ∈ P</span> (compute <span class="math">f(x)</span>, then run <span class="math">B</span>'s solver).</li>
+                  <li><strong>Hardness Propagation (Contrapositive):</strong> If <span class="math">A ∉ P</span> and <span class="math">A ≤<sub>p</sub> B</span>, then <span class="math">B ∉ P</span>.("<span class="math">B</span> is at least as hard as <span class="math">A</span>").</li>
+                  <li><strong>Transitivity:</strong> If <span class="math">A ≤<sub>p</sub> B</span> and <span class="math">B ≤<sub>p</sub> C</span>, then <span class="math">A ≤<sub>p</sub> C</span> (since compositions of polynomials are polynomials).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the symbol ≤_p: read "A ≤_p B" literally as an inequality of computational difficulty: A is no harder than B (up to a polynomial factor). Also distinguish Karp reductions (a single call to B on transformed input f(x)) from Cook/Turing reductions (which allow multiple oracle queries to B or negating the output). Standard NP-completeness uses Karp reductions.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 3: CRITICAL WARNING — REDUCTION DIRECTIONALITY TRAP
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Pedagogical Alert · Most Common Exam Error</span>
+              <h2>The Reduction Directionality Trap</h2>
+            </div>
+            <span class="slide-KeyTakeaway">To prove B is NP-hard, reduce FROM a known hard problem A TO B</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 310" role="img" aria-label="Reduction Directionality Comparison">
+                <!-- Correct Top Half -->
+                <rect x="16" y="14" width="608" height="132" rx="8" fill="rgba(52, 211, 153, 0.08)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="32" y="38" fill="var(--accent-emerald)" font-weight="bold" font-size="14">[YES] CORRECT: Proving Target Problem B is NP-Hard (3-SAT ≤_p B)</text>
+                
+                <rect x="34" y="54" width="160" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="114" y="83" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="14">Known Hard A</text>
+                <text x="114" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="12">(e.g., arbitrary 3-SAT φ)</text>
+
+                <line x1="194" y1="90" x2="296" y2="90" stroke="var(--accent-emerald)" stroke-width="3" />
+                <polygon points="296,84 310,90 296,96" fill="var(--accent-emerald)" />
+                <text x="252" y="78" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Poly-time f(φ)</text>
+
+                <rect x="312" y="54" width="160" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <text x="392" y="83" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="14">Target Problem B</text>
+                <text x="392" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="12">Instance (G, k) = f(φ)</text>
+
+                <text x="550" y="80" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="13">If B were in P</text>
+                <text x="550" y="100" text-anchor="middle" fill="var(--svg-text)" font-size="12">⇒ 3-SAT ∈ P!</text>
+
+                <!-- Trap Bottom Half -->
+                <rect x="16" y="164" width="608" height="132" rx="8" fill="rgba(251, 113, 133, 0.08)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="32" y="188" fill="var(--accent-rose)" font-weight="bold" font-size="14">[NO] DIRECTIONALITY TRAP: Reducing B ≤_p 3-SAT (Proves NOTHING about hardness!)</text>
+
+                <rect x="34" y="204" width="160" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="114" y="233" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="14">Target Problem B</text>
+                <text x="114" y="255" text-anchor="middle" fill="var(--text-muted)" font-size="12">(e.g., Shortest Path?)</text>
+
+                <line x1="194" y1="240" x2="296" y2="240" stroke="var(--accent-rose)" stroke-width="3" />
+                <polygon points="296,234 310,240 296,246" fill="var(--accent-rose)" />
+                <text x="252" y="228" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Encode as SAT</text>
+
+                <rect x="312" y="204" width="160" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2.5" />
+                <text x="392" y="233" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="14">3-SAT Solver</text>
+                <text x="392" y="255" text-anchor="middle" fill="var(--text-muted)" font-size="12">(Exponential Oracle)</text>
+
+                <text x="550" y="230" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Only shows B ∈ NP</text>
+                <text x="550" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="12">2-SAT ≤_p 3-SAT too!</text>
+              </svg>
+              <div class="diagram-caption">Figure 1: Correct hardness reduction (<span class="math">A<sub>hard</sub> ≤<sub>p</sub> B<sub>new</sub></span>) vs. the fatal inverse trap (<span class="math">B<sub>new</sub> ≤<sub>p</sub> A<sub>hard</sub></span>).</div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why B ≤<sub>p</sub> 3-SAT Fails</span></div>
+                <p>Every problem in <span class="math">NP</span> (including <span class="math">2-SAT</span>, <span class="math">MST</span>, and <span class="math">Sorting</span>!) reduces to <span class="math">3-SAT</span> by the Cook-Levin theorem. Solving an easy problem with a sledgehammer (<span class="math">3-SAT</span> solver) does not make the easy problem hard!</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Two-Step NP-Completeness Recipe</span></div>
+                <ol>
+                  <li><strong>Prove <span class="math">B ∈ NP</span>:</strong> Specify a polynomial-size certificate <span class="math">c</span> and a polynomial-time verifier <span class="math">V(x, c)</span>.</li>
+                  <li><strong>Prove <span class="math">B</span> is NP-Hard:</strong> Pick a known NP-complete problem <span class="math">A</span> and construct <span class="math">A ≤<sub>p</sub> B</span> (<span class="math">x ∈ A ⇔ f(x) ∈ B</span>) for <em>every</em> instance <span class="math">x</span> of <span class="math">A</span>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Spend an extra minute here. Tell students: "Before you write a single line of a reduction proof, ask yourself: Which problem's arbitrary instance am I given at the start?" When proving B is NP-hard via 3-SAT ≤_p B, your input is an arbitrary 3-SAT formula φ, NOT a graph or instance of B! You have no control over φ; you DO control the special graph f(φ) you build for B.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 4: COMPLEXITY LANDSCAPE EULER DIAGRAM
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity Classes</span>
+              <h2>The Complexity Landscape: <span class="math">P, NP, co-NP, NP-Hard, NP-Complete</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">NP-Complete is the hardest core inside NP; NP-Hard extends beyond NP</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 640 320" role="img" aria-label="Euler diagram of P, NP, co-NP, NP-Hard, and NP-Complete">
+                <!-- Left Panel: P != NP -->
+                <rect x="12" y="12" width="415" height="296" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="220" y="34" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="14">World 1: Assuming P ≠ NP (Conjectured)</text>
+
+                <!-- NP-Hard upper region -->
+                <path d="M 55 190 Q 55 48 220 48 Q 385 48 385 190" fill="rgba(251, 113, 133, 0.10)" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="6,4" />
+                <text x="220" y="70" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">NP-Hard (Halting, QBF, Opt-TSP)</text>
+
+                <!-- NP ellipse -->
+                <ellipse cx="165" cy="195" rx="115" ry="88" fill="rgba(96, 165, 250, 0.12)" stroke="var(--accent-primary)" stroke-width="2.5" />
+                <text x="95" y="160" fill="var(--accent-primary)" font-weight="bold" font-size="14">NP</text>
+
+                <!-- co-NP ellipse -->
+                <ellipse cx="275" cy="195" rx="115" ry="88" fill="rgba(167, 139, 250, 0.10)" stroke="var(--accent-secondary)" stroke-width="2.5" />
+                <text x="330" y="160" fill="var(--accent-secondary)" font-weight="bold" font-size="14">co-NP</text>
+                <text x="335" y="195" text-anchor="middle" fill="var(--text-muted)" font-size="11">UNSAT</text>
+                <text x="335" y="210" text-anchor="middle" fill="var(--text-muted)" font-size="11">Tautology</text>
+
+                <!-- NPC intersection at top of NP -->
+                <ellipse cx="165" cy="132" rx="64" ry="24" fill="rgba(251, 191, 36, 0.22)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="165" y="136" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">NP-Complete</text>
+
+                <!-- P circle inside NP ∩ co-NP -->
+                <ellipse cx="220" cy="228" rx="48" ry="34" fill="rgba(45, 212, 191, 0.20)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="220" y="226" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">P</text>
+                <text x="220" y="242" text-anchor="middle" fill="var(--svg-text)" font-size="10">2-SAT, Flow</text>
+
+                <text x="220" y="182" text-anchor="middle" fill="var(--svg-text)" font-size="11">Factoring</text>
+
+                <!-- Right Panel: P = NP -->
+                <rect x="438" y="12" width="190" height="296" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="533" y="34" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="14">World 2: If P = NP</text>
+
+                <path d="M 463 220 Q 463 60 533 60 Q 603 60 603 220" fill="rgba(251, 113, 133, 0.10)" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="6,4" />
+                <text x="533" y="95" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="12">NP-Hard</text>
+
+                <circle cx="533" cy="210" r="68" fill="rgba(45, 212, 191, 0.18)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="533" y="198" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">P = NP</text>
+                <text x="533" y="216" text-anchor="middle" fill="var(--svg-text)" font-size="12">= co-NP</text>
+                <text x="533" y="234" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">= NPC</text>
+              </svg>
+              <div class="diagram-caption">Figure 2: Complexity hierarchy under <span class="math">P ≠ NP</span> (left) vs. the collapse <span class="math">P = NP</span> (right).</div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Class Definitions</h3>
+                <ul>
+                  <li><strong><span class="math">co-NP</span>:</strong> Complements of <span class="math">NP</span> languages (<span class="math">L ∈ co-NP ⇔ L̄ ∈ NP</span>). Short certificates exist for <strong>NO</strong> instances (e.g., <span class="math">TAUTOLOGY</span>: a falsifying assignment).</li>
+                  <li><strong><span class="math">NP-Hard</span>:</strong> <span class="math">∀ A ∈ NP, A ≤<sub>p</sub> B</span>. Does not require <span class="math">B ∈ NP</span> (includes optimization problems and even undecidable problems like Halting).</li>
+                  <li><strong><span class="math">NP-Complete (NPC)</span>:</strong> <span class="math">B ∈ NP</span> and <span class="math">B ∈ NP-Hard</span>.</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Asymmetry &amp; NP-Intermediate Candidates</span></div>
+                <p>If any single <span class="math">NPC</span> problem belongs to <span class="math">co-NP</span>, then <span class="math">NP = co-NP</span>. Problems in <span class="math">NP ∩ co-NP</span> (like Integer Factoring) or <span class="math">NP ∩ co-AM</span> (like Graph Isomorphism, solvable in <span class="math">2<sup>O(log<sup>c</sup> n)</sup></span> via Babai 2016) are prime candidates for Ladner's <span class="math">NP-intermediate</span> regime (neither in <span class="math">P</span> nor <span class="math">NP-Complete</span> if <span class="math">P ≠ NP</span>).</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Clarify the difference between NP-Hard and NP-Complete: Optimization TSP ("return the minimum tour length") is NP-Hard, not NP-Complete, because it isn't even a decision problem. Even among decision problems, Halting is NP-Hard (you can reduce 3-SAT to Halting by writing a program that loops forever if the formula is unsatisfiable and halts if satisfiable), yet Halting is not in NP.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 5: THE COOK-LEVIN THEOREM
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">The Root of NP-Completeness</span>
+              <h2>The Cook-Levin Theorem (1971): <span class="math">Circuit-SAT</span> &amp; <span class="math">SAT</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every NP verifier computation is a polynomial-size Boolean circuit</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem (Cook 1971, Levin 1973)</span></div>
+                <p><span class="math">Circuit-SAT</span>, <span class="math">SAT</span>, and <span class="math">3-SAT</span> are <strong>NP-Complete</strong>. That is, for <em>every</em> language <span class="math">A ∈ NP</span>, <span class="math">A ≤<sub>p</sub> Circuit-SAT ≤<sub>p</sub> SAT ≤<sub>p</sub> 3-SAT</span>.</p>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Proof Sketch: The Computation Tableau</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>Membership in NP:</strong> Given a Boolean assignment to the wires/variables, evaluating all gates or clauses takes linear time <span class="math">O(|φ|)</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Arbitrary <span class="math">A ∈ NP</span>:</strong> Let <span class="math">V(x, c)</span> be the deterministic verifier for <span class="math">A</span> running in time <span class="math">T = p(|x|)</span>. Represent its execution as a <span class="math">T × T</span> <strong>computation tableau</strong> where row <span class="math">t</span> stores the tape configuration at step <span class="math">t</span>.</p>
+                <p class="fragment"><span class="step-badge">3</span><strong>Locality of Transition:</strong> Cell <span class="math">(t, i)</span> depends only on the <span class="math">3</span> cells <span class="math">(t−1, i−1), (t−1, i), (t−1, i+1)</span> in the previous row. Each <span class="math">2 × 3</span> window is enforced by a constant-size Boolean circuit over state/symbol variables.</p>
+                <p class="fragment"><span class="step-badge">4</span><strong>Tseitin Transformation (<span class="math">SAT ≤<sub>p</sub> 3-SAT</span>):</strong> Introduce one auxiliary variable per gate/long clause: a <span class="math">k</span>-literal clause <span class="math">(l<sub>1</sub> ∨ l<sub>2</sub> ∨ … ∨ l<sub>k</sub>)</span> splits into <span class="math">(l<sub>1</sub> ∨ l<sub>2</sub> ∨ z<sub>1</sub>) ∧ (¬z<sub>1</sub> ∨ l<sub>3</sub> ∨ z<sub>2</sub>) ∧ … ∧ (¬z<sub>k−3</sub> ∨ l<sub>k−1</sub> ∨ l<sub>k</sub>)</span>. <span class="qed">∎</span></p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 520 310" role="img" aria-label="Cook-Levin Computation Tableau and Tseitin Chain">
+                <text x="260" y="24" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">T × T Verifier Computation Tableau → Boolean Clauses</text>
+                <!-- Grid representing T x T tableau -->
+                <rect x="60" y="40" width="400" height="165" fill="var(--bg-primary)" stroke="var(--border-strong)" stroke-width="2" />
+                <!-- Row lines -->
+                <line x1="60" y1="73" x2="460" y2="73" stroke="var(--border-subtle)" />
+                <line x1="60" y1="106" x2="460" y2="106" stroke="var(--border-subtle)" />
+                <line x1="60" y1="139" x2="460" y2="139" stroke="var(--border-subtle)" />
+                <line x1="60" y1="172" x2="460" y2="172" stroke="var(--border-subtle)" />
+                <!-- Col lines -->
+                <line x1="140" y1="40" x2="140" y2="205" stroke="var(--border-subtle)" />
+                <line x1="220" y1="40" x2="220" y2="205" stroke="var(--border-subtle)" />
+                <line x1="300" y1="40" x2="300" y2="205" stroke="var(--border-subtle)" />
+                <line x1="380" y1="40" x2="380" y2="205" stroke="var(--border-subtle)" />
+
+                <!-- Labels on row 0 (Initial input x + certificate c) -->
+                <text x="48" y="61" text-anchor="end" fill="var(--text-muted)" font-size="11">t = 0</text>
+                <text x="100" y="61" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="12">q₀, x₁</text>
+                <text x="180" y="61" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="12">x₂ … xₙ</text>
+                <text x="260" y="61" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">cert c₁</text>
+                <text x="340" y="61" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">cert c₂</text>
+                <text x="420" y="61" text-anchor="middle" fill="var(--text-muted)" font-size="12">⊔ (blank)</text>
+
+                <!-- 2x3 local transition window highlight -->
+                <rect x="142" y="75" width="236" height="62" rx="4" fill="rgba(251, 191, 36, 0.16)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="180" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="11">cell(t-1,i-1)</text>
+                <text x="260" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="11">cell(t-1, i)</text>
+                <text x="340" y="95" text-anchor="middle" fill="var(--svg-text)" font-size="11">cell(t-1,i+1)</text>
+                <text x="260" y="128" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">⇒ cell(t, i)</text>
+
+                <text x="48" y="193" text-anchor="end" fill="var(--text-muted)" font-size="11">t = T</text>
+                <text x="260" y="193" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="12">∃ cell in state q_ACCEPT</text>
+
+                <!-- Bottom: Formula combination -->
+                <rect x="35" y="224" width="450" height="72" rx="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="1.8" />
+                <text x="260" y="248" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">φ = Φ_start(x) ∧ Φ_transition(2×3 windows) ∧ Φ_accept</text>
+                <text x="260" y="270" text-anchor="middle" fill="var(--text-muted)" font-size="11">Fixed input bits xᵢ; free variables represent certificate cⱼ and internal cells.</text>
+                <text x="260" y="286" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">Size |φ| = O(T²) = poly(|x|) · Satisfiable ⇔ ∃c : V(x,c) = YES</text>
+              </svg>
+              <div class="diagram-caption">Figure 3: Encoding an arbitrary <span class="math">NP</span> verifier run as a polynomial-size CNF formula <span class="math">φ</span>.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Why was Cook-Levin revolutionary? Before 1971, proving B is NP-hard required reducing EVERY single problem in NP to B from scratch. Once Cook and Levin proved Circuit-SAT and 3-SAT are NP-complete, transitivity of ≤_p means we never have to touch Turing machine tableaux again—we just reduce 3-SAT to our new problem!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 6: CANONICAL REDUCTION 1 — 3-SAT <=_p INDEPENDENT SET
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Gadget Reduction</span>
+              <h2>From Logic to Graphs: <span class="math">3-SAT ≤<sub>p</sub> Independent Set</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Clause triangles force 1 true literal per clause; conflict edges forbid contradictions</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 320" role="img" aria-label="3-SAT to Independent Set gadget construction">
+                <text x="300" y="22" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Instance: φ = (x₁ ∨ ¬x₂ ∨ x₃) ∧ (¬x₁ ∨ x₂ ∨ x₃)  (m = 2 clauses, target k = 2)</text>
+
+                <!-- Variable Pair Gadgets on Top -->
+                <rect x="45" y="38" width="130" height="54" rx="27" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <line x1="78" y1="65" x2="142" y2="65" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <circle cx="78" cy="65" r="18" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="78" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₁</text>
+                <circle cx="142" cy="65" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="142" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12">¬x₁</text>
+
+                <rect x="235" y="38" width="130" height="54" rx="27" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <line x1="268" y1="65" x2="332" y2="65" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <circle cx="268" cy="65" r="18" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="268" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₂</text>
+                <circle cx="332" cy="65" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="332" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12">¬x₂</text>
+
+                <rect x="425" y="38" width="130" height="54" rx="27" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <line x1="458" y1="65" x2="522" y2="65" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <circle cx="458" cy="65" r="18" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="458" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12">x₃</text>
+                <circle cx="522" cy="65" r="18" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="522" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">¬x₃</text>
+
+                <!-- Clause 1 Triangle (Left) -->
+                <rect x="55" y="135" width="210" height="165" rx="10" fill="rgba(96, 165, 250, 0.06)" stroke="var(--border-subtle)" stroke-dasharray="4,4" />
+                <text x="160" y="290" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="bold">Clause C₁ = (x₁ ∨ ¬x₂ ∨ x₃)</text>
+                <line x1="160" y1="165" x2="105" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="160" y1="165" x2="215" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="105" y1="250" x2="215" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Clause 2 Triangle (Right) -->
+                <rect x="335" y="135" width="210" height="165" rx="10" fill="rgba(96, 165, 250, 0.06)" stroke="var(--border-subtle)" stroke-dasharray="4,4" />
+                <text x="440" y="290" text-anchor="middle" fill="var(--accent-primary)" font-size="12" font-weight="bold">Clause C₂ = (¬x₁ ∨ x₂ ∨ x₃)</text>
+                <line x1="440" y1="165" x2="385" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="440" y1="165" x2="495" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="385" y1="250" x2="495" y2="250" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Conflict Edges between C1 and C2 -->
+                <path d="M 160 165 Q 272 125 385 250" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="5,4" />
+                <path d="M 105 250 Q 272 215 440 165" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="5,4" />
+                <text x="300" y="146" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">Conflict edges (u, ¬u)</text>
+
+                <!-- Nodes C1 -->
+                <circle cx="160" cy="165" r="20" fill="rgba(251, 191, 36, 0.28)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <text x="160" y="170" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">x₁</text>
+                <circle cx="105" cy="250" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="105" y="255" text-anchor="middle" fill="var(--svg-text)" font-size="13">¬x₂</text>
+                <circle cx="215" cy="250" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="215" y="255" text-anchor="middle" fill="var(--svg-text)" font-size="13">x₃</text>
+
+                <!-- Nodes C2 -->
+                <circle cx="385" cy="250" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="385" y="255" text-anchor="middle" fill="var(--svg-text)" font-size="13">¬x₁</text>
+                <circle cx="440" cy="165" r="20" fill="rgba(251, 191, 36, 0.28)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <text x="440" y="170" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">x₂</text>
+                <circle cx="495" cy="250" r="20" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="495" y="255" text-anchor="middle" fill="var(--svg-text)" font-size="13">x₃</text>
+              </svg>
+              <div class="diagram-caption">Figure 4: Standard <span class="math">3m</span>-vertex clause-triangle reduction (highlighted amber nodes form an Independent Set of size <span class="math">k = m = 2</span>).</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Construction: f(φ) = (G, k)</span></div>
+                <p>Given 3-SAT formula <span class="math">φ</span> with <span class="math">m</span> clauses, build <span class="math">G</span> with <span class="math">3m</span> vertices (<span class="math">1</span> triangle per clause) and set target <span class="math">k = m</span>. Add conflict edges between every pair of complementary literals <span class="math">(x<sub>i</sub>, ¬x<sub>i</sub>)</span> across clauses.</p>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Soundness &amp; Completeness (Press Space)</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>(<span class="math">⇒</span>) <span class="math">φ</span> satisfiable <span class="math">⇒</span> IS of size <span class="math">k = m</span>:</strong> Pick one <em>true</em> literal vertex from each of the <span class="math">m</span> clause triangles. Since no variable is simultaneously True and False, no two chosen vertices share a conflict edge.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>(<span class="math">⇐</span>) IS <span class="math">S</span> of size <span class="math">k = m</span> <span class="math">⇒</span> <span class="math">φ</span> satisfiable:</strong> A triangle can contribute at most <span class="math">1</span> vertex to <span class="math">S</span>. By Pigeonhole Principle, <span class="math">|S| = m</span> forces <em>exactly one</em> vertex per clause triangle.</p>
+                <p class="fragment"><span class="step-badge">3</span><strong>Consistency:</strong> Conflict edges prevent <span class="math">S</span> from containing both <span class="math">x<sub>i</sub></span> and <span class="math">¬x<sub>i</sub></span>. Setting all literals in <span class="math">S</span> to True satisfies all <span class="math">m</span> clauses in <span class="math">O(m<sup>2</sup>)</span> time. <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note that there are two equivalent ways textbooks present 3-SAT <=_p Independent Set: (1) pure clause triangles with k = m (3m vertices), or (2) m clause triangles PLUS n variable-edge pairs with k = n + m (2n + 3m vertices). Both are Shown in Figure 4 so students recognize either variant on exams!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 7: EQUIVALENCE CHAIN — IS ===_p VC ===_p CLIQUE
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Graph Dualities</span>
+              <h2>Equivalence Chain: <span class="math">Independent Set ≡<sub>p</sub> Vertex Cover ≡<sub>p</sub> Clique</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Complementing vertex subsets or edge sets preserves polynomial-time reducibility</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 280" role="img" aria-label="Independent Set, Vertex Cover, and Clique in Complement Graph">
+                <!-- Left: Graph G (IS and VC) -->
+                <rect x="18" y="18" width="270" height="244" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="153" y="42" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Graph G = (V, E)  (|V| = 5)</text>
+                
+                <!-- Edges of G -->
+                <line x1="153" y1="75" x2="83" y2="135" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="153" y1="75" x2="223" y2="135" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="83" y1="135" x2="223" y2="135" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="83" y1="135" x2="105" y2="215" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="223" y1="135" x2="201" y2="215" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="83" y1="135" x2="201" y2="215" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Nodes of G: {1, 4, 5} is IS (amber), {2, 3} is VC (teal) -->
+                <circle cx="153" cy="75" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="153" y="80" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₁</text>
+
+                <circle cx="83" cy="135" r="19" fill="rgba(45, 212, 191, 0.28)" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="83" y="140" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₂</text>
+
+                <circle cx="223" cy="135" r="19" fill="rgba(45, 212, 191, 0.28)" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="223" y="140" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₃</text>
+
+                <circle cx="105" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="105" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₄</text>
+
+                <circle cx="201" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="201" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₅</text>
+
+                <text x="153" y="250" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">IS S = {v₁, v₄, v₅} (k=3) · VC V ∖ S = {v₂, v₃} (n−k=2)</text>
+
+                <!-- Right: Complement Graph G-bar -->
+                <rect x="312" y="18" width="270" height="244" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="447" y="42" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="13">Complement Graph Ḡ = (V, Ē)</text>
+
+                <!-- Non-edges of G become Clique edges in G-bar -->
+                <line x1="447" y1="75" x2="399" y2="215" stroke="var(--accent-amber)" stroke-width="3.5" />
+                <line x1="447" y1="75" x2="495" y2="215" stroke="var(--accent-amber)" stroke-width="3.5" />
+                <line x1="399" y1="215" x2="495" y2="215" stroke="var(--accent-amber)" stroke-width="3.5" />
+                <line x1="517" y1="135" x2="399" y2="215" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="4,3" />
+
+                <circle cx="447" cy="75" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="447" y="80" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₁</text>
+
+                <circle cx="377" cy="135" r="19" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="2" />
+                <text x="377" y="140" text-anchor="middle" fill="var(--text-muted)">v₂</text>
+
+                <circle cx="517" cy="135" r="19" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="2" />
+                <text x="517" y="140" text-anchor="middle" fill="var(--text-muted)">v₃</text>
+
+                <circle cx="399" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="399" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₄</text>
+
+                <circle cx="495" cy="215" r="19" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="495" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₅</text>
+
+                <text x="447" y="250" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">Clique S = {v₁, v₄, v₅} of size k = 3 in Ḡ</text>
+              </svg>
+              <div class="diagram-caption">Figure 5: Exact bijective correspondence between Independent Set, Vertex Cover, and Clique.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem (Fundamental Graph Triality)</span></div>
+                <p>For any undirected graph <span class="math">G = (V, E)</span> and subset <span class="math">S ⊆ V</span> of size <span class="math">k</span>, the following three statements are logically equivalent:</p>
+                <ol>
+                  <li><span class="math">S</span> is an <strong>Independent Set</strong> of size <span class="math">k</span> in <span class="math">G</span>.</li>
+                  <li><span class="math">V \ S</span> is a <strong>Vertex Cover</strong> of size <span class="math">|V| − k</span> in <span class="math">G</span>.</li>
+                  <li><span class="math">S</span> is a <strong>Clique</strong> of size <span class="math">k</span> in the complement graph <span class="math">Ḡ = (V, Ē)</span>.</li>
+                </ol>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Proof of Equivalences</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong><span class="math">(1 ⇔ 2)</span>:</strong> <span class="math">S</span> is independent <span class="math">⇔ ∀(u, v) ∈ E, ¬(u ∈ S ∧ v ∈ S) ⇔ ∀(u, v) ∈ E, (u ∈ V \ S ∨ v ∈ V \ S) ⇔ V \ S</span> covers every edge of <span class="math">E</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong><span class="math">(1 ⇔ 3)</span>:</strong> For distinct <span class="math">u, v ∈ S</span>, <span class="math">(u, v) ∉ E ⇔ (u, v) ∈ Ē</span>. Thus <span class="math">S</span> has no edges in <span class="math">G</span> iff <span class="math">S</span> has all <span class="math">k(k−1)/2</span> edges in <span class="math">Ḡ</span>. <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out an intriguing preview for Lecture 08: although Independent Set, Vertex Cover, and Clique are identical under exact decision reductions (|OPT_IS| + |OPT_VC| = n), their approximability is wildly different! Vertex Cover has a simple 2-approximation, whereas Independent Set and Clique cannot be approximated within n<sup>1-ε</sup> unless P = NP.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 8: STRUCTURAL REDUCTIONS — VERTEX COVER <=_p SET COVER & 3-COLORING
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Covering &amp; Partitioning Reductions</span>
+              <h2><span class="math">Vertex Cover ≤<sub>p</sub> Set Cover</span> &amp; <span class="math">3-SAT ≤<sub>p</sub> 3-Coloring</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Generalizing incidence to sets or encoding truth values via palette triangles</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Reduction 1: Vertex Cover ≤<sub>p</sub> Set Cover</span></div>
+                <p>Given a Vertex Cover instance <span class="math">(G = (V, E), k)</span>, construct Set Cover instance <span class="math">(U, S, k')</span> in <span class="math">O(|V| + |E|)</span> time:</p>
+                <ul>
+                  <li><strong>Universe:</strong> <span class="math">U = E</span> (the edges to be covered).</li>
+                  <li><strong>Subsets:</strong> For each vertex <span class="math">v ∈ V</span>, create set <span class="math">S<sub>v</sub> = { e ∈ E : e is incident to v }</span>.</li>
+                  <li><strong>Budget:</strong> Set <span class="math">k' = k</span>.</li>
+                </ul>
+                <p style="margin-top:0.4rem;">Then <span class="math">C ⊆ V</span> is a vertex cover of size <span class="math">≤ k</span> in <span class="math">G</span> iff <span class="math">{S<sub>v</sub> : v ∈ C}</span> covers <span class="math">U = E</span> using <span class="math">≤ k</span> sets. <span class="qed">∎</span></p>
+              </div>
+              <div class="card">
+                <h3>Reduction 2: <span class="math">3-SAT ≤<sub>p</sub> 3-Coloring</span></h3>
+                <ul>
+                  <li><strong>Palette Triangle:</strong> Create 3 mutually adjacent nodes <span class="math">{T, F, B}</span> (True, False, Base), forcing 3 distinct colors in any valid 3-coloring.</li>
+                  <li><strong>Variable Gadget:</strong> Each pair <span class="math">(x<sub>i</sub>, ¬x<sub>i</sub>)</span> forms a triangle with <span class="math">B</span>, forcing one literal to take color <span class="math">T</span> and the other color <span class="math">F</span>.</li>
+                  <li><strong>OR-Gate Clause Gadget:</strong> A 6-vertex subgraph connecting <span class="math">(l<sub>1</sub>, l<sub>2</sub>, l<sub>3</sub>)</span> to <span class="math">T</span> and <span class="math">B</span> such that if <span class="math">l<sub>1</sub> = l<sub>2</sub> = l<sub>3</sub> = F</span>, the output node cannot be colored <span class="math">T</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 315" role="img" aria-label="3-SAT to 3-Coloring Palette and OR-Gate Gadget">
+                <text x="270" y="22" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">3-Coloring Palette Triangle {T, F, B} &amp; Clause OR-Gadget</text>
+
+                <!-- Palette Triangle on Left -->
+                <line x1="95" y1="65" x2="50" y2="145" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="95" y1="65" x2="140" y2="145" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="50" y1="145" x2="140" y2="145" stroke="var(--svg-edge)" stroke-width="3" />
+
+                <!-- Variable triangle attached to B -->
+                <line x1="95" y1="65" x2="50" y2="245" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="4,3" />
+                <line x1="95" y1="65" x2="140" y2="245" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="4,3" />
+                <line x1="50" y1="245" x2="140" y2="245" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <circle cx="95" cy="65" r="20" fill="rgba(167, 139, 250, 0.28)" stroke="var(--accent-secondary)" stroke-width="2.5" />
+                <text x="95" y="70" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">B</text>
+
+                <circle cx="50" cy="145" r="20" fill="rgba(52, 211, 153, 0.28)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="50" y="150" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">T</text>
+
+                <circle cx="140" cy="145" r="20" fill="rgba(251, 113, 133, 0.28)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="140" y="150" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">F</text>
+
+                <circle cx="50" cy="245" r="19" fill="rgba(52, 211, 153, 0.28)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="50" y="250" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">xᵢ</text>
+                <circle cx="140" cy="245" r="19" fill="rgba(251, 113, 133, 0.28)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="140" y="250" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">¬xᵢ</text>
+                <text x="95" y="285" text-anchor="middle" fill="var(--text-muted)" font-size="11">{xᵢ, ¬xᵢ} adjacent to B ⇒ {T, F}</text>
+
+                <!-- Right: 2-stage OR Gate Gadget -->
+                <rect x="210" y="42" width="310" height="252" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="365" y="64" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">Clause OR-Gadget for (l₁ ∨ l₂ ∨ l₃)</text>
+
+                <!-- Literals l1, l2, l3 on left of box -->
+                <circle cx="248" cy="105" r="16" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="248" y="110" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">l₁</text>
+                <circle cx="248" cy="175" r="16" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="248" y="180" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">l₂</text>
+                <circle cx="248" cy="245" r="16" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="248" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">l₃</text>
+
+                <!-- First OR triangle (u1, u2, u3) -->
+                <line x1="264" y1="105" x2="315" y2="105" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="264" y1="175" x2="315" y2="175" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="315" y1="105" x2="315" y2="175" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="315" y1="105" x2="375" y2="140" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="315" y1="175" x2="375" y2="140" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Second OR triangle (w1, w2, out) -->
+                <line x1="375" y1="140" x2="425" y2="165" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="264" y1="245" x2="425" y2="235" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="425" y1="165" x2="425" y2="235" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="425" y1="165" x2="485" y2="200" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="425" y1="235" x2="485" y2="200" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <circle cx="315" cy="105" r="14" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="2" />
+                <circle cx="315" cy="175" r="14" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="2" />
+                <rect x="348" y="126" width="54" height="28" rx="14" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="375" y="144" text-anchor="middle" fill="var(--svg-text)" font-size="10">l₁∨l₂</text>
+
+                <circle cx="425" cy="165" r="14" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="2" />
+                <circle cx="425" cy="235" r="14" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="2" />
+                <circle cx="485" cy="200" r="17" fill="rgba(52, 211, 153, 0.28)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="485" y="204" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">out</text>
+
+                <text x="365" y="278" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">out connects to B and F ⇒ forced to color T (impossible if l₁=l₂=l₃=F)</text>
+              </svg>
+              <div class="diagram-caption">Figure 6: Global palette triangle <span class="math">{T, F, B}</span> and two-stage OR-gadget for <span class="math">3-SAT ≤<sub>p</sub> 3-Coloring</span>.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Trace why the OR-gate gadget works: if l<sub>1</sub> = F and l<sub>2</sub> = F, then the two left nodes of the first triangle cannot be F, so they must use colors {T, B} in some order. That forces the apex node (l<sub>1</sub> vee l<sub>2</sub>) to take color F! Repeating this in the second triangle with l<sub>3</sub> = F forces 'out' to be F, which contradicts the edge connecting 'out' to F and B.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 9: SEQUENCING REDUCTIONS — 3-SAT <=_p DIR-HAM-CYCLE <=_p TSP
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sequencing &amp; Routing Problems</span>
+              <h2><span class="math">3-SAT ≤<sub>p</sub> Directed Hamiltonian Cycle ≤<sub>p</sub> TSP</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Bidirectional variable paths encode truth assignments; clause nodes require detours</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 305" role="img" aria-label="3-SAT to Directed Hamiltonian Cycle Gadget">
+                <text x="300" y="22" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Directed Hamiltonian Cycle Variable Chains &amp; Clause Detour Gadget</text>
+
+                <!-- Source s at top -->
+                <circle cx="240" cy="50" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2.5" />
+                <text x="240" y="55" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">s</text>
+
+                <!-- Variable x1 horizontal chain -->
+                <rect x="35" y="82" width="410" height="58" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="65" y="115" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">x₁</text>
+                
+                <circle cx="115" cy="111" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="195" cy="111" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="275" cy="111" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="355" cy="111" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="415" cy="111" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+
+                <!-- Forward arrows (True = L to R) -->
+                <line x1="128" y1="106" x2="182" y2="106" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <line x1="208" y1="106" x2="262" y2="106" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <line x1="288" y1="106" x2="342" y2="106" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <line x1="368" y1="106" x2="402" y2="106" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <!-- Backward arrows (False = R to L) -->
+                <line x1="128" y1="116" x2="182" y2="116" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="4,2" />
+                <line x1="208" y1="116" x2="262" y2="116" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="4,2" />
+                <line x1="288" y1="116" x2="342" y2="116" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="4,2" />
+                <line x1="368" y1="116" x2="402" y2="116" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="4,2" />
+
+                <text x="240" y="95" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">True: Left → Right →</text>
+                <text x="240" y="133" text-anchor="middle" fill="var(--accent-rose)" font-size="10.5">← False: Right ← Left</text>
+
+                <!-- Variable x2 horizontal chain -->
+                <rect x="35" y="168" width="410" height="58" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="65" y="201" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">x₂</text>
+                <circle cx="115" cy="197" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="195" cy="197" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="275" cy="197" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="355" cy="197" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="415" cy="197" r="13" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <line x1="128" y1="192" x2="402" y2="192" stroke="var(--accent-emerald)" stroke-width="2" />
+                <line x1="128" y1="202" x2="402" y2="202" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="4,2" />
+
+                <!-- Sink t at bottom -->
+                <circle cx="240" cy="265" r="16" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2.5" />
+                <text x="240" y="270" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">t</text>
+
+                <!-- Clause C_j node on the right -->
+                <circle cx="535" cy="154" r="24" fill="rgba(251, 191, 36, 0.25)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="535" y="159" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">Cⱼ</text>
+
+                <!-- Detour from x1 (u -> Cⱼ -> u+1) in L-to-R direction -->
+                <path d="M 275 98 Q 410 45 518 138" fill="none" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <path d="M 512 150 Q 430 95 355 98" fill="none" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="485" y="75" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">Detour if x₁=True</text>
+              </svg>
+              <div class="diagram-caption">Figure 7: Traversing <span class="math">x<sub>1</sub></span> Left-to-Right (<span class="math">True</span>) allows absorbing clause vertex <span class="math">C<sub>j</sub></span> along adjacent buffer nodes.</div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>1. <span class="math">3-SAT ≤<sub>p</sub> Dir-Ham-Cycle</span></h3>
+                <ul>
+                  <li><strong>Variable Diamonds:</strong> Each variable <span class="math">x<sub>i</sub></span> is a doubly-linked chain of <span class="math">3m + 3</span> nodes. Any Hamiltonian cycle must traverse <span class="math">x<sub>i</sub></span>'s chain either entirely Left-to-Right (<span class="math">x<sub>i</sub> = True</span>) or Right-to-Left (<span class="math">x<sub>i</sub> = False</span>).</li>
+                  <li><strong>Clause Detours:</strong> If <span class="math">x<sub>i</sub></span> appears positively in <span class="math">C<sub>j</sub></span>, add edges <span class="math">(u<sub>i,j</sub> → C<sub>j</sub> → u<sub>i,j+1</sub>)</span>; if negatively, reverse them <span class="math">(u<sub>i,j+1</sub> → C<sub>j</sub> → u<sub>i,j</sub>)</span>.</li>
+                </ul>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Ham-Cycle ≤<sub>p</sub> Decision TSP</span></div>
+                <p>Given <span class="math">G = (V, E)</span> with <span class="math">n = |V|</span>, construct complete graph <span class="math">K<sub>n</sub></span> with edge weights:</p>
+                <div class="math-block">
+                  <span class="math">d(u, v) = 1 &nbsp;if (u, v) ∈ E, &nbsp;&nbsp;else 2</span>
+                </div>
+                <p><span class="math">G</span> has a Hamiltonian Cycle iff <span class="math">K<sub>n</sub></span> has a TSP tour of total length <span class="math">≤ n</span>. <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice why buffer nodes are placed between clause attachments in the variable chain: if two adjacent nodes u and u+1 hooked up to different clauses, a dishonest tour could jump from x<sub>1</sub> into C<sub>j</sub> and exit into a completely different variable x<sub>2</sub>! Using 3m+3 nodes with isolated pairs per clause guarantees the tour must immediately return to the next node in the SAME variable chain.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 10: NUMERICAL NP-COMPLETENESS — 3-SAT <=_p SUBSET SUM
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Numerical Problems &amp; Pseudo-Polynomial Time</span>
+              <h2><span class="math">3-SAT ≤<sub>p</sub> Subset Sum</span>: The Base-10 Non-Carrying Table</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Encoding logic into decimal columns where carries never occur</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Number</th>
+                    <th><span class="math">x<sub>1</sub></span></th>
+                    <th><span class="math">x<sub>2</sub></span></th>
+                    <th><span class="math">x<sub>3</sub></span></th>
+                    <th><span class="math">C<sub>1</sub> (x<sub>1</sub>∨¬x<sub>2</sub>∨x<sub>3</sub>)</span></th>
+                    <th><span class="math">C<sub>2</sub> (¬x<sub>1</sub>∨x<sub>2</sub>∨x<sub>3</sub>)</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-optimal"><span class="math">v<sub>1</sub></span> (<span class="math">x<sub>1</sub> = T</span>)</td>
+                    <td class="cell-optimal">1</td><td>0</td><td>0</td><td class="cell-optimal">1</td><td>0</td>
+                  </tr>
+                  <tr>
+                    <td><span class="math">v'<sub>1</sub></span> (<span class="math">x<sub>1</sub> = F</span>)</td>
+                    <td>1</td><td>0</td><td>0</td><td>0</td><td>1</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><span class="math">v<sub>2</sub></span> (<span class="math">x<sub>2</sub> = T</span>)</td>
+                    <td>0</td><td class="cell-optimal">1</td><td>0</td><td>0</td><td class="cell-optimal">1</td>
+                  </tr>
+                  <tr>
+                    <td><span class="math">v'<sub>2</sub></span> (<span class="math">x<sub>2</sub> = F</span>)</td>
+                    <td>0</td><td>1</td><td>0</td><td>1</td><td>0</td>
+                  </tr>
+                  <tr>
+                    <td><span class="math">v<sub>3</sub></span> (<span class="math">x<sub>3</sub> = T</span>)</td>
+                    <td>0</td><td>0</td><td>1</td><td>1</td><td>1</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><span class="math">v'<sub>3</sub></span> (<span class="math">x<sub>3</sub> = F</span>)</td>
+                    <td>0</td><td>0</td><td class="cell-optimal">1</td><td>0</td><td>0</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-highlight">Slack <span class="math">s<sub>1,1</sub>, s<sub>1,2</sub></span></td>
+                    <td>0</td><td>0</td><td>0</td><td class="cell-highlight">1 , 2</td><td>0</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-highlight">Slack <span class="math">s<sub>2,1</sub>, s<sub>2,2</sub></span></td>
+                    <td>0</td><td>0</td><td>0</td><td>0</td><td class="cell-highlight">1 , 2</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Target <span class="math">W</span></strong></td>
+                    <td><strong>1</strong></td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>4</strong></td><td><strong>4</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Why Base-10 Prevents Carries</span></div>
+                <p>Each of the <span class="math">n + m</span> decimal columns sums to at most <span class="math">6 &lt; 10</span>, so columns are completely independent:</p>
+                <ul>
+                  <li><strong>Variable Columns (<span class="math">1 … n</span>):</strong> Target digit <span class="math">1</span> forces picking <em>exactly one</em> of <span class="math">{v<sub>i</sub>, v'<sub>i</sub>}</span>.</li>
+                  <li><strong>Clause Columns (<span class="math">C<sub>j</sub></span>):</strong> Slack integers <span class="math">{1, 2}</span> can contribute at most <span class="math">3</span>. Reaching target digit <span class="math">4</span> forces at least <span class="math">1</span> true literal in <span class="math">C<sub>j</sub></span>!</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Weak vs. Strong NP-Completeness</span></div>
+                <p>Why doesn't our <span class="math">O(nW)</span> DP from Lecture 04 prove <span class="math">P = NP</span>? Because <span class="math">W ≈ 10<sup>n+m</sup></span> has <span class="math">n + m</span> digits! In terms of bit-length <span class="math">b = log<sub>2</sub> W = Θ(n + m)</span>, <span class="math">O(nW) = O(n · 2<sup>b</sup>)</span> is <strong>exponential</strong> (pseudo-polynomial). Problems that remain NP-complete even when numbers are polynomially bounded in <span class="math">n</span> (e.g., <span class="math">3-Partition, TSP</span>) are <strong>Strongly NP-Complete</strong>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This table is one of the most elegant reductions in computer science. Walk through a single column: in column C<sub>1</sub>, the slack variables have values 1 and 2, so their subset sum is in {0, 1, 2, 3}. The target digit for column C<sub>1</sub> is 4. You CANNOT reach 4 using only slack variables—at least one literal in C<sub>1</sub> must contribute a 1!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 11: BOUNDARY OF TRACTABILITY — 2-SAT IN O(V+E) VS 3-SAT
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">The Sharp Threshold of Intractability</span>
+              <h2>Why <span class="math">2-SAT ∈ P</span> in <span class="math">O(V + E)</span> while <span class="math">3-SAT</span> is NP-Complete</h2>
+            </div>
+            <span class="slide-KeyTakeaway">2-literal clauses form deterministic directed paths; 3-literal clauses branch</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem (Implication Graph Criterion for 2-SAT)</span></div>
+                <p>Each 2-clause <span class="math">(a ∨ b)</span> is logically equivalent to two directed implications: <span class="math">(¬a → b)</span> and <span class="math">(¬b → a)</span>. Build the <strong>Implication Digraph</strong> <span class="math">G<sub>φ</sub></span> on <span class="math">2n</span> literals. Then:</p>
+                <div class="math-block">
+                  <span class="math">φ is satisfiable &nbsp;⇔&nbsp; ∀ i, x<sub>i</sub> and ¬x<sub>i</sub> are in different SCCs of G<sub>φ</sub></span>
+                </div>
+              </div>
+              <pre class="code-block"><code class="language-python">def solve_2sat(n: int, clauses: list[tuple[int, int]]) -> list[bool] | None:
+    # Literals: x_i -> 2*i, ~x_i -> 2*i ^ 1 (0 &lt;= i &lt; n)
+    adj = [[] for _ in range(2 * n)]
+    for a, b in clauses:
+        adj[a ^ 1].append(b)  # ~a -> b
+        adj[b ^ 1].append(a)  # ~b -> a
+
+    # Compute topological SCC IDs (Kosaraju / Tarjan in O(V + E))
+    scc_id = tarjan_reverse_topo_scc(adj)  # higher ID = later in DAG
+    assignment = [False] * n
+    for i in range(n):
+        if scc_id[2 * i] == scc_id[2 * i + 1]:
+            return None  # x_i &lt;-> ~x_i cycle: UNSATISFIABLE
+        # Set x_i True iff x_i appears AFTER ~x_i in topological order
+        assignment[i] = scc_id[2 * i] > scc_id[2 * i + 1]
+    return assignment</code></pre>
+            </div>
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Easy (<span class="math">∈ P</span>)</th>
+                      <th>Hard (<span class="math">NP-Complete</span>)</th>
+                      <th>Structural Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="cell-optimal"><strong>2-SAT</strong> <span class="math">O(n+m)</span></td>
+                      <td class="cell-pruned"><strong>3-SAT</strong></td>
+                      <td><span class="math">¬a → b</span> (1 target) vs. <span class="math">¬a → (b ∨ c)</span> (branching)</td>
+                    </tr>
+                    <tr>
+                      <td class="cell-optimal"><strong>2-Coloring</strong> <span class="math">O(V+E)</span></td>
+                      <td class="cell-pruned"><strong>3-Coloring</strong></td>
+                      <td>BFS bipartiteness forces unique neighbor color</td>
+                    </tr>
+                    <tr>
+                      <td class="cell-optimal"><strong>Eulerian Cycle</strong></td>
+                      <td class="cell-pruned"><strong>Hamiltonian Cycle</strong></td>
+                      <td>Local degree condition vs. global vertex visit</td>
+                    </tr>
+                    <tr>
+                      <td class="cell-optimal"><strong>Shortest Path</strong></td>
+                      <td class="cell-pruned"><strong>Longest Simple Path</strong></td>
+                      <td>Cut/cycle property vs. self-avoiding history</td>
+                    </tr>
+                    <tr>
+                      <td class="cell-optimal"><strong>Minimum Cut</strong></td>
+                      <td class="cell-pruned"><strong>Maximum Cut</strong></td>
+                      <td>Submodular minimization vs. non-monotone</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Why 3-SAT Cannot Use an Implication Graph</span></div>
+                <p>In <span class="math">3-SAT</span>, falsifying <span class="math">a</span> in <span class="math">(a ∨ b ∨ c)</span> implies <span class="math">(b ∨ c)</span>—a <em>disjunctive choice</em> between two paths rather than a forced deterministic edge.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the topological assignment rule in `solve_2sat`: why do we set x<sub>i</sub> = True when x<sub>i</sub> comes AFTER ~x<sub>i</sub> in topological order? Because in a DAG, edges only go from earlier SCCs to later SCCs. If x<sub>i</sub> is later than ~x<sub>i</sub>, there cannot be a path from x<sub>i</sub> to ~x<sub>i</sub>, and we never get True -> False!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 12: MORE NUMERIC REDUCTIONS — SUBSET SUM, KNAPSACK, PARTITION
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Numeric Reduction Chain</span>
+              <h2><span class="math">Subset Sum ≡<sub>p</sub> Partition ≤<sub>p</sub> 0/1 Knapsack</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Adding a single balancing item reduces arbitrary target W to exact half-sum</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 280" role="img" aria-label="Subset Sum to Partition balancing element diagram">
+                <text x="290" y="24" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Reducing Subset Sum (S, W) to Partition via Balancing Element z = 2W − ΣS</text>
+
+                <!-- Original set S bar -->
+                <rect x="40" y="50" width="340" height="52" rx="6" fill="rgba(96, 165, 250, 0.16)" stroke="var(--accent-primary)" stroke-width="2" />
+                <line x1="180" y1="50" x2="180" y2="102" stroke="var(--accent-emerald)" stroke-width="2.5" stroke-dasharray="5,3" />
+                <text x="110" y="81" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="13">A ⊆ S (sum = W)</text>
+                <text x="280" y="81" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="13">S \ A (sum = Σ − W)</text>
+
+                <!-- Added padding elements b1, b2 -->
+                <rect x="392" y="50" width="148" height="52" rx="6" fill="rgba(251, 191, 36, 0.22)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="466" y="74" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="13">Pad items b₁, b₂</text>
+                <text x="466" y="93" text-anchor="middle" fill="var(--svg-text)" font-size="11">b₁ = 2Σ − W, b₂ = Σ + W</text>
+
+                <!-- Two equal halves below -->
+                <rect x="40" y="155" width="240" height="75" rx="8" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="160" y="185" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="14">Bin 1: Subset A + {b₁}</text>
+                <text x="160" y="210" text-anchor="middle" fill="var(--svg-text)" font-size="12">W + (2Σ − W) = 2Σ</text>
+
+                <rect x="300" y="155" width="240" height="75" rx="8" fill="rgba(167, 139, 250, 0.14)" stroke="var(--accent-secondary)" stroke-width="2.5" />
+                <text x="420" y="185" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="14">Bin 2: (S \ A) + {b₂}</text>
+                <text x="420" y="210" text-anchor="middle" fill="var(--svg-text)" font-size="12">(Σ − W) + (Σ + W) = 2Σ</text>
+
+                <text x="290" y="258" text-anchor="middle" fill="var(--text-muted)" font-size="12">Total sum of S' = S ∪ {2Σ − W, Σ + W} is 4Σ ⇒ Equal Partition of size 2Σ each!</text>
+              </svg>
+              <div class="diagram-caption">Figure 8: Standard two-item padding reduction <span class="math">Subset Sum ≤<sub>p</sub> Partition</span> with <span class="math">b<sub>1</sub> = 2Σ − W</span> and <span class="math">b<sub>2</sub> = Σ + W</span>.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem: Subset Sum ≤<sub>p</sub> Partition</span></div>
+                <p>Let <span class="math">Σ = ∑<sub>x ∈ S</sub> x</span> (assuming <span class="math">0 ≤ W ≤ Σ</span>; otherwise trivially NO). Given Subset Sum instance <span class="math">(S, W)</span>, output <span class="math">S' = S ∪ {b<sub>1</sub>, b<sub>2</sub>}</span> where <span class="math">b<sub>1</sub> = 2Σ − W</span> and <span class="math">b<sub>2</sub> = Σ + W</span>:</p>
+                <ul>
+                  <li>Total sum is <span class="math">∑ S' = Σ + (2Σ − W) + (Σ + W) = 4Σ</span>, so any equal partition has half-sum <span class="math">2Σ</span>.</li>
+                  <li>Since <span class="math">b<sub>1</sub> + b<sub>2</sub> = 3Σ &gt; 2Σ</span>, <span class="math">b<sub>1</sub></span> and <span class="math">b<sub>2</sub></span> must land in <strong>opposite</strong> bins.</li>
+                  <li>The bin containing <span class="math">b<sub>1</sub> = 2Σ − W</span> needs items from <span class="math">S</span> summing to <span class="math">2Σ − (2Σ − W) = W</span>! <span class="qed">∎</span></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3><span class="math">Subset Sum ≤<sub>p</sub> 0/1 Knapsack</span></h3>
+                <p>Given <span class="math">(S = {s<sub>1</sub>, …, s<sub>n</sub>}, W)</span>, set item weights <span class="math">w<sub>i</sub> = s<sub>i</sub></span>, item values <span class="math">v<sub>i</sub> = s<sub>i</sub></span>, capacity <span class="math">C = W</span>, and target value <span class="math">V = W</span>. Then <span class="math">∑<sub>i∈I</sub> s<sub>i</sub> ≤ W</span> and <span class="math">∑<sub>i∈I</sub> s<sub>i</sub> ≥ W ⇔ ∑<sub>i∈I</sub> s<sub>i</sub> = W</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why adding two large positive elements b<sub>1</sub> = 2Σ - W and b<sub>2</sub> = Σ + W is cleaner than adding a single element |Σ - 2W|: because b<sub>1</sub> + b<sub>2</sub> = 3Σ > 2Σ, they are guaranteed to be separated into opposite halves of the partition without any sign cases!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 13: INTERACTIVE SELF-ASSESSMENT QUIZ CARD
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Interactive Self-Assessment: Reductions &amp; Complexity</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your mastery of reduction directionality and pseudo-polynomial bounds</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> A researcher claims to have proved a new graph problem <span class="math">X</span> is NP-hard by designing a polynomial-time algorithm that transforms any instance of <span class="math">X</span> into an equivalent <span class="math">3-SAT</span> formula <span class="math">φ</span>. Is this proof valid?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Transforming X into 3-SAT is X ≤_p 3-SAT, which is the exact reverse of what is needed for NP-hardness.">
+                  <strong>A.</strong> Yes, because <span class="math">3-SAT</span> is NP-complete and polynomial-time reductions are transitive.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Transforming X → 3-SAT shows X ≤_p 3-SAT, which only proves X ∈ NP. To prove X is NP-hard, you must reduce 3-SAT ≤_p X (transforming arbitrary 3-SAT formulas into instances of X).">
+                  <strong>B.</strong> No — reducing <span class="math">X ≤<sub>p</sub> 3-SAT</span> only proves <span class="math">X ∈ NP</span>; hardness requires <span class="math">3-SAT ≤<sub>p</sub> X</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Even if f is a bijection on its image, it only covers the subset of 3-SAT formulas in the image of f, not all 3-SAT formulas.">
+                  <strong>C.</strong> Yes, provided the transformation <span class="math">f</span> is injective.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Karp reductions are the standard tool for proving NP-hardness when oriented in the right direction.">
+                  <strong>D.</strong> No, because NP-hardness can only be proved from <span class="math">Circuit-SAT</span> directly.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Suppose someone discovers an <span class="math">O(n<sup>2</sup> · W)</span> algorithm for a decision problem <span class="math">B</span> whose input consists of <span class="math">n</span> integers bounded by <span class="math">W</span>. Which statement is necessarily true?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Because W is encoded in log_2(W) bits, O(n² W) is pseudo-polynomial (exponential in input bit length), just like 0/1 Knapsack.">
+                  <strong>A.</strong> <span class="math">B ∈ P</span>, so <span class="math">P = NP</span> if <span class="math">B</span> is NP-complete.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A pseudo-polynomial algorithm rules out Strong NP-completeness (unless P = NP), because restricting W ≤ poly(n) makes O(n² W) truly polynomial.">
+                  <strong>B.</strong> <span class="math">B</span> cannot be <strong>Strongly NP-Complete</strong> unless <span class="math">P = NP</span>, though <span class="math">B</span> may be Weakly NP-Complete.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Subset Sum and 0/1 Knapsack both have O(nW) algorithms and are in NP.">
+                  <strong>C.</strong> <span class="math">B ∉ NP</span> because <span class="math">W</span> can be exponentially large.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="An exact pseudo-polynomial algorithm is deterministic and always outputs the exact decision.">
+                  <strong>D.</strong> <span class="math">B</span> is in <span class="math">co-NP \ NP</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Use these two questions to consolidate the two biggest conceptual hurdles of Lecture 07: (1) reduction directionality, and (2) why pseudo-polynomial time O(nW) does not collapse P and NP unless the problem is strongly NP-complete.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 14: SUMMARY & REDUCTION TREE MAP
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Exam Reference</span>
+              <h2>Karp's Polynomial-Time Reduction Tree Map</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every arrow A → B means A ≤_p B (hardness flows along arrows)</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 315" role="img" aria-label="Full Karp NP-Completeness Reduction Tree">
+                <!-- Root: Any L in NP -> Circuit-SAT -> SAT -> 3-SAT -->
+                <rect x="235" y="10" width="150" height="32" rx="6" fill="var(--bg-primary)" stroke="var(--border-strong)" />
+                <text x="310" y="31" text-anchor="middle" fill="var(--text-muted)" font-size="12" font-weight="bold">Every L ∈ NP</text>
+                <line x1="310" y1="42" x2="310" y2="58" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <rect x="215" y="58" width="190" height="34" rx="6" fill="rgba(96, 165, 250, 0.16)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="310" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">Circuit-SAT → SAT</text>
+                <line x1="310" y1="92" x2="310" y2="110" stroke="var(--accent-amber)" stroke-width="2.5" />
+
+                <!-- Hub: 3-SAT -->
+                <rect x="240" y="110" width="140" height="38" rx="8" fill="rgba(251, 191, 36, 0.25)" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="310" y="134" text-anchor="middle" fill="var(--svg-text)" font-size="15" font-weight="bold">3-SAT</text>
+
+                <!-- 4 Branches from 3-SAT -->
+                <line x1="255" y1="148" x2="90" y2="185" stroke="var(--svg-edge)" stroke-width="2.2" />
+                <line x1="285" y1="148" x2="235" y2="185" stroke="var(--svg-edge)" stroke-width="2.2" />
+                <line x1="335" y1="148" x2="385" y2="185" stroke="var(--svg-edge)" stroke-width="2.2" />
+                <line x1="365" y1="148" x2="530" y2="185" stroke="var(--svg-edge)" stroke-width="2.2" />
+
+                <!-- Branch 1: Independent Set -> Clique / Vertex Cover -> Set Cover -->
+                <rect x="20" y="185" width="140" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="90" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Independent Set</text>
+                <line x1="55" y1="219" x2="55" y2="240" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="125" y1="219" x2="125" y2="240" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <rect x="14" y="240" width="76" height="30" rx="5" fill="var(--bg-primary)" stroke="var(--border-strong)" />
+                <text x="52" y="259" text-anchor="middle" fill="var(--svg-text)" font-size="11">Clique</text>
+
+                <rect x="96" y="240" width="90" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="141" y="259" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">Vertex Cover</text>
+                <line x1="141" y1="270" x2="141" y2="282" stroke="var(--svg-edge)" stroke-width="2" />
+                <rect x="96" y="282" width="90" height="26" rx="5" fill="var(--bg-primary)" stroke="var(--border-strong)" />
+                <text x="141" y="299" text-anchor="middle" fill="var(--svg-text)" font-size="11">Set Cover</text>
+
+                <!-- Branch 2: 3-Coloring -->
+                <rect x="180" y="185" width="110" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-secondary)" stroke-width="2" />
+                <text x="235" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">3-Coloring</text>
+                <line x1="235" y1="219" x2="235" y2="240" stroke="var(--svg-edge)" stroke-width="2" />
+                <rect x="192" y="240" width="96" height="30" rx="5" fill="var(--bg-primary)" stroke="var(--border-strong)" />
+                <text x="240" y="259" text-anchor="middle" fill="var(--svg-text)" font-size="11">Clique Cover</text>
+
+                <!-- Branch 3: Dir-Ham-Cycle -> Ham-Cycle -> TSP -->
+                <rect x="315" y="185" width="140" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="385" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Dir. Ham. Cycle</text>
+                <line x1="385" y1="219" x2="385" y2="240" stroke="var(--svg-edge)" stroke-width="2" />
+                <rect x="315" y="240" width="140" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="385" y="259" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">Undir. Ham. Cycle</text>
+                <line x1="385" y1="270" x2="385" y2="282" stroke="var(--svg-edge)" stroke-width="2" />
+                <rect x="335" y="282" width="100" height="26" rx="5" fill="var(--bg-primary)" stroke="var(--border-strong)" />
+                <text x="385" y="299" text-anchor="middle" fill="var(--svg-text)" font-size="11">Decision TSP</text>
+
+                <!-- Branch 4: Subset Sum -> Partition / Knapsack -->
+                <rect x="470" y="185" width="130" height="34" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="535" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Subset Sum</text>
+                <line x1="535" y1="219" x2="535" y2="240" stroke="var(--svg-edge)" stroke-width="2" />
+                <rect x="470" y="240" width="130" height="30" rx="5" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="535" y="259" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">Partition</text>
+                <line x1="535" y1="270" x2="535" y2="282" stroke="var(--svg-edge)" stroke-width="2" />
+                <rect x="470" y="282" width="130" height="26" rx="5" fill="var(--bg-primary)" stroke="var(--border-strong)" />
+                <text x="535" y="299" text-anchor="middle" fill="var(--svg-text)" font-size="11">0/1 Knapsack</text>
+              </svg>
+              <div class="diagram-caption">Figure 9: Master reduction taxonomy organized into Packing/Covering, Coloring, Routing, and Numerical families.</div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Choosing the Right Source Problem</span></div>
+                <ul>
+                  <li><strong>Packing / Selection / Coverage:</strong> Start from <span class="math">Independent Set</span>, <span class="math">Vertex Cover</span>, or <span class="math">Set Cover</span>.</li>
+                  <li><strong>Partitioning into <span class="math">k</span> Conflict-Free Groups:</strong> Start from <span class="math">3-Coloring</span>.</li>
+                  <li><strong>Ordering / Visiting All Elements:</strong> Start from <span class="math">Hamiltonian Cycle / Path</span> or <span class="math">TSP</span>.</li>
+                  <li><strong>Number Selection with Weight / Capacity Target:</strong> Start from <span class="math">Subset Sum</span> or <span class="math">Partition</span>.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>What Next When a Problem Is NP-Hard?</h3>
+                <p>Proving NP-completeness is not the end of the story! In <strong>Lecture 08</strong> we sacrifice exact optimality for provable <em>Approximation Algorithms</em>, and in <strong>Lecture 09</strong> we harness coin flips via <em>Randomized Algorithms</em>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude by advising students on strategy: when faced with an unfamiliar problem on an exam, classify its goal into one of the four branches in Figure 9 (Selection/Cover, Coloring, Ordering/Tour, or Numerical Sum) to pick the closest known NP-complete problem to reduce from.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

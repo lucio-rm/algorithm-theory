@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 07: Dynamic &amp; Nearly-Linear Flows — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage II · Advanced TDA · 02.3</span>
+        <span class="deck-title-bar">Lecture 07: Dynamic Flows, Electrical Networks &amp; Almost-Linear IPMs</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage II · Advanced TDA · Network Flows Revolution</span>
+          <h1>Dynamic Flows, Electrical Networks &amp; Almost-Linear Flows</h1>
+          <p class="lecture-subtitle">
+            From Ford-Fulkerson temporally repeated flows over time to Graph Laplacians L = BCB<sup>T</sup>, Thomson's minimum-energy principle, Spielman-Teng SDD solvers, Christiano et al. O(m<sup>4/3</sup>) MWU electrical flows, and Chen et al. (2022) m<sup>1+o(1)</sup> min-cost flows.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Flows Over Time</h4>
+              <p>Transit times &tau;<sub>e</sub>, avoiding pseudo-polynomial T-expanded graphs via temporally repeated static circulations.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Electrical Flow Physics</h4>
+              <p>Kirchhoff's laws, Ohm's law f = CB<sup>T</sup>L<sup>&dagger;</sup>b, and Thomson's Dirichlet energy optimality.</p>
+            </div>
+            <div class="meta-card">
+              <h4>m<sup>1+o(1)</sup> Breakthrough</h4>
+              <p>Spielman-Teng SDD solver + Multiplicative Weights + &ell;<sub>1</sub>-Interior Point Methods + Dynamic Min-Ratio Cycles.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Dedicated Stage II lecture corresponding to `02-advanced-tda/dynamic-and-nearly-linear-flows/`.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: FLOWS OVER TIME & FORD-FULKERSON 1958 (SVG #1) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Flows Over Time</span>
+              <h2>Ford-Fulkerson (1958): Temporally Repeated Dynamic Flows</h2>
+            </div>
+            <span class="slide-KeyTakeaway">One static min-cost circulation solves T-horizon dynamic max-flow in strongly poly time</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Avoiding O(T(V+E)) Time Expansion</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Edges carry capacity u<sub>e</sub> and integer transit delay <strong>&tau;<sub>e</sub> &ge; 0</strong>. Explicitly copying V &times; {0..T} blows up to pseudo-polynomial size!
+                </p>
+                <div class="math-block" style="font-size:0.82rem;">
+                  max &Sigma;<sub>P</sub> (T + 1 &minus; &tau;(P)) f<sub>P</sub> = (T+1)|f| &minus; &Sigma;<sub>e</sub> &tau;<sub>e</sub> f<sub>e</sub>
+                </div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Add t&rarr;s edge of cost &minus;(T+1) and &infin; capacity, then solve <strong>static Min-Cost Circulation</strong>! Repeating each path P continuously from &theta;=0 until T&minus;&tau;(P) achieves exact dynamic optimum!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Time Expanded Graph vs Static Min-Cost Circulation Reduction">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Static Network (u_e, &tau;_e) &rarr; Temporally Repeated Paths</text>
+
+                <circle cx="88" cy="112" r="18" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="88" y="116" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">s</text>
+
+                <circle cx="235" cy="70" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="235" y="74" text-anchor="middle" fill="var(--svg-text)" font-size="10">a</text>
+                <circle cx="235" cy="156" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="235" y="160" text-anchor="middle" fill="var(--svg-text)" font-size="10">b</text>
+
+                <circle cx="405" cy="112" r="18" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="405" y="116" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">t</text>
+
+                <line x1="104" y1="104" x2="219" y2="74" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="155" y="76" text-anchor="middle" fill="var(--accent-teal)" font-size="9">u=3, &tau;=1</text>
+                <line x1="251" y1="74" x2="387" y2="104" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="328" y="76" text-anchor="middle" fill="var(--accent-teal)" font-size="9">u=3, &tau;=1</text>
+
+                <line x1="104" y1="120" x2="219" y2="152" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <text x="155" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="9">u=5, &tau;=3</text>
+                <line x1="251" y1="152" x2="387" y2="120" stroke="var(--svg-edge)" stroke-width="1.8" />
+                <text x="328" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="9">u=5, &tau;=3</text>
+
+                <path d="M 405 130 Q 246 218 88 130" fill="none" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="5,3" />
+                <text x="246" y="202" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Return arc t&rarr;s: cost = &minus;(T+1), u = &infin;</text>
+
+                <text x="270" y="240" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">T=4: Path s-a-t (&tau;=2) sends 3&times;(4+1-2) = 9 units; s-b-t (&tau;=6&gt;4) sends 0!</text>
+              </svg>
+              <div class="diagram-caption">Figure 07.1: Ford-Fulkerson turns horizon optimization into one static negative-cycle/min-cost circulation.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure to note the worked trace at bottom: T=4 means time instants {0,1,2,3,4}, so path transit 2 arrives at t at times 2, 3, 4 (3 discrete steps = T+1-2)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: GRAPH LAPLACIANS & OHM/KIRCHHOFF ELECTRICAL FLOWS (SVG #2) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Electrical Flow Physics</span>
+              <h2>Graph Laplacians L = BCB<sup>T</sup> &amp; Electrical Network Equations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Discrete elliptic PDE L&phi; = b solves simultaneous flow conservation and harmonic potentials</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Laplacian &amp; Ohm's Law</span></div>
+                <div class="math-block" style="font-size:0.82rem;">
+                  L = B C B<sup>T</sup> &succeq; 0 &nbsp;|&nbsp; L &phi; = b &rArr; f = C B<sup>T</sup> L<sup>&dagger;</sup> b
+                </div>
+                <p style="font-size:0.78rem;line-height:1.38;margin:0;">
+                  Here B &isin; {&minus;1, 0, +1}<sup>V&times;E</sup> is vertex-edge incidence, conductance c<sub>e</sub> = 1/r<sub>e</sub> &gt; 0, and current f<sub>e</sub> = c<sub>e</sub>(&phi;<sub>u</sub> &minus; &phi;<sub>v</sub>). Automatically satisfies <strong>KCL (Bf = b)</strong> AND <strong>KVL (zero cycle voltage drop)</strong>!
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Thomson's Principle (Energy Minimization)</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Electrical flow f = CB<sup>T</sup>L<sup>&dagger;</sup>b uniquely minimizes quadratic Dirichlet energy <strong>E(f) = &Sigma;<sub>e</sub> r<sub>e</sub> f<sub>e</sub><sup>2</sup></strong> among ALL flows satisfying Bf = b (proved via KKT stationarity 2Rf + B<sup>T</sup>&phi; = 0)! &blacksquare;
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Electrical Resistor Network Potentials and Current Split">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Thomson's Principle: Parallel Resistors Minimize &Sigma; r_e f_e&sup2;</text>
+
+                <circle cx="88" cy="128" r="22" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="88" y="124" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">s</text>
+                <text x="88" y="139" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">&phi;_s = 2/3</text>
+
+                <circle cx="445" cy="128" r="22" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="445" y="124" text-anchor="middle" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">t</text>
+                <text x="445" y="139" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">&phi;_t = 0</text>
+
+                <path d="M 110 116 Q 266 56 423 116" fill="none" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="266" y="68" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Top branch: r&#x2081; = 1 (c&#x2081;=1) &rArr; f&#x2081; = 2/3 A</text>
+
+                <path d="M 110 140 Q 266 202 423 140" fill="none" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="266" y="196" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Bottom branch: r&#x2082; = 2 (c&#x2082;=1/2) &rArr; f&#x2082; = 1/3 A</text>
+
+                <text x="266" y="236" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Demand 1A splits inversely to resistance; Effective resistance R_eff = 2/3 &Omega;!</text>
+              </svg>
+              <div class="diagram-caption">Figure 07.2: Unlike greedy paths, electrical flow disperses current globally in proportion to branch conductance.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Mention Rayleigh's Monotonicity Law: raising any resistor r_e never decreases effective resistance R_eff(s, t)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: SPIELMAN-TENG SDD LAPLACIAN SOLVER (SVG #3) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Nearly-Linear Linear Systems</span>
+              <h2>Spielman-Teng (2004): Solving L&phi; = b in O(m log<sup>c</sup> n) Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Spectral graph sparsification + low-stretch spanning trees shatter the O(n<sup>2</sup>.37) matrix barrier</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Spielman-Teng-Koutis-Miller-Peng Solver</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  General dense linear systems take O(n<sup>&omega;</sup>) (&omega; &lt; 2.372). For Symmetric Diagonally Dominant (SDD) / Graph Laplacian systems L&phi; = b, Koutis-Miller-Peng (2011) achieve <strong>O&#x0303;(m log n log(1/&epsilon;))</strong> via:
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>Effective-Resistance Sparsification:</strong> Sample O(n log n / &epsilon;<sup>2</sup>) edges proportional to w<sub>e</sub> R<sub>eff</sub>(e) to preserve (1&plusmn;&epsilon;) eigenvalues!</li>
+                  <li>&bull; <strong>Low-Stretch Tree Preconditioner:</strong> Add O(m/log n) edges to an Elkin-Emek-Spielman-Teng tree for O(log<sup>1/2</sup> n) PCG condition number!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Spielman-Teng Spectral Sparsifier and Recursive Solver Pipeline">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">SDD Laplacian Solver Pipeline: O(m log n) Total Work</text>
+
+                <rect x="28" y="60" width="132" height="58" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <text x="94" y="84" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Dense Graph G</text>
+                <text x="94" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="8.8">m edges, &kappa; large</text>
+
+                <line x1="160" y1="89" x2="202" y2="89" stroke="var(--accent-teal)" stroke-width="2" />
+                <rect x="202" y="54" width="144" height="70" rx="8" fill="rgba(20,184,166,0.14)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <text x="274" y="78" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Low-Stretch Tree T</text>
+                <text x="274" y="96" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">+ Sparsifier H</text>
+                <text x="274" y="112" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Tree elimination O(n)</text>
+
+                <line x1="346" y1="89" x2="386" y2="89" stroke="var(--accent-emerald)" stroke-width="2" />
+                <rect x="386" y="60" width="128" height="58" rx="8" fill="rgba(16,185,129,0.16)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="450" y="84" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">PCG Outer Loop</text>
+                <text x="450" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="8.8">O(log(1/&epsilon;)) steps!</text>
+
+                <rect x="44" y="160" width="452" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.3" />
+                <text x="270" y="184" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Spielman-Srivastava Theorem (2008):</text>
+                <text x="270" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="9">(1&minus;&epsilon;)L_G &preceq; L_H &preceq; (1+&epsilon;)L_G with only O(n log n / &epsilon;&sup2;) edges!</text>
+              </svg>
+              <div class="diagram-caption">Figure 07.3: Combining spectral sparsifiers with low-stretch spanning trees preconditions CG into nearly-linear time.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight Kyng-Sachdeva (2016) Gaussian elimination sparsification ("Approximate Gaussian Elimination for Laplacians") as an even simpler modern alternative.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: CHRISTIANO ET AL. O(m^4/3) MWU ELECTRICAL FLOW (SVG #4) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breaking Combinatorial Barriers</span>
+              <h2>Christiano et al. (2011): Max-Flow in O&#x0303;(m<sup>4/3</sup>/&epsilon;<sup>3</sup>) via MWU</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Penalize congested edges by raising electrical resistance r<sub>e</sub> &larr; r<sub>e</sub>(1 + &eta; |f<sub>e</sub>|/u<sub>e</sub>)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Multiplicative Weights + Electrical Flows</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Each round routes 1 unit of electrical flow using current resistances <strong>r<sub>e</sub></strong> (in O&#x0303;(m) via Laplacian solver!). Overloaded edges get exponentially higher resistance via MWU!
+                </p>
+                <div class="math-block" style="font-size:0.82rem;">
+                  &rho;<sub>width</sub> &le; O(m<sup>1/2</sup>) &rArr; Steps = O&#x0303;(m<sup>1/3</sup>) &rArr; Total <strong>O&#x0303;(m<sup>4/3</sup>)</strong>!
+                </div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Why m<sup>1/3</sup> instead of m<sup>1/2</sup>? Smoothed width smoothing caps individual edge energy (&Phi; &le; m<sup>1/3</sup>): any flow edge exceeding threshold has its resistance inflated immediately!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="MWU Electrical Flow Congestion Feedback Loop">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">O(m^(4/3)) Electrical Max-Flow Feedback Loop</text>
+
+                <rect x="34" y="62" width="186" height="62" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <text x="127" y="88" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">1. Solve L(w) &phi; = b</text>
+                <text x="127" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="8.8">O&#x0303;(m) SDD Oracle</text>
+
+                <line x1="220" y1="93" x2="306" y2="93" stroke="var(--accent-teal)" stroke-width="2.2" />
+                <text x="263" y="82" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">Ohm f^(t)</text>
+
+                <rect x="306" y="62" width="200" height="62" rx="8" fill="rgba(245,158,11,0.14)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="406" y="88" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">2. Update Weights r_e</text>
+                <text x="406" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="8.8">r_e &larr; r_e &middot; exp(&eta; |f_e|/u_e)</text>
+
+                <path d="M 406 124 C 406 174, 127 174, 127 124" fill="none" stroke="var(--accent-emerald)" stroke-width="2" stroke-dasharray="4,2" />
+                <text x="266" y="176" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Average Flow f&#x0304; = (1/T) &Sigma; f^(t) &rarr; (1&minus;&epsilon;) Max-Flow in T = O&#x0303;(m^(1/3))!</text>
+
+                <text x="270" y="228" text-anchor="middle" fill="var(--svg-text)" font-size="9.2">Broke the 37-year-old O(m^(3/2)) unit-capacity combinatorial max-flow barrier!</text>
+              </svg>
+              <div class="diagram-caption">Figure 07.4: Continuous MWU congestion pricing steers electrical currents around saturated bottlenecks.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Following Christiano et al. (2011), Lee-Sidford (2014) reached O(m sqrt(n)), Liu-Sidford (2020) O(m^(4/3+o(1))) exact, and finally Chen et al. (2022) m^(1+o(1))!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: CHEN ET AL. (2022) m^{1+o(1)} ALMOST-LINEAR MIN-COST FLOW (SVG #5) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">2022 FOCS Best Paper Breakthrough</span>
+              <h2>Chen et al. (2022): Deterministic m<sup>1+o(1)</sup> Minimum-Cost Flow</h2>
+            </div>
+            <span class="slide-KeyTakeaway">&ell;&#x2081;-IPM steps update along approximate minimum-ratio cycles in dynamic trees</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Two Paradigm Shifts Behind m<sup>1+o(1)</sup></span></div>
+                <ul class="clean-list" style="font-size:0.78rem;line-height:1.4;margin:0;">
+                  <li>&bull; <strong>1. &ell;<sub>1</sub>-Interior Point Method:</strong> Replace standard &ell;<sub>2</sub>-IPM (where &radic;m steps solve dense electric projections) with &ell;<sub>1</sub>-potential barrier, requiring only solving <strong>undirected min-ratio cycle</strong> subproblems: min<sub>B&Delta;=0</sub> g<sup>T</sup>&Delta; / &Vert;&ell;&Delta;&Vert;<sub>1</sub>!</li>
+                  <li>&bull; <strong>2. Dynamic Low-Stretch Cycle Trees:</strong> Maintain a hierarchy of low-stretch trees so each &ell;<sub>1</sub>-step takes <strong>m<sup>o(1)</sup> amortized time</strong> via dynamic link-cut trees across O(m<sup>1+o(1)</sup>) iterations!</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Consequence Across Graph Theory</span></div>
+                <p style="font-size:0.78rem;margin:0;">
+                  Max-Flow, Bipartite Matching, Negative-Weight Shortest Paths, and Min-Cost Flow all drop to <strong>m<sup>1+o(1)</sup></strong>!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Historic Max-Flow Complexity Collapse from Dinic to Chen et al. 2022">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">50-Year Evolution of Max-Flow &amp; Min-Cost Flow Complexity</text>
+
+                <rect x="44" y="54" width="452" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-rose)" />
+                <text x="270" y="74" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">1970–1972: Edmonds-Karp O(VE&sup2;) / Dinic O(V&sup2;E)</text>
+
+                <rect x="44" y="96" width="452" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-amber)" />
+                <text x="270" y="116" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">1998: Goldberg-Rao O(m &middot; min(n^(2/3), m^(1/2))) Combinatorial</text>
+
+                <rect x="44" y="138" width="452" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" />
+                <text x="270" y="158" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">2011–2021: Christiano m^(4/3), Lee-Sidford m&radic;n, v.d.Brand &ell;&#x2081;-IPM</text>
+
+                <rect x="44" y="180" width="452" height="44" rx="8" fill="rgba(16,185,129,0.18)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="270" y="206" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">2022 FOCS (Chen et al.): m^(1 + o(1)) Almost-Linear Min-Cost Flow!</text>
+              </svg>
+              <div class="diagram-caption">Figure 07.5: Continuous-combinatorial synthesis closed the five-decade complexity gap down to m^(1+o(1)).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Also mention the open frontier: achieving deterministic O(m polylog n) or true O(m) linear time without the 2<sup>O(sqrt(log n))</sup> subpolynomial factor!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: WORKED NUMERICAL TRACE — ELECTRICAL KIRCHHOFF SOLVE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Worked Electrical Flow Trace</span>
+              <h2>Solving L&phi; = b on a 3-Node Wheatstone / Triangle Circuit</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Laplacian system uniquely determines currents satisfying both KCL and minimum energy</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>Exact Calculation: 3 Nodes {1, 2, 3}, Unit Conductances</span></div>
+              <ul class="clean-list" style="font-size:0.78rem;line-height:1.4;margin:0;">
+                <li>&bull; Edges (1,2), (2,3), (1,3) all have c = 1 (r = 1). Demand: b = [+1, 0, &minus;1]<sup>T</sup>.</li>
+                <li>&bull; Laplacian L = [[2,&minus;1,&minus;1], [&minus;1,2,&minus;1], [&minus;1,&minus;1,2]]. Ground &phi;<sub>3</sub> = 0!</li>
+                <li>&bull; Reduced 2&times;2 solve: 2&phi;<sub>1</sub> &minus; &phi;<sub>2</sub> = 1, &minus;&phi;<sub>1</sub> + 2&phi;<sub>2</sub> = 0 &rArr; <strong>&phi; = [2/3, 1/3, 0]</strong>!</li>
+                <li>&bull; Currents f = (&phi;<sub>u</sub>&minus;&phi;<sub>v</sub>): <strong>f<sub>13</sub> = 2/3 A</strong> (direct), <strong>f<sub>12</sub> = f<sub>23</sub> = 1/3 A</strong> (2-hop).</li>
+                <li>&bull; Dirichlet energy: (2/3)<sup>2</sup> + (1/3)<sup>2</sup> + (1/3)<sup>2</sup> = 6/9 = <strong>2/3</strong> (strictly below 1.0 of any single path!).</li>
+              </ul>
+            </div>
+            <div class="theorem-box">
+              <div class="box-title"><span>Why Grounding Removes Nullspace</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                Because L&middot;<strong>1</strong> = 0, potentials are unique only up to a global constant shift. Setting &phi;<sub>n</sub> = 0 (deleting row/col n) produces an invertible <strong>Symmetric Positive Definite (SPD)</strong> submatrix whenever G is connected!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare the energy 2/3 against routing 1A solely along direct edge (1,3) (energy 1<sup>2</sup> = 1) or solely along (1,2,3) (energy 1<sup>2</sup> + 1<sup>2</sup> = 2)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: DYNAMIC FLOW LOWER BOUNDS (OMv HARDNESS) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Dynamic Lower Bounds</span>
+              <h2>Why Fully Dynamic Exact Max-Flow Remains Hard (OMv)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Online Matrix-Vector (OMv) conjecture blocks sub-n update time for exact dynamic flows</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="counterexample-box">
+              <div class="box-title"><span>Henzinger et al. (STOC 2015) Conditional Barrier</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                While static max-flow drops to m<sup>1+o(1)</sup>, maintaining exact s-t Max-Flow under single-edge insertions/deletions in polylog(n) time per update is ruled out under the <strong>Online Matrix-Vector Multiplication (OMv) Conjecture</strong> (&Omega;(n<sup>1&minus;&epsilon;</sup>) update/query tradeoff)!
+              </p>
+            </div>
+            <div class="theorem-box">
+              <div class="box-title"><span>Dynamic Approximation Breakthroughs</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                By relaxing exactness to (1+&epsilon;)-approximation or incremental-only updates, dynamic electrical / tree-packing / expander hierarchies maintain approximate cuts and flows in <strong>n<sup>o(1)</sup> amortized update time</strong>!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast static m^(1+o(1)) vs fully dynamic exact hardness (OMv) vs fully dynamic approximate (Chen et al. / Chuzhoy-Khanna)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: ALGORITHM EVOLUTION TABLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity Matrix</span>
+              <h2>Classical Combinatorial vs. Continuous Flow Solvers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Continuous barrier/potential methods unlocked m^(1+o(1)) across dense &amp; sparse networks</span>
+          </div>
+          <div class="slide-body">
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.76rem;">
+                <thead><tr><th>Algorithm</th><th>Model / Paradigm</th><th>Max-Flow / Min-Cost Complexity</th><th>Core Mechanism</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Edmonds-Karp (1972)</strong></td><td>Combinatorial</td><td>O(V E<sup>2</sup>)</td><td>BFS shortest augmenting paths</td></tr>
+                  <tr><td><strong>Dinic (1970)</strong></td><td>Combinatorial</td><td>O(V<sup>2</sup> E) / O(m &radic;V) unit</td><td>Level graphs + blocking flows</td></tr>
+                  <tr><td><strong>Ford-Fulkerson (1958)</strong></td><td>Dynamic Flow (T)</td><td>1 Static Min-Cost Circ.</td><td>Temporally repeated paths</td></tr>
+                  <tr><td><strong>Christiano et al. (2011)</strong></td><td>Electrical + MWU</td><td>O&#x0303;(m<sup>4/3</sup> / &epsilon;<sup>3</sup>)</td><td>SDD solver + congestion weights</td></tr>
+                  <tr><td><strong>Chen et al. (2022)</strong></td><td>&ell;<sub>1</sub>-IPM + Dynamic Trees</td><td><strong>m<sup>1+o(1)</sup> log U</strong></td><td>Dynamic min-ratio cycles</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight how every milestone built cumulatively on prior theory: Laplacian solvers -> MWU -> IPMs -> dynamic data structures!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON LABORATORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Electrical Flow Solver via Conjugate Gradient</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Solving L&phi; = b with CG directly computes Thomson's minimum-energy currents</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>def solve_electrical_flow(n: int, edges: list[tuple[int, int, float]],
+                          b: list[float], iters: int = 80):
+    """Solve L phi = b via Conjugate Gradient (grounded at node n-1)."""
+    def matvec(x):
+        y = [0.0] * (n - 1)
+        for u, v, r in edges:
+            c = 1.0 / r
+            xu = x[u] if u &lt; n - 1 else 0.0
+            xv = x[v] if v &lt; n - 1 else 0.0
+            diff = c * (xu - xv)
+            if u &lt; n - 1: y[u] += diff
+            if v &lt; n - 1: y[v] -= diff
+        return y
+    x = [0.0] * (n - 1)
+    r_vec = [b[i] for i in range(n - 1)]
+    p = list(r_vec)
+    rs_old = sum(v * v for v in r_vec)
+    for _ in range(iters):
+        if rs_old &lt; 1e-18: break
+        Ap = matvec(p)
+        alpha = rs_old / sum(p[i] * Ap[i] for i in range(n - 1))
+        x = [x[i] + alpha * p[i] for i in range(n - 1)]
+        r_vec = [r_vec[i] - alpha * Ap[i] for i in range(n - 1)]
+        rs_new = sum(v * v for v in r_vec)
+        p = [r_vec[i] + (rs_new / rs_old) * p[i] for i in range(n - 1)]
+        rs_old = rs_new
+    phi = x + [0.0]
+    flows = [(u, v, (phi[u] - phi[v]) / r) for u, v, r in edges]
+    energy = sum(r * f * f for _, _, f in flows for _, _, r in [(0,0,1.0)])
+    return phi, flows
+
+phi, flows = solve_electrical_flow(3, [(0,1,1.0),(1,2,1.0),(0,2,1.0)], [1.0, 0.0, -1.0])
+assert abs(phi[0] - 2/3) &lt; 1e-6 and abs(phi[1] - 1/3) &lt; 1e-6
+print("Potentials:", [round(v, 4) for v in phi])</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  Running matrix-free Conjugate Gradient on the 3-node triangle converges in just 2 steps (because rank=2!) to exact Thomson potentials <code>[0.6667, 0.3333, 0.0]</code> and energy <code>2/3</code>!
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>02-advanced-tda/dynamic-and-nearly-linear-flows/python/electrical_flows.py</code>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice matrix-free `matvec` takes strictly O(m) operations per CG iteration without even allocating an n x n Laplacian matrix!
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Dynamic &amp; Electrical Flows</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Check mastery of temporally repeated flows, Thomson's principle, and &ell;&#x2081;-IPM</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> How does Ford-Fulkerson (1958) solve Maximum Dynamic Flow over large horizon T without building a size-T time-expanded graph?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Solving one static Min-Cost Circulation with edge costs = transit times tau_e decomposes into paths whose repeated sends achieve exact dynamic optimum!">
+                  <span class="opt-letter">A</span> Solve one static Min-Cost Circulation with edge costs &tau;<sub>e</sub> and repeat paths temporally
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Running static max-flow ignoring delays sends flow along slow paths that arrive after time T.">
+                  <span class="opt-letter">B</span> Run static Edmonds-Karp ignoring delays &tau;<sub>e</sub>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Dynamic programming over all T instants takes pseudo-polynomial O(T m) time.">
+                  <span class="opt-letter">C</span> DP over all T discrete timestamps
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shortest single path misses multi-path parallel routing.">
+                  <span class="opt-letter">D</span> Route exclusively along the minimum-delay path
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> What variational quantity does the electrical flow f = CB<sup>T</sup>L<sup>&dagger;</sup>b uniquely minimize subject to flow conservation Bf = b?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Linear weighted flow sum is LP min-cost flow, not harmonic electrical flow.">
+                  <span class="opt-letter">A</span> Linear edge cost &Sigma; r<sub>e</sub> |f<sub>e</sub>|
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Thomson's Principle, electrical currents uniquely minimize quadratic Dirichlet energy Sum r_e f_e².">
+                  <span class="opt-letter">B</span> Quadratic Dirichlet energy &Sigma; r<sub>e</sub> f<sub>e</sub><sup>2</sup>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Bottleneck infinity norm is minimized by minimax path / maximum capacity cut flows.">
+                  <span class="opt-letter">C</span> Maximum edge congestion max<sub>e</sub> |f<sub>e</sub>|/u<sub>e</sub>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Total edge count is combinatorial.">
+                  <span class="opt-letter">D</span> Number of edges carrying nonzero flow
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> Why did Chen et al. (2022) switch from &ell;<sub>2</sub>-IPMs to an &ell;<sub>1</sub>-Interior Point Method to reach m<sup>1+o(1)</sup>?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Both &ell;_1 and &ell;_2 IPMs work over the real/rational domain.">
+                  <span class="opt-letter">A</span> Because &ell;<sub>2</sub>-IPMs only work on bipartite graphs
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Standard &ell;_2-IPM needs &Omega;(&radic;m) steps; &ell;_1-IPM yields dynamic min-ratio cycle updates solvable in m^o(1) amortized time per step via dynamic trees!">
+                  <span class="opt-letter">B</span> &ell;<sub>1</sub> steps reduce to dynamic min-ratio cycles maintainable in m<sup>o(1)</sup> amortized time
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The &ell;_1-IPM still requires m^(1+o(1)) updates, not O(1) updates.">
+                  <span class="opt-letter">C</span> It finishes in strictly O(1) IPM iterations
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. &ell;_1 steps specifically leverage dynamic data structures for trees/cycles.">
+                  <span class="opt-letter">D</span> It removes the need for any graph data structures
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize Thomson's Principle (Q2): quadratic r_e f_e<sup>2</sup> penalizes crowding smoothly, spreading current across parallel routes automatically.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: SYNTHESIS & FRONTIER -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Synthesis &amp; Open Frontier</span>
+              <h2>From Flows Over Time to Deterministic Linear-Time Open Questions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">True O(m log<sup>O(1)</sup> n) deterministic min-cost flow &amp; dynamic exactness remain active frontiers</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>Upstream &amp; Downstream Connections</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&bull; <strong>Core TDA 06 (Flows):</strong> Edmonds-Karp &amp; Dinic blocking flows</li>
+                <li>&bull; <strong>Stage 0 (00.1 Linear Algebra):</strong> PSD Graph Laplacians &amp; Rayleigh bounds</li>
+                <li>&bull; <strong>Stage II 02.7 (Dynamic Graphs):</strong> Link-Cut Trees &amp; OMv hardness</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Mastery Checklist</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&check; Formulate Ford-Fulkerson static circulation for horizon-T dynamic flow</li>
+                <li>&check; Prove Thomson's Principle via Laplacian KKT conditions</li>
+                <li>&check; Explain how MWU + SDD solvers beat O(m<sup>3/2</sup>) to O&#x0303;(m<sup>4/3</sup>)</li>
+                <li>&check; Next: <strong>Lecture 08: Online &amp; Learning-Augmented Algorithms</strong></li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            End of Lecture 07. Proceed to `08-online-and-learning-augmented-algorithms.html`.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

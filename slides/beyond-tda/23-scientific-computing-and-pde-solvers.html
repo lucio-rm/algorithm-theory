@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 23: Scientific Computing, Fast Multipole &amp; Multigrid PDE Solvers &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 23</span>
+        <span class="deck-title-bar">Scientific Computing, Fast Multipole &amp; Multigrid PDE Solvers</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & OVERVIEW -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 23 &middot; Disciplinary Code 03.23 &middot; Computational Science &amp; PDEs</span>
+          <h1>Scientific Computing, Fast Multipole &amp; Multigrid PDE Solvers</h1>
+          <p class="lecture-subtitle">
+            Breaking the <span class="math">&Theta;(N<sup>2</sup>)</span> pairwise particle barrier and the <span class="math">&kappa; = &Theta;(h<sup>&minus;2</sup>)</span> elliptic conditioning wall via Barnes-Hut trees, Greengard-Rokhlin Fast Multipole expansions, Algebraic Multigrid (AMG), and SDD Laplacian preconditioning.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Core TDA <code>01-dyc</code> (Spatial Divide-and-Conquer), Branch 05 (<code>03-opt</code> Krylov/CG), and Branch 15 (<code>03-rnla</code> Graph Laplacians).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.23.1] Barnes-Hut &amp; FMM</h4>
+              <p>Quadtree/octree Multipole Acceptance Criterion (<span class="math">s/d &lt; &theta;</span>) and Greengard-Rokhlin <span class="math">O(N)</span> M2M/M2L/L2L harmonic translations.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.23.2] Multigrid &amp; XZ Identity</h4>
+              <p>Ruge-St&uuml;ben C/F-coarsening, Galerkin coarse operators <span class="math">A<sub>c</sub> = P<sup>T</sup> A P</span>, and the exact Xu-Zikatanov subspace identity.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.23.3] Krylov &amp; SDD Solvers</h4>
+              <p>Chebyshev <span class="math">O(&radic;&kappa;)</span> Conjugate Gradient convergence and Spielman-Teng <span class="math">O&#x0303;(m log(1/&epsilon;))</span> SDD preconditioners.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 23: Scientific Computing, Fast Multipole, and Multigrid PDE Solvers. Ranked among the Top 10 Algorithms of the 20th Century, the Fast Multipole Method (Greengard-Rokhlin 1987) and Multigrid (Brandt 1977; Ruge-Stuben 1987) reduce O(N<sup>2</sup>) physical simulations and O(N<sup>3</sup>) elliptic PDE solves to optimal O(N) linear time.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: CONCRETE PROBLEM & MOTIVATION -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Concrete Problem &amp; Motivation</span>
+              <h2>The <span class="math">&Theta;(N<sup>2</sup>)</span> <span class="math">N</span>-Body Wall &amp; Elliptic Stiffness <span class="math">&kappa;(A) = &Theta;(h<sup>&minus;2</sup>)</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why direct Coulomb sums stall at <span class="math">N = 10<sup>6</sup></span> and standard Jacobi/Gauss-Seidel stalls on smooth error modes</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Two Classical Scientific Computing Bottlenecks</span></div>
+                <ul>
+                  <li><strong>All-Pairs Long-Range Potentials:</strong> Gravitational and electrostatic potentials <span class="math">&Phi;(x<sub>i</sub>) = &sum;<sub>j &ne; i</sub> q<sub>j</sub> K(x<sub>i</sub>, x<sub>j</sub>)</span> do not decay compactly, forcing <span class="math">&Theta;(N<sup>2</sup>)</span> interactions per timestep (<span class="math">10<sup>18</sup></span> ops at <span class="math">N = 10<sup>9</sup></span> stars).</li>
+                  <li><strong>Discretized Elliptic PDE Ill-Conditioning:</strong> Discretizing <span class="math">&minus;&Delta; u = f</span> on a grid of spacing <span class="math">h = 1/n</span> gives a sparse stiffness matrix <span class="math">A</span> whose eigenvalues span <span class="math">&lambda;<sub>min</sub> &approx; &pi;<sup>2</sup> h<sup>2</sup></span> to <span class="math">&lambda;<sub>max</sub> &approx; 8</span>, so <span class="math">&kappa;(A) = &Theta;(h<sup>&minus;2</sup>) = &Theta;(N<sup>2/d</sup>)</span>.</li>
+                  <li><strong>Smoother Stagnation:</strong> Local relaxation (Jacobi/RBGS) damps oscillatory modes in 3 steps but requires <span class="math">&Theta;(n<sup>2</sup>)</span> steps to propagate low-frequency smooth modes across the grid!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Three Multi-Scale Algorithmic Breakthroughs</span></div>
+                <ol>
+                  <li><strong>Far-Field Multipole Compression:</strong> Cluster distant charge boxes into <span class="math">p</span>-term Laurant/harmonic expansions; translate box-to-box (M2L) so particles never talk individually at long range.</li>
+                  <li><strong>Multigrid Frequency Aliasing:</strong> A smooth low-frequency error wave on grid <span class="math">h</span> aliases into a <em>high-frequency oscillatory wave</em> on coarse grid <span class="math">2h, 4h, &hellip;</span> where local smoothers damp it in <span class="math">O(1)</span> work!</li>
+                  <li><strong>Krylov + Spectral Preconditioning:</strong> Map <span class="math">&kappa;(M<sup>&minus;1</sup> A) = O(1)</span> so Conjugate Gradient converges in <span class="math">O(log(1/&epsilon;))</span> matrix-vector products.</li>
+                </ol>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Optimal <span class="math">O(N)</span> Complexity Convergence</span></div>
+                <p>
+                  Both FMM and Full Multigrid (FMG) achieve <span class="math">O(N)</span> work per solve &mdash; optimal up to constants because simply reading the <span class="math">N</span> degrees of freedom takes <span class="math">&Omega;(N)</span> time.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the physical duality between FMM and Multigrid: FMM solves the continuous integral operator (Green's function 1/r or ln r) by hierarchical spatial tree expansions, while Multigrid solves the inverse differential operator (-Delta) by hierarchical coarse-grid subspace corrections.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: WORKED NUMERICAL WALKTHROUGH -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &amp; C &middot; Worked Numerical Walkthrough</span>
+              <h2>Hand Trace: 2D Multipole <span class="math">O((r/R)<sup>p+1</sup>)</span> Decay &amp; 1D Two-Grid V-Cycle</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Concrete numerical verification of harmonic truncation and coarse-grid error elimination</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>1. 2D Complex Multipole Expansion</h3>
+                <p>
+                  Place charges <span class="math">q<sub>1</sub>=+1</span> at <span class="math">z<sub>1</sub>=0.5</span> and <span class="math">q<sub>2</sub>=+1</span> at <span class="math">z<sub>2</sub>=&minus;0.5</span> inside box of radius <span class="math">r=0.5</span> centered at <span class="math">z<sub>0</sub>=0</span>. Evaluate potential <span class="math">&Phi;(z) = Re(&sum; q<sub>j</sub> ln(z &minus; z<sub>j</sub>))</span> at target <span class="math">z = 4.0</span> (<span class="math">R = |z|=4</span>):
+                </p>
+                <ul>
+                  <li><strong>Exact:</strong> <span class="math">ln(3.5) + ln(4.5) = ln(15.75) &approx; 2.756840</span>.</li>
+                  <li><strong>Monopole (<span class="math">Q=2, a<sub>1</sub>=0</span>):</strong> <span class="math">2 ln(4) &approx; 2.772589</span> (err <span class="math">1.57 &times; 10<sup>&minus;2</sup></span>).</li>
+                  <li><strong>Quadrupole (<span class="math">a<sub>2</sub> = &minus;(0.25+0.25)/2 = &minus;0.25</span>):</strong> <span class="math">2 ln(4) &minus; 0.25 / 4<sup>2</sup> &approx; 2.756964</span> (err <span class="math">1.24 &times; 10<sup>&minus;4</sup></span>!).</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>3. Conjugate Gradient Chebyshev Factor</span></div>
+                <p>
+                  For <span class="math">&kappa; = 100</span>, unpreconditioned CG decays by <span class="math">(&radic;100&minus;1)/(&radic;100+1) = 9/11 &approx; 0.818</span> per step (<span class="math">69</span> steps for <span class="math">10<sup>&minus;6</sup></span>). Preconditioning to <span class="math">&kappa; = 1.5</span> gives <span class="math">(&radic;1.5&minus;1)/(&radic;1.5+1) &approx; 0.101</span> (<span class="math">6</span> steps!).
+                </p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Two-Grid V-Cycle Stage</th>
+                    <th>1D Poisson <span class="math">A = tridiag(&minus;1, 2, &minus;1)</span> (<span class="math">n=3</span> interior nodes)</th>
+                    <th>Smooth vs. Oscillatory Mode Action</th>
+                    <th>Error Norm <span class="math">&#x2225;e&#x2225;<sub>&infin;</sub></span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>0. Initial Error</strong></td>
+                    <td><span class="math">e<sup>(0)</sup> = (1.0, 1.414, 1.0)<sup>T</sup> + (0.5, &minus;0.707, 0.5)<sup>T</sup></span></td>
+                    <td>Mix of smooth <span class="math">k=1</span> wave + oscillatory <span class="math">k=3</span> wave</td>
+                    <td><span class="math">1.500</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>1. Pre-Smooth (<span class="math">&omega;=2/3</span>)</strong></td>
+                    <td>Damped Jacobi <span class="math">S = I &minus; (&omega;/2) A</span> multiplies <span class="math">k=3</span> by <span class="math">&minus;1/3</span></td>
+                    <td>Kills oscillatory <span class="math">k=3</span> by <span class="math">3&times;</span>; leaves smooth <span class="math">k=1</span> at <span class="math">0.805</span></td>
+                    <td><span class="math">1.138</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Restrict &amp; Coarse Solve</strong></td>
+                    <td>Full weighting <span class="math">r<sub>c</sub> = R r<sub>h</sub></span> onto 1 coarse node <span class="math">x<sub>2</sub></span>; solve <span class="math">A<sub>c</sub> e<sub>c</sub> = r<sub>c</sub></span></td>
+                    <td><span class="math">A<sub>c</sub> = P<sup>T</sup> A P = [1.0]</span> exactly captures smooth <span class="math">k=1</span> mode!</td>
+                    <td><span class="math">0.236</span> (residual)</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>3. Prolongate &amp; Post-Smooth</strong></td>
+                    <td class="cell-optimal"><span class="math">u &larr; u + P e<sub>c</sub></span> followed by 1 damped Jacobi sweep</td>
+                    <td class="cell-optimal">Smooth mode completely subtracted; post-smooth damps <span class="math">k=3</span> by <span class="math">1/9</span></td>
+                    <td class="cell-optimal"><span class="math">0.078</span> (<span class="math">&rho;<sub>TG</sub> = 1/9</span>!)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the 1D Poisson two-grid trace: damped Jacobi with omega = 2/3 has amplification factor 1 - (2/3)(2 - sqrt(2))/2 = 0.805 on the smooth k=1 mode, but the coarse Galerkin operator A_c = P<sup>T</sup> A P annihilates the smooth k=1 mode completely in one 1x1 division, yielding an exact two-grid contraction factor of 1/9 per cycle independent of mesh size h!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: CORE MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &amp; E &middot; Core Mathematical Foundations</span>
+              <h2>Harmonic Addition Theorems, Galerkin Projection &amp; SDD Laplacians</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Analytic error separation in FMM, <span class="math">A</span>-orthogonal coarse projection, and spectral tree-chain preconditioners</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. 2D Harmonic Multipole Truncation Bound (Greengard &amp; Rokhlin 1987)</span></div>
+                <p>
+                  For charges <span class="math">{q<sub>j</sub>}</span> inside radius <span class="math">r</span> around <span class="math">z<sub>0</sub></span> and any target <span class="math">|z &minus; z<sub>0</sub>| = R &gt; r</span>, truncating <span class="math">&Phi;(z) = Q ln(z &minus; z<sub>0</sub>) + &sum;<sub>k=1</sub><sup>p</sup> a<sub>k</sub> (z &minus; z<sub>0</sub>)<sup>&minus;k</sup></span> at order <span class="math">p</span> with <span class="math">a<sub>k</sub> = &sum;<sub>j</sub> &minus;q<sub>j</sub> (z<sub>j</sub> &minus; z<sub>0</sub>)<sup>k</sup> / k</span> satisfies:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">|&Phi;(z) &minus; &Phi;<sub>p</sub>(z)| &le; ( &sum;<sub>j</sub> |q<sub>j</sub>| / (p + 1) ) &middot; ( (r/R)<sup>p+1</sup> / (1 &minus; r/R) )</span>
+                </div>
+                <p>
+                  For well-separated boxes (<span class="math">R/r &ge; 2</span>), choosing <span class="math">p = &lceil; log<sub>2</sub>(1/&epsilon;) &rceil;</span> achieves accuracy <span class="math">&epsilon;</span>!
+                </p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Galerkin Coarse-Grid <span class="math">A</span>-Orthogonal Projector</span></div>
+                <p>
+                  For SPD matrix <span class="math">A</span> and full-rank prolongation <span class="math">P &isin; &#x211D;<sup>n &times; n<sub>c</sub></sup></span>, the Galerkin operator <span class="math">A<sub>c</sub> = P<sup>T</sup> A P</span> defines <span class="math">&Pi;<sub>A</sub> = P A<sub>c</sub><sup>&minus;1</sup> P<sup>T</sup> A</span>, an exact <span class="math">A</span>-inner-product orthogonal projector (<span class="math">&Pi;<sub>A</sub><sup>2</sup> = &Pi;<sub>A</sub></span>, <span class="math">&#x2225;(I &minus; &Pi;<sub>A</sub>)e&#x2225;<sub>A</sub><sup>2</sup> + &#x2225;&Pi;<sub>A</sub> e&#x2225;<sub>A</sub><sup>2</sup> = &#x2225;e&#x2225;<sub>A</sub><sup>2</sup></span>).
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Spielman-Teng SDD Graph Laplacian Ultra-Sparsifier Preconditioning Chain">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Spielman-Teng / KMP SDD Laplacian Preconditioner Chain: O&#x0303;(m log(1/&epsilon;)) Total Work</text>
+
+                  <!-- Stage 1: Dense/Mesh SDD Laplacian L_0 -->
+                  <rect x="18" y="42" width="145" height="120" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                  <text x="90" y="60" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">1. Input SDD L0</text>
+                  <!-- Dense mesh graph -->
+                  <line x1="50" y1="82" x2="130" y2="82" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="50" y1="128" x2="130" y2="128" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="50" y1="82" x2="50" y2="128" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="130" y1="82" x2="130" y2="128" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="50" y1="82" x2="130" y2="128" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <line x1="130" y1="82" x2="50" y2="128" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <circle cx="50" cy="82" r="5" fill="var(--accent-primary)" /><circle cx="130" cy="82" r="5" fill="var(--accent-primary)" />
+                  <circle cx="50" cy="128" r="5" fill="var(--accent-primary)" /><circle cx="130" cy="128" r="5" fill="var(--accent-primary)" />
+                  <text x="90" y="150" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">m edges, &kappa; = &Theta;(n&sup2;)</text>
+
+                  <text x="176" y="102" text-anchor="middle" fill="var(--accent-teal)" font-size="13" font-weight="bold">&rarr;</text>
+
+                  <!-- Stage 2: Low-Stretch Spanning Tree + Off-Tree Sparsifier (Ultra-Sparsifier) -->
+                  <rect x="190" y="42" width="160" height="120" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.6" />
+                  <text x="270" y="60" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">2. Ultra-Sparsifier T + H</text>
+                  <!-- Spanning tree in solid emerald + 1 dashed off-tree edge -->
+                  <line x1="230" y1="82" x2="310" y2="82" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <line x1="230" y1="82" x2="230" y2="128" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <line x1="310" y1="82" x2="310" y2="128" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <line x1="230" y1="128" x2="310" y2="128" stroke="var(--accent-amber)" stroke-width="1.6" stroke-dasharray="4 2" />
+                  <circle cx="230" cy="82" r="5" fill="var(--accent-emerald)" /><circle cx="310" cy="82" r="5" fill="var(--accent-emerald)" />
+                  <circle cx="230" cy="128" r="5" fill="var(--accent-emerald)" /><circle cx="310" cy="128" r="5" fill="var(--accent-emerald)" />
+                  <text x="270" y="150" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">n&minus;1 + O(n log n / k) edges</text>
+
+                  <text x="363" y="102" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">&rarr;</text>
+
+                  <!-- Stage 3: Greedy Degree-1&2 Elimination -> Tiny Schur Complement L₁ -->
+                  <rect x="377" y="42" width="145" height="120" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                  <text x="449" y="60" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">3. Schur Elimination L1</text>
+                  <line x1="418" y1="105" x2="480" y2="105" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <circle cx="418" cy="105" r="7" fill="var(--accent-emerald)" />
+                  <circle cx="480" cy="105" r="7" fill="var(--accent-emerald)" />
+                  <text x="449" y="135" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Size n / k &ll; n</text>
+                  <text x="449" y="150" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Closed under SDD!</text>
+
+                  <!-- Bottom Summary Banner -->
+                  <rect x="18" y="172" width="504" height="28" rx="6" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.2" />
+                  <text x="270" y="190" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Loewner Preconditioning: L0 &preceq; (T+H) &preceq; &kappa; L0 &rArr; Recursive PCG solves L0 x = b in O&#x0303;(m log(1/&epsilon;))!</text>
+                </svg>
+                <div class="diagram-caption">Figure 23.1: Spielman-Teng (2014) SDD Laplacian preconditioner hierarchy: low-stretch spanning tree + effective-resistance off-tree edges followed by exact degree-1/2 Cholesky elimination.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Figure 23.1 bridges Branch 15 (RandNLA spectral sparsification) and Branch 23 (PDE solvers): because 2D/3D finite-difference and finite-element elliptic stiffness matrices are Symmetric Diagonally Dominant (SDD), Spielman-Teng's recursive tree-plus-sparsifier chain solves them in nearly-linear O_tilde(m log(1/eps)) time!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUB-BRANCH 1 DEEP DIVE (BARNES-HUT & FMM) -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.23.1 &middot; Deep Dive</span>
+              <h2>Barnes-Hut Trees &amp; Greengard-Rokhlin Fast Multipole Method</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Upward M2M pass + Constant-size Interaction List M2L + Downward L2L pass = <span class="math">O(N)</span> total work</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Barnes-Hut (<span class="math">O(N log N)</span>) vs. FMM (<span class="math">O(N)</span>)</h3>
+                <ul>
+                  <li><strong>Barnes-Hut (1986):</strong> Each particle queries the quadtree/octree root-to-leaf, accepting box monopole/quadrupole whenever <span class="math">s / d &lt; &theta;</span> (<span class="math">O(log N)</span> work per particle).</li>
+                  <li><strong>Greengard-Rokhlin FMM (1987):</strong> Replaces particle-to-box queries with <strong>box-to-box M2L translations</strong> over the Interaction List (children of parent&rsquo;s neighbors that are well-separated: <span class="math">&le; 27</span> boxes in 2D, <span class="math">&le; 189</span> in 3D).</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Three Analytic Translation Operators</span></div>
+                <ol>
+                  <li><strong>M2M (Upward):</strong> Shift child multipoles <span class="math">a<sub>k</sub></span> to parent center via binomial convolution.</li>
+                  <li><strong>M2L (Across Interaction List):</strong> Convert far-field multipole <span class="math">(z &minus; z<sub>s</sub>)<sup>&minus;k</sup></span> into convergent local Taylor series <span class="math">b<sub>l</sub> (z &minus; z<sub>t</sub>)<sup>l</sup></span> inside target box.</li>
+                  <li><strong>L2L (Downward):</strong> Shift parent Taylor expansion to child center; evaluate at leaf particles + near neighbors.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Barnes-Hut Quadtree Partition and Greengard-Rokhlin FMM M2M M2L L2L Tree Hierarchy">
+                <defs>
+                  <marker id="arr-u23-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary)" />
+                  </marker>
+                  <marker id="arr-m23-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-amber)" />
+                  </marker>
+                  <marker id="arr-d23-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left Panel: 2D Spatial Quadtree & Interaction List (Well-Separated Boxes) -->
+                <rect x="18" y="18" width="248" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="142" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">1. Spatial Quadtree &amp; MAC (s/d &lt; &theta;)</text>
+
+                <!-- 4x4 Quadtree Grid inside (42, 52) to (242, 232) (width 200, height 180 -> 180x180 at x=52..232, y=52..232) -->
+                <rect x="52" y="52" width="180" height="180" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.6" />
+                <!-- Major quadrant lines (x=142, y=142) -->
+                <line x1="142" y1="52" x2="142" y2="232" stroke="var(--border-strong)" stroke-width="1.5" />
+                <line x1="52" y1="142" x2="232" y2="142" stroke="var(--border-strong)" stroke-width="1.5" />
+                <!-- Subdivide top-left and bottom-right -->
+                <line x1="97" y1="52" x2="97" y2="142" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="52" y1="97" x2="142" y2="97" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="187" y1="142" x2="187" y2="232" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="142" y1="187" x2="232" y2="187" stroke="var(--border-subtle)" stroke-width="1.2" />
+
+                <!-- Source Box B_s (top-left subcell 52..97, 52..97) -->
+                <rect x="53" y="53" width="43" height="43" fill="rgba(96, 165, 250, 0.22)" stroke="var(--accent-primary)" stroke-width="2" />
+                <circle cx="66" cy="68" r="3" fill="var(--accent-primary)" />
+                <circle cx="82" cy="74" r="3" fill="var(--accent-primary)" />
+                <circle cx="72" cy="86" r="3" fill="var(--accent-primary)" />
+                <text x="74" y="63" text-anchor="middle" fill="var(--accent-primary)" font-size="8" font-weight="bold">B_s</text>
+
+                <!-- Target Box B_t (bottom-right subcell 187..232, 187..232) -->
+                <rect x="188" y="188" width="43" height="43" fill="rgba(52, 211, 153, 0.22)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <circle cx="204" cy="205" r="3" fill="var(--accent-emerald)" />
+                <circle cx="218" cy="216" r="3" fill="var(--accent-emerald)" />
+                <text x="210" y="199" text-anchor="middle" fill="var(--accent-emerald)" font-size="8" font-weight="bold">Bₜ</text>
+
+                <!-- M2L Translation Vector z_s -> zₜ -->
+                <line x1="75" y1="75" x2="205" y2="205" stroke="var(--accent-amber)" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arr-m23-1)" />
+                <text x="154" y="128" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">M2L: R/r &ge; 2</text>
+                <text x="142" y="252" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Well-separated boxes exchange</text>
+                <text x="142" y="266" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">1 O(p&sup2;) M2L series instead of N_s &times; Nₜ!</text>
+
+                <!-- Right Panel: FMM Dual Tree Pass (Upward M2M -> Horizontal M2L -> Downward L2L) -->
+                <rect x="278" y="18" width="304" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="430" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">2. Greengard-Rokhlin FMM O(N) Tree Pipeline</text>
+
+                <!-- Upward Multipole Column (left side of right panel: x = 335) -->
+                <text x="335" y="58" text-anchor="middle" fill="var(--accent-primary)" font-size="9" font-weight="bold">Upward Pass (M2M)</text>
+                <rect x="296" y="70" width="78" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="335" y="90" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Coarse &Phi;_L1</text>
+
+                <rect x="296" y="132" width="78" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="335" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Mid &Phi;_L2</text>
+
+                <rect x="296" y="194" width="78" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.8" />
+                <text x="335" y="214" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Leaf P2M aₖ</text>
+
+                <!-- Upward M2M arrows -->
+                <line x1="335" y1="194" x2="335" y2="168" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-u23-1)" />
+                <line x1="335" y1="132" x2="335" y2="106" stroke="var(--accent-primary)" stroke-width="2" marker-end="url(#arr-u23-1)" />
+
+                <!-- Downward Local Taylor Column (right side of right panel: x = 520) -->
+                <text x="520" y="58" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Downward Pass (L2L)</text>
+                <rect x="481" y="70" width="78" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="520" y="90" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Local &Psi;_L1</text>
+
+                <rect x="481" y="132" width="78" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="520" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Local &Psi;_L2</text>
+
+                <rect x="481" y="194" width="78" height="32" rx="6" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="520" y="214" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">Leaf L2P b_l</text>
+
+                <!-- Downward L2L arrows -->
+                <line x1="520" y1="102" x2="520" y2="128" stroke="var(--accent-emerald)" stroke-width="2" marker-end="url(#arr-d23-1)" />
+                <line x1="520" y1="164" x2="520" y2="190" stroke="var(--accent-emerald)" stroke-width="2" marker-end="url(#arr-d23-1)" />
+
+                <!-- Horizontal M2L Interaction List Translations -->
+                <line x1="374" y1="86" x2="477" y2="86" stroke="var(--accent-amber)" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arr-m23-1)" />
+                <text x="427" y="79" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">M2L (&le;27 boxes)</text>
+
+                <line x1="374" y1="148" x2="477" y2="148" stroke="var(--accent-amber)" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arr-m23-1)" />
+                <text x="427" y="141" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">M2L (&le;27 boxes)</text>
+
+                <line x1="374" y1="210" x2="477" y2="210" stroke="var(--accent-teal)" stroke-width="1.8" marker-end="url(#arr-d23-1)" />
+                <text x="427" y="203" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">Direct Near-Neighbors</text>
+
+                <rect x="292" y="238" width="272" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.2" />
+                <text x="428" y="257" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Total Complexity: O(N &middot; p&sup2;) = O(N log&sup2;(1/&epsilon;)) in 2D!</text>
+              </svg>
+              <div class="diagram-caption">Figure 23.2: Spatial quadtree far-field separation (left) and Greengard-Rokhlin FMM dual-tree pass (right): upward M2M aggregation, horizontal M2L across constant-size Interaction Lists, and downward L2L Taylor shifts.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare the right side of Figure 23.2 with Barnes-Hut: in Barnes-Hut, every one of the N particles independently walks O(log N) tree nodes, costing O(N log N). In FMM, tree boxes translate multipoles directly into local Taylor expansions of sibling boxes (M2L), and each tree node is visited only O(1) times, reducing total work to O(N)!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SUB-BRANCH 2 DEEP DIVE (ALGEBRAIC MULTIGRID & XZ IDENTITY) -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.23.2 &middot; Deep Dive</span>
+              <h2>Algebraic Multigrid (AMG), C/F-Splitting &amp; Xu-Zikatanov Identity</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Constructing coarse spaces directly from matrix graph <span class="math">A<sub>ij</sub></span> without needing a geometric mesh</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Ruge-St&uuml;ben AMG Coarsening (1987)</h3>
+                <p>
+                  Given an unstructured SPD M-matrix <span class="math">A</span>, node <span class="math">i</span> <strong>strongly depends</strong> on <span class="math">j</span> (<span class="math">j &isin; S<sub>i</sub></span>) if:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;">
+                  <span class="math">&minus;A<sub>ij</sub> &ge; &theta;<sub>AMG</sub> &middot; max<sub>k &ne; i</sub> (&minus;A<sub>ik</sub>) &emsp; (&theta;<sub>AMG</sub> &approx; 0.25)</span>
+                </div>
+                <p>
+                  Greedy independent-set splitting partitions <span class="math">V = C &cup; F</span> so every fine node <span class="math">i &isin; F</span> interpolates from strongly connected coarse neighbors <span class="math">C<sub>i</sub> = C &cap; S<sub>i</sub></span>.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Xu-Zikatanov (XZ) Two-Grid Identity (2017)</span></div>
+                <p>
+                  For symmetric smoother <span class="math">S = I &minus; M<sup>&minus;1</sup> A</span> (with symmetrized <span class="math">M&#x0304; = M(M+M<sup>T</sup>&minus;A)<sup>&minus;1</sup>M<sup>T</sup></span>) and coarse <span class="math">A</span>-projector <span class="math">&Pi;<sub>A</sub> = P A<sub>c</sub><sup>&minus;1</sup> P<sup>T</sup> A</span>:
+                  <span class="math">&#x2225;E<sub>TG</sub>&#x2225;<sub>A</sub><sup>2</sup> = 1 &minus; 1 / K<sub>XZ</sub></span>, where <span class="math">K<sub>XZ</sub> = sup<sub>v</sub> &#x2225;(I &minus; &Pi;<sub>A</sub>)v&#x2225;<sub>M&#x0304;</sub><sup>2</sup> / &#x2225;v&#x2225;<sub>A</sub><sup>2</sup></span>.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Algebraic Multigrid V-Cycle Recursion and Ruge-Stuben Coarse-Fine Grid Splitting">
+                <defs>
+                  <marker id="arr-v23-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-primary)" />
+                  </marker>
+                  <marker id="arr-p23-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left Panel: Multigrid V-Cycle Cascade -->
+                <rect x="18" y="18" width="320" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="178" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">1. Multigrid V-Cycle (O(N) Geometric Series)</text>
+
+                <!-- Level 0 nodes: Pre-smooth (56, 70) and Post-smooth (300, 70) -->
+                <text x="38" y="56" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Grid h (N)</text>
+                <circle cx="72" cy="76" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="72" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S₀</text>
+                <circle cx="284" cy="76" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="284" y="80" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S₀&apos;</text>
+
+                <!-- Level 1 nodes: (125, 148) and (231, 148) -->
+                <text x="38" y="140" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Grid 2h (N/4)</text>
+                <circle cx="125" cy="148" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="125" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S₁</text>
+                <circle cx="231" cy="148" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="231" y="152" text-anchor="middle" fill="var(--svg-text)" font-size="8.5" font-weight="bold">S₁&apos;</text>
+
+                <!-- Level 2 node (Coarse Direct Solve): (178, 224) -->
+                <text x="38" y="218" fill="var(--text-secondary)" font-size="8.5" font-weight="bold">Coarse 4h</text>
+                <rect x="136" y="208" width="84" height="32" rx="6" fill="rgba(245, 158, 11, 0.16)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="178" y="228" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Exact A₂⁻¹</text>
+
+                <!-- Restriction arrows (down-right) -->
+                <line x1="81" y1="88" x2="114" y2="133" stroke="var(--accent-primary)" stroke-width="2.2" marker-end="url(#arr-v23-2)" />
+                <text x="80" y="116" fill="var(--accent-primary)" font-size="8.5" font-weight="bold">R = P^T</text>
+                <line x1="134" y1="160" x2="165" y2="204" stroke="var(--accent-primary)" stroke-width="2.2" marker-end="url(#arr-v23-2)" />
+                <text x="130" y="188" fill="var(--accent-primary)" font-size="8.5" font-weight="bold">R₁</text>
+
+                <!-- Prolongation arrows (up-right) -->
+                <line x1="191" y1="208" x2="221" y2="163" stroke="var(--accent-emerald)" stroke-width="2.2" marker-end="url(#arr-p23-2)" />
+                <text x="224" y="188" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">P₁</text>
+                <line x1="241" y1="136" x2="273" y2="91" stroke="var(--accent-emerald)" stroke-width="2.2" marker-end="url(#arr-p23-2)" />
+                <text x="274" y="116" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">P</text>
+
+                <text x="178" y="262" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Work W = N(1 + 1/4 + 1/16 + &hellip;) = (4/3)N = O(N)!</text>
+
+                <!-- Right Panel: Ruge-Stuben C/F-Splitting on 3x3 Stencil -->
+                <rect x="350" y="18" width="232" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="466" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">2. Ruge-St&uuml;ben C/F-Splitting</text>
+
+                <!-- 3x3 Grid: x = 406, 466, 526; y = 78, 138, 198 -->
+                <!-- Horizontal & vertical edges -->
+                <line x1="406" y1="78" x2="526" y2="78" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="406" y1="138" x2="526" y2="138" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="406" y1="198" x2="526" y2="198" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="406" y1="78" x2="406" y2="198" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="466" y1="78" x2="466" y2="198" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="526" y1="78" x2="526" y2="198" stroke="var(--border-strong)" stroke-width="1.6" />
+
+                <!-- Coarse Nodes C (5 nodes: 4 corners + center, emerald) -->
+                <circle cx="406" cy="78" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                <text x="406" y="82" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">C</text>
+                <circle cx="526" cy="78" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                <text x="526" y="82" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">C</text>
+                <circle cx="466" cy="138" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                <text x="466" y="142" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">C</text>
+                <circle cx="406" cy="198" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                <text x="406" y="202" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">C</text>
+                <circle cx="526" cy="198" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                <text x="526" y="202" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">C</text>
+
+                <!-- Fine Nodes F (4 edge-midpoints, amber) -->
+                <circle cx="466" cy="78" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="466" y="82" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">F</text>
+                <circle cx="406" cy="138" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="406" y="142" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">F</text>
+                <circle cx="526" cy="138" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="526" y="142" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">F</text>
+                <circle cx="466" cy="198" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="466" y="202" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">F</text>
+
+                <rect x="364" y="224" width="204" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.2" />
+                <text x="466" y="241" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">Maximal Independent Set C</text>
+                <text x="466" y="257" text-anchor="middle" fill="var(--svg-text)" font-size="8">Every F-node interpolates from 2&ndash;3 C-nodes</text>
+              </svg>
+              <div class="diagram-caption">Figure 23.3: Multigrid V-cycle recursion with geometric work decay <span class="math">N + N/4 + N/16 + &hellip; = O(N)</span> (left) and Ruge-St&uuml;ben algebraic C/F coarsening (right).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the beauty of the Xu-Zikatanov (2017) identity: unlike classical Braess-Hackbusch two-grid proofs that give separate smoothing and approximation inequalities, the XZ identity gives an EXACT equality ||E_TG||_A<sup>2</sup> = 1 - 1/K_XZ for any subspace-correction/AMG cycle!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: SUB-BRANCH 3 DEEP DIVE (KRYLOV & CHEBYSHEV CONJUGATE GRADIENT) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.23.3 &middot; Deep Dive</span>
+              <h2>Krylov Subspaces, Conjugate Gradient &amp; Chebyshev Acceleration</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Conjugate Gradient implicitly finds the optimal degree-<span class="math">k</span> polynomial over <span class="math">spec(A)</span>, shrinking <span class="math">&kappa; &rarr; &radic;&kappa;</span></span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Krylov Variational Principle</h3>
+                <p>
+                  At step <span class="math">k</span>, Conjugate Gradient (Hestenes &amp; Stiefel 1952) minimizes the energy norm <span class="math">&#x2225;x<sub>k</sub> &minus; x<sup>*</sup>&#x2225;<sub>A</sub></span> over the affine Krylov subspace <span class="math">x<sub>0</sub> + K<sub>k</sub>(A, r<sub>0</sub>)</span>:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">&#x2225;e<sub>k</sub>&#x2225;<sub>A</sub> = min<sub>p<sub>k</sub> &isin; &Pi;<sub>k</sub>, p<sub>k</sub>(0)=1</sub> &#x2225;p<sub>k</sub>(A) e<sub>0</sub>&#x2225;<sub>A</sub></span>
+                </div>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Why Preconditioned CG (AMG-PCG) Dominates</span></div>
+                <p>
+                  Standalone AMG may have <span class="math">1&ndash;2</span> outlier eigenvalues where interpolation is imperfect. Wrapping 1 AMG V-cycle inside PCG allows CG&rsquo;s degree-<span class="math">k</span> polynomial roots to annihilate isolated outlier eigenvalues in <span class="math">O(1)</span> extra iterations while the Chebyshev envelope compresses the clustered bulk spectrum!
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Chebyshev Minimax Polynomial versus Steepest Descent and Preconditioned Conjugate Gradient Convergence">
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left Panel: Shifted Chebyshev Minimax Polynomial p_k(lambda) on [lambda_min, lambda_max] -->
+                <rect x="18" y="18" width="290" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="163" y="38" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">1. Shifted Chebyshev Minimax Polynomial pₖ(&lambda;)</text>
+
+                <!-- Axes: x = 52..290 (lambda), y = 165 (0 axis), top y = 60 (p(0)=1) -->
+                <line x1="52" y1="165" x2="294" y2="165" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="52" y1="242" x2="52" y2="54" stroke="var(--border-strong)" stroke-width="1.6" />
+                <text x="173" y="264" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Spectrum [&lambda;_min, &lambda;_max] &rarr;</text>
+                <circle cx="52" cy="64" r="4.5" fill="var(--accent-amber)" />
+                <text x="78" y="66" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">pₖ(0) = 1</text>
+
+                <!-- Equioscillation band +/- 2((sqrt(k)-1)/(sqrt(k)+1))^k between y=140 and y=190 -->
+                <rect x="96" y="140" width="184" height="50" fill="rgba(52, 211, 153, 0.10)" stroke="var(--accent-emerald)" stroke-width="1.2" stroke-dasharray="3 2" />
+                <text x="188" y="132" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Max |pₖ(&lambda;)| &le; 2 [(&radic;&kappa;&minus;1)/(&radic;&kappa;+1)]<tspan baseline-shift="super" font-size="7">k</tspan></text>
+
+                <!-- Chebyshev wave starting at (52,64) and oscillating between y=140 and y=190 over x=96..280 -->
+                <path d="M 52 64 Q 82 135, 96 140 C 118 148, 125 190, 142 190 C 160 190, 170 140, 188 140 C 206 140, 216 190, 234 190 C 252 190, 265 140, 280 140" fill="none" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <text x="96" y="210" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">&lambda;_min</text>
+                <text x="280" y="210" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">&lambda;_max</text>
+
+                <!-- Right Panel: Log Error Residual Decay vs Iteration k -->
+                <rect x="320" y="18" width="262" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="451" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">2. Convergence Envelope (log ||eₖ||_A)</text>
+
+                <!-- Axes: x = 358..564 (Iterations k), y = 235..58 (Log Error) -->
+                <line x1="358" y1="235" x2="566" y2="235" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="358" y1="235" x2="358" y2="55" stroke="var(--border-strong)" stroke-width="1.6" />
+                <text x="462" y="264" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Krylov Iteration k &rarr;</text>
+                <text x="336" y="145" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5" transform="rotate(-90 336 145)">log10(||eₖ||_A / ||e₀||_A)</text>
+
+                <!-- Curve 1: Steepest Descent / Jacobi ((k-1)/(k+1))^k (Rose slow) -->
+                <path d="M 358 64 L 558 104" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="4 2" />
+                <text x="492" y="84" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Steepest Descent: O(&kappa;)</text>
+
+                <!-- Curve 2: Unpreconditioned CG ((sqrt(k)-1)/(sqrt(k)+1))^k (Amber medium) -->
+                <path d="M 358 64 L 558 176" fill="none" stroke="var(--accent-amber)" stroke-width="2.4" />
+                <text x="492" y="138" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Unprecond. CG: O(&radic;&kappa;)</text>
+
+                <!-- Curve 3: AMG-Preconditioned CG (kappa = O(1), Emerald steep drop) -->
+                <path d="M 358 64 L 418 232" fill="none" stroke="var(--accent-emerald)" stroke-width="3" />
+                <circle cx="418" cy="232" r="4.5" fill="var(--accent-emerald)" />
+                <text x="488" y="214" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">AMG / SDD PCG: O(1) ★</text>
+                <text x="488" y="228" text-anchor="middle" fill="var(--text-muted)" font-size="8">(Mesh-independent &kappa; &approx; 1.2)</text>
+              </svg>
+              <div class="diagram-caption">Figure 23.4: Shifted Chebyshev polynomial <span class="math">T<sub>k</sub></span> equioscillating on <span class="math">[&lambda;<sub>min</sub>, &lambda;<sub>max</sub>]</span> (left) and the resulting <span class="math">O(&kappa;) &rarr; O(&radic;&kappa;) &rarr; O(1)</span> convergence acceleration of AMG-preconditioned CG (right).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at Figure 23.4: on a 1000x1000 2D grid (N = 10<sup>6</sup>), kappa(A) is around 4 * 10<sup>5</sup>. Steepest descent takes ~400,000 iterations; unpreconditioned CG takes sqrt(kappa) ~ 630 iterations; AMG-preconditioned CG takes ~8 iterations!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: COMPLETE STEP-BY-STEP THEOREM PROOF -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Complete Step-by-Step Proof</span>
+              <h2>Proofs: Chebyshev CG Error Bound &amp; Two-Grid XZ Orthogonality</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Rigorous derivation of <span class="math">2((&radic;&kappa;&minus;1)/(&radic;&kappa;+1))<sup>k</sup></span> and two-grid energy contraction</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 23.1 (Conjugate Gradient Chebyshev Convergence)</span></div>
+                <p>
+                  For any SPD matrix <span class="math">A</span> with condition number <span class="math">&kappa; = &lambda;<sub>max</sub> / &lambda;<sub>min</sub></span>, the <span class="math">k</span>-th Conjugate Gradient iterate <span class="math">x<sub>k</sub></span> satisfies:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;">
+                  <span class="math">&#x2225;x<sub>k</sub> &minus; x<sup>*</sup>&#x2225;<sub>A</sub> &le; 2 ( (&radic;&kappa; &minus; 1) / (&radic;&kappa; + 1) )<sup>k</sup> &#x2225;x<sub>0</sub> &minus; x<sup>*</sup>&#x2225;<sub>A</sub></span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Step-by-Step Derivation</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.82rem;">
+                  <li><strong>Spectral Reduction:</strong> Expand <span class="math">e<sub>0</sub> = &sum;<sub>i</sub> c<sub>i</sub> v<sub>i</sub></span> in orthonormal eigenvectors of <span class="math">A</span>. For any polynomial <span class="math">p<sub>k</sub>(0)=1</span>, <span class="math">&#x2225;p<sub>k</sub>(A)e<sub>0</sub>&#x2225;<sub>A</sub> &le; max<sub>&lambda; &isin; [&lambda;<sub>min</sub>,&lambda;<sub>max</sub>]</sub> |p<sub>k</sub>(&lambda;)| &middot; &#x2225;e<sub>0</sub>&#x2225;<sub>A</sub></span>.</li>
+                  <li class="fragment"><strong>Chebyshev Trial Polynomial:</strong> Map <span class="math">[&lambda;<sub>min</sub>, &lambda;<sub>max</sub>] &rarr; [&minus;1, 1]</span> via <span class="math">&xi;(&lambda;) = (&lambda;<sub>max</sub>+&lambda;<sub>min</sub>&minus;2&lambda;)/(&lambda;<sub>max</sub>&minus;&lambda;<sub>min</sub>)</span> and choose <span class="math">p<sub>k</sub>(&lambda;) = T<sub>k</sub>(&xi;(&lambda;)) / T<sub>k</sub>(&xi;(0))</span>, where <span class="math">|T<sub>k</sub>(&xi;)| &le; 1</span> on <span class="math">[&minus;1,1]</span> and <span class="math">&xi;(0) = (&kappa;+1)/(&kappa;&minus;1) &gt; 1</span>.</li>
+                  <li class="fragment"><strong>Hyperbolic Evaluation:</strong> Using <span class="math">T<sub>k</sub>(z) = (1/2)[(z + &radic;(z<sup>2</sup>&minus;1))<sup>k</sup> + (z &minus; &radic;(z<sup>2</sup>&minus;1))<sup>k</sup>]</span> at <span class="math">z = (&kappa;+1)/(&kappa;&minus;1)</span> gives <span class="math">z + &radic;(z<sup>2</sup>&minus;1) = (&radic;&kappa;+1)/(&radic;&kappa;&minus;1)</span>, so <span class="math">1 / T<sub>k</sub>(&xi;(0)) &le; 2((&radic;&kappa;&minus;1)/(&radic;&kappa;+1))<sup>k</sup></span>.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 23.2 (Two-Grid Smoothing + Approximation Theorem)</span></div>
+                <p>
+                  Suppose smoother <span class="math">S</span> satisfies the <strong>Smoothing Property</strong> <span class="math">&#x2225;A S e&#x2225;<sub>2</sub><sup>2</sup> &le; C<sub>S</sub><sup>&minus;1</sup>(&#x2225;e&#x2225;<sub>A</sub><sup>2</sup> &minus; &#x2225;S e&#x2225;<sub>A</sub><sup>2</sup>)</span> and coarse space <span class="math">range(P)</span> satisfies the <strong>Approximation Property</strong> <span class="math">&#x2225;(I &minus; &Pi;<sub>A</sub>)e&#x2225;<sub>2</sub><sup>2</sup> &le; C<sub>A</sub> &#x2225;A e&#x2225;<sub>2</sub><sup>2</sup></span> with <span class="math">C<sub>A</sub> / C<sub>S</sub> &le; 1</span>. Then <span class="math">&#x2225;S(I &minus; &Pi;<sub>A</sub>)e&#x2225;<sub>A</sub> &le; &radic;(1 &minus; C<sub>S</sub>/C<sub>A</sub>) &#x2225;e&#x2225;<sub>A</sub></span>.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Proof via <span class="math">A</span>-Projector Cauchy-Schwarz</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.82rem;">
+                  <li><strong><span class="math">A</span>-Idempotence:</strong> Let <span class="math">w = (I &minus; &Pi;<sub>A</sub>)e</span>. Since <span class="math">I &minus; &Pi;<sub>A</sub></span> is an <span class="math">A</span>-orthogonal projector, <span class="math">&#x2225;w&#x2225;<sub>A</sub><sup>2</sup> = &lang;A w, (I &minus; &Pi;<sub>A</sub>)w&rang; &le; &#x2225;A w&#x2225;<sub>2</sub> &middot; &#x2225;(I &minus; &Pi;<sub>A</sub>)w&#x2225;<sub>2</sub></span>.</li>
+                  <li class="fragment"><strong>Substitute Approximation Property:</strong> <span class="math">&#x2225;(I &minus; &Pi;<sub>A</sub>)w&#x2225;<sub>2</sub> &le; &radic;C<sub>A</sub> &#x2225;A w&#x2225;<sub>2</sub> &rArr; &#x2225;w&#x2225;<sub>A</sub><sup>2</sup> &le; C<sub>A</sub> &#x2225;A w&#x2225;<sub>2</sub><sup>2</sup></span>.</li>
+                  <li class="fragment"><strong>Combine with Smoothing:</strong> Applying the smoothing property to <span class="math">w</span> yields <span class="math">&#x2225;S w&#x2225;<sub>A</sub><sup>2</sup> &le; (1 &minus; C<sub>S</sub> / C<sub>A</sub>) &#x2225;w&#x2225;<sub>A</sub><sup>2</sup> &le; (1 &minus; C<sub>S</sub> / C<sub>A</sub>) &#x2225;e&#x2225;<sub>A</sub><sup>2</sup></span>, which is strictly <span class="math">&lt; 1</span> and independent of mesh spacing <span class="math">h</span>!</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at Theorem 23.2: in 2D Poisson, both C_S and C_A scale as Theta(h<sup>2</sup>), so their ratio C_S / C_A is a pure O(1) constant independent of h! That cancelation of h<sup>2</sup> between the smoother and the coarse-grid approximation is the mathematical secret behind O(N) multigrid convergence.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity &amp; Lower Bounds</span>
+              <h2>Asymptotic Complexity of <span class="math">N</span>-Body &amp; Elliptic PDE Solvers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Tracking the historical progression from <span class="math">O(N<sup>3</sup>)</span> Gaussian elimination down to <span class="math">O(N)</span> Full Multigrid</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Solver / Algorithm</th>
+                    <th>2D Complexity (<span class="math">N</span> unknowns)</th>
+                    <th>3D Complexity (<span class="math">N</span> unknowns)</th>
+                    <th>Conditioning / Optimality Guarantee</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Direct <span class="math">N</span>-Body Sum</strong></td>
+                    <td><span class="math">&Theta;(N<sup>2</sup>)</span></td>
+                    <td><span class="math">&Theta;(N<sup>2</sup>)</span></td>
+                    <td>Exact machine precision; infeasible for <span class="math">N &ge; 10<sup>6</sup></span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Barnes-Hut Quadtree / Octree</strong></td>
+                    <td><span class="math">O(N log N)</span></td>
+                    <td><span class="math">O(N log N)</span></td>
+                    <td>Fixed opening angle <span class="math">&theta;</span> (<span class="math">O(&theta;<sup>2</sup>)</span> monopole error)</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Greengard-Rokhlin FMM</strong></td>
+                    <td class="cell-optimal"><span class="math">O(N log<sup>2</sup>(1/&epsilon;))</span></td>
+                    <td class="cell-optimal"><span class="math">O(N log<sup>3</sup>(1/&epsilon;))</span></td>
+                    <td class="cell-optimal">Arbitrary precision <span class="math">&epsilon;</span> in linear <span class="math">O(N)</span> time!</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Nested Dissection Sparse Cholesky</strong></td>
+                    <td><span class="math">&Theta;(N<sup>3/2</sup>)</span></td>
+                    <td><span class="math">&Theta;(N<sup>2</sup>)</span></td>
+                    <td>Optimal direct solver (Lipton-Rose-Tarjan separator lower bound)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Jacobi / Gauss-Seidel Relaxation</strong></td>
+                    <td><span class="math">&Theta;(N<sup>2</sup> log(1/&epsilon;))</span></td>
+                    <td><span class="math">&Theta;(N<sup>5/3</sup> log(1/&epsilon;))</span></td>
+                    <td><span class="math">&rho; = 1 &minus; &Theta;(h<sup>2</sup>)</span>; stalls on smooth long-wavelength errors</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Unpreconditioned Conjugate Gradient</strong></td>
+                    <td><span class="math">&Theta;(N<sup>3/2</sup> log(1/&epsilon;))</span></td>
+                    <td><span class="math">&Theta;(N<sup>4/3</sup> log(1/&epsilon;))</span></td>
+                    <td>Chebyshev optimal over <span class="math">K<sub>k</sub>(A, b)</span> (<span class="math">&Omega;(&radic;&kappa;)</span> lower bound)</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Geometric / Algebraic Multigrid (V/FMG)</strong></td>
+                    <td class="cell-optimal"><span class="math">&Theta;(N log(1/&epsilon;))</span> / <span class="math">&Theta;(N)</span></td>
+                    <td class="cell-optimal"><span class="math">&Theta;(N log(1/&epsilon;))</span> / <span class="math">&Theta;(N)</span></td>
+                    <td class="cell-optimal">Mesh-independent <span class="math">&kappa; = O(1)</span>; matches <span class="math">&Omega;(N)</span> input lower bound!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Krylov Subspace <span class="math">&Omega;(&radic;&kappa; log(1/&epsilon;))</span> Lower Bound</span></div>
+                <p>
+                  For any deterministic first-order / Krylov solver forming iterates in <span class="math">x<sub>0</sub> + span(b, Ab, &hellip;, A<sup>k&minus;1</sup>b)</span>, there exists an SPD matrix <span class="math">A</span> with condition number <span class="math">&kappa;</span> requiring <span class="math">k = &Omega;(&radic;&kappa; log(1/&epsilon;))</span> matrix-vector products to reduce <span class="math">&#x2225;e<sub>k</sub>&#x2225;<sub>A</sub></span> by <span class="math">&epsilon;</span>.
+                </p>
+              </div>
+              <div class="card">
+                <h3>3D Nested Dissection Fill-In Barrier</h3>
+                <p>
+                  A 3D <span class="math">n &times; n &times; n</span> grid (<span class="math">N = n<sup>3</sup></span>) has planar separator size <span class="math">&Theta;(n<sup>2</sup>) = &Theta;(N<sup>2/3</sup>)</span>. Eliminating the separator creates a dense <span class="math">N<sup>2/3</sup> &times; N<sup>2/3</sup></span> Schur clique costing <span class="math">&Theta;((N<sup>2/3</sup>)<sup>3</sup>) = &Theta;(N<sup>2</sup>)</span> flops, making iterative AMG/PCG mandatory in 3D.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight the 2D vs 3D jump for direct sparse Cholesky (Nested Dissection): in 2D, O(N<sup>1.5</sup>) direct factorization is competitive up to N ~ 10<sup>5</sup>, whereas in 3D the separator size N<sup>2/3</sup> forces Theta(N<sup>2</sup>) direct elimination work and Theta(N<sup>4/3</sup>) memory fill-in!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: FAILURE MODES & COUNTEREXAMPLES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Failure Modes &amp; Counterexamples</span>
+              <h2>PDE Pathologies: Anisotropic Stencils, Non-M-Matrices &amp; Indefinite Helmholtz</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why standard isotropic coarsening and AMG break on high-frequency wave equations</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: Strongly Anisotropic Diffusion <span class="math">&minus;&epsilon; u<sub>xx</sub> &minus; u<sub>yy</sub> = f</span></span></div>
+                <p>
+                  <strong>Pathology:</strong> When <span class="math">&epsilon; = 10<sup>&minus;6</sup> &ll; 1</span>, point smoothers smooth errors only along the strong <span class="math">y</span>-direction while high-frequency <span class="math">x</span>-oscillations have tiny eigenvalues <span class="math">O(&epsilon;)</span>. Standard full-coarsening Geometric Multigrid (<span class="math">2h &times; 2h</span>) cannot represent oscillatory <span class="math">x</span>-modes, causing <span class="math">&rho;<sub>TG</sub> &rarr; 1</span>!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Ruge-St&uuml;ben AMG strength threshold <span class="math">&theta;<sub>AMG</sub></span> automatically drops weak <span class="math">&epsilon;</span> edges and performs <strong>semi-coarsening</strong> strictly along <span class="math">y</span> (or use line-relaxation smoothers).
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: High-Wavenumber Indefinite Helmholtz <span class="math">(&minus;&Delta; &minus; k<sup>2</sup>)u = f</span></span></div>
+                <p>
+                  <strong>Pathology:</strong> When wavenumber <span class="math">k</span> is large, <span class="math">A = L &minus; k<sup>2</sup> I</span> has both positive and negative eigenvalues around <span class="math">0</span>:
+                  1) Jacobi/GS smoothers <strong>amplify</strong> modes with <span class="math">&lambda; &lt; 0</span>;
+                  2) Algebraically smooth modes (<span class="math">A e &approx; 0</span>) are geometrically oscillatory waves <span class="math">e<sup>i k &middot; x</sup></span> that cannot be represented on a coarse grid <span class="math">2h</span>!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Complex-shifted Laplacian preconditioning <span class="math">&minus;&Delta; &minus; (1 + i &beta;)k<sup>2</sup></span> + GMRES or sweeping PML preconditioners.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Elliptic Poisson Spectrum versus High-Wavenumber Indefinite Helmholtz Spectrum and Coarse Aliasing">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">SPD Poisson Spectrum (&minus;&Delta;) vs. Indefinite High-Wavenumber Helmholtz (&minus;&Delta; &minus; k&sup2;)</text>
+
+                  <!-- Axes: x = 55..495 (Fourier Wavenumber xi), y = 145 (lambda = 0) -->
+                  <line x1="55" y1="145" x2="505" y2="145" stroke="var(--border-strong)" stroke-width="1.8" />
+                  <line x1="55" y1="190" x2="55" y2="38" stroke="var(--border-strong)" stroke-width="1.8" />
+                  <text x="515" y="148" fill="var(--text-secondary)" font-size="9" font-weight="bold">&xi;</text>
+                  <text x="35" y="148" fill="var(--text-secondary)" font-size="8.5">&lambda;=0</text>
+                  <text x="28" y="88" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5" transform="rotate(-90 28 88)">Eigenvalue &lambda;(&xi;)</text>
+
+                  <!-- Coarse grid Nyquist cutoff pi / (2h) vertical line at x = 275 -->
+                  <line x1="275" y1="38" x2="275" y2="188" stroke="var(--accent-teal)" stroke-width="1.5" stroke-dasharray="4 2" />
+                  <text x="275" y="48" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">Coarse 2h Cutoff (&pi;/2h)</text>
+
+                  <!-- Curve 1: SPD Poisson lambda(xi) = 4/h^2 sin^2(xi h / 2) > 0 (Emerald curve starting at (55,145) up to (485,48)) -->
+                  <path d="M 55 145 Q 245 125, 485 48" fill="none" stroke="var(--accent-emerald)" stroke-width="2.6" />
+                  <circle cx="55" cy="145" r="4.5" fill="var(--accent-emerald)" />
+                  <text x="385" y="64" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">SPD Poisson: &lambda;(&xi;) &gt; 0</text>
+                  <text x="155" y="132" text-anchor="middle" fill="var(--accent-emerald)" font-size="8">Near-kernel at &xi; &approx; 0 (Smooth!)</text>
+
+                  <!-- Curve 2: Indefinite Helmholtz lambda(xi) = 4/h^2 sin^2(xi h / 2) - k^2 (Rose curve starting at (55,182), crossing 0 at x=230, up to (485,85)) -->
+                  <path d="M 55 182 Q 245 162, 485 85" fill="none" stroke="var(--accent-rose)" stroke-width="2.6" />
+                  <!-- Indefinite negative zone between x=55 and x=235 -->
+                  <circle cx="235" cy="145" r="5.5" fill="var(--accent-rose)" stroke="var(--svg-text)" stroke-width="1.5" />
+                  <text x="145" y="176" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">&lambda; &lt; 0: Smoothers Diverge!</text>
+                  <text x="365" y="162" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">★ Near-Kernel at &xi; = k &ne; 0</text>
+                  <text x="365" y="176" text-anchor="middle" fill="var(--text-secondary)" font-size="8">(Oscillatory wave e<tspan baseline-shift="super" font-size="75%">ikx</tspan> invisible to coarse 2h grid!)</text>
+                </svg>
+                <div class="diagram-caption">Figure 23.5: Why standard Multigrid and CG fail on high-wavenumber Helmholtz <span class="math">(&minus;&Delta; &minus; k<sup>2</sup>)</span>: negative eigenvalues <span class="math">&lambda; &lt; 0</span> destabilize relaxation, while the zero-crossing <span class="math">&lambda;(&xi;) = 0</span> occurs at oscillatory wavenumber <span class="math">&xi; = k</span>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Figure 23.5 clearly visualizes Dossier 18B: for Poisson (-Delta), the near-nullspace lambda ~ 0 sits at wavenumber xi ~ 0 (constants and smooth functions), which a coarse grid 2h represents effortlessly. For Helmholtz (-Delta - k<sup>2</sup>), the near-nullspace lambda ~ 0 sits at wavenumber xi = k (rapidly oscillating propagating waves), which alias or vanish on coarse grids!
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: PYTHON IMPLEMENTATION ARCHITECTURE -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Pure Python 3 Implementation</span>
+              <h2>Companion Module: <code>scicomp_and_pde_solvers.py</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero-dependency implementations of Barnes-Hut, 2D Greengard-Rokhlin FMM, Ruge-St&uuml;ben AMG, XZ Verifier &amp; PCG</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.75rem;max-height:365px;overflow-y:auto;"><code>def fmm_m2l_translate(
+    multipole_q: float, multipole_a: Sequence[complex],
+    z_source: complex, z_target: complex, order: int
+) -> List[complex]:
+    """Greengard-Rokhlin 2D complex harmonic M2L translation (1987)."""
+    z0 = z_source - z_target  # Separation vector from target to source center
+    b = [0j] * (order + 1)
+    # Zeroth local term b_0 = Q * ln(-z0) + sum_{k=1}^p a_k / z0^k (-1)^k
+    b[0] = multipole_q * cmath_log(-z0)
+    z0_pow = z0
+    for k in range(1, order + 1):
+        sign = -1.0 if (k % 2 == 1) else 1.0
+        b[0] += multipole_a[k] * (sign / z0_pow)
+        z0_pow *= z0
+    # Higher Taylor coefficients b_l for l = 1..p via binomial convolution
+    for l in range(1, order + 1):
+        term = -multipole_q / (l * (z0 ** l))
+         z0_l = z0 ** l
+        inner = 0j
+        for k in range(1, order + 1):
+            sign = -1.0 if (k % 2 == 1) else 1.0
+            inner += multipole_a[k] * math.comb(l + k - 1, k - 1) * (sign / (z0 ** k))
+        b[l] = term + inner / z0_l
+    return b</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Components in Repository</span></div>
+                <ul>
+                  <li><strong><span class="math">N</span>-Body Engines:</strong> <code>direct_nbody_2d</code>, <code>BarnesHutTree2D</code> with MAC <span class="math">&theta;</span>, and <code>FastMultipole2D</code> with complex harmonic M2M, M2L, and L2L operators.</li>
+                  <li><strong>Geometric &amp; Algebraic Multigrid:</strong> 1D/2D matrix-free GMG V-cycle, <code>RugeStubenAMG</code> (strength graph, C/F splitting, Galerkin <span class="math">A<sub>c</sub> = P<sup>T</sup> A P</span>), and <code>verify_xz_two_grid_factor</code>.</li>
+                  <li><strong>Krylov &amp; SDD Solvers:</strong> <code>conjugate_gradient</code> and <code>preconditioned_conjugate_gradient</code> with Jacobi, SSOR, GMG, and AMG preconditioners.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Verification Command</h3>
+                <p>
+                  Run <code>python3 -B 03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/scicomp_and_pde_solvers.py</code> to verify FMM exponential decay and mesh-independent AMG V-cycles.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Every algorithm in scicomp_and_pde_solvers.py is written in 100% pure Python standard library (math, random, dataclasses) without NumPy or SciPy, allowing students to inspect the exact binomial convolutions in M2L and Galerkin sparse triple products P<sup>T</sup> A P line by line.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: INDUSTRIAL SYSTEMS & REAL-WORLD DEPLOYMENTS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance &amp; Exascale Simulation</span>
+              <h2>Exascale Supercomputing, Cosmology, EDA &amp; CFD Engines</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How LLNL hypre, PETSc, NVIDIA AmgX, and GROMACS deploy Branch 23 solvers at scale</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. LLNL <code>hypre</code> (BoomerAMG), PETSc &amp; NVIDIA AmgX</h3>
+                <p>
+                  Lawrence Livermore&rsquo;s <strong><code>hypre</code> BoomerAMG</strong>, Argonne&rsquo;s <strong>PETSc</strong> (<code>GAMG</code>), and <strong>NVIDIA AmgX</strong> run Ruge-St&uuml;ben and smoothed-aggregation AMG-preconditioned Conjugate Gradient across tens of thousands of GPUs for reservoir modeling, structural finite-element analysis (ANSYS/Abaqus), and plasma fusion.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. Cosmology &amp; Molecular Dynamics (GADGET-4, ExaFMM)</h3>
+                <p>
+                  Max Planck Institute&rsquo;s <strong>GADGET-4</strong> and <strong>PKDGRAV3</strong> combine Barnes-Hut octrees and Cartesian FMM to simulate <span class="math">&gt;10<sup>12</sup></span> dark-matter particles across cosmic history, while <strong>ExaFMM</strong> accelerates biomolecular electrostatics and boundary-element acoustics.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. Semiconductor EDA Power-Grid IR-Drop Analysis</h3>
+                <p>
+                  Modern 3nm/2nm VLSI chips contain <span class="math">&gt;10<sup>9</sup></span> resistor-mesh nodes (<span class="math">G V = I</span>, an SDD Graph Laplacian!). Cadence <strong>Voltus</strong> and Synopsys <strong>PrimePower</strong> use AMG and SDD Laplacian preconditioners to verify full-chip voltage drop in minutes.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Target Engineering Roles &amp; Skills</span></div>
+                <ul>
+                  <li><strong>Roles:</strong> HPC Numerical Libraries Engineer (CUDA/ROCm), Computational Physics &amp; CAE Solver Architect, EDA Physical Verification Algorithm Engineer.</li>
+                  <li><strong>Core Skills:</strong> Matrix-free multigrid kernels, parallel PMIS/CLJP coarsening, and tree-code domain decomposition.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out Application 3 (VLSI Power-Grid IR-Drop): every microprocessor power delivery network is literally a massive resistor graph governed by Kirchhoff's current law L v = i, making Spielman-Teng SDD solvers and AMG directly critical to modern chip design!
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE MASTERY QUIZZES 1-3 -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Interactive Mastery Quizzes</span>
+              <h2>Self-Assessment: FMM vs. Barnes-Hut, Multigrid Smoothing &amp; CG</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Click an option in each quiz card to verify your mathematical understanding</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> What structural mechanism allows the Greengard-Rokhlin Fast Multipole Method (1987) to reduce <span class="math">N</span>-body complexity from Barnes-Hut&rsquo;s <span class="math">O(N log N)</span> down to <span class="math">O(N log<sup>d</sup>(1/&epsilon;))</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Instead of each particle independently walking the tree (N * log N), FMM translates multipole series directly into local Taylor expansions between well-separated boxes (M2L) and shifts Taylor coefficients down the tree (L2L) in O(N) total box operations.">
+                  <span class="opt-letter">A</span> Box-to-box <strong>M2L</strong> translations across constant-size Interaction Lists and downward <strong>L2L</strong> local Taylor shifts replace particle-to-box queries.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. FMM computes all long-range interactions to arbitrary precision epsilon = 2^(-p), not just nearest neighbors.">
+                  <span class="opt-letter">B</span> It ignores all forces beyond a fixed short-range cutoff radius.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Tree depth is still O(log N), but work per tree node is O(p²) and there are O(N) total tree nodes.">
+                  <span class="opt-letter">C</span> It flattens the quadtree into a 1-level array of depth 1.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> Why does a two-grid or V-cycle Multigrid solver achieve mesh-independent <span class="math">O(1)</span> convergence per cycle on <span class="math">&minus;&Delta; u = f</span>, whereas standalone damped Jacobi requires <span class="math">&Theta;(h<sup>&minus;2</sup>)</span> iterations?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Damped Jacobi rapidly damps high-frequency oscillatory modes in O(1) sweeps; it stalls on low-frequency smooth modes.">
+                  <span class="opt-letter">A</span> Jacobi stalls on high-frequency oscillatory modes and damps smooth modes in 1 step.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Local relaxation damps high-frequency oscillatory errors in O(1) steps, while the remaining low-frequency smooth error aliases into a shorter-wavelength mode on coarse grids 2h, 4h,... where coarse relaxation/Galerkin projection eliminates it.">
+                  <span class="opt-letter">B</span> Relaxation rapidly damps high-frequency modes, while smooth low-frequency errors alias into higher frequencies on coarse grids <span class="math">2h, 4h, &hellip;</span> and are eliminated by <span class="math">A<sub>c</sub> = P<sup>T</sup> A P</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. A V-cycle does O(N) work via geometric series N + N/4 + N/16 + ..., not O(N³) dense inversion at the fine level.">
+                  <span class="opt-letter">C</span> It computes the full dense matrix inverse <span class="math">A<sup>&minus;1</sup></span> at the finest level.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> On a 2D elliptic grid with <span class="math">h = 1/n</span> (<span class="math">N = n<sup>2</sup></span> unknowns, <span class="math">&kappa;(A) = &Theta;(h<sup>&minus;2</sup>) = &Theta;(N)</span>), how many iterations does unpreconditioned Conjugate Gradient require compared to Steepest Descent?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Both unpreconditioned CG and Steepest Descent depend on kappa(A); only preconditioned CG (e.g., with AMG) achieves O(1) iterations.">
+                  <span class="opt-letter">A</span> Unpreconditioned CG always converges in 1 iteration regardless of <span class="math">&kappa;(A)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. CG is strictly faster than Steepest Descent because it minimizes the A-norm over the entire Krylov subspace.">
+                  <span class="opt-letter">B</span> CG requires <span class="math">O(&kappa;<sup>2</sup>) = O(N<sup>2</sup>)</span> iterations, slower than Steepest Descent.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By implicit Chebyshev polynomial minimization over the Krylov subspace, CG requires O(sqrt(kappa) log(1/eps)) = O(h⁻¹) = O(sqrt(N)) iterations versus O(kappa) = O(N) for Steepest Descent.">
+                  <span class="opt-letter">C</span> CG requires <span class="math">O(&radic;&kappa; log(1/&epsilon;)) = O(h<sup>&minus;1</sup>) = O(&radic;N)</span> iterations vs. <span class="math">O(&kappa;) = O(N)</span> for Steepest Descent.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Verify all three pillars: M2L/L2L local expansions in FMM, high/low frequency complementarity in Multigrid, and Chebyshev sqrt(kappa) acceleration in Conjugate Gradient.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: VERIFIED PRIMARY BIBLIOGRAPHY -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature &middot; Verified Bibliography</span>
+              <h2>Canonical References with Active DOIs (`data/references.json`)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">100% primary peer-reviewed literature anchoring every theorem in Branch 23</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>Hierarchical <span class="math">N</span>-Body &amp; Fast Multipole Methods</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Barnes &amp; Hut (1986)</strong> [<code>barnes1986hierarchical</code>]: <em>A Hierarchical <span class="math">O(N log N)</span> Force-Calculation Algorithm.</em> Nature 324: 446&ndash;449. <a href="https://doi.org/10.1038/324446a0" target="_blank" rel="noopener">doi:10.1038/324446a0</a></li>
+                  <li><strong>Greengard &amp; Rokhlin (1987)</strong> [<code>greengard1987fast</code>]: <em>A Fast Algorithm for Particle Simulations.</em> J. Comput. Phys. 73(2): 325&ndash;348. <a href="https://doi.org/10.1016/0021-9991(87)90140-9" target="_blank" rel="noopener">doi:10.1016/0021-9991(87)90140-9</a></li>
+                  <li><strong>Spielman &amp; Teng (2014)</strong> [<code>spielman2014nearly</code>]: <em>Nearly-Linear Time Algorithms for Graph Laplacians, Graph Structure, and Scientific Computing.</em> SIAM J. Comput. 43(1). <a href="https://doi.org/10.1137/090771430" target="_blank" rel="noopener">doi:10.1137/090771430</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>Geometric &amp; Algebraic Multigrid Theory</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Brandt (1977)</strong> [<code>brandt1977multilevel</code>]: <em>Multi-Level Adaptive Solutions to Boundary-Value Problems.</em> Math. Comp. 31(138): 333&ndash;390. <a href="https://doi.org/10.1090/S0025-5718-1977-0431719-X" target="_blank" rel="noopener">doi:10.1090/S0025-5718-1977-0431719-X</a></li>
+                  <li><strong>Ruge &amp; St&uuml;ben (1987)</strong> [<code>ruge1987algebraic</code>]: <em>Algebraic Multigrid.</em> In Multigrid Methods (SIAM Frontiers in Applied Mathematics, Ch. 4): 73&ndash;130. <a href="https://doi.org/10.1137/1.9781611971057.ch4" target="_blank" rel="noopener">doi:10.1137/1.9781611971057.ch4</a></li>
+                  <li><strong>Xu &amp; Zikatanov (2017)</strong> [<code>xu2017algebraic</code>]: <em>Algebraic Multigrid Methods.</em> Acta Numerica 26: 591&ndash;721. <a href="https://doi.org/10.1017/S0962492917000083" target="_blank" rel="noopener">doi:10.1017/S0962492917000083</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Every citation key in brackets resolves in data/references.json and docs/bibliography.md with verified DOIs.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: FRONTIER RESEARCH CHALLENGES -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Level 5 &amp; Level 6 &middot; Frontier Research Challenges (Dossier 18B)</span>
+              <h2>Open Scientific Computing Frontiers &amp; Multiverse Connections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Wavenumber-independent <span class="math">O(N)</span> solvers for high-frequency indefinite Helmholtz and Maxwell wave PDEs</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 6 Frontier Dossier 18B &mdash; High-Wavenumber Indefinite Wave PDEs</span></div>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>What Is Proven:</strong> For symmetric positive definite (SPD) second-order elliptic operators and SDD graph Laplacians, the Xu-Zikatanov identity (2017) and Spielman-Teng SDD solvers (2014) yield <span class="math">O(1)</span> mesh-independent condition numbers and <span class="math">O(N)</span> / <span class="math">O&#x0303;(m log(1/&epsilon;))</span> complexity.</li>
+                  <li><strong>What Remains Open:</strong> Designing a purely algebraic <span class="math">O(N)</span> multigrid preconditioner for the 3D indefinite <strong>Helmholtz</strong> (<span class="math">&minus;&Delta; u &minus; k<sup>2</sup> n(x) u = f</span>) and <strong>time-harmonic Maxwell</strong> equations in heterogeneous media whose iteration count remains <span class="math">O(1)</span> as wavenumber <span class="math">k &rarr; &infin;</span> without complex-shift damping degradation or <span class="math">O(N<sup>4/3</sup>)</span> sweeping factorization bottlenecks.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace Deliverables &amp; Study Path</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Sub-Branch 1:</strong> <code>03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/03-scicomp-01-barnes-hut-and-fast-multipole-method/README.md</code></li>
+                  <li><strong>Sub-Branch 2:</strong> <code>03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/03-scicomp-02-algebraic-multigrid-and-xz-identity/README.md</code></li>
+                  <li><strong>Sub-Branch 3:</strong> <code>03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/03-scicomp-03-krylov-preconditioning-and-sdd-laplacians/README.md</code></li>
+                  <li><strong>Python Module:</strong> <code>03-beyond-tda/branches/23-scientific-computing-and-pde-solvers/scicomp_and_pde_solvers.py</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Cross-Branch Multiverse Links</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Shares Mathematics With:</strong> Branch 15 (<code>03-rnla-03</code> Laplacian Systems &amp; Spectral Sparsification) &amp; Branch 05 (<code>03-opt</code>).</li>
+                  <li><strong>Applies From:</strong> Core TDA (<code>01-dyc</code>) &amp; Branch 09 (<code>03-geom-01</code> Spatial Trees).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This concludes Branch 23. Run scicomp_and_pde_solvers.py to execute the 2D Greengard-Rokhlin FMM multipole expansion verifier, Ruge-Stuben AMG V-cycle, and Xu-Zikatanov energy-norm contraction checks.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

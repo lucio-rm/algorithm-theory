@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 22: Computer Networks, Algebraic Routing &amp; Congestion Control &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 22</span>
+        <span class="deck-title-bar">Computer Networks, Algebraic Routing &amp; Congestion Control</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & OVERVIEW -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 22 &middot; Disciplinary Code 03.22 &middot; Network Protocols &amp; Optimization</span>
+          <h1>Computer Networks, Algebraic Routing &amp; Congestion Control</h1>
+          <p class="lecture-subtitle">
+            Unifying interdomain BGP path-vector stability, decentralized primal-dual congestion control, and datacenter traffic engineering through Sobrinho routing algebras, Kelly Network Utility Maximization, and R&auml;cke FRT oblivious routing.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Core TDA <code>01-flows</code> (Multicommodity Flows), <code>01-lp</code> (Lagrange Duality), <code>02-embeddings</code> (FRT Trees), and <code>03-agt</code> (Congestion Games).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.22.1] Routing Algebras &amp; BGP</h4>
+              <p>Sobrinho routing algebras <span class="math">(&Sigma;, L, &oplus;, &preceq;)</span>, isotonicity vs. monotonicity, BGP Dispute Wheels, and Gao-Rexford rules.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.22.2] Kelly NUM &amp; BBR</h4>
+              <p>Decentralized primal-dual shadow prices, Lyapunov global stability, proportional fairness, and BBR <span class="math">BtlBw &times; RTprop</span> pacing.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[03.22.3] Oblivious Routing</h4>
+              <p>Valiant two-phase load balancing, R&auml;cke <span class="math">O(log n)</span> hierarchical tree decompositions, and Fat-Tree Clos fabrics.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 22: Computer Networks, Algebraic Routing, and Congestion Control. Behind the protocols running the global Internet (BGP, TCP CUBIC/BBR, and Clos datacenter fabrics) lie three foundational theorems of theoretical computer science: Sobrinho's routing algebra characterization, Kelly's primal-dual Lyapunov decomposition, and Racke's O(log n) oblivious routing theorem.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: CONCRETE PROBLEM & MOTIVATION -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Concrete Problem &amp; Motivation</span>
+              <h2>BGP Oscillations, Bufferbloat &amp; Adversarial Traffic Matrices</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why greedy shortest-widest routing fails, loss-based TCP fills queues, and selfish routing wastes capacity</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Three Fundamental Networking Paradoxes</span></div>
+                <ul>
+                  <li><strong>Policy Routing Divergence:</strong> Autonomous Systems (ASes) rank paths by local economic preference, not shortest hops &mdash; triggering persistent BGP route oscillations (<em>Bad Gadget</em>) where no stable routing state exists!</li>
+                  <li><strong>TCP Bufferbloat vs. Underutilization:</strong> Classical loss-based AIMD (Reno/CUBIC) must fill deep switch buffers to trigger packet drops, adding hundreds of milliseconds of queueing delay past Kleinrock&rsquo;s optimal <span class="math">BDP = BtlBw &times; RTprop</span> point.</li>
+                  <li><strong>Adversarial Traffic Spikes:</strong> Static Equal-Cost Multi-Path (ECMP) hashing suffers birthday-paradox elephant-flow collisions, while selfish routing suffers Pigou/Braess Price of Anarchy.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Algorithmic Synthesis</span></div>
+                <p>
+                  Enforce <strong>isotonicity + strict monotonicity</strong> for hop-by-hop convergence, interpret link congestion signals as <strong>Lagrange dual shadow prices</strong>, and route obliviously over a convex combination of <strong>FRT cut-approximating trees</strong>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="Congestion Price of Anarchy in Pigou Network versus Kelly Primal-Dual Optimum">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="25" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">Selfish Wardrop Equilibrium (PoA = 4/3) vs. Primal-Dual Pigouvian Tolls</text>
+
+                  <!-- Left Panel: Selfish Routing (Pigou Network, 1 unit of flow s -> t) -->
+                  <rect x="16" y="38" width="246" height="158" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="139" y="56" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Selfish Routing: x = (1, 0), Cost = 1.00</text>
+                  <!-- Upper arc l1(x) = x (carries x1 = 1) -->
+                  <path d="M 55 118 Q 139 58, 223 118" fill="none" stroke="var(--accent-rose)" stroke-width="3" />
+                  <text x="139" y="76" text-anchor="middle" fill="var(--accent-rose)" font-size="9" font-weight="bold">Link 1: &ell;1(x) = x &rArr; x1 = 1.0</text>
+                  <!-- Lower arc l2(x) = 1 (carries x2 = 0) -->
+                  <path d="M 55 118 Q 139 175, 223 118" fill="none" stroke="var(--border-strong)" stroke-width="1.8" stroke-dasharray="4 3" />
+                  <text x="139" y="162" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Link 2: &ell;2(x) = 1 &rArr; x2 = 0.0</text>
+                  <circle cx="55" cy="118" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="55" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">s</text>
+                  <circle cx="223" cy="118" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="223" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">t</text>
+                  <text x="139" y="184" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Total Latency C(x) = 1&middot;1 + 0&middot;1 = 1.00 (PoA = 4/3)</text>
+
+                  <!-- Right Panel: Primal-Dual Social Optimum with Marginal Toll tau_e = x * l'(x) -->
+                  <rect x="278" y="38" width="246" height="158" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="401" y="56" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Primal-Dual Optimum: x* = (1/2, 1/2), Cost = 0.75</text>
+                  <path d="M 317 118 Q 401 58, 485 118" fill="none" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                  <text x="401" y="76" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">&ell;1 + &tau;1 = 2x1 = 1.0 &rArr; x1* = 0.5</text>
+                  <path d="M 317 118 Q 401 175, 485 118" fill="none" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <text x="401" y="162" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">&ell;2 + &tau;2 = 1.0 &rArr; x2* = 0.5</text>
+                  <circle cx="317" cy="118" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="317" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">s</text>
+                  <circle cx="485" cy="118" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="485" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">t</text>
+                  <text x="401" y="184" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Social Optimum C(x*) = (0.5)&sup2; + 0.5(1) = 0.75 ★</text>
+                </svg>
+                <div class="diagram-caption">Figure 22.1: Selfish Wardrop routing on Pigou&rsquo;s network incurs Price of Anarchy <span class="math">4/3</span> (<span class="math">1.00</span> vs. <span class="math">0.75</span>), whereas Kelly primal-dual shadow prices <span class="math">&tau;<sub>e</sub> = x<sub>e</sub> &ell;<sub>e</sub>'(x<sub>e</sub>)</span> align decentralized flows with global optimality.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Connect Figure 22.1 back to Branch 02 (Algorithmic Game Theory): without congestion shadow prices, decentralized users equate raw link latencies l<sub>1</sub>(x<sub>1</sub>) = l<sub>2</sub>(x<sub>2</sub>) and overload the elastic link. Kelly's NUM framework adds Lagrange dual shadow prices (ECN/delay marks) that steer decentralized senders directly to the global optimum!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: WORKED NUMERICAL WALKTHROUGH -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &amp; C &middot; Worked Numerical Walkthrough</span>
+              <h2>Hand Trace: Shortest-Widest Violation, Kelly KKT &amp; Valiant Load</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Concrete counterexamples and exact closed-form equilibria across all three sub-branches</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Shortest-Widest Isotonicity Counterexample</h3>
+                <p>
+                  Signature <span class="math">s = (bw, delay)</span> ordered by <strong>widest first, then shortest</strong>: <span class="math">(b<sub>1</sub>,d<sub>1</sub>) &prec; (b<sub>2</sub>,d<sub>2</sub>) &hArr; (b<sub>1</sub> &gt; b<sub>2</sub>) &or; (b<sub>1</sub>=b<sub>2</sub> &and; d<sub>1</sub> &lt; d<sub>2</sub>)</span>, with <span class="math">(B,D) &oplus; (b,d) = (min(B,b), D+d)</span>:
+                </p>
+                <ul>
+                  <li>Take paths <span class="math">&alpha; = (10, 5)</span> and <span class="math">&beta; = (8, 1)</span> from <span class="math">u</span> to <span class="math">d</span>. Clearly <span class="math">&alpha; &prec; &beta;</span> (<span class="math">10 &gt; 8</span>).</li>
+                  <li>Prepend edge <span class="math">&ell; = (6, 2)</span>: <span class="math">&ell; &oplus; &alpha; = (6, 7)</span>, while <span class="math">&ell; &oplus; &beta; = (6, 3)</span>.</li>
+                  <li>Now <span class="math">&ell; &oplus; &beta; &prec; &ell; &oplus; &alpha;</span> (<span class="math">3 &lt; 7</span>)! <strong>Left-isotonicity fails</strong> &rArr; hop-by-hop routing fails.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>3. Valiant 2-Phase Load Balancing (VLB)</span></div>
+                <p>
+                  On an <span class="math">N</span>-switch full-mesh with link capacity <span class="math">C</span>, an adversarial permutation matrix <span class="math">D<sub>ij</sub> = C</span> saturates direct link <span class="math">(i,j)</span> at <span class="math">100\%</span>. VLB bounces <span class="math">1/N</span> of every flow through each intermediate node <span class="math">k</span>, making every link load <span class="math">(r<sub>i</sub> + c<sub>j</sub>)/(N C) &le; 2/N</span> regardless of the traffic pattern!
+                </p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Kelly NUM Parameter</th>
+                    <th>3-Flow Linear Parking-Lot Network (<span class="math">C<sub>1</sub>=10, C<sub>2</sub>=10</span>)</th>
+                    <th>Primal-Dual KKT Equation</th>
+                    <th>Exact Equilibrium Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Topology &amp; Routes</strong></td>
+                    <td>Flow 0 traverses <span class="math">{e<sub>1</sub>, e<sub>2</sub>}</span>; Flow 1 uses <span class="math">{e<sub>1</sub>}</span>; Flow 2 uses <span class="math">{e<sub>2</sub>}</span></td>
+                    <td><span class="math">x<sub>0</sub> + x<sub>1</sub> &le; 10, &ensp; x<sub>0</sub> + x<sub>2</sub> &le; 10</span></td>
+                    <td>Both bottleneck links tight at optimum</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Utility Objective</strong></td>
+                    <td>Proportional fairness <span class="math">&sum;<sub>r=0</sub><sup>2</sup> w<sub>r</sub> ln x<sub>r</sub></span> with <span class="math">w<sub>0</sub>=w<sub>1</sub>=w<sub>2</sub>=1</span></td>
+                    <td><span class="math">U<sub>r</sub>'(x<sub>r</sub>) = 1 / x<sub>r</sub> = q<sub>r</sub> = &sum;<sub>e &isin; r</sub> &mu;<sub>e</sub></span></td>
+                    <td><span class="math">x<sub>0</sub> = 1/(&mu;<sub>1</sub>+&mu;<sub>2</sub>), x<sub>1</sub> = 1/&mu;<sub>1</sub>, x<sub>2</sub> = 1/&mu;<sub>2</sub></span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Dual Shadow Prices</strong></td>
+                    <td>By symmetry <span class="math">&mu;<sub>1</sub> = &mu;<sub>2</sub> = &mu; &gt; 0</span></td>
+                    <td><span class="math">1/(2&mu;) + 1/&mu; = 3/(2&mu;) = 10</span></td>
+                    <td><span class="math">&mu;<sub>1</sub><sup>*</sup> = &mu;<sub>2</sub><sup>*</sup> = 3/20 = 0.15</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>Optimal Flow Rates</strong></td>
+                    <td class="cell-optimal">Long 2-hop flow pays <span class="math">&mu;<sub>1</sub>+&mu;<sub>2</sub> = 0.30</span>; 1-hop flows pay <span class="math">0.15</span></td>
+                    <td class="cell-optimal"><span class="math">x<sub>r</sub><sup>*</sup> = w<sub>r</sub> / q<sub>r</sub><sup>*</sup></span></td>
+                    <td class="cell-optimal"><span class="math">x<sub>0</sub><sup>*</sup> = 10/3 &approx; 3.33, &ensp; x<sub>1</sub><sup>*</sup> = x<sub>2</sub><sup>*</sup> = 20/3 &approx; 6.67</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the Kelly NUM table: under proportional fairness (sum ln x<sub>r</sub>), the 2-hop flow x<sub>0</sub> consumes capacity on two bottlenecks and pays the sum of both link shadow prices mu_1 + mu_2 = 0.30, receiving exactly half the rate (3.33) of the 1-hop flows (6.67). In contrast, max-min fairness would give all three flows 5.0, wasting 3.33 units of total network throughput!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: CORE MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &amp; E &middot; Core Mathematical Foundations</span>
+              <h2>Sobrinho Algebras, NUM Lagrangian Duality &amp; Clos Non-Blocking Theorem</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Algebraic properties governing Dijkstra/Bellman-Ford and Clos bisection bandwidth</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Sobrinho Routing Algebra Axioms (2002, 2003)</span></div>
+                <p>
+                  A routing algebra <span class="math">A = (&Sigma;, L, &oplus;, &preceq;, &top;)</span> consists of path signatures <span class="math">&Sigma;</span>, edge labels <span class="math">L</span>, extension <span class="math">&oplus;: L &times; &Sigma; &rarr; &Sigma;</span>, and total preference preorder <span class="math">&preceq;</span>:
+                </p>
+                <ul>
+                  <li><strong>Left-Isotonicity (Bellman Optimality):</strong> <span class="math">&alpha; &preceq; &beta; &rArr; &ell; &oplus; &alpha; &preceq; &ell; &oplus; &beta;</span>.</li>
+                  <li><strong>Strict Monotonicity (Loop-Freeness):</strong> <span class="math">&alpha; &prec; &ell; &oplus; &alpha;</span> for all <span class="math">&alpha; &ne; &top;</span>.</li>
+                </ul>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Kelly Primal-Dual NUM Decomposition (1998)</span></div>
+                <p>
+                  Maximizing strictly concave <span class="math">&sum;<sub>r</sub> U<sub>r</sub>(x<sub>r</sub>)</span> subject to <span class="math">R x &le; c</span> decouples via Lagrangian <span class="math">L(x,&mu;) = &sum;<sub>r</sub> [U<sub>r</sub>(x<sub>r</sub>) &minus; x<sub>r</sub> q<sub>r</sub>] + &sum;<sub>e</sub> &mu;<sub>e</sub> c<sub>e</sub></span> (<span class="math">q = R<sup>T</sup> &mu;</span>) into local sender rate control <span class="math">x<sub>r</sub> = (U<sub>r</sub>')<sup>&minus;1</sup>(q<sub>r</sub>)</span> and link price updates <span class="math">d&mu;<sub>e</sub>/dt = &gamma;[y<sub>e</sub> &minus; c<sub>e</sub>]<sub>&mu;<sub>e</sub></sub><sup>+</sup></span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 215" role="img" aria-label="k-ary 3-Tier Fat-Tree Clos Datacenter Fabric with 1 to 1 Non-Blocking Bisection">
+                  <rect x="5" y="5" width="530" height="205" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <text x="270" y="24" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">k = 4 Three-Tier Fat-Tree Clos Datacenter Fabric (5 k&sup2;/4 = 20 Switches, k&sup3;/4 = 16 Hosts)</text>
+
+                  <!-- Tier 3: (k/2)^2 = 4 Core Switches: x = 135, 225, 315, 405 at y = 48 -->
+                  <text x="42" y="56" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">Core (4)</text>
+                  <rect x="115" y="40" width="42" height="22" rx="4" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <text x="136" y="54" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">C1</text>
+                  <rect x="205" y="40" width="42" height="22" rx="4" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <text x="226" y="54" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">C2</text>
+                  <rect x="295" y="40" width="42" height="22" rx="4" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <text x="316" y="54" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">C3</text>
+                  <rect x="385" y="40" width="42" height="22" rx="4" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <text x="406" y="54" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">C4</text>
+
+                  <!-- 4 Pods boxes at y = 84..172: Pod 0 (76..168), Pod 1 (184..276), Pod 2 (292..384), Pod 3 (400..492) -->
+                  <text x="42" y="106" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">Agg (8)</text>
+                  <text x="42" y="150" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">ToR (8)</text>
+
+                  <!-- Pod 0 -->
+                  <rect x="80" y="84" width="96" height="86" rx="6" fill="rgba(45, 212, 191, 0.07)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 2" />
+                  <rect x="86" y="92" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="105" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="8">A0,0</text>
+                  <rect x="132" y="92" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="151" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="8">A0,1</text>
+                  <rect x="86" y="136" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="105" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="8">E0,0</text>
+                  <rect x="132" y="136" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="151" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="8">E0,1</text>
+                  <line x1="105" y1="112" x2="105" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" /><line x1="105" y1="112" x2="151" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <line x1="151" y1="112" x2="105" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" /><line x1="151" y1="112" x2="151" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" />
+
+                  <!-- Pod 1 -->
+                  <rect x="188" y="84" width="96" height="86" rx="6" fill="rgba(45, 212, 191, 0.07)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 2" />
+                  <rect x="194" y="92" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="213" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="8">A1,0</text>
+                  <rect x="240" y="92" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="259" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="8">A1,1</text>
+                  <rect x="194" y="136" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="213" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="8">E1,0</text>
+                  <rect x="240" y="136" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="259" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="8">E1,1</text>
+                  <line x1="213" y1="112" x2="213" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" /><line x1="213" y1="112" x2="259" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <line x1="259" y1="112" x2="213" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" /><line x1="259" y1="112" x2="259" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" />
+
+                  <!-- Pod 2 -->
+                  <rect x="296" y="84" width="96" height="86" rx="6" fill="rgba(45, 212, 191, 0.07)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 2" />
+                  <rect x="302" y="92" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="321" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="8">A2,0</text>
+                  <rect x="348" y="92" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="367" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="8">A2,1</text>
+                  <rect x="302" y="136" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="321" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="8">E2,0</text>
+                  <rect x="348" y="136" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="367" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="8">E2,1</text>
+                  <line x1="321" y1="112" x2="321" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" /><line x1="321" y1="112" x2="367" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <line x1="367" y1="112" x2="321" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" /><line x1="367" y1="112" x2="367" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" />
+
+                  <!-- Pod 3 -->
+                  <rect x="404" y="84" width="96" height="86" rx="6" fill="rgba(45, 212, 191, 0.07)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 2" />
+                  <rect x="410" y="92" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="429" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="8">A3,0</text>
+                  <rect x="456" y="92" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="1.5" />
+                  <text x="475" y="105" text-anchor="middle" fill="var(--svg-text)" font-size="8">A3,1</text>
+                  <rect x="410" y="136" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="429" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="8">E3,0</text>
+                  <rect x="456" y="136" width="38" height="20" rx="3" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="475" y="149" text-anchor="middle" fill="var(--svg-text)" font-size="8">E3,1</text>
+                  <line x1="429" y1="112" x2="429" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" /><line x1="429" y1="112" x2="475" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" />
+                  <line x1="475" y1="112" x2="429" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" /><line x1="475" y1="112" x2="475" y2="136" stroke="var(--accent-teal)" stroke-width="1.3" />
+
+                  <!-- Core to Agg cross-wiring -->
+                  <line x1="136" y1="62" x2="105" y2="92" stroke="var(--accent-amber)" stroke-width="1.2" />
+                  <line x1="136" y1="62" x2="213" y2="92" stroke="var(--accent-amber)" stroke-width="1.2" />
+                  <line x1="136" y1="62" x2="321" y2="92" stroke="var(--accent-amber)" stroke-width="1.2" />
+                  <line x1="136" y1="62" x2="429" y2="92" stroke="var(--accent-amber)" stroke-width="1.2" />
+                  <line x1="226" y1="62" x2="105" y2="92" stroke="var(--accent-amber)" stroke-width="1.2" />
+                  <line x1="226" y1="62" x2="213" y2="92" stroke="var(--accent-amber)" stroke-width="1.2" />
+                  <line x1="316" y1="62" x2="151" y2="92" stroke="var(--accent-primary)" stroke-width="1.2" />
+                  <line x1="316" y1="62" x2="367" y2="92" stroke="var(--accent-primary)" stroke-width="1.2" />
+                  <line x1="406" y1="62" x2="151" y2="92" stroke="var(--accent-primary)" stroke-width="1.2" />
+                  <line x1="406" y1="62" x2="475" y2="92" stroke="var(--accent-primary)" stroke-width="1.2" />
+
+                  <text x="270" y="191" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Rearrangeably Non-Blocking: (k/2)&sup2; = 4 disjoint inter-pod core paths match 1:1 host injection!</text>
+                </svg>
+                <div class="diagram-caption">Figure 22.2: A <span class="math">k=4</span> 3-tier Fat-Tree Clos fabric (Al-Fares et al. 2008) builds <span class="math">k<sup>3</sup>/4</span> full-bisection-bandwidth host ports using identical <span class="math">k</span>-port commodity switches.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Figure 22.2 shows why Clos Fat-Trees replaced monolithic chassis switches in hyperscale datacenters: every pod has k/2 aggregation switches, each wired to k/2 distinct core switches, giving (k/2)<sup>2</sup> independent core paths between any pair of pods.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: SUB-BRANCH 1 DEEP DIVE (ROUTING ALGEBRAS & BGP DISPUTE WHEELS) -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.22.1 &middot; Deep Dive</span>
+              <h2>Sobrinho Routing Algebras &amp; BGP Stable Paths Dispute Wheels</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Absence of a Dispute Wheel guarantees a unique BGP equilibrium; checking existence is NP-complete</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Sobrinho&rsquo;s Unification Table</h3>
+                <ul>
+                  <li><strong>Shortest Path:</strong> <span class="math">(&#x211D;<sub>+</sub>, +, &le;)</span> &mdash; Isotonic + Monotone &rArr; <strong>Dijkstra</strong> works.</li>
+                  <li><strong>Widest-Shortest:</strong> Lexicographic <span class="math">(hops, &minus;bw)</span> &mdash; Isotonic + Strictly Monotone &rArr; <strong>Dijkstra</strong> works.</li>
+                  <li><strong>Shortest-Widest:</strong> Lexicographic <span class="math">(&minus;bw, hops)</span> &mdash; <strong>Violates Isotonicity!</strong> No hop-by-hop table exists.</li>
+                  <li><strong>Gao-Rexford BGP:</strong> Customer <span class="math">&prec;</span> Peer <span class="math">&prec;</span> Provider &mdash; Strictly Monotone, Not Isotonic &rArr; Path-vector converges, Dijkstra fails!</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>BGP Stable Paths Problem (Griffin et al. 2002)</span></div>
+                <p>
+                  Deciding whether a BGP network admits a stable path assignment <span class="math">&pi;</span> is <strong>NP-complete</strong> (via 3-SAT reduction to cyclic <em>Bad Gadgets</em>). Absence of a <strong>Dispute Wheel</strong> guarantees unique asynchronous convergence.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Griffin-Shepherd-Wilfong Bad Gadget BGP Dispute Wheel and Sobrinho Algebra Map">
+                <defs>
+                  <marker id="arr-b22-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-rose)" />
+                  </marker>
+                  <marker id="arr-d22-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-teal)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+
+                <!-- Left Panel: Griffin-Shepherd-Wilfong "Bad Gadget" Dispute Wheel -->
+                <rect x="18" y="18" width="302" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="169" y="38" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">Griffin-Shepherd-Wilfong &quot;Bad Gadget&quot; Wheel</text>
+
+                <!-- Center destination d=(169, 148) -->
+                <circle cx="169" cy="148" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.2" />
+                <text x="169" y="152" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">AS 0</text>
+
+                <!-- Rim nodes: AS 1 (169, 64), AS 2 (255, 202), AS 3 (83, 202) -->
+                <circle cx="169" cy="64" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="169" y="68" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">AS 1</text>
+
+                <circle cx="255" cy="202" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="255" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">AS 2</text>
+
+                <circle cx="83" cy="202" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="83" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="10" font-weight="bold">AS 3</text>
+
+                <!-- Direct spoke paths u_i -> AS 0 (Rank 2 fallback, teal dashed) -->
+                <line x1="169" y1="81" x2="169" y2="126" stroke="var(--accent-teal)" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-d22-1)" />
+                <line x1="240" y1="192" x2="187" y2="159" stroke="var(--accent-teal)" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-d22-1)" />
+                <line x1="98" y1="192" x2="151" y2="159" stroke="var(--accent-teal)" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-d22-1)" />
+
+                <!-- Rim dispute arcs AS 1 -> AS 2 -> AS 3 -> AS 1 (Rank 1 preferred, rose solid) -->
+                <path d="M 186 68 Q 248 110, 253 181" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" marker-end="url(#arr-b22-1)" />
+                <path d="M 238 208 Q 169 228, 104 208" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" marker-end="url(#arr-b22-1)" />
+                <path d="M 85 184 Q 90 110, 149 69" fill="none" stroke="var(--accent-rose)" stroke-width="2.2" marker-end="url(#arr-b22-1)" />
+
+                <!-- Policy preference callouts -->
+                <text x="255" y="72" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">1: (1,2,0) &prec; (1,0)</text>
+                <text x="255" y="236" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">2: (2,3,0) &prec; (2,0)</text>
+                <text x="83" y="236" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">3: (3,1,0) &prec; (3,0)</text>
+                <text x="169" y="264" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Each AS prefers its clockwise neighbor&apos;s direct path &rArr; 0 stable states!</text>
+
+                <!-- Right Panel: Sobrinho Algebraic Classification Matrix -->
+                <rect x="332" y="18" width="250" height="260" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="457" y="38" text-anchor="middle" fill="var(--accent-teal)" font-size="11" font-weight="bold">Sobrinho Routing Algebra Landscape</text>
+
+                <rect x="346" y="54" width="222" height="58" rx="7" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="457" y="72" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">1. Isotonic + Strictly Monotone</text>
+                <text x="457" y="88" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Shortest Path, Widest-Shortest</text>
+                <text x="457" y="102" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">&rArr; Generalized Dijkstra &amp; Hop-by-Hop</text>
+
+                <rect x="346" y="124" width="222" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.4" />
+                <text x="457" y="142" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">2. Strictly Monotone, Not Isotonic</text>
+                <text x="457" y="158" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Gao-Rexford Valley-Free BGP</text>
+                <text x="457" y="172" text-anchor="middle" fill="var(--accent-amber)" font-size="8.5" font-weight="bold">&rArr; Path-Vector Converges; No Dijkstra!</text>
+
+                <rect x="346" y="194" width="222" height="70" rx="7" fill="rgba(244, 63, 94, 0.12)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                <text x="457" y="212" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">3. Non-Monotone Dispute Wheel</text>
+                <text x="457" y="229" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">Unconstrained Local-Pref BGP</text>
+                <text x="457" y="246" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">&rArr; Persistent BGP Oscillation;</text>
+                <text x="457" y="258" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Solvability is NP-Complete!</text>
+              </svg>
+              <div class="diagram-caption">Figure 22.3: Griffin-Shepherd-Wilfong &ldquo;Bad Gadget&rdquo; BGP Dispute Wheel (left) and Sobrinho&rsquo;s algebraic taxonomy of hop-by-hop vs. path-vector convergence (right).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Trace the Bad Gadget on the left of Figure 22.3: if AS 2 announces its direct path (2,0), AS 1 switches to (1,2,0) and withdraws (1,0). That forces AS 3 to fall back to (3,0), which makes AS 2 switch to (2,3,0), which breaks AS 1's route (1,2,0)—an infinite circular oscillation with zero fixed points!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SUB-BRANCH 2 DEEP DIVE (KELLY NUM & BBR CONGESTION CONTROL) -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.22.2 &middot; Deep Dive</span>
+              <h2>Kelly Primal-Dual NUM &amp; BBR Bandwidth-Delay Pacing</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Operating at Kleinrock&rsquo;s <span class="math">BDP = BtlBw &times; RTprop</span> knee instead of AIMD&rsquo;s bufferbloat cliff</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Mo-Walrand <span class="math">&alpha;</span>-Fairness Spectrum</h3>
+                <p>
+                  Parameterized utility <span class="math">U<sub>&alpha;</sub>(x) = x<sup>1&minus;&alpha;</sup>/(1&minus;&alpha;)</span> (<span class="math">&alpha; &ne; 1</span>) unifies all fairness regimes via <span class="math">x<sub>r</sub><sup>*</sup> = (w<sub>r</sub> / q<sub>r</sub><sup>*</sup>)<sup>1/&alpha;</sup></span>:
+                </p>
+                <ul>
+                  <li><span class="math">&alpha; &rarr; 0</span>: Max-Throughput LP (starves multi-hop flows).</li>
+                  <li><span class="math">&alpha; &rarr; 1</span> (<span class="math">w<sub>r</sub> ln x<sub>r</sub></span>): <strong>Kelly Proportional Fairness</strong>.</li>
+                  <li><span class="math">&alpha; = 2</span>: Minimum Potential Delay (TCP-like <span class="math">1/RTT</span>).</li>
+                  <li><span class="math">&alpha; &rarr; &infin;</span>: Max-Min Fairness.</li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Cardwell et al. (2016) BBR Estimator Pair</span></div>
+                <p>
+                  Because <span class="math">RTprop</span> is observable only when queues are empty and <span class="math">BtlBw</span> only when the pipe is full, BBR alternates 8-phase <code>ProbeBW</code> pacing gains <span class="math">[5/4, 3/4, 1, 1, 1, 1, 1, 1]</span> to measure <span class="math">BtlBw_hat = max W_B(&Delta; t)</span> and drains the queue without inducing packet loss.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Kleinrock Operating Point versus TCP AIMD Bufferbloat and BBR ProbeBW Cycle">
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">Kleinrock Bottleneck Curves: BBR Operating Point (BDP) vs. AIMD Bufferbloat Cliff</text>
+
+                <!-- Top Chart: Delivery Rate vs Inflight (y = 42..145) -->
+                <rect x="24" y="38" width="340" height="114" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="62" y1="132" x2="345" y2="132" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="62" y1="132" x2="62" y2="48" stroke="var(--border-strong)" stroke-width="1.6" />
+                <text x="44" y="90" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5" transform="rotate(-90 44 90)">Throughput</text>
+                <!-- Delivery rate ramp then flat at BtlBw (y=68) -->
+                <path d="M 62 132 L 175 68 L 315 68" fill="none" stroke="var(--accent-emerald)" stroke-width="2.6" />
+                <text x="112" y="88" fill="var(--text-secondary)" font-size="8.5">App-Limited</text>
+                <text x="245" y="60" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Bandwidth-Limited (BtlBw)</text>
+
+                <!-- Bottom Chart: RTT vs Inflight (y = 162..276) -->
+                <rect x="24" y="160" width="340" height="116" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <line x1="62" y1="252" x2="345" y2="252" stroke="var(--border-strong)" stroke-width="1.6" />
+                <line x1="62" y1="252" x2="62" y2="170" stroke="var(--border-strong)" stroke-width="1.6" />
+                <text x="44" y="212" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5" transform="rotate(-90 44 212)">Round-Trip RTT</text>
+                <text x="204" y="270" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Inflight Data in Pipe (Bytes) &rarr;</text>
+                <!-- RTT flat at RTprop (y=232) until x=175, then climbs to loss at x=315 (y=176) -->
+                <path d="M 62 232 L 175 232 L 315 176" fill="none" stroke="var(--accent-amber)" stroke-width="2.6" />
+                <text x="118" y="224" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">RTprop Floor</text>
+                <text x="255" y="224" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Excess Queueing Delay</text>
+
+                <!-- Vertical alignment dashed lines at BDP (x=175) and Buffer Full (x=315) -->
+                <line x1="175" y1="48" x2="175" y2="252" stroke="var(--accent-emerald)" stroke-width="1.8" stroke-dasharray="4 2" />
+                <circle cx="175" cy="68" r="5" fill="var(--accent-emerald)" />
+                <circle cx="175" cy="232" r="5" fill="var(--accent-emerald)" />
+                <text x="175" y="148" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">★ BBR Operating Point (BDP)</text>
+
+                <line x1="315" y1="48" x2="315" y2="252" stroke="var(--accent-rose)" stroke-width="1.8" stroke-dasharray="4 2" />
+                <circle cx="315" cy="68" r="5" fill="var(--accent-rose)" />
+                <circle cx="315" cy="176" r="5" fill="var(--accent-rose)" />
+                <text x="305" y="148" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">AIMD Loss Cliff (BDP+Bbuf)</text>
+
+                <!-- Right Panel: BBR 8-Phase ProbeBW Pacing Gain State Machine -->
+                <rect x="378" y="38" width="202" height="238" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="479" y="58" text-anchor="middle" fill="var(--accent-teal)" font-size="10.5" font-weight="bold">BBR ProbeBW Pacing Cycle</text>
+
+                <!-- Bar chart of 8 phases: gains [1.25, 0.75, 1, 1, 1, 1, 1, 1] -->
+                <line x1="396" y1="150" x2="564" y2="150" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="3 2" />
+                <text x="479" y="164" text-anchor="middle" fill="var(--text-muted)" font-size="8">Gain = 1.0 (Steady BtlBw Pacing)</text>
+                <!-- Phase 1: +25% probe (emerald bar above baseline) -->
+                <rect x="402" y="102" width="18" height="48" fill="var(--accent-emerald)" />
+                <text x="411" y="96" text-anchor="middle" fill="var(--accent-emerald)" font-size="8" font-weight="bold">5/4</text>
+                <!-- Phase 2: -25% drain (amber bar below top) -->
+                <rect x="424" y="150" width="18" height="28" fill="var(--accent-amber)" />
+                <text x="433" y="190" text-anchor="middle" fill="var(--accent-amber)" font-size="8" font-weight="bold">3/4</text>
+                <!-- Phases 3..8: gain 1.0 cruise -->
+                <rect x="446" y="122" width="16" height="28" fill="var(--accent-teal)" />
+                <rect x="466" y="122" width="16" height="28" fill="var(--accent-teal)" />
+                <rect x="486" y="122" width="16" height="28" fill="var(--accent-teal)" />
+                <rect x="506" y="122" width="16" height="28" fill="var(--accent-teal)" />
+                <rect x="526" y="122" width="16" height="28" fill="var(--accent-teal)" />
+                <rect x="546" y="122" width="16" height="28" fill="var(--accent-teal)" />
+
+                <rect x="392" y="202" width="174" height="62" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.2" />
+                <text x="479" y="220" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Sequential Probe Invariant</text>
+                <text x="479" y="236" text-anchor="middle" fill="var(--svg-text)" font-size="8">Phase 1 (5/4) probes max BtlBw;</text>
+                <text x="479" y="250" text-anchor="middle" fill="var(--svg-text)" font-size="8">Phase 2 (3/4) drains excess queue!</text>
+              </svg>
+              <div class="diagram-caption">Figure 22.4: Kleinrock&rsquo;s optimal <span class="math">BDP = BtlBw &times; RTprop</span> operating knee vs. AIMD&rsquo;s buffer-filling loss cliff (left), maintained by BBR&rsquo;s 8-phase <code>ProbeBW</code> gain cycle (right).</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the vertical dashed green line in Figure 22.4: at exactly Inflight = BDP = BtlBw * RTprop, throughput is already at 100% of bottleneck capacity while queueing delay is 0 (RTT = RTprop). Pushing more packets into the pipe (moving toward the red dashed line) yields zero additional throughput while linearly inflating RTT until the switch buffer overflows!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: SUB-BRANCH 3 DEEP DIVE (OBLIVIOUS ROUTING & FRT TREES) -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sub-Branch 03.22.3 &middot; Deep Dive</span>
+              <h2>R&auml;cke Oblivious Routing via FRT Tree Decompositions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Convex combinations of <span class="math">O(log n)</span>-stretch cut trees route any unknown traffic matrix within <span class="math">O(log n)</span> of offline optimal</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Oblivious Routing Template <span class="math">f = {f<sub>st</sub>}</span></h3>
+                <p>
+                  Precompute fixed unit-flow splittings <span class="math">f<sub>st</sub></span> from <span class="math">s</span> to <span class="math">t</span> <em>without knowing</em> the demand matrix <span class="math">D</span>. Under any demand <span class="math">D</span>, scale <span class="math">F(D) = &sum;<sub>s,t</sub> D<sub>st</sub> f<sub>st</sub></span>.
+                </p>
+                <p>
+                  <strong>Why Routing on a Tree is Trivial:</strong> In a tree <span class="math">T</span>, every pair <span class="math">(s,t)</span> has a <em>unique</em> simple path, so the single tree path is <span class="math">1</span>-competitive for every demand <span class="math">D</span>!
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>R&auml;cke&rsquo;s Dual MWU + FRT Construction (STOC 2008)</span></div>
+                <p>
+                  Using Fakcharoenphol-Rao-Talwar (FRT 2004) <span class="math">O(log n)</span>-stretch tree embeddings and Multiplicative Weights Update (MWU) over link loads, R&auml;cke constructs a convex combination <span class="math">&sum;<sub>i</sub> &lambda;<sub>i</sub> T<sub>i</sub></span> of polynomially many cut-decomposition trees achieving <span class="math">&rho;<sub>obl</sub> = O(log n)</span> in <span class="math">O&#x0303;(m n)</span> time.
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 600 295" role="img" aria-label="Racke Oblivious Routing Convex Combination of FRT Hierarchical Cut Trees">
+                <defs>
+                  <marker id="arr-r22-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-teal)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="588" height="283" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="300" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">R&auml;cke (2008) Oblivious Routing: Convex Combination of FRT Hierarchical Cut Trees</text>
+
+                <!-- Left: Physical Network G=(V,E,c) (4-Cycle C4 where single tree has stretch Omega(n)) -->
+                <rect x="18" y="42" width="166" height="234" rx="9" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="101" y="62" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">1. Physical Graph G</text>
+                <!-- 4-cycle: v0(60,115), v1(142,115), v2(142,195), v3(60,195) -->
+                <line x1="60" y1="115" x2="142" y2="115" stroke="var(--accent-primary)" stroke-width="2.2" />
+                <line x1="142" y1="115" x2="142" y2="195" stroke="var(--accent-primary)" stroke-width="2.2" />
+                <line x1="142" y1="195" x2="60" y2="195" stroke="var(--accent-primary)" stroke-width="2.2" />
+                <line x1="60" y1="195" x2="60" y2="115" stroke="var(--accent-primary)" stroke-width="2.2" />
+                <circle cx="60" cy="115" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="60" y="119" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">v0</text>
+                <circle cx="142" cy="115" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="142" y="119" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">v1</text>
+                <circle cx="142" cy="195" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="142" y="199" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">v2</text>
+                <circle cx="60" cy="195" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="60" y="199" text-anchor="middle" fill="var(--svg-text)" font-size="9" font-weight="bold">v3</text>
+                <text x="101" y="236" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">Capacities c(e) = 1</text>
+                <text x="101" y="254" text-anchor="middle" fill="var(--accent-amber)" font-size="8">Any single spanning tree</text>
+                <text x="101" y="266" text-anchor="middle" fill="var(--accent-amber)" font-size="8">stretches 1 cut edge 3&times;</text>
+
+                <!-- Middle: Convex Distribution sum lambda_i T_i of Cut-Decomposition Trees -->
+                <rect x="200" y="42" width="204" height="234" rx="9" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="302" y="62" text-anchor="middle" fill="var(--accent-teal)" font-size="10" font-weight="bold">2. Convex Tree Ensemble {&lambda;i, Ti}</text>
+
+                <!-- Tree T1 (top box inside middle panel) -->
+                <rect x="212" y="74" width="180" height="88" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                <text x="302" y="90" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">Tree T1 (&lambda;1 = 0.5): Split {v0,v1} | {v2,v3}</text>
+                <!-- Hierarchical tree root(302,104) -> cL(262,126), cR(342,126) -> leaves v0(242,150), v1(282,150), v2(322,150), v3(362,150) -->
+                <line x1="302" y1="104" x2="262" y2="124" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <line x1="302" y1="104" x2="342" y2="124" stroke="var(--accent-teal)" stroke-width="1.6" />
+                <line x1="262" y1="124" x2="242" y2="148" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <line x1="262" y1="124" x2="282" y2="148" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <line x1="342" y1="124" x2="322" y2="148" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <line x1="342" y1="124" x2="362" y2="148" stroke="var(--accent-teal)" stroke-width="1.4" />
+                <circle cx="302" cy="104" r="4" fill="var(--accent-amber)" />
+                <circle cx="262" cy="124" r="3.5" fill="var(--accent-teal)" /><circle cx="342" cy="124" r="3.5" fill="var(--accent-teal)" />
+                <text x="242" y="157" text-anchor="middle" fill="var(--svg-text)" font-size="7.5">v0</text>
+                <text x="282" y="157" text-anchor="middle" fill="var(--svg-text)" font-size="7.5">v1</text>
+                <text x="322" y="157" text-anchor="middle" fill="var(--svg-text)" font-size="7.5">v2</text>
+                <text x="362" y="157" text-anchor="middle" fill="var(--svg-text)" font-size="7.5">v3</text>
+
+                <!-- Tree T2 (bottom box inside middle panel) -->
+                <rect x="212" y="174" width="180" height="88" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.3" />
+                <text x="302" y="190" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Tree T2 (&lambda;2 = 0.5): Split {v1,v2} | {v3,v0}</text>
+                <line x1="302" y1="204" x2="262" y2="224" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <line x1="302" y1="204" x2="342" y2="224" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <line x1="262" y1="224" x2="242" y2="248" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                <line x1="262" y1="224" x2="282" y2="248" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                <line x1="342" y1="224" x2="322" y2="248" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                <line x1="342" y1="224" x2="362" y2="248" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                <circle cx="302" cy="204" r="4" fill="var(--accent-amber)" />
+                <circle cx="262" cy="224" r="3.5" fill="var(--accent-emerald)" /><circle cx="342" cy="224" r="3.5" fill="var(--accent-emerald)" />
+                <text x="242" y="257" text-anchor="middle" fill="var(--svg-text)" font-size="7.5">v1</text>
+                <text x="282" y="257" text-anchor="middle" fill="var(--svg-text)" font-size="7.5">v2</text>
+                <text x="322" y="257" text-anchor="middle" fill="var(--svg-text)" font-size="7.5">v3</text>
+                <text x="362" y="257" text-anchor="middle" fill="var(--svg-text)" font-size="7.5">v0</text>
+
+                <!-- Right: Embed Back into G -> O(log n) Oblivious Guarantee -->
+                <rect x="418" y="42" width="164" height="234" rx="9" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.4" />
+                <text x="500" y="62" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">3. Oblivious Flow f_st</text>
+
+                <rect x="428" y="80" width="144" height="82" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                <text x="500" y="98" text-anchor="middle" fill="var(--accent-teal)" font-size="9" font-weight="bold">Cut Capacity Sandwich</text>
+                <text x="500" y="116" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">cap_G(S, V/S) &le; cap_Ti(e_S)</text>
+                <text x="500" y="134" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">&sum;_i &lambda;i load_G(Ti, e) &le;</text>
+                <text x="500" y="150" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5" font-weight="bold">O(log n) &middot; c(e)</text>
+
+                <rect x="428" y="176" width="144" height="86" rx="6" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="500" y="196" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Universal Guarantee ★</text>
+                <text x="500" y="214" text-anchor="middle" fill="var(--svg-text)" font-size="8.5">&forall; Demand Matrix D &ge; 0:</text>
+                <text x="500" y="232" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Cong(f, D) &le;</text>
+                <text x="500" y="248" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">O(log n) &middot; OPT(D)</text>
+              </svg>
+              <div class="diagram-caption">Figure 22.5: R&auml;cke&rsquo;s (2008) oblivious routing scheme decomposes <span class="math">G</span> into a convex combination <span class="math">&sum;<sub>i</sub> &lambda;<sub>i</sub> T<sub>i</sub></span> of FRT hierarchical cut trees whose projected paths achieve <span class="math">O(log n)</span> competitive congestion for all traffic matrices <span class="math">D</span>.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at why Figure 22.5 uses a convex distribution of trees rather than a single tree: on the 4-cycle C4, any single spanning tree deletes one cycle edge and forces traffic across that deleted edge to detour 3 hops around the cycle. Averaging 50/50 across rotated cut trees spreads the detour load uniformly, matching the O(log n) FRT expected stretch bound!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: COMPLETE STEP-BY-STEP THEOREM PROOF -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Complete Step-by-Step Proof</span>
+              <h2>Proofs: Sobrinho Hop-by-Hop Theorem &amp; Kelly Lyapunov Stability</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Rigorous necessity/sufficiency of isotonicity and global convergence of primal-dual NUM</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 22.1 (Sobrinho 2002 — Hop-by-Hop Optimality)</span></div>
+                <p>
+                  In a strictly monotone routing algebra <span class="math">(&Sigma;, L, &oplus;, &preceq;)</span>, generalized Dijkstra computes globally optimal paths and admits consistent hop-by-hop forwarding tables across all weighted graphs <strong>if and only if</strong> the algebra is <strong>left-isotonic</strong> (<span class="math">&alpha; &preceq; &beta; &rArr; &ell; &oplus; &alpha; &preceq; &ell; &oplus; &beta;</span>).
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Proof (Sufficiency &amp; Necessity)</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.83rem;">
+                  <li><strong>Sufficiency (&lArr;):</strong> When Dijkstra extracts <span class="math">u = arg min<sub>v &notin; S</sub> &sigma;[v]</span>, suppose another path <span class="math">P = (e<sub>1</sub>,&hellip;,e<sub>k</sub>)</span> leaving <span class="math">S</span> at <span class="math">w &notin; S</span> achieved <span class="math">s(P) &prec; &sigma;[u]</span>. By induction on the remaining suffix using <em>isotonicity</em> (<span class="math">&sigma;[u] &preceq; &sigma;[w]</span>) and <em>strict monotonicity</em> (<span class="math">&sigma;[w] &prec; e<sub>k</sub> &oplus; &middot;s &oplus; &sigma;[w]</span>), we get <span class="math">&sigma;[u] &preceq; &sigma;[w] &prec; s(P)</span>, a contradiction!</li>
+                  <li class="fragment"><strong>Necessity (&rArr;):</strong> If isotonicity fails, there exist <span class="math">&alpha; &prec; &beta;</span> and <span class="math">&ell;</span> with <span class="math">&ell; &oplus; &beta; &prec; &ell; &oplus; &alpha;</span>. Construct a 3-node graph <span class="math">s &rarr;<sub>&ell;</sub> u &#x21C9; d</span> with parallel <span class="math">u &rarr; d</span> paths of signatures <span class="math">&alpha;, &beta;</span>. Node <span class="math">u</span> selects <span class="math">&alpha;</span>, forcing hop-by-hop traffic from <span class="math">s</span> along suboptimal <span class="math">&ell; &oplus; &alpha;</span>.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 22.2 (Kelly, Maulloo &amp; Tan 1998 — Global NUM Stability)</span></div>
+                <p>
+                  For strictly concave utilities <span class="math">U<sub>r</sub>''(x<sub>r</sub>) &lt; 0</span>, the decentralized primal-dual trajectory <span class="math">dx/dt<sub>r</sub> = &kappa;<sub>r</sub>(U<sub>r</sub>'(x<sub>r</sub>) &minus; q<sub>r</sub>)</span>, <span class="math">d&mu;/dt<sub>e</sub> = &gamma;<sub>e</sub>[y<sub>e</sub> &minus; c<sub>e</sub>]<sub>&mu;<sub>e</sub></sub><sup>+</sup></span> converges globally to the unique social welfare maximum <span class="math">x<sup>*</sup></span>.
+                </p>
+              </div>
+              <div class="proof-box">
+                <div class="box-title"><span>Proof via Bregman-Quadratic Lyapunov Function</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.81rem;line-height:1.4;">
+                  <li><strong>Lyapunov Candidate:</strong> Define <span class="math">V(x, &mu;) = &sum;<sub>r</sub> (1/(2&kappa;<sub>r</sub>)) (x<sub>r</sub> &minus; x<sub>r</sub><sup>*</sup>)<sup>2</sup> + &sum;<sub>e</sub> (1/(2&gamma;<sub>e</sub>)) (&mu;<sub>e</sub> &minus; &mu;<sub>e</sub><sup>*</sup>)<sup>2</sup> &ge; 0</span>, with <span class="math">V = 0 &hArr; (x, &mu;) = (x<sup>*</sup>, &mu;<sup>*</sup>)</span>.</li>
+                  <li class="fragment"><strong>Time Derivative:</strong> Since <span class="math">q<sub>r</sub><sup>*</sup> = U<sub>r</sub>'(x<sub>r</sub><sup>*</sup>)</span>, <span class="math">&sum;<sub>r</sub> (x<sub>r</sub> &minus; x<sub>r</sub><sup>*</sup>)(q<sub>r</sub> &minus; q<sub>r</sub><sup>*</sup>) = &sum;<sub>e</sub> (&mu;<sub>e</sub> &minus; &mu;<sub>e</sub><sup>*</sup>)(y<sub>e</sub> &minus; y<sub>e</sub><sup>*</sup>)</span>, and <span class="math">(&mu;<sub>e</sub> &minus; &mu;<sub>e</sub><sup>*</sup>)[y<sub>e</sub> &minus; c<sub>e</sub>]<sub>&mu;<sub>e</sub></sub><sup>+</sup> &le; (&mu;<sub>e</sub> &minus; &mu;<sub>e</sub><sup>*</sup>)(y<sub>e</sub> &minus; c<sub>e</sub>)</span>:
+                    <span class="math">dV/dt &le; &sum;<sub>r</sub> (x<sub>r</sub> &minus; x<sub>r</sub><sup>*</sup>)(U<sub>r</sub>'(x<sub>r</sub>) &minus; U<sub>r</sub>'(x<sub>r</sub><sup>*</sup>)) + &sum;<sub>e</sub> (&mu;<sub>e</sub> &minus; &mu;<sub>e</sub><sup>*</sup>)(y<sub>e</sub><sup>*</sup> &minus; c<sub>e</sub>)</span>. By strict concavity (<span class="math">U<sub>r</sub>'' &lt; 0</span>) and KKT slackness (<span class="math">&mu;<sub>e</sub><sup>*</sup>(y<sub>e</sub><sup>*</sup> &minus; c<sub>e</sub>) = 0</span>), <span class="math">dV/dt &lt; 0</span> for all <span class="math">x &ne; x<sup>*</sup></span>, proving global stability by LaSalle's invariance principle.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Both proofs on Slide 8 are cornerstones of networking theory: Theorem 22.1 explains why you can never fix a non-isotonic QoS metric without carrying source routes or multiple pareto paths, and Theorem 22.2 proves that independent end-hosts and stateless ECN-marking routers solve a global convex program without exchanging topology maps!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity &amp; Lower Bounds</span>
+              <h2>Routing Complexity, BGP NP-Completeness &amp; Oblivious Ratios</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Tight algorithmic bounds from <span class="math">O(m + n log n)</span> algebraic Dijkstra to <span class="math">&Omega;(log n)</span> oblivious congestion</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Networking Problem / Protocol</th>
+                    <th>Algorithmic Complexity</th>
+                    <th>Competitive / Approx Ratio</th>
+                    <th>Hardness / Structural Barrier</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Algebraic Dijkstra (Isotonic + Monotone)</strong></td>
+                    <td><span class="math">O(m + n log n)</span></td>
+                    <td>Exact (<span class="math">1.0</span>)</td>
+                    <td>Fails whenever left-isotonicity is violated (Sobrinho 2002)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gao-Rexford Valley-Free BGP</strong></td>
+                    <td><span class="math">O(n &middot; diam(G))</span> async steps</td>
+                    <td>Unique Stable State</td>
+                    <td>Strictly monotone on customer-provider DAG; not isotonic</td>
+                  </tr>
+                  <tr>
+                    <td><strong>General BGP Stable Paths (SPP)</strong></td>
+                    <td><strong>NP-Complete</strong> (Griffin et al. 2002)</td>
+                    <td>May have <span class="math">0, 1,</span> or <span class="math">2<sup>k</sup></span> states</td>
+                    <td>Reduction from 3-SAT via coupled Dispute Wheels</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Kelly Primal-Dual NUM Equilibrium</strong></td>
+                    <td><span class="math">O(&kappa; log(1/&epsilon;))</span> gradient steps</td>
+                    <td>Exact KKT Global Optimum</td>
+                    <td>Strict concavity <span class="math">U<sub>r</sub>'' &lt; 0</span> eliminates selfish PoA</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Valiant 2-Phase Load Balancing (VLB)</strong></td>
+                    <td><span class="math">O(1)</span> uniform random intermediate hop</td>
+                    <td><span class="math">2.0</span>-Competitive on Full Mesh</td>
+                    <td>Doubles average latency/hop count on lightly loaded fabrics</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>R&auml;cke FRT Tree Oblivious Routing</strong></td>
+                    <td class="cell-optimal"><span class="math">O&#x0303;(m n)</span> MWU + FRT construction</td>
+                    <td class="cell-optimal"><span class="math">O(log n)</span>-Competitive for all <span class="math">D</span></td>
+                    <td class="cell-optimal">Matches Bartal/LRR <span class="math">&Omega;(log n)</span> planar grid lower bound!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Bartal / Leighton-Rao <span class="math">&Omega;(log n)</span> Oblivious Lower Bound</span></div>
+                <p>
+                  On an <span class="math">&radic;n &times; &radic;n</span> planar grid (or constant-degree expander), any oblivious routing scheme <span class="math">f</span> must incur worst-case congestion <span class="math">&rho;<sub>obl</sub>(f) = &Omega;(log n)</span> against an adversarially chosen demand matrix <span class="math">D</span>, proving R&auml;cke (2008) is asymptotically optimal.
+                </p>
+              </div>
+              <div class="card">
+                <h3>Multi-Criteria QoS Pareto intractability</h3>
+                <p>
+                  Finding a path subject to two independent additive constraints (<span class="math">delay(P) &le; D</span> and <span class="math">cost(P) &le; C</span>) is <strong>NP-complete</strong> (Restricted Shortest Path, Garey &amp; Johnson), requiring <span class="math">O(m n / &epsilon;)</span> pseudo-polynomial FPTAS rounding.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast Valiant Load Balancing (2-competitive on symmetric full-mesh/Clos topologies, O(1) routing logic) against Racke Oblivious Routing (O(log n)-competitive on ANY arbitrary undirected graph G, matching the &Omega;(log n) grid lower bound).
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: FAILURE MODES & COUNTEREXAMPLES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Failure Modes &amp; Counterexamples</span>
+              <h2>Network Pathologies: Disagree Gadgets, Shallow-Buffer BBR &amp; ECMP Collisions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Diagnosing multi-equilibrium BGP traps, BBRv1 vs. CUBIC starvation, and hash polarization</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: BGP &ldquo;Disagree Gadget&rdquo; &amp; Delayed Convergence</span></div>
+                <p>
+                  <strong>Pathology:</strong> Even when a BGP network has a stable solution, a <em>Disagree Gadget</em> (AS 1 prefers routing via AS 2, AS 2 prefers routing via AS 1, both above their direct routes to AS 0) admits <strong>two asymmetric equilibria</strong> and can oscillate indefinitely under synchronous lockstep message timings!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Enforce Gao-Rexford valley-free customer/peer/provider export rules or add randomized route-flap damping jitter.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: BBRv1 Shallow-Buffer Loss &amp; CUBIC Starvation</span></div>
+                <p>
+                  <strong>Pathology:</strong> BBRv1 paces inflight data near <span class="math">1.25 ~ 2 &times; BDP</span> while ignoring random packet loss. In shallow switches (<span class="math">B<sub>buf</sub> &lt; 0.2 &middot; BDP</span>), BBRv1 causes continuous tail drops; in deep buffers shared with CUBIC, CUBIC inflates <span class="math">RTprop</span> estimates, causing BBR flows to claim excess bandwidth.
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> <strong>BBRv2 / BBRv3</strong> integrates explicit ECN and loss-rate headroom bounds (<span class="math">inflight\_hi</span>) into the state machine.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 3: ECMP 5-Tuple Hash Collisions &amp; TCP Incast</span></div>
+                <p>
+                  <strong>Pathology:</strong> Static Equal-Cost Multi-Path (ECMP) hashes packet 5-tuples onto <span class="math">k/2</span> uplinks independently. When <span class="math">k/2</span> elephant RDMA flows arrive simultaneously, balls-into-bins birthday collisions overload one uplink by <span class="math">&Theta;(log k / log log k)</span> while leaving sibling uplinks idle!
+                </p>
+                <p style="margin-top:0.35rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Flowlet switching (CONGA), packet spraying with reorder buffers, or SDN traffic engineering (Google B4 / Jupiter).
+                </p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Braess&rsquo;s Paradox in Selfish Routing</span></div>
+                <p>
+                  Adding a zero-latency shortcut link to the 4-node Wheatstone bridge increases every selfish user&rsquo;s latency from <span class="math">1.5</span> to <span class="math">2.0</span> (<span class="math">PoA = 4/3</span>). Primal-dual ECN shadow pricing prices the shortcut at <span class="math">&mu;<sup>*</sup> = 0.5</span>, restoring the <span class="math">1.5</span> social optimum.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight Failure 3: in modern AI training clusters (RoCEv2 / InfiniBand / Ultra Ethernet), a small number of massive 400Gbps AllReduce elephant flows easily collide under static ECMP 5-tuple hashing, which is why modern AI fabrics use packet spraying or adaptive oblivious load balancing.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: PYTHON IMPLEMENTATION ARCHITECTURE -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Pure Python 3 Implementation</span>
+              <h2>Companion Module: <code>networks_and_routing.py</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero-dependency implementations of Sobrinho algebras, BGP SPP solver, Kelly NUM, BBR &amp; R&auml;cke FRT trees</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.75rem;max-height:365px;overflow-y:auto;"><code>def solve_kelly_num(
+    capacities: Sequence[float], routes: Sequence[Sequence[int]],
+    weights: Sequence[float], steps: int = 4000, lr_primal: float = 0.05, lr_dual: float = 0.05
+) -> KellyNUMResult:
+    """Kelly-Maulloo-Tan (1998) primal-dual Network Utility Maximization."""
+    m, r_count = len(capacities), len(routes)
+    x = [1.0] * r_count
+    mu = [0.1] * m
+    for _ in range(steps):
+        # 1. Route prices q_r = sum_{e in r} mu_e
+        q = [sum(mu[e] for e in r) for r in routes]
+        # 2. Primal update: dx_r/dt = kappa * (w_r / x_r - q_r)
+        for r in range(r_count):
+            grad = (weights[r] / max(x[r], 1e-9)) - q[r]
+            x[r] = max(1e-6, x[r] + lr_primal * grad)
+        # 3. Link loads y_e = sum_{r: e in r} x_r & Dual shadow price projection
+        y = [0.0] * m
+        for r, path in enumerate(routes):
+            for e in path:
+                y[e] += x[r]
+        for e in range(m):
+            mu[e] = max(0.0, mu[e] + lr_dual * (y[e] - capacities[e]))
+    return KellyNUMResult(rates=x, prices=mu)</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Components in Repository</span></div>
+                <ul>
+                  <li><strong>Routing Algebras &amp; BGP:</strong> <code>RoutingAlgebra</code> axiom verifier (monotonicity &amp; isotonicity), <code>algebraic_dijkstra</code>, <code>BGPSystem</code> stable-state finder, SPVP simulator, and Bad/Disagree/Good Gadget tests.</li>
+                  <li><strong>Congestion Control:</strong> <code>solve_kelly_num</code> with Lyapunov tracking and <code>simulate_aimd_vs_bbr</code> comparing sawtooth bufferbloat against BBR <code>ProbeBW</code> pacing.</li>
+                  <li><strong>Datacenter &amp; Oblivious Routing:</strong> <code>build_fat_tree</code> (<span class="math">k</span>-ary Clos), <code>valiant_load_balance</code>, <code>sample_frt_tree</code>, and <code>racke_oblivious_routing</code>.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Verification Command</h3>
+                <p>
+                  Run <code>python3 -B 03-beyond-tda/branches/22-computer-networks-and-routing-algebras/networks_and_routing.py</code> to verify all routing proofs locally.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Inspect the 20-line Kelly NUM solver on the left: each sender r only reads its own scalar route price q<sub>r</sub> (the sum of ECN/delay marks along its path), and each link e only compares its aggregate arrival rate y_e against its capacity c_e. Yet by Theorem 22.2, the coupled system converges to exact global KKT optimality!
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: INDUSTRIAL SYSTEMS & REAL-WORLD DEPLOYMENTS -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance &amp; Production Networks</span>
+              <h2>Global Internet Backbone, Linux TCP BBR &amp; Hyperscale Clos Fabrics</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How Google B4/Jupiter, Linux Kernel BBR, and Tier-1 BGP operators deploy Branch 22 theory</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Linux Kernel &amp; Google YouTube / Cloud TCP BBR</h3>
+                <p>
+                  Deployed across Google.com, YouTube, and Linux <code>net/ipv4/tcp_bbr.c</code> (Cardwell et al. 2016), BBR replaced loss-based CUBIC for billions of connections, improving WAN throughput by <span class="math">2&times;&ndash;100&times;</span> on lossy intercontinental links while slashing p99 queueing delay.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. Google Jupiter Clos Fabric &amp; B4 Software-Defined WAN</h3>
+                <p>
+                  Google&rsquo;s <strong>Jupiter</strong> datacenter fabric scales multi-tier Clos topologies to <span class="math">&gt;1.3 Petabits/sec</span> bisection bandwidth, while <strong>B4</strong> and Microsoft <strong>SWAN</strong> solve centralized Kelly-style multicommodity LP/NUM allocations every few seconds across global fiber backbones.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. Tier-1 Internet BGP &amp; Batfish Network Verification</h3>
+                <p>
+                  Global Tier-1 ISPs enforce <strong>Gao-Rexford valley-free export policies</strong> in BGP communities to prevent Dispute Wheels, while verification engines like <strong>Batfish</strong> and <strong>Minesweeper</strong> encode Sobrinho routing algebras into SMT solvers to detect policy loops before deployment.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Target Engineering Roles &amp; Skills</span></div>
+                <ul>
+                  <li><strong>Roles:</strong> Transport Protocol &amp; Congestion Control Engineer, AI Datacenter Network Architect (RoCEv2/Clos), Formal Network Verification Researcher.</li>
+                  <li><strong>Core Skills:</strong> BBR/DCTCP/HPCC telemetry pacing, Clos ECMP/Valiant traffic engineering, and BGP policy verification.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out how formal verification (Branch 06) and algebraic routing (Branch 22) unite in industrial tools like Batfish and Minesweeper, which verify BGP route-map configurations across thousands of datacenter routers before pushing configuration changes.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE MASTERY QUIZZES 1-3 -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Interactive Mastery Quizzes</span>
+              <h2>Self-Assessment: Sobrinho Algebras, Kelly NUM &amp; R&auml;cke Oblivious Routing</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Click an option in each quiz card to verify your mathematical understanding</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> According to Sobrinho&rsquo;s Routing Algebra Theorem, why does <em>Widest-Shortest</em> path routing work with generalized Dijkstra whereas <em>Shortest-Widest</em> path routing fails?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! In Shortest-Widest routing, a wider-but-longer path (10, 5) beats (8, 1), but prepending a bottleneck edge (6, 2) clamps both bandwidths to 6 and reverses their order: (6, 3) beats (6, 7), violating left-isotonicity.">
+                  <span class="opt-letter">A</span> <em>Shortest-Widest</em> violates <strong>left-isotonicity</strong> when a narrower upstream link clamps two paths to equal bottleneck bandwidth.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Both algebras have a total preference preorder over (bandwidth, delay) pairs.">
+                  <span class="opt-letter">B</span> Bandwidth and delay cannot be compared by a total preorder.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Positive hop delays ensure strict monotonicity (no negative cycles) in both metrics; the failure is purely non-isotonicity.">
+                  <span class="opt-letter">C</span> <em>Shortest-Widest</em> creates negative-delay cycles in every graph.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> In Kelly&rsquo;s (1998) Network Utility Maximization with proportional fairness <span class="math">U<sub>r</sub>(x<sub>r</sub>) = w<sub>r</sub> ln x<sub>r</sub></span>, how is the optimal flow rate <span class="math">x<sub>r</sub><sup>*</sup></span> related to the Lagrange dual link shadow prices <span class="math">&mu;<sub>e</sub><sup>*</sup></span> along route <span class="math">r</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Under proportional fairness, multi-hop flows that traverse multiple congested bottlenecks pay the sum of link shadow prices and receive proportionally smaller rate.">
+                  <span class="opt-letter">A</span> Every flow receives the exact same rate regardless of how many congested links it traverses.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Stationarity of the Lagrangian gives U_r prime(x_r*) = w_r / x_r* = sum_(e in r) mu_e* = q_r*, so x_r* = w_r / q_r* is inversely proportional to the total route shadow price.">
+                  <span class="opt-letter">B</span> <span class="math">x<sub>r</sub><sup>*</sup> = w<sub>r</sub> / (&sum;<sub>e &isin; r</sub> &mu;<sub>e</sub><sup>*</sup>)</span>: flow rate is inversely proportional to the sum of bottleneck shadow prices along its path.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Shadow prices mu_e* are non-negative and zero on uncongested links by KKT complementary slackness.">
+                  <span class="opt-letter">C</span> Uncongested links with slack capacity <span class="math">y<sub>e</sub> &lt; c<sub>e</sub></span> have infinite shadow price <span class="math">&mu;<sub>e</sub><sup>*</sup> = &infin;</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> How does R&auml;cke&rsquo;s (2008) oblivious routing algorithm achieve an <span class="math">O(log n)</span> congestion competitive ratio against all possible demand matrices <span class="math">D</span> without measuring traffic online?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Routing on any single fixed spanning tree of an n-cycle incurs Omega(n) congestion stretch on the deleted cycle edge.">
+                  <span class="opt-letter">A</span> It routes all traffic over a single fixed Minimum Spanning Tree of <span class="math">G</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Oblivious routing precomputes fixed static flow splittings f_st offline without solving an LP per demand matrix D.">
+                  <span class="opt-letter">B</span> It solves a global multicommodity flow LP from scratch on every packet arrival.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Using Multiplicative Weights Update and FRT O(log n)-stretch tree embeddings, Racke precomputes a convex combination of hierarchical cut-decomposition trees that bounds edge load within O(log n) of every cut capacity.">
+                  <span class="opt-letter">C</span> It precomputes a convex combination <span class="math">&sum;<sub>i</sub> &lambda;<sub>i</sub> T<sub>i</sub></span> of FRT hierarchical cut-decomposition trees via Multiplicative Weights Update.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Verify that learners can explain why a single spanning tree fails on a cycle (&Omega;(n) stretch on the missing edge) whereas a convex combination of FRT trees averages out the cut distortion to O(log n).
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: VERIFIED PRIMARY BIBLIOGRAPHY -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature &middot; Verified Bibliography</span>
+              <h2>Canonical References with Active DOIs (`data/references.json`)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">100% primary peer-reviewed literature anchoring every theorem in Branch 22</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>Routing Algebras &amp; BGP Stability</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Griffin, Shepherd &amp; Wilfong (2002)</strong> [<code>griffin2002stable</code>]: <em>The Stable Paths Problem and Interdomain Routing.</em> IEEE/ACM Trans. Netw. 10(2): 232&ndash;243. <a href="https://doi.org/10.1109/90.993304" target="_blank" rel="noopener">doi:10.1109/90.993304</a></li>
+                  <li><strong>Sobrinho (2002)</strong> [<code>sobrinho2002algebra</code>]: <em>Algebra and Algorithms for QoS Path Computation and Hop-by-Hop Routing in the Internet.</em> IEEE/ACM Trans. Netw. 10(4): 541&ndash;550. <a href="https://doi.org/10.1109/TNET.2002.801397" target="_blank" rel="noopener">doi:10.1109/TNET.2002.801397</a></li>
+                  <li><strong>Sobrinho (2003)</strong> [<code>sobrinho2003network</code>]: <em>Network Routing with Path Vector Protocols: Theory and Applications.</em> ACM SIGCOMM: 49&ndash;60. <a href="https://doi.org/10.1145/863955.863963" target="_blank" rel="noopener">doi:10.1145/863955.863963</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card" style="font-size:0.82rem;">
+                <h3>Congestion Control &amp; Oblivious Routing</h3>
+                <ul style="font-size:0.8rem;gap:0.35rem;">
+                  <li><strong>Valiant (1982)</strong> [<code>valiant1982scheme</code>]: <em>A Scheme for Fast Parallel Communication.</em> SIAM J. Comput. 11(2): 350&ndash;361. <a href="https://doi.org/10.1137/0211027" target="_blank" rel="noopener">doi:10.1137/0211027</a></li>
+                  <li><strong>Kelly, Maulloo &amp; Tan (1998)</strong> [<code>kelly1998rate</code>]: <em>Rate Control for Communication Networks: Shadow Prices, Proportional Fairness and Stability.</em> J. Oper. Res. Soc. 49(3): 237&ndash;252. <a href="https://doi.org/10.1057/palgrave.jors.2600523" target="_blank" rel="noopener">doi:10.1057/palgrave.jors.2600523</a></li>
+                  <li><strong>Fakcharoenphol, Rao &amp; Talwar (2004)</strong> [<code>fakcharoenphol2004tight</code>]: <em>A Tight Bound on Approximating Arbitrary Metrics by Tree Metrics.</em> JCSS 69(3): 485&ndash;497. <a href="https://doi.org/10.1016/j.jcss.2004.04.011" target="_blank" rel="noopener">doi:10.1016/j.jcss.2004.04.011</a></li>
+                  <li><strong>R&auml;cke (2008)</strong> [<code>racke2008optimal</code>]: <em>Optimal Hierarchical Decompositions for Congestion Minimization in Networks.</em> STOC: 255&ndash;264. <a href="https://doi.org/10.1145/1374376.1374418" target="_blank" rel="noopener">doi:10.1145/1374376.1374418</a></li>
+                  <li><strong>Cardwell, Cheng, Gunn, Yeganeh &amp; Jacobson (2016)</strong> [<code>cardwell2016bbr</code>]: <em>BBR: Congestion-Based Congestion Control.</em> ACM Queue 14(5): 20&ndash;53. <a href="https://doi.org/10.1145/3012426.3022184" target="_blank" rel="noopener">doi:10.1145/3012426.3022184</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            All eight primary references are verified with active DOIs in data/references.json and docs/bibliography.md.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: FRONTIER RESEARCH CHALLENGES -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Level 5 &amp; Level 6 &middot; Frontier Research Challenges</span>
+              <h2>Open Networking Frontiers &amp; Multiverse Connections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Game-theoretic coexistence of heterogeneous congestion controllers and sub-RTT AI fabric routing</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 5 &amp; Level 6 Open Research Challenges</span></div>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Frontier 1 &mdash; Heterogeneous Congestion-Control Equilibria (BBR vs. CUBIC/DCTCP):</strong> When delay/model-based flows (BBRv1/v3) share bottleneck queues with loss-based (CUBIC) or ECN-based flows under heterogeneous RTTs, the combined dynamical system ceases to have a symmetric Kelly Lyapunov function. Characterizing global stability and Nash/Wardrop fairness guarantees across shallow and deep buffers remains a flagship SIGCOMM/NSDI research frontier.</li>
+                  <li><strong>Frontier 2 &mdash; Nearly-Linear <span class="math">O(m<sup>1+o(1)</sup>)</span> Dynamic Oblivious Routing &amp; AI Collective Scheduling:</strong> Coupling Chen et al. (2022) almost-linear <span class="math">&#x2113;<sub>1</sub></span>-IPM flow solvers with hardware-offloaded oblivious packet spraying for ultra-low-latency GPU AllReduce collectives.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace Deliverables &amp; Study Path</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Sub-Branch 1:</strong> <code>03-beyond-tda/branches/22-computer-networks-and-routing-algebras/03-networks-01-routing-algebras-and-bgp-stability/README.md</code></li>
+                  <li><strong>Sub-Branch 2:</strong> <code>03-beyond-tda/branches/22-computer-networks-and-routing-algebras/03-networks-02-kelly-num-and-bbr-congestion-control/README.md</code></li>
+                  <li><strong>Sub-Branch 3:</strong> <code>03-beyond-tda/branches/22-computer-networks-and-routing-algebras/03-networks-03-oblivious-routing-and-datacenter-fabrics/README.md</code></li>
+                  <li><strong>Python Module:</strong> <code>03-beyond-tda/branches/22-computer-networks-and-routing-algebras/networks_and_routing.py</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Cross-Branch Multiverse Links</h3>
+                <ul style="font-size:0.84rem;">
+                  <li><strong>Applies From:</strong> Stage 02 (<code>02-embeddings</code> FRT Tree Embeddings) &amp; Core TDA (<code>01-flows</code>).</li>
+                  <li><strong>Interacts With:</strong> Branch 02 (<code>03-agt-03</code> Price of Anarchy) &amp; Branch 03 (<code>03-distrib</code>).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This concludes Branch 22. Run networks_and_routing.py to inspect the Sobrinho algebra counterexamples, BGP Dispute Wheel simulations, Kelly NUM convergence trajectories, and Racke FRT oblivious routing trees.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

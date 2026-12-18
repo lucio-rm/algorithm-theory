@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 09: Randomized Algorithms — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 09</span>
+        <span class="deck-title-bar">09 · Randomized Algorithms: Probability, Fingerprinting &amp; Derandomization</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Randomized Algorithms</h1>
+          <p class="lecture-subtitle">
+            Harnessing randomness to shatter deterministic complexity barriers: Las Vegas vs. Monte Carlo, Karger's contraction, concentration of measure, Freivalds fingerprinting, and derandomization.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How does access to independent random bits allow algorithms to solve problems faster, simpler, and with provable concentration around the optimum?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Fundamental Tool</h4>
+              <p>Linearity of Expectation, Markov, Chebyshev, Chernoff-Hoeffding Bounds</p>
+            </div>
+            <div class="meta-card">
+              <h4>Key Algorithms</h4>
+              <p>Karger &amp; Karger-Stein Min-Cut, Freivalds <span class="math">O(n<sup>2</sup>)</span> Verification, Max-Cut Derandomization</p>
+            </div>
+            <div class="meta-card">
+              <h4>Navigation &amp; Controls</h4>
+              <p>[←/→/Space] Step · [O] Overview Grid · [N] Speaker Notes · [T] Dark/Light Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 09: Randomized Algorithms. In deterministic algorithm design, we often fight adversarial worst-case inputs. By supplying our algorithm with an internal source of randomness, we strip the adversary of knowledge, converting worst-case inputs into benign average-case behavior.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: THE POWER OF RANDOMNESS IN COMPUTATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Foundational Paradigm</span>
+              <h2>The Power of Randomness: Breaking Adversarial Symmetry</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Random choices are made internally by the algorithm, not assumed about the input</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Randomized vs. Average-Case Analysis</span></div>
+                <p><strong>Crucial Distinction:</strong></p>
+                <ul class="clean-list">
+                  <li class="fragment"><strong>Average-Case Analysis:</strong> The algorithm is deterministic, but the input is assumed to follow a prior probability distribution (e.g., uniformly random permutations). Vulnerable to biased real-world data!</li>
+                  <li class="fragment"><strong>Randomized Algorithm:</strong> The input is fixed and arbitrary (chosen by a malicious adversary). The algorithm generates internal random coin flips. Guarantees hold for <strong>every input</strong>!</li>
+                </ul>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Three Core Advantages</span></div>
+                <ol class="clean-list">
+                  <li class="fragment"><strong>Speed:</strong> Bypasses deterministic lower bounds (e.g., Freivalds matrix check in <span class="math">O(n<sup>2</sup>)</span> vs <span class="math">O(n<sup>2.37</sup>)</span>).</li>
+                  <li class="fragment"><strong>Simplicity:</strong> Often eliminates thousands of lines of balanced tree or topological code (e.g., Treaps vs Red-Black Trees).</li>
+                  <li class="fragment"><strong>Symmetry Breaking:</strong> Essential in distributed consensus, leader election, and hashing.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>The Probabilistic Engine</span></div>
+                <p>Let <span class="math">Ω</span> be the sample space of random coin toss strings <span class="math">r ∈ {0, 1}<sup>m</sup></span>.</p>
+                <p>For any fixed input <span class="math">x</span>, running time <span class="math">T(x, r)</span> and output <span class="math">A(x, r)</span> are random variables over <span class="math">r</span>.</p>
+                <div class="math-block">
+                  <span class="math">E<sub>r</sub>[T(x, r)] = ∑<sub>r ∈ Ω</sub> T(x, r) · Pr[r]</span>
+                </div>
+                <p>The guarantee holds for the worst possible input: <span class="math">max<sub>x</sub> E<sub>r</sub>[T(x, r)]</span>.</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>Common Pitfall</span></div>
+                <p>Never confuse "expected running time is <span class="math">O(n)</span>" with "running time is <span class="math">O(n)</span> on average across inputs". The expectation is taken strictly over the random coin flips of the algorithm!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize the difference between average-case input distribution (which assumes reality is random) and randomized algorithms (which inject randomness into the code). Even if the adversary knows our source code and crafts the worst input, they cannot predict our runtime coin flips!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: LAS VEGAS VS MONTE CARLO TAXONOMY
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Taxonomy &amp; Complexity</span>
+              <h2>Las Vegas vs. Monte Carlo: Formal Taxonomy</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Las Vegas guarantees correctness; Monte Carlo guarantees deterministic execution time</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Las Vegas Algorithm</th>
+                    <th>Monte Carlo Algorithm</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Output Correctness</strong></td>
+                    <td class="cell-optimal"><strong>Always 100% Correct</strong> (never lies)</td>
+                    <td>Correct with probability <span class="math">1 - ε</span> (can make errors)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Running Time</strong></td>
+                    <td><strong>Random variable</strong> (bounded expected time)</td>
+                    <td class="cell-optimal"><strong>Strictly Deterministic</strong> / bounded time limit</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Error Profile</strong></td>
+                    <td>Zero error (or returns failure status: "I don't know")</td>
+                    <td>1-sided (false positive/negative) or 2-sided error</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Canonical Examples</strong></td>
+                    <td>Randomized QuickSort, Treaps, Hash Table lookups</td>
+                    <td>Karger Min-Cut, Miller-Rabin Primality, Freivalds</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Complexity Class</strong></td>
+                    <td><strong>ZPP</strong> (Zero-error Probabilistic Poly-time)</td>
+                    <td><strong>RP</strong> (1-sided) / <strong>BPP</strong> (Bounded-error 2-sided)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Converting Las Vegas to Monte Carlo</span></div>
+                <p>Run the Las Vegas algorithm. If it doesn't terminate after <span class="math">k · E[T]</span> steps, abort and output failure! By Markov's Inequality, error probability is at most <span class="math">1/k</span>.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Amplification of Monte Carlo</span></div>
+                <p>If an algorithm has 1-sided error <span class="math">ε = 1/2</span>, running it independently <span class="math">k</span> times drops failure probability exponentially to <span class="math">ε<sup>k</sup> = (1/2)<sup>k</sup></span>!</p>
+                <p>For <span class="math">k = 100</span>, error is <span class="math">2<sup>-100</sup> ≈ 10<sup>-30</sup></span> (smaller than the chance of a cosmic ray flipping a CPU bit!).</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Mnemonic: Las Vegas is a casino where the house never cheats (output is always correct), but you might stay there all night (runtime is random). Monte Carlo has a fixed closing time (deterministic runtime), but there is a chance you lose your bet (small probability of error).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: KARGER'S MIN-CUT: EDGE CONTRACTION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Case Study 1</span>
+              <h2>Karger's Min-Cut: Random Edge Contraction (1993)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Contracting a random edge preserves the minimum cut with remarkably high probability</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Global Minimum Cut Problem</span></div>
+                <p>Given an undirected multigraph <span class="math">G = (V, E)</span>, partition <span class="math">V</span> into <span class="math">(A, B)</span> with <span class="math">A, B ≠ ∅</span> to minimize the number of crossing edges <span class="math">k = μ(G)</span>.</p>
+                <p><em>Notice:</em> This is <strong>global</strong> min-cut (no fixed source <span class="math">s</span> or sink <span class="math">t</span>). Deterministic flow requires <span class="math">n - 1</span> max-flow calls!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>The Contraction Operator <span class="math">G / e</span></span></div>
+                <p>For edge <span class="math">e = (u, v)</span>, merge <span class="math">u</span> and <span class="math">v</span> into a single supernode:</p>
+                <ul class="clean-list">
+                  <li>Remove self-loops created by <span class="math">e</span> and parallel edges between <span class="math">u</span> and <span class="math">v</span>.</li>
+                  <li>Retain all edges to other vertices (creating parallel edges).</li>
+                  <li>Number of vertices decreases by exactly 1: <span class="math">|V'| = |V| - 1</span>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Key Lemma: Cut Preservation</span></div>
+                <p>Any cut in <span class="math">G / e</span> corresponds to a valid cut in <span class="math">G</span> with the <em>exact same capacity</em>.</p>
+                <p>Furthermore, if edge <span class="math">e</span> does <strong>not</strong> cross a minimum cut <span class="math">C</span>, then <span class="math">C</span> survives in <span class="math">G / e</span> intact!</p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>Lower Bound on Edge Count</span></div>
+                <p>Let <span class="math">k = |C|</span> be the size of the minimum cut. Every vertex <span class="math">v</span> must have degree <span class="math">deg(v) ≥ k</span> (otherwise isolating <span class="math">v</span> would give a smaller cut!).</p>
+                <div class="math-block">
+                  <span class="math">2|E| = ∑<sub>v ∈ V</sub> deg(v) ≥ n · k ⇒ |E| ≥ (nk / 2)</span>
+                </div>
+                <p>A graph with min-cut <span class="math">k</span> must possess at least <span class="math">nk / 2</span> edges!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The lower bound |E| >= n*k / 2 is the mathematical heart of Karger's algorithm: because the total number of edges is large compared to the min-cut size k, picking a random edge hits a min-cut edge with probability at most 2/n!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: PROBABILITY ANALYSIS OF KARGER'S ALGORITHM
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mathematical Rigor</span>
+              <h2>Probability Analysis of Karger's Contraction</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Telescoping product bounds the survival probability to at least <span class="math">C(n, 2)<sup>-1</sup></span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Step-by-Step Probability Derivation</span></div>
+                <p>Fix a specific minimum cut <span class="math">C</span> of size <span class="math">k</span>. Let <span class="math">E<sub>i</sub></span> be the event that the edge contracted at step <span class="math">i</span> is <em>not</em> in <span class="math">C</span>.</p>
+                <p>At step 1 (with <span class="math">n</span> vertices, <span class="math">|E| ≥ nk/2</span>):</p>
+                <div class="math-block">
+                  <span class="math">Pr[≠g E<sub>1</sub>] = (k / |E|) ≤ (k / nk / 2) = (2 / n) ⇒ Pr[E<sub>1</sub>] ≥ 1 - (2 / n) = (n - 2 / n)</span>
+                </div>
+                <p>At step <span class="math">i</span> (with <span class="math">n - i + 1</span> vertices remaining):</p>
+                <div class="math-block">
+                  <span class="math">Pr[E<sub>i</sub> | E<sub>1</sub> ∩ ·s ∩ E<sub>i-1</sub>] ≥ 1 - (2 / n - i + 1) = (n - i - 1 / n - i + 1)</span>
+                </div>
+                <p>The cut <span class="math">C</span> survives all <span class="math">n - 2</span> contractions if none of its edges are picked:</p>
+                <div class="math-block">
+                  <span class="math">Pr[Success] ≥ ∏<sub>i=1</sub><sup>n-2</sup> (n - i - 1 / n - i + 1) = (n-2 / n) · (n-3 / n-1) · (n-4 / n-2) ·s (2 / 4) · (1 / 3)</span>
+                </div>
+                <p>All intermediate terms cancel telescopingly!</p>
+                <div class="math-block">
+                  <span class="math">Pr[Success] ≥ (2 · 1 / n(n - 1)) = (1 / C(n, 2)) = Ω((1 / n<sup>2</sup>)) ∎</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Amplification via Independent Repetition</span></div>
+                <p>While <span class="math">1/C(n, 2)</span> seems small, running Karger's algorithm independently <span class="math">N = C(n, 2) ln(n)</span> times yields:</p>
+                <div class="math-block">
+                  <span class="math">Pr[All Fail] ≤ (1 - (1 / C(n, 2)))<sup>C(n, 2) ln n} ≤ e<sup>-ln n</sup> = (1 / n)</span>
+                </div>
+                <p><strong>Success probability is at least <span class="math">1 - 1/n</span>!</strong></p>
+                <p>Each contraction run takes <span class="math">O(n<sup>2</sup>)</span> time. With <span class="math">O(n<sup>2</sup> log n)</span> repetitions, total runtime is <span class="math">O(n<sup>4</sup> log n)</span>.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Combinatorial Corollary</span></div>
+                <p>Because any specific min-cut survives with probability <span class="math">≥ 1/C(n, 2)</span>, a graph can have <strong>at most <span class="math">C(n, 2)</span> distinct minimum cuts</strong>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the beautiful combinatorial corollary: how many distinct minimum cuts can an n-vertex graph have? At most n*(n-1)/2! Because the events that different cuts survive are disjoint at the final step, their probabilities cannot sum to more than 1.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: INLINE SVG: KARGER EDGE CONTRACTION PROCESS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Contractions</span>
+              <h2>Karger Contraction: Step-by-Step Multigraph Collapse</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Parallel edges accumulate across supernodes; self-loops are erased</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 300" role="img" aria-label="Step-by-step edge contraction in Karger's Min-Cut algorithm">
+                <!-- STEP 1: Original Graph (4 vertices) -->
+                <rect x="15" y="15" width="180" height="270" rx="8" fill="rgba(19, 27, 51, 0.6)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="105" y="38" fill="var(--svg-text)" font-size="11" font-weight="bold" text-anchor="middle">Step 0: G (n = 4)</text>
+
+                <circle cx="55" cy="90" r="14" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="55" y="94" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">1</text>
+
+                <circle cx="155" cy="90" r="14" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="155" y="94" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">2</text>
+
+                <circle cx="55" cy="210" r="14" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="55" y="214" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">3</text>
+
+                <circle cx="155" cy="210" r="14" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="155" y="214" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">4</text>
+
+                <!-- Edges -->
+                <line x1="69" y1="90" x2="141" y2="90" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="105" y="82" fill="var(--accent-amber)" font-size="9" font-weight="bold" text-anchor="middle">pick (1,2)</text>
+
+                <line x1="55" y1="104" x2="55" y2="196" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="155" y1="104" x2="155" y2="196" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="69" y1="210" x2="141" y2="210" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="65" y1="100" x2="145" y2="200" stroke="var(--svg-edge)" stroke-width="1.8" />
+
+                <!-- ARROW 1 -> 2 -->
+                <polygon points="205,150 215,145 215,155" fill="var(--accent-primary)" />
+
+                <!-- STEP 2: Contract (1,2) into {1,2} (3 vertices) -->
+                <rect x="220" y="15" width="180" height="270" rx="8" fill="rgba(19, 27, 51, 0.6)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="310" y="38" fill="var(--svg-text)" font-size="11" font-weight="bold" text-anchor="middle">Step 1: G / (1,2) (n = 3)</text>
+
+                <rect x="280" y="75" width="60" height="28" rx="14" fill="rgba(96, 165, 250, 0.2)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="310" y="93" fill="var(--accent-primary)" font-size="10" font-weight="bold" text-anchor="middle">{1, 2}</text>
+
+                <circle cx="260" cy="210" r="14" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="260" y="214" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">3</text>
+
+                <circle cx="360" cy="210" r="14" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <text x="360" y="214" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">4</text>
+
+                <!-- Parallel Edges from {1,2} to 3 -->
+                <path d="M 295,103 C 280,140 260,165 260,196" fill="none" stroke="var(--svg-edge)" stroke-width="2" />
+                <path d="M 305,103 C 295,140 270,170 264,198" fill="none" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="270" y="145" fill="var(--accent-teal)" font-size="9">2 parallel</text>
+
+                <!-- Edge from {1,2} to 4 -->
+                <line x1="325" y1="103" x2="355" y2="198" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <!-- Edge 3 to 4 -->
+                <line x1="274" y1="210" x2="346" y2="210" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="310" y="225" fill="var(--accent-amber)" font-size="9" font-weight="bold" text-anchor="middle">pick (3,4)</text>
+
+                <!-- ARROW 2 -> 3 -->
+                <polygon points="410,150 420,145 420,155" fill="var(--accent-primary)" />
+
+                <!-- STEP 3: Contract (3,4) into {3,4} (2 vertices, Min-Cut isolated!) -->
+                <rect x="425" y="15" width="180" height="270" rx="8" fill="rgba(19, 27, 51, 0.6)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="515" y="38" fill="var(--svg-text)" font-size="11" font-weight="bold" text-anchor="middle">Step 2: 2 Supernodes</text>
+
+                <rect x="485" y="75" width="60" height="28" rx="14" fill="rgba(96, 165, 250, 0.25)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="515" y="93" fill="var(--accent-primary)" font-size="10" font-weight="bold" text-anchor="middle">{1, 2}</text>
+
+                <rect x="485" y="200" width="60" height="28" rx="14" fill="rgba(52, 211, 153, 0.25)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="515" y="218" fill="var(--accent-emerald)" font-size="10" font-weight="bold" text-anchor="middle">{3, 4}</text>
+
+                <!-- Cut Crossing Arcs (3 parallel edges) -->
+                <line x1="500" y1="103" x2="500" y2="200" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <line x1="515" y1="103" x2="515" y2="200" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <line x1="530" y1="103" x2="530" y2="200" stroke="var(--accent-rose)" stroke-width="2.5" />
+
+                <rect x="465" y="138" width="100" height="22" rx="4" fill="var(--box-counter-bg)" stroke="var(--box-counter-border)" stroke-width="1.5" />
+                <text x="515" y="153" fill="var(--accent-rose)" font-size="9" font-weight="bold" text-anchor="middle">MIN-CUT: SIZE = 3</text>
+              </svg>
+              <div class="diagram-caption">
+                Karger contraction sequence. Left: Original graph. Middle: Supernode <span class="math">{1, 2}</span> inherits parallel edges. Right: Terminating at 2 supernodes isolates the cut <span class="math">({1, 2}, {3, 4})</span> with size 3.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Union-Find Implementation</span></div>
+                <p>Contractions are implemented via Disjoint-Set Union (DSU) in <span class="math">O(E α(V))</span> time, avoiding physical graph re-allocations.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Why Contract to 2 Nodes?</span></div>
+                <p>Once only 2 supernodes remain, <em>all</em> surviving edges cross between them. Counting surviving edges immediately gives the candidate cut size!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Show how the multigraph naturally handles parallel edges. When vertex 1 and vertex 2 merge, both had edges to vertex 3, so {1,2} now has 2 parallel edges to 3. Those parallel edges accurately reflect cut capacities!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: KARGER-STEIN: RECURSIVE FAST CONTRACTION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Masterpiece</span>
+              <h2>Karger-Stein: Recursive Contraction (<span class="math">O(n<sup>2</sup> log<sup>3</sup> n)</span>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Contraction is very safe when <span class="math">n</span> is large, but dangerous near the end</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="insight-box">
+                <div class="box-title"><span>The Core Observation</span></div>
+                <p>Look at the survival probability at step <span class="math">i</span>: <span class="math">1 - 2/(n - i + 1)</span>.</p>
+                <ul class="clean-list">
+                  <li class="fragment">When <span class="math">n = 1000</span>, probability of avoiding min-cut is <span class="math">99.8\%</span> (super safe!).</li>
+                  <li class="fragment">When <span class="math">n = 4</span>, probability is only <span class="math">50\%</span> (coin flip!).</li>
+                  <li class="fragment">When <span class="math">n = 3</span>, probability is only <span class="math">33.3\%</span> (disaster!).</li>
+                </ul>
+                <p><strong>Idea:</strong> Contract down to <span class="math">⌈ n / √(2) ⌉</span> (where survival is <span class="math">≥ 1/2</span>), then <strong>branch into two independent trials</strong>!</p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>Karger-Stein Algorithm Outline (1996)</span></div>
+                <ol class="clean-list">
+                  <li>If <span class="math">n ≤ 6</span>, find min-cut by brute force.</li>
+                  <li>Contract <span class="math">G</span> to <span class="math">n<sub>1</sub> = ⌈ 1 + n / √(2) ⌉</span> vertices twice independently, producing <span class="math">G<sub>1</sub></span> and <span class="math">G<sub>2</sub></span>.</li>
+                  <li>Recurse: <span class="math">C<sub>1</sub> = FastCut(G<sub>1</sub>)</span>, <span class="math">C<sub>2</sub> = FastCut(G<sub>2</sub>)</span>.</li>
+                  <li>Return <span class="math">min(|C<sub>1</sub>|, |C<sub>2</sub>|)</span>.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Time Complexity &amp; Success Probability</span></div>
+                <p><strong>Work Recurrence:</strong> Contracting to <span class="math">n/√(2)</span> takes <span class="math">O(n<sup>2</sup>)</span> time:</p>
+                <div class="math-block">
+                  <span class="math">T(n) = 2 · T((n / √(2))) + O(n<sup>2</sup>) ⇒ T(n) = O(n<sup>2</sup> log n)</span>
+                </div>
+                <p><strong>Success Probability Recurrence:</strong></p>
+                <div class="math-block">
+                  <span class="math">P(n) = 1 - (1 - (1 / 2) P((n / √(2))))<sup>2</sup> ⇒ P(n) = Ω((1 / log n))</span>
+                </div>
+                <p>Success probability is <span class="math">Ω(1 / log n)</span> instead of <span class="math">Ω(1 / n<sup>2</sup>)</span>!</p>
+                <p>Repeating <span class="math">O(log<sup>2</sup> n)</span> times brings error to <span class="math">≤ 1/n</span> in total time:</p>
+                <div class="math-block">
+                  <span class="math">O(n<sup>2</sup> log n) × O(log<sup>2</sup> n) = O(n<sup>2</sup> log<sup>3</sup> n) ∎</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Contrast the complexity: basic Karger took O(n<sup>4</sup> log n). Karger-Stein drops this to O(n<sup>2</sup> log<sup>3</sup> n), which is nearly quadratic! It does this by recognizing that the early contractions are safe, while late contractions need branching.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: LINEARITY OF EXPECTATION & MAX-CUT
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Probabilistic Tools 1</span>
+              <h2>Linearity of Expectation &amp; The Probabilistic Method</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Expectations add linearly even when variables are completely dependent</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Linearity of Expectation</span></div>
+                <p>For <strong>any</strong> random variables <span class="math">X<sub>1</sub>, X<sub>2</sub>, …, X<sub>m</sub></span> (independent or dependent!):</p>
+                <div class="math-block">
+                  <span class="math">E[∑<sub>i=1</sub><sup>m</sup> X<sub>i</sub>] = ∑<sub>i=1</sub><sup>m</sup> E[X<sub>i</sub>]</span>
+                </div>
+                <p>This is the most potent elementary theorem in probabilistic combinatorics.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>The Probabilistic Method (Erdős, 1947)</span></div>
+                <p>If <span class="math">E[X] = μ</span>, then there must exist at least one outcome <span class="math">ω</span> with <span class="math">X(ω) ≥ μ</span>, and at least one with <span class="math">X(ω) ≤ μ</span>.</p>
+                <p>Proving that a random structure has high expected quality proves that an optimal structure <strong>exists</strong>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Application: Maximum Cut 0.5-Approximation</span></div>
+                <p>Given graph <span class="math">G = (V, E)</span>, find partition <span class="math">(A, B)</span> maximizing cut edges.</p>
+                <p><strong>Simple Randomized Rule:</strong> For each vertex <span class="math">v ∈ V</span>, flip a fair coin: put <span class="math">v ∈ A</span> with prob <span class="math">1/2</span>, else <span class="math">v ∈ B</span>.</p>
+                <p>For each edge <span class="math">e = (u, v) ∈ E</span>, define indicator <span class="math">X<sub>e</sub> = 1</span> if <span class="math">e</span> crosses the cut, 0 otherwise:</p>
+                <div class="math-block">
+                  <span class="math">Pr[X<sub>e</sub> = 1] = Pr[u ∈ A, v ∈ B] + Pr[u ∈ B, v ∈ A] = (1 / 4) + (1 / 4) = (1 / 2)</span>
+                </div>
+                <p>By Linearity of Expectation:</p>
+                <div class="math-block">
+                  <span class="math">E[|Cut|] = ∑<sub>e ∈ E</sub> E[X<sub>e</sub>] = ∑<sub>e ∈ E</sub> (1 / 2) = (|E| / 2)</span>
+                </div>
+                <p>Since <span class="math">OPT ≤ |E|</span>, this trivial coin-flipping achieves an expected <strong>0.5-approximation</strong> in <span class="math">O(V)</span> time! <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that the indicator variables X_e are NOT independent (two edges sharing a vertex are correlated). But Linearity of Expectation doesn't care! It holds unconditionally, allowing an instant proof that every graph has a cut containing at least half its edges.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: TAIL BOUNDS & CONCENTRATION: MARKOV TO CHERNOFF
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Probabilistic Tools 2</span>
+              <h2>Concentration of Measure: Markov, Chebyshev &amp; Chernoff</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Independent random variables concentrate exponentially around their expectation</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Inequality</th>
+                    <th>Required Information</th>
+                    <th>Decay Rate</th>
+                    <th>Formal Statement</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Markov's Inequality</strong></td>
+                    <td>Non-negative <span class="math">X ≥ 0</span>, First Moment <span class="math">E[X]</span></td>
+                    <td>Linear <span class="math">1/a</span></td>
+                    <td><span class="math">Pr[X ≥ a] ≤ (E[X] / a)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Chebyshev's Inequality</strong></td>
+                    <td>Second Moment: Mean <span class="math">μ</span>, Variance <span class="math">σ<sup>2</sup></span></td>
+                    <td>Quadratic <span class="math">1/k<sup>2</sup></span></td>
+                    <td><span class="math">Pr[|X - μ| ≥ kσ] ≤ (1 / k<sup>2</sup>)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Chernoff-Hoeffding</strong></td>
+                    <td>Sum of independent bounded variables <span class="math">X = ∑ X<sub>i</sub></span></td>
+                    <td class="cell-optimal"><strong>Exponential</strong> <span class="math">e<sup>-Ω(δ<sup>2</sup> μ)</sup></span></td>
+                    <td><span class="math">Pr[X ≥ (1+δ)μ] ≤ ((e^δ / (1+δ)<sup>1+δ</sup>))^μ ≤ e<sup>-(δ<sup>2</sup> μ / 3)}</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Chernoff Lower Tail Bound</span></div>
+                <p>For independent <span class="math">X<sub>i</sub> ∈ [0, 1]</span> with <span class="math">μ = E[X]</span> and <span class="math">0 < δ < 1</span>:</p>
+                <div class="math-block">
+                  <span class="math">Pr[X ≤ (1 - δ)μ] ≤ e<sup>-(δ<sup>2</sup> μ / 2)}</span>
+                </div>
+                <p>Fluctuations beyond <span class="math">O(√(μ log n))</span> have probability vanishing as <span class="math">1/n<sup>c</sup></span>!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>High Probability Guarantee</span></div>
+                <p>An algorithm succeeds <strong>with high probability (w.h.p.)</strong> if failure probability is <span class="math">≤ 1/n<sup>c</sup></span> for any constant <span class="math">c ≥ 1</span>. Applying union bounds over <span class="math">n</span> events keeps total failure below <span class="math">1/n<sup>c-1</sup></span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the progression: Markov uses only the mean and gives weak 1/a decay. Chebyshev uses variance and gives 1/k<sup>2</sup>. Chernoff applies Markov to the moment-generating function E[e^(tX)], extracting all higher moments and giving exponential Gaussian-like decay!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: FREIVALDS' ALGORITHM: MATRIX VERIFICATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Case Study 2</span>
+              <h2>Freivalds' Algorithm: Matrix Verification (<span class="math">O(n<sup>2</sup>)</span>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify <span class="math">AB = C</span> in <span class="math">O(n<sup>2</sup>)</span> without computing matrix multiplication</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>The Verification Problem</span></div>
+                <p>Given three <span class="math">n × n</span> matrices <span class="math">A, B, C</span>, verify whether <span class="math">AB = C</span>.</p>
+                <p><strong>Deterministic Bottleneck:</strong> Computing <span class="math">AB</span> explicitly costs <span class="math">O(n<sup>3</sup>)</span> (naive) or <span class="math">O(n<sup>2.371</sup>)</span> (Strassen / Alman-Williams).</p>
+                <p><strong>Rūsiņš Freivalds' Insight (1977):</strong> Pick random column vector <span class="math">r ∈ {0, 1}<sup>n</sup></span>. Check if:</p>
+                <div class="math-block">
+                  <span class="math">A(Br) = (?) Cr</span>
+                </div>
+                <p>Using associativity, <span class="math">Br</span> takes <span class="math">O(n<sup>2</sup>)</span>, then <span class="math">A(Br)</span> takes <span class="math">O(n<sup>2</sup>)</span>. Total runtime is strictly <span class="math">O(n<sup>2</sup>)</span>!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Error Profile</span></div>
+                <p>If <span class="math">AB = C</span>, <span class="math">A(Br) = Cr</span> holds <strong>always</strong> (zero false negatives). If <span class="math">AB ≠ C</span>, failure probability is <span class="math">≤ 1/2</span>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Proof of Bounded Error (<span class="math">Pr[Error] ≤ 1/2</span>)</span></div>
+                <p>Let <span class="math">D = AB - C ≠ 0</span>. There is at least one non-zero entry <span class="math">D<sub>i, j</sub> ≠ 0</span>.</p>
+                <p>For the algorithm to fail, vector <span class="math">Dr = 0</span>, so its <span class="math">i</span>-th row must equal 0:</p>
+                <div class="math-block">
+                  <span class="math">∑<sub>k=1</sub><sup>n</sup> D<sub>i, k</sub> r<sub>k</sub> = 0 ⇒ D<sub>i, j</sub> r<sub>j</sub> = -∑<sub>k ≠ j</sub> D<sub>i, k</sub> r<sub>k</sub></span>
+                </div>
+                <p>By the Principle of Deferred Decisions: fix all <span class="math">r<sub>k</sub></span> for <span class="math">k ≠ j</span>. The right hand side evaluates to a fixed scalar <span class="math">S</span>.</p>
+                <p>Since <span class="math">D<sub>i, j</sub> ≠ 0</span>, there is <strong>at most one value</strong> of <span class="math">r<sub>j</sub> ∈ {0, 1}</span> that can satisfy <span class="math">D<sub>i, j</sub> r<sub>j</sub> = S</span>!</p>
+                <p>Since <span class="math">r<sub>j</sub></span> was chosen uniformly from <span class="math">{0, 1}</span>, <span class="math">Pr[D<sub>i, j</sub> r<sub>j</sub> = S] ≤ 1/2</span>.</p>
+                <p>Repeating <span class="math">k</span> times with independent vectors yields error <span class="math">≤ 2<sup>-k</sup></span>! <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Freivalds' algorithm is the foundational archetype of randomized fingerprinting. Notice how the Principle of Deferred Decisions makes the proof trivial: freeze all coin flips except one. That single coin flip has at most a 50% chance of hitting the exact cancellation value.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: INLINE SVG: FREIVALDS & CHERNOFF CONCENTRATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Probability</span>
+              <h2>Freivalds Vector Chaining &amp; Chernoff Tail Decay</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Associative vector multiplication drops dimension; Chernoff bounds thin the tails</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 620 300" role="img" aria-label="Freivalds Matrix Chaining and Chernoff Tail Concentration Curve">
+                <!-- PANEL LEFT: Freivalds Chaining -->
+                <rect x="15" y="15" width="280" height="270" rx="8" fill="rgba(19, 27, 51, 0.6)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="155" y="38" fill="var(--svg-text)" font-size="11" font-weight="bold" text-anchor="middle">Freivalds Associative Trick</text>
+
+                <!-- Wrong: (AB)r -->
+                <rect x="30" y="60" width="70" height="50" rx="4" fill="rgba(251, 113, 133, 0.15)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                <text x="65" y="85" fill="var(--accent-rose)" font-size="10" font-weight="bold" text-anchor="middle">(A × B)</text>
+                <text x="65" y="100" fill="var(--text-muted)" font-size="8" text-anchor="middle">O(n²·³⁷)</text>
+
+                <text x="115" y="88" fill="var(--text-muted)" font-size="12">×</text>
+
+                <rect x="130" y="60" width="20" height="50" rx="3" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <text x="140" y="88" fill="var(--svg-text)" font-size="10" font-weight="bold" text-anchor="middle">r</text>
+
+                <text x="180" y="88" fill="var(--accent-rose)" font-size="11" font-weight="bold">SLOW [X]</text>
+
+                <!-- Correct: A(Br) -->
+                <line x1="30" y1="130" x2="280" y2="130" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="3,3" />
+
+                <rect x="35" y="150" width="55" height="55" rx="4" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                <text x="62" y="182" fill="var(--accent-primary)" font-size="11" font-weight="bold" text-anchor="middle">A</text>
+
+                <text x="100" y="180" fill="var(--text-muted)" font-size="12">×</text>
+
+                <!-- Br result vector -->
+                <rect x="115" y="150" width="20" height="55" rx="3" fill="rgba(52, 211, 153, 0.2)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="125" y="182" fill="var(--accent-emerald)" font-size="9" font-weight="bold" text-anchor="middle">Br</text>
+
+                <text x="155" y="180" fill="var(--text-muted)" font-size="12">=</text>
+
+                <!-- Final vector -->
+                <rect x="175" y="150" width="20" height="55" rx="3" fill="rgba(52, 211, 153, 0.3)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="185" y="182" fill="var(--accent-emerald)" font-size="9" font-weight="bold" text-anchor="middle">v</text>
+
+                <rect x="35" y="230" width="240" height="32" rx="5" fill="rgba(52, 211, 153, 0.15)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                <text x="155" y="250" fill="var(--accent-emerald)" font-size="10" font-weight="bold" text-anchor="middle">Two Matrix-Vector Mults: O(n²)</text>
+
+                <!-- PANEL RIGHT: Chernoff Gaussian Tail -->
+                <rect x="315" y="15" width="290" height="270" rx="8" fill="rgba(19, 27, 51, 0.6)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="460" y="38" fill="var(--svg-text)" font-size="11" font-weight="bold" text-anchor="middle">Chernoff Exponential Tail Bounds</text>
+
+                <!-- Axes -->
+                <line x1="335" y1="230" x2="585" y2="230" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="460" y1="235" x2="460" y2="60" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <text x="460" y="248" fill="var(--accent-amber)" font-size="10" font-weight="bold" text-anchor="middle">μ = E[X]</text>
+
+                <!-- Bell Curve path -->
+                <path d="M 345,228 Q 420,225 440,140 Q 460,70 460,70 Q 460,70 480,140 Q 500,225 575,228" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" />
+
+                <!-- Shaded tail (right tail) -->
+                <path d="M 515,200 Q 535,225 575,228 L 515,228 Z" fill="rgba(251, 113, 133, 0.35)" />
+                <line x1="515" y1="230" x2="515" y2="195" stroke="var(--accent-rose)" stroke-width="1.5" stroke-dasharray="3,3" />
+                <text x="525" y="185" fill="var(--accent-rose)" font-size="9" font-weight="bold">(1+δ)μ</text>
+
+                <text x="545" y="215" fill="var(--accent-rose)" font-size="8">e^(-δ²μ/3)</text>
+
+                <rect x="335" y="75" width="105" height="42" rx="4" fill="rgba(96, 165, 250, 0.12)" stroke="var(--accent-primary)" stroke-width="1" />
+                <text x="387" y="93" fill="var(--accent-primary)" font-size="9" font-weight="bold" text-anchor="middle">Chebyshev: 1/k²</text>
+                <text x="387" y="108" fill="var(--accent-emerald)" font-size="9" font-weight="bold" text-anchor="middle">Chernoff: e^(-c k²)</text>
+              </svg>
+              <div class="diagram-caption">
+                Left: Freivalds replaces matrix-matrix multiplication with chained matrix-vector products. Right: Chernoff bounds prove exponential tail suppression compared to polynomial Chebyshev bounds.
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Why Associativity Wins</span></div>
+                <p><span class="math">(AB)r = A(Br)</span>. Standard multiplication is non-commutative but strictly associative. Parentheses placement saves <span class="math">O(n<sup>2.37</sup>)</span> compute!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>Cosmic-Ray Safe Reliability</span></div>
+                <p>With <span class="math">k = 40</span> independent trials, error probability is <span class="math">2<sup>-40</sup> ≈ 9 × 10<sup>-13</sup></span>, far below hardware DRAM bit-flip rates.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare the visual distinction on the right: Chebyshev's polynomial tail allows heavy rare events, whereas Chernoff's exponential tail crushes deviations beyond a few standard deviations into near-impossibility.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: METHOD OF CONDITIONAL EXPECTATIONS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Derandomization</span>
+              <h2>The Method of Conditional Expectations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Convert randomized algorithms into deterministic guarantees by walking the expectation tree</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Derandomization Principle</span></div>
+                <p>Let randomized algorithm make coin flips <span class="math">X<sub>1</sub>, X<sub>2</sub>, …, X<sub>n</sub> ∈ {0, 1}</span> with objective <span class="math">W(X)</span> and expected value <span class="math">E[W] ≥ α · OPT</span>.</p>
+                <p>By the law of total expectation:</p>
+                <div class="math-block">
+                  <span class="math">E[W | x<sub>1</sub>, …, x<sub>k</sub>] = (1 / 2) E[W | x<sub>1</sub>, …, x<sub>k</sub>, 0] + (1 / 2) E[W | x<sub>1</sub>, …, x<sub>k</sub>, 1]</span>
+                </div>
+                <p>At least one of the two choices must be <span class="math">≥ E[W | x<sub>1</sub>, …, x<sub>k</sub>]</span>!</p>
+                <p><strong>Deterministic Rule:</strong> Pick <span class="math">x<sub>k+1</sub> ∈ {0, 1}</span> that maximizes the conditional expectation!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>Non-Decreasing Invariant</span></div>
+                <div class="math-block">
+                  <span class="math">E[W] ≤ E[W | x<sub>1</sub>] ≤ E[W | x<sub>1</sub>, x<sub>2</sub>] ≤ ·s ≤ W(x<sub>1</sub>, …, x<sub>n</sub>)</span>
+                </div>
+                <p>The resulting deterministic solution is guaranteed to achieve <span class="math">W(x) ≥ E[W]</span>!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Derandomizing Max-Cut to Greedy in <span class="math">O(V + E)</span></span></div>
+                <p>Let's derandomize the 0.5-approximation for Max-Cut!</p>
+                <p>When deciding vertex <span class="math">v<sub>k+1</sub></span>:</p>
+                <ul class="clean-list">
+                  <li>Edges among already assigned vertices are fixed.</li>
+                  <li>Edges between <span class="math">v<sub>k+1</sub></span> and unassigned vertices contribute <span class="math">1/2</span> regardless of choice!</li>
+                  <li>Edges to assigned vertices in <span class="math">A</span> cross if <span class="math">v<sub>k+1</sub> ∈ B</span>.</li>
+                  <li>Edges to assigned vertices in <span class="math">B</span> cross if <span class="math">v<sub>k+1</sub> ∈ A</span>.</li>
+                </ul>
+                <p><strong>Greedy Selection:</strong> Place <span class="math">v<sub>k+1</sub></span> in whichever set has <em>fewer</em> neighbors! This maximizes cut edges to already placed vertices.</p>
+                <p>This yields the classical greedy Max-Cut algorithm, with a deterministic guarantee: <span class="math">|Cut| ≥ |E| / 2</span>! <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This slide closes the intellectual loop: we used randomness to discover the algorithm and prove that a good cut exists; then we used conditional expectations to eliminate the random coins entirely, discovering a deterministic linear-time greedy algorithm!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON REFERENCE IMPLEMENTATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Karger Min-Cut &amp; Freivalds Verifier in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Compact implementations of random contraction and matrix fingerprinting</span>
+          </div>
+          <div class="slide-body stack">
+            <pre class="code-block"><code><span class="kw">import</span> random
+
+<span class="kw">def</span> <span class="fn">karger_min_cut_single</span>(num_nodes, edge_list):
+    <span class="cm"># Union-Find data structure for contracting vertices</span>
+    parent = list(range(num_nodes))
+    <span class="kw">def</span> <span class="fn">find</span>(i):
+        <span class="kw">if</span> parent[i] == i: <span class="kw">return</span> i
+        parent[i] = find(parent[i])
+        <span class="kw">return</span> parent[i]
+
+    edges = list(edge_list)
+    random.shuffle(edges)
+    vertices_remaining = num_nodes
+
+    <span class="kw">for</span> u, v <span class="kw">in</span> edges:
+        root_u, root_v = find(u), find(v)
+        <span class="kw">if</span> root_u != root_v:
+            parent[root_u] = root_v
+            vertices_remaining -= <span class="num">1</span>
+            <span class="kw">if</span> vertices_remaining == <span class="num">2</span>: <span class="kw">break</span>
+
+    <span class="cm"># Count surviving edges crossing between the 2 supernodes</span>
+    cut_size = sum(<span class="num">1</span> <span class="kw">for</span> u, v <span class="kw">in</span> edge_list <span class="kw">if</span> find(u) != find(v))
+    <span class="kw">return</span> cut_size
+
+<span class="kw">def</span> <span class="fn">freivalds_verify</span>(A, B, C, trials=<span class="num">20</span>):
+    <span class="cm"># Verifies if AB == C in O(k * n^2) time with error &lt;= 2^(-trials)</span>
+    n = len(A)
+    <span class="kw">for</span> _ <span class="kw">in</span> range(trials):
+        r = [random.randint(<span class="num">0</span>, <span class="num">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
+        <span class="cm"># Compute Br</span>
+        Br = [sum(B[i][j] * r[j] <span class="kw">for</span> j <span class="kw">in</span> range(n)) <span class="kw">for</span> i <span class="kw">in</span> range(n)]
+        <span class="cm"># Compute A(Br)</span>
+        ABr = [sum(A[i][j] * Br[j] <span class="kw">for</span> j <span class="kw">in</span> range(n)) <span class="kw">for</span> i <span class="kw">in</span> range(n)]
+        <span class="cm"># Compute Cr</span>
+        Cr = [sum(C[i][j] * r[j] <span class="kw">for</span> j <span class="kw">in</span> range(n)) <span class="kw">for</span> i <span class="kw">in</span> range(n)]
+
+        <span class="kw">if</span> ABr != Cr:
+            <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># Definite witness that AB != C</span>
+    <span class="kw">return</span> <span class="kw">True</span>  <span class="cm"># Correct with probability >= 1 - 2^(-trials)</span>
+</code></pre>
+            <div class="insight-box">
+              <div class="box-title"><span>Verification Note</span></div>
+              <p>For <code>trials = 20</code>, the probability of Freivalds incorrectly declaring <span class="math">AB = C</span> when <span class="math">AB ≠ C</span> is <span class="math">≤ 2<sup>-20</sup> ≈ 9.5 × 10<sup>-7</sup></span>, computed in milliseconds.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through both functions: in Karger, notice how shuffle + linear scan contracts edges until exactly 2 supernodes remain. In Freivalds, observe the nested list comprehensions: each is a simple dot product taking O(n), repeated n times for O(n<sup>2</sup>).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Randomized Algorithms</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your mastery of Monte Carlo amplification, contraction bounds, and Freivalds</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> A Monte Carlo decision algorithm has 1-sided error: when the answer is NO, it always outputs NO; when the answer is YES, it outputs YES with probability <span class="math">0.4</span>. How many independent runs are required to ensure the probability of an incorrect answer is <span class="math">≤ 0.01</span> (1%)?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="With 3 runs, error probability is 0.6³ = 0.216 (21.6%), which is much higher than 1%.">
+                  <strong>A.</strong> <span class="math">3</span> runs.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="With 5 runs, error probability is 0.6⁵ = 0.0777 (7.77%), still above 1%.">
+                  <strong>B.</strong> <span class="math">5</span> runs.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Error per run is 1 - 0.4 = 0.6. For k runs, failure probability is 0.6ᵏ. 0.6⁹ ≈ 0.01007, and 0.6¹⁰ ≈ 0.00604 <= 0.01. So 10 runs guarantee error <= 1%!">
+                  <strong>C.</strong> <span class="math">10</span> runs (<span class="math">0.6<sup>10</sup> ≈ 0.006 ≤ 0.01</span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="100 runs is vastly more than needed; 10 runs suffice.">
+                  <strong>D.</strong> <span class="math">100</span> runs.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In Freivalds' algorithm to test <span class="math">AB = C</span>, why can we NEVER get a false negative (i.e., outputting <span class="math">AB ≠ C</span> when in reality <span class="math">AB = C</span>)?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! If AB = C, then (AB - C) is the exact zero matrix 0. Multiplying the zero matrix by any vector r always produces the zero vector 0! Thus A(Br) == Cr always holds.">
+                  <strong>A.</strong> Because if <span class="math">AB = C</span>, then <span class="math">(AB - C)r = 0r = 0</span> holds identically for <em>every</em> vector <span class="math">r</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The algorithm does not test all vectors; it tests only a few random vectors r.">
+                  <strong>B.</strong> Because the algorithm tests all <span class="math">2<sup>n</sup></span> possible binary vectors.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Linear independence of rows is not required for correctness.">
+                  <strong>C.</strong> Because matrices <span class="math">A</span> and <span class="math">B</span> are guaranteed to be invertible.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The vector r is generated at random, not chosen adaptively.">
+                  <strong>D.</strong> Because <span class="math">r</span> is chosen from the null space of <span class="math">AB - C</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 09: Randomized algorithms complete our Core TDA curriculum! In Stage 2 (Advanced TDA) and Stage 4 (Research Frontier), randomized techniques will lead to almost-linear flows and derandomization frontiers.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

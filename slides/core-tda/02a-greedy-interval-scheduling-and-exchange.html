@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 02a: Greedy Scheduling &amp; Exchange Arguments — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 02a</span>
+        <span class="deck-title-bar">02a · Greedy Algorithms: Invariants, Scheduling &amp; Exchange Arguments</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Greedy Invariants, Scheduling &amp; Exchange Arguments</h1>
+          <p class="lecture-subtitle">
+            From the "Greedy Stays Ahead" structural induction to adjacent inversion exchange proofs, interval partitioning depth bounds, and Belady's optimal caching.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Greedy Stays Ahead</h4>
+              <p>Proving optimality by establishing an inductive step-by-step lead: finish time <span class="math">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Exchange Arguments</h4>
+              <p>Eliminating adjacent inversions without degrading the objective: minimizing maximum lateness.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Interval Partitioning</h4>
+              <p>Achieving the theoretical minimum resource depth <span class="math">d = max<sub>t</sub> depth(t)</span> via greedy room coloring.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Belady Offline Caching</h4>
+              <p>Farthest-in-Future eviction optimality via reduced schedule exchange transformations.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 02a! Greedy algorithms are notoriously deceptive: they look simple to write, but are notoriously difficult to prove correct. Today we master the two rigorous proof techniques: 'Greedy Stays Ahead' and the 'Exchange Argument'.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: THE GREEDY PARADIGM & THE MYOPIA TRAP
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Algorithmic Philosophy</span>
+              <h2>The Greedy Paradigm &amp; The Trap of Myopic Optimization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Greedy makes irrevocable local choices; without structural proof, it easily falls into dead ends</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>What Defines a Greedy Algorithm?</h4>
+                <ul class="clean-list" style="font-size:0.85rem; margin-top:0.4rem;">
+                  <li>• <strong>Local Choice:</strong> At each step, choose the decision that appears most promising according to a simple heuristic metric.</li>
+                  <li>• <strong>Irrevocability:</strong> Decisions are never reconsidered or backtracked. Once made, an element is permanently locked into the solution.</li>
+                  <li>• <strong>Top-Down:</strong> Solves subproblems sequentially without solving smaller overlapping instances first.</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="counterexample-box">
+                <h4>Where Naive Greedy Fails Disastrously</h4>
+                <ul class="clean-list" style="font-size:0.85rem; margin-top:0.3rem;">
+                  <li>• <strong>0/1 Knapsack:</strong> Picking highest value-to-weight ratio <span class="math">v<sub>i</sub> / w<sub>i</sub></span> fails: item with ratio 10 (size 1) leaves remaining capacity empty when a pair of slightly lower ratio items fill it completely.</li>
+                  <li>• <strong>Longest Path:</strong> Taking the locally heaviest outgoing edge can trap the path in a dead end or miss a massive path later.</li>
+                  <li>• <strong>Graph Coloring:</strong> First-fit greedy coloring can require <span class="math">Θ(n)</span> colors on a 2-colorable bipartite graph (Crown graphs)!</li>
+                </ul>
+                <p style="font-size:0.82rem; margin-top:0.4rem; color:#f43f5e; font-weight:bold;">
+                  Moral: A greedy algorithm is WRONG until accompanied by a formal inductive proof!
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Stress to students that designing a greedy algorithm takes 5 minutes, but proving it takes 50 minutes. The interview and exam trap is writing down a plausible greedy rule that fails on simple counterexamples.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: INTERVAL SCHEDULING: HEURISTIC COUNTEREXAMPLES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Algorithm Design</span>
+              <h2>Interval Scheduling: The Counterexample Cemetery</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Earliest start time, shortest duration, and fewest conflicts all fail; earliest finish time prevails</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Problem: Maximum Disjoint Intervals</h4>
+                <p style="font-size:0.85rem;">
+                  Given <span class="math">n</span> requests with start time <span class="math">s<sub>i</sub></span> and finish time <span class="math">f<sub>i</sub></span> (<span class="math">s<sub>i</sub> < f<sub>i</sub></span>), find a subset of mutually compatible (non-overlapping) requests of <strong>maximum cardinality</strong>.
+                </p>
+              </div>
+              <div class="card highlight-card fragment" style="margin-top:0.6rem;">
+                <h4>The Winning Greedy Rule</h4>
+                <p style="font-size:0.85rem;">
+                  <strong>Earliest Finish Time (EFT):</strong> Always select the compatible request that finishes earliest!
+                </p>
+                <div class="math-display" style="margin:0.2rem 0; color:#10b981;">
+                  i<sup>*</sup> = arg min { f<sub>i</sub> : s<sub>i</sub> ≥ f<sub>last</sub> }
+                </div>
+                <p style="font-size:0.82rem; color:var(--text-muted);">
+                  Intuition: Finishing earliest frees up the resource as soon as possible for future requests!
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="counterexample-box">
+                <h4>Three Plausible Rules That Fail</h4>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.2rem;">
+                  <li><strong>1. Earliest Start Time:</strong>
+                    <br />Request <span class="math">[0, 100)</span> blocks two disjoint requests <span class="math">[1, 2)</span> and <span class="math">[3, 4)</span>.
+                    <br /><span style="color:#f43f5e;">Greedy picks 1, OPT picks 2.</span>
+                  </li>
+                  <li style="margin-top:0.4rem;"><strong>2. Shortest Duration (<span class="math">min (f<sub>i</sub> - s<sub>i</sub>)</span>):</strong>
+                    <br />Request <span class="math">[10, 20)</span> conflicts with <span class="math">[0, 11)</span> and <span class="math">[19, 30)</span>.
+                    <br /><span style="color:#f43f5e;">Greedy picks 1, OPT picks 2.</span>
+                  </li>
+                  <li style="margin-top:0.4rem;"><strong>3. Fewest Conflicts:</strong>
+                    <br />A symmetric configuration can force greedy to pick a central request that ruins 4 disjoint requests on outer tracks.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through each counterexample on the blackboard. The 'fewest conflicts' rule is particularly insidious because it sounds very smart to students, but actually fails on graphs with specific cross-clique structures!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: INLINE SVG: INTERVAL SCHEDULING TIMELINE & PRUNING
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Visual Execution Trace</span>
+              <h2>Interval Scheduling Trace: Earliest Finish Time (EFT)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Sorting by finish time selects compatible requests while safely pruning conflicting requests</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-container" style="background:var(--svg-bg, #0b1120); border-radius:8px; border:1px solid var(--svg-border, #1e293b); padding:10px;">
+              <svg viewBox="0 0 740 280" width="100%" height="260" style="display:block; margin:0 auto;" aria-label="Interval Scheduling Timeline SVG">
+                <!-- Time axis at bottom -->
+                <line x1="40" y1="230" x2="700" y2="230" stroke="#475569" stroke-width="2" />
+                <!-- Time ticks -->
+                <text x="50" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">0</text>
+                <text x="110" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">1</text>
+                <text x="170" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">2</text>
+                <text x="230" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">3</text>
+                <text x="290" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">4</text>
+                <text x="350" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">5</text>
+                <text x="410" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">6</text>
+                <text x="470" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">7</text>
+                <text x="530" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">8</text>
+                <text x="590" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">9</text>
+                <text x="650" y="250" text-anchor="middle" fill="#94a3b8" font-size="11">10</text>
+
+                <!-- Checkpoint vertical lines -->
+                <line x1="290" y1="20" x2="290" y2="230" stroke="#06b6d4" stroke-dasharray="4,4" stroke-width="1.5" />
+                <line x1="470" y1="20" x2="470" y2="230" stroke="#06b6d4" stroke-dasharray="4,4" stroke-width="1.5" />
+                <line x1="650" y1="20" x2="650" y2="230" stroke="#06b6d4" stroke-dasharray="4,4" stroke-width="1.5" />
+
+                <!-- I1: [1, 4) ACCEPTED -->
+                <rect x="110" y="25" width="180" height="26" rx="5" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2" />
+                <text x="200" y="42" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">I₁ [1, 4) [YES] ACCEPTED</text>
+
+                <!-- I2: [3, 5) CONFLICTS -->
+                <rect x="230" y="60" width="120" height="24" rx="5" fill="#1e293b" stroke="#f43f5e" stroke-dasharray="4,2" stroke-width="1.5" />
+                <text x="290" y="76" text-anchor="middle" fill="#f43f5e" font-size="11">I₂ [3, 5) [NO] Conflict with I₁</text>
+
+                <!-- I3: [0, 6) CONFLICTS -->
+                <rect x="50" y="93" width="360" height="24" rx="5" fill="#1e293b" stroke="#f43f5e" stroke-dasharray="4,2" stroke-width="1.5" />
+                <text x="230" y="109" text-anchor="middle" fill="#f43f5e" font-size="11">I₃ [0, 6) [NO] Conflict with I₁</text>
+
+                <!-- I4: [4, 7) ACCEPTED -->
+                <rect x="290" y="126" width="180" height="26" rx="5" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2" />
+                <text x="380" y="143" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">I₄ [4, 7) [YES] ACCEPTED</text>
+
+                <!-- I5: [5, 9) CONFLICTS -->
+                <rect x="350" y="161" width="240" height="24" rx="5" fill="#1e293b" stroke="#f43f5e" stroke-dasharray="4,2" stroke-width="1.5" />
+                <text x="470" y="177" text-anchor="middle" fill="#f43f5e" font-size="11">I₅ [5, 9) [NO] Conflict with I₄</text>
+
+                <!-- I6: [7, 10) ACCEPTED -->
+                <rect x="470" y="194" width="180" height="26" rx="5" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2" />
+                <text x="560" y="211" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">I₆ [7, 10) [YES] ACCEPTED</text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how sorting by finish time makes the decision linear: once sorted, scan through the list and pick an interval whenever start_time >= last_finish_time. Overall runtime is dominated by sorting: O(n log n).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: GREEDY STAYS AHEAD INDUCTIVE PROOF
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Proof Technique</span>
+              <h2>Proof Technique 1: "Greedy Stays Ahead"</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Prove by induction that at every step r, greedy finishes no later than OPT</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Setup &amp; Definitions</h4>
+                <p style="font-size:0.85rem;">
+                  Let <span class="math">A = {i<sub>1</sub>, i<sub>2</sub>, …, i<sub>k</sub>}</span> be the set of requests selected by EFT greedy, sorted by finish time:
+                </p>
+                <div class="math-display" style="margin:0.2rem 0;">f(i<sub>1</sub>) ≤ f(i<sub>2</sub>) ≤ … ≤ f(i<sub>k</sub>)</div>
+                <p style="font-size:0.85rem; margin-top:0.3rem;">
+                  Let <span class="math">O = {j<sub>1</sub>, j<sub>2</sub>, …, j<sub>m</sub>}</span> be an optimal solution, also sorted by finish time:
+                </p>
+                <div class="math-display" style="margin:0.2rem 0;">f(j<sub>1</sub>) ≤ f(j<sub>2</sub>) ≤ … ≤ f(j<sub>m</sub>)</div>
+                <p style="font-size:0.85rem; color:#06b6d4; font-weight:600; margin-top:0.3rem;">
+                  Goal: Prove that <span class="math">k = m</span> (greedy size equals optimal size).
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box">
+                <h4>The "Stays Ahead" Lemma</h4>
+                <p style="font-size:0.85rem;">
+                  <strong>Lemma:</strong> For all <span class="math">r ≤ k</span>, <span class="math">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</span>.
+                </p>
+                <div class="proof-box" style="margin-top:0.3rem; font-size:0.82rem;">
+                  <strong>Base case (<span class="math">r=1</span>):</strong> Greedy selects <span class="math">i<sub>1</sub></span> with minimum finish time over all requests, so <span class="math">f(i<sub>1</sub>) ≤ f(j<sub>1</sub>)</span>. Holds!
+                  <br /><strong>Inductive step:</strong> Assume <span class="math">f(i<sub>r-1</sub>) ≤ f(j<sub>r-1</sub>)</span>.
+                  <br />Since <span class="math">O</span> is compatible, <span class="math">s(j<sub>r</sub>) ≥ f(j<sub>r-1</sub>) ≥ f(i<sub>r-1</sub>)</span>.
+                  <br />Therefore, <span class="math">j<sub>r</sub></span> is <strong>available to greedy</strong> when picking the <span class="math">r</span>-th request!
+                  <br />Since greedy chooses the available request with earliest finish time:
+                  <div class="math-display" style="margin:0.2rem 0; color:#10b981;">f(i<sub>r</sub>) ≤ f(j<sub>r</sub>)</div>
+                </div>
+              </div>
+              <div class="card fragment" style="margin-top:0.5rem; border-left:3px solid #10b981;">
+                <h4>Concluding Optimality (<span class="math">k = m</span>)</h4>
+                <p style="font-size:0.82rem;">
+                  If <span class="math">m > k</span>, by the lemma <span class="math">f(i<sub>k</sub>) ≤ f(j<sub>k</sub>) < s(j<sub>k+1</sub>)</span>.
+                  <br />Then <span class="math">j<sub>k+1</sub></span> was compatible with <span class="math">i<sub>k</sub></span>! Greedy would not have stopped. Contradiction! <span class="math">⇒ k = m</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the structure of 'Greedy Stays Ahead': You define a measure of progress (here, finish time). You show that step-by-step, greedy is at least as far ahead as the optimal solution. At the end, OPT cannot have any elements left that greedy couldn't also have taken.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: INTERVAL PARTITIONING: CLASSROOM ALLOCATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Resource Allocation</span>
+              <h2>Interval Partitioning: Classroom Allocation &amp; Depth Lower Bound</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The depth of intervals d is a structural lower bound; greedy room coloring uses exactly d rooms</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Interval Partitioning Problem</h4>
+                <p style="font-size:0.85rem;">
+                  Given <span class="math">n</span> lectures with start time <span class="math">s<sub>i</sub></span> and finish time <span class="math">f<sub>i</sub></span>, schedule <strong>all</strong> lectures using the <strong>minimum number of classrooms</strong> such that no two overlapping lectures share a room.
+                </p>
+                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>Structural Lower Bound: Depth <span class="math">d</span></strong>
+                  The <strong>depth</strong> of a set of intervals is the maximum number of intervals that overlap at any single point in time:
+                  <div class="math-display" style="margin:0.2rem 0;">d = max<sub>t</sub> |{ i : s<sub>i</sub> ≤ t < f_i }|</div>
+                  <strong>Trivial Bound:</strong> Any valid schedule requires at least <span class="math">d</span> classrooms (<span class="math">OPT ≥ d</span>).
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Greedy Earliest Start Time Coloring</h4>
+                <ol class="clean-list" style="font-size:0.85rem; margin-top:0.3rem;">
+                  <li>1. Sort intervals by <strong>start time</strong>: <span class="math">s<sub>1</sub> ≤ s<sub>2</sub> ≤ … ≤ s<sub>n</sub></span>.</li>
+                  <li>2. For each interval <span class="math">I<sub>j</sub></span>:
+                    <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem;">
+                      <li>• If a classroom has freed up before <span class="math">s<sub>j</sub></span>, assign <span class="math">I<sub>j</sub></span> to that room.</li>
+                      <li>• Otherwise, allocate a new classroom.</li>
+                    </ul>
+                  </li>
+                </ol>
+                <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
+                  <strong>Theorem:</strong> Greedy never allocates more than <span class="math">d</span> classrooms!
+                  <div class="proof-box" style="margin-top:0.2rem; font-size:0.8rem;">
+                    When interval <span class="math">I<sub>j</sub></span> requires classroom <span class="math">d+1</span>, it means <span class="math">d</span> intervals are currently active at time <span class="math">s<sub>j</sub></span>. Including <span class="math">I<sub>j</sub></span>, that makes <span class="math">d+1</span> mutually overlapping intervals at <span class="math">s<sub>j</sub></span>, contradicting that maximum depth is <span class="math">d</span>!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the subtle contrast with interval scheduling: In interval scheduling (maximize disjoint intervals), we sort by finish time. In interval partitioning (minimize classrooms for all intervals), we sort by start time!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: SCHEDULING TO MINIMIZE MAXIMUM LATENESS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Optimization Model</span>
+              <h2>Scheduling to Minimize Maximum Lateness</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Earliest Deadline First (EDF) minimizes maximum lateness via adjacent inversion swaps</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>Problem Formulation</h4>
+                <p style="font-size:0.85rem;">
+                  A single resource processes <span class="math">n</span> jobs starting at time <span class="math">s = 0</span>.
+                </p>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>• Each job <span class="math">j</span> has duration <span class="math">t<sub>j</sub> > 0</span> and deadline <span class="math">d<sub>j</sub></span>.</li>
+                  <li>• If job <span class="math">j</span> finishes at time <span class="math">C<sub>j</sub></span>, its <strong>lateness</strong> is:
+                    <div class="math-display" style="margin:0.2rem 0;">L<sub>j</sub> = max(0, C<sub>j</sub> - d<sub>j</sub>)</div>
+                  </li>
+                  <li>• <strong>Objective:</strong> Minimize the maximum lateness over all jobs:
+                    <div class="math-display" style="margin:0.2rem 0; color:#06b6d4;">min max<sub>j</sub> L<sub>j</sub></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Earliest Deadline First (EDF)</h4>
+                <p style="font-size:0.85rem;">
+                  Order the jobs in non-decreasing order of deadlines:
+                </p>
+                <div class="math-display" style="margin:0.3rem 0; color:#10b981;">
+                  d<sub>1</sub> ≤ d<sub>2</sub> ≤ … ≤ d<sub>n</sub>
+                </div>
+                <div class="counterexample-box fragment" style="margin-top:0.4rem; font-size:0.82rem;">
+                  <strong>Other Greedy Rules Fail:</strong>
+                  <br />• Shortest processing time (<span class="math">t<sub>j</sub></span>): ignores urgent deadlines.
+                  <br />• Smallest slack (<span class="math">d<sub>j</sub> - t<sub>j</sub></span>): job with slack 1 taking 100 units delays job with slack 2 taking 1 unit.
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that EDF may make several individual jobs slightly late, but its goal is strictly minimax: minimizing the WORST lateness among all jobs.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: INLINE SVG: ADJACENT INVERSION SWAP LATENESS GRAPH
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Visual Proof</span>
+              <h2>Visual Proof: Swapping an Adjacent Inversion Cannot Increase Lateness</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Job j finishes earlier, while job i finishes at j's old time but has a later deadline</span>
+          </div>
+          <div class="slide-body">
+            <div class="svg-container" style="background:var(--svg-bg, #0b1120); border-radius:8px; border:1px solid var(--svg-border, #1e293b); padding:10px;">
+              <svg viewBox="0 0 820 300" width="100%" height="280" style="display:block; margin:0 auto;" aria-label="Adjacent Inversion Swap Diagram">
+                <!-- Schedule S (Before Swap, with inversion) -->
+                <text x="30" y="55" fill="#f43f5e" font-size="14" font-weight="bold">Schedule S (Inverted: dᵢ &gt; dⱼ):</text>
+
+                <!-- Job i bar -->
+                <rect x="220" y="40" width="160" height="34" rx="6" fill="#6366f1" fill-opacity="0.3" stroke="#6366f1" stroke-width="2" />
+                <text x="300" y="62" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="bold">Job i (tᵢ)</text>
+
+                <!-- Job j bar -->
+                <rect x="380" y="40" width="140" height="34" rx="6" fill="#f43f5e" fill-opacity="0.3" stroke="#f43f5e" stroke-width="2" />
+                <text x="450" y="62" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">Job j (tⱼ)</text>
+
+                <!-- Finish times and deadlines for S -->
+                <line x1="380" y1="35" x2="380" y2="85" stroke="#6366f1" stroke-dasharray="3,3" stroke-width="1.5" />
+                <text x="380" y="98" text-anchor="middle" fill="#6366f1" font-size="11">fᵢ</text>
+
+                <line x1="520" y1="35" x2="520" y2="85" stroke="#f43f5e" stroke-dasharray="3,3" stroke-width="1.5" />
+                <text x="520" y="98" text-anchor="middle" fill="#f43f5e" font-size="11">fⱼ</text>
+
+                <!-- Deadline markers -->
+                <line x1="420" y1="25" x2="420" y2="50" stroke="#f59e0b" stroke-width="2.5" />
+                <text x="420" y="20" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">dⱼ (urgent!)</text>
+
+                <line x1="560" y1="25" x2="560" y2="50" stroke="#f59e0b" stroke-width="2.5" />
+                <text x="560" y="20" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">dᵢ (later)</text>
+
+                <!-- Swap Curved Arrow -->
+                <path d="M 400 115 C 400 135, 410 145, 410 160" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4,4" fill="none" />
+                <text x="430" y="140" fill="#10b981" font-size="12" font-weight="bold">Swap Adjacent Inversion (i ↔ j)</text>
+
+                <!-- Schedule S' (After Swap, inversion eliminated) -->
+                <text x="30" y="195" fill="#10b981" font-size="14" font-weight="bold">Schedule S' (Swapped, Inversion Resolved):</text>
+
+                <!-- Job j bar first -->
+                <rect x="220" y="180" width="140" height="34" rx="6" fill="#f43f5e" fill-opacity="0.3" stroke="#f43f5e" stroke-width="2" />
+                <text x="290" y="202" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">Job j (tⱼ)</text>
+
+                <!-- Job i bar second -->
+                <rect x="360" y="180" width="160" height="34" rx="6" fill="#6366f1" fill-opacity="0.3" stroke="#6366f1" stroke-width="2" />
+                <text x="440" y="202" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="bold">Job i (tᵢ)</text>
+
+                <!-- Finish times for S' -->
+                <line x1="360" y1="175" x2="360" y2="225" stroke="#f43f5e" stroke-dasharray="3,3" stroke-width="1.5" />
+                <text x="360" y="238" text-anchor="middle" fill="#f43f5e" font-size="11">f'_j &lt; fⱼ</text>
+
+                <line x1="520" y1="175" x2="520" y2="225" stroke="#6366f1" stroke-dasharray="3,3" stroke-width="1.5" />
+                <text x="520" y="238" text-anchor="middle" fill="#6366f1" font-size="11">f'_i = fⱼ</text>
+
+                <!-- Mathematical conclusion bar -->
+                <rect x="180" y="255" width="480" height="28" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1" />
+                <text x="420" y="273" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">
+                  L'_j &lt; Lⱼ and L'_i = fⱼ - dᵢ &lt; fⱼ - dⱼ = Lⱼ  ⟹  max(L'_i, L'_j) ≤ max(Lᵢ, Lⱼ)
+                </text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through this exact algebraic balance: Job j moved earlier, so its lateness could only decrease. Job i moved later, finishing at f<sub>j</sub>, but because its deadline d<sub>i</sub> is strictly larger than d<sub>j</sub>, its new lateness is bounded by the old lateness of job j!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: THE EXCHANGE ARGUMENT PROOF
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Proof Technique</span>
+              <h2>Proof Technique 2: The Exchange Argument</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Gradually morph any optimal solution into the greedy solution without degrading quality</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Inversion Concept</h4>
+                <p style="font-size:0.85rem;">
+                  In a schedule <span class="math">S</span>, an <strong>inversion</strong> is a pair of jobs <span class="math">i, j</span> where <span class="math">i</span> is scheduled before <span class="math">j</span>, but <span class="math">d<sub>i</sub> > d<sub>j</sub></span>.
+                </p>
+                <div class="theorem-box fragment" style="margin-top:0.4rem; font-size:0.85rem;">
+                  <strong>Lemma 1:</strong> The EDF schedule has 0 inversions.
+                  <br /><strong>Lemma 2:</strong> Any schedule with at least one inversion has at least one pair of <strong>adjacent inverted jobs</strong>.
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box">
+                <h4>The Complete Induction</h4>
+                <ol class="clean-list" style="font-size:0.85rem; margin-top:0.3rem;">
+                  <li>1. Let <span class="math">O</span> be an optimal schedule with the minimum number of inversions.</li>
+                  <li style="margin-top:0.3rem;">2. If <span class="math">O</span> has 0 inversions, <span class="math">O</span> is an EDF schedule, and greedy is optimal!</li>
+                  <li style="margin-top:0.3rem;">3. If <span class="math">O</span> has <span class="math">≥ 1</span> inversions, pick an adjacent inverted pair <span class="math">i, j</span> (<span class="math">d<sub>i</sub> > d<sub>j</sub></span>).</li>
+                  <li style="margin-top:0.3rem;">4. Swap <span class="math">i</span> and <span class="math">j</span> to produce schedule <span class="math">O'</span>:
+                    <ul class="clean-list" style="padding-left:1rem; margin-top:0.2rem; font-size:0.82rem;">
+                      <li>• Jobs other than <span class="math">i, j</span> are untouched (same finish times).</li>
+                      <li>• Maximum lateness of <span class="math">O'</span> does not exceed that of <span class="math">O</span>.</li>
+                      <li>• The number of inversions decreases by exactly 1!</li>
+                    </ul>
+                  </li>
+                  <li style="margin-top:0.3rem;">5. This contradicts the assumption that <span class="math">O</span> had the minimum number of inversions (or by finite induction, reduces <span class="math">O</span> to EDF without increasing lateness).</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why adjacent inversion is essential: swapping distant jobs might mess up the relative order of jobs in between. Swapping ADJACENT inverted jobs leaves every other job completely undisturbed!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: OPTIMAL OFFLINE CACHING: BELADY'S FARTHEST-IN-FUTURE
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Memory Systems</span>
+              <h2>Optimal Offline Caching: Belady's Farthest-in-Future (1966)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Evicting the item whose next request is farthest in the future minimizes total cache misses</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>The Caching Problem</h4>
+                <p style="font-size:0.85rem;">
+                  A fast cache holds <span class="math">k</span> memory pages. A sequence of <span class="math">m</span> page requests arrives: <span class="math">d<sub>1</sub>, d<sub>2</sub>, …, d<sub>m</sub></span>.
+                </p>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>• <strong>Cache Hit:</strong> Requested item is in cache (cost 0).</li>
+                  <li>• <strong>Cache Miss:</strong> Item must be fetched from slow memory into cache (cost 1). If cache is full, one item must be <strong>evicted</strong>.</li>
+                  <li>• <strong>Objective:</strong> Minimize the total number of cache misses.</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>Belady's Farthest-in-Future (FF) Rule</h4>
+                <p style="font-size:0.85rem;">
+                  When a cache miss occurs and cache is full, <strong>evict the page that will not be requested for the longest time</strong> (or never requested again).
+                </p>
+                <div class="theorem-box fragment" style="margin-top:0.5rem; font-size:0.85rem;">
+                  <strong>Theorem (Belady 1966):</strong>
+                  The Farthest-in-Future greedy policy achieves the minimum possible cache misses among all possible eviction policies for any fixed request sequence!
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Offline caching assumes we know the future request sequence in advance. While real operating systems cannot know the future (using online approximations like LRU), Belady's algorithm serves as the golden benchmark (OPT) to measure competitive ratios!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: REDUCED SCHEDULES & CACHING INVARIANTS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Structural Transformation</span>
+              <h2>Reduced Schedules: Normalizing the Search Space</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Any schedule can be transformed into a reduced schedule that only fetches on misses</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="card">
+                <h4>What is an Unreduced Schedule?</h4>
+                <p style="font-size:0.85rem;">
+                  An arbitrary caching policy might spontaneously evict items or pre-fetch items when no miss occurred.
+                </p>
+                <div class="counterexample-box" style="margin-top:0.4rem; font-size:0.82rem;">
+                  Analyzing arbitrary non-lazy schedules directly creates an explosion of extraneous cases.
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="theorem-box">
+                <h4>The Reduced Schedule Invariant</h4>
+                <p style="font-size:0.85rem;">
+                  A schedule is <strong>reduced</strong> if it satisfies two clean properties:
+                </p>
+                <ul class="clean-list" style="font-size:0.82rem; margin-top:0.3rem;">
+                  <li>1. It only fetches a page into cache when that page is requested and misses.</li>
+                  <li>2. It never evicts a page unless a miss forces an eviction.</li>
+                </ul>
+                <div class="card fragment" style="margin-top:0.4rem; border-left:3px solid #10b981; font-size:0.82rem;">
+                  <strong>Reduction Lemma:</strong>
+                  Any non-reduced schedule <span class="math">S</span> can be converted into a reduced schedule <span class="math">S</span> with <span class="math">misses(S) ≤ misses(S)</span>.
+                  <br /><strong>Conclusion:</strong> We only need to compare Belady's FF with reduced optimal schedules!
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain lazy evaluation: why do work before you need to? Delaying an eviction or fetch until absolutely necessary cannot increase misses, because keeping an item in cache longer can only help avoid misses.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: BELADY EXCHANGE ARGUMENT PROOF
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Mathematical Induction</span>
+              <h2>The Belady Exchange Argument: Step-by-Step Induction</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Inductively transform an optimal schedule into FF step by step without increasing misses</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div>
+              <div class="theorem-box">
+                <h4>Inductive Hypothesis</h4>
+                <p style="font-size:0.85rem;">
+                  Let <span class="math">S<sub>FF</sub></span> be the Farthest-in-Future schedule.
+                  <br /><strong>Claim:</strong> For any step <span class="math">t ∈ {1, …, m}</span>, there exists a reduced optimal schedule <span class="math">S</span> that makes the <strong>exact same decisions as <span class="math">S<sub>FF</sub></span> for all steps <span class="math">1, …, t</span></strong>.
+                </p>
+              </div>
+            </div>
+            <div>
+              <div class="card highlight-card">
+                <h4>The Exchange Step at Miss <span class="math">t+1</span></h4>
+                <p style="font-size:0.82rem;">
+                  Suppose <span class="math">S</span> and <span class="math">S<sub>FF</sub></span> agree up to step <span class="math">t</span>. At step <span class="math">t+1</span>, a miss occurs:
+                </p>
+                <ul class="clean-list" style="font-size:0.8rem; margin-top:0.2rem;">
+                  <li>• <span class="math">S<sub>FF</sub></span> evicts page <span class="math">e</span> (farthest in future).</li>
+                  <li>• <span class="math">S</span> evicts page <span class="math">f ≠ e</span>.</li>
+                  <li>• From step <span class="math">t+2</span> onward, modify <span class="math">S</span> to keep <span class="math">f</span> in cache and treat <span class="math">e</span> as evicted.</li>
+                  <li>• Because <span class="math">e</span> is not requested until after <span class="math">f</span> is requested, the modified schedule will never incur a miss on <span class="math">e</span> before it has already reconciled its cache contents with <span class="math">S<sub>FF</sub></span>!</li>
+                  <li>• Thus, the modified schedule incurs <strong>at most as many misses as <span class="math">S</span></strong>!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This completes the exchange induction: by induction on t from 1 to m, we can transform the optimal schedule entirely into the FF schedule without ever increasing the number of misses.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: PYTHON REFERENCE IMPLEMENTATION: SCHEDULING ALGORITHMS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Python 3: Interval Scheduling &amp; Maximum Lateness Solvers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Concise implementations highlighting sorting keys and greedy decision logic</span>
+          </div>
+          <div class="slide-body">
+            <div class="code-block" style="font-size:0.75rem; max-height:360px; overflow-y:auto;">
+              <pre><code class="language-python">from typing import List, Tuple
+
+def interval_scheduling(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
+    """
+    Find maximum cardinality compatible intervals using Earliest Finish Time (EFT).
+    Time Complexity: O(n log n).
+    """
+    # 1. Sort by finish time f_i
+    sorted_intervals = sorted(intervals, key=lambda x: x[1])
+    selected = []
+    last_finish = float('-inf')
+
+    for s, f in sorted_intervals:
+        if s >= last_finish:
+            selected.append((s, f))
+            last_finish = f
+    return selected
+
+def minimize_max_lateness(jobs: List[Tuple[int, int]]) -> int:
+    """
+    Schedule jobs to minimize maximum lateness using Earliest Deadline First (EDF).
+    jobs: list of (processing_time, deadline).
+    Time Complexity: O(n log n).
+    """
+    # 1. Sort by deadline d_i
+    sorted_jobs = sorted(jobs, key=lambda x: x[1])
+    current_time = 0
+    max_lateness = 0
+
+    for duration, deadline in sorted_jobs:
+        current_time += duration
+        lateness = max(0, current_time - deadline)
+        max_lateness = max(max_lateness, lateness)
+
+    return max_lateness</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the Python implementation: Notice how clean both functions are. The key takeaway for students is that the entire greedy decision is determined by the sort key (`lambda x: x[1]`). Once sorted, the scan is O(n).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ CARDS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div>
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Greedy Invariants &amp; Scheduling</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of interval heuristics, exchange arguments, and caching invariants</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Which of the following greedy rules for Interval Scheduling is guaranteed to always produce an optimal maximum-cardinality solution?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Counterexample: A very long interval starting early [0, 100) blocks multiple short intervals [1, 2) and [3, 4).">
+                  <strong>A.</strong> Earliest Start Time (<span class="math">min s<sub>i</sub></span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Counterexample: An interval of length 2 [10, 20) can overlap two disjoint intervals [0, 11) and [19, 30).">
+                  <strong>B.</strong> Shortest Duration (<span class="math">min (f<sub>i</sub> - s<sub>i</sub>)</span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Earliest Finish Time frees up the shared resource as early as possible. The 'Greedy Stays Ahead' inductive proof confirms f(i_r) <= f(j_r) for all r, guaranteeing optimality!">
+                  <strong>C.</strong> Earliest Finish Time (<span class="math">min f<sub>i</sub></span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Counterexample: Symmetric graph constructions can cause fewest conflicts to choose an interval that blocks 4 disjoint requests.">
+                  <strong>D.</strong> Fewest Conflicts with remaining intervals.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In the exchange argument proof for Minimizing Maximum Lateness, why does swapping an adjacent inversion <span class="math">(i, j)</span> where <span class="math">d<sub>i</sub> > d<sub>j</sub></span> not increase the maximum lateness?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Processing times do not have to be equal; the proof holds for arbitrary processing times.">
+                  <strong>A.</strong> Because processing times are assumed to be identical.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Job j finishes earlier (f'_j < f_j), so L'_j <= L_j. Job i finishes at the old finish time of j (f'_i = f_j), but because d_i > d<sub>j</sub>, L'_i = max(0, f<sub>j</sub> - d<sub>i</sub>) <= max(0, f_j - d_j) = L_j. Hence max(L'_i, L'_j) <= max(L_i, L_j)!">
+                  <strong>B.</strong> Job <span class="math">j</span> finishes earlier, and job <span class="math">i</span> finishes at <span class="math">f<sub>j</sub></span> with deadline <span class="math">d<sub>i</sub> > d<sub>j</sub></span>, bounding <span class="math">L'<sub>i</sub> ≤ L<sub>j</sub></span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Lateness can be strictly positive; the objective is to minimize the maximum lateness, not make it zero.">
+                  <strong>C.</strong> Because swapping jobs forces lateness to become 0.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="All jobs other than i and j maintain their exact finish times, not increase.">
+                  <strong>D.</strong> Because all other jobs have their lateness increased by an equal amount.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 02a: We have established the two foundational proof pillars of greedy algorithms: Greedy Stays Ahead and the Exchange Argument. In Lecture 02b, we explore prefix codes (Huffman), Minimum Spanning Trees (Kruskal, Prim), and the abstract algebraic structure of Matroids!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

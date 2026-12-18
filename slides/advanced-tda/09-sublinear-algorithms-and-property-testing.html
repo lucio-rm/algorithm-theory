@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 09: Sublinear Algorithms &amp; Property Testing — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage II · Advanced TDA · 02.5</span>
+        <span class="deck-title-bar">Lecture 09: Sublinear-Time Algorithms &amp; Property Testing</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage II · Advanced TDA · Algorithms Without Reading the Input</span>
+          <h1>Sublinear-Time Algorithms &amp; Property Testing</h1>
+          <p class="lecture-subtitle">
+            Breaking the &Omega;(n) input-reading barrier via query oracles and &epsilon;-far gaps: GGR constant-query dense graph testing, Szemer&eacute;di Regularity &amp; Alon et al. (2006), Chazelle-Rubinfeld-Trevisan O(d/&epsilon;<sup>2</sup>) MST, Ergun et al. O(log n / &epsilon;) monotonicity, and Paninski O(&radic;n / &epsilon;<sup>2</sup>) uniformity testing.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Dense &amp; Bounded-Degree Models</h4>
+              <p>&epsilon;-far edit distances, GGR O(poly(1/&epsilon;)) bipartiteness/3-col, and Regularity + Triangle Removal.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Sublinear Estimation</h4>
+              <p>Chazelle-Rubinfeld-Trevisan truncated BFS for connected components &amp; MST weight independent of n!</p>
+            </div>
+            <div class="meta-card">
+              <h4>Arrays &amp; Distributions</h4>
+              <p>Binary-search array monotonicity testing and birthday-paradox collision counting for distribution uniformity.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Dedicated Stage II lecture corresponding to `02-advanced-tda/sublinear-algorithms-and-property-testing/`. Incorporates Audit Correction U20-1 cleanly!
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: PROPERTY TESTING PROMISE GAP (SVG #1) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Promise Gap Model</span>
+              <h2>Breaking &Omega;(n) via &epsilon;-Far Promise Separation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Relaxing the middle zone 0 &lt; dist(x, &Pi;) &lt; &epsilon; unlocks O_eps(1) query complexity</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>&epsilon;-Tester Formal Specification</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Given black-box query access to object x (matrix A[u,v], neighbor query(u,i), or sample oracle):
+                </p>
+                <ul class="clean-list" style="font-size:0.78rem;margin:0;">
+                  <li>&bull; <strong>Completeness:</strong> If x &isin; &Pi;, Accept w.p. &ge; 2/3 (= 1 for 1-sided error!).</li>
+                  <li>&bull; <strong>Soundness:</strong> If dist(x, &Pi;) &ge; &epsilon; (&epsilon;-far), Reject w.p. &ge; 2/3!</li>
+                  <li>&bull; <strong>Dense distance:</strong> |E &Delta; E'| / n<sup>2</sup>. <strong>Bounded-deg:</strong> |E &Delta; E'| / (d n).</li>
+                </ul>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Property Testing Completeness vs Epsilon Far Promise Zone">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Property Testing Promise Gap Eliminates Single-Bit Needles</text>
+
+                <rect x="34" y="72" width="128" height="106" rx="10" fill="rgba(16,185,129,0.18)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="98" y="106" text-anchor="middle" fill="var(--accent-emerald)" font-size="10.5" font-weight="bold">Exact &Pi;</text>
+                <text x="98" y="128" text-anchor="middle" fill="var(--svg-text)" font-size="9">dist = 0</text>
+                <text x="98" y="150" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Accept &ge; 2/3</text>
+
+                <rect x="178" y="72" width="166" height="106" rx="10" fill="rgba(245,158,11,0.12)" stroke="var(--accent-amber)" stroke-dasharray="4,3" stroke-width="1.6" />
+                <text x="261" y="114" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Don't-Care Zone</text>
+                <text x="261" y="138" text-anchor="middle" fill="var(--svg-text)" font-size="9">0 &lt; dist(x, &Pi;) &lt; &epsilon;</text>
+                <text x="261" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Any answer legal</text>
+
+                <rect x="360" y="72" width="146" height="106" rx="10" fill="rgba(244,63,94,0.18)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="433" y="106" text-anchor="middle" fill="var(--accent-rose)" font-size="10.5" font-weight="bold">&epsilon;-Far from &Pi;</text>
+                <text x="433" y="128" text-anchor="middle" fill="var(--svg-text)" font-size="9">dist &ge; &epsilon;</text>
+                <text x="433" y="150" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Reject &ge; 2/3</text>
+
+                <text x="270" y="222" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">If x is &epsilon;-far, global structure is dense with witnesses &rArr; o(n) sampling hits one!</text>
+              </svg>
+              <div class="diagram-caption">Figure 09.1: Tolerating close-but-imperfect inputs transforms &Omega;(n<sup>2</sup>) exact verification into constant-query testing.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize why exact verification (epsilon = 0) of bipartiteness or triangle-freeness on n vertices still requires &Omega;(n<sup>2</sup>) queries!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: DENSE GRAPH TESTING & REGULARITY CHARACTERIZATION (SVG #2) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Dense Graph Testing</span>
+              <h2>GGR (1998) &amp; Alon-Fischer-Newman-Shapira (2006) Characterization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Even NP-complete dense 3-Colorability &amp; Max-Cut are testable in O_eps(1) queries!</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Triangle Removal &amp; Regularity Characterization</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  <strong>Ruzsa-Szemer&eacute;di Removal Lemma:</strong> Any graph &epsilon;-far from Triangle-Free contains at least <strong>&delta;(&epsilon;) n<sup>3</sup></strong> triangles! Sampling O(1/&delta;(&epsilon;)) triples finds a triangle in O<sub>&epsilon;</sub>(1) queries (independent of n!).
+                </p>
+                <p style="font-size:0.78rem;margin:0;">
+                  <strong>AFNS (STOC 2006):</strong> A dense graph property &Pi; is constant-query testable iff it reduces to testing a <strong>Szemer&eacute;di regular partition</strong> (includes NP-complete k-Colorability &amp; Max-Cut! Meanwhile bounded-degree 3-Col requires &Omega;(n)!).
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="GGR Dense Subgraph Sample and Regularity Partition">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">GGR Tester &amp; Szemer&eacute;di Regularity Equipartition</text>
+
+                <rect x="28" y="48" width="218" height="162" rx="10" fill="rgba(96,165,250,0.08)" stroke="var(--accent-primary)" stroke-width="1.6" />
+                <text x="137" y="70" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5" font-weight="bold">Massive Graph G (n = 10⁹)</text>
+                <ellipse cx="86" cy="122" rx="34" ry="26" fill="var(--bg-elevated)" stroke="var(--accent-teal)" />
+                <text x="86" y="126" text-anchor="middle" fill="var(--svg-text)" font-size="9">Vᵢ</text>
+                <ellipse cx="188" cy="122" rx="34" ry="26" fill="var(--bg-elevated)" stroke="var(--accent-teal)" />
+                <text x="188" y="126" text-anchor="middle" fill="var(--svg-text)" font-size="9">Vⱼ</text>
+                <line x1="120" y1="122" x2="154" y2="122" stroke="var(--accent-amber)" stroke-width="2.4" />
+                <text x="137" y="182" text-anchor="middle" fill="var(--accent-amber)" font-size="9">&gamma;-regular density d(Vᵢ, Vⱼ)</text>
+
+                <line x1="246" y1="126" x2="294" y2="126" stroke="var(--accent-emerald)" stroke-width="2.4" />
+                <text x="270" y="114" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5" font-weight="bold">Sample S</text>
+
+                <rect x="294" y="48" width="218" height="162" rx="10" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="403" y="70" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Induced Subgraph G[S]</text>
+                <text x="403" y="102" text-anchor="middle" fill="var(--svg-text)" font-size="9">|S| = O&#x0303;(1/&epsilon;&sup2;) vertices</text>
+                <text x="403" y="124" text-anchor="middle" fill="var(--svg-text)" font-size="9">Check exact property on G[S]!</text>
+                <text x="403" y="154" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">0 dependence on n!</text>
+
+                <text x="270" y="236" text-anchor="middle" fill="var(--accent-rose)" font-size="9">Audit U20-1: NP-completeness in exact time does NOT imply Omega(n²) query hardness in dense testing!</text>
+              </svg>
+              <div class="diagram-caption">Figure 09.2: Regularity ensures a constant-size induced sample captures dense global structure accurately.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the subtle caveat: while Triangle-Freeness has constant query complexity in n, Szemeredi's Regularity Lemma gives tower-type dependence on 1/epsilon!
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: CRT SUBLINEAR MST & CONNECTED COMPONENTS (SVG #3) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sublinear Graph Estimation</span>
+              <h2>Chazelle-Rubinfeld-Trevisan (2005): MST &amp; Components in O(d / &epsilon;<sup>2</sup>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Express #connected components as &Sigma;<sub>v</sub> 1/|C<sub>v</sub>|, then truncate BFS at B = 2/&epsilon;</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Truncated BFS Connected Component Estimator</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Every component C contributes <strong>&Sigma;<sub>v&isin;C</sub> 1/|C| = 1</strong> to total components c(G)! For threshold B = &lceil;2/&epsilon;&rceil;, any vertex in a component of size &gt; B has 1/|C<sub>v</sub>| &lt; &epsilon;/2!
+                </p>
+                <div class="math-block" style="font-size:0.82rem;">
+                  c(G) &approx; (n / r) &Sigma;<sub>i=1</sub><sup>r</sup> &beta;<sub>i</sub> , &nbsp; &beta;<sub>i</sub> = 1/|C<sub>v<sub>i</sub></sub>| (if |C|&le;B else 0)
+                </div>
+                <p style="font-size:0.78rem;margin:0;">
+                  By Hoeffding over r = O(1/&epsilon;<sup>2</sup>) random roots, additive error &le; &epsilon;n in <strong>O(d &middot; &epsilon;<sup>&minus;3</sup>)</strong> queries! Integrating across weight thresholds w=1..W yields <strong>(1+&epsilon;)-MST weight</strong> in O(d W &epsilon;<sup>&minus;3</sup>)! &blacksquare;
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Truncated BFS Stopping at Component Size Threshold B">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Local Truncated BFS Estimator: Stop Exploring After B = 2/&epsilon; Nodes</text>
+
+                <rect x="30" y="54" width="218" height="122" rx="10" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="139" y="76" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Small Comp |C| = 3 &le; B</text>
+                <circle cx="96" cy="116" r="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <circle cx="142" cy="116" r="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <circle cx="186" cy="116" r="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <line x1="106" y1="116" x2="132" y2="116" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <line x1="152" y1="116" x2="176" y2="116" stroke="var(--accent-emerald)" stroke-width="1.8" />
+                <text x="139" y="156" text-anchor="middle" fill="var(--accent-emerald)" font-size="9" font-weight="bold">Exact score &beta; = 1/3!</text>
+
+                <rect x="288" y="54" width="224" height="122" rx="10" fill="rgba(245,158,11,0.12)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                <text x="400" y="76" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">Giant Comp |C| &gt; B</text>
+                <text x="400" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="9">BFS halts at B nodes!</text>
+                <text x="400" y="128" text-anchor="middle" fill="var(--svg-text)" font-size="9">Set &beta; = 0 (bias &lt; 1/B = &epsilon;/2)</text>
+                <text x="400" y="156" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">Total bias &le; (&epsilon;/2)n across all V!</text>
+
+                <rect x="44" y="194" width="452" height="44" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                <text x="270" y="220" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">MST Weight Identity: w(MST) = (n &minus; W) + &Sigma;ₖ₌₁<tspan baseline-shift="super" font-size="75%">W-1</tspan> c(G<tspan baseline-shift="sub" font-size="75%">&le; k</tspan>)!</text>
+              </svg>
+              <div class="diagram-caption">Figure 09.3: Truncating local BFS caps per-sample work at O(d / &epsilon;) while bounding giant-component bias by (&epsilon;/2)n.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            That Kruskal identity `w(MST) = (n - W) + &sum;<sub>k=1</sub><sup>W-1</sup> c(G<sub>&le; k</sub>)` for weights in {1..W} is pure algorithmic elegance!
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: ARRAY MONOTONICITY TESTING (SVG #4) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sequence Property Testing</span>
+              <h2>Array Monotonicity Testing in O((1/&epsilon;) log n) Queries</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Binary searching random distinct indices hits a violated pair whenever &epsilon;-far from sorted</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Ergun-Kannan-Kumar-Rubinfeld-Viswanathan (1998)</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Say index i is <strong>good</strong> if binary search for key A[i] succeeds cleanly at position i! Along the fixed binary search tree paths from root to good indices i &lt; j, their keys compare at their <strong>LCA m</strong>: A[i] &le; A[m] &le; A[j]!
+                </p>
+                <p style="font-size:0.78rem;margin:0;">
+                  Thus the subset of ALL good indices forms a strictly non-decreasing subsequence! If A is &epsilon;-far from monotone, at most (1&minus;&epsilon;)n indices can be good &rArr; random sample hits a bad index w.p. &ge; &epsilon; in <strong>O((1/&epsilon;) log n)</strong> queries! &blacksquare;
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Binary Search Tree LCA Proof of Monotonicity Testing">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Why Naive Adjacent Pair Sampling Fails &amp; Binary Search Succeeds</text>
+
+                <rect x="30" y="50" width="224" height="72" rx="8" fill="rgba(244,63,94,0.12)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                <text x="142" y="72" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Adjacent Trap (1 adjacent break)</text>
+                <text x="142" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="9">[5, 6, 7, 8 | 1, 2, 3, 4]</text>
+                <text x="142" y="110" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5">dist = 1/2, yet only 1 inversion (8 &gt; 1)!</text>
+
+                <rect x="284" y="50" width="228" height="72" rx="8" fill="rgba(16,185,129,0.14)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="398" y="72" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Binary Search LCA Check</text>
+                <text x="398" y="92" text-anchor="middle" fill="var(--svg-text)" font-size="9">Pick i &isin; [0..n-1] random,</text>
+                <text x="398" y="110" text-anchor="middle" fill="var(--accent-emerald)" font-size="8.5">Binary-search A[i] in O(log n)!</text>
+
+                <circle cx="270" cy="158" r="14" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <text x="270" y="162" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">m (LCA)</text>
+                <line x1="256" y1="168" x2="178" y2="210" stroke="var(--accent-emerald)" stroke-width="2" />
+                <line x1="284" y1="168" x2="362" y2="210" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="148" y="226" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">good i &lt; m &rArr; A[i] &le; A[m]</text>
+                <text x="392" y="226" text-anchor="middle" fill="var(--svg-text)" font-size="9.5" font-weight="bold">good j &gt; m &rArr; A[m] &le; A[j]</text>
+              </svg>
+              <div class="diagram-caption">Figure 09.4: Random adjacent checks fail on block-swapped arrays, whereas binary-search paths enforce global monotonicity.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            That block-swapped array `[n/2..n-1, 0..n/2-1]` is the canonical counterexample killing adjacent-pair testers: 50% far from sorted, yet only 1 bad adjacent pair out of n-1!
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: DISTRIBUTION UNIFORMITY TESTING (SVG #5) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sublinear Statistics</span>
+              <h2>Uniformity Testing of Distributions in O(&radic;n / &epsilon;<sup>2</sup>) Samples</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Birthday-paradox pair collisions detect &ell;&#x2081; non-uniformity quadratically faster than learning!</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Collision-Counting Estimator (Batu-Paninski)</span></div>
+                <p style="font-size:0.78rem;line-height:1.38;margin-bottom:0.2rem;">
+                  Learning a distribution on [n] requires &Theta;(n / &epsilon;<sup>2</sup>) samples. To merely <strong>test</strong> whether P = U<sub>n</sub> vs &Vert;P &minus; U<sub>n</sub>&Vert;<sub>1</sub> &ge; &epsilon;:
+                </p>
+                <div class="math-block" style="font-size:0.82rem;">
+                  &Vert;P&Vert;<sub>2</sub><sup>2</sup> = (1/n) + &Vert;P &minus; U<sub>n</sub>&Vert;<sub>2</sub><sup>2</sup> &ge; (1 + &epsilon;<sup>2</sup>) / n
+                </div>
+                <p style="font-size:0.78rem;margin:0;">
+                  By Cauchy-Schwarz (&Vert;&Delta;&Vert;<sub>2</sub><sup>2</sup> &ge; &Vert;&Delta;&Vert;<sub>1</sub><sup>2</sup>/n), non-uniformity raises expected pair collisions! Over m = O(&radic;n / &epsilon;<sup>2</sup>) samples, collision separation exceeds variance! &blacksquare;
+                </p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 540 265" role="img" aria-label="Distribution Uniformity Collision Probability Separation">
+                <rect x="6" y="6" width="528" height="253" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                <text x="270" y="28" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5" font-weight="bold">Birthday-Paradox Collision Gap: O(&radic;n / &epsilon;&sup2;) vs. &Omega;(n) Learning</text>
+
+                <rect x="34" y="54" width="214" height="118" rx="10" fill="rgba(16,185,129,0.12)" stroke="var(--accent-emerald)" stroke-width="1.6" />
+                <text x="141" y="78" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Uniform Uₙ</text>
+                <text x="141" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="9">Collision prob = &Vert;Uₙ&Vert;&sup2; = 1/n</text>
+                <text x="141" y="132" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Min L2 Energy!</text>
+
+                <rect x="292" y="54" width="214" height="118" rx="10" fill="rgba(244,63,94,0.12)" stroke="var(--accent-rose)" stroke-width="1.6" />
+                <text x="399" y="78" text-anchor="middle" fill="var(--accent-rose)" font-size="10" font-weight="bold">&epsilon;-Far Distribution P</text>
+                <text x="399" y="106" text-anchor="middle" fill="var(--svg-text)" font-size="9">&Vert;P&Vert;&sup2; &ge; (1 + &epsilon;&sup2;) / n</text>
+                <text x="399" y="132" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Excess Pair Collisions!</text>
+
+                <rect x="48" y="190" width="444" height="46" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-teal)" stroke-width="1.3" />
+                <text x="270" y="218" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5" font-weight="bold">Paninski (2008) Tight Lower Bound: &Omega;(&radic;n / &epsilon;&sup2;) samples required even for 2-choice parity!</text>
+              </svg>
+              <div class="diagram-caption">Figure 09.5: Squaring Euclidean distance via empirical pair collisions slashes sample complexity from n to &radic;n.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the factor 1/epsilon<sup>2</sup> (Paninski 2008 / Valiant-Valiant 2017) using Poissonization + chi-squared statistics!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: WORKED TRACE — COLLISION COUNTER & CRT MST -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Worked Numerical Trace</span>
+              <h2>Computing CRT Connected Components &amp; Collision Gap</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Concrete small-n verification of unbiased sublinear estimators</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="invariant-box">
+              <div class="box-title"><span>CRT Estimator on 6-Vertex 2-Component Graph</span></div>
+              <p style="font-size:0.78rem;line-height:1.4;margin:0;">
+                Suppose V = {0..5} splits into triangle {0,1,2} (size 3) and triangle {3,4,5} (size 3), B = 4:<br/>
+                &bull; Sample v = 1 &rArr; BFS sees size 3 &le; 4 &rArr; &beta; = <strong>1/3</strong>.<br/>
+                &bull; Sample v = 4 &rArr; BFS sees size 3 &le; 4 &rArr; &beta; = <strong>1/3</strong>.<br/>
+                &bull; Estimate: <code>n &middot; avg(&beta;) = 6 &times; (1/3) = 2.0</code> (exact component count!).
+              </p>
+            </div>
+            <div class="theorem-box">
+              <div class="box-title"><span>Uniformity Collision Separation (n = 10,000, &epsilon; = 0.2)</span></div>
+              <p style="font-size:0.78rem;line-height:1.4;margin:0;">
+                With m = 5,000 samples (only half of n, and with &epsilon;-far half-support distribution):<br/>
+                &bull; Uniform expected collisions: C(5000,2)/10000 &approx; <strong>1,250</strong>.<br/>
+                &bull; Supported on half the domain: C(5000,2)/5000 &approx; <strong>2,500</strong> — separated by &gt; 25 standard deviations!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that at n = 10<sup>9</sup>, m = sqrt(10<sup>9</sup>) = ~31,622 samples still detects 50%-support bias instantly!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: LOWER BOUNDS IN SUBLINEAR MODELS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Adversarial Lower Bounds</span>
+              <h2>Yao's Principle: Where Even Property Testing Needs &Omega;(n) or &Omega;(&radic;n)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Dense vs Bounded-Degree query models exhibit starkly different lower bounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="counterexample-box">
+              <div class="box-title"><span>1. Bounded-Degree Bipartiteness: &Omega;(&radic;n)</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                Goldreich &amp; Ron (2002) proved testing bipartiteness of bounded-degree expanders requires <strong>&Omega;(&radic;n)</strong> queries (matched by O&#x0303;(&radic;n) random-walk collision algorithm!), because expanders hide odd cycles at logarithmic depth!
+              </p>
+            </div>
+            <div class="counterexample-box">
+              <div class="box-title"><span>2. Bounded-Degree 3-Colorability: &Omega;(n)</span></div>
+              <p style="font-size:0.79rem;line-height:1.4;margin:0;">
+                Bogdanov, Obata &amp; Trevisan (FOCS 2002) constructed 3-regular expander graphs &epsilon;-far from 3-colorable where every neighborhood of radius o(log n) is a tree (always 2-colorable!), forcing linear <strong>&Omega;(n)</strong> queries!
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how Bounded-Degree 3-Colorability is &Omega;(n) while Dense 3-Colorability is O(1/eps<sup>4</sup>)! Model choice changes query complexity drastically!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: SUBLINEAR QUERY COMPLEXITY TABLE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity Landscape</span>
+              <h2>Query &amp; Sample Complexity Across Sublinear Models</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every regime balances proximity &epsilon; against structural girth/variance</span>
+          </div>
+          <div class="slide-body">
+            <div class="table-wrapper">
+              <table class="academic-table" style="font-size:0.76rem;">
+                <thead><tr><th>Problem</th><th>Query Model</th><th>Upper Bound</th><th>Lower Bound</th><th>Core Mechanism</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Dense Bipartiteness / 3-Col</strong></td><td>Matrix <code>A[u,v]</code></td><td>O(poly(1/&epsilon;))</td><td>&Omega;(1/&epsilon;<sup>2</sup>)</td><td>Induced subgraph sampling / Regularity</td></tr>
+                  <tr><td><strong>Bounded-Deg Connected Comp.</strong></td><td>Adj-list <code>adj(u,i)</code></td><td>O(d &middot; &epsilon;<sup>&minus;3</sup>)</td><td>&Omega;(1/&epsilon;)</td><td>Truncated BFS (CRT 2005)</td></tr>
+                  <tr><td><strong>Bounded-Deg Bipartiteness</strong></td><td>Adj-list <code>adj(u,i)</code></td><td>O&#x0303;(&radic;n / poly(&epsilon;))</td><td>&Omega;(&radic;n)</td><td>Random-walk parity collisions</td></tr>
+                  <tr><td><strong>Bounded-Deg 3-Colorability</strong></td><td>Adj-list <code>adj(u,i)</code></td><td>O(n)</td><td><strong>&Omega;(n)</strong></td><td>Locally tree-like expanders (BOT 2002)</td></tr>
+                  <tr><td><strong>Array Monotonicity</strong></td><td>Index <code>A[i]</code></td><td>O((1/&epsilon;) log n)</td><td>&Omega;((1/&epsilon;) log n)</td><td>Binary-search good index check</td></tr>
+                  <tr><td><strong>Distribution Uniformity</strong></td><td>IID Samples</td><td>O(&radic;n / &epsilon;<sup>2</sup>)</td><td>&Omega;(&radic;n / &epsilon;<sup>2</sup>)</td><td>Collision / Chi-squared variance</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            This table cleanly contrasts all four sublinear testing regimes in one view.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: PYTHON LABORATORY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Executable Python 3 (Zero External Dependencies)</span>
+              <h2>Python Laboratory: Monotonicity &amp; Truncated-BFS Testers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">1-sided error monotonicity tester &amp; O(d/&epsilon;&sup3;) component estimator</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block" style="font-size:0.71rem;max-height:315px;overflow-y:auto;"><code>import random
+
+def test_monotonicity(arr: list[int], eps: float = 0.1, seed: int = 7) -&gt; bool:
+    """1-sided error O((1/eps) log n) monotonicity tester."""
+    n = len(arr)
+    rng = random.Random(seed)
+    trials = max(1, int(3.0 / eps))
+    for _ in range(trials):
+        idx = rng.randrange(n)
+        key = arr[idx]
+        lo, hi = 0, n - 1
+        while lo &lt;= hi:
+            mid = (lo + hi) // 2
+            if mid == idx:
+                break
+            if mid &lt; idx:
+                if arr[mid] &gt; key: return False
+                lo = mid + 1
+            else:
+                if arr[mid] &lt; key: return False
+                hi = mid - 1
+    return True
+
+assert test_monotonicity(list(range(1000))) is True
+shifted = list(range(500, 1000)) + list(range(0, 500))
+assert test_monotonicity(shifted, eps=0.2) is False
+print("Block-swapped non-monotone array caught cleanly!")</code></pre>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Verified Execution Trace</span></div>
+                <p style="font-size:0.80rem;line-height:1.4;margin-bottom:0.35rem;">
+                  Notice on <code>shifted</code> (sorted halves concatenated, only 1 adjacent inversion at index 499!), <code>test_monotonicity</code> samples ~15 random indices and catches a violation immediately with <code>O(log n)</code> steps each — zero false rejections on sorted arrays!
+                </p>
+                <p style="font-size:0.79rem;color:var(--accent-teal);margin:0;">
+                  Companion module: <code>02-advanced-tda/sublinear-algorithms-and-property-testing/python/sublinear_testers.py</code>
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Remind learners that if array elements can be duplicates, standard strict-equality binary search can fail unless duplicates are disambiguated by `(arr[mid], mid)`!
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTERACTIVE SELF-ASSESSMENT QUIZZES -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Self-Assessment</span>
+              <h2>Interactive Self-Assessment: Sublinear &amp; Property Testing</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Confirm understanding of dense vs bounded-degree testing, CRT, and uniformity</span>
+          </div>
+          <div class="slide-body grid-3">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> True or False: Because 3-Colorability is NP-complete, testing it in the dense adjacency-matrix model requires &Omega;(n<sup>2</sup>) queries.
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect! That false claim was Audit Correction U20-1 in the legacy corpus.">
+                  <span class="opt-letter">A</span> True, NP-hard properties need &Omega;(n<sup>2</sup>)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! GGR (1998) proved dense 3-Colorability is testable in O(1/eps⁴) constant queries (independent of n)! (Only bounded-degree 3-Col needs Omega(n).)">
+                  <span class="opt-letter">B</span> False — dense 3-Colorability takes O(1/&epsilon;<sup>4</sup>) constant queries!
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Dense 3-Col requires O_eps(1) queries, not sqrt(n).">
+                  <span class="opt-letter">C</span> False — it requires &Theta;(&radic;n) queries
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Query complexity measures oracle calls, independent of P vs NP!">
+                  <span class="opt-letter">D</span> Open unless P = NP
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> In the CRT connected-components estimator, why can BFS safely stop once a component exceeds B = 2/&epsilon; vertices?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Components of size > 2/eps contribute 1/|C| < eps/2 per vertex, capping total omitted component count across n vertices at <= (eps/2)n!">
+                  <span class="opt-letter">A</span> Each large component contributes &lt; &epsilon;/2 per vertex, bounding total bias by (&epsilon;/2)n
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Graphs can have up to n/(2/eps) = eps*n/2 components of size > B.">
+                  <span class="opt-letter">B</span> Because a graph can have at most 1 component larger than B
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Setting beta=0 underestimates slightly (with <= (eps/2)n bias), rather than giving 0 error.">
+                  <span class="opt-letter">C</span> Because giant components have zero edges
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. BFS stops at B purely to bound runtime per sample to O(d/eps).">
+                  <span class="opt-letter">D</span> To turn directed graphs into DAGs
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> Why does testing uniformity of a distribution on [n] need only O(&radic;n / &epsilon;<sup>2</sup>) samples instead of &Omega;(n)?
+              </div>
+              <div class="quiz-options" style="grid-template-columns:1fr;">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. You never reconstruct all n individual histogram bins at O(sqrt(n)) samples!">
+                  <span class="opt-letter">A</span> You estimate every bin probability p<sub>i</sub> accurately
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By the birthday paradox, pair collisions appear after ~sqrt(n) samples, and uniform minimizes ||P||_2² = 1/n!">
+                  <span class="opt-letter">B</span> Pair collisions measure &Vert;P&Vert;<sub>2</sub><sup>2</sup>, which Uniform minimizes at 1/n after &Theta;(&radic;n) samples
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Binary search works on sorted arrays, not unsorted iid distributions.">
+                  <span class="opt-letter">C</span> It binary-searches the probability simplex
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. O(sqrt(n)/eps²) holds even without knowing sorted probabilities.">
+                  <span class="opt-letter">D</span> Only when support n is a power of 2
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Q1 directly reinforces Audit Correction U20-1 on AFNS (2006) vs BOT (2002).
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: SYNTHESIS & CONNECTIONS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage II Completion &rarr; Stage III/IV</span>
+              <h2>Sublinear Testing &rarr; Streaming Sketches &amp; PCPs</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Local query testing links directly to PCPs (Stage I 08B), Streaming (02.9), and Genomics!</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="card">
+              <h4>Curriculum Bridges</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&bull; <strong>Core TDA 08B (PCP Theorem):</strong> Constant-query proof checking IS property testing of codes!</li>
+                <li>&bull; <strong>Stage II 02.9 (Streaming):</strong> Sublinear space vs. sublinear query time</li>
+                <li>&bull; <strong>Beyond-TDA 18 (Genomics):</strong> Sketching k-mer similarity via MinHash / HyperLogLog</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <h4>Stage II Mastery Checklist</h4>
+              <ul class="clean-list" style="font-size:0.81rem;line-height:1.45;">
+                <li>&check; Distinguish dense vs bounded-degree &epsilon;-far distance models</li>
+                <li>&check; Explain why GGR &amp; Triangle Removal yield O<sub>&epsilon;</sub>(1) query testers</li>
+                <li>&check; Derive CRT's 1/|C| truncated BFS estimator and MST identity</li>
+                <li>&check; Derive &radic;n birthday-paradox collision separation for uniformity</li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            End of Lecture 09. All 5 newly created Stage II decks (`05`–`09`) now cover every unlinked Stage 02 module 1-to-1!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

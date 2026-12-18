@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 05: Linear Programming &amp; Duality — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 05</span>
+        <span class="deck-title-bar">05 · Linear Programming, Simplex &amp; Duality Theory</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & OBJECTIVES -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Core Paradigm V</span>
+          <h1>Linear Programming, Polyhedral Geometry &amp; Duality</h1>
+          <p class="lecture-subtitle">
+            From continuous polyhedral optimization and Dantzig's Simplex method to Strong Duality, Complementary Slackness, Total Unimodularity, and Integrality Gaps.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How can we optimize a linear objective over exponentially many vertices of an <span class="math">n</span>-dimensional convex polytope?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Key Pillars</h4>
+              <p>Fundamental Theorem of LP, Weak &amp; Strong Duality, Complementary Slackness</p>
+            </div>
+            <div class="meta-card">
+              <h4>Discrete Bridge</h4>
+              <p>Total Unimodularity (Hoffman-Kruskal) vs. Integrality Gaps on <span class="math">Kₙ</span></p>
+            </div>
+            <div class="meta-card">
+              <h4>Algorithmic Landscape</h4>
+              <p>Simplex (Klee-Minty <span class="math">2ⁿ</span>) vs. Ellipsoid &amp; Interior-Point (<span class="math">P</span>)</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 05 on Linear Programming (LP). LP is the grand unifying continuous framework of algorithm design: shortest paths, maximum flows, minimum-cost flows, bipartite matching, zero-sum games, and approximation algorithms are all special cases or relaxations of Linear Programming.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: GEOMETRIC INTUITION — HALF-SPACES, CONVEX POLYTOPES & EXTREME POINTS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Polyhedral Geometry</span>
+              <h2>Half-Spaces, Convex Polytopes &amp; Extreme Points</h2>
+            </div>
+            <span class="slide-KeyTakeaway">If a bounded feasible LP has an optimum, it is achieved at a vertex</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 285" role="img" aria-label="2D Feasible Polytope and Level Curves">
+                <!-- Axes -->
+                <line x1="65" y1="245" x2="530" y2="245" stroke="var(--svg-edge)" stroke-width="2" />
+                <line x1="65" y1="245" x2="65" y2="20" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="542" y="249" fill="var(--svg-text)" font-size="13" font-weight="bold">x₁</text>
+                <text x="58" y="16" fill="var(--svg-text)" font-size="13" font-weight="bold">x₂</text>
+
+                <!-- Feasible Polygon P = {x >= 0, Ax <= b} -->
+                <polygon points="65,245 65,95 195,55 345,105 415,245" fill="rgba(45, 212, 191, 0.16)" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="210" y="175" text-anchor="middle" fill="var(--accent-teal)" font-size="14" font-weight="bold">Feasible Polytope P = {Ax ≤ b, x ≥ 0}</text>
+
+                <!-- Objective Level Curves c^T x = z -->
+                <line x1="150" y1="255" x2="50" y2="155" stroke="var(--accent-primary)" stroke-width="1.5" stroke-dasharray="5,4" />
+                <line x1="280" y1="255" x2="120" y2="95" stroke="var(--accent-primary)" stroke-width="1.5" stroke-dasharray="5,4" />
+                <line x1="450" y1="210" x2="240" y2="0" stroke="var(--svg-highlight)" stroke-width="3" stroke-dasharray="6,4" />
+                <text x="455" y="192" fill="var(--svg-highlight)" font-size="12" font-weight="bold">Level hyperplane cᵀx = z*</text>
+
+                <!-- Gradient Vector c -->
+                <line x1="295" y1="130" x2="365" y2="60" stroke="var(--svg-highlight)" stroke-width="3" />
+                <polygon points="370,55 355,60 365,70" fill="var(--svg-highlight)" />
+                <text x="385" y="75" fill="var(--svg-highlight)" font-size="13" font-weight="bold">Gradient c</text>
+
+                <!-- Vertices (Extreme Points) -->
+                <circle cx="65" cy="245" r="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="65" cy="95" r="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="195" cy="55" r="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="415" cy="245" r="6" fill="var(--svg-node-fill)" stroke="var(--svg-node-stroke)" stroke-width="2" />
+                <circle cx="345" cy="105" r="9" fill="var(--svg-highlight)" stroke="#fff" stroke-width="2.5" />
+                <text x="360" y="102" fill="var(--svg-text)" font-size="13" font-weight="bold">x* (Optimal Vertex)</text>
+              </svg>
+              <div class="diagram-caption">Figure 5.1: Intersecting <span class="math">m</span> half-spaces <span class="math">aᵢᵀx ≤ bᵢ</span> creates a convex polyhedron <span class="math">P</span>; sweeping hyperplane <span class="math">cᵀx = z</span> hits an extreme point <span class="math">x*</span>.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Fundamental Theorem of Linear Programming</span></div>
+                <p>For any Linear Program over polyhedron <span class="math">P = {x ∈ ℝⁿ : Ax ≤ b, x ≥ 0}</span>, exactly one of three cases holds:</p>
+                <ol>
+                  <li><strong>Infeasible:</strong> <span class="math">P = ∅</span> (contradictory half-spaces).</li>
+                  <li><strong>Unbounded:</strong> <span class="math">P</span> contains a ray <span class="math">x₀ + λ d</span> (<span class="math">λ → ∞</span>) with <span class="math">cᵀd &gt; 0</span>.</li>
+                  <li><strong>Finite Optimum:</strong> If <span class="math">P</span> is feasible and bounded above in direction <span class="math">c</span> (and <span class="math">P</span> contains at least one vertex, e.g., when <span class="math">x ≥ 0</span>), the finite maximum <span class="math">z<sup>*</sup> = max<sub>x∈P</sub> cᵀx</span> is attained at an <strong>extreme point (vertex)</strong> of <span class="math">P</span>.</li>
+                </ol>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Algebraic Characterization of a Vertex</span></div>
+                <p>A point <span class="math">x ∈ P ⊆ ℝⁿ</span> is a vertex (Basic Feasible Solution) iff <span class="math">n</span> linearly independent constraints are tight (<span class="math">aᵢᵀx = bᵢ</span>) at <span class="math">x</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the bridge between continuous geometry and discrete combinatorics: even though P is a continuous region containing uncountably many points in R<sup>n</sup>, the Fundamental Theorem guarantees we only need to consider vertices—of which there are at most C(n+m, n) finite possibilities!
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: STANDARD FORM VS SLACK FORM -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Representations</span>
+              <h2>Standard Inequality Form vs. Equational Slack Form</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every linear optimization problem reduces to Standard &amp; Slack form in <span class="math">O(nm)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>1. Standard Inequality Form (Geometric)</span></div>
+                <p>Maximize a linear objective subject to <span class="math">m</span> upper-bound half-spaces and non-negativity:</p>
+                <div class="math-block">
+                  <span class="math">max  cᵀx s.t. Ax ≤ b,   x ≥ 0</span>
+                </div>
+                <ul>
+                  <li>Minimize <span class="math">cᵀx</span> <span class="math">↔</span> Maximize <span class="math">(-c)ᵀx</span>.</li>
+                  <li>Constraint <span class="math">aᵢᵀx ≥ bᵢ</span> <span class="math">↔</span> <span class="math">(-aᵢ)ᵀx ≤ -bᵢ</span>.</li>
+                  <li>Equality <span class="math">aᵢᵀx = bᵢ</span> <span class="math">↔</span> <span class="math">aᵢᵀx ≤ bᵢ</span> and <span class="math">-aᵢᵀx ≤ -bᵢ</span>.</li>
+                  <li>Unrestricted variable <span class="math">xⱼ ∈ ℝ</span> <span class="math">↔</span> <span class="math">xⱼ = xⱼ⁺ - xⱼ⁻</span> with <span class="math">xⱼ⁺, xⱼ⁻ ≥ 0</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Slack Form (Algebraic Dictionary for Simplex)</span></div>
+                <p>Introduce <span class="math">m</span> non-negative <strong>slack variables</strong> <span class="math">x<sub>n+i</sub> = bᵢ - ∑<sub>j=1</sub><sup>n</sup> a<sub>ij</sub> xⱼ ≥ 0</span> measuring distance to each constraint boundary:</p>
+                <div class="math-block">
+                  <span class="math">z = v + ∑<sub>j ∈ N</sub> c̄ⱼ xⱼ</span><br/>
+                  <span class="math">xᵢ = b̄ᵢ - ∑<sub>j ∈ N</sub> ā<sub>ij</sub> xⱼ (∀ i ∈ B)</span>
+                </div>
+                <ul>
+                  <li><strong>Basic Variables <span class="math">B</span> (<span class="math">|B|=m</span>):</strong> Left-hand variables set to <span class="math">xᵢ = b̄ᵢ ≥ 0</span>.</li>
+                  <li><strong>Non-Basic Variables <span class="math">N</span> (<span class="math">|N|=n</span>):</strong> Right-hand variables pinned to <span class="math">xⱼ = 0</span> (tight hyperplanes defining current vertex!).</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Optimality Certificate in Slack Dictionary</span></div>
+                <p>When all reduced costs satisfy <span class="math">c̄ⱼ ≤ 0</span> for every <span class="math">j ∈ N</span>, increasing any non-basic variable <span class="math">xⱼ ≥ 0</span> can only decrease <span class="math">z</span>—proving current basic solution <span class="math">z = v</span> is globally optimal!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students understand the geometric meaning of Slack Form: setting the n non-basic variables N to zero means we are standing at the intersection of n tight constraint hyperplanes (a vertex of P). The m basic variables B give the positive slack distances to the other m hyperplanes.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: THE SIMPLEX ALGORITHM — PIVOTING & BLAND'S RULE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Simplex Mechanics</span>
+              <h2>The Simplex Algorithm: Edge Pivoting &amp; Bland's Rule</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Each pivot swaps one <span class="math">xₑ ∈ N</span> with one <span class="math">xₗ ∈ B</span> to walk along an edge</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 560 270" role="img" aria-label="Simplex Edge Walk on a 3D Polytope">
+                <!-- Polytope back edges -->
+                <line x1="120" y1="210" x2="230" y2="145" stroke="var(--svg-edge)" stroke-width="1.8" stroke-dasharray="4,4" />
+                <line x1="230" y1="145" x2="410" y2="145" stroke="var(--svg-edge)" stroke-width="1.8" stroke-dasharray="4,4" />
+                <line x1="230" y1="145" x2="230" y2="45" stroke="var(--svg-edge)" stroke-width="1.8" stroke-dasharray="4,4" />
+
+                <!-- Polytope visible edges -->
+                <line x1="120" y1="210" x2="310" y2="210" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="310" y1="210" x2="410" y2="145" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="120" y1="100" x2="310" y2="100" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="120" y1="210" x2="120" y2="100" stroke="var(--svg-highlight)" stroke-width="4" />
+                <line x1="120" y1="100" x2="230" y2="45" stroke="var(--svg-highlight)" stroke-width="4" />
+                <line x1="230" y1="45" x2="410" y2="45" stroke="var(--svg-highlight)" stroke-width="4" />
+                <line x1="310" y1="210" x2="310" y2="100" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="310" y1="100" x2="410" y2="45" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <line x1="410" y1="145" x2="410" y2="45" stroke="var(--svg-edge)" stroke-width="2.5" />
+
+                <!-- Vertices along Simplex Path -->
+                <circle cx="120" cy="210" r="10" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="90" y="230" fill="var(--accent-primary)" font-size="12" font-weight="bold">v₀ (Origin)</text>
+
+                <circle cx="120" cy="100" r="10" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <text x="65" y="104" fill="var(--svg-highlight)" font-size="12" font-weight="bold">Pivot 1 (v₁)</text>
+
+                <circle cx="230" cy="45" r="10" fill="var(--svg-node-fill)" stroke="var(--svg-highlight)" stroke-width="3" />
+                <text x="195" y="28" fill="var(--svg-highlight)" font-size="12" font-weight="bold">Pivot 2 (v₂)</text>
+
+                <circle cx="410" cy="45" r="12" fill="var(--accent-emerald)" stroke="#fff" stroke-width="3" />
+                <text x="430" y="50" fill="var(--accent-emerald)" font-size="13" font-weight="bold">v* (OPT)</text>
+              </svg>
+              <div class="diagram-caption">Figure 5.2: Dantzig's Simplex method walks from vertex <span class="math">v₀</span> to <span class="math">v*</span> along 1D edges where <span class="math">cᵀv<sub>k+1</sub> ≥ cᵀv<sub>k</sub></span>.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Single Simplex Pivot Iteration</span></div>
+                <ol>
+                  <li><strong>Entering Variable <span class="math">xₑ ∈ N</span>:</strong> Pick <span class="math">e ∈ N</span> with positive reduced cost <span class="math">c̄ₑ &gt; 0</span>. (If none exists, terminate: optimal!)</li>
+                  <li><strong>Minimum Ratio Test (Leaving <span class="math">xₗ ∈ B</span>):</strong> Increase <span class="math">xₑ</span> until the first basic variable hits <span class="math">0</span>:
+                    <div class="math-block">
+                      <span class="math">l = arg min<sub>i ∈ B : ā<sub>ie</sub> &gt; 0</sub> <span class="frac"><span class="num">b̄ᵢ</span><span class="den">ā<sub>ie</sub></span></span></span>
+                    </div>
+                  </li>
+                  <li><strong>Gaussian Pivot:</strong> Solve <span class="math">xₗ</span>'s equation for <span class="math">xₑ</span> and substitute into all other rows (<span class="math">Δz = c̄ₑ · (b̄ₗ / ā<sub>le</sub>) ≥ 0</span>).</li>
+                </ol>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Degeneracy &amp; Bland's Anti-Cycling Rule (1977)</span></div>
+                <p>When <span class="math">b̄ₗ = 0</span>, multiple bases represent the <strong>same geometric point</strong> (<span class="math">Δz = 0</span>), risking an infinite cycle. <strong>Bland's Rule:</strong> Always break ties for <span class="math">e</span> and <span class="math">l</span> by choosing the <strong>smallest variable subscript</strong>. Guarantees finite termination!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Clarify why degeneracy happens: in R<sup>n</sup>, if more than n hyperplanes pass through the same vertex (like the apex of a 4-sided pyramid in 3D), that single geometric point corresponds to multiple algebraic bases with b_l = 0. Pivoting between them changes B and N without moving in space (Δz = 0). Bland's smallest-index rule mathematically eliminates cycles.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: WHY NAIVE PIVOTING CYCLES OR TAKES EXPONENTIAL TIME (KLEE-MINTY) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Worst-Case Complexity Analysis</span>
+              <h2>Exponential Worst-Case: The Klee-Minty Cube (1972)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Perturbed hypercube forces Simplex through all <span class="math">2ⁿ</span> vertices</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>The Klee-Minty <span class="math">n</span>-Dimensional Polytope</span></div>
+                <p>Using Chvátal's 10-scaled parameterization, consider the slightly squashed <span class="math">n</span>-cube with <span class="math">n</span> variables and <span class="math">n</span> constraints:</p>
+                <div class="math-block">
+                  <span class="math">max ∑<sub>j=1</sub><sup>n</sup> 10<sup>n-j</sup> xⱼ</span><br/>
+                  <span class="math">s.t.  2 ∑<sub>j=1</sub><sup>i-1</sup> 10<sup>i-j</sup> xⱼ + xᵢ ≤ 100<sup>i-1</sup> (i = 1, …, n)</span><br/>
+                  <span class="math">xⱼ ≥ 0</span>
+                </div>
+                <p>Under Dantzig's largest-coefficient rule (and most deterministic pivot rules), Simplex visits <strong>every single one of the <span class="math">2ⁿ</span> corners</strong> before reaching the optimum <span class="math">x<sup>*</sup> = (0, 0, …, 100<sup>n-1</sup>)</span> in <span class="math">2ⁿ - 1</span> pivots!</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Step (<span class="math">n=3</span>)</th>
+                      <th>Vertex Visited</th>
+                      <th>Objective Growth</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>0</td><td><code>(0, 0, 0)</code></td><td>Start at origin (<span class="math">z = 0</span>)</td></tr>
+                    <tr><td>1</td><td><code>(1, 0, 0)</code></td><td>Increases <span class="math">x₁</span> first (<span class="math">z = 100</span>)</td></tr>
+                    <tr><td>2</td><td><code>(1, 80, 0)</code></td><td>Increases <span class="math">x₂</span> (<span class="math">z = 900</span>)</td></tr>
+                    <tr><td>3</td><td><code>(0, 100, 0)</code></td><td>Decreases <span class="math">x₁</span> back to 0 (<span class="math">z = 1000</span>)</td></tr>
+                    <tr><td>4–6</td><td><code>(0,100,8000) → (1,80,8200) → (1,0,9800)</code></td><td>Traverses upper face (<span class="math">z = 9000 → 9100 → 9900</span>)</td></tr>
+                    <tr><td>7 (<span class="math">2³-1</span>)</td><td class="cell-optimal"><code>(0, 0, 10000)</code></td><td class="cell-optimal">Optimal (<span class="math">z = 10000</span>) after <span class="math">2³-1 = 7</span> steps!</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Smoothed Analysis (Spielman &amp; Teng, 2001 Gödel Prize)</span></div>
+                <p>Why is Simplex <span class="math">O(m + n)</span> pivots in practice? Spielman &amp; Teng proved that adding tiny Gaussian noise <span class="math">N(0, σ²)</span> to <span class="math">A</span> destroys fragile Klee-Minty alignments, yielding <strong>polynomial smoothed complexity</strong> <span class="math">poly(n, m, 1/σ)</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the contrast between worst-case analysis and smoothed analysis: Klee-Minty proves that deterministic Simplex is exponential in the worst case (2<sup>n</sup> - 1 pivots), yet in industrial solvers Simplex routinely solves millions of variables in linear numbers of pivots because Klee-Minty geometry is measure-zero fragile.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: WEAK DUALITY THEOREM & ECONOMIC INTERPRETATION -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">LP Duality Theory</span>
+              <h2>Primal-Dual Pairs, Weak Duality &amp; Shadow Prices</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every dual feasible multiplier vector <span class="math">y ≥ 0</span> certifies an upper bound on <span class="math">OPT</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Primal LP vs. Dual LP Construction</span></div>
+                <p>To upper-bound <span class="math">max cᵀx</span> subject to <span class="math">Ax ≤ b, x ≥ 0</span>, take a non-negative linear combination of rows <span class="math">y₁, …, yₘ ≥ 0</span> such that <span class="math">Aᵀy ≥ c</span>:</p>
+                <div class="math-block">
+                  <span class="math">Primal (P):  max  cᵀx   s.t.   Ax ≤ b,  x ≥ 0</span><br/>
+                  <span class="math">Dual (D):  min  bᵀy   s.t.   Aᵀy ≥ c,  y ≥ 0</span>
+                </div>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Economic Interpretation: Shadow Prices</span></div>
+                <ul>
+                  <li><strong>Primal <span class="math">xⱼ</span>:</strong> Production quantity of product <span class="math">j</span> (<span class="math">cⱼ</span> = unit profit, <span class="math">bᵢ</span> = resource <span class="math">i</span> stock).</li>
+                  <li><strong>Dual <span class="math">yᵢ</span> (Shadow Price):</strong> Fair marginal market price per unit of resource <span class="math">i</span> (<span class="math">∂z<sup>*</sup>/∂bᵢ = yᵢ^*</span>).</li>
+                  <li><strong>Constraint <span class="math">∑ᵢ a<sub>ij</sub> yᵢ ≥ cⱼ</span>:</strong> Buying the raw materials needed for item <span class="math">j</span> costs at least the profit <span class="math">cⱼ</span> of manufacturing it.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Primal Feature (<span class="math">max cᵀx</span>)</th>
+                      <th>Dual Feature (<span class="math">min bᵀy</span>)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="math">m</span> constraints, <span class="math">n</span> variables</td><td><span class="math">n</span> constraints, <span class="math">m</span> variables</td></tr>
+                    <tr><td>Right-hand vector <span class="math">b ∈ ℝᵐ</span></td><td>Objective vector <span class="math">b ∈ ℝᵐ</span></td></tr>
+                    <tr><td>Objective vector <span class="math">c ∈ ℝⁿ</span></td><td>Right-hand vector <span class="math">c ∈ ℝⁿ</span></td></tr>
+                    <tr><td>Constraint <span class="math">aᵢᵀx ≤ bᵢ</span></td><td>Variable <span class="math">yᵢ ≥ 0</span></td></tr>
+                    <tr><td>Equality constraint <span class="math">aᵢᵀx = bᵢ</span></td><td>Unrestricted variable <span class="math">yᵢ ∈ ℝ</span></td></tr>
+                    <tr><td>Variable <span class="math">xⱼ ≥ 0</span></td><td>Constraint <span class="math">(Aᵀy)ⱼ ≥ cⱼ</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Involutive Symmetry</span></div>
+                <p>The Dual of the Dual LP is identically the original Primal LP: <span class="math">Dual(Dual(P)) = P</span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Give the concrete intuition of Weak Duality before showing the formal proof: suppose you want to prove that max(4x_1 + 5x_2) is at most 30. You don't need to run Simplex! You just exhibit multipliers y<sub>1</sub>, y<sub>2</sub> &gt;= 0 on the constraints whose weighted sum dominates (4x_1 + 5x_2) on the left and equals 30 on the right.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: STRONG DUALITY & FARKAS' LEMMA SEPARATING HYPERPLANE -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Fundamental Duality &amp; Certificates</span>
+              <h2>Strong Duality Theorem &amp; Farkas' Lemma (1902)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Zero duality gap at optimality: <span class="math">max cᵀx = min bᵀy</span></span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 560 270" role="img" aria-label="Farkas Lemma Separating Hyperplane">
+                <!-- Origin -->
+                <circle cx="95" cy="215" r="6" fill="var(--svg-text)" />
+                <text x="72" y="232" fill="var(--svg-text)" font-size="12" font-weight="bold">0</text>
+
+                <!-- Convex Cone C = {Ax : x >= 0} -->
+                <polygon points="95,215 265,25 495,155" fill="rgba(96, 165, 250, 0.16)" />
+                <line x1="95" y1="215" x2="265" y2="25" stroke="var(--accent-primary)" stroke-width="3" />
+                <line x1="95" y1="215" x2="495" y2="155" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="315" y="135" text-anchor="middle" fill="var(--accent-primary)" font-size="13" font-weight="bold">Convex Cone C = {Ax : x ≥ 0}</text>
+
+                <!-- Separating Hyperplane y^T z = 0 -->
+                <line x1="40" y1="150" x2="365" y2="255" stroke="var(--svg-highlight)" stroke-width="3" stroke-dasharray="6,4" />
+                <text x="395" y="248" fill="var(--svg-highlight)" font-size="12" font-weight="bold">Hyperplane yᵀz = 0</text>
+
+                <!-- Normal vector y and outside target vector b -->
+                <line x1="175" y1="194" x2="145" y2="258" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="195" y="255" fill="var(--accent-rose)" font-size="12" font-weight="bold">Normal y (Aᵀy ≥ 0, bᵀy &lt; 0)</text>
+
+                <line x1="95" y1="215" x2="165" y2="75" stroke="var(--accent-rose)" stroke-width="3" />
+                <circle cx="165" cy="75" r="7" fill="var(--accent-rose)" />
+                <text x="115" y="65" fill="var(--accent-rose)" font-size="13" font-weight="bold">Target b ∉ C</text>
+              </svg>
+              <div class="diagram-caption">Figure 5.3: Farkas' Lemma: Either <span class="math">b</span> lies inside the cone <span class="math">{Ax : x ≥ 0}</span>, or a hyperplane with normal <span class="math">y</span> strictly separates <span class="math">b</span> from the cone.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Strong Duality Theorem (von Neumann, Dantzig, Gale-Kuhn-Tucker)</span></div>
+                <p>If Primal LP <span class="math">(P)</span> has a finite optimal solution <span class="math">x<sup>*</sup></span>, then Dual LP <span class="math">(D)</span> also has a finite optimal solution <span class="math">y<sup>*</sup></span>, and their objective values are <strong>identically equal</strong>:</p>
+                <div class="math-block">
+                  <span class="math">cᵀx<sup>*</sup> = max<sub>x ∈ P</sub> cᵀx = min<sub>y ∈ D</sub> bᵀy = bᵀy<sup>*</sup></span>
+                </div>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Farkas' Lemma (Theorem of the Alternative)</span></div>
+                <p>For any <span class="math">A ∈ ℝ<sup>m×n</sup></span> and <span class="math">b ∈ ℝᵐ</span>, <strong>exactly one</strong> of the following holds:</p>
+                <ol>
+                  <li><span class="math">∃ x ∈ ℝⁿ</span> with <span class="math">Ax = b</span> and <span class="math">x ≥ 0</span> (feasible solution), <strong>OR</strong></li>
+                  <li><span class="math">∃ y ∈ ℝᵐ</span> with <span class="math">Aᵀy ≥ 0</span> and <span class="math">bᵀy &lt; 0</span> (infeasibility certificate).</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that Strong Duality places Linear Programming in NP ∩ co-NP! To certify that OPT &gt;= k, exhibit a primal feasible x*. To certify that OPT &lt;= k, exhibit a dual feasible y*. Because max c<sup>T</sup> x = min b<sup>T</sup> y, a single pair (x*, y*) simultaneously proves optimality in O(nm) verification time.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: STEP-BY-STEP PROOF OF WEAK DUALITY & COMPLEMENTARY SLACKNESS -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Formal Proof Architecture</span>
+              <h2>Proof of Weak Duality &amp; Complementary Slackness</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Press Space / Reveal Step to follow the chain of inequalities</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="theorem-box">
+              <div class="box-title"><span>Theorem (Weak Duality &amp; Complementary Slackness Equivalence)</span></div>
+              <p>For any primal feasible <span class="math">x</span> (<span class="math">Ax ≤ b, x ≥ 0</span>) and dual feasible <span class="math">y</span> (<span class="math">Aᵀy ≥ c, y ≥ 0</span>), <span class="math">cᵀx ≤ bᵀy</span>. Moreover, <span class="math">x</span> and <span class="math">y</span> are both optimal (<span class="math">cᵀx = bᵀy</span>) iff <span class="math">xⱼ((Aᵀy)ⱼ - cⱼ) = 0</span> (<span class="math">∀j</span>) and <span class="math">yᵢ(bᵢ - (Ax)ᵢ) = 0</span> (<span class="math">∀i</span>).</p>
+            </div>
+            <div class="proof-box stack">
+              <div class="box-title"><span>Step-by-Step Algebraic Proof</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Dual Feasibility Lower Bound:</strong> Since <span class="math">y</span> is dual feasible (<span class="math">cⱼ ≤ ∑<sub>i=1</sub><sup>m</sup> a<sub>ij</sub> yᵢ</span>) and <span class="math">xⱼ ≥ 0</span>, multiplying by <span class="math">xⱼ</span> and summing over <span class="math">j</span> preserves the inequality:</p>
+              <div class="math-block fragment">
+                <span class="math">cᵀx = ∑<sub>j=1</sub><sup>n</sup> cⱼ xⱼ ≤ ∑<sub>j=1</sub><sup>n</sup> ( ∑<sub>i=1</sub><sup>m</sup> a<sub>ij</sub> yᵢ ) xⱼ = xᵀ Aᵀ y = yᵀ A x</span>
+              </div>
+              <p class="fragment"><span class="step-badge">2</span><strong>Primal Feasibility Upper Bound:</strong> Since <span class="math">x</span> is primal feasible (<span class="math">∑<sub>j=1</sub><sup>n</sup> a<sub>ij</sub> xⱼ ≤ bᵢ</span>) and <span class="math">yᵢ ≥ 0</span>, multiplying by <span class="math">yᵢ</span> and summing over <span class="math">i</span> yields Weak Duality:</p>
+              <div class="math-block fragment">
+                <span class="math">cᵀx ≤ yᵀ(Ax) = ∑<sub>i=1</sub><sup>m</sup> yᵢ (Ax)ᵢ ≤ ∑<sub>i=1</sub><sup>m</sup> yᵢ bᵢ = bᵀy</span>
+              </div>
+              <p class="fragment"><span class="step-badge">3</span><strong>Zero Duality Gap Decomposition:</strong> Subtracting the left-hand side from the right-hand side expresses the duality gap as a sum of non-negative products:</p>
+              <div class="math-block fragment">
+                <span class="math">bᵀy - cᵀx = ∑<sub>j=1</sub><sup>n</sup> xⱼ ((Aᵀy)ⱼ - cⱼ) + ∑<sub>i=1</sub><sup>m</sup> yᵢ (bᵢ - (Ax)ᵢ) = 0 ⇔ Every term is  0!</span> <span class="qed">∎</span>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Step through the 6 fragments slowly. Notice how Step 3 proves Complementary Slackness in one line: a sum of non-negative products equals zero if and only if every individual product equals zero!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEMENTARY SLACKNESS & PRIMAL-DUAL DESIGN -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Optimality Conditions &amp; Algorithm Design</span>
+              <h2>Complementary Slackness &amp; The Primal-Dual Paradigm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Tight variables in one LP force tight constraints in the other</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Complementary Slackness Conditions</span></div>
+                <p>Feasible <span class="math">x<sup>*</sup></span> and <span class="math">y<sup>*</sup></span> are optimal iff for all <span class="math">j ∈ {1..n}</span> and <span class="math">i ∈ {1..m}</span>:</p>
+                <div class="math-block">
+                  <span class="math">xⱼ^* &gt; 0 ⇒ ∑<sub>i=1</sub><sup>m</sup> a<sub>ij</sub> yᵢ^* = cⱼ (Dual constraint  j  tight)</span><br/>
+                  <span class="math">yᵢ^* &gt; 0 ⇒ ∑<sub>j=1</sub><sup>n</sup> a<sub>ij</sub> xⱼ^* = bᵢ (Primal constraint  i  tight)</span>
+                </div>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Economic Meaning</span></div>
+                <p>If resource <span class="math">i</span> has leftover slack (<span class="math">(Ax<sup>*</sup>)ᵢ &lt; bᵢ</span>), its shadow price must be zero (<span class="math">yᵢ^* = 0</span>). Conversely, if product <span class="math">j</span> is produced (<span class="math">xⱼ^* &gt; 0</span>), its marginal resource cost must equal its profit <span class="math">cⱼ</span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Combinatorial Primal-Dual Algorithm Recipe</span></div>
+                <p>Instead of solving the LP numerically, many classic graph algorithms (Hungarian Bipartite Matching, Dijkstra, Min-Cost Flow, Jain's <span class="math">2</span>-approx Steiner Network) work by:</p>
+                <ol>
+                  <li>Start with dual feasible <span class="math">y = 0</span> and primal infeasible <span class="math">x = 0</span>.</li>
+                  <li>Restrict primal updates to the <strong>tight equality subgraph</strong> where <span class="math">(Aᵀy)ⱼ = cⱼ</span> (enforcing primal complementary slackness).</li>
+                  <li>If primal is not yet feasible, raise dual variables <span class="math">y</span> uniformly along an obstructing cut until a new edge becomes tight!</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight how Complementary Slackness turns LP theory into an algorithm design engine: Kuhn's Hungarian Algorithm for weighted bipartite matching and Edmonds' Blossom Algorithm were both discovered by maintaining dual potentials y_u + y_v = w(u,v) and augmenting only along tight edges!
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: ILP, LP RELAXATIONS & TOTAL UNIMODULARITY -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Discrete vs. Continuous Optimization</span>
+              <h2>Integer Programming (ILP) &amp; Total Unimodularity</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When is the continuous LP relaxation guaranteed to have integer vertices?</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>LP ∈ P vs. ILP is NP-Hard</span></div>
+                <p>Adding integrality constraints <span class="math">x ∈ ℤⁿ</span> or <span class="math">x ∈ {0, 1}ⁿ</span> turns Linear Programming into <strong>Integer Linear Programming (ILP)</strong>, which is NP-complete (Karp 1972). Dropping <span class="math">x ∈ {0,1}ⁿ</span> to <span class="math">0 ≤ x ≤ 1</span> yields the <strong>LP Relaxation</strong>:</p>
+                <div class="math-block">
+                  <span class="math">Minimization:  OPT<sub>LP</sub> ≤ OPT<sub>ILP</sub></span><br/>
+                  <span class="math">Maximization:  OPT<sub>LP</sub> ≥ OPT<sub>ILP</sub></span>
+                </div>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Cramer's Rule Intuition</span></div>
+                <p>Every vertex of <span class="math">P</span> solves <span class="math">A<sub>B</sub> x<sub>B</sub> = b</span>, so <span class="math">x<sub>B</sub> = A<sub>B</sub><sup>-1</sup> b = (adj(A<sub>B</sub>) b / det(A<sub>B</sub>))</span>. If <span class="math">det(A<sub>B</sub>) ∈ {-1, +1}</span> for every basis <span class="math">B</span> and <span class="math">b ∈ ℤᵐ</span>, then <span class="math">x<sub>B</sub> ∈ ℤᵐ</span> automatically!</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Hoffman-Kruskal Theorem (1956) — Total Unimodularity</span></div>
+                <p>A matrix <span class="math">A ∈ {-1, 0, +1}<sup>m×n</sup></span> is <strong>Totally Unimodular (TU)</strong> if every square submatrix of <span class="math">A</span> has determinant in <span class="math">{-1, 0, +1}</span>.</p>
+                <div class="math-block">
+                  <span class="math">A  is TU  ⇔ ∀  integer  b ∈ ℤᵐ,  P = {x ≥ 0 : Ax ≤ b}  has all-integer vertices!</span>
+                </div>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Canonical Totally Unimodular Graph Matrices</span></div>
+                <ul>
+                  <li><strong>Directed Node-Arc Incidence Matrix:</strong> Each column <span class="math">e=(u,v)</span> has one <span class="math">+1</span> and one <span class="math">-1</span> <span class="math">⇒</span> Max-Flow, Min-Cost Flow, and Shortest Paths have exact integral LP relaxations!</li>
+                  <li><strong>Bipartite Undirected Incidence Matrix:</strong> No odd cycles <span class="math">⇒</span> Bipartite Matching LP has <span class="math">0/1</span> vertices (Birkhoff-von Neumann Theorem).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Hoffman-Kruskal is one of the deepest theorems in combinatorial optimization: it explains in a single algebraic stroke why Shortest Paths, Maximum Flow, Minimum s-t Cut, Min-Cost Flow, and Bipartite Matching are all solvable in polynomial time, whereas Non-Bipartite Vertex Cover and Independent Set are NP-hard!
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: INTEGRALITY GAP CASE STUDY — MINIMUM VERTEX COVER ON K_n -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Integrality Gap Case Study</span>
+              <h2>Fractional Extreme Points: Vertex Cover on Clique <span class="math">Kₙ</span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Odd cycles destroy Total Unimodularity and create a <span class="math">2(1 - 1/n)</span> integrality gap</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 560 265" role="img" aria-label="Integral vs Fractional Vertex Cover on K3">
+                <!-- Left: Integral Vertex Cover on K3 -->
+                <text x="140" y="26" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Integral ILP on K₃: OPT_ILP = 2</text>
+                <line x1="140" y1="65" x2="75" y2="185" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="140" y1="65" x2="205" y2="185" stroke="var(--svg-edge)" stroke-width="3" />
+                <line x1="75" y1="185" x2="205" y2="185" stroke="var(--svg-edge)" stroke-width="3" />
+                <circle cx="140" cy="65" r="22" fill="var(--box-counter-bg)" stroke="var(--accent-rose)" stroke-width="3" />
+                <text x="140" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₁=1</text>
+                <circle cx="75" cy="185" r="22" fill="var(--box-counter-bg)" stroke="var(--accent-rose)" stroke-width="3" />
+                <text x="75" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₂=1</text>
+                <circle cx="205" cy="185" r="22" fill="var(--svg-node-fill)" stroke="var(--svg-edge)" stroke-width="2" />
+                <text x="205" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="12">x₃=0</text>
+                <text x="140" y="238" text-anchor="middle" fill="var(--text-muted)" font-size="12">On Kₙ: must pick n − 1 vertices</text>
+
+                <line x1="280" y1="20" x2="280" y2="250" stroke="var(--border-subtle)" stroke-dasharray="5,5" stroke-width="2" />
+
+                <!-- Right: Fractional LP on K3 -->
+                <text x="420" y="26" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="13">Fractional LP on K₃: OPT_LP = 1.5</text>
+                <line x1="420" y1="65" x2="355" y2="185" stroke="var(--accent-teal)" stroke-width="3" />
+                <line x1="420" y1="65" x2="485" y2="185" stroke="var(--accent-teal)" stroke-width="3" />
+                <line x1="355" y1="185" x2="485" y2="185" stroke="var(--accent-teal)" stroke-width="3" />
+                <circle cx="420" cy="65" r="22" fill="var(--box-invariant-bg)" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="420" y="70" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₁=½</text>
+                <circle cx="355" cy="185" r="22" fill="var(--box-invariant-bg)" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="355" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₂=½</text>
+                <circle cx="485" cy="185" r="22" fill="var(--box-invariant-bg)" stroke="var(--accent-teal)" stroke-width="3" />
+                <text x="485" y="190" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">x₃=½</text>
+                <text x="420" y="238" text-anchor="middle" fill="var(--text-muted)" font-size="12">On Kₙ: xᵤ = ½ gives ∑ xᵤ = n/2</text>
+              </svg>
+              <div class="diagram-caption">Figure 5.4: On a triangle <span class="math">K₃</span>, incidence matrix has <span class="math">|det(A)| = 2 ≠ 1</span>, admitting the half-integral extreme point <span class="math">((1 / 2), (1 / 2), (1 / 2))</span>.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Vertex Cover LP Relaxation &amp; Integrality Gap</span></div>
+                <p>Minimize <span class="math">∑<sub>v∈V</sub> x<sub>v</sub></span> subject to <span class="math">x<sub>u</sub> + x<sub>v</sub> ≥ 1</span> (<span class="math">∀ (u,v) ∈ E</span>) and <span class="math">x<sub>v</sub> ≥ 0</span>. On the complete graph <span class="math">Kₙ</span>:</p>
+                <div class="math-block">
+                  <span class="math">OPT<sub>ILP</sub>(Kₙ) = n - 1 vs. OPT<sub>LP</sub>(Kₙ) = <span class="frac"><span class="num">n</span><span class="den">2</span></span></span><br/>
+                  <span class="math">Integrality Gap = sup<sub>I</sub> <span class="frac"><span class="num">OPT<sub>ILP</sub>(I)</span><span class="den">OPT<sub>LP</sub>(I)</span></span> = <span class="frac"><span class="num">n - 1</span><span class="den">n / 2</span></span> = 2(1 - <span class="frac"><span class="num">1</span><span class="den">n</span></span>) → 2</span>
+                </div>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Threshold LP Rounding (<span class="math">2</span>-Approximation)</span></div>
+                <p>Select <span class="math">S = {v ∈ V : x<sub>v</sub><sup>*</sup> ≥ 1/2}</span>. Since <span class="math">x<sub>u</sub><sup>*</sup> + x<sub>v</sub><sup>*</sup> ≥ 1</span> for every edge, at least one endpoint has <span class="math">x<sup>*</sup> ≥ 1/2</span> (valid cover), and <span class="math">|S| ≤ 2 ∑ x<sub>v</sub><sup>*</sup> = 2 · OPT<sub>LP</sub> ≤ 2 · OPT<sub>ILP</sub></span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Show why the integrality gap of 2(1 - 1/n) is fundamental: no algorithm that uses ONLY the value of the standard LP relaxation as its lower bound can prove an approximation ratio better than 2 for Vertex Cover!
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: POLYNOMIAL-TIME LP SOLVERS (ELLIPSOID & INTERIOR-POINT) -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Breakthroughs</span>
+              <h2>Polynomial-Time LP Algorithms: Ellipsoid &amp; Interior-Point</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Bypassing combinatorial vertex walks to solve LP in <span class="math">P</span></span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm Family</th>
+                    <th>Geometric Trajectory</th>
+                    <th>Worst-Case Time (<span class="math">L</span> = input bits)</th>
+                    <th>Practical &amp; Theoretical Role</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Simplex Method</strong><br/>(Dantzig, 1947)</td>
+                    <td>Walks along <strong>1D boundary edges</strong> from vertex to vertex</td>
+                    <td class="cell-pruned"><span class="math">O(2ⁿ)</span> (Klee-Minty)</td>
+                    <td>Fastest for warm-starts &amp; branch-and-bound; polynomial smoothed time</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ellipsoid Method</strong><br/>(Khachiyan, 1979)</td>
+                    <td>Shrinks bounding <strong>ellipsoids</strong> via separating hyperplane cuts</td>
+                    <td class="cell-highlight"><span class="math">O(n⁴ L)</span> (First in <span class="math">P</span>!)</td>
+                    <td>Solves LPs with <strong>exponentially many constraints</strong> via Separation Oracles</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Interior-Point (Central Path)</strong><br/>(Karmarkar, 1984)</td>
+                    <td>Follows smooth <strong>analytic central path</strong> <span class="math">-μ ∑ ln xⱼ</span> through strict interior</td>
+                    <td class="cell-optimal"><span class="math">O(n<sup>3.5</sup> L)</span> → <span class="math">O<sup>*</sup>(n<sup>ω</sup> L)</span></td>
+                    <td>Co-champions with Simplex in commercial solvers; current <span class="math">O<sup>*</sup>(n<sup>2.37</sup> L)</span> (Cohen et al.)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Grötschel-Lovász-Schrijver Equivalence (1981)</span></div>
+                <p>Via the Ellipsoid Method, <strong>Optimization over a polytope <span class="math">P</span> is polynomial-time equivalent to Separation over <span class="math">P</span></strong> (given <span class="math">x</span>, either confirm <span class="math">x ∈ P</span> or return a violated constraint <span class="math">aᵀx &gt; b</span>).</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Log-Barrier Central Path Idea</span></div>
+                <p>Interior-Point replaces hard boundaries <span class="math">xⱼ ≥ 0</span> with a smooth barrier <span class="math">max cᵀx + μ ∑<sub>j=1</sub><sup>n</sup> ln(xⱼ)</span> and drives <span class="math">μ → 0<sup>+</sup></span> via Newton steps in <span class="math">O(√(n) L)</span> iterations.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the monumental theoretical significance of the Ellipsoid Method: even though it is slow in practice, it requires only a Separation Oracle—not an explicit list of constraints! That lets us optimize over polytopes with 2<sup>n</sup> constraints (like the subtour elimination LP for TSP or spanning tree polytopes) in polynomial time.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: PYTHON REFERENCE MODELING -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Implementation &amp; Verification</span>
+              <h2>Primal-Dual Verification &amp; LP Rounding in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verifying Strong Duality and Complementary Slackness programmatically</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block"><code class="language-python">def verify_primal_dual(A, b, c, x_opt, y_opt, tol=1e-7) -> bool:
+    """Certify optimality of (x_opt, y_opt) in O(nm) time via Duality."""
+    m, n = len(b), len(c)
+    # 1. Primal feasibility: Ax &lt;= b and x >= 0
+    if any(x_opt[j] &lt; -tol for j in range(n)):
+        return False
+    for i in range(m):
+        if sum(A[i][j] * x_opt[j] for j in range(n)) > b[i] + tol:
+            return False
+
+    # 2. Dual feasibility: A^T y >= c and y >= 0
+    if any(y_opt[i] &lt; -tol for i in range(m)):
+        return False
+    for j in range(n):
+        if sum(A[i][j] * y_opt[i] for i in range(m)) &lt; c[j] - tol:
+            return False
+
+    # 3. Strong Duality / Zero Gap: c^T x == b^T y
+    primal_obj = sum(c[j] * x_opt[j] for j in range(n))
+    dual_obj = sum(b[i] * y_opt[i] for i in range(m))
+    return abs(primal_obj - dual_obj) &lt;= tol</code></pre>
+            <div class="stack">
+              <div class="card">
+                <h3>Worked Dual Certificate Trace</h3>
+                <p>Consider <span class="math">max 4x₁ + 5x₂</span> subject to:</p>
+                <ul>
+                  <li><span class="math">x₁ + 2x₂ ≤ 10</span> (Resource 1, shadow price <span class="math">y₁</span>)</li>
+                  <li><span class="math">3x₁ + x₂ ≤ 15</span> (Resource 2, shadow price <span class="math">y₂</span>)</li>
+                </ul>
+                <p style="margin-top:0.45rem;"><strong>Optimal Vertex:</strong> Intersection <span class="math">x<sup>*</sup> = (4, 3)</span> gives <span class="math">cᵀx<sup>*</sup> = 4(4) + 5(3) = 31</span>.</p>
+                <p><strong>Optimal Dual Shadow Prices:</strong> Solving <span class="math">y₁ + 3y₂ = 4</span> and <span class="math">2y₁ + y₂ = 5</span> gives <span class="math">y<sup>*</sup> = (2.2, 0.6)</span>, with <span class="math">bᵀy<sup>*</sup> = 10(2.2) + 15(0.6) = 22 + 9 = 31</span>! <span class="qed">∎</span></p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Why Certification is <span class="math">O(nm)</span></span></div>
+                <p>Even if Simplex or Interior-Point takes thousands of iterations to find <span class="math">(x<sup>*</sup>, y<sup>*</sup>)</span>, verifying feasibility and <span class="math">cᵀx<sup>*</sup> = bᵀy<sup>*</sup></span> takes just two matrix-vector products!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the worked numerical example on the right: x* = (4, 3) has objective 31, and y* = (2.2, 0.6) gives 2.2*(x<sub>1</sub> + 2x_2) + 0.6*(3x_1 + x<sub>2</sub>) = 4x_1 + 5x_2 &lt;= 2.2(10) + 0.6(15) = 31. Students can verify optimality in 5 seconds of mental arithmetic!
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ CARD -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Duality, Slackness &amp; Unimodularity</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of LP duality and polyhedral integrality</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Suppose you are maximizing <span class="math">cᵀx</span> subject to <span class="math">Ax ≤ b, x ≥ 0</span>. In an optimal primal-dual pair <span class="math">(x<sup>*</sup>, y<sup>*</sup>)</span>, the 3rd primal constraint is strictly loose: <span class="math">(Ax<sup>*</sup>)₃ = 14 &lt; b₃ = 20</span>. What must be the value of the 3rd dual variable <span class="math">y₃^*</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! By Complementary Slackness, y_3^* * (b_3 - (Ax*)_3) = 0. Since b_3 - (Ax*)_3 = 6 > 0, y<sub>3</sub><sup>*</sup> must equal 0 (a resource with unused surplus has zero shadow price).">
+                  <strong>A.</strong> <span class="math">y₃^* = 0</span> (by Complementary Slackness, a non-binding constraint has zero shadow price).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Slack is b_3 - (Ax*)_3 = 6, which forces the dual multiplier y_3^* to be zero, not 6.">
+                  <strong>B.</strong> <span class="math">y₃^* = 6</span>, equal to the primal slack <span class="math">b₃ - (Ax<sup>*</sup>)₃</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="A strictly positive shadow price y_3^* > 0 is only possible when the 3rd constraint is tight ((Ax*)_3 = b<sub>3</sub>).">
+                  <strong>C.</strong> <span class="math">y₃^* &gt; 0</span>, because leftover capacity increases the dual objective.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Dual variables for <= constraints in a maximization LP must satisfy y >= 0.">
+                  <strong>D.</strong> <span class="math">y₃^* = -6</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Why does solving the continuous Linear Programming relaxation of Maximum Bipartite Matching always produce an exact <span class="math">0/1</span> integer matching when capacities are <span class="math">1</span>, whereas Minimum Vertex Cover on <span class="math">K₃</span> produces <span class="math">(1/2, 1/2, 1/2)</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Both problems are solved over continuous polytopes; the difference lies in the determinant structure of the constraint matrix A.">
+                  <strong>A.</strong> Because Bipartite Matching has fewer variables than constraints.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! By the Hoffman-Kruskal Theorem, the incidence matrix of a bipartite graph is Totally Unimodular (all subdeterminants in {-1, 0, +1}), whereas K_3 is an odd cycle with determinant ±2.">
+                  <strong>B.</strong> Because a bipartite graph's incidence matrix is Totally Unimodular (<span class="math">det ∈ {-1, 0, +1}</span>), whereas odd cycles like <span class="math">K₃</span> have subdeterminant <span class="math">±2</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Simplex and Interior-Point both converge to the unique optimal vertex (1/2, 1/2, 1/2) on K_3.">
+                  <strong>C.</strong> Because Simplex only finds integer solutions for maximization problems, not minimization problems.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Strong Duality holds for all feasible bounded LPs, including K_3 (where both primal and dual optima equal 1.5).">
+                  <strong>D.</strong> Because Strong Duality fails on graphs containing odd cycles.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 05 by connecting Question 2 directly to Lecture 06 (Network Flows): because directed node-arc incidence matrices are Totally Unimodular, the LP Dual of Maximum s-t Flow is Minimum s-t Cut, and both have guaranteed integral optimal solutions!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

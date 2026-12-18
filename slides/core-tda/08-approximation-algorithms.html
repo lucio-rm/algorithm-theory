@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 08: Approximation Algorithms — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 08</span>
+        <span class="deck-title-bar">Approximation Algorithms &amp; Provable Guarantees</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- ==================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================== -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Lecture 08</span>
+          <h1>Approximation Algorithms</h1>
+          <p class="lecture-subtitle">
+            Trading exact optimality for polynomial-time guarantees: charging arguments, structural lower bounds on <span class="math">OPT</span>, value scaling (FPTAS), and Linear Programming relaxations.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Question</h4>
+              <p>How can we bound our distance to <span class="math">OPT(I)</span> without ever computing <span class="math">OPT(I)</span>?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Canonical Guarantees</h4>
+              <p>2-VC Matching, <span class="math">H<sub>n</sub></span> Set Cover, <span class="math">3/2</span> Christofides TSP, <span class="math">4/3</span> LPT Scheduling, Knapsack FPTAS</p>
+            </div>
+            <div class="meta-card">
+              <h4>Design Paradigms</h4>
+              <p>Combinatorial Lower Bounds, Price Charging, DP Scaling, LP Rounding &amp; Primal-Dual</p>
+            </div>
+            <div class="meta-card">
+              <h4>Keyboard Shortcuts</h4>
+              <p>[←/→/Space] Navigate · [O] Grid · [N] Notes · [T] Theme</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 08. In Lecture 07 we learned that for NP-hard optimization problems, we cannot simultaneously achieve (1) worst-case polynomial time, (2) applicability to all instances, and (3) exact optimality (assuming P != NP). Approximation algorithms relax requirement (3): we run in polynomial time on every instance, and prove mathematically that our cost is within a factor ρ(n) of the unknown optimum OPT.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 2: COPING WITH NP-HARDNESS & APPROXIMATION TAXONOMY
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Formal Framework</span>
+              <h2>Approximation Ratio <span class="math">ρ(n)</span> &amp; The Hierarchy of Schemes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Bound OPT via a tractable surrogate (Matching, MST, Average Load, LP)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Definition: ρ(n)-Approximation Algorithm</span></div>
+                <p>A polynomial-time algorithm <span class="math">A</span> is a <strong><span class="math">ρ(n)</span>-approximation</strong> (with <span class="math">ρ(n) ≥ 1</span>) if for every instance <span class="math">I</span> of size <span class="math">n</span>, its feasible output <span class="math">ALG(I)</span> satisfies:</p>
+                <div class="math-block">
+                  <span class="math">Minimization: &nbsp;<span class="frac"><span class="num">ALG(I)</span><span class="den">OPT(I)</span></span> ≤ ρ(n) &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; Maximization: &nbsp;<span class="frac"><span class="num">OPT(I)</span><span class="den">ALG(I)</span></span> ≤ ρ(n)</span>
+                </div>
+                <p style="margin-top:0.35rem;"><em>Note:</em> For maximization, we also often write <span class="math">ALG(I) ≥ α · OPT(I)</span> with <span class="math">α = 1/ρ(n) ∈ (0, 1]</span>.</p>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>The Central Proof Pattern: Lower-Bounding OPT</span></div>
+                <p>Since computing <span class="math">OPT(I)</span> is NP-hard, every approximation proof hinges on finding a <strong>relaxation or structural proxy</strong> <span class="math">LB(I)</span> such that:</p>
+                <div class="math-block">
+                  <span class="math">LB(I) ≤ OPT(I) ≤ ALG(I) ≤ ρ(n) · LB(I) ⇒ ALG(I) ≤ ρ(n) · OPT(I)</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Class</th>
+                      <th>Guarantee</th>
+                      <th>Runtime in <span class="math">(n, 1/ε)</span></th>
+                      <th>Canonical Example</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="cell-optimal"><strong>FPTAS</strong></td>
+                      <td><span class="math">1 + ε</span></td>
+                      <td><span class="math">poly(n, 1/ε)</span></td>
+                      <td>0/1 Knapsack <span class="math">O(n<sup>3</sup>/ε)</span></td>
+                    </tr>
+                    <tr>
+                      <td class="cell-highlight"><strong>PTAS</strong></td>
+                      <td><span class="math">1 + ε</span></td>
+                      <td><span class="math">O(n<sup>f(1/ε)</sup>)</span></td>
+                      <td>Euclidean TSP, Makespan</td>
+                    </tr>
+                    <tr>
+                      <td><strong>APX</strong></td>
+                      <td>Constant <span class="math">c</span></td>
+                      <td><span class="math">poly(n)</span></td>
+                      <td>Vertex Cover (<span class="math">2</span>), Metric TSP (<span class="math">1.5</span>)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Log-APX</strong></td>
+                      <td><span class="math">O(log n)</span></td>
+                      <td><span class="math">poly(n)</span></td>
+                      <td>Set Cover (<span class="math">ln n + 1</span>)</td>
+                    </tr>
+                    <tr>
+                      <td class="cell-pruned"><strong>Poly-APX</strong></td>
+                      <td><span class="math">O(n<sup>1−ε</sup>)</span></td>
+                      <td><span class="math">poly(n)</span></td>
+                      <td>Max Clique, Independent Set</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card">
+                <h3>Why Strongly NP-Hard Problems Lack an FPTAS</h3>
+                <p>If a problem with integer objective bounded by <span class="math">poly(n)</span> had an FPTAS, setting <span class="math">ε = <span class="frac"><span class="num">1</span><span class="den">2 · OPT<sub>max</sub></span></span></span> would force <span class="math">ALG &lt; OPT + 1</span>, solving it <strong>exactly</strong> in <span class="math">poly(n)</span> time!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students distinguish PTAS vs FPTAS: in a PTAS, a runtime like O(n<sup>2/ε</sup>) is polynomial for any fixed ε > 0, but for ε = 0.01 it becomes O(n<sup>200</sup>)—completely impractical! An FPTAS requires polynomial dependence on both n and 1/ε, such as O(n<sup>3</sup> / ε).
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 3: UNWEIGHTED VERTEX COVER — 2-APPROXIMATION VIA MATCHING
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Combinatorial Lower Bounds</span>
+              <h2>Unweighted Vertex Cover: 2-Approximation via Maximal Matching</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Pick BOTH endpoints of every edge in any maximal matching M</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 285" role="img" aria-label="Vertex Cover 2-Approximation via Maximal Matching">
+                <text x="290" y="22" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Maximal Matching M = {(u₁,v₁), (u₂,v₂), (u₃,v₃)} ⇒ Cover C = 2|M| = 6 ≤ 2·OPT</text>
+
+                <!-- Non-matching cross edges -->
+                <line x1="115" y1="85" x2="290" y2="195" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="5,3" />
+                <line x1="290" y1="85" x2="465" y2="195" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="5,3" />
+                <line x1="115" y1="85" x2="520" y2="85" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="5,3" />
+                <line x1="290" y1="195" x2="55" y2="195" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="5,3" />
+                <line x1="465" y1="85" x2="520" y2="85" stroke="var(--svg-edge)" stroke-width="2" />
+
+                <!-- 3 Disjoint Matching Edges (Highlighted in Amber) -->
+                <rect x="82" y="52" width="66" height="176" rx="33" fill="rgba(251, 191, 36, 0.10)" stroke="var(--accent-amber)" stroke-dasharray="4,3" />
+                <line x1="115" y1="85" x2="115" y2="195" stroke="var(--svg-highlight)" stroke-width="5" />
+
+                <rect x="257" y="52" width="66" height="176" rx="33" fill="rgba(251, 191, 36, 0.10)" stroke="var(--accent-amber)" stroke-dasharray="4,3" />
+                <line x1="290" y1="85" x2="290" y2="195" stroke="var(--svg-highlight)" stroke-width="5" />
+
+                <rect x="432" y="52" width="66" height="176" rx="33" fill="rgba(251, 191, 36, 0.10)" stroke="var(--accent-amber)" stroke-dasharray="4,3" />
+                <line x1="465" y1="85" x2="465" y2="195" stroke="var(--svg-highlight)" stroke-width="5" />
+
+                <!-- Matched Nodes (All 6 put into C) -->
+                <circle cx="115" cy="85" r="20" fill="rgba(52, 211, 153, 0.28)" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="115" y="90" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">u₁</text>
+                <circle cx="115" cy="195" r="20" fill="rgba(45, 212, 191, 0.22)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="115" y="200" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₁</text>
+
+                <circle cx="290" cy="85" r="20" fill="rgba(45, 212, 191, 0.22)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="290" y="90" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">u₂</text>
+                <circle cx="290" cy="195" r="20" fill="rgba(52, 211, 153, 0.28)" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="290" y="200" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₂</text>
+
+                <circle cx="465" cy="85" r="20" fill="rgba(52, 211, 153, 0.28)" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="465" y="90" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">u₃</text>
+                <circle cx="465" cy="195" r="20" fill="rgba(45, 212, 191, 0.22)" stroke="var(--accent-teal)" stroke-width="2.5" />
+                <text x="465" y="200" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₃</text>
+
+                <!-- Unmatched periphery nodes -->
+                <circle cx="55" cy="195" r="16" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="2" />
+                <text x="55" y="200" text-anchor="middle" fill="var(--text-muted)" font-size="11">w₁</text>
+                <circle cx="525" cy="85" r="16" fill="var(--svg-node-fill)" stroke="var(--border-subtle)" stroke-width="2" />
+                <text x="525" y="90" text-anchor="middle" fill="var(--text-muted)" font-size="11">w₂</text>
+
+                <text x="290" y="260" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">Each yellow capsule is a disjoint edge of M ⇒ OPT must pick ≥ 1 node per capsule!</text>
+              </svg>
+              <div class="diagram-caption">Figure 1: Greedily selecting disjoint edges <span class="math">M</span> and taking both endpoints yields a <span class="math">2</span>-approximation in <span class="math">O(V + E)</span> time.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Algorithm: Maximal-Matching-VC(G)</span></div>
+                <p>Initialize <span class="math">C ← ∅, M ← ∅</span>. While an uncovered edge <span class="math">e = (u, v) ∈ E</span> remains, add <span class="math">e</span> to <span class="math">M</span>, add <strong>both</strong> <span class="math">u</span> and <span class="math">v</span> to <span class="math">C</span>, and delete all edges incident to <span class="math">u</span> or <span class="math">v</span>.</p>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Proof of 2-Approximation (Press Space)</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>Feasibility:</strong> The loop terminates only when no uncovered edge remains in <span class="math">E</span>, so <span class="math">C</span> is a valid Vertex Cover.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Lower Bound on OPT:</strong> Because edges in <span class="math">M</span> share no vertices, no single vertex in <span class="math">V</span> can cover two edges of <span class="math">M</span>. Thus any optimal cover <span class="math">C<sup>*</sup></span> satisfies <span class="math">OPT = |C<sup>*</sup>| ≥ |M|</span>.</p>
+                <p class="fragment"><span class="step-badge">3</span><strong>Charging Bound:</strong> Every edge of <span class="math">M</span> adds exactly <span class="math">2</span> vertices to <span class="math">C</span>, so <span class="math">|C| = 2|M| ≤ 2 · OPT</span>. <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Ask students: "Why don't we just pick ONE endpoint of (u, v)—say the higher-degree one?" Because we don't know which endpoint belongs to OPT! By humbly taking BOTH endpoints of a disjoint matching edge, we pay 2 while forcing OPT to pay at least 1. Notice also that we only need a MAXIMAL matching (O(V+E) greedy), not a MAXIMUM matching!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 4: WHY GREEDY MAXIMUM-DEGREE FAILS ON VERTEX COVER
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Counterexample Analysis</span>
+              <h2>Why Greedy Highest-Degree Fails on Vertex Cover: <span class="math">Ω(log k)</span> Ratio</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Picking the highest-degree node can be fooled into O(k log k) vs. OPT = k</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 290" role="img" aria-label="Bipartite Harmonic Graph Counterexample for Greedy Vertex Cover">
+                <text x="290" y="22" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Adversarial Bipartite Graph Gₖ (k = 6): Top L = OPT (size k), Bottom R = Decoys</text>
+
+                <!-- Top Layer L: k = 6 nodes (Optimal Vertex Cover) -->
+                <rect x="45" y="42" width="490" height="58" rx="8" fill="rgba(52, 211, 153, 0.12)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="290" y="58" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">Top Side L: k = 6 vertices (Each has degree ≤ 4 initially) ⇒ OPT = L (size k = 6)</text>
+                <circle cx="95" cy="80" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <circle cx="173" cy="80" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <circle cx="251" cy="80" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <circle cx="329" cy="80" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <circle cx="407" cy="80" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <circle cx="485" cy="80" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2.5" />
+
+                <!-- Representative edges between L and R buckets -->
+                <line x1="95" y1="93" x2="105" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="173" y1="93" x2="105" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="251" y1="93" x2="105" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="329" y1="93" x2="105" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="407" y1="93" x2="105" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="485" y1="93" x2="105" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                <line x1="95" y1="93" x2="225" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="251" y1="93" x2="225" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="407" y1="93" x2="225" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                <line x1="95" y1="93" x2="365" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+                <line x1="329" y1="93" x2="365" y2="195" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                <!-- Bottom Layer R Buckets R_k, R_{k-1}, ..., R_2 -->
+                <rect x="55" y="175" width="100" height="75" rx="6" fill="rgba(251, 113, 133, 0.15)" stroke="var(--accent-rose)" stroke-width="2" />
+                <circle cx="105" cy="202" r="14" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                <text x="105" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="bold">R₆</text>
+                <text x="105" y="238" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">⌊k/6⌋=1 (deg 6)</text>
+
+                <rect x="175" y="175" width="110" height="75" rx="6" fill="rgba(251, 113, 133, 0.15)" stroke="var(--accent-rose)" stroke-width="2" />
+                <circle cx="212" cy="202" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <circle cx="248" cy="202" r="13" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="230" y="238" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">R₃: ⌊k/3⌋=2 (deg 3)</text>
+
+                <rect x="305" y="175" width="120" height="75" rx="6" fill="rgba(251, 113, 133, 0.15)" stroke="var(--accent-rose)" stroke-width="2" />
+                <circle cx="335" cy="202" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <circle cx="365" cy="202" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <circle cx="395" cy="202" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="365" y="238" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">R₂: ⌊k/2⌋=3 (deg 2)</text>
+
+                <rect x="440" y="175" width="95" height="75" rx="6" fill="rgba(251, 113, 133, 0.15)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="487" y="206" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">R₁ (deg 1)</text>
+                <text x="487" y="238" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">k = 6 nodes</text>
+
+                <text x="290" y="274" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">With lexicographic tie-breaking (prefer Rᵢ over L) or Chvátal's weighted tie-free instance ⇒ Hₖ ≈ ln k</text>
+              </svg>
+              <div class="diagram-caption">Figure 2: Bipartite harmonic trap <span class="math">G<sub>k</sub></span> vs. Chvátal's canonical tie-free weighted <span class="math">H<sub>n</sub></span> instance.</div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Harmonic Graph G<sub>k</sub> &amp; Chvátal's Tie-Free Weighted Instance</span></div>
+                <p>For unweighted bipartite <span class="math">G<sub>k</sub></span> (<span class="math">|L| = k</span>, <span class="math">R<sub>i</sub></span> has <span class="math">⌊k/i⌋</span> nodes of degree <span class="math">i</span>), breaking ties in favor of <span class="math">R</span> sweeps <span class="math">R<sub>k</sub>, …, R<sub>1</sub></span> (size <span class="math">Θ(k log k)</span> vs. <span class="math">OPT = k</span>).</p>
+                <ul>
+                  <li><strong>Canonical Tie-Free Weighted Set Cover (Chvátal 1979):</strong> Let <span class="math">U = {e<sub>1</sub>, …, e<sub>n</sub>}</span>, singletons <span class="math">S<sub>j</sub> = {e<sub>j</sub>}</span> have cost <span class="math">c(S<sub>j</sub>) = 1/(n − j + 1)</span>, and <span class="math">S<sub>0</sub> = U</span> has cost <span class="math">1 + ε</span> (<span class="math">ε &gt; 0</span>).</li>
+                  <li>At step <span class="math">j</span> (<span class="math">n − j + 1</span> uncovered elements remain), <span class="math">S<sub>j</sub></span> has strictly smallest cost-per-element <span class="math">1/(n − j + 1) &lt; (1+ε)/(n − j + 1)</span>!</li>
+                  <li>Greedy picks <span class="math">S<sub>1</sub>, …, S<sub>n</sub></span> (total cost <span class="math">H<sub>n</sub></span>), while <span class="math">OPT = {S<sub>0</sub>}</span> costs <span class="math">1 + ε</span> ⇒ ratio <span class="math">H<sub>n</sub>/(1+ε) → H<sub>n</sub></span> with <strong>zero ties</strong>.</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Moral of the Counterexample</span></div>
+                <p>The "smarter" Greedy Highest-Degree heuristic has approximation ratio <span class="math">Θ(log n)</span>, whereas the "blind" Maximal Matching algorithm achieves a constant factor <span class="math">2</span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Students almost always propose "pick the vertex of maximum degree" when first asked to approximate Vertex Cover. Walking through this bipartite graph shows why intuition without a lower-bound proof can degrade from a constant factor 2 to a logarithmic factor ln n.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 5: GREEDY SET COVER — HARMONIC H_n APPROXIMATION
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Price-Charging Method</span>
+              <h2>Greedy Set Cover: <span class="math">H<sub>n</sub> ≤ ln n + 1</span> Approximation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Distribute each chosen set's cost equally among newly covered elements</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Greedy Set Cover Algorithm &amp; Guarantee</span></div>
+                <p>Given universe <span class="math">U</span> (<span class="math">|U| = n</span>) and subsets <span class="math">S = {S<sub>1</sub>, …, S<sub>m</sub>}</span> with costs <span class="math">c(S<sub>i</sub>) &gt; 0</span>, repeatedly pick the set minimizing <strong>cost per newly covered element</strong>:</p>
+                <div class="math-block">
+                  <span class="math">S<sub>g</sub> = arg min<sub>S ∈ 𝒮</sub> <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> &nbsp;&nbsp;(where R = uncovered elements)</span>
+                </div>
+                <p style="margin-top:0.35rem;">Then <span class="math">c(ALG) ≤ H<sub>d</sub> · OPT ≤ (ln n + 1) · OPT</span>, where <span class="math">d = max<sub>S</sub> |S|</span>.</p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Dual Price Charging Definition</span></div>
+                <p>When Greedy selects <span class="math">S</span> covering <span class="math">Δ = |S ∩ R|</span> new elements, assign every newly covered element <span class="math">e ∈ S ∩ R</span> the price <span class="math">p(e) = <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span></span>. Clearly <span class="math">c(ALG) = ∑<sub>e ∈ U</sub> p(e)</span>.</p>
+              </div>
+            </div>
+            <div class="proof-box stack">
+              <div class="box-title"><span>Proof via Harmonic Price Bound (Press Space)</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Bound on Any Optimal Set <span class="math">S ∈ 𝒮<sup>*</sup></span>:</strong> Order the elements of <span class="math">S = {e<sub>1</sub>, e<sub>2</sub>, …, e<sub>k</sub>}</span> in the order they are covered by the Greedy algorithm.</p>
+              <p class="fragment"><span class="step-badge">2</span><strong>Greedy Choice Bound at Step Covering <span class="math">e<sub>j</sub></span>:</strong> Just before <span class="math">e<sub>j</sub></span> is covered, at least <span class="math">k − j + 1</span> elements of <span class="math">S</span> (<span class="math">{e<sub>j</sub>, …, e<sub>k</sub>}</span>) are still uncovered in <span class="math">R</span>. Since <span class="math">S</span> itself was a valid candidate, the minimum average cost picked by Greedy satisfies:</p>
+              <div class="math-block fragment">
+                <span class="math">p(e<sub>j</sub>) ≤ <span class="frac"><span class="num">c(S)</span><span class="den">|S ∩ R|</span></span> ≤ <span class="frac"><span class="num">c(S)</span><span class="den">k − j + 1</span></span></span>
+              </div>
+              <p class="fragment"><span class="step-badge">3</span><strong>Summing Over <span class="math">S ∈ S<sup>*</sup></span>:</strong> For every set <span class="math">S</span> in the optimal cover <span class="math">S<sup>*</sup></span>, <span class="math">∑<sub>e ∈ S</sub> p(e) ≤ c(S) · (1 + <span class="frac"><span class="num">1</span><span class="den">2</span></span> + … + <span class="frac"><span class="num">1</span><span class="den">k</span></span>) = H<sub>k</sub> · c(S)</span>. Summing over all <span class="math">S ∈ S<sup>*</sup></span> gives <span class="math">c(ALG) = ∑<sub>e ∈ U</sub> p(e) ≤ ∑<sub>S ∈ S<sup>*</sup></sub> ∑<sub>e ∈ S</sub> p(e) ≤ H<sub>d</sub> · OPT</span>. <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that Slide 4's harmonic bipartite graph was actually a special case of Set Cover! Furthermore, Feige (1998) and Dinur & Steurer (2014) proved that no polynomial-time algorithm can approximate Set Cover within (1 - ε) ln n unless P = NP. So the simple greedy algorithm is literally optimal up to lower-order terms!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 6: GENERAL TSP IS INAPPROXIMABLE UNLESS P = NP
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Hardness of Approximation</span>
+              <h2>Why General TSP Is Inapproximable Without the Triangle Inequality</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Gap amplification turns any ρ(n)-approximation into an exact Ham-Cycle solver</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 285" role="img" aria-label="Gap Amplification Reduction from Hamiltonian Cycle to General TSP">
+                <text x="290" y="24" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">Gap Amplification: G = (V, E) → Complete Graph Kₙ with Huge Non-Edge Penalty</text>
+
+                <!-- Left: Graph G -->
+                <rect x="25" y="45" width="215" height="150" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="132" y="66" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="12">Complete Graph Kₙ Weights</text>
+                <line x1="75" y1="100" x2="185" y2="100" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="130" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">w(e) = 1 if e ∈ E</text>
+
+                <line x1="75" y1="155" x2="185" y2="155" stroke="var(--accent-rose)" stroke-width="3" stroke-dasharray="5,3" />
+                <text x="130" y="147" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">w(e) = ρ·n + 1 if e ∉ E</text>
+
+                <circle cx="75" cy="100" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <circle cx="185" cy="100" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <circle cx="75" cy="155" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                <circle cx="185" cy="155" r="12" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+
+                <!-- Right: Number line showing the forbidden gap -->
+                <rect x="260" y="45" width="300" height="150" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                <text x="410" y="66" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">Tour Cost Axis &amp; Forbidden Gap</text>
+
+                <line x1="280" y1="135" x2="540" y2="135" stroke="var(--svg-edge)" stroke-width="2.5" />
+                <!-- Tick 1: OPT = n -->
+                <line x1="305" y1="125" x2="305" y2="145" stroke="var(--accent-emerald)" stroke-width="3" />
+                <text x="305" y="115" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="12">n</text>
+                <text x="305" y="162" text-anchor="middle" fill="var(--accent-emerald)" font-size="10">YES: OPT = n</text>
+
+                <!-- Tick 2: rho * n -->
+                <line x1="405" y1="125" x2="405" y2="145" stroke="var(--accent-amber)" stroke-width="3" />
+                <text x="405" y="115" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">ρ · n</text>
+                <text x="355" y="96" text-anchor="middle" fill="var(--accent-amber)" font-size="10.5">ALG(YES) ≤ ρ·n</text>
+                <rect x="305" y="128" width="100" height="14" fill="rgba(251, 191, 36, 0.25)" />
+
+                <!-- Tick 3: rho * n + n -->
+                <line x1="505" y1="125" x2="505" y2="145" stroke="var(--accent-rose)" stroke-width="3" />
+                <text x="505" y="115" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="12">(ρ + 1)n</text>
+                <text x="505" y="162" text-anchor="middle" fill="var(--accent-rose)" font-size="10">NO: Cost ≥ ρn + n</text>
+
+                <!-- Bottom Summary Banner -->
+                <rect x="25" y="212" width="535" height="54" rx="6" fill="rgba(251, 113, 133, 0.10)" stroke="var(--accent-rose)" />
+                <text x="292" y="235" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Using even ONE non-edge (e ∉ E) jumps tour cost from n to (n−1)·1 + (ρn + 1) = (ρ + 1)n &gt; ρ·n!</text>
+                <text x="292" y="254" text-anchor="middle" fill="var(--accent-rose)" font-size="11.5">Notice why Metric TSP escapes this: w(u, w) = ρn + 1 &gt; w(u, v) + w(v, w) = 2 violates Δ-inequality!</text>
+              </svg>
+              <div class="diagram-caption">Figure 3: Gap-creating reduction from <span class="math">Hamiltonian Cycle</span> to <span class="math">ρ(n)</span>-approximating General TSP.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem (Inapproximability of General TSP)</span></div>
+                <p>For any polynomial-time computable function <span class="math">ρ(n) ≥ 1</span>, there is <strong>no</strong> <span class="math">ρ(n)</span>-approximation algorithm for General TSP unless <span class="math">P = NP</span>.</p>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Proof by Gap Amplification</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>Reduction:</strong> Given a graph <span class="math">G = (V, E)</span> for Hamiltonian Cycle, build <span class="math">K<sub>n</sub></span> with <span class="math">c(e) = 1</span> if <span class="math">e ∈ E</span>, and <span class="math">c(e) = ρ(n) · n + 1</span> if <span class="math">e ∉ E</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Case 1 (<span class="math">G</span> is Hamiltonian):</strong> <span class="math">OPT = n</span>, so a <span class="math">ρ(n)</span>-approximation outputs a tour of cost <span class="math">≤ ρ(n) · n</span>.</p>
+                <p class="fragment"><span class="step-badge">3</span><strong>Case 2 (<span class="math">G</span> is NOT Hamiltonian):</strong> Any tour uses at least one non-edge of weight <span class="math">ρ(n)·n + 1</span> plus <span class="math">n − 1</span> edges of weight <span class="math">≥ 1</span>, so <span class="math">cost ≥ (ρ(n) + 1)n &gt; ρ(n) · n</span>. Thus checking <span class="math">ALG ≤ ρ(n)·n</span> decides Hamiltonian Cycle in polynomial time! <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the key insight at the bottom of Figure 3: why doesn't this gap proof rule out approximating Metric TSP? Because setting non-edges to weight ρn + 1 while path edges have weight 1 blatantly violates the Triangle Inequality c(u, w) <= c(u, v) + c(v, w)! Once we enforce the Triangle Inequality, constant-factor approximations become possible.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 7: METRIC TSP — MST EULERIAN TOUR 2-APPROXIMATION
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Metric TSP (Δ-Inequality: c(u,w) ≤ c(u,v) + c(v,w))</span>
+              <h2>Metric TSP: Twice-Around-the-Tree <span class="math">2</span>-Approximation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Deleting one edge from OPT gives a spanning tree ⇒ c(MST) ≤ OPT</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Algorithm: Double-Tree Metric TSP</span></div>
+                <ol>
+                  <li>Compute a <strong>Minimum Spanning Tree</strong> <span class="math">T<sup>*</sup></span> of <span class="math">G</span> using Prim or Kruskal in <span class="math">O(n<sup>2</sup>)</span> time.</li>
+                  <li>Duplicate every edge of <span class="math">T<sup>*</sup></span> to obtain an Eulerian multigraph <span class="math">2T<sup>*</sup></span> (all vertex degrees are even) and find an Eulerian tour <span class="math">ℰ</span>.</li>
+                  <li><strong>Shortcut</strong> <span class="math">ℰ</span> into a Hamiltonian cycle <span class="math">ℋ</span> by skipping previously visited vertices and jumping directly to the next unvisited vertex.</li>
+                </ol>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Proof of 2-Approximation (Press Space)</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>MST Lower Bound:</strong> Deleting any single edge from the optimal tour <span class="math">ℋ<sup>*</sup></span> produces a spanning path (a spanning tree), so <span class="math">c(T<sup>*</sup>) ≤ c(ℋ<sup>*</sup>) = OPT</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Eulerian Multigraph Cost:</strong> Since <span class="math">ℰ</span> traverses every edge of <span class="math">T<sup>*</sup></span> twice, <span class="math">c(ℰ) = 2 · c(T<sup>*</sup>) ≤ 2 · OPT</span>.</p>
+                <p class="fragment"><span class="step-badge">3</span><strong>Shortcutting via Δ-Inequality:</strong> Replacing a subpath <span class="math">u → v<sub>1</sub> → … → w</span> of already-visited nodes with direct edge <span class="math">(u, w)</span> satisfies <span class="math">c(u, w) ≤ c(u, v<sub>1</sub>) + … + c(v<sub>k</sub>, w)</span>. Thus <span class="math">c(ℋ) ≤ c(ℰ) ≤ 2 · OPT</span>. <span class="qed">∎</span></p>
+              </div>
+            </div>
+            <div class="diagram-card">
+              <svg viewBox="0 0 520 300" role="img" aria-label="Double-Tree Metric TSP Eulerian Tour and Shortcutting">
+                <text x="260" y="24" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">1. MST T* (c ≤ OPT) → 2. Doubled Eulerian Walk (2c) → 3. Shortcut Tour</text>
+
+                <!-- MST solid edges -->
+                <line x1="120" y1="150" x2="250" y2="75" stroke="var(--accent-primary)" stroke-width="4" />
+                <line x1="250" y1="75" x2="390" y2="75" stroke="var(--accent-primary)" stroke-width="4" />
+                <line x1="250" y1="75" x2="250" y2="215" stroke="var(--accent-primary)" stroke-width="4" />
+                <line x1="250" y1="215" x2="390" y2="215" stroke="var(--accent-primary)" stroke-width="4" />
+
+                <!-- Shortcut Hamiltonian Tour (Amber dashed outer loop) -->
+                <path d="M 120 150 Q 175 45 250 75 L 390 75 Q 430 145 390 215 L 250 215 Q 175 215 120 150" fill="none" stroke="var(--accent-amber)" stroke-width="3" stroke-dasharray="7,4" />
+
+                <!-- Nodes -->
+                <circle cx="120" cy="150" r="21" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="120" y="155" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₁</text>
+
+                <circle cx="250" cy="75" r="21" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="250" y="80" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₂</text>
+
+                <circle cx="390" cy="75" r="21" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="390" y="80" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₃</text>
+
+                <circle cx="250" cy="215" r="21" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="250" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₄</text>
+
+                <circle cx="390" cy="215" r="21" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="3" />
+                <text x="390" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold">v₅</text>
+
+                <text x="442" y="150" text-anchor="middle" fill="var(--accent-amber)" font-size="11.5" font-weight="bold">Shortcut</text>
+                <text x="442" y="166" text-anchor="middle" fill="var(--accent-amber)" font-size="11">(v₃ → v₅)</text>
+                <text x="260" y="272" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">DFS Preorder Walk: v₁ → v₂ → v₃ → (skip v₂) → v₄ → v₅ → v₁</text>
+              </svg>
+              <div class="diagram-caption">Figure 4: Shortcutting repeated vertices in the DFS walk of <span class="math">T<sup>*</sup></span> never increases length under the Triangle Inequality.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Ask the class: "Why did we have to double EVERY edge of T*? Only the odd-degree vertices in T* prevented T* from being Eulerian!" That exact observation leads to the famous 1.5-approximation discovered independently by Christofides and Serdyukov in 1976.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 8: CHRISTOFIDES-SERDYUKOV 1.5-APPROXIMATION FOR METRIC TSP
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Milestone Result (1976)</span>
+              <h2>Christofides–Serdyukov <span class="math"><span class="frac"><span class="num">3</span><span class="den">2</span></span></span>-Approximation for Metric TSP</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Fix odd-degree MST vertices using a Minimum-Weight Perfect Matching M* ≤ 0.5 OPT</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 580 290" role="img" aria-label="Christofides parity matching decomposition on odd-degree vertices">
+                <text x="290" y="22" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Shortcut OPT onto Odd-Degree Set O (|O| = 2k is even) → Alternating Matchings M₁ ∪ M₂</text>
+
+                <!-- Circle representing OPT shortcut to O = {o1, o2, o3, o4, o5, o6} -->
+                <circle cx="290" cy="150" r="95" fill="none" stroke="var(--border-subtle)" stroke-width="1.5" stroke-dasharray="3,3" />
+
+                <!-- Alternating edges M1 (Emerald solid) and M2 (Purple dashed) -->
+                <line x1="290" y1="55" x2="372" y2="102" stroke="var(--accent-emerald)" stroke-width="4" />
+                <line x1="372" y1="102" x2="372" y2="198" stroke="var(--accent-secondary)" stroke-width="4" stroke-dasharray="6,3" />
+                <line x1="372" y1="198" x2="290" y2="245" stroke="var(--accent-emerald)" stroke-width="4" />
+                <line x1="290" y1="245" x2="208" y2="198" stroke="var(--accent-secondary)" stroke-width="4" stroke-dasharray="6,3" />
+                <line x1="208" y1="198" x2="208" y2="102" stroke="var(--accent-emerald)" stroke-width="4" />
+                <line x1="208" y1="102" x2="290" y2="55" stroke="var(--accent-secondary)" stroke-width="4" stroke-dasharray="6,3" />
+
+                <!-- 6 Odd-degree nodes on the cycle -->
+                <circle cx="290" cy="55" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="290" y="60" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">o₁</text>
+
+                <circle cx="372" cy="102" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="372" y="107" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">o₂</text>
+
+                <circle cx="372" cy="198" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="372" y="203" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">o₃</text>
+
+                <circle cx="290" cy="245" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="290" y="250" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">o₄</text>
+
+                <circle cx="208" cy="198" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="208" y="203" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">o₅</text>
+
+                <circle cx="208" cy="102" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="208" y="107" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="12">o₆</text>
+
+                <text x="90" y="135" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="12">M₁ (odd edges)</text>
+                <text x="90" y="165" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="12">M₂ (even edges)</text>
+                <text x="485" y="135" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">c(M₁) + c(M₂)</text>
+                <text x="485" y="155" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">≤ OPT</text>
+                <text x="485" y="178" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="bold">⇒ c(M*) ≤ ½ OPT</text>
+              </svg>
+              <div class="diagram-caption">Figure 5: Decomposing the shortcutted optimal tour on odd-degree MST vertices <span class="math">O</span> into two perfect matchings <span class="math">M<sub>1</sub>, M<sub>2</sub></span>.</div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Christofides–Serdyukov Algorithm</span></div>
+                <ol>
+                  <li>Find an MST <span class="math">T<sup>*</sup></span> of <span class="math">G</span>, and let <span class="math">O ⊆ V</span> be the set of vertices with <strong>odd degree</strong> in <span class="math">T<sup>*</sup></span> (by the Handshaking Lemma, <span class="math">|O|</span> is even).</li>
+                  <li>Compute a <strong>Minimum-Weight Perfect Matching</strong> <span class="math">M<sup>*</sup></span> on the induced subgraph of <span class="math">O</span> (Blossom algorithm in <span class="math">O(n<sup>3</sup>)</span>).</li>
+                  <li>Combine <span class="math">T<sup>*</sup> ∪ M<sup>*</sup></span> (every vertex now has even degree!) and shortcut its Eulerian tour.</li>
+                </ol>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Why c(M<sup>*</sup>) ≤ ½ OPT (Press Space)</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>Shortcut <span class="math">OPT</span> to <span class="math">O</span>:</strong> Shortcut the optimal tour <span class="math">ℋ<sup>*</sup></span> so it visits only the even number of vertices in <span class="math">O</span>. By Triangle Inequality, <span class="math">c(ℋ<sup>*</sup><sub>O</sub>) ≤ OPT</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Two Matchings:</strong> Alternate edges around <span class="math">ℋ<sup>*</sup><sub>O</sub></span> into two perfect matchings <span class="math">M<sub>1</sub></span> and <span class="math">M<sub>2</sub></span> on <span class="math">O</span>. Since <span class="math">c(M<sup>*</sup>) ≤ min(c(M<sub>1</sub>), c(M<sub>2</sub>)) ≤ <span class="frac"><span class="num">1</span><span class="den">2</span></span>(c(M<sub>1</sub>) + c(M<sub>2</sub>)) ≤ <span class="frac"><span class="num">1</span><span class="den">2</span></span> OPT</span>, total tour cost is <span class="math">c(T<sup>*</sup>) + c(M<sup>*</sup>) ≤ 1.5 · OPT</span>! <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Historical note: Christofides-Serdyukov's 1.5 ratio stood completely unbroken for 44 years (1976–2020), until Karlin, Klein, and Oveis Gharan achieved 1.5 - 10<sup>-36</sup> using random spanning trees!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 9: LOAD BALANCING / MAKESPAN SCHEDULING ON IDENTICAL MACHINES
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Scheduling &amp; Packing</span>
+              <h2>Load Balancing on <span class="math">m</span> Identical Machines: Graham's <span class="math">2 − <span class="frac"><span class="num">1</span><span class="den">m</span></span></span> &amp; LPT <span class="math"><span class="frac"><span class="num">4</span><span class="den">3</span></span></span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Two simultaneous lower bounds on OPT: Average Load and Max Job Size</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card">
+              <svg viewBox="0 0 560 285" role="img" aria-label="Graham List Scheduling Makespan Decomposition">
+                <text x="280" y="22" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="13">Machine Load Decomposition when Bottleneck Job j* Finishes Last at L_max</text>
+
+                <!-- Machine 1 -->
+                <text x="55" y="72" text-anchor="end" fill="var(--svg-text)" font-weight="bold" font-size="12">M₁</text>
+                <rect x="68" y="52" width="245" height="32" rx="4" fill="rgba(96, 165, 250, 0.22)" stroke="var(--accent-primary)" stroke-width="2" />
+
+                <!-- Machine 2 (Bottleneck machine M_i) -->
+                <text x="55" y="124" text-anchor="end" fill="var(--accent-amber)" font-weight="bold" font-size="12">Mᵢ*</text>
+                <rect x="68" y="104" width="210" height="32" rx="4" fill="rgba(45, 212, 191, 0.22)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="173" y="125" text-anchor="middle" fill="var(--accent-teal)" font-size="11.5" font-weight="bold">Load S ≤ (1/m) ∑<tspan dy="3" font-size="8.5">k≠j*</tspan><tspan dy="-3"> t</tspan><tspan dy="3" font-size="8.5">k</tspan></text>
+
+                <rect x="278" y="104" width="165" height="32" rx="4" fill="rgba(251, 191, 36, 0.28)" stroke="var(--accent-amber)" stroke-width="2.5" />
+                <text x="360" y="125" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">Last Job t<tspan dy="3" font-size="9">j*</tspan><tspan dy="-3"> ≤ OPT</tspan></text>
+
+                <!-- Machine 3 -->
+                <text x="55" y="176" text-anchor="end" fill="var(--svg-text)" font-weight="bold" font-size="12">Mₘ</text>
+                <rect x="68" y="156" width="230" height="32" rx="4" fill="rgba(96, 165, 250, 0.22)" stroke="var(--accent-primary)" stroke-width="2" />
+
+                <!-- Vertical dashed lines for S and L_max -->
+                <line x1="278" y1="42" x2="278" y2="215" stroke="var(--accent-teal)" stroke-width="2" stroke-dasharray="5,3" />
+                <text x="278" y="232" text-anchor="middle" fill="var(--accent-teal)" font-size="11.5" font-weight="bold">Start time S of j* (min load across all m machines)</text>
+
+                <line x1="443" y1="42" x2="443" y2="215" stroke="var(--accent-amber)" stroke-width="2" stroke-dasharray="5,3" />
+                <text x="443" y="255" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">Makespan Lₘₐₓ = S + t<tspan dy="3" font-size="9">j*</tspan><tspan dy="-3"> ≤ (1 − 1/m)OPT + OPT</tspan></text>
+              </svg>
+              <div class="diagram-caption">Figure 6: When bottleneck job <span class="math">j<sup>*</sup></span> is assigned to machine <span class="math">M<sub>i</sub></span>, <span class="math">M<sub>i</sub></span> had the minimum load <span class="math">S</span> among all <span class="math">m</span> machines.</div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Two Universal Lower Bounds on OPT</span></div>
+                <ol>
+                  <li><strong>Average Load Bound:</strong> <span class="math">OPT ≥ <span class="frac"><span class="num">1</span><span class="den">m</span></span> ∑<sub>k=1</sub><sup>n</sup> t<sub>k</sub></span></li>
+                  <li><strong>Max Job Bound:</strong> <span class="math">OPT ≥ max<sub>1 ≤ k ≤ n</sub> t<sub>k</sub></span></li>
+                </ol>
+              </div>
+              <div class="proof-box stack">
+                <div class="box-title"><span>Proof of Graham's (2 − 1/m) &amp; LPT (4/3)</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>Online List Scheduling (<span class="math">2 − 1/m</span>):</strong> Let <span class="math">j<sup>*</sup></span> be the job finishing last at <span class="math">L<sub>max</sub> = S + t<sub>j*</sub></span>. Since <span class="math">M<sub>i</sub></span> had minimum load <span class="math">S</span> when <span class="math">j<sup>*</sup></span> was assigned, <span class="math">S ≤ <span class="frac"><span class="num">1</span><span class="den">m</span></span> ∑<sub>k ≠ j*</sub> t<sub>k</sub> = <span class="frac"><span class="num">1</span><span class="den">m</span></span>(∑ t<sub>k</sub> − t<sub>j*</sub>)</span>. Thus <span class="math">L<sub>max</sub> = S + t<sub>j*</sub> ≤ <span class="frac"><span class="num">1</span><span class="den">m</span></span> ∑ t<sub>k</sub> + (1 − <span class="frac"><span class="num">1</span><span class="den">m</span></span>)t<sub>j*</sub> ≤ (2 − <span class="frac"><span class="num">1</span><span class="den">m</span></span>) OPT</span>.</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Offline LPT (<span class="math">4/3 − 1/(3m)</span>):</strong> Sort jobs descending <span class="math">t<sub>1</sub> ≥ t<sub>2</sub> ≥ … ≥ t<sub>n</sub></span>. If <span class="math">j<sup>*</sup> ≤ m</span>, LPT is optimal; if <span class="math">j<sup>*</sup> ≥ m + 1</span>, Pigeonhole Principle on <span class="math">m + 1</span> jobs in <span class="math">m</span> machines gives <span class="math">t<sub>j*</sub> ≤ <span class="frac"><span class="num">1</span><span class="den">2</span></span> OPT</span>, improving the bound to <span class="math">1 + <span class="frac"><span class="num">1</span><span class="den">2</span></span>(1 − <span class="frac"><span class="num">1</span><span class="den">m</span></span>) ≤ <span class="frac"><span class="num">4</span><span class="den">3</span></span></span>! <span class="qed">∎</span></p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Graham's 1966 paper on List Scheduling is universally regarded as the birth of modern approximation algorithms and competitive analysis. Point out how sorting jobs from largest to smallest (LPT) prevents a huge elephant job from arriving at the very end on top of balanced loads!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 10: 0/1 KNAPSACK FPTAS VIA VALUE SCALING
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Fully Polynomial-Time Approximation Scheme</span>
+              <h2>0/1 Knapsack FPTAS: Value Scaling in <span class="math">O(n<sup>3</sup> / ε)</span> Time</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Truncate low-order value bits so the DP table size shrinks to O(n² / ε)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. Dual Dynamic Programming by Value</h3>
+                <p>Recall from Lecture 04: instead of indexing DP by weight <span class="math">O(nW)</span>, let <span class="math">DP[i][v]</span> be the <strong>minimum weight</strong> needed to achieve exact value <span class="math">v</span> using a subset of <span class="math">{1, …, i}</span>:</p>
+                <div class="math-block">
+                  <span class="math">DP[i][v] = min( DP[i−1][v], &nbsp;w<sub>i</sub> + DP[i−1][v − v<sub>i</sub>] )</span>
+                </div>
+                <p>If max item value is <span class="math">v<sub>max</sub></span>, max total value is <span class="math">≤ n · v<sub>max</sub></span>, so exact DP takes <span class="math">O(n<sup>2</sup> · v<sub>max</sub>)</span> time.</p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>2. Scaling &amp; Rounding Parameter μ</span></div>
+                <p>Given error parameter <span class="math">ε ∈ (0, 1)</span>, define scaling factor <span class="math">μ</span> and scaled integer values <span class="math">v̂<sub>i</sub></span>:</p>
+                <div class="math-block">
+                  <span class="math">μ = <span class="frac"><span class="num">ε · v<sub>max</sub></span><span class="den">n</span></span>, &nbsp;&nbsp;&nbsp;&nbsp;v̂<sub>i</sub> = ⌊ <span class="frac"><span class="num">v<sub>i</sub></span><span class="den">μ</span></span> ⌋</span>
+                </div>
+                <p>Now <span class="math">v̂<sub>max</sub> = ⌊n / ε⌋</span>, so DP over <span class="math">v̂<sub>i</sub></span> takes <span class="math">O(n<sup>2</sup> · v̂<sub>max</sub>) = O(n<sup>3</sup> / ε)</span> time!</p>
+              </div>
+            </div>
+            <div class="proof-box stack">
+              <div class="box-title"><span>Proof of (1 − ε) Optimality Guarantee (Press Space)</span></div>
+              <p class="fragment"><span class="step-badge">1</span><strong>Per-Item Rounding Loss:</strong> For every item <span class="math">i</span>, floor truncation loses at most <span class="math">1</span> unit of scaled value, which equals <span class="math">μ</span> in original units:</p>
+              <div class="math-block fragment">
+                <span class="math">v<sub>i</sub> − μ ≤ μ · v̂<sub>i</sub> ≤ v<sub>i</sub></span>
+              </div>
+              <p class="fragment"><span class="step-badge">2</span><strong>Compare Returned Set <span class="math">S</span> Against Optimal Set <span class="math">O<sup>*</sup></span>:</strong> Since <span class="math">S</span> maximizes scaled value <span class="math">∑<sub>i∈S</sub> v̂<sub>i</sub> ≥ ∑<sub>i∈O*</sub> v̂<sub>i</sub></span> and <span class="math">|O<sup>*</sup>| ≤ n</span>:</p>
+              <div class="math-block fragment">
+                <span class="math">∑<sub>i∈S</sub> v<sub>i</sub> ≥ μ ∑<sub>i∈S</sub> v̂<sub>i</sub> ≥ μ ∑<sub>i∈O*</sub> v̂<sub>i</sub> ≥ ∑<sub>i∈O*</sub> (v<sub>i</sub> − μ) ≥ OPT − n · μ</span>
+              </div>
+              <p class="fragment"><span class="step-badge">3</span><strong>Substitute <span class="math">n · μ = ε · v<sub>max</sub> ≤ ε · OPT</span>:</strong> Assuming every single item fits (<span class="math">w<sub>i</sub> ≤ W ⇒ OPT ≥ v<sub>max</sub></span>), we get <span class="math">ALG ≥ OPT − ε · OPT = (1 − ε) OPT</span>. <span class="qed">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize why we divide ε * v_max by n in μ = (ε v_max) / n: a valid solution can contain up to n items, and each item loses at most μ from the floor function. So total error across up to n items is at most n * μ = ε * v_max <= ε * OPT!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 11: KNAPSACK FPTAS PYTHON IMPLEMENTATION & TRACE
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Implementation &amp; Value-Scaling Trace</span>
+              <h2>0/1 Knapsack FPTAS in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Convert pseudo-polynomial DP into an FPTAS in 18 lines of Python</span>
+          </div>
+          <div class="slide-body grid-2">
+            <pre class="code-block"><code class="language-python">import math
+
+def knapsack_fptas(
+    weights: list[int], values: list[int], capacity: int, eps: float
+) -> tuple[int, list[int]]:
+    # Filter out items exceeding capacity so v_max &lt;= OPT holds
+    valid = [(i, w, v) for i, (w, v) in enumerate(zip(weights, values)) if w &lt;= capacity]
+    if not valid:
+        return 0, []
+    n = len(valid)
+    v_max = max(v for _, _, v in valid)
+    if v_max == 0:
+        return 0, []
+    mu = (eps * v_max) / n  # Scaling quantum
+    scaled = [(orig_i, w, int(v // mu)) for orig_i, w, v in valid]
+    max_sum_v = sum(sv for _, _, sv in scaled)
+
+    # dp[v] = min weight to achieve scaled value v
+    dp = [math.inf] * (max_sum_v + 1)
+    dp[0] = 0
+    parent = [(-1, -1)] * (max_sum_v + 1)
+
+    for orig_i, w, sv in scaled:
+        for v in range(max_sum_v, sv - 1, -1):
+            if dp[v - sv] + w &lt;= capacity and dp[v - sv] + w &lt; dp[v]:
+                dp[v] = dp[v - sv] + w
+                parent[v] = (orig_i, v - sv)
+
+    best_sv = max(v for v in range(max_sum_v + 1) if dp[v] &lt;= capacity)
+    # Reconstruct selected items and return true original value
+    chosen, cur = [], best_sv
+    while cur > 0:
+        idx, prev = parent[cur]
+        chosen.append(idx)
+        cur = prev
+    return sum(values[i] for i in chosen), chosen[::-1]</code></pre>
+            <div class="stack">
+              <div class="table-wrapper">
+                <table class="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Item <span class="math">i</span></th>
+                      <th>Weight <span class="math">w<sub>i</sub></span></th>
+                      <th>Original <span class="math">v<sub>i</sub></span></th>
+                      <th>Scaled <span class="math">v̂<sub>i</sub> = ⌊v<sub>i</sub>/40⌋</span></th>
+                      <th>Reconstructed <span class="math">40·v̂<sub>i</sub></span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1</td><td>12</td><td>495</td><td class="cell-highlight">12</td><td>480 (loss 15)</td>
+                    </tr>
+                    <tr>
+                      <td>2</td><td>18</td><td>820</td><td class="cell-optimal">20</td><td>800 (loss 20)</td>
+                    </tr>
+                    <tr>
+                      <td>3</td><td>15</td><td>635</td><td class="cell-optimal">15</td><td>600 (loss 35)</td>
+                    </tr>
+                    <tr>
+                      <td>4</td><td>22</td><td>1000</td><td class="cell-highlight">25</td><td>1000 (loss 0)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card">
+                <h3>Concrete Scaling Trace (<span class="math">n = 4, W = 33, ε = 0.16</span>)</h3>
+                <ul>
+                  <li>Here <span class="math">v<sub>max</sub> = 1000</span>, so <span class="math">μ = (0.16 × 1000)/4 = 40</span>.</li>
+                  <li>Original DP table needed <span class="math">∑ v<sub>i</sub> = 2950</span> columns; scaled DP needs only <span class="math">∑ v̂<sub>i</sub> = 72</span> columns (<span class="math">41×</span> speedup)!</li>
+                  <li>Optimal scaled subset for <span class="math">W = 33</span> is <span class="math">{2, 3}</span> with weight <span class="math">33</span>, scaled value <span class="math">35</span>, and true value <span class="math">820 + 635 = 1455</span>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out a subtle implementation detail in `knapsack_fptas`: we run the DP on the scaled values `scaled_v`, which finds the subset `chosen`, and then we evaluate the true objective `sum(values[i] for i in chosen)` using the original unrounded values!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 12: LP RELAXATION & DETERMINISTIC ROUNDING (WEIGHTED VC)
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Linear Programming Relaxations</span>
+              <h2>Weighted Vertex Cover via LP Relaxation &amp; Threshold Rounding</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Why Maximal Matching fails on weighted graphs — and how LP rounding fixes it</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Why Unweighted Matching Fails on Weights</span></div>
+                <p>If an edge <span class="math">(u, v)</span> has <span class="math">w(u) = 1</span> and <span class="math">w(v) = 10<sup>6</sup></span>, taking both endpoints pays <span class="math">10<sup>6</sup> + 1</span> when <span class="math">OPT = 1</span>! We need a cost-sensitive lower bound.</p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>ILP vs. LP Relaxation for Weighted VC</span></div>
+                <div class="math-block">
+                  <span class="math">min ∑<sub>v ∈ V</sub> w<sub>v</sub> x<sub>v</sub> &nbsp;&nbsp;s.t.&nbsp;&nbsp; x<sub>u</sub> + x<sub>v</sub> ≥ 1 &nbsp;∀(u, v) ∈ E, &nbsp;&nbsp;x<sub>v</sub> ∈ [0, 1]</span>
+                </div>
+                <p>Replacing <span class="math">x<sub>v</sub> ∈ {0, 1}</span> with <span class="math">x<sub>v</sub> ∈ [0, 1]</span> expands the feasible region, so the optimal fractional solution <span class="math">x<sup>*</sup></span> satisfies <span class="math">OPT<sub>LP</sub> = ∑ w<sub>v</sub> x<sub>v</sub><sup>*</sup> ≤ OPT<sub>ILP</sub></span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="proof-box stack">
+                <div class="box-title"><span>Threshold Rounding: S = { v ∈ V : x<sub>v</sub><sup>*</sup> ≥ 1/2 }</span></div>
+                <p class="fragment"><span class="step-badge">1</span><strong>Feasibility:</strong> For every edge <span class="math">(u, v) ∈ E</span>, the LP constraint enforces <span class="math">x<sub>u</sub><sup>*</sup> + x<sub>v</sub><sup>*</sup> ≥ 1</span>. By Pigeonhole Principle, at least one of <span class="math">x<sub>u</sub><sup>*</sup>, x<sub>v</sub><sup>*</sup></span> must be <span class="math">≥ 1/2</span>, so <span class="math">S</span> covers every edge!</p>
+                <p class="fragment"><span class="step-badge">2</span><strong>Cost Factor ≤ 2:</strong> Every vertex <span class="math">v ∈ S</span> had <span class="math">x<sub>v</sub><sup>*</sup> ≥ 1/2</span>, so rounding <span class="math">x<sub>v</sub><sup>*</sup></span> up to <span class="math">1</span> increases <span class="math">x<sub>v</sub><sup>*</sup></span> by a factor of at most <span class="math">2</span> (<span class="math">1 ≤ 2 x<sub>v</sub><sup>*</sup></span>):</p>
+                <div class="math-block fragment">
+                  <span class="math">w(S) = ∑<sub>v ∈ S</sub> w<sub>v</sub> · 1 ≤ ∑<sub>v ∈ S</sub> w<sub>v</sub> (2 x<sub>v</sub><sup>*</sup>) ≤ 2 ∑<sub>v ∈ V</sub> w<sub>v</sub> x<sub>v</sub><sup>*</sup> = 2 · OPT<sub>LP</sub> ≤ 2 · OPT</span>
+                </div>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>Integrality Gap of Vertex Cover LP</span></div>
+                <p>On the complete graph <span class="math">K<sub>n</sub></span> with unit weights, <span class="math">x<sub>v</sub><sup>*</sup> = 1/2</span> gives <span class="math">OPT<sub>LP</sub> = n/2</span> while <span class="math">OPT<sub>ILP</sub> = n − 1</span>. The ratio <span class="math"><span class="frac"><span class="num">n − 1</span><span class="den">n / 2</span></span> = 2 − <span class="frac"><span class="num">2</span><span class="den">n</span></span> → 2</span> is the <strong>integrality gap</strong> of this LP relaxation.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the significance of the integrality gap (2 - 2/n on K<sub>n</sub>): it proves that NO rounding scheme that uses ONLY OPT_LP as its lower bound on this specific LP relaxation can ever achieve an approximation ratio better than 2!
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 13: RANDOMIZED ROUNDING, PRIMAL-DUAL & INAPPROXIMABILITY TABLE
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Advanced Techniques &amp; Complexity Landscape</span>
+              <h2>Randomized Rounding, Primal-Dual &amp; Approximability Thresholds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The PCP Theorem establishes sharp constant and logarithmic barriers</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Randomized Rounding &amp; Primal-Dual</h3>
+                <ul>
+                  <li><strong>Randomized LP Rounding:</strong> Interpret fractional LP value <span class="math">x<sub>i</sub><sup>*</sup> ∈ [0, 1]</span> as a <em>probability</em> <span class="math">Pr[X<sub>i</sub> = 1] = x<sub>i</sub><sup>*</sup></span>. For <strong>MAX-SAT</strong>, combining LP rounding with unbiased coin flips yields Goemans–Williamson's <span class="math">3/4</span>-approximation (and SDP rounding gives <span class="math">0.878</span> for MAX-CUT).</li>
+                  <li><strong>Primal-Dual Schema:</strong> Avoid solving the LP directly! Raise dual variables <span class="math">y<sub>e</sub></span> greedily until a primal vertex constraint <span class="math">∑<sub>e ∋ v</sub> y<sub>e</sub> = w<sub>v</sub></span> goes tight, yielding combinatorial <span class="math">O(V + E)</span> algorithms for Weighted Vertex Cover and Facility Location.</li>
+                </ul>
+              </div>
+              <div class="insight-box">
+                <div class="box-title"><span>The PCP Theorem (Arora et al., 1998)</span></div>
+                <p><span class="math">NP = PCP(O(log n), O(1))</span>: every NP proof can be rewritten so a verifier checks only <span class="math">O(1)</span> random bits, creating constant-factor gaps for MAX-3-SAT.</p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Problem</th>
+                    <th>Best Poly-Time Ratio</th>
+                    <th>Inapproximability Barrier (<span class="math">P ≠ NP</span>)</th>
+                    <th>Key Technique</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>0/1 Knapsack</strong></td>
+                    <td class="cell-optimal"><span class="math">1 + ε</span> (FPTAS)</td>
+                    <td>Weakly NP-Hard (No exact poly)</td>
+                    <td>DP Value Scaling</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Makespan (<span class="math">P || C<sub>max</sub></span>)</strong></td>
+                    <td class="cell-optimal"><span class="math">4/3</span> (LPT) &amp; PTAS</td>
+                    <td>Strongly NP-Hard (No FPTAS)</td>
+                    <td>Greedy / Dual Bin Packing</td>
+                  </tr>
+                  <tr>
+                    <td><strong>MAX-3-SAT</strong></td>
+                    <td class="cell-optimal"><span class="math">7/8 = 0.875</span></td>
+                    <td class="cell-highlight"><span class="math">7/8 + ε</span> (Håstad 2001 — Tight!)</td>
+                    <td>Random / Conditional Exp.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Metric TSP</strong></td>
+                    <td class="cell-highlight"><span class="math">1.5 − 10<sup>−36</sup></span></td>
+                    <td><span class="math">123/122 ≈ 1.008</span> (Karpinski et al.)</td>
+                    <td>MST + Odd-Degree Matching</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Vertex Cover</strong></td>
+                    <td class="cell-highlight"><span class="math">2 − o(1)</span></td>
+                    <td><span class="math">1.3606</span> (Dinur–Safra); <span class="math">2 − ε</span> (UGC)</td>
+                    <td>Maximal Matching / LP <span class="math">≥ ½</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Set Cover</strong></td>
+                    <td class="cell-optimal"><span class="math">ln n + 1</span></td>
+                    <td class="cell-highlight"><span class="math">(1 − o(1)) ln n</span> (Dinur–Steurer — Tight!)</td>
+                    <td>Greedy Dual Price Charging</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Max Clique / IS</strong></td>
+                    <td class="cell-pruned"><span class="math">O(n / log<sup>2</sup> n)</span></td>
+                    <td class="cell-pruned"><span class="math">n<sup>1 − ε</sup></span> (Håstad / Zuckerman)</td>
+                    <td>PCP Graph Products</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Look at the third and sixth rows of this table: for MAX-3-SAT (7/8) and Set Cover (ln n), the approximation threshold and the NP-hardness inapproximability barrier match to the exact constant! That is one of the crowning achievements of theoretical computer science.
+          </aside>
+        </section>
+
+        <!-- ==================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ CARD
+             ================================================================== -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Interactive Self-Assessment: Approximation Algorithms</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of LP rounding, Christofides, and FPTAS</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Suppose we generalize Vertex Cover to <strong><span class="math">k</span>-Uniform Hypergraph Vertex Cover</strong> (equivalent to Set Cover where every element appears in at most <span class="math">k</span> sets), with LP constraint <span class="math">x<sub>v<sub>1</sub></sub> + x<sub>v<sub>2</sub></sub> + … + x<sub>v<sub>k</sub></sub> ≥ 1</span> for each hyperedge. What threshold <span class="math">τ</span> guarantees a feasible cover when rounding <span class="math">S = {v : x<sub>v</sub><sup>*</sup> ≥ τ}</span>, and what is the resulting approximation ratio?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="If k = 3 and x_1 = x_2 = x_3 = 1/3, then x_1 + x_2 + x_3 = 1, but NO variable is >= 1/2, so threshold 1/2 leaves the hyperedge uncovered!">
+                  <strong>A.</strong> Threshold <span class="math">τ = 1/2</span>, giving a <span class="math">2</span>-approximation for every <span class="math">k</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! When k numbers sum to >= 1, the maximum among them is at least 1/k. Rounding all x_v* >= 1/k up to 1 multiplies each variable by at most k, giving a k-approximation!">
+                  <strong>B.</strong> Threshold <span class="math">τ = 1/k</span>, giving a <span class="math">k</span>-approximation.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Threshold 1 - 1/k is too high and will leave hyperedges with x_i = 1/k uncovered.">
+                  <strong>C.</strong> Threshold <span class="math">τ = 1 − 1/k</span>, giving a <span class="math">k/(k−1)</span>-approximation.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Deterministic threshold rounding at 1/k works cleanly for any bounded frequency k.">
+                  <strong>D.</strong> No deterministic threshold works for <span class="math">k ≥ 3</span>; only randomized rounding is valid.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Why does the Christofides–Serdyukov <span class="math">1.5</span>-approximation algorithm require the graph to satisfy the <strong>Triangle Inequality</strong>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Prim's, Kruskal's, and Edmonds' Blossom algorithm work on arbitrary weighted graphs regardless of the triangle inequality.">
+                  <strong>A.</strong> Because Minimum Spanning Tree and Minimum-Weight Perfect Matching cannot be computed in polynomial time without the triangle inequality.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Both shortcutting the final Eulerian walk into a Hamiltonian tour and shortcutting OPT onto the odd-degree set O to prove c(M*) <= 0.5 OPT rely on c(u, w) <= c(u, v) + c(v, w).">
+                  <strong>B.</strong> Because shortcutting repeated vertices in the Eulerian walk (and shortcutting <span class="math">OPT</span> onto the odd-degree vertices <span class="math">O</span>) requires <span class="math">c(u, w) ≤ c(u, v) + c(v, w)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The Handshaking Lemma guarantees the number of odd-degree vertices is even in every undirected graph.">
+                  <strong>C.</strong> Because without the triangle inequality, the MST <span class="math">T<sup>*</sup></span> can have an odd number of odd-degree vertices.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Deleting an edge from OPT always leaves a spanning tree, so c(T*) <= OPT holds even without the triangle inequality.">
+                  <strong>D.</strong> Because <span class="math">c(T<sup>*</sup>) ≤ OPT</span> only holds in metric spaces.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Question 1 connects Vertex Cover (k=2) to general bounded-frequency Set Cover (k-approximation), and Question 2 pinpoints the exact two places where the Triangle Inequality enters the Christofides proof.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

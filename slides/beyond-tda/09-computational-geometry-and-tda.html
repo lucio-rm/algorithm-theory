@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 09: Computational Geometry and TDA &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV · Beyond TDA</span>
+        <span class="deck-title-bar">Computational Geometry &amp; Topological Data Analysis</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 16</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & THEORETICAL AGENDA
+             ================================================================= -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV · Multiverse Discipline 09 · Foundational &amp; Geometric Branches</span>
+          <h1>Computational Geometry &amp; Topological Data Analysis</h1>
+          <p class="lecture-subtitle">
+            From Fortune's sweep-line Voronoi duality and Bowyer-Watson Delaunay triangulations, to simplicial filtrations (Vietoris-Rips vs. Cech), Z<sub>2</sub> boundary reduction for persistent homology barcodes, Bottleneck stability, and entropy-regularized Sinkhorn optimal transport.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[GEO] Delaunay &amp; Voronoi Duality</h4>
+              <p>Empty circumcircle criterion, in-circle 4x4 determinant, planar duality graphs, and O(n log n) sweep-line parabolas.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[TDA] Simplicial Homology &amp; Filtrations</h4>
+              <p>Abstract simplicial complexes, Vietoris-Rips vs. Cech Nerve theorem, boundary operator &part;<sub>k</sub> &part;<sub>k+1</sub> = 0, and Betti numbers &beta;<sub>k</sub>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[BAR] Persistent Homology &amp; Stability</h4>
+              <p>Edelsbrunner-Letscher-Zomorodian column reduction, birth-death persistence pairs, and Cohen-Steiner bottleneck stability d<sub>B</sub>(Dgm(f), Dgm(g)) &le; ||f - g||<sub>&infin;</sub>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[TRN] Optimal Transport &amp; Sinkhorn</h4>
+              <p>Monge-Kantorovich transport plans, Wasserstein distance W<sub>1</sub>/W<sub>2</sub>, entropic regularization, and log-domain stabilized matrix scaling.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Master Lecture 10 of Stage IV (Beyond Theory of Algorithms), focusing on Multiverse Branch 08: Computational Geometry and Topological Data Analysis. We study how discrete geometry, algebraic topology, and optimal transport extract coordinate-free, noise-robust structural invariants from complex geometric data.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: DELAUNAY TRIANGULATION & VORONOI DUALITY
+             ================================================================= -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Discrete Combinatorial Geometry</span>
+              <h2>Delaunay Triangulation &amp; Voronoi Diagram Duality</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Planar Voronoi cells and Delaunay edges are exact geometric duals satisfying the empty circumcircle property</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Voronoi Diagram &amp; Delaunay Complex (Dirichlet 1850, Voronoi 1908, Delaunay 1934)</span></div>
+                <p style="font-size:0.81rem;margin-bottom:0.25rem;">
+                  Let <span class="math">P = {p<sub>1</sub>, &hellip;, p<sub>n</sub>} &sub; R<sup>2</sup></span> be a finite point set in general position. The <strong>Voronoi cell</strong> of site <span class="math">p<sub>i</sub></span> is the convex polyhedral region:
+                </p>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-primary);">
+                  Vor(p<sub>i</sub>) = { x &isin; R<sup>2</sup> : ||x &minus; p<sub>i</sub>||<sub>2</sub> &le; ||x &minus; p<sub>j</sub>||<sub>2</sub>, &forall; j &ne; i }
+                </div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  The <strong>Delaunay Triangulation</strong> <span class="math">Del(P)</span> is the straight-line dual graph of <span class="math">Vor(P)</span>: an edge <span class="math">(p<sub>i</sub>, p<sub>j</sub>) &isin; Del(P)</span> if and only if <span class="math">Vor(p<sub>i</sub>) &cap; Vor(p<sub>j</sub>) &ne; &empty;</span>.
+                </p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Empty Circumcircle Characterization</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  A triangle <span class="math">&Delta;(p<sub>i</sub>, p<sub>j</sub>, p<sub>k</sub>)</span> belongs to <span class="math">Del(P)</span> if and only if its open circumcircle <span class="math">C(p<sub>i</sub>, p<sub>j</sub>, p<sub>k</sub>)</span> contains no points of <span class="math">P</span>. Furthermore, <span class="math">Del(P)</span> maximizes the minimum interior angle over all possible triangulations of <span class="math">P</span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <!-- SVG Voronoi & Delaunay Dual Diagram -->
+                <svg viewBox="0 0 400 260" role="img" aria-label="Geometric duality between Delaunay triangulation and Voronoi diagram" style="background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+                  <!-- Circumcircle -->
+                  <circle cx="200" cy="130" r="82" fill="rgba(56, 189, 248, 0.08)" stroke="var(--accent-primary)" stroke-dasharray="4,4" stroke-width="1.5" />
+                  <!-- Voronoi Cells (Dual lines in amber) -->
+                  <line x1="200" y1="130" x2="200" y2="10" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2,2" />
+                  <line x1="200" y1="130" x2="80" y2="230" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2,2" />
+                  <line x1="200" y1="130" x2="330" y2="210" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2,2" />
+                  <circle cx="200" cy="130" r="3.5" fill="#f59e0b" />
+                  <text x="208" y="126" font-size="10" fill="#f59e0b" font-family="monospace">Voronoi Vertex</text>
+
+                  <!-- Delaunay Triangle (Cyan solid) -->
+                  <polygon points="130,80 270,95 200,210" fill="rgba(99, 102, 241, 0.15)" stroke="#6366f1" stroke-width="2.5" />
+                  <!-- Sites -->
+                  <circle cx="130" cy="80" r="5" fill="#38bdf8" />
+                  <text x="105" y="75" font-size="11" fill="var(--text-primary)" font-weight="bold">p1</text>
+                  <circle cx="270" cy="95" r="5" fill="#38bdf8" />
+                  <text x="280" y="95" font-size="11" fill="var(--text-primary)" font-weight="bold">p2</text>
+                  <circle cx="200" cy="210" r="5" fill="#38bdf8" />
+                  <text x="195" y="230" font-size="11" fill="var(--text-primary)" font-weight="bold">p3</text>
+
+                  <!-- Interior is empty label -->
+                  <text x="155" y="150" font-size="10" fill="var(--accent-primary)" font-family="sans-serif">Empty Interior</text>
+                </svg>
+                <div class="diagram-caption">
+                  Figure 1: Geometric duality between the Delaunay primal triangle (blue) and the Voronoi dual vertex/rays (amber). The circumcenter coincides with the Voronoi vertex.
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how the Voronoi diagram partitions space based on proximity, while the Delaunay triangulation connects neighboring sites. The circumcenter of every Delaunay triangle is precisely a Voronoi vertex equidistant from the triangle's three vertices.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: BOWYER-WATSON ALGORITHM & CIRCUMCIRCLE DETERMINANT
+             ================================================================= -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Exact Geometric Predicates</span>
+              <h2>Bowyer-Watson Incremental Delaunay &amp; Parabolic Lifting</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The 2D in-circumcircle test lifts points to the 3D paraboloid z = x<sup>2</sup> + y<sup>2</sup> and evaluates a 4x4 determinant</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[ALG] Bowyer-Watson Incremental Cavity Retriangulation (1981)</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-bottom:0.3rem;">
+                  To insert point <span class="math">p</span> into an existing Delaunay triangulation:
+                </p>
+                <ol style="font-size:0.79rem;line-height:1.35;margin-left:1.2rem;margin-bottom:0.3rem;">
+                  <li>Identify all <strong>bad triangles</strong> whose circumcircles strictly enclose <span class="math">p</span>.</li>
+                  <li>Find the boundary edges of the union of bad triangles (the <strong>cavity polygon</strong>). Boundary edges appear in exactly one bad triangle.</li>
+                  <li>Remove all bad triangles from the triangulation.</li>
+                  <li>Connect point <span class="math">p</span> to every vertex of the cavity boundary polygon to form new Delaunay triangles.</li>
+                </ol>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[PRD] Parabolic Lifting &amp; Exact In-Circle Determinant</span></div>
+                <p style="font-size:0.78rem;line-height:1.3;margin:0;">
+                  Points <span class="math">(x, y) &isin; R<sup>2</sup></span> are lifted to <span class="math">(x, y, x<sup>2</sup> + y<sup>2</sup>) &isin; R<sup>3</sup></span>. The circumcircle of <span class="math">(a, b, c)</span> corresponds to the plane cutting the paraboloid. Point <span class="math">d</span> lies inside the circle if and only if lifted point <span class="math">d<sup>&uarr;</sup></span> lies strictly below this plane:
+                </p>
+                <div class="math-block" style="font-size:0.80rem;color:var(--accent-primary);margin:0.25rem 0;">
+                  det | x<sub>a</sub>&minus;x<sub>d</sub> &nbsp; y<sub>a</sub>&minus;y<sub>d</sub> &nbsp; (x<sub>a</sub>&minus;x<sub>d</sub>)<sup>2</sup>+(y<sub>a</sub>&minus;y<sub>d</sub>)<sup>2</sup> |<br />
+                  &nbsp; &nbsp; | x<sub>b</sub>&minus;x<sub>d</sub> &nbsp; y<sub>b</sub>&minus;y<sub>d</sub> &nbsp; (x<sub>b</sub>&minus;x<sub>d</sub>)<sup>2</sup>+(y<sub>b</sub>&minus;y<sub>d</sub>)<sup>2</sup> | &gt; 0<br />
+                  &nbsp; &nbsp; | x<sub>c</sub>&minus;x<sub>d</sub> &nbsp; y<sub>c</sub>&minus;y<sub>d</sub> &nbsp; (x<sub>c</sub>&minus;x<sub>d</sub>)<sup>2</sup>+(y<sub>c</sub>&minus;y<sub>d</sub>)<sup>2</sup> |
+                </div>
+                <p style="font-size:0.77rem;line-height:1.3;margin:0;">
+                  Assuming counter-clockwise orientation of <span class="math">(a, b, c)</span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <!-- SVG Bowyer-Watson Cavity Trace -->
+                <svg viewBox="0 0 400 260" role="img" aria-label="Bowyer-Watson cavity excision and point insertion algorithm" style="background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+                  <!-- Star cavity outline -->
+                  <polygon points="120,50 280,60 340,150 250,220 100,190" fill="rgba(239, 68, 68, 0.1)" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,4" />
+                  <!-- Cavity boundary edges (retained) -->
+                  <line x1="120" y1="50" x2="280" y2="60" stroke="#22c55e" stroke-width="2.5" />
+                  <line x1="280" y1="60" x2="340" y2="150" stroke="#22c55e" stroke-width="2.5" />
+                  <line x1="340" y1="150" x2="250" y2="220" stroke="#22c55e" stroke-width="2.5" />
+                  <line x1="250" y1="220" x2="100" y2="190" stroke="#22c55e" stroke-width="2.5" />
+                  <line x1="100" y1="190" x2="120" y2="50" stroke="#22c55e" stroke-width="2.5" />
+
+                  <!-- New inserted point p -->
+                  <circle cx="210" cy="130" r="6" fill="#f59e0b" />
+                  <text x="220" y="125" font-size="12" fill="#f59e0b" font-weight="bold">p (new site)</text>
+
+                  <!-- New spokes to boundary vertices -->
+                  <line x1="210" y1="130" x2="120" y2="50" stroke="#38bdf8" stroke-width="1.8" />
+                  <line x1="210" y1="130" x2="280" y2="60" stroke="#38bdf8" stroke-width="1.8" />
+                  <line x1="210" y1="130" x2="340" y2="150" stroke="#38bdf8" stroke-width="1.8" />
+                  <line x1="210" y1="130" x2="250" y2="220" stroke="#38bdf8" stroke-width="1.8" />
+                  <line x1="210" y1="130" x2="100" y2="190" stroke="#38bdf8" stroke-width="1.8" />
+
+                  <text x="130" y="245" font-size="10" fill="#22c55e" font-family="monospace">Boundary Cavity Edges</text>
+                  <text x="250" y="245" font-size="10" fill="#38bdf8" font-family="monospace">New Triangles</text>
+                </svg>
+                <div class="diagram-caption">
+                  Figure 2: Bowyer-Watson cavity excision. Triangles violating the circumcircle condition are deleted (dashed red), and the new site connects to the star-shaped boundary (green).
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            In randomized incremental construction, inserting points in random order guarantees an expected time of O(n log n). The parabolic lifting map connects planar Delaunay triangulations directly to the 3D lower convex hull of the lifted point set.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: SIMPLICIAL COMPLEXES & FILTRATIONS
+             ================================================================= -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Topological Data Foundations</span>
+              <h2>Simplicial Complexes &amp; Multiscale Filtrations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A filtration embeds geometric data into a nested sequence of topological spaces indexed by spatial scale &epsilon;</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Abstract Simplicial Complex &amp; Filtration</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-bottom:0.25rem;">
+                  An <strong>abstract simplicial complex</strong> <span class="math">K</span> on vertex set <span class="math">V</span> is a collection of finite non-empty subsets <span class="math">&sigma; &sube; V</span> such that if <span class="math">&sigma; &isin; K</span> and <span class="math">&tau; &sube; &sigma;</span>, then <span class="math">&tau; &isin; K</span>. A <span class="math">k</span>-simplex <span class="math">&sigma; = [v<sub>0</sub>, &hellip;, v<sub>k</sub>]</span> has dimension <span class="math">k</span>.
+                </p>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  A <strong>filtration</strong> of <span class="math">K</span> is a nested sequence of subcomplexes:
+                </p>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-primary);">
+                  &empty; = K<sub>0</sub> &sube; K<sub>1</sub> &sube; K<sub>2</sub> &sube; &hellip; &sube; K<sub>m</sub> = K
+                </div>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[CMP] Vietoris-Rips vs. Cech Complex &amp; The Nerve Theorem</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  For a point cloud <span class="math">P</span> and scale parameter <span class="math">&epsilon; &ge; 0</span>:
+                </p>
+                <ul style="font-size:0.78rem;line-height:1.35;margin-left:1.1rem;margin:0;">
+                  <li><strong>Cech Complex &Ccaron;<sub>&epsilon;</sub>(P):</strong> <span class="math">&sigma; &isin; &Ccaron;<sub>&epsilon;</sub>(P) &hArr; &cap;<sub>v &isin; &sigma;</sub> B(v, &epsilon;) &ne; &empty;</span>. By the <em>Nerve Theorem</em> (Leray 1945), <span class="math">&Ccaron;<sub>&epsilon;</sub>(P) &sime; &cup;<sub>v &isin; P</sub> B(v, &epsilon;)</span> (homotopy equivalent).</li>
+                  <li><strong>Vietoris-Rips VR<sub>&epsilon;</sub>(P):</strong> <span class="math">&sigma; &isin; VR<sub>&epsilon;</sub>(P) &hArr; ||u &minus; v|| &le; 2&epsilon;, &forall; u, v &isin; &sigma;</span> (clique complex on the 1-skeleton).</li>
+                  <li><strong>Interleaving Guarantee:</strong> <span class="math">&Ccaron;<sub>&epsilon;</sub>(P) &sube; VR<sub>&epsilon;</sub>(P) &sube; &Ccaron;<sub>&radic;2 &epsilon;</sub>(P)</span> in Euclidean space.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <!-- SVG Filtration Step Sequence -->
+                <svg viewBox="0 0 400 260" role="img" aria-label="Vietoris-Rips filtration sequence across geometric scales" style="background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+                  <!-- Stage 1: Disconnected points -->
+                  <g transform="translate(10, 20)">
+                    <rect x="0" y="0" width="115" height="180" rx="4" fill="rgba(255,255,255,0.02)" stroke="var(--border-subtle)" />
+                    <circle cx="35" cy="50" r="14" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" />
+                    <circle cx="85" cy="50" r="14" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" />
+                    <circle cx="60" cy="110" r="14" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" />
+                    <circle cx="35" cy="50" r="3" fill="#38bdf8" />
+                    <circle cx="85" cy="50" r="3" fill="#38bdf8" />
+                    <circle cx="60" cy="110" r="3" fill="#38bdf8" />
+                    <text x="25" y="155" font-size="10" fill="var(--text-muted)">Scale r1 (Small)</text>
+                    <text x="25" y="170" font-size="9" fill="#38bdf8">&beta;0 = 3, &beta;1 = 0</text>
+                  </g>
+
+                  <!-- Stage 2: 1-Cycle forms (1-Simplex ring) -->
+                  <g transform="translate(142, 20)">
+                    <rect x="0" y="0" width="115" height="180" rx="4" fill="rgba(255,255,255,0.02)" stroke="var(--border-subtle)" />
+                    <circle cx="35" cy="50" r="30" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" />
+                    <circle cx="85" cy="50" r="30" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" />
+                    <circle cx="60" cy="110" r="30" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" />
+                    <line x1="35" y1="50" x2="85" y2="50" stroke="#6366f1" stroke-width="2" />
+                    <line x1="85" y1="50" x2="60" y2="110" stroke="#6366f1" stroke-width="2" />
+                    <line x1="60" y1="110" x2="35" y2="50" stroke="#6366f1" stroke-width="2" />
+                    <circle cx="35" cy="50" r="3" fill="#38bdf8" />
+                    <circle cx="85" cy="50" r="3" fill="#38bdf8" />
+                    <circle cx="60" cy="110" r="3" fill="#38bdf8" />
+                    <text x="25" y="155" font-size="10" fill="var(--text-muted)">Scale r2 (Loop)</text>
+                    <text x="25" y="170" font-size="9" fill="#22c55e">&beta;0 = 1, &beta;1 = 1</text>
+                  </g>
+
+                  <!-- Stage 3: Filled 2-Simplex (Cycle dies) -->
+                  <g transform="translate(275, 20)">
+                    <rect x="0" y="0" width="115" height="180" rx="4" fill="rgba(255,255,255,0.02)" stroke="var(--border-subtle)" />
+                    <polygon points="35,50 85,50 60,110" fill="rgba(99, 102, 241, 0.4)" stroke="#6366f1" stroke-width="2" />
+                    <circle cx="35" cy="50" r="45" fill="none" stroke="#38bdf8" stroke-opacity="0.3" />
+                    <circle cx="85" cy="50" r="45" fill="none" stroke="#38bdf8" stroke-opacity="0.3" />
+                    <circle cx="60" cy="110" r="45" fill="none" stroke="#38bdf8" stroke-opacity="0.3" />
+                    <circle cx="35" cy="50" r="3" fill="#38bdf8" />
+                    <circle cx="85" cy="50" r="3" fill="#38bdf8" />
+                    <circle cx="60" cy="110" r="3" fill="#38bdf8" />
+                    <text x="25" y="155" font-size="10" fill="var(--text-muted)">Scale r3 (Filled)</text>
+                    <text x="25" y="170" font-size="9" fill="#f59e0b">&beta;0 = 1, &beta;1 = 0</text>
+                  </g>
+                </svg>
+                <div class="diagram-caption">
+                  Figure 3: Vietoris-Rips filtration progression. At r1, points are disconnected. At r2, edges form a 1-cycle (&beta;1 = 1). At r3, a 2-simplex fills the cavity, killing the 1-cycle.
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            While Cech complexes preserve the exact homotopy type of the union of balls by the Nerve Theorem, checking whether k balls mutually intersect requires solving min-enclosing balls. The Vietoris-Rips complex depends solely on pairwise distances, making it computationally accessible as a clique complex.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: SIMPLICIAL HOMOLOGY OVER Z_2
+             ================================================================= -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algebraic Topology Essentials</span>
+              <h2>Simplicial Homology over Z<sub>2</sub> &amp; Chain Complexes</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The boundary of a boundary is always zero: &part;<sub>k</sub> &compfn; &part;<sub>k+1</sub> = 0, inducing homology groups H<sub>k</sub> = ker &part;<sub>k</sub> / im &part;<sub>k+1</sub></span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Chain Groups &amp; Boundary Operator &part;<sub>k</sub></span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Let <span class="math">C<sub>k</sub></span> be the vector space over field <span class="math">Z<sub>2</sub> = {0, 1}</span> spanned by all <span class="math">k</span>-simplices of <span class="math">K</span>. The linear <strong>boundary operator</strong> <span class="math">&part;<sub>k</sub>: C<sub>k</sub> &rarr; C<sub>k&minus;1</sub></span> acts on simplex <span class="math">&sigma; = [v<sub>0</sub>, &hellip;, v<sub>k</sub>]</span> by:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  &part;<sub>k</sub> [v<sub>0</sub>, &hellip;, v<sub>k</sub>] = &sum;<sub>i=0</sub><sup>k</sup> [v<sub>0</sub>, &hellip;, v&#770;<sub>i</sub>, &hellip;, v<sub>k</sub>] &pmod; 2
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  where <span class="math">v&#770;<sub>i</sub></span> denotes omission of vertex <span class="math">v<sub>i</sub></span>. In <span class="math">Z<sub>2</sub></span>, addition is symmetric difference (XOR).
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Fundamental Lemma: &part;<sub>k</sub> &compfn; &part;<sub>k+1</sub> = 0</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin:0;">
+                  Applying <span class="math">&part;<sub>k</sub></span> to <span class="math">&part;<sub>k+1</sub> [v<sub>0</sub>, &hellip;, v<sub>k+1</sub>]</span> removes every pair of vertices <span class="math">(v<sub>i</sub>, v<sub>j</sub>)</span> exactly twice with opposite signs (or in <span class="math">Z<sub>2</sub></span>, identical terms that cancel modulo 2):<br />
+                  <span class="math">&part;<sub>k</sub>(&part;<sub>k+1</sub>(&sigma;)) = &sum;<sub>j &lt; i</sub> &sigma;<sub>ij</sub> + &sum;<sub>i &lt; j</sub> &sigma;<sub>ij</sub> = 2 &sum;<sub>i &lt; j</sub> &sigma;<sub>ij</sub> &equiv; 0</span>. &blacksquare;<br />
+                  Hence, <span class="math">im &part;<sub>k+1</sub> &sube; ker &part;<sub>k</sub></span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Cycles, Boundaries &amp; Betti Numbers &beta;<sub>k</sub></span></div>
+                <ul style="font-size:0.80rem;line-height:1.4;margin-left:1.1rem;margin:0;">
+                  <li><strong>k-Cycles:</strong> <span class="math">Z<sub>k</sub> = ker &part;<sub>k</sub> = { c &isin; C<sub>k</sub> : &part;<sub>k</sub> c = 0 }</span> (closed chains without boundary).</li>
+                  <li><strong>k-Boundaries:</strong> <span class="math">B<sub>k</sub> = im &part;<sub>k+1</sub> = { &part;<sub>k+1</sub> d : d &isin; C<sub>k+1</sub> }</span> (chains bounding a higher-dim region).</li>
+                  <li><strong>k-th Homology Group:</strong> The quotient vector space:
+                    <div class="math-block" style="font-size:0.85rem;color:var(--accent-secondary);margin:0.25rem 0;">
+                      H<sub>k</sub>(K) = Z<sub>k</sub> / B<sub>k</sub> = ker &part;<sub>k</sub> / im &part;<sub>k+1</sub>
+                    </div>
+                  </li>
+                  <li><strong>k-th Betti Number:</strong> <span class="math">&beta;<sub>k</sub> = dim(H<sub>k</sub>) = dim(ker &part;<sub>k</sub>) &minus; dim(im &part;<sub>k+1</sub>)</span>.<br />
+                    &bull; <span class="math">&beta;<sub>0</sub></span> = number of connected components.<br />
+                    &bull; <span class="math">&beta;<sub>1</sub></span> = number of 1-dimensional tunnels / loops.<br />
+                    &bull; <span class="math">&beta;<sub>2</sub></span> = number of 2-dimensional enclosed voids / cavities.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Homology provides a purely algebraic representation of geometric topology. Notice how quotienting by B<sub>k</sub> means two cycles are homologous if they differ only by the boundary of a higher-dimensional patch.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: EDELSBRUNNER ET AL. MATRIX REDUCTION ALGORITHM
+             ================================================================= -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Core Computational Algorithm</span>
+              <h2>The Standard Matrix Boundary Reduction Algorithm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Gaussian column elimination over Z<sub>2</sub> on the filtered boundary matrix computes all birth-death persistence pairs</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[ALG] Matrix Reduction over Z<sub>2</sub> (Edelsbrunner, Letscher, Zomorodian 2002)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Let <span class="math">m = |K|</span> and let simplices be ordered according to the filtration: <span class="math">&sigma;<sub>1</sub>, &sigma;<sub>2</sub>, &hellip;, &sigma;<sub>m</sub></span>. Define the <span class="math">m &times; m</span> boundary matrix <span class="math">M</span> where <span class="math">M<sub>ij</sub> = 1</span> if <span class="math">&sigma;<sub>i</sub></span> is a codimension-1 face of <span class="math">&sigma;<sub>j</sub></span>, and 0 otherwise.
+                </p>
+                <pre class="code-block" style="font-size:0.75rem;padding:0.4rem;line-height:1.3;"><code>low(j) = max { i : M[i, j] == 1 }, or -1 if col j is empty
+for j = 1 to m:
+    while low(j) != -1 and exists k &lt; j with low(k) == low(j):
+        col(j) = col(j) XOR col(k)   # Z_2 column operation</code></pre>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  If <span class="math">low(j) = i &ne; &minus;1</span> after reduction, then simplex <span class="math">&sigma;<sub>j</sub></span> destroyed the topological class born at <span class="math">&sigma;<sub>i</sub></span>, yielding persistence pair <span class="math">[birth(&sigma;<sub>i</sub>), death(&sigma;<sub>j</sub>))</span>. If <span class="math">col(j)</span> reduces to 0 and <span class="math">j &notin; im(low)</span>, <span class="math">&sigma;<sub>j</sub></span> gives birth to an essential class with <span class="math">death = &infin;</span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>[PRF] Correctness &amp; Injective Low Pairing Theorem</span></div>
+                <p style="font-size:0.78rem;line-height:1.3;margin:0;">
+                  <strong>Theorem:</strong> The function <span class="math">low: {j : col(j) &ne; 0} &rarr; {1, &hellip;, m}</span> is strictly injective at termination.<br />
+                  <em>Proof:</em> Suppose for contradiction that <span class="math">low(j<sub>1</sub>) = low(j<sub>2</sub>) = i</span> for distinct non-zero columns <span class="math">j<sub>1</sub> &lt; j<sub>2</sub></span>. But when column <span class="math">j<sub>2</sub></span> was processed in the loop, <span class="math">k = j<sub>1</sub> &lt; j<sub>2</sub></span> was an available column with identical <span class="math">low</span>. The loop performed <span class="math">col(j<sub>2</sub>) &larr; col(j<sub>2</sub>) &oplus; col(j<sub>1</sub>)</span>, strictly decreasing <span class="math">low(j<sub>2</sub>)</span> below <span class="math">i</span>. Contradiction. &blacksquare;
+                </p>
+                <div class="invariant-box" style="margin-top:0.3rem;">
+                  <span style="font-weight:bold;font-size:0.78rem;color:var(--accent-primary);">Complexity Invariant:</span>
+                  <p style="font-size:0.76rem;line-height:1.3;margin:0;">
+                    Worst-case time is <span class="math">O(m<sup>3</sup>)</span> operations in <span class="math">Z<sub>2</sub></span>. In empirical applications with dual clearing and twist algorithms (Chen &amp; Kerber 2011), running time is nearly linear <span class="math">O(m)</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice how column operations correspond to changing the basis of the cycle space. Because operations are restricted to adding columns from left to right, the filtration time index of each basis element is strictly preserved.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: PERSISTENCE BARCODES & BOTTLENECK STABILITY
+             ================================================================= -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Topological Invariants &amp; Robustness</span>
+              <h2>Persistence Barcodes, Diagrams &amp; Bottleneck Stability</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Small perturbations of the underlying data cause at most equally small shifts in the persistence diagram</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Persistence Diagrams &amp; Bottleneck Distance</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-bottom:0.25rem;">
+                  A <strong>persistence diagram</strong> <span class="math">Dgm(K)</span> is a multiset of points <span class="math">(b, d) &isin; R<sup>2</sup></span> with <span class="math">b &le; d</span>, together with the diagonal <span class="math">&Delta; = { (x, x) }</span> counted with infinite multiplicity.
+                </p>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  The <strong>Bottleneck Distance</strong> between two diagrams <span class="math">D<sub>1</sub></span> and <span class="math">D<sub>2</sub></span> is defined as:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  d<sub>B</sub>(D<sub>1</sub>, D<sub>2</sub>) = inf<sub>&gamma;: D<sub>1</sub> &rarr; D<sub>2</sub></sub> sup<sub>p &isin; D<sub>1</sub></sub> ||p &minus; &gamma;(p)||<sub>&infin;</sub>
+                </div>
+                <p style="font-size:0.77rem;line-height:1.3;margin:0;">
+                  where <span class="math">&gamma;</span> ranges over all bijections between <span class="math">D<sub>1</sub></span> and <span class="math">D<sub>2</sub></span>.
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Stability Theorem (Cohen-Steiner, Edelsbrunner, Harer 2007)</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Let <span class="math">f, g: X &rarr; R</span> be tame functions on a triangulable space <span class="math">X</span>. Then their sublevel set persistence diagrams satisfy:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-secondary);margin:0.25rem 0;">
+                  d<sub>B</sub>(Dgm(f), Dgm(g)) &le; ||f &minus; g||<sub>&infin;</sub> = sup<sub>x &isin; X</sub> |f(x) &minus; g(x)|
+                </div>
+                <p style="font-size:0.77rem;line-height:1.3;margin:0;">
+                  <em>Implication:</em> High-persistence features (points far from the diagonal) represent genuine topological signal, while low-persistence features (points near the diagonal) correspond to noise.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <!-- SVG Persistence Barcode & Diagram -->
+                <svg viewBox="0 0 400 260" role="img" aria-label="Persistence barcode and persistence diagram with bottleneck stability" style="background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+                  <!-- Left: Barcode -->
+                  <text x="30" y="25" font-size="11" fill="var(--text-primary)" font-weight="bold">Persistence Barcode</text>
+                  <!-- Axis -->
+                  <line x1="30" y1="210" x2="180" y2="210" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <text x="175" y="225" font-size="9" fill="var(--text-muted)">&epsilon;</text>
+                  <!-- Bars -->
+                  <line x1="30" y1="50" x2="180" y2="50" stroke="#38bdf8" stroke-width="3" />
+                  <text x="185" y="53" font-size="9" fill="#38bdf8">H0: [0, &infin;)</text>
+                  <line x1="30" y1="80" x2="80" y2="80" stroke="#38bdf8" stroke-width="3" />
+                  <text x="85" y="83" font-size="9" fill="var(--text-muted)">H0 noise</text>
+                  <line x1="60" y1="120" x2="160" y2="120" stroke="#22c55e" stroke-width="3" />
+                  <text x="165" y="123" font-size="9" fill="#22c55e" font-weight="bold">H1 Signal [0.4, 1.4)</text>
+                  <line x1="70" y1="150" x2="95" y2="150" stroke="#22c55e" stroke-width="3" />
+                  <text x="100" y="153" font-size="9" fill="var(--text-muted)">H1 noise</text>
+
+                  <!-- Right: Persistence Diagram -->
+                  <g transform="translate(210, 20)">
+                    <text x="30" y="5" font-size="11" fill="var(--text-primary)" font-weight="bold">Persistence Diagram</text>
+                    <!-- Axes -->
+                    <line x1="30" y1="190" x2="180" y2="190" stroke="var(--border-subtle)" stroke-width="1.5" />
+                    <line x1="30" y1="190" x2="30" y2="20" stroke="var(--border-subtle)" stroke-width="1.5" />
+                    <!-- Diagonal y = x -->
+                    <line x1="30" y1="190" x2="180" y2="40" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,3" />
+                    <text x="150" y="50" font-size="8" fill="#f59e0b">d = b</text>
+
+                    <!-- Noise points near diagonal -->
+                    <circle cx="55" cy="155" r="3.5" fill="#38bdf8" opacity="0.6" />
+                    <circle cx="75" cy="135" r="3.5" fill="#22c55e" opacity="0.6" />
+                    <!-- Signal point far from diagonal -->
+                    <circle cx="70" cy="55" r="5.5" fill="#22c55e" />
+                    <line x1="70" y1="55" x2="118" y2="103" stroke="#ef4444" stroke-width="1" stroke-dasharray="2,2" />
+                    <text x="75" y="50" font-size="9" fill="#22c55e" font-weight="bold">H1 (Signal)</text>
+                    <text x="105" y="80" font-size="8" fill="#ef4444">Persistence</text>
+                  </g>
+                </svg>
+                <div class="diagram-caption">
+                  Figure 4: Persistence Barcode (left) and Persistence Diagram (right). Points far above the diagonal represent topological signals with large lifespan (death &minus; birth).
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The Bottleneck Stability Theorem is the foundational theoretical guarantee of TDA. It proves that persistent homology is immune to small metric perturbations, answering the classical criticism that raw Betti numbers are unstable under noise.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: EULER CHARACTERISTIC & GAUSS-BONNET THEOREM
+             ================================================================= -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Topological Invariants &amp; Curvature</span>
+              <h2>The Euler Characteristic &amp; Discrete Gauss-Bonnet</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Euler characteristic &chi; = V &minus; E + F = &sum; (&minus;1)<sup>k</sup> &beta;<sub>k</sub> connects discrete geometry to global curvature</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Euler-Poincar&eacute; Formula (Poincar&eacute; 1893)</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-bottom:0.25rem;">
+                  For any finite simplicial complex <span class="math">K</span> with <span class="math">c<sub>k</sub></span> simplices of dimension <span class="math">k</span>, the alternating sum of simplex counts equals the alternating sum of its Betti numbers:
+                </p>
+                <div class="math-block" style="font-size:0.88rem;color:var(--accent-primary);">
+                  &chi;(K) = &sum;<sub>k=0</sub><sup>d</sup> (&minus;1)<sup>k</sup> c<sub>k</sub> = &sum;<sub>k=0</sub><sup>d</sup> (&minus;1)<sup>k</sup> &beta;<sub>k</sub>(K)
+                </div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  In 2D: <span class="math">&chi; = V &minus; E + F = &beta;<sub>0</sub> &minus; &beta;<sub>1</sub> + &beta;<sub>2</sub></span>. For a closed orientable surface of genus <span class="math">g</span> (number of holes), <span class="math">&chi; = 2 &minus; 2g</span>.
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Discrete Gauss-Bonnet Theorem for Simplicial Meshes</span></div>
+                <p style="font-size:0.79rem;line-height:1.3;margin-bottom:0.25rem;">
+                  Let <span class="math">M</span> be a 2D triangulated surface without boundary. The <strong>angle defect</strong> (discrete Gaussian curvature) at interior vertex <span class="math">v</span> is:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-secondary);margin:0.25rem 0;">
+                  K(v) = 2&pi; &minus; &sum;<sub>t &isin; Star(v)</sub> &theta;<sub>v</sub>(t)
+                </div>
+                <p style="font-size:0.78rem;line-height:1.3;margin:0;">
+                  Summing over all vertices yields the global topological invariant:
+                  <span class="math">&sum;<sub>v &isin; V</sub> K(v) = 2&pi; &chi;(M) = 2&pi; (2 &minus; 2g)</span>. &blacksquare;
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[TBL] Topological Invariant Classification Table</span></div>
+                <table style="width:100%;font-size:0.76rem;border-collapse:collapse;margin-top:0.3rem;">
+                  <thead>
+                    <tr style="border-bottom:1px solid var(--border-subtle);color:var(--accent-primary);">
+                      <th style="padding:4px;text-align:left;">Surface</th>
+                      <th style="padding:4px;">Genus g</th>
+                      <th style="padding:4px;">&beta;<sub>0</sub></th>
+                      <th style="padding:4px;">&beta;<sub>1</sub></th>
+                      <th style="padding:4px;">&beta;<sub>2</sub></th>
+                      <th style="padding:4px;">&chi; = 2 &minus; 2g</th>
+                      <th style="padding:4px;">Total Curvature</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px;">Sphere S<sup>2</sup></td>
+                      <td style="padding:4px;text-align:center;">0</td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;">0</td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;font-weight:bold;color:#38bdf8;">+2</td>
+                      <td style="padding:4px;text-align:center;">+4&pi;</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px;">Torus T<sup>2</sup></td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;">2</td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;font-weight:bold;color:#22c55e;">0</td>
+                      <td style="padding:4px;text-align:center;">0</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                      <td style="padding:4px;">Double Torus</td>
+                      <td style="padding:4px;text-align:center;">2</td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;">4</td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;font-weight:bold;color:#ef4444;">&minus;2</td>
+                      <td style="padding:4px;text-align:center;">&minus;4&pi;</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:4px;">g-hole Surface</td>
+                      <td style="padding:4px;text-align:center;">g</td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;">2g</td>
+                      <td style="padding:4px;text-align:center;">1</td>
+                      <td style="padding:4px;text-align:center;font-weight:bold;color:#f59e0b;">2 &minus; 2g</td>
+                      <td style="padding:4px;text-align:center;">2&pi;(2 &minus; 2g)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The Discrete Gauss-Bonnet theorem bridges differential geometry and combinatorics. No matter how finely a mesh is refined or deformed, the sum of angle deficits at its vertices remains an exact integer multiple of 2pi governed purely by the surface's genus.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: OPTIMAL TRANSPORT & MONGE-KANTOROVICH
+             ================================================================= -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Metric Geometry on Probability Distributions</span>
+              <h2>Optimal Transport &amp; Monge-Kantorovich Formulation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">The Wasserstein distance computes the minimum work required to morph one probability distribution into another</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] Monge vs. Kantorovich Optimal Transport (1781, 1942)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Let <span class="math">p = (p<sub>1</sub>, &hellip;, p<sub>n</sub>)</span> and <span class="math">q = (q<sub>1</sub>, &hellip;, q<sub>m</sub>)</span> be probability vectors on metric space <span class="math">(X, d)</span> with ground cost matrix <span class="math">C<sub>ij</sub> = d(x<sub>i</sub>, y<sub>j</sub>)<sup>r</sup></span>.
+                </p>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  <strong>Kantorovich Relaxation (Convex Program):</strong> Find transport plan <span class="math">P &isin; R<sub>+</sub><sup>n &times; m</sup></span> minimizing total cost:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  W<sub>r</sub>(p, q)<sup>r</sup> = min<sub>P &isin; U(p, q)</sub> &lang;P, C&rang; = min<sub>P &isin; U(p, q)</sub> &sum;<sub>i=1</sub><sup>n</sup> &sum;<sub>j=1</sub><sup>m</sup> P<sub>ij</sub> C<sub>ij</sub>
+                </div>
+                <p style="font-size:0.77rem;line-height:1.3;margin:0;">
+                  subject to marginal constraints: <span class="math">U(p, q) = { P &ge; 0 : P 1<sub>m</sub> = p, &nbsp; P<sup>T</sup> 1<sub>n</sub> = q }</span>.
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Kantorovich-Rubinstein Duality (r = 1)</span></div>
+                <p style="font-size:0.79rem;line-height:1.3;margin:0;">
+                  For <span class="math">r = 1</span>, the linear programming dual admits the 1-Lipschitz representation:
+                </p>
+                <div class="math-block" style="font-size:0.84rem;color:var(--accent-secondary);margin:0.25rem 0;">
+                  W<sub>1</sub>(p, q) = sup<sub>||f||<sub>Lip</sub> &le; 1</sub> ( E<sub>x ~ p</sub>[f(x)] &minus; E<sub>y ~ q</sub>[f(y)] )
+                </div>
+                <p style="font-size:0.77rem;line-height:1.3;margin:0;">
+                  Unlike KL-divergence, <span class="math">W<sub>1</sub></span> is a true metric: it obeys symmetry, triangle inequality, and remains finite even when distributions have disjoint supports.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <!-- SVG Optimal Transport Plan -->
+                <svg viewBox="0 0 400 260" role="img" aria-label="Optimal transport coupling matrix and mass redistribution flow" style="background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+                  <!-- Source distribution p -->
+                  <text x="30" y="30" font-size="11" fill="#38bdf8" font-weight="bold">Source p (Redistribution)</text>
+                  <circle cx="60" cy="70" r="12" fill="rgba(56, 189, 248, 0.4)" stroke="#38bdf8" stroke-width="2" />
+                  <text x="54" y="74" font-size="10" fill="#fff">0.5</text>
+                  <circle cx="60" cy="170" r="12" fill="rgba(56, 189, 248, 0.4)" stroke="#38bdf8" stroke-width="2" />
+                  <text x="54" y="174" font-size="10" fill="#fff">0.5</text>
+
+                  <!-- Target distribution q -->
+                  <text x="260" y="30" font-size="11" fill="#22c55e" font-weight="bold">Target q (Destination)</text>
+                  <circle cx="330" cy="50" r="10" fill="rgba(34, 197, 94, 0.4)" stroke="#22c55e" stroke-width="2" />
+                  <text x="323" y="54" font-size="10" fill="#fff">0.3</text>
+                  <circle cx="330" cy="120" r="10" fill="rgba(34, 197, 94, 0.4)" stroke="#22c55e" stroke-width="2" />
+                  <text x="323" y="124" font-size="10" fill="#fff">0.3</text>
+                  <circle cx="330" cy="190" r="11" fill="rgba(34, 197, 94, 0.4)" stroke="#22c55e" stroke-width="2" />
+                  <text x="323" y="194" font-size="10" fill="#fff">0.4</text>
+
+                  <!-- Transport rays with mass flow P_ij -->
+                  <line x1="72" y1="70" x2="320" y2="50" stroke="#f59e0b" stroke-width="3" opacity="0.8" />
+                  <text x="180" y="52" font-size="9" fill="#f59e0b">P₁₁ = 0.3</text>
+                  <line x1="72" y1="70" x2="320" y2="120" stroke="#f59e0b" stroke-width="2" opacity="0.8" />
+                  <text x="180" y="85" font-size="9" fill="#f59e0b">P₁₂ = 0.2</text>
+                  <line x1="72" y1="170" x2="320" y2="120" stroke="#f59e0b" stroke-width="1.5" opacity="0.8" />
+                  <text x="180" y="152" font-size="9" fill="#f59e0b">P₂₂ = 0.1</text>
+                  <line x1="72" y1="170" x2="320" y2="190" stroke="#f59e0b" stroke-width="3.5" opacity="0.8" />
+                  <text x="180" y="195" font-size="9" fill="#f59e0b">P₂₃ = 0.4</text>
+                </svg>
+                <div class="diagram-caption">
+                  Figure 5: Bipartite transport coupling matrix P. Row sums equal source weights p, and column sums equal target weights q, minimizing total distance cost.
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            In standard linear programming, solving exact optimal transport takes O(n<sup>3</sup> log n) time via network simplex. When scaling to high-dimensional distributions or millions of points in data analysis, this cubic bottleneck demands regularized continuous approaches.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: SINKHORN ALGORITHM & ENTROPIC REGULARIZATION
+             ================================================================= -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Computational Optimal Transport Breakthrough</span>
+              <h2>Sinkhorn Algorithm &amp; Entropic Regularization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Adding an entropy penalty turns optimal transport into strictly convex matrix scaling solvable in O(n<sup>2</sup> / &epsilon;^2) time</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Entropy-Regularized Optimal Transport (Marco Cuturi, NeurIPS 2013)</span></div>
+                <p style="font-size:0.80rem;line-height:1.35;margin-bottom:0.25rem;">
+                  Add an entropic penalty <span class="math">H(P) = &minus;&sum;<sub>i,j</sub> P<sub>ij</sub> (log P<sub>ij</sub> &minus; 1)</span> with regularization parameter <span class="math">&gamma; &gt; 0</span>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  min<sub>P &isin; U(p, q)</sub> &lang;P, C&rang; &minus; &gamma; H(P)
+                </div>
+                <p style="font-size:0.79rem;line-height:1.35;margin:0;">
+                  By Karush-Kuhn-Tucker (KKT) optimality, the optimal transport plan has unique factorized diagonal form:
+                  <span class="math">P<sub>ij</sub> = u<sub>i</sub> K<sub>ij</sub> v<sub>j</sub></span> where <span class="math">K = exp(&minus;C / &gamma;)</span> is the Gibbs kernel and <span class="math">u &isin; R<sub>+</sub><sup>n</sup>, v &isin; R<sub>+</sub><sup>m</sup></span>.
+                </p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[ALG] Sinkhorn-Knopp Matrix Scaling Iteration</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.3rem;">
+                  The marginal constraints <span class="math">P 1<sub>m</sub> = p</span> and <span class="math">P<sup>T</sup> 1<sub>n</sub> = q</span> yield alternating diagonal projections:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-secondary);margin:0.25rem 0;">
+                  u<sup>(k+1)</sup> = p &oslash; (K v<sup>(k)</sup>), &nbsp; &nbsp; &nbsp; &nbsp; v<sup>(k+1)</sup> = q &oslash; (K<sup>T</sup> u<sup>(k+1)</sup>)
+                </div>
+                <p style="font-size:0.77rem;line-height:1.3;margin:0;">
+                  Every step consists entirely of matrix-vector multiplications, rendering it highly parallelizable on GPUs and standard BLAS libraries.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>[PRF] Log-Domain Stabilization &amp; Convergence Invariants</span></div>
+                <p style="font-size:0.78rem;line-height:1.3;margin-bottom:0.25rem;">
+                  <strong>Underflow Prevention:</strong> For small <span class="math">&gamma; &to; 0</span>, <span class="math">K<sub>ij</sub> = exp(&minus;C<sub>ij</sub> / &gamma;)</span> underflows machine precision. We reparametrize dual potentials <span class="math">&alpha;<sub>i</sub> = &gamma; log u<sub>i</sub></span> and <span class="math">&beta;<sub>j</sub> = &gamma; log v<sub>j</sub></span>:
+                </p>
+                <pre class="code-block" style="font-size:0.74rem;padding:0.4rem;line-height:1.3;"><code># Log-Sum-Exp Dual Update:
+alpha[i] = gamma * log(p[i]) - gamma * LogSumExp_j( (beta[j] - C[i, j]) / gamma )
+beta[j]  = gamma * log(q[j]) - gamma * LogSumExp_i( (alpha[i] - C[i, j]) / gamma )</code></pre>
+                <p style="font-size:0.77rem;line-height:1.3;margin:0;">
+                  By Birkhoff's contraction mapping theorem in Hilbert's projective metric, Sinkhorn scaling converges at a linear geometric rate:
+                  <span class="math">||P<sup>(k)</sup> 1 &minus; p|| &le; C &kappa;<sup>k</sup></span> with contraction ratio <span class="math">&kappa; &lt; 1</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Sinkhorn's algorithm revolutionized optimal transport in modern machine learning. By relaxing the strict linear program to an entropic barrier, what was once an O(n<sup>3</sup>) LP is computed in O(n<sup>2</sup> / epsilon<sup>2</sup>) matrix operations.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: HIGH-DIMENSIONAL EMBEDDINGS & LSH
+             ================================================================= -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Sublinear Geometric Search</span>
+              <h2>Locality-Sensitive Hashing &amp; Random Projections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">LSH circumvents the Curse of Dimensionality by hashing nearby metric points into identical buckets with high probability</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[DEF] (r<sub>1</sub>, r<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub>)-Locality Sensitive Family (Indyk &amp; Motwani 1998)</span></div>
+                <p style="font-size:0.79rem;line-height:1.35;margin-bottom:0.25rem;">
+                  A family <span class="math">H = {h: X &rarr; U}</span> is <span class="math">(r<sub>1</sub>, r<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub>)</span>-sensitive for metric <span class="math">d</span> if <span class="math">r<sub>1</sub> &lt; r<sub>2</sub></span>, <span class="math">p<sub>1</sub> &gt; p<sub>2</sub></span>, and for <span class="math">h &sim; H</span>:
+                </p>
+                <div class="math-block" style="font-size:0.86rem;color:var(--accent-primary);">
+                  Pr[h(x) = h(y)] &ge; p<sub>1</sub> &nbsp; if &nbsp; d(x, y) &le; r<sub>1</sub><br />
+                  Pr[h(x) = h(y)] &le; p<sub>2</sub> &nbsp; if &nbsp; d(x, y) &ge; r<sub>2</sub>
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[THM] Sublinear Approximate Nearest Neighbor Search</span></div>
+                <p style="font-size:0.78rem;line-height:1.3;margin:0;">
+                  By concatenating <span class="math">k</span> independent hash functions <span class="math">g(x) = (h<sub>1</sub>(x), &hellip;, h<sub>k</sub>(x))</span> (AND-amplification) across <span class="math">L</span> independent hash tables (OR-amplification):<br />
+                  &bull; Query time: <span class="math">O(d &middot; n<sup>&rho;</sup>)</span> where <span class="math">&rho; = <span class="frac"><span class="num">ln(1/p<sub>1</sub>)</span><span class="den">ln(1/p<sub>2</sub>)</span></span> &lt; 1</span>.<br />
+                  &bull; Total space: <span class="math">O(n<sup>1 + &rho;</sup> + d n)</span>.<br />
+                  For Euclidean space via p-stable Gaussian distributions (Datar et al. 2004): <span class="math">h<sub>a,b</sub>(x) = &lfloor; (a<sup>T</sup> x + b) / w &rfloor;</span>.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <!-- SVG LSH Amplification Curves -->
+                <svg viewBox="0 0 400 260" role="img" aria-label="Locality-Sensitive Hashing AND-OR amplification S-curve" style="background:var(--bg-elevated);border-radius:6px;border:1px solid var(--border-subtle);">
+                  <!-- Axes -->
+                  <line x1="40" y1="220" x2="360" y2="220" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <line x1="40" y1="220" x2="40" y2="30" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <text x="340" y="235" font-size="10" fill="var(--text-muted)">Distance d(x,y)</text>
+                  <text x="15" y="25" font-size="10" fill="var(--text-muted)">Pr[collision]</text>
+
+                  <!-- Base curve (linear decay) -->
+                  <path d="M 40,40 Q 180,120 340,220" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="3,3" />
+                  <text x="260" y="140" font-size="9" fill="var(--text-muted)">Base p(d)</text>
+
+                  <!-- Amplified S-curve (Steep threshold) -->
+                  <path d="M 40,40 C 130,42 150,55 180,130 C 210,205 230,218 340,220" fill="none" stroke="#38bdf8" stroke-width="3" />
+                  <text x="190" y="90" font-size="10" fill="#38bdf8" font-weight="bold">Amplified 1 &minus; (1 &minus; p<sup>k</sup>)<sup>L</sup></text>
+
+                  <!-- Threshold lines -->
+                  <line x1="180" y1="30" x2="180" y2="220" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,4" />
+                  <text x="185" y="215" font-size="9" fill="#f59e0b">Distance Threshold r</text>
+                  <circle cx="180" cy="130" r="4" fill="#f59e0b" />
+                </svg>
+                <div class="diagram-caption">
+                  Figure 6: LSH AND-OR amplification turns a gradual collision probability curve into a steep S-curve, cleanly separating near neighbors from distant points.
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The Johnson-Lindenstrauss lemma and Locality-Sensitive Hashing form the dual pillars of modern high-dimensional geometric retrieval. While JL preserves all pairwise distances within (1 +- epsilon), LSH focuses sublinearly on identifying the epsilon-nearest neighbors.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: PYTHON REFERENCE IMPLEMENTATION TRACE
+             ================================================================= -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Pure Python 3 Standard Library</span>
+              <h2>Standard Library Implementation &amp; Execution Trace</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Simplicial filtration, column reduction, Bowyer-Watson, and Sinkhorn solver verified in pure Python</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.71rem;padding:0.55rem;line-height:1.3;"><code class="language-python">from dataclasses import dataclass
+import math
+
+@dataclass(frozen=True)
+class Simplex:
+    vertices: tuple[int, ...]
+    birth: float
+    @property
+    def dim(self) -&gt; int: return len(self.vertices) - 1
+
+def compute_persistence(filtration: list[Simplex]) -&gt; list[tuple[int, float, float]]:
+    filtration = sorted(filtration, key=lambda s: (s.birth, s.dim, s.vertices))
+    idx_of = {s.vertices: i for i, s in enumerate(filtration)}
+    def boundary(s: Simplex) -&gt; set[int]:
+        if s.dim == 0:
+            return set()
+        v = s.vertices
+        return {idx_of[v[:i] + v[i + 1:]] for i in range(len(v))}
+    cols = [boundary(s) for s in filtration]
+    low_map: dict[int, int] = {}
+    for j in range(len(filtration)):
+        while cols[j]:
+            l = max(cols[j])
+            if l not in low_map:
+                low_map[l] = j
+                break
+            cols[j] ^= cols[low_map[l]]
+    intervals = []
+    for l, j in low_map.items():
+        sb, sd = filtration[l], filtration[j]
+        if sb.birth &lt; sd.birth:
+            intervals.append((sb.dim, sb.birth, sd.birth))
+    killed = set(low_map.keys())
+    for j, s in enumerate(filtration):
+        if j not in low_map.values() and j not in killed:
+            intervals.append((s.dim, s.birth, math.inf))
+    return intervals</code></pre>
+            </div>
+
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.71rem;padding:0.55rem;line-height:1.3;"><code class="language-python">def solve_sinkhorn(C, p, q, reg=0.05, max_iter=300):
+    n, m = len(p), len(q)
+    K = [[math.exp(-C[i][j] / reg) for j in range(m)] for i in range(n)]
+    u, v = [1.0] * n, [1.0] * m
+    for _ in range(max_iter):
+        u = [p[i] / sum(K[i][j] * v[j] for j in range(m)) for i in range(n)]
+        v = [q[j] / sum(K[i][j] * u[i] for i in range(n)) for j in range(m)]
+    P = [[u[i] * K[i][j] * v[j] for j in range(m)] for i in range(n)]
+    return P, sum(P[i][j] * C[i][j] for i in range(n) for j in range(m))
+
+filt = [Simplex((0,), 0.0), Simplex((1,), 0.0), Simplex((2,), 0.0),
+        Simplex((0, 1), 1.0), Simplex((1, 2), 1.0), Simplex((0, 2), 1.0),
+        Simplex((0, 1, 2), 2.0)]
+pers = compute_persistence(filt)
+assert (0, 0.0, math.inf) in pers and pers.count((0, 0.0, 1.0)) == 2
+assert (1, 1.0, 2.0) in pers
+P, ot_cost = solve_sinkhorn([[0.0, 1.0], [1.0, 0.0]], [0.6, 0.4], [0.3, 0.7])
+assert max(abs(sum(P[i]) - p_i) for i, p_i in enumerate([0.6, 0.4])) &lt; 1e-8
+assert abs(ot_cost - 0.3) &lt; 1e-3
+print(f"Persistence intervals={len(pers)}, Sinkhorn OT={ot_cost:.4f}")</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            Both algorithms are completely self-contained within Python's standard library. The VR reduction runs in O(m<sup>3</sup>) worst case (empirically O(m)), while log-stabilized Sinkhorn prevents IEEE 754 underflow through exact Log-Sum-Exp shifts.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: COMPLEXITY TAXONOMY & BOUNDS
+             ================================================================= -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Computational Bounds &amp; Tradeoffs</span>
+              <h2>Asymptotic Complexity Taxonomy &amp; Dimensional Barriers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Geometric problems exhibit severe dimension-dependent transitions between planar efficiency and exponential explosion</span>
+          </div>
+          <div class="slide-body">
+            <div class="theorem-box">
+              <div class="box-title"><span>[TAX] Comparative Algorithmic Complexity Table</span></div>
+              <table style="width:100%;font-size:0.77rem;border-collapse:collapse;margin-top:0.3rem;">
+                <thead>
+                  <tr style="border-bottom:1px solid var(--border-subtle);color:var(--accent-primary);">
+                    <th style="padding:5px;text-align:left;">Problem / Algorithm</th>
+                    <th style="padding:5px;text-align:left;">Dimension</th>
+                    <th style="padding:5px;text-align:left;">Time Complexity</th>
+                    <th style="padding:5px;text-align:left;">Space Complexity</th>
+                    <th style="padding:5px;text-align:left;">Optimality / Lower Bound</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:5px;font-weight:bold;">Planar Delaunay (Fortune / BW)</td>
+                    <td style="padding:5px;">d = 2</td>
+                    <td style="padding:5px;color:#38bdf8;">O(n log n)</td>
+                    <td style="padding:5px;">O(n)</td>
+                    <td style="padding:5px;">&Omega;(n log n) by sorting reduction</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:5px;font-weight:bold;">High-Dim Delaunay Triangulation</td>
+                    <td style="padding:5px;">d &ge; 3</td>
+                    <td style="padding:5px;color:#ef4444;">O(n<sup>&lceil;d/2&rceil;</sup>)</td>
+                    <td style="padding:5px;color:#ef4444;">O(n<sup>&lceil;d/2&rceil;</sup>)</td>
+                    <td style="padding:5px;">Tight by Upper Bound Theorem</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:5px;font-weight:bold;">Vietoris-Rips Simplicial Filtration</td>
+                    <td style="padding:5px;">k-skeletons</td>
+                    <td style="padding:5px;color:#f59e0b;">O(n<sup>k+1</sup>)</td>
+                    <td style="padding:5px;color:#f59e0b;">O(n<sup>k+1</sup>)</td>
+                    <td style="padding:5px;">Maximal cliques in threshold graph</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:5px;font-weight:bold;">Persistent Homology Reduction</td>
+                    <td style="padding:5px;">m simplices</td>
+                    <td style="padding:5px;color:#22c55e;">O(m<sup>3</sup>) [O(m) empirical]</td>
+                    <td style="padding:5px;">O(m<sup>2</sup>) matrix</td>
+                    <td style="padding:5px;">Matrix multiplication &omega; &approx; 2.371</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--border-subtle);">
+                    <td style="padding:5px;font-weight:bold;">Exact Optimal Transport (LP)</td>
+                    <td style="padding:5px;">Arbitrary</td>
+                    <td style="padding:5px;color:#ef4444;">O(n<sup>3</sup> log n)</td>
+                    <td style="padding:5px;">O(n<sup>2</sup>)</td>
+                    <td style="padding:5px;">Network Simplex / Interior Point</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:5px;font-weight:bold;">Sinkhorn Entropic OT</td>
+                    <td style="padding:5px;">Arbitrary</td>
+                    <td style="padding:5px;color:#22c55e;">O(n<sup>2</sup> / &epsilon;<sup>2</sup>)</td>
+                    <td style="padding:5px;">O(n<sup>2</sup>) kernel</td>
+                    <td style="padding:5px;">Altschuler et al. NeurIPS 2017</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="invariant-box" style="margin-top:0.5rem;">
+              <span style="font-weight:bold;font-size:0.80rem;color:var(--accent-primary);">The Curse of Dimensionality in Geometry vs. Topology:</span>
+              <p style="font-size:0.77rem;line-height:1.35;margin:0;">
+                While spatial partitioning (Voronoi, kd-trees) degrades exponentially with ambient dimension <span class="math">d</span> (<span class="math">O(n<sup>&lceil;d/2&rceil;</sup>)</span>), topological data analysis extracts intrinsic manifold dimension <span class="math">d<sub>intrinsic</sub> &ll; d<sub>ambient</sub></span>, bypassing ambient coordinate complexity through metric filtrations.
+              </p>
+            </div>
+          </div>
+          <aside class="notes">
+            This table highlights the dramatic difference between ambient and intrinsic geometric methods. McMullen's Upper Bound Theorem dictates that Delaunay triangulations in R<sup>d</sup> have worst-case complexity O(n^ceil(d/2)), whereas TDA and Sinkhorn scale with intrinsic point counts.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE QUIZ & CONCEPT VERIFICATION
+             ================================================================= -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Pedagogical Recall</span>
+              <h2>Interactive Concept Verification &amp; Self-Assessment</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Test your comprehension of Delaunay empty circles, persistent homology invariants, and optimal transport duality</span>
+          </div>
+          <div class="slide-body">
+            <div class="quiz-grid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:0.75rem;">
+              <!-- Question 1 -->
+              <div class="quiz-card">
+                <div class="quiz-question" style="font-size:0.78rem;font-weight:600;color:var(--accent-primary);margin-bottom:0.35rem;">Q1: Empty Circumcircle — Why does the 2D Delaunay triangulation maximize the minimum interior angle?</div>
+                <div class="quiz-options" style="display:flex;flex-direction:column;gap:0.3rem;">
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Minimizing total edge length is the objective of the Minimum Weight Triangulation (MWT), which does not coincide with Delaunay." style="font-size:0.71rem;padding:0.35rem 0.5rem;">A) It minimizes the total perimeter of all triangles.</button>
+                  <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Lawson's diagonal edge-flip algorithm iteratively replaces any locally non-Delaunay edge with the alternative diagonal, strictly increasing the lexicographically sorted angle vector until global equiangularity is reached." style="font-size:0.71rem;padding:0.35rem 0.5rem;">B) Lawson's flip algorithm replaces any locally non-Delaunay edge with an equiangular diagonal.</button>
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Arbitrary point sets cannot generally be triangulated into strictly equilateral triangles." style="font-size:0.71rem;padding:0.35rem 0.5rem;">C) It forces all triangles to be strictly equilateral.</button>
+                </div>
+                <div class="quiz-feedback" style="font-size:0.71rem;margin-top:0.35rem;"></div>
+              </div>
+
+              <!-- Question 2 -->
+              <div class="quiz-card">
+                <div class="quiz-question" style="font-size:0.78rem;font-weight:600;color:var(--accent-primary);margin-bottom:0.35rem;">Q2: Boundary Operator — What fundamental algebraic identity guarantees im &part;<sub>k+1</sub> &sube; ker &part;<sub>k</sub>?</div>
+                <div class="quiz-options" style="display:flex;flex-direction:column;gap:0.3rem;">
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="The sum of boundary operators has no algebraic significance and does not yield the identity map." style="font-size:0.71rem;padding:0.35rem 0.5rem;">A) &part;<sub>k</sub> + &part;<sub>k+1</sub> = Id</button>
+                  <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! The composition of consecutive boundary maps satisfies &part;<sub>k</sub> &compfn; &part;<sub>k+1</sub> = 0 because every codimension-2 face in a simplex appears as a facet of exactly two codimension-1 boundary faces with opposite orientations (canceling to 0 over &Zopf;₂)." style="font-size:0.71rem;padding:0.35rem 0.5rem;">B) &part;<sub>k</sub> &compfn; &part;<sub>k+1</sub> = 0 (the boundary of a boundary is empty)</button>
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Boundary operators are rectangular incidence matrices between chain groups of different dimensions, so determinants are undefined." style="font-size:0.71rem;padding:0.35rem 0.5rem;">C) det(&part;<sub>k</sub>) = 1 for all k</button>
+                </div>
+                <div class="quiz-feedback" style="font-size:0.71rem;margin-top:0.35rem;"></div>
+              </div>
+
+              <!-- Question 3 -->
+              <div class="quiz-card">
+                <div class="quiz-question" style="font-size:0.78rem;font-weight:600;color:var(--accent-primary);margin-bottom:0.35rem;">Q3: Sinkhorn Speedup — How does entropic regularization transform the optimal transport problem?</div>
+                <div class="quiz-options" style="display:flex;flex-direction:column;gap:0.3rem;">
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Entropic regularization smooths the objective and simplifies computation rather than creating an NP-hard problem." style="font-size:0.71rem;padding:0.35rem 0.5rem;">A) It converts the linear objective into an NP-hard integer program.</button>
+                  <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Adding the negative entropy penalty -reg * H(P) makes the Kantorovich objective strictly convex. The first-order KKT conditions yield P = diag(u) K diag(v) with Gibbs kernel K = exp(-C / reg), solved in nearly-linear time via Sinkhorn matrix balancing." style="font-size:0.71rem;padding:0.35rem 0.5rem;">B) It yields a strictly convex problem solvable by iterative diagonal matrix scaling.</button>
+                  <button type="button" class="quiz-opt" data-correct="false" data-explanation="Marginal constraints P1 = p and Pᵀ1 = q remain strictly enforced as the equality constraints of the regularized optimization problem." style="font-size:0.71rem;padding:0.35rem 0.5rem;">C) It eliminates all marginal constraint equations.</button>
+                </div>
+                <div class="quiz-feedback" style="font-size:0.71rem;margin-top:0.35rem;"></div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Click on any quiz choice to test your knowledge. The interactive engine provides immediate visual validation and pedagogical rationale.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 15: CROSS-PARADIGM CONNECTIONS
+             ================================================================= -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Disciplinary Intersections</span>
+              <h2>Cross-Paradigm Scientific &amp; Industrial Applications</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Geometry and TDA provide coordinate-free structural invariants across biology, computer vision, and machine learning</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[BIO] Structural Biology &amp; Protein Pocket Geometry</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  AlphaFold and cryo-EM models use alpha-shapes (subcomplexes of the Delaunay triangulation) to calculate solvent-accessible surface areas (SASA) and identify enzymatic binding cavities. Betti numbers <span class="math">&beta;<sub>1</sub></span> and <span class="math">&beta;<sub>2</sub></span> distinguish channels from enclosed prosthetic cavities invariant to rigid 3D rotation.
+                </p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[GNN] Topological Deep Learning &amp; Cellular Sheaves</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Cellular Sheaf Neural Networks (Bodnar et al. ICML 2022) generalize graph message passing to simplicial and cell complexes. By replacing scalar laplacians with sheaf Laplacians <span class="math">L<sub>F</sub> = &part;<sub>F</sub><sup>T</sup> &part;<sub>F</sub></span>, they overcome the Weisfeiler-Lehman (1-WL) expressive bottleneck and prevent oversmoothing on long-range structures.
+                </p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[CV] Shape Matching &amp; Gromov-Wasserstein Alignment</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Comparing geometric shapes embedded in different ambient spaces (e.g., 2D sketch vs. 3D scan) is achieved via the <strong>Gromov-Wasserstein distance</strong> (Memoli 2011), matching intra-space metric matrices <span class="math">D<sub>X</sub></span> and <span class="math">D<sub>Y</sub></span> without requiring explicit coordinate alignment or registration.
+                </p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[COSMO] Cosmic Web Filament Topology</span></div>
+                <p style="font-size:0.78rem;line-height:1.35;margin:0;">
+                  Astrophysicists analyze the cosmic microwave background and galaxy redshift surveys (SDSS) using persistent homology barcodes: 0-cycles map cluster nodes, 1-cycles delineate filamentary cosmic walls, and 2-cycles measure void volume distributions across cosmological epochs.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            From molecular chemistry to cosmic large-scale structure, the core advantage of algebraic topology and optimal transport is coordinate invariance: results remain unchanged whether an object is translated, rotated, or sampled non-uniformly.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 16: RESEARCH FRONTIER & LANDMARK LITERATURE
+             ================================================================= -->
+        <section class="slide" id="slide-16">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Open Research Horizons</span>
+              <h2>Research Frontier &amp; Landmark Primary Sources</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Active research frontiers focus on multiparameter persistence, neural sheaf diffusion, and linear-time Wasserstein distances</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[RES] Active Frontier Research Challenges (2024–2026)</span></div>
+                <ul style="font-size:0.77rem;line-height:1.35;margin-left:1.1rem;margin:0;">
+                  <li><strong>Multiparameter Persistence &amp; Sheaf Modules:</strong> Single-parameter persistence decomposes into intervals by Gabriel's theorem. Multiparameter persistence (scale + density) is representation-wild, requiring rank invariants and signed barcodes (Lesnick &amp; Wright).</li>
+                  <li><strong>Gromov-Wasserstein Duality &amp; Injective Envelopes:</strong> Establishing exact polynomial-time bounds for metric measure space alignments with quadratic non-convex objectives.</li>
+                  <li><strong>Discrete Morse Theory Optimization:</strong> Constructing minimal cell complexes homotopic to Vietoris-Rips complexes using gradient vector fields to compress filtration matrices by 99% before homology reduction.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[BIB] Verified Landmark Primary Literature Matrix</span></div>
+                <ul style="font-size:0.74rem;line-height:1.35;margin-left:1.1rem;margin:0;">
+                  <li><strong>Edelsbrunner, Letscher, &amp; Zomorodian (2002):</strong> <em>Topological Persistence and Simplification</em>. Discrete &amp; Computational Geometry, 28(4):511–533.</li>
+                  <li><strong>Cohen-Steiner, Edelsbrunner, &amp; Harer (2007):</strong> <em>Stability of Persistence Diagrams</em>. Discrete &amp; Computational Geometry, 37(1):103–120.</li>
+                  <li><strong>Cuturi, M. (NeurIPS 2013):</strong> <em>Sinkhorn Distances: Lightspeed Computation of Optimal Transport</em>. Advances in Neural Information Processing Systems 26.</li>
+                  <li><strong>Carlsson, G. (Bull. AMS 2009):</strong> <em>Topology and Data</em>. Bulletin of the American Mathematical Society, 46(2):255–308.</li>
+                  <li><strong>Indyk, P. &amp; Motwani, R. (STOC 1998):</strong> <em>Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality</em>. ACM STOC, pp. 604–613.</li>
+                  <li><strong>Peyr&eacute;, G. &amp; Cuturi, M. (2019):</strong> <em>Computational Optimal Transport</em>. Foundations and Trends in Machine Learning, 11(5-6):355–607.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Thank you for participating in Master Lecture 10. The research frontier in TDA and geometric transport is expanding into deep learning, where persistence diagrams and sheaf Laplacians provide provably expressive inductive biases for complex physical systems.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 16: Database Theory &amp; Worst-Case Optimal Joins &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 16</span>
+        <span class="deck-title-bar">Database Theory &amp; Worst-Case Optimal Joins</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 15</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE & CLASSIFICATION -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 16 &middot; Disciplinary Code 03.16 &middot; Central Algorithmic Discipline</span>
+          <h1>Database Theory &amp; Worst-Case Optimal Joins</h1>
+          <p class="lecture-subtitle">
+            From pairwise binary join intermediate explosion to the information-theoretic Atserias-Grohe-Marx (AGM) bound, Leapfrog Triejoin, generalized hypertree decompositions, and factorized query evaluation.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from Core TDA <code>01.03</code> (Sorting/Search), <code>01.05</code> (LP Duality), and Stage 02 <code>02.09</code> (Treewidth).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[AGM] Fractional Edge Cover</h4>
+              <p>Shearer's entropy lemma tightly bounds output size <span class="math">|Q(D)| &le; N<sup>&rho;*(H)</sup></span> via hypergraph LP duality.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[LFTJ] Leapfrog Triejoin</h4>
+              <p>Attribute-at-a-time synchronized B-tree/trie intersection achieving <span class="math">O(|H| &middot; N<sup>&rho;*</sup> log N)</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[FDB] Treewidth &amp; Factorization</h4>
+              <p>Yannakakis semi-join reduction, fractional hypertree width <span class="math">fhtw(Q)</span>, and algebraic F-trees.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 16: Database Theory and Worst-Case Optimal Joins. For forty years after System R, relational optimizers executed multi-way joins as trees of pairwise binary joins, suffering catastrophic intermediate blowups on cyclic queries. WCOJs eliminate that defect completely.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: INTUITION & COMPUTATIONAL BOTTLENECK -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Intuition &amp; Bottleneck</span>
+              <h2>The Pairwise Binary Join Dilemma on Cyclic Queries</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Binary join trees spend <span class="math">&Omega;(N<sup>2</sup>)</span> to compute zero triangles when the worst-case bound is <span class="math">N<sup>3/2</sup></span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Intermediate Blowup on the Triangle Query</span></div>
+                <p>
+                  Consider <span class="math">Q<sub>&Delta;</sub> = R(A, B) &#x22C8; S(B, C) &#x22C8; T(A, C)</span> where each relation holds <span class="math">N</span> edges of a graph.
+                </p>
+                <ul style="margin-top:0.35rem;">
+                  <li><strong>Adversarial Instance:</strong> Let <span class="math">R</span> and <span class="math">S</span> form a path of two stars of size <span class="math">N</span> sharing center vertex <span class="math">b = 0</span>, and let <span class="math">T</span> be disjoint (<span class="math">|Q<sub>&Delta;</sub>| = 0</span>).</li>
+                  <li><strong>Binary Plan Failure:</strong> Computing <span class="math">I(A, B, C) = R &#x22C8; S</span> materializes <span class="math">&Theta;(N<sup>2</sup>)</span> wedges before <span class="math">T</span> filters every tuple away!</li>
+                  <li><strong>Symmetry Trap:</strong> By symmetry, every binary tree plan <span class="math">(R &#x22C8; S) &#x22C8; T</span>, <span class="math">(S &#x22C8; T) &#x22C8; R</span>, or <span class="math">(R &#x22C8; T) &#x22C8; S</span> hits <span class="math">&Omega;(N<sup>2</sup>)</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>The WCOJ Paradigm Shift</span></div>
+                <ul>
+                  <li><strong>AGM Tight Output Bound (2008):</strong> No graph with <span class="math">N</span> edges per relation can contain more than <span class="math">N<sup>3/2</sup></span> triangles!</li>
+                  <li><strong>NPRR &amp; Leapfrog Triejoin (2012&ndash;2014):</strong> Instead of joining relation-by-relation, bind <em>attributes</em> <span class="math">(A, B, C)</span> one variable at a time across all participating relations simultaneously.</li>
+                  <li><strong>Zero Intermediate Materialization:</strong> Multi-way trie intersection seeks past non-matching keys in <span class="math">O(log N)</span> steps, running in <span class="math">O(N<sup>3/2</sup> log N)</span> worst-case optimal time.</li>
+                </ul>
+              </div>
+              <div class="insight-box fragment">
+                <div class="box-title"><span>Why This Matters Asymptotically</span></div>
+                <p>
+                  For a <span class="math">k</span>-clique query <span class="math">K<sub>k</sub></span>, binary joins degrade to <span class="math">&Omega;(N<sup>k&minus;1</sup>)</span> while WCOJ meets the tight <span class="math">O(N<sup>k/2</sup> log N)</span> AGM bound.
+                </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Two-Star Binary Join Blowup vs Tight N^(3/2) Triangle Bound">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="16" width="235" height="132" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="34" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Two-Star Instance (|Q_&Delta;| = 0)</text>
+                  <circle cx="137" cy="82" r="14" fill="var(--svg-bg)" stroke="var(--accent-amber)" stroke-width="2" />
+                  <text x="137" y="86" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">b=0</text>
+                  <line x1="65" y1="54" x2="124" y2="75" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="65" y1="82" x2="123" y2="82" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="65" y1="110" x2="124" y2="89" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="150" y1="75" x2="210" y2="54" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="151" y1="82" x2="210" y2="82" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="150" y1="89" x2="210" y2="110" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="85" y="130" text-anchor="middle" fill="var(--accent-primary)" font-size="8.5">N edges R</text>
+                  <text x="190" y="130" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">N edges S</text>
+
+                  <rect x="275" y="16" width="245" height="132" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="34" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Binary Join vs. WCOJ Runtime</text>
+                  <text x="397" y="64" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">(R &bowtie; S) &bowtie; T: &Theta;(N&sup2;) wedges!</text>
+                  <text x="397" y="90" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Leapfrog Triejoin: O(N<tspan baseline-shift="super" font-size="75%">3/2</tspan> log N)</text>
+                  <text x="397" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Checks T(A, C) simultaneously</text>
+                  <text x="397" y="133" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Zero N&sup2; intermediate table!</text>
+                </svg>
+                <div class="diagram-caption">Figure 16.0: Adversarial two-star instance triggering quadratic intermediate blowup in binary plans.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            The two-star construction makes the binary join barrier crystal clear: two edges (a, 0) in R and (0, c) in S produce N<sup>2</sup> pairs in R join S, yet T might contain zero (a, c) edges. Variable-at-a-time intersection checks T simultaneously and avoids creating the N<sup>2</sup> intermediate table.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: FORMAL DEFINITIONS & MATHEMATICAL FOUNDATIONS -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage D &amp; E &middot; Mathematical Foundations</span>
+              <h2>Query Hypergraphs, Fractional Edge Covers &amp; Shearer's Lemma</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Polyhedral LP duality meets Shannon entropy to govern join output cardinality</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>Relational Hypergraphs &amp; Fractional Edge Cover</h3>
+                <p>
+                  Represent conjunctive query <span class="math">Q = &#x22C8;<sub>e &isin; E</sub> R<sub>e</sub></span> as hypergraph <span class="math">H = (V, E)</span> where <span class="math">V = vars(Q)</span> and each <span class="math">e &sube; V</span> is the schema of relation <span class="math">R<sub>e</sub></span>.
+                </p>
+                <div class="math-block" style="font-size:0.95rem;">
+                  <span class="math">&rho;<sup>*</sup>(H) = min<sub>x &ge; 0</sub> &sum;<sub>e &isin; E</sub> x<sub>e</sub> &emsp; s.t. &emsp; &sum;<sub>e : v &isin; e</sub> x<sub>e</sub> &ge; 1 &ensp; (&forall; v &isin; V)</span>
+                </div>
+                <p>
+                  By LP duality, <span class="math">&rho;<sup>*</sup>(H)</span> equals the maximum fractional independent set weight <span class="math">&alpha;<sup>*</sup>(H)</span>.
+                </p>
+              </div>
+              <div class="theorem-box">
+                <div class="box-title"><span>Worst-Case Optimality Criterion</span></div>
+                <p>
+                  Algorithm <span class="math">A</span> is worst-case optimal if for every database <span class="math">D = (R<sub>e</sub>)</span>:
+                </p>
+                <div class="math-block" style="font-size:0.92rem;">
+                  <span class="math">Time(A, D) = O&#x0303;( |D| + prod<sub>e &isin; E</sub> |R<sub>e</sub>|<sup>x<sub>e</sub><sup>*</sup></sup> ) = O&#x0303;( |D| + N<sup>&rho;*(H)</sup> )</span>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Lemma 4.1 (Shearer's Entropy Inequality, 1986)</span></div>
+                <p>
+                  Let <span class="math">X = (X<sub>1</sub>, &hellip;, X<sub>n</sub>)</span> be a discrete random vector with Shannon entropy <span class="math">H(X)</span>, and let <span class="math">X<sub>S</sub> = (X<sub>i</sub>)<sub>i &isin; S</sub></span>. For any fractional cover <span class="math">x<sub>S</sub> &ge; 0</span> satisfying <span class="math">&sum;<sub>S : i &isin; S</sub> x<sub>S</sub> &ge; 1</span> for all <span class="math">i &isin; [n]</span>:
+                </p>
+                <div class="math-block">
+                  <span class="math">H(X) &le; &sum;<sub>S &isin; F</sub> x<sub>S</sub> H(X<sub>S</sub>)</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Triangle Cover Example</h3>
+                <p>
+                  For <span class="math">H<sub>&Delta;</sub></span> with edges <span class="math">{A,B}, {B,C}, {A,C}</span>, setting <span class="math">x<sub>AB</sub> = x<sub>BC</sub> = x<sub>AC</sub> = 1/2</span> covers every vertex with sum <span class="math">1/2 + 1/2 = 1</span>, giving <span class="math">&rho;<sup>*</sup>(H<sub>&Delta;</sub>) = 3/2</span>.
+                </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Integral vs Fractional Edge Cover on Triangle Hypergraph">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <circle cx="135" cy="36" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="135" y="40" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">A</text>
+                  <circle cx="65" cy="126" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="65" y="130" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">B</text>
+                  <circle cx="205" cy="126" r="16" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="205" y="130" text-anchor="middle" fill="var(--accent-primary)" font-size="10" font-weight="bold">C</text>
+                  <line x1="124" y1="49" x2="76" y2="113" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <line x1="81" y1="126" x2="189" y2="126" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <line x1="146" y1="49" x2="194" y2="113" stroke="var(--accent-teal)" stroke-width="2.5" />
+                  <text x="80" y="75" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">x=1/2</text>
+                  <text x="192" y="75" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">x=1/2</text>
+                  <text x="135" y="144" text-anchor="middle" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">x=1/2</text>
+
+                  <rect x="255" y="20" width="265" height="125" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="387" y="42" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Shearer &amp; Fractional Cover</text>
+                  <text x="387" y="68" text-anchor="middle" fill="var(--text-primary)" font-size="9">Integral cover &rho;(H_&Delta;) = 2 &rarr; N&sup2;</text>
+                  <text x="387" y="92" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Fractional &rho;*(H_&Delta;) = 3/2 &rarr; N<tspan baseline-shift="super" font-size="75%">3/2</tspan></text>
+                  <text x="387" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">H(A,B,C) &le; &frac12;H(A,B) + &frac12;H(B,C) + &frac12;H(A,C)</text>
+                </svg>
+                <div class="diagram-caption">Figure 16.1b: Fractional edge weights 1/2 on each relation edge lower the triangle bound from N&sup2; to N<sup>3/2</sup>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students distinguish fractional edge cover from integral edge cover! An integral cover for a triangle needs 2 edges (giving bound N<sup>2</sup>), whereas allowing fractional weight 1/2 per edge yields 3/2 and the tight N^(3/2) bound.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: WORKED NUMERICAL TRACE -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage B &amp; C &middot; Worked Example</span>
+              <h2>Leapfrog Triejoin Trace on Triangle Query <span class="math">Q<sub>&Delta;</sub></span></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Synchronized attribute-by-attribute prefix trie intersection with logarithmic seek leaps</span>
+          </div>
+          <div class="slide-body col-40-60">
+            <div class="stack">
+              <div class="card">
+                <h3>Database Instance &amp; Global Order <span class="math">(A, B, C)</span></h3>
+                <ul style="font-size:0.86rem;">
+                  <li><strong><span class="math">R(A, B)</span>:</strong> <span class="math">{(1,2), (1,3), (2,3), (3,4)}</span><br />
+                    <span style="color:var(--text-muted);">Keys A: {1,2,3}; A=1&rarr;{2,3}, A=2&rarr;{3}</span></li>
+                  <li><strong><span class="math">S(B, C)</span>:</strong> <span class="math">{(2,3), (3,1), (3,4)}</span><br />
+                    <span style="color:var(--text-muted);">Keys B: {2,3}; B=2&rarr;{3}, B=3&rarr;{1,4}</span></li>
+                  <li><strong><span class="math">T(A, C)</span>:</strong> <span class="math">{(1,2), (1,3), (2,4)}</span><br />
+                    <span style="color:var(--text-muted);">Keys A: {1,2}; A=1&rarr;{2,3}, A=2&rarr;{4}</span></li>
+                </ul>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Output Without Materialization</span></div>
+                <p>
+                  Triangles discovered: <span class="math">{(1, 2, 3), (2, 3, 4)}</span>. Non-matching branch <span class="math">(A=1, B=3)</span> is pruned in 2 seek leaps!
+                </p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Level</th>
+                    <th>Active Iterators</th>
+                    <th>Leapfrog Trace</th>
+                    <th>Action / Output</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>A (root)</strong></td>
+                    <td><span class="math">I<sub>R</sub>:{1,2,3}</span> vs <span class="math">I<sub>T</sub>:{1,2}</span></td>
+                    <td>Match <span class="math">1</span>; next match <span class="math">2</span>; <span class="math">I<sub>T</sub></span> ends at <span class="math">3</span></td>
+                    <td class="cell-highlight">Recurse <span class="math">A &isin; {1, 2}</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>B | A=1</strong></td>
+                    <td><span class="math">R(1,&middot;):{2,3}</span> vs <span class="math">S:{2,3}</span></td>
+                    <td>Match <span class="math">B = 2</span> and <span class="math">B = 3</span></td>
+                    <td class="cell-highlight">Try <span class="math">B=2</span> then <span class="math">B=3</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>C | (1,2)</strong></td>
+                    <td class="cell-optimal"><span class="math">S(2,&middot;):{3}</span> vs <span class="math">T(1,&middot;):{2,3}</span></td>
+                    <td class="cell-optimal"><span class="math">T.seek(3) &rarr; 3</span> (consensus!)</td>
+                    <td class="cell-optimal"><strong>Emit (1, 2, 3)</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-pruned"><strong>C | (1,3)</strong></td>
+                    <td class="cell-pruned"><span class="math">S(3,&middot;):{1,4}</span> vs <span class="math">T(1,&middot;):{2,3}</span></td>
+                    <td class="cell-pruned"><span class="math">S.seek(2)&rarr;4</span>; <span class="math">T.seek(4)&rarr;END</span></td>
+                    <td class="cell-pruned">Pruned (0 output)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>B | A=2</strong></td>
+                    <td><span class="math">R(2,&middot;):{3}</span> vs <span class="math">S:{2,3}</span></td>
+                    <td><span class="math">S.seek(3) &rarr; 3</span> (consensus!)</td>
+                    <td class="cell-highlight">Descend <span class="math">(2, 3)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong>C | (2,3)</strong></td>
+                    <td class="cell-optimal"><span class="math">S(3,&middot;):{1,4}</span> vs <span class="math">T(2,&middot;):{4}</span></td>
+                    <td class="cell-optimal"><span class="math">S.seek(4) &rarr; 4</span> (consensus!)</td>
+                    <td class="cell-optimal"><strong>Emit (2, 3, 4)</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk row by row through the trace table. Notice how every relation orders its trie attributes consistently with the global order (A, B, C), and how Level C at (A=1, B=3) aborts immediately via seek() without scanning full lists.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: CUSTOM INLINE SVG DIAGRAM 1 -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Architecture &middot; Diagram 1</span>
+              <h2>Binary Join Explosion vs. Leapfrog Triejoin Execution</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Eliminating intermediate materialization by synchronizing sorted prefix tries</span>
+          </div>
+          <div class="slide-body">
+            <div class="diagram-card">
+              <svg viewBox="0 0 720 310" role="img" aria-label="Comparison between binary join intermediate explosion and Leapfrog Triejoin multi-way trie search">
+                <defs>
+                  <marker id="arr-r16-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-rose)" />
+                  </marker>
+                  <marker id="arr-e16-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-emerald)" />
+                  </marker>
+                </defs>
+                <rect x="6" y="6" width="708" height="298" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Left: Binary Join Failure -->
+                <rect x="20" y="20" width="320" height="270" rx="10" fill="rgba(251, 113, 133, 0.08)" stroke="var(--accent-rose)" stroke-width="1.5" stroke-dasharray="5 3" />
+                <text x="180" y="42" text-anchor="middle" fill="var(--accent-rose)" font-size="13" font-weight="bold">Classical Binary Join Plan: (R &#x22C8; S) &#x22C8; T</text>
+
+                <rect x="38" y="62" width="120" height="44" rx="8" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="1.5" />
+                <text x="98" y="89" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">R(A,B): N tuples</text>
+
+                <rect x="202" y="62" width="120" height="44" rx="8" fill="var(--svg-node-fill)" stroke="var(--border-strong)" stroke-width="1.5" />
+                <text x="262" y="89" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">S(B,C): N tuples</text>
+
+                <line x1="98" y1="106" x2="152" y2="140" stroke="var(--accent-rose)" stroke-width="2" marker-end="url(#arr-r16-1)" />
+                <line x1="262" y1="106" x2="208" y2="140" stroke="var(--accent-rose)" stroke-width="2" marker-end="url(#arr-r16-1)" />
+
+                <rect x="44" y="144" width="272" height="52" rx="8" fill="rgba(251, 113, 133, 0.16)" stroke="var(--accent-rose)" stroke-width="2" />
+                <text x="180" y="166" text-anchor="middle" fill="var(--accent-rose)" font-size="13" font-weight="bold">Intermediate I(A,B,C): &Theta;(N<tspan baseline-shift="super" font-size="10">2</tspan>)!</text>
+                <text x="180" y="185" text-anchor="middle" fill="var(--svg-text)" font-size="12">Materializes dead wedges</text>
+
+                <line x1="180" y1="196" x2="180" y2="226" stroke="var(--accent-rose)" stroke-width="2" marker-end="url(#arr-r16-1)" />
+                <rect x="44" y="230" width="272" height="44" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="1.5" />
+                <text x="180" y="257" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">Join T(A,C) &rarr; 0 output in &Omega;(N<tspan baseline-shift="super" font-size="10">2</tspan>)</text>
+
+                <!-- Right: Leapfrog Triejoin -->
+                <rect x="358" y="20" width="342" height="270" rx="10" fill="rgba(52, 211, 153, 0.08)" stroke="var(--accent-emerald)" stroke-width="1.5" stroke-dasharray="5 3" />
+                <text x="529" y="42" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">Leapfrog Triejoin: Variable-by-Variable</text>
+
+                <!-- Level A -->
+                <rect x="378" y="60" width="302" height="54" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                <text x="529" y="83" text-anchor="middle" fill="var(--accent-primary)" font-size="13" font-weight="bold">Level A: Leapfrog(Trie R, Trie T)</text>
+                <text x="529" y="103" text-anchor="middle" fill="var(--svg-text)" font-size="12">seek() skips mismatched A in O(log N)</text>
+
+                <line x1="529" y1="114" x2="529" y2="140" stroke="var(--accent-emerald)" stroke-width="2" marker-end="url(#arr-e16-1)" />
+
+                <!-- Level B -->
+                <rect x="378" y="144" width="302" height="54" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="529" y="167" text-anchor="middle" fill="var(--accent-teal)" font-size="13" font-weight="bold">Level B: Leapfrog(R[a], Trie S)</text>
+                <text x="529" y="187" text-anchor="middle" fill="var(--svg-text)" font-size="12">Iterates over min(deg<tspan baseline-shift="sub" font-size="10">R</tspan>(a), |S|) keys</text>
+
+                <line x1="529" y1="198" x2="529" y2="224" stroke="var(--accent-emerald)" stroke-width="2" marker-end="url(#arr-e16-1)" />
+
+                <!-- Level C -->
+                <rect x="378" y="228" width="302" height="48" rx="8" fill="rgba(52, 211, 153, 0.16)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="529" y="249" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">Level C: Leapfrog(S[b], T[a]) &rarr; Emit!</text>
+                <text x="529" y="268" text-anchor="middle" fill="var(--svg-text)" font-size="12">Total Cost: O(N<tspan baseline-shift="super" font-size="10">3/2</tspan> log N), Zero Temp Tables</text>
+              </svg>
+              <div class="diagram-caption">Figure 16.1: Binary join plans commit to joining two relations first, creating <span class="math">&Theta;(N<sup>2</sup>)</span> dead intermediates. Leapfrog Triejoin intersects all active relations per variable, matching the AGM bound <span class="math">O(N<sup>3/2</sup> log N)</span>.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize why Leapfrog Triejoin never builds an intermediate table: at Level B, if degree of vertex a in R is small, seek leaps over S in O(deg_R(a) log N); if degree is high (heavy hitter > sqrt(N)), there can be at most sqrt(N) such vertices! That automatic heavy/light balancing achieves N^(3/2).
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: ALGORITHM CONSTRUCTION & PYTHON WALKTHROUGH -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Pure Python 3 Implementation</span>
+              <h2>Algorithm Construction: Leapfrog Search &amp; Triejoin</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Exact binary-search <code>seek()</code> iterator and recursive variable-binding engine</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <pre class="code-block" style="font-size:0.78rem;max-height:360px;overflow-y:auto;"><code>class LinearKeyIter:
+    def seek(self, target) -&gt; None:
+        if self.idx &lt; len(self.keys):
+            self.idx = bisect.bisect_left(self.keys, target, lo=self.idx)
+
+def leapfrog_search(iterators):
+    active = [it for it in iterators if not it.at_end()]
+    if len(active) != len(iterators) or not active:
+        return []
+    results, p = [], 0
+    max_key = max(it.key() for it in active)
+    while True:
+        cur = active[p]
+        if cur.key() &lt; max_key:
+            cur.seek(max_key)
+            if cur.at_end():
+                break
+            max_key = cur.key()
+        elif all(it.key() == max_key for it in active):
+            results.append(max_key)
+            cur.next()
+            if cur.at_end():
+                break
+            max_key = cur.key()
+        p = (p + 1) % len(active)
+    return results</code></pre>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Leapfrog Search Invariants</span></div>
+                <ul>
+                  <li><strong>Monotonic Pointer:</strong> <code>bisect_left(..., lo=self.idx)</code> never moves backward, amortizing seek steps across sorted arrays in <span class="math">O(m<sub>min</sub> log(m<sub>max</sub>/m<sub>min</sub>))</span>.</li>
+                  <li><strong>Pruning Invariant:</strong> All keys strictly smaller than <code>max_key</code> are excluded because at least one relation has already surpassed them.</li>
+                  <li><strong>Schema Order Check:</strong> <code>LeapfrogTrieJoin</code> asserts every relation's prefix trie ordering agrees with the global attribute order.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Verified Module Path</h3>
+                <p>
+                  Implemented in <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py</code> with Dual Simplex AGM bound solver <code>compute_agm_bound()</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point out the beauty of Leapfrog Search: it is 25 lines of standard-library Python using bisect_left, yet it matches the asymptotic worst-case optimal bound across arbitrary multi-way intersections!
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: CORE THEOREMS & STEP-BY-STEP PROOF -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Rigorous Proof</span>
+              <h2>Theorem: The Atserias-Grohe-Marx (AGM) Inequality</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Proving <span class="math">|Q(D)| &le; &prod; |R<sub>e</sub>|<sup>x<sub>e</sub></sup></span> in 7 lines via Shearer's entropy lemma</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 7.1 (Atserias, Grohe, Marx 2008 / 2013)</span></div>
+                <p>
+                  Let <span class="math">Q</span> be a natural join query with hypergraph <span class="math">H = (V, E)</span> and database instance <span class="math">D = (R<sub>e</sub>)<sub>e &isin; E</sub></span>. For any fractional edge cover <span class="math">x = (x<sub>e</sub>)<sub>e &isin; E</sub></span> of <span class="math">H</span>:
+                </p>
+                <div class="math-block">
+                  <span class="math">|Q(D)| &le; &prod;<sub>e &isin; E</sub> |R<sub>e</sub>|<sup>x<sub>e</sub></sup></span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Why Is the AGM Bound Tight?</h3>
+                <p>
+                  By LP duality, an optimal fractional independent set <span class="math">y<sup>*</sup></span> assigns domain sizes <span class="math">|dom(v)| = N<sup>y<sub>v</sub>*</sup></span>. Taking their Cartesian product builds relations of size <span class="math">&le; N</span> whose join has size exactly <span class="math">N<sup>&sum; y<sub>v</sub>*</sup> = N<sup>&rho;*(H)</sup></span>.
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="proof-box">
+                <div class="box-title"><span>Step-by-Step Entropy Proof</span><span class="qed">&blacksquare;</span></div>
+                <ol style="font-size:0.88rem;">
+                  <li><strong>Uniform Output Tuple:</strong> Sample a random tuple <span class="math">Y = (Y<sub>v</sub>)<sub>v &isin; V</sub></span> uniformly at random from the join output set <span class="math">Q(D)</span>.</li>
+                  <li><strong>Exact Output Entropy:</strong> Since <span class="math">Y</span> is uniform on <span class="math">Q(D)</span>, its Shannon entropy is <span class="math">H(Y) = log<sub>2</sub> |Q(D)|</span>.</li>
+                  <li><strong>Marginal Entropy Bound:</strong> For each relation hyperedge <span class="math">e &isin; E</span>, the projected tuple <span class="math">Y<sub>e</sub> = &pi;<sub>e</sub>(Y)</span> belongs to <span class="math">R<sub>e</sub></span>, so <span class="math">H(Y<sub>e</sub>) &le; log<sub>2</sub> |R<sub>e</sub>|</span>.</li>
+                  <li class="fragment"><strong>Apply Shearer's Lemma:</strong> Since <span class="math">&sum;<sub>e : v &isin; e</sub> x<sub>e</sub> &ge; 1</span> for every <span class="math">v &isin; V</span>, Shearer's inequality gives <span class="math">H(Y) &le; &sum;<sub>e &isin; E</sub> x<sub>e</sub> H(Y<sub>e</sub>)</span>.</li>
+                  <li class="fragment"><strong>Exponentiate:</strong> <span class="math">log<sub>2</sub> |Q(D)| &le; &sum;<sub>e &isin; E</sub> x<sub>e</sub> log<sub>2</sub> |R<sub>e</sub>| &rArr; |Q(D)| &le; &prod;<sub>e &isin; E</sub> |R<sub>e</sub>|<sup>x<sub>e</sub></sup></span>. Minimizing over covers completes the proof.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This is one of the cleanest proofs in theoretical computer science: encoding a deterministic combinatorial join counting bound through uniform probability distributions and Shannon's entropy inequality.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: CUSTOM INLINE SVG DIAGRAM 2 -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visual Geometry &middot; Diagram 2</span>
+              <h2>Query Hypergraphs, Fractional Edge Covers &amp; Hypertree Width</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How cycle structure governs <span class="math">&rho;<sup>*</sup>(H)</span> vs. tree-decomposable fractional hypertree width</span>
+          </div>
+          <div class="slide-body">
+            <div class="diagram-card">
+              <svg viewBox="0 0 720 310" role="img" aria-label="Hypergraph fractional edge covers for Triangle C3, 4-Cycle C4, and Acyclic Tree Decomposition">
+                <rect x="6" y="6" width="708" height="298" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.5" />
+
+                <!-- Panel 1: Triangle C3 -->
+                <rect x="18" y="20" width="218" height="270" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="127" y="44" text-anchor="middle" fill="var(--accent-primary)" font-size="13" font-weight="bold">Triangle C<tspan baseline-shift="sub" font-size="10">3</tspan> (&rho;* = 1.5)</text>
+                <line x1="127" y1="84" x2="64" y2="188" stroke="var(--accent-primary)" stroke-width="3" />
+                <line x1="127" y1="84" x2="190" y2="188" stroke="var(--accent-primary)" stroke-width="3" />
+                <line x1="64" y1="188" x2="190" y2="188" stroke="var(--accent-primary)" stroke-width="3" />
+                <circle cx="127" cy="84" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="127" y="89" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">A</text>
+                <circle cx="64" cy="188" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="64" y="193" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">B</text>
+                <circle cx="190" cy="188" r="18" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="190" y="193" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">C</text>
+                <text x="72" y="132" fill="var(--accent-teal)" font-size="12" font-weight="bold">x<tspan baseline-shift="sub" font-size="10">AB</tspan>=0.5</text>
+                <text x="182" y="132" text-anchor="end" fill="var(--accent-teal)" font-size="12" font-weight="bold">x<tspan baseline-shift="sub" font-size="10">AC</tspan>=0.5</text>
+                <text x="127" y="212" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="bold">x<tspan baseline-shift="sub" font-size="10">BC</tspan> = 0.5</text>
+                <text x="127" y="246" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">|Q<tspan baseline-shift="sub" font-size="10">&Delta;</tspan>| &le; N<tspan baseline-shift="super" font-size="10">1.5</tspan></text>
+                <text x="127" y="268" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Tight: complete graph</text>
+
+                <!-- Panel 2: 4-Cycle C4 -->
+                <rect x="251" y="20" width="218" height="270" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="360" y="44" text-anchor="middle" fill="var(--accent-amber)" font-size="13" font-weight="bold">4-Cycle C<tspan baseline-shift="sub" font-size="10">4</tspan> (&rho;* = 2.0)</text>
+                <line x1="304" y1="88" x2="416" y2="88" stroke="var(--accent-amber)" stroke-width="3" />
+                <line x1="416" y1="88" x2="416" y2="188" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4 3" />
+                <line x1="304" y1="188" x2="416" y2="188" stroke="var(--accent-amber)" stroke-width="3" />
+                <line x1="304" y1="88" x2="304" y2="188" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4 3" />
+                <circle cx="304" cy="88" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="304" y="93" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">A</text>
+                <circle cx="416" cy="88" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="416" y="93" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">B</text>
+                <circle cx="416" cy="188" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="416" y="193" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">C</text>
+                <circle cx="304" cy="188" r="17" fill="var(--svg-node-fill)" stroke="var(--accent-amber)" stroke-width="2" />
+                <text x="304" y="193" text-anchor="middle" fill="var(--svg-text)" font-size="13" font-weight="bold">D</text>
+                <text x="360" y="76" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">x<tspan baseline-shift="sub" font-size="10">AB</tspan> = 1.0</text>
+                <text x="360" y="212" text-anchor="middle" fill="var(--accent-amber)" font-size="12" font-weight="bold">x<tspan baseline-shift="sub" font-size="10">CD</tspan> = 1.0</text>
+                <text x="360" y="246" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">|C<tspan baseline-shift="sub" font-size="10">4</tspan>| &le; N<tspan baseline-shift="super" font-size="10">2.0</tspan></text>
+                <text x="360" y="268" text-anchor="middle" fill="var(--text-secondary)" font-size="12">Integral cover optimal</text>
+
+                <!-- Panel 3: Tree Decomposition / Acyclic -->
+                <rect x="484" y="20" width="218" height="270" rx="10" fill="var(--bg-primary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                <text x="593" y="44" text-anchor="middle" fill="var(--accent-emerald)" font-size="13" font-weight="bold">Hypertree Decomp.</text>
+                <rect x="528" y="68" width="130" height="42" rx="10" fill="rgba(52, 211, 153, 0.14)" stroke="var(--accent-emerald)" stroke-width="2" />
+                <text x="593" y="94" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Bag t<tspan baseline-shift="sub" font-size="10">1</tspan>: {A, B, C}</text>
+                <line x1="593" y1="110" x2="593" y2="148" stroke="var(--accent-emerald)" stroke-width="2.5" />
+                <rect x="528" y="148" width="130" height="42" rx="10" fill="rgba(45, 212, 191, 0.14)" stroke="var(--accent-teal)" stroke-width="2" />
+                <text x="593" y="174" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">Bag t<tspan baseline-shift="sub" font-size="10">2</tspan>: {C, D}</text>
+                <text x="593" y="216" text-anchor="middle" fill="var(--accent-teal)" font-size="12" font-weight="bold">fhtw(Q) = max<tspan baseline-shift="sub" font-size="10">t</tspan> &rho;*(B<tspan baseline-shift="sub" font-size="10">t</tspan>)</text>
+                <text x="593" y="246" text-anchor="middle" fill="var(--svg-text)" font-size="12" font-weight="bold">O(N<tspan baseline-shift="super" font-size="10">fhtw</tspan> log N + |OUT|)</text>
+                <text x="593" y="268" text-anchor="middle" fill="var(--text-secondary)" font-size="12">WCOJ bags + Yannakakis</text>
+              </svg>
+              <div class="diagram-caption">Figure 16.2: Left &amp; Center: Fractional edge covers for <span class="math">C<sub>3</sub></span> (<span class="math">&rho;<sup>*</sup> = 1.5</span>) and <span class="math">C<sub>4</sub></span> (<span class="math">&rho;<sup>*</sup> = 2.0</span>). Right: Combining WCOJ inside tree-decomposition bags with Yannakakis semi-joins achieves <span class="math">O(N<sup>fhtw</sup> log N + |OUT|)</span>.</div>
+            </div>
+          </div>
+          <aside class="notes">
+            Show how hypertree decompositions bridge WCOJ and acyclic query theory: compute each bag relation using Leapfrog Triejoin in AGM-bound time N^(rho*(B<sub>t</sub>)), then pass Yannakakis semi-joins across the tree of bags!
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: COMPLEXITY DERIVATIONS & LOWER BOUNDS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Complexity &amp; Lower Bounds</span>
+              <h2>Join Complexity Dichotomies &amp; Dynamic Update Barriers</h2>
+            </div>
+            <span class="slide-KeyTakeaway">WCOJ closes the gap against AGM; dynamic triangles face OMv conditional lower bounds</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Query Family</th>
+                    <th>Hypergraph Structure</th>
+                    <th>Optimal Cover <span class="math">&rho;<sup>*</sup></span></th>
+                    <th>Binary Join Worst-Case</th>
+                    <th>WCOJ / Tree Runtime</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-optimal"><strong>Triangle <span class="math">C<sub>3</sub></span></strong></td>
+                    <td class="cell-optimal">3 vertices, 3 binary edges</td>
+                    <td class="cell-optimal"><span class="math">3 / 2 = 1.5</span></td>
+                    <td><span class="math">&Theta;(N<sup>2</sup>)</span></td>
+                    <td class="cell-optimal"><span class="math">O(N<sup>1.5</sup> log N)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>4-Cycle <span class="math">C<sub>4</sub></span></strong></td>
+                    <td>4 vertices, 4 binary edges</td>
+                    <td><span class="math">4 / 2 = 2.0</span></td>
+                    <td><span class="math">&Theta;(N<sup>2</sup>)</span></td>
+                    <td><span class="math">O(N<sup>2.0</sup> log N)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-optimal"><strong><span class="math">k</span>-Clique <span class="math">K<sub>k</sub></span></strong></td>
+                    <td class="cell-optimal"><span class="math">k</span> vertices, <span class="math">k(k&minus;1)/2</span> edges</td>
+                    <td class="cell-optimal"><span class="math">k / 2</span></td>
+                    <td><span class="math">&Theta;(N<sup>k&minus;1</sup>)</span></td>
+                    <td class="cell-optimal"><span class="math">O(N<sup>k/2</sup> log N)</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Acyclic Join</strong></td>
+                    <td>Join tree (<span class="math">fhtw = 1</span>)</td>
+                    <td><span class="math">1.0</span> (if spanning)</td>
+                    <td><span class="math">O(N + |OUT|)</span> (Yannakakis)</td>
+                    <td><span class="math">O(N log N + |OUT|)</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="theorem-box">
+                <div class="box-title"><span>Yannakakis Acyclic Theorem (1981)</span></div>
+                <p>
+                  For any <span class="math">&alpha;</span>-acyclic query (<span class="math">fhtw = 1</span>), two semi-join passes (<span class="math">R<sub>u</sub> &larr; R<sub>u</sub> &#x22C9; R<sub>v</sub></span> bottom-up then top-down) eliminate all dangling tuples, evaluating the full join in output-sensitive linear time <span class="math">O(|D| + |Q(D)|)</span>.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Dynamic WCOJ Barrier (Berkholz et al. 2017)</span></div>
+                <p>
+                  Under the <strong>Online Matrix-Vector Multiplication (OMv)</strong> conjecture, no dynamic data structure can maintain triangle counting/reporting under single-edge insertions/deletions with both <span class="math">O(N<sup>1/2 &minus; &epsilon;</sup>)</span> update time and <span class="math">O(N<sup>1 &minus; &epsilon;</sup>)</span> query time.
+                </p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note the contrast between static WCOJ (where N^(1.5) is tight) and dynamic WCOJ under updates, where fine-grained complexity (OMv and 3SUM conjectures) dictates strict update-vs-query trade-offs.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: COUNTEREXAMPLES & FAILURE MODES -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &middot; Counterexamples &amp; Pathologies</span>
+              <h2>Failure Modes: Acyclic Overhead, Skew &amp; Attribute Order</h2>
+            </div>
+            <span class="slide-KeyTakeaway">When pure WCOJ loses to hash joins and how factorized hybrid plans solve both</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 1: Acyclic Star &amp; Path Queries</span></div>
+                <p>
+                  For a 3-way star <span class="math">R(A,B) &#x22C8; S(A,C) &#x22C8; T(A,D)</span>, the query is acyclic (<span class="math">&rho;<sup>*</sup> = 3</span> if covering <span class="math">B,C,D</span> separately, output up to <span class="math">N<sup>3</sup></span>). Classical hash joins + Yannakakis semi-joins run in <span class="math">O(|D| + |OUT|)</span> without trie construction or <span class="math">O(log N)</span> seek overhead.
+                </p>
+                <p style="margin-top:0.3rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Hybrid query optimizers (Free Join) execute acyclic subtrees via hash joins and cyclic cores via Leapfrog Triejoin.
+                </p>
+              </div>
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 2: Extreme Cartesian Skew &amp; Flat Output Blowup</span></div>
+                <p>
+                  If <span class="math">A = 0</span> appears in <span class="math">N</span> tuples of both <span class="math">R(A,B)</span> and <span class="math">S(A,C)</span>, flat enumeration must output <span class="math">&Omega;(N<sup>2</sup>)</span> tuples even though <span class="math">B</span> and <span class="math">C</span> are independent given <span class="math">A = 0</span>.
+                </p>
+                <p style="margin-top:0.3rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> <strong>Factorized F-trees</strong> (Olteanu &amp; Z&aacute;vodn&yacute;) encode <span class="math">&bigcup;<sub>a</sub> {a} &times; (&pi;<sub>B</sub>(R<sub>a</sub>) &times; &pi;<sub>C</sub>(S<sub>a</sub>))</span> in <span class="math">O(N)</span> space!
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Failure 3: Mismatched Trie Attribute Ordering</span></div>
+                <p>
+                  Leapfrog Triejoin requires every relation's prefix trie ordering to match a subsequence of the global variable order. Joining <span class="math">R(A,B) &#x22C8; S(B,C) &#x22C8; T(A,C)</span> with global order <span class="math">(A, B, C)</span> fails if <span class="math">T</span> is only indexed as <span class="math">(C, A)</span>!
+                </p>
+                <p style="margin-top:0.3rem;color:var(--accent-emerald);">
+                  <strong>Fix:</strong> Maintain covering indexes on needed attribute permutations or use hash-based Generic Join / Free Join columns.
+                </p>
+              </div>
+              <div class="insight-box fragment">
+                <div class="box-title"><span>Exponential Compression via Factorization</span></div>
+                <p>
+                  Aggregates (<span class="math">COUNT, SUM</span>) and ridge regression over joins run directly on <span class="math">O(N)</span> factorized representations without ever materializing <span class="math">O(N<sup>k</sup>)</span> flat tuples.
+                </p>
+              </div>
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 165" role="img" aria-label="Flat N^2 Cartesian Skew vs O(N) Factorized F-Tree">
+                  <rect x="5" y="5" width="530" height="155" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" stroke-width="1.2" />
+                  <rect x="20" y="18" width="235" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-rose)" stroke-width="1.4" />
+                  <text x="137" y="36" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5" font-weight="bold">Flat Tuple Listing: &Omega;(N&sup2;)</text>
+                  <text x="137" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">(a=0, b₁, c₁), (a=0, b₁, c₂)...</text>
+                  <text x="137" y="84" text-anchor="middle" fill="var(--text-primary)" font-size="8.8">(a=0, b₂, c₁), (a=0, b₂, c₂)...</text>
+                  <text x="137" y="114" text-anchor="middle" fill="var(--accent-rose)" font-size="8.5" font-weight="bold">Redundant Cartesian product</text>
+
+                  <rect x="275" y="18" width="245" height="128" rx="9" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" stroke-width="1.4" />
+                  <text x="397" y="36" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Factorized F-Tree: O(N)</text>
+                  <circle cx="397" cy="64" r="14" fill="var(--svg-bg)" stroke="var(--accent-amber)" stroke-width="1.8" />
+                  <text x="397" y="68" text-anchor="middle" fill="var(--accent-amber)" font-size="9" font-weight="bold">a=0</text>
+                  <line x1="386" y1="75" x2="342" y2="104" stroke="var(--accent-teal)" stroke-width="2" />
+                  <line x1="408" y1="75" x2="452" y2="104" stroke="var(--accent-teal)" stroke-width="2" />
+                  <rect x="295" y="104" width="94" height="26" rx="7" fill="var(--svg-bg)" stroke="var(--accent-teal)" />
+                  <text x="342" y="121" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">{b_1..b_N}</text>
+                  <rect x="405" y="104" width="94" height="26" rx="7" fill="var(--svg-bg)" stroke="var(--accent-teal)" />
+                  <text x="452" y="121" text-anchor="middle" fill="var(--accent-teal)" font-size="8.5">{c_1..c_N}</text>
+                </svg>
+                <div class="diagram-caption">Figure 16.3: Factorized F-trees compress Cartesian skew from &Omega;(N&sup2;) down to O(N).</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Make sure students understand that WCOJ is not a silver bullet replacing hash joins everywhere: hash joins beat sorted tries on sparse acyclic lookups, whereas WCOJ wins decisively on cyclic multi-way intersections.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: DOCUMENTED INDUSTRIAL APPLICATIONS & ROLES -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Industrial Relevance &amp; Systems</span>
+              <h2>Documented Production Engines &amp; Engineering Roles</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How enterprise analytical SQL, Datalog, and graph engines run WCOJ</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>1. LogicBlox &amp; RelationalAI</h3>
+                <p>
+                  Todd Veldhuizen engineered Leapfrog Triejoin inside LogicBlox's commercial Datalog engine for retail forecasting and supply-chain knowledge graphs, and RelationalAI uses WCOJ as its core relational algebra execution engine.
+                </p>
+              </div>
+              <div class="card">
+                <h3>2. K&ugrave;zuDB (Columnar Graph DBMS)</h3>
+                <p>
+                  Embeddable property graph database implementing worst-case optimal multi-way joins directly over compressed CSR adjacency lists for fast cyclic subgraph pattern matching (triangles, cliques, fraud rings).
+                </p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>3. Umbra &amp; DuckDB Hybrid Query Research</h3>
+                <p>
+                  High-performance in-memory analytical SQL systems (TU Munich's LLVM-compiling Umbra and DuckDB research prototypes) integrate worst-case optimal multi-way joins alongside vectorized hash joins for cyclic queries.
+                </p>
+              </div>
+              <div class="invariant-box">
+                <div class="box-title"><span>Target Engineering Roles &amp; Portfolio Skills</span></div>
+                <ul>
+                  <li><strong>Roles:</strong> Database Kernel Engineer, Query Optimizer Architect, Knowledge Graph Systems Engineer.</li>
+                  <li><strong>Skills:</strong> Vectorized trie/CSR execution, cost-based hybrid plan selection, incremental view maintenance.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            LogicBlox/RelationalAI, KuzuDB, and Umbra demonstrate how theoretical PODS/ICDT/FOCS bounds translated directly into commercial and open-source database kernels.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: VERIFIED LITERATURE & LEVEL 5-6 FRONTIER -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature &amp; Level 5&ndash;6 Frontiers</span>
+              <h2>Verified Bibliography &amp; Research Frontier (through 2026)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Primary citations with verified DOIs and open dynamic maintenance challenges</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card" style="font-size:0.84rem;">
+                <h3>Landmark Papers (Verified DOIs)</h3>
+                <ul style="font-size:0.82rem;gap:0.32rem;">
+                  <li><strong>Gottlob, Leone, Scarcello (2002):</strong> <em>Hypertree Decompositions and Tractable Queries.</em> JCSS 64(3). <a href="https://doi.org/10.1006/jcss.2001.1809" target="_blank" rel="noopener">doi:10.1006/jcss.2001.1809</a></li>
+                  <li><strong>Ngo, Porat, R&eacute;, Rudra (2012):</strong> <em>Worst-case Optimal Join Algorithms.</em> ACM PODS '12. <a href="https://doi.org/10.1145/2213556.2213565" target="_blank" rel="noopener">doi:10.1145/2213556.2213565</a></li>
+                  <li><strong>Atserias, Grohe, Marx (2013):</strong> <em>Size Bounds and Query Plans for Relational Joins.</em> SICOMP 42(4). <a href="https://doi.org/10.1137/110859440" target="_blank" rel="noopener">doi:10.1137/110859440</a></li>
+                  <li><strong>Veldhuizen (2014):</strong> <em>Leapfrog Triejoin: A Simple, Worst-Case Optimal Join Algorithm.</em> ICDT '14. <a href="https://doi.org/10.48550/arXiv.1210.0481" target="_blank" rel="noopener">doi:10.48550/arXiv.1210.0481</a></li>
+                  <li><strong>Olteanu &amp; Z&aacute;vodn&yacute; (2015):</strong> <em>Size Bounds for Factorised Representations of Query Results.</em> ACM TODS 40(1). <a href="https://doi.org/10.1145/2656335" target="_blank" rel="noopener">doi:10.1145/2656335</a></li>
+                  <li><strong>Berkholz, Keppeler, Schweikardt (2017):</strong> <em>Answering Conjunctive Queries under Updates.</em> PODS '17. <a href="https://doi.org/10.1145/3034786.3034789" target="_blank" rel="noopener">doi:10.1145/3034786.3034789</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Level 5 &amp; Level 6 Frontier Challenges</span></div>
+                <ul style="font-size:0.86rem;">
+                  <li><strong>Level 5 &mdash; Generalized Hypertree Decompositions:</strong> Proving the <span class="math">O(|D|<sup>ghw(Q)</sup> + |Q(D)|)</span> bound via running intersection, edge coverage, and Yannakakis two-pass reduction.</li>
+                  <li><strong>Level 6 &mdash; Dynamic WCOJ under Updates:</strong> Characterizing exact trade-offs between update time and enumeration delay under the OMv and 3SUM conjectures when tuples insert and delete dynamically.</li>
+                  <li><strong>Instance Optimality Beyond AGM:</strong> Unifying WCOJ with factorized F-trees and Free Join architectures to achieve output-sensitive optimality on skewed instances.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Every paper listed here has a verified DOI. Note how the 2008 AGM bound, 2012 NPRR algorithm, 2014 Leapfrog Triejoin, and 2015-2017 factorized/dynamic results form a single continuous research arc.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE QUIZ PART I -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Assessment Part I</span>
+              <h2>Interactive Self-Assessment: AGM Bound &amp; Binary Blowup</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify mastery of intermediate explosion and fractional edge cover LPs</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q1:</strong> On a Triangle Query <span class="math">R(A,B) &#x22C8; S(B,C) &#x22C8; T(A,C)</span> with <span class="math">N</span> tuples per relation, why can any binary join plan take <span class="math">&Omega;(N<sup>2</sup>)</span> time when the final output is empty?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Hash tables do O(1) expected lookups; the bottleneck is the combinatorial size of the intermediate table R join S.">
+                  <span class="opt-letter">A</span> Hash collisions degrade lookup time to <span class="math">&Omega;(N)</span> per probe.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Any pair of relations can form Theta(N²) matching wedges (e.g. a complete star path), which must be materialized before checking the third relation.">
+                  <span class="opt-letter">B</span> Joining any two relations first can produce an intermediate relation of size <span class="math">&Theta;(N<sup>2</sup>)</span> that the third relation eliminates.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Sorting three relations of size N only takes O(N log N) time.">
+                  <span class="opt-letter">C</span> Sorting the input relations requires <span class="math">&Omega;(N<sup>2</sup>)</span> comparisons.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. By the AGM bound, at most N^(3/2) triangles can exist in any instance.">
+                  <span class="opt-letter">D</span> The worst-case number of triangles in the output is <span class="math">&Theta;(N<sup>2</sup>)</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q2:</strong> What is the AGM optimal fractional edge cover number <span class="math">&rho;<sup>*</sup>(K<sub>4</sub>)</span> for a 4-clique query (4 variables, 6 binary relations each of size <span class="math">N</span>)?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 1.5 is the fractional edge cover of a triangle K_3, not a 4-clique K_4.">
+                  <span class="opt-letter">A</span> <span class="math">&rho;<sup>*</sup>(K<sub>4</sub>) = 1.5</span>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Assigning x_e = 1/3 to all 6 edges covers each degree-3 vertex with 3 * (1/3) = 1, giving sum = 6 * (1/3) = 2 (equivalently choosing two disjoint edges x_(AB) = x_(CD) = 1 gives 2). Thus max cliques <= N².">
+                  <span class="opt-letter">B</span> <span class="math">&rho;<sup>*</sup>(K<sub>4</sub>) = 2.0</span> (so at most <span class="math">N<sup>2</sup></span> 4-cliques)
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 3.0 would correspond to binary join blowup N³, exceeding the true N² AGM bound.">
+                  <span class="opt-letter">C</span> <span class="math">&rho;<sup>*</sup>(K<sub>4</sub>) = 3.0</span>
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. 4.0 corresponds to the Cartesian product of 4 vertices, ignoring edge constraints.">
+                  <span class="opt-letter">D</span> <span class="math">&rho;<sup>*</sup>(K<sub>4</sub>) = 4.0</span>
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice that for K<sub>4</sub>, both the fractional uniform assignment (1/3 on 6 edges) and the integral matching (1 on two disjoint edges) yield rho* = 2.0, whereas for odd cliques K<sub>3</sub> or K<sub>5</sub>, fractional covers strictly beat integral covers!
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: INTERACTIVE QUIZ PART II -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Assessment Part II</span>
+              <h2>Interactive Self-Assessment: Shearer's Proof &amp; Acyclic Hypertrees</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Validate understanding of the entropy proof, Leapfrog Triejoin, and Yannakakis bounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q3:</strong> In the Atserias-Grohe-Marx proof, why must <span class="math">&sum;<sub>e : v &isin; e</sub> x<sub>e</sub> &ge; 1</span> hold for every attribute <span class="math">v &isin; V</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. It is a vertex-coverage requirement for Shearer's lemma, not a bound on the number of relations.">
+                  <span class="opt-letter">A</span> It forces every relation <span class="math">R<sub>e</sub></span> to appear at least once in the query plan.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Covering every variable v with total weight >= 1 is the exact hypothesis of Shearer's Entropy Lemma guaranteeing H(Y) <= sum x_e H(Y_e).">
+                  <span class="opt-letter">B</span> It is the exact hypothesis required by Shearer's Entropy Lemma so <span class="math">H(Y) &le; &sum; x<sub>e</sub> H(Y<sub>e</sub>)</span> holds.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Prefix tries still work regardless of LP feasibility; this constraint belongs to the AGM entropy proof.">
+                  <span class="opt-letter">C</span> Without it, binary search <code>bisect_left</code> inside Leapfrog Triejoin enters an infinite loop.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Acyclicity is governed by join trees / GYO reduction, not fractional cover weight >= 1.">
+                  <span class="opt-letter">D</span> It guarantees the query hypergraph is <span class="math">&alpha;</span>-acyclic.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Q4:</strong> When evaluating an <span class="math">&alpha;</span>-acyclic query (such as a path or star query), which algorithm achieves strictly linear <span class="math">O(|D| + |OUT|)</span> complexity without <span class="math">O(log N)</span> trie seek overhead?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Nested-loop joins run in quadratic O(N²) time.">
+                  <span class="opt-letter">A</span> Naive nested-loop binary join.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Pure Leapfrog Triejoin incurs O(N log N) sorting and binary-search seek overhead.">
+                  <span class="opt-letter">B</span> Pure Leapfrog Triejoin without semi-join pruning.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Yannakakis (1981) eliminates all dangling tuples via two hash-based semi-join passes over the join tree, achieving optimal O(|D| + |OUT|) time.">
+                  <span class="opt-letter">C</span> Yannakakis's two-pass semi-join algorithm over a join tree.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Cartesian products materialize all combinations before filtering, causing exponential blowup.">
+                  <span class="opt-letter">D</span> Unfiltered Cartesian product followed by selection.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Reinforce why modern query engines combine Yannakakis / hash joins for acyclic backbones with Leapfrog Triejoin for cyclic subqueries and F-trees for factorized compression.
+          </aside>
+        </section>
+
+        <!-- SLIDE 15: MASTERY SUMMARY & WORKSPACE POINTERS -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mastery Summary &amp; Pathways</span>
+              <h2>Summary, Workspace Pointers &amp; Connected Branches</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Synthesizing hypergraph bounds, WCOJ iterators, and factorized databases</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Core Takeaways Acquired</span></div>
+                <ul>
+                  <li><strong>AGM Inequality:</strong> Join output cardinality is bounded by <span class="math">N<sup>&rho;*(H)</sup></span> via Shearer's entropy lemma and fractional edge covers.</li>
+                  <li><strong>Leapfrog Triejoin:</strong> Synchronized variable-at-a-time <code>seek()</code> intersection matches the AGM bound without intermediate tables.</li>
+                  <li><strong>Treewidth &amp; Yannakakis:</strong> Hypertree decompositions (<span class="math">fhtw</span>) and semi-join reduction yield optimal output-sensitive plans.</li>
+                  <li><strong>Factorized &amp; Dynamic Limits:</strong> F-trees compress Cartesian blowup while OMv bounds dynamic updates.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="card">
+                <h3>Workspace &amp; Verification Files</h3>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Monograph:</strong> <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/README.md</code></li>
+                  <li><strong>Pure Python Companion:</strong> <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py</code></li>
+                  <li><strong>Exercises &amp; Solutions:</strong> <code>03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/exercises/</code></li>
+                  <li><strong>Student Scratchpad:</strong> <code>workspace/my-solutions/03-beyond-tda/03.16-database-theory-and-worst-case-optimal-joins.md</code></li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Recommended Multiverse Next Steps</h3>
+                <ul style="font-size:0.87rem;">
+                  <li><strong>Branch 08 (Information Theory):</strong> Shannon entropy, Shearer's lemma, and information inequalities.</li>
+                  <li><strong>Branch 19 (Operations Research):</strong> LP duality and interior-point solvers for edge covers.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Run python3 03-beyond-tda/branches/16-database-theory-and-worst-case-optimal-joins/worst_case_optimal_joins.py to observe Leapfrog Triejoin and the Dual Simplex AGM solver executing on the triangle query locally.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

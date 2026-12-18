@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch 27: Distributed &amp; Massively Parallel Graph Algorithms &mdash; Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage IV &middot; Beyond TDA &middot; Branch 27</span>
+        <span class="deck-title-bar">Distributed &amp; Massively Parallel Graph Algorithms</span>
+      </div>
+      <div class="toolbar-controls">
+        <a class="tb-btn" href="../../index.html" id="btn-dashboard-home" title="Return to Dashboard (View A &amp; View B)" style="text-decoration:none;">&#8962; Dashboard</a>
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">&larr; Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next &rarr;</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Theme [T]</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- SLIDE 1: TITLE -->
+        <section class="slide title-slide active" id="slide-1">
+          <span class="lecture-kicker">Stage IV &middot; Multiverse Branch 27 &middot; Disciplinary Code 03.27 &middot; Distributed &amp; Parallel Graph Theory</span>
+          <h1>Distributed &amp; Massively Parallel Graph Algorithms</h1>
+          <p class="lecture-subtitle">
+            Locality, edge bandwidth, and sublinear machine-memory walls across <span class="math">LOCAL</span>, <span class="math">CONGEST</span>, and <span class="math">MPC</span>: Cole&ndash;Vishkin <span class="math">O(log<sup>*</sup> n)</span> coloring, Linial&rsquo;s <span class="math">&Omega;(log<sup>*</sup> n)</span> lower bound, Luby MIS, Rozho&#328;&ndash;Ghaffari network decomposition, GHS MST, Das Sarma <span class="math">&Omega;&#771;(&radic;n + D)</span>, and sublinear <span class="math">MPC</span> graph exponentiation.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[ROOT] Divergence Origin</h4>
+              <p>Branches from <code>00-graphs</code>, <code>01-rand</code> (Probabilistic Symmetry Breaking), <code>03-distrib</code> (Message Passing), and <code>03-parallel</code> (PRAM/Work-Span).</p>
+            </div>
+            <div class="meta-card">
+              <h4>[27.1] LOCAL Model &amp; Symmetry Breaking</h4>
+              <p>Unbounded edge messages; <span class="math">t</span>-hop neighborhood horizon <span class="math">B<sub>t</sub>(v)</span>; Cole&ndash;Vishkin, Linial, Luby MIS &amp; Rozho&#328;&ndash;Ghaffari derandomization.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[27.2] CONGEST &amp; Bandwidth Barriers</h4>
+              <p><span class="math">O(log n)</span>-bit edges; synchronous GHS/Bor&#367;vka MST <span class="math">O&#771;(D + &radic;n)</span> vs. Das Sarma et al. <span class="math">&Omega;&#771;(&radic;n + D)</span> via Set Disjointness.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[27.3] Massively Parallel Computation (MPC)</h4>
+              <p>All-to-all rounds with sublinear space <span class="math">S = O(n<sup>&delta;</sup>)</span>; graph exponentiation connectivity &amp; <span class="math">1-vs-2-Cycle</span> lifting barriers.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Branch 27: Distributed &amp; Massively Parallel Graph Algorithms. Here round complexity replaces sequential CPU time as the dominant metric across three distinct communication regimes: LOCAL, CONGEST, and sublinear MPC.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: THREE COMMUNICATION BOTTLENECKS -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage A &middot; Computational Models</span>
+              <h2>Three Fundamental Graph Communication Walls</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Locality radius (<span class="math">LOCAL</span>) &rarr; Edge bandwidth (<span class="math">CONGEST</span>) &rarr; Per-machine RAM (<span class="math">MPC</span>)</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="definition-box">
+                <div class="box-title"><span>Model Hierarchy Comparison</span></div>
+                <ul>
+                  <li><strong><code>LOCAL(G)</code>:</strong> Synchronous rounds; vertices hold unique <span class="math">O(log n)</span>-bit IDs and exchange <em>unbounded</em> messages with graph neighbors. In <span class="math">t</span> rounds, <span class="math">v</span> sees only <span class="math">B<sub>t</sub>(v)</span>.</li>
+                  <li><strong><code>CONGEST(G)</code>:</strong> Identical network topology, except each directed edge carries at most <span class="math">B = O(log n)</span> bits per round. Low diameter <span class="math">D = O(log n)</span> no longer implies <span class="math">O(log n)</span> rounds!</li>
+                  <li><strong><code>MPC(n, m, S)</code>:</strong> <span class="math">M</span> cluster machines communicate all-to-all per round, each holding sublinear space <span class="math">S = O(n<sup>&delta;</sup>)</span> (<span class="math">&delta; &lt; 1</span>) with <span class="math">M &middot; S = O&#771;(m)</span>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 510 240" role="img" aria-label="Comparison diagram of LOCAL, CONGEST, and sublinear MPC communication bottlenecks">
+                  <rect x="6" y="6" width="498" height="228" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" />
+                  <text x="255" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11.5" font-weight="bold">Three Synchronous Graph Models &amp; Dominant Bottlenecks</text>
+                  <rect x="18" y="44" width="148" height="172" rx="8" fill="var(--bg-primary)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="92" y="66" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">LOCAL</text>
+                  <text x="92" y="88" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">Graph edges only</text>
+                  <text x="92" y="106" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5">&infin; bits / edge</text>
+                  <circle cx="92" cy="146" r="24" fill="none" stroke="var(--accent-primary)" stroke-dasharray="4 3" />
+                  <circle cx="92" cy="146" r="5" fill="var(--accent-primary)" />
+                  <text x="92" y="190" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Wall: t-hop ball B&#x209C;(v)</text>
+                  <rect x="181" y="44" width="148" height="172" rx="8" fill="var(--bg-primary)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="255" y="66" text-anchor="middle" fill="var(--accent-amber)" font-size="11" font-weight="bold">CONGEST</text>
+                  <text x="255" y="88" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">Graph edges only</text>
+                  <text x="255" y="106" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5">O(log n) bits / edge</text>
+                  <line x1="210" y1="146" x2="300" y2="146" stroke="var(--accent-amber)" stroke-width="4" />
+                  <circle cx="210" cy="146" r="7" fill="var(--accent-amber)" />
+                  <circle cx="300" cy="146" r="7" fill="var(--accent-amber)" />
+                  <text x="255" y="190" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Wall: Cut bandwidth</text>
+                  <rect x="344" y="44" width="148" height="172" rx="8" fill="var(--bg-primary)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <text x="418" y="66" text-anchor="middle" fill="var(--accent-emerald)" font-size="11" font-weight="bold">Sublinear MPC</text>
+                  <text x="418" y="88" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">All-to-all shuffle</text>
+                  <text x="418" y="106" text-anchor="middle" fill="var(--accent-purple)" font-size="9.5">S = O(n<tspan baseline-shift="super" font-size="75%">&delta;</tspan>) RAM</text>
+                  <rect x="368" y="128" width="28" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" />
+                  <rect x="440" y="128" width="28" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" />
+                  <line x1="396" y1="141" x2="440" y2="141" stroke="var(--accent-emerald)" stroke-dasharray="3 2" stroke-width="1.5" />
+                  <text x="418" y="190" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Wall: 1-vs-2-Cycle</text>
+                </svg>
+                <p class="diagram-caption">Figure 27.1: Strictly distinct bottlenecks isolate locality (<span class="math">LOCAL</span>), edge congestion (<span class="math">CONGEST</span>), and per-machine memory (<span class="math">MPC</span>).</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Clarify how LOCAL generalizes CONGEST in channel capacity: every CONGEST algorithm is a valid LOCAL algorithm, and every LOCAL lower bound applies immediately to CONGEST.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: COLE-VISHKIN BIT COMPRESSION -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage C &middot; Symmetry Breaking</span>
+              <h2>Cole&ndash;Vishkin Deterministic Coin Tossing (<span class="math">O(log<sup>*</sup> n)</span>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Encoding the lowest differing bit index shrinks <span class="math">C</span> colors to <span class="math">2 &lceil;log<sub>2</sub> C&rceil;</span> in 1 round</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 1: Cole&ndash;Vishkin (STOC 1986)</span></div>
+                <p>On an oriented ring <span class="math">C<sub>n</sub></span> with distinct <span class="math">O(log n)</span>-bit IDs, deterministic bit compression computes a proper 3-coloring in <strong><span class="math">log<sup>*</sup> n + O(1)</span></strong> <code>LOCAL</code> rounds.</p>
+                <div class="equation-box">
+                  k = min{j &ge; 0 : c(v)<sub>j</sub> &ne; c(pred(v))<sub>j</sub>}, &nbsp; c&prime;(v) = 2k + c(v)<sub>k</sub>
+                </div>
+              </div>
+              <div class="proof-box fragment">
+                <div class="box-title"><span>Properness Invariant Proof</span></div>
+                <p>If adjacent <span class="math">u &rarr; v</span> received identical <span class="math">c&prime;(u) = c&prime;(v) = 2k + b</span>, then both chose the same bit position <span class="math">k</span> AND share bit value <span class="math">c(u)<sub>k</sub> = b = c(v)<sub>k</sub></span>&mdash;contradicting <span class="math">c(v)<sub>k</sub> &ne; c(u)<sub>k</sub></span>! Iterating reaches <span class="math">{0..5}</span> in <span class="math">&le; log<sup>*</sup> n + O(1)</span> rounds; 3 greedy peels eliminate <span class="math">{5, 4, 3}</span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Worked Trace on a 5-Node Oriented Ring</span></div>
+                <table class="data-table">
+                  <thead><tr><th>Node</th><th>ID (Binary)</th><th>Pred ID</th><th>Diff <span class="math">k</span>, bit</th><th>New <span class="math">c&prime;</span></th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="math">v<sub>0</sub></span></td><td><code>211 (11010011)</code></td><td><code>128</code></td><td><span class="math">k=0, b=1</span></td><td><strong>1</strong></td></tr>
+                    <tr><td><span class="math">v<sub>1</sub></span></td><td><code>92  (01011100)</code></td><td><code>211</code></td><td><span class="math">k=0, b=0</span></td><td><strong>0</strong></td></tr>
+                    <tr><td><span class="math">v<sub>2</sub></span></td><td><code>179 (10110011)</code></td><td><code>92</code></td><td><span class="math">k=0, b=1</span></td><td><strong>1</strong></td></tr>
+                    <tr><td><span class="math">v<sub>3</sub></span></td><td><code>45  (00101101)</code></td><td><code>179</code></td><td><span class="math">k=1, b=0</span></td><td><strong>2</strong></td></tr>
+                    <tr><td><span class="math">v<sub>4</sub></span></td><td><code>128 (10000000)</code></td><td><code>45</code></td><td><span class="math">k=0, b=0</span></td><td><strong>0</strong></td></tr>
+                  </tbody>
+                </table>
+                <p style="margin-top:0.5rem;">In a <strong>single round</strong>, 8-bit IDs <span class="math">[0, 255]</span> collapse directly to valid 3-coloring <code>[1, 0, 1, 2, 0]</code>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Note that log<sup>*</sup>(2<sup>65536</sup>) = 5: for every graph that can fit in the observable universe, Cole-Vishkin compresses IDs to 6 colors in at most 5 rounds, plus 3 greedy shift-down rounds to reach 3 colors.
+          </aside>
+        </section>
+
+        <!-- SLIDE 4: LINIAL LOWER BOUND & O(DELTA^2) COLORING -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Unconditional Locality Barrier</span>
+              <h2>Linial&rsquo;s <span class="math">&Omega;(log<sup>*</sup> n)</span> Lower Bound &amp; <span class="math">O(&Delta;<sup>2</sup>)</span> Polynomial Reduction</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Chromatic recurrence <span class="math">&chi;(B<sub>t&minus;1, n</sub>) &le; 2<sup>&chi;(B<sub>t, n</sub>)</sup></span> proves Cole&ndash;Vishkin optimal</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 2: Linial&rsquo;s Locality Lower Bound (1992)</span></div>
+                <p>Any deterministic <code>LOCAL</code> algorithm 3-coloring an oriented ring <span class="math">C<sub>n</sub></span> requires at least <span class="math">(1/2) log<sup>*</sup> n &minus; O(1)</span> bidirectional rounds (and <span class="math">log<sup>*</sup> n &minus; O(1)</span> unidirectional rounds).</p>
+              </div>
+              <div class="proof-box fragment">
+                <div class="box-title"><span>Neighborhood-Graph Chromatic Recurrence</span></div>
+                <p>Let <span class="math">B<sub>t, n</sub></span> have vertices <span class="math">1 &le; x<sub>0</sub> &lt; &hellip; &lt; x<sub>t</sub> &le; n</span> with shift edges <span class="math">(x<sub>0</sub>..x<sub>t</sub>) &rarr; (x<sub>1</sub>..x<sub>t+1</sub>)</span>. Mapping <span class="math">u = (x<sub>0</sub>..x<sub>t&minus;1</sub>)</span> to subset <span class="math">S(u) = {&chi;(x<sub>0</sub>..x<sub>t&minus;1</sub>, y) : y &gt; x<sub>t&minus;1</sub>} &sube; [c]</span> properly colors <span class="math">B<sub>t&minus;1, n</sub></span> with <span class="math">&le; 2<sup>c</sup></span> colors! Since <span class="math">B<sub>0, n</sub> = K<sub>n</sub></span> has <span class="math">&chi; = n</span>, iterating <span class="math">t</span> steps gives <span class="math">c &ge; log<sub>2</sub><sup>(t)</sup> n</span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="definition-box fragment">
+                <div class="box-title"><span>Linial&rsquo;s 1-Round <span class="math">O(&Delta;<sup>2</sup>)</span> Coloring via <span class="math">&#x1D53D;<sub>p</sub>[x]</span></span></div>
+                <ol>
+                  <li>Pick prime <span class="math">p &gt; &Delta; &middot; d</span> with <span class="math">p<sup>d+1</sup> &ge; M</span>.</li>
+                  <li>Encode color <span class="math">c<sub>v</sub> &isin; [M]</span> in base <span class="math">p</span> as degree-<span class="math">&le; d</span> polynomial <span class="math">f<sub>v</sub> &isin; &#x1D53D;<sub>p</sub>[x]</span>.</li>
+                  <li>Two distinct degree-<span class="math">d</span> polynomials agree at <span class="math">&le; d</span> points; <span class="math">&Delta;</span> neighbors block <span class="math">&le; d &Delta; &lt; p</span> points!</li>
+                  <li>Pick unblocked <span class="math">x<sup>*</sup> &isin; &#x1D53D;<sub>p</sub></span> and recolor <span class="math">v &larr; (x<sup>*</sup>, f<sub>v</sub>(x<sup>*</sup>)) &isin; &#x1D53D;<sub>p</sub><sup>2</sup></span>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Stress the difference between bidirectional LOCAL (where t rounds reveal 2t+1 consecutive vertices, giving (1/2) log<sup>*</sup> n - O(1)) and unidirectional rings (t+1 vertices, giving log<sup>*</sup> n - O(1)).
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: LUBY MIS & ROZHON-GHAFFARI -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Maximal Independent Set</span>
+              <h2>Luby&rsquo;s <span class="math">O(log n)</span> MIS &amp; Rozho&#328;&ndash;Ghaffari Derandomization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Degree-weighted marking deletes <span class="math">&ge; m/72</span> edges/phase; network decomposition derandomizes <code>LOCAL</code></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 3: Luby&rsquo;s Randomized MIS (1986)</span></div>
+                <p>Each active vertex <span class="math">v</span> joins candidate set <span class="math">S</span> with probability <span class="math">p<sub>v</sub> = 1/(2 d(v))</span>; edge conflicts favor higher <code>(degree, ID)</code>; winners <span class="math">I</span> and <span class="math">N(I)</span> deactivate.</p>
+                <div class="equation-box">
+                  &#x1D53C;[|E<sub>eliminated</sub>|] &ge; m / 72 &nbsp;&rArr;&nbsp; O(log n) rounds w.h.p.
+                </div>
+              </div>
+              <div class="counterexample-box fragment">
+                <div class="box-title"><span>Why Uniform <span class="math">p = 1/2</span> Fails on Stars <span class="math">K<sub>1, n&minus;1</sub></span></span></div>
+                <p>Whenever the hub marks (w.p. <span class="math">1/2</span>), every marked leaf collides with the hub and loses&mdash;stalling with <span class="math">&Omega;(n)</span> surviving edges! Weighting by <span class="math">1/(2 d(v))</span> lets leaves survive w.p. <span class="math">&Omega;(1)</span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box fragment">
+                <div class="box-title"><span>Rozho&#328; &amp; Ghaffari (STOC 2020 Breakthrough)</span></div>
+                <p>Solved a 30-year open problem by constructing deterministic <span class="math">(polylog n, polylog n)</span>-<strong>network decompositions</strong> in <span class="math">polylog(n)</span> <code>CONGEST</code> rounds.</p>
+                <ul>
+                  <li>Partitions <span class="math">V</span> into <span class="math">&lambda; = O(log n)</span> color classes of non-adjacent clusters, each of diameter <span class="math">&beta; = O(log<sup>2</sup> n)</span>.</li>
+                  <li><strong>Consequence:</strong> Every <code>LOCAL</code> problem solvable via polylog-round randomized algorithms (MIS, <span class="math">(&Delta;+1)</span>-coloring, <span class="math">(1+&varepsilon;)</span>-matching) now admits deterministic <span class="math">polylog(n)</span>-round algorithms!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Also note the exact lower-bound attribution: deterministic MIS requires Omega(min(Delta, log n / log log n)) rounds (Balliu et al., FOCS 2019), whereas KMW (JACM 2016) establishes Omega(min(sqrt(log n / log log n), log Delta / log log Delta)) even for randomized MIS.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: SYNCHRONOUS CONGEST GHS MST -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; CONGEST Graph Optimization</span>
+              <h2>GHS / Bor&#367;vka Fragment Merging &amp; Kutten&ndash;Peleg MST</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Cut property guarantees cycle-free merges; <span class="math">O(log n)</span> phases + pipelined BFS achieve <span class="math">O(D + &radic;n log<sup>*</sup> n)</span></span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="definition-box">
+                <div class="box-title"><span>Synchronous GHS / Bor&#367;vka Phases</span></div>
+                <ol>
+                  <li>Start with <span class="math">n</span> singleton fragments; assume distinct edge weights (break ties by endpoint IDs).</li>
+                  <li><strong>MWOE Discovery:</strong> Each fragment finds its Minimum-Weight Outgoing Edge via convergecast up its fragment spanning tree (1 message per edge!).</li>
+                  <li><strong>Fragment Merge:</strong> Add every fragment&rsquo;s MWOE to the MST; every fragment merges with at least one other, halving fragment count &rarr; <span class="math">&le; &lceil;log<sub>2</sub> n&rceil;</span> phases.</li>
+                </ol>
+              </div>
+              <div class="invariant-box fragment">
+                <div class="box-title"><span>Kutten&ndash;Peleg (1998) Two-Stage Acceleration</span></div>
+                <p>Run controlled-GHS only until every fragment has size <span class="math">&ge; &radic;n</span> (diameter <span class="math">O(&radic;n)</span>), leaving <span class="math">&le; &radic;n</span> fragments; then pipeline the remaining <span class="math">&le; &radic;n</span> MWOE edges up a global BFS tree of depth <span class="math">D</span> in <strong><span class="math">O(D + &radic;n log<sup>*</sup> n)</span></strong> rounds!</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 500 230" role="img" aria-label="GHS fragment merging trace on a 4-vertex graph across 2 Boruvka phases">
+                  <rect x="6" y="6" width="488" height="218" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" />
+                  <text x="250" y="26" text-anchor="middle" fill="var(--accent-primary)" font-size="11" font-weight="bold">GHS Fragment Merging Trace (Total MST Weight = 1 + 2 + 3 = 6)</text>
+                  <rect x="18" y="42" width="218" height="168" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                  <text x="127" y="60" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="bold">Phase 1: 4 Singletons &rarr; 2 Frags</text>
+                  <line x1="65" y1="95" x2="185" y2="95" stroke="var(--accent-emerald)" stroke-width="3" />
+                  <text x="125" y="88" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">w=2 (MWOE)</text>
+                  <line x1="65" y1="165" x2="185" y2="165" stroke="var(--accent-emerald)" stroke-width="3" />
+                  <text x="125" y="182" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">w=1 (MWOE)</text>
+                  <line x1="65" y1="95" x2="65" y2="165" stroke="var(--text-muted)" stroke-dasharray="3 2" />
+                  <line x1="185" y1="95" x2="185" y2="165" stroke="var(--text-muted)" stroke-dasharray="3 2" />
+                  <line x1="65" y1="95" x2="185" y2="165" stroke="var(--text-muted)" stroke-dasharray="3 2" />
+                  <circle cx="65" cy="95" r="11" fill="var(--bg-elevated)" stroke="var(--accent-primary)" />
+                  <text x="65" y="99" text-anchor="middle" fill="var(--svg-text)" font-size="10">0</text>
+                  <circle cx="185" cy="95" r="11" fill="var(--bg-elevated)" stroke="var(--accent-primary)" />
+                  <text x="185" y="99" text-anchor="middle" fill="var(--svg-text)" font-size="10">1</text>
+                  <circle cx="185" cy="165" r="11" fill="var(--bg-elevated)" stroke="var(--accent-primary)" />
+                  <text x="185" y="169" text-anchor="middle" fill="var(--svg-text)" font-size="10">2</text>
+                  <circle cx="65" cy="165" r="11" fill="var(--bg-elevated)" stroke="var(--accent-primary)" />
+                  <text x="65" y="169" text-anchor="middle" fill="var(--svg-text)" font-size="10">3</text>
+                  <rect x="264" y="42" width="218" height="168" rx="8" fill="var(--bg-primary)" stroke="var(--border-subtle)" />
+                  <text x="373" y="60" text-anchor="middle" fill="var(--accent-emerald)" font-size="10" font-weight="bold">Phase 2: F&#x2081;={0,1} + F&#x2082;={2,3}</text>
+                  <line x1="311" y1="95" x2="431" y2="95" stroke="var(--accent-emerald)" stroke-width="3" />
+                  <line x1="311" y1="165" x2="431" y2="165" stroke="var(--accent-emerald)" stroke-width="3" />
+                  <line x1="311" y1="95" x2="431" y2="165" stroke="var(--accent-amber)" stroke-width="3" />
+                  <text x="385" y="128" fill="var(--accent-amber)" font-size="9.5" font-weight="bold">w=3 (MWOE)</text>
+                  <circle cx="311" cy="95" r="11" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" />
+                  <text x="311" y="99" text-anchor="middle" fill="var(--svg-text)" font-size="10">0</text>
+                  <circle cx="431" cy="95" r="11" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" />
+                  <text x="431" y="99" text-anchor="middle" fill="var(--svg-text)" font-size="10">1</text>
+                  <circle cx="431" cy="165" r="11" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" />
+                  <text x="431" y="169" text-anchor="middle" fill="var(--svg-text)" font-size="10">2</text>
+                  <circle cx="311" cy="165" r="11" fill="var(--bg-elevated)" stroke="var(--accent-emerald)" />
+                  <text x="311" y="169" text-anchor="middle" fill="var(--svg-text)" font-size="10">3</text>
+                </svg>
+                <p class="diagram-caption">Figure 27.2: Each Bor&#367;vka/GHS phase halves the number of fragments, guaranteeing exact MST convergence in <span class="math">&le; &lceil;log<sub>2</sub> n&rceil;</span> phases.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain why plain GHS can take &Omega;(n) rounds on a high-diameter fragment, and why Kutten-Peleg caps fragment diameter at O(sqrt(n)) before switching to pipelined BFS aggregation.
+          </aside>
+        </section>
+
+        <!-- SLIDE 7: DAS SARMA ET AL. CONGEST LOWER BOUND -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage G &middot; Communication Complexity Reduction</span>
+              <h2>Das Sarma et al. <span class="math">&Omega;&#771;(&radic;n + D)</span> <code>CONGEST</code> Lower Bound</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Even at diameter <span class="math">D = O(log n)</span>, Set Disjointness forces <span class="math">&Omega;(&radic;n / log<sup>2</sup> n)</span> rounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Theorem 4: Das Sarma et al. (STOC 2011 / SICOMP 2012)</span></div>
+                <p>Any (possibly randomized) <code>CONGEST</code> algorithm solving MST, SSSP, or connected-spanning-subgraph verification on <span class="math">n</span>-node graphs of diameter <span class="math">D = O(log n)</span> requires <strong><span class="math">&Omega;(&radic;n / log<sup>2</sup> n)</span></strong> rounds.</p>
+              </div>
+              <div class="proof-box fragment">
+                <div class="box-title"><span>Highway-Tree Shrinking-Cut Proof</span></div>
+                <ol>
+                  <li>Build <span class="math">&Gamma; = &Theta;(&radic;n)</span> disjoint paths of length <span class="math">&ell; = &Theta;(&radic;n)</span> plus a binary tree <span class="math">&#x1D4AF;</span> with <span class="math">&ell;</span> leaves connected to each column &rarr; diameter <span class="math">D = O(log n)</span>!</li>
+                  <li>Alice holds <span class="math">x &isin; {0,1}<sup>&Gamma;</sup></span> on left endpoints; Bob holds <span class="math">y &isin; {0,1}<sup>&Gamma;</sup></span> on right endpoints.</li>
+                  <li>In round <span class="math">t</span>, Alice drops column <span class="math">&ell;&minus;1&minus;t</span> together with leaf <span class="math">h<sub>&ell;&minus;1&minus;t</sub></span>, exchanging bits <em>only</em> across <span class="math">O(log &ell;)</span> internal tree edges!</li>
+                  <li>Total bits <span class="math">O(T log<sup>2</sup> n) = &Omega;(&Gamma;)</span> by <span class="math">DISJ<sub>&Gamma;</sub></span> &rArr; <span class="math">T = &Omega;(&radic;n / log<sup>2</sup> n)</span>.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 500 230" role="img" aria-label="Das Sarma highway-tree lower bound graph with binary tree overlay and shrinking cut">
+                  <rect x="6" y="6" width="488" height="218" rx="12" fill="var(--svg-bg)" stroke="var(--border-subtle)" />
+                  <text x="250" y="25" text-anchor="middle" fill="var(--accent-rose)" font-size="11" font-weight="bold">Highway-Tree G(&Gamma;, &ell;): D = O(log n) Yet &Omega;(&radic;n / log&sup2; n) CONGEST Rounds</text>
+                  <circle cx="250" cy="52" r="10" fill="var(--bg-elevated)" stroke="var(--accent-amber)" stroke-width="1.6" />
+                  <line x1="250" y1="62" x2="155" y2="84" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <line x1="250" y1="62" x2="345" y2="84" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <circle cx="155" cy="88" r="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" />
+                  <circle cx="345" cy="88" r="8" fill="var(--bg-elevated)" stroke="var(--accent-amber)" />
+                  <text x="250" y="76" text-anchor="middle" fill="var(--accent-amber)" font-size="9">Binary Tree &#x1D4AF; (height O(log n))</text>
+                  <line x1="60" y1="130" x2="440" y2="130" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="60" y1="158" x2="440" y2="158" stroke="var(--accent-primary)" stroke-width="2" />
+                  <line x1="60" y1="186" x2="440" y2="186" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="42" y="160" text-anchor="middle" fill="var(--accent-emerald)" font-size="9.5" font-weight="bold">Alice x</text>
+                  <text x="460" y="160" text-anchor="middle" fill="var(--accent-purple)" font-size="9.5" font-weight="bold">Bob y</text>
+                  <line x1="280" y1="40" x2="280" y2="206" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="5 4" />
+                  <text x="288" y="114" fill="var(--accent-rose)" font-size="9" font-weight="bold">Shrinking Cut (&le; log &ell; tree edges!)</text>
+                  <text x="250" y="210" text-anchor="middle" fill="var(--text-secondary)" font-size="9">&Gamma; = &Theta;(&radic;n) horizontal highways of length &ell; = &Theta;(&radic;n)</text>
+                </svg>
+                <p class="diagram-caption">Figure 27.3: Dropping path columns together with their tree leaves keeps cut traffic to <span class="math">O(log<sup>2</sup> n)</span> bits/round.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This reduction from 2-party randomized Set Disjointness is one of the crown jewels of distributed complexity: the binary tree makes the graph diameter O(log n) while carrying only O(log<sup>2</sup> n) bits per round across the moving simulation boundary!
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: SUBLINEAR MPC & GRAPH EXPONENTIATION -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage F &middot; Massively Parallel Computation</span>
+              <h2>Sublinear <span class="math">MPC</span> Connectivity &amp; Graph Exponentiation</h2>
+            </div>
+            <span class="slide-KeyTakeaway">2-hop ball doubling contracts diameter <span class="math">D</span> in <span class="math">O(log D &middot; log log<sub>max(2, m/n)</sub> n)</span> rounds</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="definition-box">
+                <div class="box-title"><span>MPC Memory Regimes (<span class="math">S</span> per Machine)</span></div>
+                <ul>
+                  <li><strong>Superlinear (<span class="math">S = &Omega;(n<sup>1+&delta;</sup>)</span>):</strong> Filtering/coreset reduction solves MST &amp; CC in <strong><span class="math">O(1)</span></strong> rounds.</li>
+                  <li><strong>Near-Linear (<span class="math">S = O&#771;(n)</span>):</strong> Linear sketching &amp; Bor&#367;vka contraction solve MST/CC in <span class="math">O(1)</span>&ndash;<span class="math">O(log log n)</span> rounds.</li>
+                  <li><strong>Sublinear (<span class="math">S = O(n<sup>&delta;</sup>), &delta; &lt; 1</span>):</strong> No machine can even store one spanning tree!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="theorem-box fragment">
+                <div class="box-title"><span>Andoni et al. (FOCS 2018) Graph Exponentiation</span></div>
+                <p>For low-degree vertices, doubling neighborhoods <span class="math">N<sup>(t+1)</sup>(v) = N<sup>(t)</sup>(v) &cup; &bigcup;<sub>u &isin; N<sup>(t)</sup>(v)</sub> N<sup>(t)</sup>(u)</span> halves component diameter every round! Once a vertex&rsquo;s degree hits threshold <span class="math">&Theta;(n<sup>&delta;/2</sup>)</span>, it stops expanding and merges via leader contraction to avoid violating machine RAM <span class="math">S = O(n<sup>&delta;</sup>)</span>.</p>
+              </div>
+              <div class="counterexample-box fragment">
+                <div class="box-title"><span>1-vs-2-Cycle Conjecture &amp; Lifting (GKU 2019)</span></div>
+                <p>Distinguishing one <span class="math">n</span>-cycle from two <span class="math">(n/2)</span>-cycles in sublinear <code>MPC</code> is conjectured to require <span class="math">&Omega;(log n)</span> rounds; Ghaffari&ndash;Kuhn&ndash;Uitto (FOCS 2019) lift <code>LOCAL</code> lower bounds into conditional sublinear-<code>MPC</code> barriers.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight why naive graph exponentiation blows up memory on stars or dense clusters in 1 round, making the n<sup>delta/2</sup> degree cap and leader contraction essential.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: PIPELINED MULTI-SOURCE BFS -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage C &middot; CONGEST Pipelining Technique</span>
+              <h2>Pipelined Multi-Source BFS in <span class="math">O(D + k)</span> Rounds</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Lowest-ID priority queuing eliminates <span class="math">O(k D)</span> serialization blowup</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>Random-Delay &amp; Deterministic-Priority Pipelining</span></div>
+                <p>Running <span class="math">k</span> independent BFS trees from sources <span class="math">s<sub>1</sub>, &hellip;, s<sub>k</sub></span> sequentially costs <span class="math">O(k D)</span> rounds. Instead, at every node <span class="math">u</span> and directed edge <span class="math">(u, v)</span>, forward the <strong>smallest queued source ID</strong> <span class="math">j</span> not yet sent across <span class="math">(u, v)</span>.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="proof-box fragment">
+                <div class="box-title"><span>Induction on Distance + Source Index</span></div>
+                <p><strong>Claim:</strong> Every vertex at distance <span class="math">d</span> from <span class="math">s<sub>j</sub></span> receives token <span class="math">j</span> by round <span class="math">d + (j &minus; 1)</span>.</p>
+                <p><strong>Proof:</strong> Wave <span class="math">1</span> is never delayed (finishes at round <span class="math">d</span>). Along a shortest path to <span class="math">v</span>, wave <span class="math">j</span> can be blocked at most once by each lower-ID wave <span class="math">1, &hellip;, j&minus;1</span> (since each node broadcasts a given source ID at most once), adding at most <span class="math">j &minus; 1</span> rounds &rArr; total <span class="math">&le; D + k</span> rounds! &#x220E;</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This O(D + k) pipelining primitive underpins Kutten-Peleg MST, CONGEST APSP, and low-diameter decompositions across Branch 27.
+          </aside>
+        </section>
+
+        <!-- SLIDE 10: DETERMINISM & IMPLEMENTATION -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage J &middot; Pure-Python Round Simulators</span>
+              <h2>Synchronous Protocol Engine: <code>distributed_graph_algorithms.py</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Deterministic round-by-round simulators for Cole&ndash;Vishkin, Linial, Luby, GHS &amp; MPC CC</span>
+          </div>
+          <div class="slide-body">
+            <pre class="code-block"><code class="language-python"># From 03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/distributed_graph_algorithms.py
+def luby_mis_local(n, edges, seed=42):
+    """Simulate Luby's O(log n)-round randomized MIS in synchronous LOCAL rounds."""
+    adj = _validate_simple_edges(n, edges, allow_self_loops=False)
+    rng = random.Random(seed)
+    active, mis, rounds = set(range(n)), set(), 0
+    while active:
+        rounds += 1
+        # Iterate sorted(active) for strict cross-run RNG determinism
+        priorities = {v: (rng.getrandbits(64), v) for v in sorted(active)}
+        winners = {v for v in active if all(priorities[v] &lt; priorities[u] for u in adj[v] if u in active)}
+        mis.update(winners)
+        eliminated = set(winners)
+        for w in winners:
+            eliminated.update(adj[w])
+        active.difference_update(eliminated)
+    return mis, rounds</code></pre>
+            <p class="slide-footnote">Run directly: <code>python3 03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/distributed_graph_algorithms.py</code> &middot; Tested by <code>tests/test_branches_26_27.py</code>.</p>
+          </div>
+          <aside class="notes">
+            Highlight why iterating sorted(active) matters in Python: set iteration order depends on hash randomization across interpreter processes, so sorting active guarantees identical random priorities for a fixed seed.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: COMPLEXITY SUMMARY TABLE -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage H &middot; Tight Upper &amp; Lower Bounds</span>
+              <h2>Round Complexity Landscape Across <code>LOCAL</code>, <code>CONGEST</code> &amp; <code>MPC</code></h2>
+            </div>
+            <span class="slide-KeyTakeaway">Comparing matching upper bounds against unconditional and conditional barriers</span>
+          </div>
+          <div class="slide-body">
+            <table class="data-table">
+              <thead>
+                <tr><th>Model</th><th>Problem</th><th>Upper Bound</th><th>Lower Bound</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong><code>LOCAL</code></strong></td><td>Oriented Ring 3-Coloring</td><td><span class="math">O(log<sup>*</sup> n)</span> (Cole&ndash;Vishkin 1986)</td><td><span class="math">&Omega;(log<sup>*</sup> n)</span> (Linial 1992)</td></tr>
+                <tr><td><strong><code>LOCAL</code></strong></td><td>General Graph MIS</td><td><span class="math">O(log n)</span> rand. (Luby); <span class="math">polylog n</span> det. (RG 2020)</td><td>Det. <span class="math">&Omega;(min(&Delta;, log n / log log n))</span> (Balliu+ 2019); Rand. KMW (2016)</td></tr>
+                <tr><td><strong><code>CONGEST</code></strong></td><td>Distributed MST</td><td><span class="math">O(D + &radic;n log<sup>*</sup> n)</span> (Kutten&ndash;Peleg 1998)</td><td><span class="math">&Omega;&#771;(&radic;n + D)</span> (Das Sarma et al. 2012)</td></tr>
+                <tr><td><strong><code>CONGEST</code></strong></td><td>Exact APSP</td><td><span class="math">O&#771;(n)</span> (Bernstein&ndash;Nanongkai 2019)</td><td><span class="math">&Omega;&#771;(n)</span> (bandwidth wall)</td></tr>
+                <tr><td><strong><code>MPC</code> (<span class="math">O(n<sup>&delta;</sup>)</span>)</strong></td><td>Connected Components</td><td><span class="math">O(log D log log<sub>max(2, m/n)</sub> n)</span> (Andoni+ 2018)</td><td><span class="math">&Omega;(log n)</span> cond. on <code>1-vs-2-Cycle</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="notes">
+            Review the exact attribution in Row 2: Balliu et al. (FOCS 2019) for deterministic MIS Omega(min(Delta, log n / log log n)) versus KMW (JACM 2016) for randomized MIS/matching lower bounds.
+          </aside>
+        </section>
+
+        <!-- SLIDE 12: COUNTEREXAMPLES & INDUSTRIAL REALITY -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stage I &amp; Industrial Systems</span>
+              <h2>Failure Modes &amp; Real-World Graph Processing Engines</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Anonymous rings cannot break symmetry; large-scale graph engines mirror <code>MPC</code> supersteps</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>Two Classic Distributed Traps</span></div>
+                <ul>
+                  <li><strong>Anonymous Ring Impossibility:</strong> Without distinct IDs (or randomness), every vertex on an anonymous oriented ring stays in an identical state at every round&mdash;making 3-coloring and MIS impossible in any finite number of rounds!</li>
+                  <li><strong>Low-Diameter Illusion:</strong> Adding a small hub tree shrinks diameter to <span class="math">O(log n)</span>, yet <span class="math">CONGEST</span> MST still takes <span class="math">&Omega;&#771;(&radic;n)</span> rounds because cut bandwidth, not hop distance, dominates.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="invariant-box fragment">
+                <div class="box-title"><span>Documented Systems Connections</span></div>
+                <ul>
+                  <li><strong>Pregel / Apache Giraph / Spark GraphX:</strong> Bulk Synchronous Parallel (BSP) supersteps directly realize round-based <code>CONGEST</code>/<code>MPC</code> message-passing abstractions.</li>
+                  <li><strong>Google TeraSort / Large-Scale Connected Components:</strong> Distributed hash-to-min and star-contraction pipelines directly reflect sublinear-memory <code>MPC</code> component contraction.</li>
+                  <li><strong>Wireless &amp; Ad-Hoc MAC Protocols:</strong> Randomized MIS and local coloring model channel contention scheduling.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Bridge abstract models cleanly to real distributed graph engines (Pregel, GraphX) while clearly noting that real engines also optimize skew, stragglers, and fault recovery.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: INTERACTIVE SELF-ASSESSMENT QUIZ -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &middot; Concept Check</span>
+              <h2>Distributed &amp; MPC Graph Mastery Check</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify locality bounds, <code>CONGEST</code> congestion, and <code>MPC</code> barriers</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="quiz-card">
+              <h3>Q1: Why does MST require <span class="math">&Omega;&#771;(&radic;n)</span> rounds in <code>CONGEST</code> even when diameter <span class="math">D = O(log n)</span>?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Boruvka/GHS needs only O(log n) merge phases; the bottleneck is per-edge O(log n)-bit congestion across high-highway cuts.">A. Because Bor&#367;vka&rsquo;s algorithm requires <span class="math">&Omega;(&radic;n)</span> merge phases.</button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! On Das Sarma et al.'s highway-tree graph, O(log n) tree edges separate sqrt(n) paths, forcing Omega(sqrt(n)/log² n) rounds via 2-party Set Disjointness.">B. Because a small <span class="math">O(log n)</span>-edge cut separates <span class="math">&Theta;(&radic;n)</span> independent paths, reducing from Set Disjointness.</button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. LOCAL has unbounded message size and solves MST in O(D) = O(log n) rounds by gathering the entire graph at one node.">C. Because even <code>LOCAL</code> requires <span class="math">&Omega;(&radic;n)</span> rounds for MST.</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+            <div class="quiz-card">
+              <h3>Q2: Why does Linial&rsquo;s 1-round <span class="math">O(&Delta;<sup>2</sup>)</span> coloring choose prime <span class="math">p &gt; &Delta; &middot; d</span>?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Distinct degree-d polynomials over F_p agree on at most d points, so Delta neighbors eliminate at most Delta*d < p evaluation points x*, guaranteeing a conflict-free pair (x*, f_v(x*)).">A. So <span class="math">&Delta;</span> neighbors&rsquo; degree-<span class="math">d</span> polynomials block at most <span class="math">&Delta; &middot; d &lt; p</span> points of <span class="math">&#x1D53D;<sub>p</sub></span>.</button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. The new color space has size p² = O(Delta² d²), not p.">B. So the new color space has size <span class="math">p</span> instead of <span class="math">p<sup>2</sup></span>.</button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Incorrect. Linial's polynomial scheme works on arbitrary graphs of maximum degree Delta without any edge orientation.">C. Because finite fields require an oriented ring topology.</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Quiz Q1 tests the sharpest conceptual contrast between LOCAL (O(D) for MST) and CONGEST (Omega~(sqrt(n) + D) for MST). Quiz Q2 reinforces the algebraic pigeonhole argument behind Linial's cover-free families.
+          </aside>
+        </section>
+
+        <!-- SLIDE 14: EXERCISES & PRIMARY LITERATURE -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Stages K&ndash;P &middot; Study Pathway &amp; Primary Sources</span>
+              <h2>Practice Suite, Verified Literature &amp; Connections</h2>
+            </div>
+            <span class="slide-KeyTakeaway">15 graded exercises, 3 sub-branches, and connections to Branches 03, 22 &amp; 24</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>Repository Study Materials</span></div>
+                <ul>
+                  <li><strong>Full Monograph:</strong> <a href="../../03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/README.md">Branch 27 README</a> &amp; Sub-Branches <code>27.1</code>&ndash;<code>27.3</code></li>
+                  <li><strong>Exercises (15 Graded):</strong> <a href="../../03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/exercises/problems.md">problems.md</a> &middot; <a href="../../03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/exercises/hints.md">hints.md</a> &middot; <a href="../../03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/exercises/solutions.md">solutions.md</a></li>
+                  <li><strong>Python Engine &amp; Tests:</strong> <a href="../../03-beyond-tda/branches/27-distributed-and-parallel-graph-algorithms/distributed_graph_algorithms.py">distributed_graph_algorithms.py</a> &middot; <code>tests/test_branches_26_27.py</code></li>
+                  <li><strong>Connected Branches:</strong> <a href="../../03-beyond-tda/branches/03-distributed-systems-and-consensus/README.md">03.03 Consensus</a> &middot; <a href="../../03-beyond-tda/branches/24-parallel-and-cache-oblivious-algorithms/README.md">03.24 Parallel &amp; Cache-Oblivious</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="definition-box">
+                <div class="box-title"><span>Verified Primary Literature (<code>data/references.json</code>)</span></div>
+                <ul>
+                  <li>Luby (1986), <em>A Simple Parallel Algorithm for MIS</em> (<code>luby1986simple</code>)</li>
+                  <li>Linial (1992), <em>Locality in Distributed Graph Algorithms</em> (<code>linial1992locality</code>)</li>
+                  <li>Peleg (2000), <em>Distributed Computing: A Locality-Sensitive Approach</em> (<code>peleg2000distributed</code>)</li>
+                  <li>Karloff, Suri &amp; Vassilvitskii (SODA 2010), <em>Model of MapReduce / MPC</em> (<code>karloff2010model</code>)</li>
+                  <li>Das Sarma et al. (SICOMP 2012), <em>Distributed Verification &amp; Hardness</em> (<code>dassarma2012distributed</code>)</li>
+                  <li>Barenboim &amp; Elkin (2013), <em>Distributed Graph Coloring</em> (<code>barenboim2013distributed</code>)</li>
+                  <li>Andoni et al. (FOCS 2018), <em>Parallel Graph Connectivity in Log Diameter</em> (<code>andoni2018parallel</code>)</li>
+                  <li>Ghaffari, Kuhn &amp; Uitto (FOCS 2019, <code>ghaffari2019conditional</code>) &amp; Rozho&#328;&ndash;Ghaffari (STOC 2020, <code>rozhon2020polylogarithmic</code>)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Point students to solve Exercises 1-6 on Cole-Vishkin, Linial, GHS, and MPC doubling, and verify their implementations against distributed_graph_algorithms.py.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

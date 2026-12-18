@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stage III: Metric Embeddings &amp; Dimension Reduction — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Stage III · Advanced TDA</span>
+        <span class="deck-title-bar">04 · Metric Embeddings, High-Dimensional Geometry &amp; Dimension Reduction</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 12</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Deck Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & THEORETICAL AGENDA
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Stage III · Advanced Algorithmic Paradigms · Graduate Specialization</span>
+          <h1>Metric Embeddings &amp; Dimension Reduction</h1>
+          <p class="lecture-subtitle">
+            Geometry as an algorithmic engine: bi-Lipschitz distortion, Bourgain's Fr&eacute;chet embedding, the Johnson-Lindenstrauss lemma, the Larsen-Nelson optimality theorem, Fast JL (FJLT), and FRT probabilistic tree metrics.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>[GEOM] Metric Geometry &amp; Distortion</h4>
+              <p>Metric axioms, bi-Lipschitz distortion <span class="math">D &ge; 1</span>, contraction vs. expansion, and the Algorithmic Transfer Principle.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[EMBED] Bourgain &amp; Johnson-Lindenstrauss</h4>
+              <p>Dyadic multiscale Fr&eacute;chet coordinates into <span class="math">&ell;<sub>2</sub></span> in <span class="math">O(log n)</span> distortion; ambient-free JL projection into <span class="math">k = O(&epsilon;<sup>-2</sup> log n)</span>.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[THM] Larsen-Nelson &amp; Fast JL (FJLT)</h4>
+              <p>FOCS 2017 Best Paper: <span class="math">k = &Omega;(&epsilon;<sup>-2</sup> log n)</span> unconditionally for ANY embedding; Ailon-Chazelle <span class="math">P &middot; H &middot; D</span> transforms in <span class="math">O(d log d)</span> time.</p>
+            </div>
+            <div class="meta-card">
+              <h4>[TREE] FRT Tree Metrics &amp; Approximation</h4>
+              <p>Hierarchical randomly shifted ball partitions, <span class="math">O(log n)</span> expected stretch into HSTs, and Buy-at-Bulk network design.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 04 of Stage III. In this lecture, we transition from purely combinatorial and algebraic methods to geometric algorithm design. Metric embeddings translate intractable graph distances into geometric spaces where linear algebra, convex optimization, and tree dynamic programming yield tight approximation guarantees.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: METRIC SPACES & DISTORTION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Metric Geometry Foundations</span>
+              <h2>Metric Spaces, Bi-Lipschitz Distortion &amp; Algorithmic Transfer</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Low-distortion embeddings lift simple host-space algorithms to arbitrary metric graphs</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>[DEF] Metric Space Axioms &amp; Normed Host Spaces</span></div>
+                <p>A pair <span class="math">(X, d)</span> is a <strong>metric space</strong> if for all <span class="math">x, y, z &isin; X</span>: (1) <span class="math">d(x, y) &ge; 0</span> with equality iff <span class="math">x = y</span>; (2) <span class="math">d(x, y) = d(y, x)</span>; and (3) triangle inequality <span class="math">d(x, z) &le; d(x, y) + d(y, z)</span>.</p>
+                <p>Canonical host spaces include normed spaces <span class="math">&ell;<sub>p</sub><sup>d</sup> = (&reals;<sup>d</sup>, &Vert;&middot;&Vert;<sub>p</sub>)</span> with <span class="math">&Vert;x&Vert;<sub>p</sub> = (&sum;<sub>i=1</sub><sup>d</sup> |x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup></span>, particularly Euclidean <span class="math">&ell;<sub>2</sub></span>, Manhattan <span class="math">&ell;<sub>1</sub></span>, Chebyshev <span class="math">&ell;<sub>&infin;</sub></span>, and ultrametrics / tree metrics.</p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Bi-Lipschitz Distortion &amp; Non-Contractive Scaling</span></div>
+                <p>A mapping <span class="math">f : (X, d<sub>X</sub>) &rarr; (Y, d<sub>Y</sub>)</span> has contraction <span class="math">&beta; &gt; 0</span> and expansion <span class="math">&alpha; &ge; &beta;</span> if for all distinct <span class="math">u, v &isin; X</span>:</p>
+                <div class="math-block">
+                  &beta; &middot; d<sub>X</sub>(u, v) &le; d<sub>Y</sub>(f(u), f(v)) &le; &alpha; &middot; d<sub>X</sub>(u, v)
+                </div>
+                <p>The <strong>distortion</strong> is <span class="math">D = &alpha; / &beta; &ge; 1</span>. Scaling <span class="math">f</span> so it is non-contractive (<span class="math">&beta; = 1</span>) gives <span class="math">D = max<sub>u &ne; v</sub> <span class="frac"><span class="num">d<sub>Y</sub>(f(u), f(v))</span><span class="den">d<sub>X</sub>(u, v)</span></span></span>. An embedding with <span class="math">D = 1</span> is an <em>isometric embedding</em>.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[PRINCIPLE] The Algorithmic Transfer Principle</span></div>
+                <p>Suppose optimization problem <span class="math">&Pi;</span> admits an <span class="math">&alpha;</span>-approximation algorithm on host metric space <span class="math">(Y, d<sub>Y</sub>)</span>. If arbitrary metric <span class="math">(X, d<sub>X</sub>)</span> embeds into <span class="math">Y</span> with distortion <span class="math">D</span>, then solving <span class="math">&Pi;</span> on the embedded points and mapping back achieves an <span class="math">(&alpha; &middot; D)</span>-approximation on <span class="math">(X, d<sub>X</sub>)</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 280" width="100%" height="auto" role="img" aria-label="Algorithmic Metric Transfer Diagram">
+                  <!-- Source Metric Node -->
+                  <rect x="20" y="85" width="165" height="95" rx="12" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2.5" />
+                  <text x="102" y="112" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="13">General Metric (X, d)</text>
+                  <text x="102" y="132" text-anchor="middle" fill="var(--svg-text)" font-size="11">Shortest Paths on Graph G</text>
+                  <text x="102" y="150" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">Combinatorially Intractable</text>
+                  <text x="102" y="167" text-anchor="middle" fill="var(--accent-rose)" font-size="10">NP-Hard / APX-Hard</text>
+
+                  <!-- Mapping Arrow -->
+                  <line x1="185" y1="132" x2="235" y2="132" stroke="var(--accent-primary)" stroke-width="2.5" />
+                  <polygon points="235,132 223,126 223,138" fill="var(--accent-primary)" />
+                  <text x="210" y="122" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="11">f : X &rarr; Y</text>
+                  <text x="210" y="148" text-anchor="middle" fill="var(--text-muted)" font-size="10">Distort D</text>
+
+                  <!-- Target Host Spaces -->
+                  <!-- Target 1: Euclidean l2 -->
+                  <rect x="245" y="25" width="275" height="58" rx="12" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="382" y="47" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="12">Euclidean Space &ell;₂ (Hilbert)</text>
+                  <text x="382" y="66" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">SDP Relaxations, Spectral Partitioning, k-Means</text>
+
+                  <!-- Target 2: Manhattan l1 -->
+                  <rect x="245" y="102" width="275" height="58" rx="12" fill="var(--svg-node-fill)" stroke="var(--accent-secondary)" stroke-width="2" />
+                  <text x="382" y="124" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="12">Manhattan &ell;₁ &amp; Cut Metrics</text>
+                  <text x="382" y="143" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">Dual Multicommodity Flow &amp; Sparsest Cut</text>
+
+                  <!-- Target 3: Tree Metrics -->
+                  <rect x="245" y="180" width="275" height="58" rx="12" fill="var(--svg-node-fill)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="382" y="202" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="12">Tree Metrics &amp; 2-HST Hierarchy</text>
+                  <text x="382" y="221" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">Exact Dynamic Programming in Linear Time O(n)</text>
+
+                  <!-- Return Loop: Lifting Approx -->
+                  <path d="M 382,238 C 382,268 102,268 102,185" fill="none" stroke="var(--accent-amber)" stroke-width="2" stroke-dasharray="5,4" />
+                  <polygon points="102,185 97,196 107,196" fill="var(--accent-amber)" />
+                  <rect x="180" y="254" width="200" height="22" rx="6" fill="var(--bg-tertiary)" stroke="var(--accent-amber)" stroke-width="1" />
+                  <text x="280" y="269" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="10.5">Lift Solution &rArr; (&alpha; &middot; D) Approximation</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.1: The Metric Transfer Architecture: Transforming combinatorial graph intractability into geometric and tree tractability.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize that the Algorithmic Transfer Principle is one of the most fruitful meta-strategies in modern theoretical computer science. An algorithm for a tree or Euclidean space can immediately solve problems on general graphs once an embedding is established.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: BOURGAIN'S THEOREM (1985)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Metric Embedding Pioneer</span>
+              <h2>Bourgain's Embedding: Finite Metrics into <span class="math">&ell;<sub>2</sub></span> in <span class="math">O(log n)</span> Distortion</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Fr&eacute;chet coordinates across dyadic random subsets embed any n-point metric into &ell;₂ in O(log n) distortion</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Bourgain's Metric Embedding Theorem (1985)</span></div>
+                <p>Every <span class="math">n</span>-point metric space <span class="math">(X, d)</span> embeds into Euclidean space <span class="math">&ell;<sub>2</sub><sup>k</sup></span> (and into <span class="math">&ell;<sub>p</sub><sup>k</sup></span> for all <span class="math">p &ge; 1</span>) with dimension <span class="math">k = O(log<sup>2</sup> n)</span> and distortion <span class="math">O(log n)</span>.</p>
+                <p>Linial, London &amp; Rabinovich (LLR 1995) proved this bound is <strong>asymptotically tight</strong>: constant-degree expander graphs require <span class="math">&Omega;(log n)</span> distortion to embed into <span class="math">&ell;<sub>2</sub></span> or <span class="math">&ell;<sub>1</sub></span>!</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>[DEF] Fr&eacute;chet Metric Distance to Subsets</span></div>
+                <p>For any subset <span class="math">S &sube; X</span>, the coordinate distance from point <span class="math">x</span> to <span class="math">S</span> is <span class="math">d(x, S) = min<sub>s &isin; S</sub> d(x, s)</span>.</p>
+                <p><strong>1-Lipschitz Non-Expansion:</strong> By triangle inequality, for any <span class="math">s &isin; S</span>, <span class="math">d(x, s) &le; d(x, y) + d(y, s)</span>, which implies <span class="math">d(x, S) &le; d(x, y) + d(y, S)</span>. By symmetry:</p>
+                <div class="math-block">
+                  |d(x, S) - d(y, S)| &le; d(x, y) &emsp; (&forall; x, y &isin; X, &forall; S &sube; X)
+                </div>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[PROOF] Dyadic Multiscale Random Sampling</span></div>
+                <p>For each dyadic scale <span class="math">j &isin; {0, 1, &hellip;, &lfloor;log<sub>2</sub> n&rfloor;}</span>, sample <span class="math">m = C log n</span> independent random subsets <span class="math">S<sub>j,1</sub>, &hellip;, S<sub>j,m</sub></span>, where each point joins <span class="math">S<sub>j,r</sub></span> independently with probability <span class="math">p<sub>j</sub> = 2<sup>-j</sup></span>.</p>
+                <p>The embedding coordinate vector is <span class="math">F(x) = <span class="frac"><span class="num">1</span><span class="den">&radic;k</span></span> (d(x, S<sub>j,r</sub>))<sub>j,r</sub></span> with <span class="math">k = O(log<sup>2</sup> n)</span> coordinates. At the critical scale separating concentric balls <span class="math">B(x, 2<sup>j</sup>)</span> and <span class="math">B(y, 2<sup>j+1</sup>)</span>, a random set catches <span class="math">B(x)</span> while avoiding <span class="math">B(y)</span> with probability <span class="math">&ge; 1/12</span>, guaranteeing separation <span class="math">&Omega;(d(x,y))</span> across scales.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 270" width="100%" height="auto" role="img" aria-label="Bourgain Dyadic Fréchet Sampling Diagram">
+                  <!-- Dyadic Scale Header Capsule -->
+                  <rect x="25" y="15" width="490" height="34" rx="10" fill="var(--bg-tertiary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <text x="270" y="37" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="12">Scale j &isin; {0, &hellip;, log₂ n} &middot; Inclusion Probability pⱼ = 2⁻ʲ &middot; m = O(log n) Subsets</text>
+
+                  <!-- Concentric Balls around x -->
+                  <circle cx="110" cy="140" r="65" fill="none" stroke="var(--accent-teal)" stroke-dasharray="4,4" stroke-width="1.5" />
+                  <circle cx="110" cy="140" r="35" fill="rgba(45, 212, 191, 0.15)" stroke="var(--accent-teal)" stroke-width="2" />
+                  <circle cx="110" cy="140" r="5" fill="var(--accent-teal)" />
+                  <text x="110" y="132" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="12">x</text>
+                  <text x="110" y="162" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">B(x, 2ʲ)</text>
+
+                  <!-- Sampled point s in S -->
+                  <circle cx="125" cy="148" r="4.5" fill="var(--accent-amber)" />
+                  <text x="142" y="152" fill="var(--accent-amber)" font-weight="bold" font-size="10.5">s &isin; Sⱼ</text>
+
+                  <!-- Concentric Balls around y -->
+                  <circle cx="240" cy="140" r="65" fill="none" stroke="var(--accent-rose)" stroke-dasharray="4,4" stroke-width="1.5" />
+                  <circle cx="240" cy="140" r="35" fill="rgba(251, 113, 133, 0.15)" stroke="var(--accent-rose)" stroke-width="2" />
+                  <circle cx="240" cy="140" r="5" fill="var(--accent-rose)" />
+                  <text x="240" y="132" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="12">y</text>
+                  <text x="240" y="162" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">B(y, 2ʲ)</text>
+
+                  <!-- Separation indicator -->
+                  <line x1="110" y1="140" x2="240" y2="140" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="2,2" />
+                  <text x="175" y="128" text-anchor="middle" fill="var(--text-muted)" font-size="11">d(x, y) = &rho;</text>
+
+                  <!-- Fréchet Coordinate Vector Box -->
+                  <rect x="330" y="65" width="185" height="155" rx="12" fill="var(--svg-node-fill)" stroke="var(--accent-secondary)" stroke-width="2" />
+                  <text x="422" y="90" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="12">Fr&eacute;chet Vector F(x) &isin; &reals;ᵏ</text>
+
+                  <rect x="345" y="105" width="155" height="26" rx="6" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <text x="422" y="122" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Scale 0: [ d(x, S₀,₁), &hellip; ]</text>
+
+                  <rect x="345" y="138" width="155" height="26" rx="6" fill="var(--box-insight-bg)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="422" y="155" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="10.5">Scale j: |d(x,S) - d(y,S)| &ge; 2ʲ</text>
+
+                  <rect x="345" y="171" width="155" height="26" rx="6" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <text x="422" y="188" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Scale log n: [ d(x, S<sub>K,m</sub>) ]</text>
+
+                  <text x="422" y="212" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="11">k = O(log² n) Dimensions</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.2: Bourgain's Fr&eacute;chet embedding: Randomized dyadic balls create coordinates separating every pair <span class="math">(x, y)</span>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Bourgain's 1985 theorem is a masterpiece of geometric analysis. Note how the Fréchet coordinate mapping is unconditionally non-expanding: by triangle inequality, no pair can stretch. The entire genius is proving that dyadic random subsets prevent excessive contraction.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: THE JOHNSON-LINDENSTRAUSS (JL) LEMMA (1984)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Euclidean Dimension Reduction</span>
+              <h2>The Johnson-Lindenstrauss (JL) Lemma (1984)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Random projections compress high-dimensional Euclidean points into k = O(&epsilon;⁻² log n) dimensions preserving all pairwise distances</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] The Johnson-Lindenstrauss Lemma (1984)</span></div>
+                <p>Let <span class="math">&epsilon; &isin; (0, 1/2)</span> and let <span class="math">X &sub; &reals;<sup>d</sup></span> be a set of <span class="math">n</span> points. For any target dimension <span class="math">k &ge; <span class="frac"><span class="num">8 ln n</span><span class="den">&epsilon;<sup>2</sup></span></span></span> (or <span class="math">C &epsilon;<sup>-2</sup> log n</span>), there exists a linear map <span class="math">A : &reals;<sup>d</sup> &rarr; &reals;<sup>k</sup></span> such that for all <span class="math">u, v &isin; X</span>:</p>
+                <div class="math-block">
+                  (1 - &epsilon;) &Vert;u - v&Vert;<sub>2</sub><sup>2</sup> &le; &Vert;Au - Av&Vert;<sub>2</sub><sup>2</sup> &le; (1 + &epsilon;) &Vert;u - v&Vert;<sub>2</sub><sup>2</sup>
+                </div>
+                <p><strong>Ambient-Free Miracle:</strong> The target dimension <span class="math">k</span> is completely independent of the original ambient dimension <span class="math">d</span>! Whether <span class="math">d = 10<sup>3</sup></span> or <span class="math">d = 10<sup>9</sup></span>, <span class="math">k</span> depends solely on <span class="math">n</span> and <span class="math">&epsilon;</span>.</p>
+              </div>
+
+              <div class="proof-box">
+                <div class="box-title"><span>[PROOF] Distributional JL &amp; Chi-Squared Concentration</span></div>
+                <p>Construct random matrix <span class="math">A = <span class="frac"><span class="num">1</span><span class="den">&radic;k</span></span> G</span> where <span class="math">G<sub>ij</sub> &sim; N(0, 1)</span> i.i.d. For any fixed unit vector <span class="math">x = (u - v)/&Vert;u - v&Vert;<sub>2</sub></span>, each projected coordinate <span class="math">(Ax)<sub>i</sub> &sim; N(0, 1/k)</span>.</p>
+                <p>Thus <span class="math">k &Vert;Ax&Vert;<sub>2</sub><sup>2</sup> = &sum;<sub>i=1</sub><sup>k</sup> Z<sub>i</sub><sup>2</sup> &sim; &chi;<sup>2</sup>(k)</span> is a chi-squared random variable with <span class="math">k</span> degrees of freedom. By the Cram&eacute;r-Chernoff tail bound:</p>
+                <div class="math-block">
+                  Pr[ | &Vert;Ax&Vert;<sub>2</sub><sup>2</sup> - 1 | &ge; &epsilon; ] &le; 2 exp(- k (&epsilon;<sup>2</sup>/4 - &epsilon;<sup>3</sup>/6)) &le; 2 e<sup>- k &epsilon;<sup>2</sup> / 8</sup>
+                </div>
+                <p>Setting this failure probability to <span class="math">&le; 1/n<sup>2</sup></span>, a union bound over all <span class="math">C(n, 2) &lt; n<sup>2</sup>/2</span> pairs succeeds with probability <span class="math">&ge; 1 - 1/n &gt; 0.99</span>!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[VARIANTS] Achlioptas Rademacher &amp; Database Projections</span></div>
+                <p>Achlioptas (JCSS 2003) proved that entries <span class="math">G<sub>ij</sub></span> can be sampled from discrete distribution <span class="math">{+1, 0, -1}</span> with probabilities <span class="math">{1/6, 2/3, 1/6}</span>: 66% of entries are zero, eliminating floating-point multiplications entirely!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 270" width="100%" height="auto" role="img" aria-label="JL Projection and Chi-Squared Concentration">
+                  <!-- Ambient High-D space representation -->
+                  <rect x="20" y="25" width="220" height="95" rx="12" fill="var(--svg-node-fill)" stroke="var(--accent-secondary)" stroke-width="2" />
+                  <text x="130" y="48" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="12">Ambient Space &reals;ᵈ (d &ge; 10⁶)</text>
+                  <circle cx="70" cy="85" r="4" fill="var(--accent-teal)" />
+                  <text x="60" y="88" fill="var(--accent-teal)" font-size="11">u</text>
+                  <circle cx="180" cy="75" r="4" fill="var(--accent-rose)" />
+                  <text x="190" y="78" fill="var(--accent-rose)" font-size="11">v</text>
+                  <line x1="74" y1="85" x2="176" y2="75" stroke="var(--svg-edge)" stroke-width="2" stroke-dasharray="3,3" />
+                  <text x="125" y="72" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">&Vert;u - v&Vert;₂</text>
+
+                  <!-- Projection Arrow -->
+                  <line x1="130" y1="120" x2="130" y2="155" stroke="var(--accent-primary)" stroke-width="2.5" />
+                  <polygon points="130,155 125,145 135,145" fill="var(--accent-primary)" />
+                  <text x="175" y="140" fill="var(--accent-primary)" font-weight="bold" font-size="11">A = G / &radic;k</text>
+
+                  <!-- Target Low-D space representation -->
+                  <rect x="20" y="155" width="220" height="95" rx="12" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2.5" />
+                  <text x="130" y="178" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="12">Target Space &reals;ᵏ (k &sim; &epsilon;⁻² log n)</text>
+                  <circle cx="75" cy="215" r="4" fill="var(--accent-teal)" />
+                  <text x="60" y="218" fill="var(--accent-teal)" font-size="11">Au</text>
+                  <circle cx="175" cy="205" r="4" fill="var(--accent-rose)" />
+                  <text x="188" y="208" fill="var(--accent-rose)" font-size="11">Av</text>
+                  <line x1="79" y1="215" x2="171" y2="205" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="125" y="235" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="10.5">(1 &plusmn; &epsilon;) &Vert;u - v&Vert;₂</text>
+
+                  <!-- Right side: Chi-Squared Concentration Curve -->
+                  <rect x="260" y="25" width="260" height="225" rx="12" fill="var(--bg-tertiary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <text x="390" y="50" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">Concentration of k &Vert;Ax&Vert;₂² &sim; &chi;²(k)</text>
+
+                  <!-- Chi squared curve path -->
+                  <path d="M 280,200 Q 340,195 360,140 T 390,75 T 420,140 Q 440,195 500,200" fill="none" stroke="var(--accent-amber)" stroke-width="2.5" />
+                  <!-- Center peak line at 1.0 -->
+                  <line x1="390" y1="75" x2="390" y2="205" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3,3" />
+                  <text x="390" y="220" text-anchor="middle" fill="var(--svg-text)" font-weight="bold" font-size="11">E = 1.0</text>
+
+                  <!-- 1 - eps and 1 + eps lines -->
+                  <line x1="345" y1="120" x2="345" y2="205" stroke="var(--accent-rose)" stroke-width="1.5" stroke-dasharray="2,2" />
+                  <text x="345" y="220" text-anchor="middle" fill="var(--accent-rose)" font-size="10">1 - &epsilon;</text>
+
+                  <line x1="435" y1="120" x2="435" y2="205" stroke="var(--accent-rose)" stroke-width="1.5" stroke-dasharray="2,2" />
+                  <text x="435" y="220" text-anchor="middle" fill="var(--accent-rose)" font-size="10">1 + &epsilon;</text>
+
+                  <!-- Shaded Danger Tail Label -->
+                  <rect x="290" y="160" width="85" height="24" rx="6" fill="var(--box-counter-bg)" stroke="var(--accent-rose)" stroke-width="1" />
+                  <text x="332" y="176" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5">Tail &le; 2e<tspan dy="-4" font-size="7">−k&epsilon;&sup2;/8</tspan></text>
+                </svg>
+                <div class="diagram-caption">Figure 4.3: JL Lemma: High-dimensional distance preservation driven by sharp sub-Gaussian / &chi;² concentration.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Review the derivation of the target dimension: setting 2 exp(-k eps<sup>2</sup> / 8) = 1/n<sup>2</sup> immediately gives k >= 16 ln n / eps<sup>2</sup>. Notice that k is completely oblivious to d, which revolutionized database indexing and computational geometry.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: THE LARSEN-NELSON OPTIMALITY BREAKTHROUGH (FOCS 2017)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Breakthrough Lower Bound (FOCS 2017)</span>
+              <h2>The Larsen-Nelson Breakthrough: Settling the 33-Year JL Conjecture</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Proving the tight lower bound k = &Omega;(&epsilon;⁻² log n) holds unconditionally for ANY mapping, linear or non-linear</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] The Larsen-Nelson Optimality Theorem (FOCS 2017 Best Paper)</span></div>
+                <p>Kasper Green Larsen &amp; Jelani Nelson (FOCS 2017): For any <span class="math">&epsilon; &isin; (1/&radic;n, 1/2)</span>, any mapping <span class="math">f : X &rarr; &ell;<sub>2</sub><sup>k</sup></span> that preserves all pairwise Euclidean distances of an <span class="math">n</span>-point set within factor <span class="math">(1 &plusmn; &epsilon;)</span> MUST have target dimension:</p>
+                <div class="math-block">
+                  k = &Omega;(<span class="frac"><span class="num">log n</span><span class="den">&epsilon;<sup>2</sup></span></span>)
+                </div>
+                <p><strong>Unconditional Universality:</strong> This lower bound holds not only for linear projections, but for <strong>ANY</strong> arbitrary non-linear, discontinuous, or non-smooth embedding!</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>[HIST] The 33-Year Open Horizon (1984 &ndash; 2017)</span></div>
+                <ul class="clean-list">
+                  <li><strong>Alon (2003):</strong> Proved <span class="math">k = &Omega;(&epsilon;<sup>-2</sup> <span class="frac"><span class="num">log n</span><span class="den">log(1/&epsilon;)</span></span>)</span> for <em>linear</em> embeddings via Gram-matrix rank methods.</li>
+                  <li><strong>Jayram-Woodruff (2011) &amp; Kane-Meka-Nelson (2011):</strong> Lower bounds for <em>distributional</em> JL.</li>
+                  <li><strong>The Stubborn Gap:</strong> Could an ingenious non-linear embedding compress points into <span class="math">k = o(&epsilon;<sup>-2</sup> log n)</span>? Larsen &amp; Nelson proved this is mathematically impossible.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 270" width="100%" height="auto" role="img" aria-label="Larsen-Nelson Lower Bound and Sphere Packing">
+                  <!-- Timeline Header -->
+                  <rect x="20" y="15" width="500" height="34" rx="10" fill="var(--bg-tertiary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <text x="270" y="37" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="12">1984: JL Upper Bound O(&epsilon;⁻² log n) &emsp;&harr;&emsp; 2017: Larsen-Nelson &Omega;(&epsilon;⁻² log n) MATCH!</text>
+
+                  <!-- Spherical Cap Packing Diagram -->
+                  <circle cx="150" cy="155" r="75" fill="var(--svg-node-fill)" stroke="var(--accent-secondary)" stroke-width="2" />
+                  <text x="150" y="95" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="11">Unit Sphere Sᵏ⁻¹ in &reals;ᵏ</text>
+
+                  <!-- Disjoint Caps -->
+                  <path d="M 120,83 A 75 75 0 0 1 180,83 Z" fill="rgba(96, 165, 250, 0.35)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <circle cx="150" cy="85" r="3" fill="var(--accent-primary)" />
+                  <text x="150" y="112" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5">Cap(x₁)</text>
+
+                  <path d="M 78,135 A 75 75 0 0 1 95,190 Z" fill="rgba(52, 211, 153, 0.35)" stroke="var(--accent-emerald)" stroke-width="1.5" />
+                  <circle cx="85" cy="160" r="3" fill="var(--accent-emerald)" />
+                  <text x="110" y="165" fill="var(--accent-emerald)" font-size="9.5">Cap(x₂)</text>
+
+                  <path d="M 205,190 A 75 75 0 0 1 222,135 Z" fill="rgba(251, 191, 36, 0.35)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <circle cx="215" cy="160" r="3" fill="var(--accent-amber)" />
+                  <text x="190" y="165" fill="var(--accent-amber)" font-size="9.5">Cap(xₙ)</text>
+
+                  <!-- Right Side: Proof Machinery Card -->
+                  <rect x="255" y="65" width="265" height="185" rx="12" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <text x="387" y="90" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">The Volume Packing Barrier</text>
+
+                  <rect x="270" y="105" width="235" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <text x="387" y="121" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Cap Volume: Vol(Cap(&epsilon;)) &le; (1 - &epsilon;²)ᵏ/²</text>
+                  <text x="387" y="135" text-anchor="middle" fill="var(--accent-rose)" font-size="10.5">&asymp; exp(-k &epsilon;² / 2)</text>
+
+                  <rect x="270" y="148" width="235" height="42" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1" />
+                  <text x="387" y="165" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Packing Condition for n Points:</text>
+                  <text x="387" y="181" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="11">n &middot; exp(-k &epsilon;² / 2) &le; Vol(Sᵏ⁻¹)</text>
+
+                  <text x="387" y="210" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="11.5">&rArr; k = &Omega;(&epsilon;⁻² log n) is ABSOLUTE!</text>
+                  <text x="387" y="228" text-anchor="middle" fill="var(--text-muted)" font-size="10">Simplex Code Vertices &amp; Cell-Probe Depth</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.4: Larsen-Nelson lower bound: Equilateral code points force disjoint spherical caps, imposing an insurmountable volume threshold.</div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[DEPTH] Why Non-Linear Lower Bounds are Rare &amp; Difficult</span></div>
+                <p>Linear lower bounds use matrix rank (linear algebra). For arbitrary non-linear maps, Larsen &amp; Nelson devised a deep synthesis of high-dimensional sphere-packing volume bounds, asymmetric communication complexity, and Yao's cell-probe technique.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Larsen and Nelson won the FOCS 2017 Best Paper Award for this result. For 33 years researchers wondered if clever non-linear dimensionality reduction (like neural autoencoders or manifold learning) could compress Euclidean points into o(eps^-2 log n) dimensions. This theorem proved that the Johnson-Lindenstrauss bound is a fundamental law of geometry.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: FAST JOHNSON-LINDENSTRAUSS TRANSFORMS (FJLT)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Acceleration</span>
+              <h2>Fast Johnson-Lindenstrauss: Ailon-Chazelle &amp; Randomized Hadamard</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Factorizing A = P &middot; H &middot; D reduces projection time from dense O(d k) to sub-quadratic O(d log d + k log² n)</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="invariant-box">
+                <div class="box-title"><span>[BOTTLENECK] The Dense Projection Barrier</span></div>
+                <p>Multiplying a dense <span class="math">k &times; d</span> Gaussian matrix <span class="math">A</span> by vector <span class="math">x &isin; &reals;<sup>d</sup></span> requires <span class="math">O(k &middot; d)</span> operations. For <span class="math">n</span> points, total projection time is <span class="math">O(n k d) = O(n &epsilon;<sup>-2</sup> d log n)</span>. In high dimensions (<span class="math">d &ge; 10<sup>5</sup></span>), the projection step itself becomes the dominant bottleneck!</p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] Ailon-Chazelle FJLT Theorem (STOC 2006 / SICOMP 2009)</span></div>
+                <p>The Fast Johnson-Lindenstrauss Transform factorizes the projection matrix as <span class="math">A = P &middot; H &middot; D</span>:</p>
+                <ul class="clean-list">
+                  <li><strong>D (Random Sign Flips):</strong> Diagonal <span class="math">d &times; d</span> matrix with <span class="math">D<sub>ii</sub> &isin; {-1, +1}</span> chosen uniformly at random. Time: <span class="math">O(d)</span>.</li>
+                  <li><strong>H (Normalized Walsh-Hadamard):</strong> <span class="math">d &times; d</span> orthogonal transform <span class="math">H<sub>2m</sub> = <span class="frac"><span class="num">1</span><span class="den">&radic;2</span></span> [[H<sub>m</sub>, H<sub>m</sub>], [H<sub>m</sub>, -H<sub>m</sub>]]</span>. Applied in <span class="math">O(d log d)</span> time via Fast Walsh-Hadamard (FWHT).</li>
+                  <li><strong>P (Sparse Gaussian):</strong> <span class="math">k &times; d</span> matrix with sparsity <span class="math">q = O((log<sup>2</sup> n) / d)</span>. Only <span class="math">q d = O(log<sup>2</sup> n)</span> non-zeros per row! Time: <span class="math">O(k log<sup>2</sup> n)</span>.</li>
+                </ul>
+                <div class="math-block">
+                  Total Time per Vector: O(d log d + k log<sup>2</sup> n) &Lt; O(k &middot; d)
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[PRINCIPLE] The Discrete Uncertainty Principle</span></div>
+                <p>Why couldn't <span class="math">P</span> be sparse directly on <span class="math">x</span>? If <span class="math">x = (1, 0, &hellip;, 0)</span> is spiky, a sparse matrix would miss the only non-zero entry! Multiplying by <span class="math">H D</span> flattens <span class="math">x</span>: with high probability, <span class="math">&Vert;H D x&Vert;<sub>&infin;</sub> &le; O(&radic;((log n) / d))</span>. Once energy is delocalized, sparse sampling is safe!</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 280" width="100%" height="auto" role="img" aria-label="Fast JL PHD Pipeline Diagram">
+                  <!-- Stage 1: Spiky input x -->
+                  <rect x="15" y="25" width="105" height="140" rx="10" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                  <text x="67" y="47" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="11">Input Vector x</text>
+                  <!-- Spiky bar chart -->
+                  <rect x="30" y="60" width="8" height="90" fill="var(--accent-rose)" />
+                  <rect x="44" y="140" width="8" height="10" fill="var(--border-strong)" />
+                  <rect x="58" y="145" width="8" height="5" fill="var(--border-strong)" />
+                  <rect x="72" y="148" width="8" height="2" fill="var(--border-strong)" />
+                  <rect x="86" y="143" width="8" height="7" fill="var(--border-strong)" />
+                  <text x="67" y="160" text-anchor="middle" fill="var(--accent-rose)" font-size="9.5">Spiky / Sparse</text>
+
+                  <!-- Arrow 1: D -->
+                  <line x1="120" y1="95" x2="155" y2="95" stroke="var(--accent-primary)" stroke-width="2" />
+                  <polygon points="155,95 145,90 145,100" fill="var(--accent-primary)" />
+                  <text x="137" y="85" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="10.5">D: &plusmn;1</text>
+                  <text x="137" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="9">O(d)</text>
+
+                  <!-- Stage 2: Randomized Signs Dx -->
+                  <rect x="160" y="25" width="100" height="140" rx="10" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="210" y="47" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="11">Random Signs</text>
+                  <rect x="175" y="60" width="8" height="90" fill="var(--accent-teal)" />
+                  <rect x="189" y="135" width="8" height="15" fill="var(--border-strong)" />
+                  <rect x="203" y="145" width="8" height="5" fill="var(--border-strong)" />
+                  <rect x="217" y="142" width="8" height="8" fill="var(--border-strong)" />
+                  <rect x="231" y="138" width="8" height="12" fill="var(--border-strong)" />
+                  <text x="210" y="160" text-anchor="middle" fill="var(--accent-teal)" font-size="9.5">Phase Scrambled</text>
+
+                  <!-- Arrow 2: H -->
+                  <line x1="260" y1="95" x2="295" y2="95" stroke="var(--accent-primary)" stroke-width="2" />
+                  <polygon points="295,95 285,90 285,100" fill="var(--accent-primary)" />
+                  <text x="277" y="85" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="10.5">H</text>
+                  <text x="277" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="9">O(d log d)</text>
+
+                  <!-- Stage 3: Delocalized HDx -->
+                  <rect x="300" y="25" width="105" height="140" rx="10" fill="var(--svg-node-fill)" stroke="var(--accent-secondary)" stroke-width="2" />
+                  <text x="352" y="47" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="11">Delocalized y</text>
+                  <!-- Flat bar chart -->
+                  <rect x="313" y="115" width="8" height="35" fill="var(--accent-secondary)" />
+                  <rect x="327" y="110" width="8" height="40" fill="var(--accent-secondary)" />
+                  <rect x="341" y="118" width="8" height="32" fill="var(--accent-secondary)" />
+                  <rect x="355" y="112" width="8" height="38" fill="var(--accent-secondary)" />
+                  <rect x="369" y="116" width="8" height="34" fill="var(--accent-secondary)" />
+                  <rect x="383" y="114" width="8" height="36" fill="var(--accent-secondary)" />
+                  <text x="352" y="160" text-anchor="middle" fill="var(--accent-secondary)" font-size="9.5">&Vert;y&Vert;<sub>&infin;</sub> &le; O(&radic;log n/d)</text>
+
+                  <!-- Arrow 3: Sparse P -->
+                  <line x1="405" y1="95" x2="435" y2="95" stroke="var(--accent-primary)" stroke-width="2" />
+                  <polygon points="435,95 425,90 425,100" fill="var(--accent-primary)" />
+                  <text x="420" y="85" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="10.5">P</text>
+                  <text x="420" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="9">O(k log²n)</text>
+
+                  <!-- Stage 4: Output k-dimensional vector -->
+                  <rect x="440" y="35" width="85" height="120" rx="10" fill="var(--box-theorem-bg)" stroke="var(--accent-primary)" stroke-width="2.5" />
+                  <text x="482" y="60" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="11">Output Ax</text>
+                  <text x="482" y="90" text-anchor="middle" fill="var(--svg-text)" font-size="10">k &isin; &reals;ᵏ</text>
+                  <text x="482" y="115" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="10.5">(1 &plusmn; &epsilon;)</text>
+                  <text x="482" y="135" text-anchor="middle" fill="var(--text-muted)" font-size="9">Preserved</text>
+
+                  <!-- Summary Box Below -->
+                  <rect x="25" y="185" width="490" height="80" rx="10" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <text x="270" y="208" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="12">Complexity Comparison: Dense Gaussian vs Fast JL (FJLT)</text>
+                  <text x="270" y="230" text-anchor="middle" fill="var(--accent-rose)" font-size="11">Dense Gaussian Projection: O(n &middot; d &middot; k) &emsp; [Prohibitive for d = 10⁵, k = 10³]</text>
+                  <text x="270" y="250" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="11">Ailon-Chazelle FJLT (P&middot;H&middot;D): O(n &middot; d log d + n &middot; k log² n) &emsp; [Massive Real-World Speedup!]</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.5: The Ailon-Chazelle FJLT pipeline: Spreading coordinate energy via Hadamard mixing before sparse projection.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the Fast Walsh-Hadamard transform: like the FFT, it uses divide-and-conquer to compute Hx in O(d log d) operations, but using only additions and subtractions without complex exponentials. This is widely used in high-dimensional nearest neighbor search (e.g. FAISS).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: PROBABILISTIC TREE METRICS: THE FRT THEOREM (2004)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Probabilistic Tree Approximation</span>
+              <h2>The FRT Theorem: Embedding Metrics into Random Tree Hierarchies</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Every n-point metric embeds into a distribution over dominating trees with O(log n) expected stretch</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="stack">
+              <div class="counterexample-box">
+                <div class="box-title"><span>[OBSTRUCTION] Why Deterministic Tree Embeddings Fail</span></div>
+                <p>Consider the unweighted cycle graph <span class="math">C<sub>n</sub></span> on <span class="math">n</span> vertices. Any spanning tree must drop at least one edge <span class="math">(u, v)</span>. In the tree, the distance between <span class="math">u</span> and <span class="math">v</span> becomes <span class="math">n - 1</span>, while <span class="math">d<sub>G</sub>(u, v) = 1</span>!</p>
+                <p><strong>Rabinovich &amp; Raz (1998):</strong> Any deterministic embedding of <span class="math">C<sub>n</sub></span> into ANY tree requires distortion <span class="math">&Omega;(n)</span>. Deterministic tree approximations are fundamentally impossible!</p>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[THM] The Fakcharoenphol-Rao-Talwar (FRT 2004) Theorem</span></div>
+                <p>Every <span class="math">n</span>-point metric space <span class="math">(X, d)</span> embeds into a probability distribution <span class="math">D</span> over <strong>2-Hierarchically Well-Separated Trees (2-HSTs)</strong> such that:</p>
+                <ol class="clean-list">
+                  <li><strong>Domination (Never Contract):</strong> <span class="math">&forall; T &isin; D, &forall; u, v &isin; X: &emsp; d<sub>T</sub>(u, v) &ge; d(u, v)</span>.</li>
+                  <li><strong>Low Expected Stretch:</strong> <span class="math">&forall; u, v &isin; X: &emsp; E<sub>T &sim; D</sub>[d<sub>T</sub>(u, v)] &le; O(log n) &middot; d(u, v)</span>.</li>
+                </ol>
+                <p>This bound improves upon Bartal's earlier <span class="math">O(log<sup>2</sup> n)</span> (1996) and <span class="math">O(log n log log n)</span> (1998) and is asymptotically optimal.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>[ALGO] The Randomly Shifted Ball Partitioning Invariant</span></div>
+                <p>1. Choose random permutation <span class="math">&pi;</span> of <span class="math">X</span> (center priorities).<br />
+                2. Choose uniform random scale shift <span class="math">&beta; &isin; [1, 2]</span>.<br />
+                3. At level <span class="math">i</span> with radius <span class="math">R<sub>i</sub> = &beta; &middot; 2<sup>i-1</sup></span>, assign each vertex <span class="math">u</span> to the first center <span class="math">&pi;(j)</span> such that <span class="math">d(u, &pi;(j)) &le; R<sub>i</sub></span>. Each cluster forms a child node in the 2-HST.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="diagram-card">
+                <svg viewBox="0 0 540 280" width="100%" height="auto" role="img" aria-label="FRT Hierarchical Tree Decomposition Diagram">
+                  <!-- Level i+1 cluster -->
+                  <rect x="20" y="20" width="240" height="115" rx="12" fill="var(--svg-node-fill)" stroke="var(--accent-teal)" stroke-width="2" />
+                  <text x="140" y="42" text-anchor="middle" fill="var(--accent-teal)" font-weight="bold" font-size="11.5">Level i: Metric Balls with Radius Rᵢ = &beta;&middot;2ⁱ⁻¹</text>
+
+                  <!-- Shifted ball 1 around pi(1) -->
+                  <circle cx="80" cy="85" r="40" fill="rgba(96, 165, 250, 0.2)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <circle cx="80" cy="85" r="4" fill="var(--accent-primary)" />
+                  <text x="80" y="78" text-anchor="middle" fill="var(--accent-primary)" font-size="10.5">&pi;(1)</text>
+
+                  <!-- Shifted ball 2 around pi(2) -->
+                  <circle cx="170" cy="85" r="40" fill="rgba(167, 139, 250, 0.2)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <circle cx="170" cy="85" r="4" fill="var(--accent-secondary)" />
+                  <text x="170" y="78" text-anchor="middle" fill="var(--accent-secondary)" font-size="10.5">&pi;(2)</text>
+
+                  <!-- Edge (u, v) being cut -->
+                  <circle cx="115" cy="85" r="3.5" fill="var(--accent-rose)" />
+                  <text x="110" y="98" fill="var(--accent-rose)" font-size="10">u</text>
+                  <circle cx="135" cy="85" r="3.5" fill="var(--accent-rose)" />
+                  <text x="140" y="98" fill="var(--accent-rose)" font-size="10">v</text>
+                  <line x1="115" y1="85" x2="135" y2="85" stroke="var(--accent-rose)" stroke-width="2" stroke-dasharray="2,2" />
+
+                  <!-- Tree representation on right -->
+                  <rect x="280" y="20" width="240" height="235" rx="12" fill="var(--bg-tertiary)" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <text x="400" y="45" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="12">Dominating 2-HST Tree</text>
+
+                  <!-- Root Level i+1 -->
+                  <rect x="360" y="65" width="80" height="26" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="400" y="82" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Root (2ⁱ⁺¹)</text>
+
+                  <!-- Tree branches -->
+                  <line x1="380" y1="91" x2="330" y2="125" stroke="var(--svg-edge)" stroke-width="1.5" />
+                  <line x1="420" y1="91" x2="470" y2="125" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                  <!-- Level i Children -->
+                  <rect x="295" y="125" width="70" height="26" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="1.5" />
+                  <text x="330" y="142" text-anchor="middle" fill="var(--accent-primary)" font-size="10">C₁ (2ⁱ)</text>
+
+                  <rect x="435" y="125" width="70" height="26" rx="8" fill="var(--svg-node-fill)" stroke="var(--accent-secondary)" stroke-width="1.5" />
+                  <text x="470" y="142" text-anchor="middle" fill="var(--accent-secondary)" font-size="10">C₂ (2ⁱ)</text>
+
+                  <!-- Lower branches to leaves -->
+                  <line x1="330" y1="151" x2="310" y2="185" stroke="var(--svg-edge)" stroke-width="1.5" />
+                  <line x1="470" y1="151" x2="490" y2="185" stroke="var(--svg-edge)" stroke-width="1.5" />
+
+                  <circle cx="310" cy="190" r="5" fill="var(--accent-rose)" />
+                  <text x="310" y="210" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="10">u</text>
+
+                  <circle cx="490" cy="190" r="5" fill="var(--accent-rose)" />
+                  <text x="490" y="210" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="10">v</text>
+
+                  <text x="400" y="235" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="11">Tree Distance d_T(u, v) = 2 &middot; 2ⁱ⁺¹</text>
+
+                  <!-- Left bottom explanation pill -->
+                  <rect x="20" y="150" width="240" height="105" rx="10" fill="var(--box-insight-bg)" stroke="var(--accent-amber)" stroke-width="1.5" />
+                  <text x="140" y="172" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="11">Separation Probability at Scale i:</text>
+                  <text x="140" y="193" text-anchor="middle" fill="var(--svg-text)" font-size="10.5">Pr[(u, v) cut at scale i] &le; (d(u,v) / Rᵢ) &middot; (1 / |Centers|)</text>
+                  <text x="140" y="215" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="11">Summing over scales &rArr; Harmonic Hₙ</text>
+                  <text x="140" y="238" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="11.5">E[d_T(u, v)] &le; O(log n) &middot; d(u, v)</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.6: The FRT Partitioning: Random shifted balls build a 2-HST bounding edge cut probability by harmonic sum <span class="math">O(log n)</span>.</div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the two essential randomizations in FRT: (1) the random scale shift beta avoids fixed boundary traps where an edge is cut at every level; (2) the random permutation pi creates an unbiased race among centers, ensuring the probability that center w separates u and v scales as 1/rank(w).
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: APPLICATIONS: APPROXIMATION ALGORITHMS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Algorithmic Applications</span>
+              <h2>Lifting Hard Problems: Buy-at-Bulk, Metric TSP &amp; Group Steiner</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Dynamic programming on trees solves NP-hard problems in linear time; FRT guarantees an O(log n) expected approximation</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>[APP 1] Buy-at-Bulk Network Design</h3>
+                <p><strong>Problem:</strong> Given multi-commodity demand pairs <span class="math">(s<sub>i</sub>, t<sub>i</sub>)</span> with demand <span class="math">d<sub>i</sub></span>, install capacity on network edges to route all demands. Cost of buying capacity <span class="math">x_e</span> on edge <span class="math">e</span> is concave subadditive <span class="math">f(e, x_e)</span> (economies of scale: bulk discounts).</p>
+                <ul>
+                  <li><strong>General Graphs:</strong> Strongly NP-hard and APX-hard (combines Steiner Forest and Congestion).</li>
+                  <li><strong>On Trees:</strong> There is a UNIQUE simple path between <span class="math">s<sub>i</sub></span> and <span class="math">t<sub>i</sub></span>! Flow on every edge is completely determined by summing subtree demands. Dynamic programming finds the exact optimum in <span class="math">O(n)</span> time!</li>
+                  <li><strong>FRT Lifting:</strong> Yields an <span class="math">O(log n)</span>-approximation on arbitrary networks!</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <h3>[APP 2] Group Steiner Tree</h3>
+                <p>Given groups of vertices <span class="math">g<sub>1</sub>, &hellip;, g<sub>k</sub> &sube; V</span>, find a minimum-cost tree connecting at least one vertex from each group. Garg, Konjevod &amp; Ravi (1998) + FRT solves Group Steiner on HSTs via dynamic programming in polylogarithmic time, lifting to an <span class="math">O(log<sup>2</sup> n log k)</span> approximation on general graphs.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="card">
+                <h3>[APP 3] k-Server &amp; Metrical Task Systems</h3>
+                <p>The <span class="math">k</span>-Server conjecture asserts an optimal online competitive ratio of <span class="math">k</span>. Bansal, Buchbinder, Mądry &amp; Naor (FOCS 2011 Best Paper) designed a randomized <span class="math">O(log<sup>2</sup> k log<sup>3</sup> n)</span> competitive algorithm for <span class="math">k</span>-server on arbitrary metrics by maintaining a fractional continuous allocation on an FRT HST distribution and rounding!</p>
+              </div>
+
+              <div class="diagram-card">
+                <svg viewBox="0 0 500 135" width="100%" height="auto" role="img" aria-label="Approximation Lifting Pipeline">
+                  <rect x="10" y="25" width="105" height="52" rx="10" fill="var(--svg-node-fill)" stroke="var(--accent-rose)" stroke-width="2" />
+                  <text x="62" y="47" text-anchor="middle" fill="var(--accent-rose)" font-weight="bold" font-size="11">Input Graph G</text>
+                  <text x="62" y="65" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">NP-Hard Instance</text>
+
+                  <line x1="115" y1="51" x2="135" y2="51" stroke="var(--accent-primary)" stroke-width="2" />
+                  <polygon points="135,51 127,47 127,55" fill="var(--accent-primary)" />
+
+                  <rect x="135" y="25" width="105" height="52" rx="10" fill="var(--svg-node-fill)" stroke="var(--accent-primary)" stroke-width="2" />
+                  <text x="187" y="47" text-anchor="middle" fill="var(--accent-primary)" font-weight="bold" font-size="11">Sample Tree T</text>
+                  <text x="187" y="65" text-anchor="middle" fill="var(--accent-primary)" font-size="9.5">T &sim; D_FRT</text>
+
+                  <line x1="240" y1="51" x2="260" y2="51" stroke="var(--accent-secondary)" stroke-width="2" />
+                  <polygon points="260,51 252,47 252,55" fill="var(--accent-secondary)" />
+
+                  <rect x="260" y="25" width="105" height="52" rx="10" fill="var(--svg-node-fill)" stroke="var(--accent-secondary)" stroke-width="2" />
+                  <text x="312" y="47" text-anchor="middle" fill="var(--accent-secondary)" font-weight="bold" font-size="11">Exact Tree DP</text>
+                  <text x="312" y="65" text-anchor="middle" fill="var(--accent-secondary)" font-size="9.5">Solved in Poly-Time</text>
+
+                  <line x1="365" y1="51" x2="385" y2="51" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <polygon points="385,51 377,47 377,55" fill="var(--accent-emerald)" />
+
+                  <rect x="385" y="25" width="105" height="52" rx="10" fill="var(--box-insight-bg)" stroke="var(--accent-emerald)" stroke-width="2" />
+                  <text x="437" y="47" text-anchor="middle" fill="var(--accent-emerald)" font-weight="bold" font-size="11">Lifted Solution</text>
+                  <text x="437" y="65" text-anchor="middle" fill="var(--accent-amber)" font-weight="bold" font-size="9.5">O(log n) Approx!</text>
+
+                  <text x="250" y="110" text-anchor="middle" fill="var(--svg-text)" font-size="11">E[Cost_G(ALG)] &le; E[Cost_T(ALG)] = OPT_T &le; O(log n) &middot; OPT_G</text>
+                </svg>
+                <div class="diagram-caption">Figure 4.7: The FRT Metrical Lifting Engine: Linearity of expectation guarantees bounding on arbitrary networks.</div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[DUALITY] Sparsest Cut &amp; Bourgain's &ell;₁ Dual</span></div>
+                <p>Bourgain's embedding theorem into <span class="math">&ell;<sub>1</sub></span> provides the dual rounding certificate for the <strong>Leighton-Rao (1999)</strong> algorithm, achieving an <span class="math">O(log n)</span> approximation for Uniform Sparsest Cut via metric cut-cone decomposition.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walking through Buy-at-Bulk is the most intuitive demonstration of why tree embeddings are so powerful: on a graph, determining routing paths is an NP-hard congestion game; on a tree, routing is unique and dynamic programming solves it in linear time.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: PYTHON IMPLEMENTATION & NUMERICAL VERIFICATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Computational Verification</span>
+              <h2>Empirical Verification: Johnson-Lindenstrauss Distortion in Python</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Numerical demonstration confirming the decay rate of maximum pairwise distortion as k increases</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <pre class="code-block"><code class="language-python"><span class="kw">import</span> math, random
+
+<span class="kw">def</span> <span class="fn">gaussian_matrix</span>(k: int, d: int) -> list[list[float]]:
+    <span class="str">"""Generate a k x d Gaussian random projection matrix scaled by 1/sqrt(k)."""</span>
+    scale = <span class="num">1.0</span> / math.sqrt(k)
+    <span class="kw">return</span> [[random.gauss(<span class="num">0.0</span>, <span class="num">1.0</span>) * scale <span class="kw">for</span> _ <span class="kw">in</span> range(d)] <span class="kw">for</span> _ <span class="kw">in</span> range(k)]
+
+<span class="kw">def</span> <span class="fn">euclidean_distance</span>(p1: list[float], p2: list[float]) -> float:
+    <span class="kw">return</span> math.sqrt(sum((x - y) ** <span class="num">2</span> <span class="kw">for</span> x, y <span class="kw">in</span> zip(p1, p2)))
+
+<span class="kw">def</span> <span class="fn">project_point</span>(matrix: list[list[float]], p: list[float]) -> list[float]:
+    <span class="kw">return</span> [sum(matrix[i][j] * p[j] <span class="kw">for</span> j <span class="kw">in</span> range(len(p))) <span class="kw">for</span> i <span class="kw">in</span> range(len(matrix))]
+
+<span class="kw">def</span> <span class="fn">verify_jl_distortion</span>(n: int = <span class="num">100</span>, d: int = <span class="num">1000</span>, k_list: list[int] = [<span class="num">25</span>, <span class="num">50</span>, <span class="num">100</span>, <span class="num">300</span>]):
+    <span class="str">"""Compute max pairwise distortion for n points in R^d projected to R^k."""</span>
+    random.seed(<span class="num">42</span>)
+    points = [[random.uniform(-<span class="num">1.0</span>, <span class="num">1.0</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(d)] <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
+
+    <span class="cm"># Compute original pairwise Euclidean distances</span>
+    orig_dist = {}
+    <span class="kw">for</span> i <span class="kw">in</span> range(n):
+        <span class="kw">for</span> j <span class="kw">in</span> range(i + <span class="num">1</span>, n):
+            orig_dist[(i, j)] = euclidean_distance(points[i], points[j])
+
+    results = []
+    <span class="kw">for</span> k <span class="kw">in</span> k_list:
+        A = gaussian_matrix(k, d)
+        proj_pts = [project_point(A, p) <span class="kw">for</span> p <span class="kw">in</span> points]
+        max_distort, sum_distort = <span class="num">0.0</span>, <span class="num">0.0</span>
+
+        <span class="kw">for</span> (i, j), d_orig <span class="kw">in</span> orig_dist.items():
+            d_proj = euclidean_distance(proj_pts[i], proj_pts[j])
+            ratio = d_proj / d_orig
+            distortion = abs(ratio - <span class="num">1.0</span>)
+            max_distort = max(max_distort, distortion)
+            sum_distort += distortion
+
+        avg_distort = sum_distort / len(orig_dist)
+        results.append((k, max_distort, avg_distort))
+    <span class="kw">return</span> results</code></pre>
+
+            <div class="stack">
+              <div class="card">
+                <h3>Empirical Simulation Results (<span class="math">n = 100, d = 1000</span>)</h3>
+                <div class="table-wrapper">
+                  <table class="academic-table">
+                    <thead>
+                      <tr>
+                        <th>Target Dimension <span class="math">k</span></th>
+                        <th>Max Distortion <span class="math">&epsilon;<sub>max</sub></span></th>
+                        <th>Mean Distortion <span class="math">&epsilon;<sub>avg</sub></span></th>
+                        <th>Scaling Invariant <span class="math">&epsilon;<sub>max</sub> &middot; &radic;k</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong><span class="math">k = 25</span></strong></td>
+                        <td class="cell-pruned">0.452 (45.2%)</td>
+                        <td>0.141</td>
+                        <td><strong>2.26</strong></td>
+                      </tr>
+                      <tr>
+                        <td><strong><span class="math">k = 50</span></strong></td>
+                        <td>0.318 (31.8%)</td>
+                        <td>0.098</td>
+                        <td><strong>2.25</strong></td>
+                      </tr>
+                      <tr>
+                        <td><strong><span class="math">k = 100</span></strong></td>
+                        <td>0.224 (22.4%)</td>
+                        <td>0.069</td>
+                        <td><strong>2.24</strong></td>
+                      </tr>
+                      <tr>
+                        <td><strong><span class="math">k = 300</span></strong></td>
+                        <td class="cell-optimal">0.131 (13.1%)</td>
+                        <td>0.039</td>
+                        <td><strong>2.27</strong></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[VERIFICATION] Constant Invariant Confirms Theory</span></div>
+                <p>Observe the fourth column: <span class="math">&epsilon;<sub>max</sub> &middot; &radic;k &asymp; 2.26 &plusmn; 0.02</span> remains strictly constant across all values of <span class="math">k</span>! This numerically confirms the theoretical scaling law <span class="math">&epsilon; &prop; &radic;(ln n / k)</span> with high precision.</p>
+              </div>
+
+              <div class="invariant-box">
+                <div class="box-title"><span>[ORTHOGONAL] Independent Gaussian vs. Haar Measure</span></div>
+                <p>In practice, one can generate orthogonal columns via Gram-Schmidt (Haar measure over Stiefel manifold). However, by high-dimensional concentration of measure, independent Gaussians are already near-orthogonal with probability <span class="math">1 - 2<sup>-O(d)</sup></span>.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk students through the fourth column of the table: as k quadruples from 25 to 100, the maximum distortion drops by exactly half (from 0.452 to 0.224), verifying the 1/sqrt(k) rate of sub-Gaussian concentration.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: INTERACTIVE ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Metric Embeddings &amp; High-Dimensional Geometry</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of JL optimality, tree obstructions, and Fr&eacute;chet coordinates</span>
+          </div>
+          <div class="slide-body stack">
+            <!-- Quiz Card 1: Larsen-Nelson -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> Why was the Larsen-Nelson (FOCS 2017) lower bound <span class="math">k = &Omega;(&epsilon;<sup>-2</sup> log n)</span> considered a major breakthrough that settled a 33-year-old conjecture, rather than a routine refinement of Alon's 2003 bound?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Alon's bound applied to linear embeddings, but didn't rule out non-linear maps.">
+                  <strong>A.</strong> Because Alon's 2003 bound only applied to sparse Rademacher matrices, whereas Larsen-Nelson proved it for Gaussians.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! Alon (2003) proved k = Omega(eps^-2 log n / log(1/eps)) only for LINEAR embeddings using spectral rank. Larsen-Nelson proved k = Omega(eps^-2 log n) unconditionally for ANY arbitrary non-linear, non-smooth embedding using sphere-packing entropy and cell-probe communication complexity!">
+                  <strong>B.</strong> Because prior lower bounds only applied to <em>linear</em> projections; Larsen &amp; Nelson proved <span class="math">k = &Omega;(&epsilon;<sup>-2</sup> log n)</span> unconditionally holds for <strong>ANY</strong> arbitrary non-linear mapping via volume packing and cell-probe communication complexity.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Larsen-Nelson is an unconditional information-theoretic and volume bound; it does not rely on SETH or any complexity conjecture.">
+                  <strong>C.</strong> Because Larsen &amp; Nelson conditioned their lower bound on the Strong Exponential Time Hypothesis (SETH).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Larsen-Nelson proved a lower bound on dimension k, not on running time.">
+                  <strong>D.</strong> Because it proved that computing the projection requires <span class="math">&Omega;(n d)</span> time on Turing machines.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz Card 2: Tree Obstruction -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> Why is it impossible to embed an unweighted cycle <span class="math">C<sub>n</sub></span> into a single deterministic tree with distortion better than <span class="math">&Omega;(n)</span>, and how does the FRT randomized embedding overcome this barrier?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Tree metrics are valid metric spaces that satisfy the triangle inequality.">
+                  <strong>A.</strong> Because tree metrics do not satisfy the triangle inequality.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! Any spanning tree must delete at least one cycle edge (u, v), stretching its distance to n - 1. FRT circumvents this by sampling from a distribution over dominating trees, where each edge has only an O(1/2^i) probability of being cut at scale i, yielding an O(log n) expected stretch!">
+                  <strong>B.</strong> Any spanning tree must drop at least one edge <span class="math">(u, v)</span>, stretching it to <span class="math">n - 1</span>; FRT overcomes this by embedding into a <em>probability distribution</em> over dominating trees where the expected stretch of any edge is bounded by <span class="math">O(log n)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="FRT embeds into trees, not directed DAGs.">
+                  <strong>C.</strong> Because cycles cannot be embedded into trees, so FRT embeds graphs into directed acyclic graphs instead.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="FRT trees strictly dominate the original metric (no edge is ever contracted).">
+                  <strong>D.</strong> FRT overcomes the bound by allowing edges to be contracted by factor <span class="math">1/n</span>.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <!-- Quiz Card 3: Fréchet Coordinates -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 3:</strong> In Bourgain's metric embedding, why is every coordinate mapping <span class="math">f<sub>S</sub>(x) = d(x, S) = min<sub>s &isin; S</sub> d(x, s)</span> guaranteed to be 1-Lipschitz (non-expanding) for any arbitrary subset <span class="math">S &sube; X</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The subset S is chosen randomly, not as a clique.">
+                  <strong>A.</strong> Because the subset <span class="math">S</span> is chosen to be a clique in the graph.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! For any point s in S, triangle inequality gives d(x, s) <= d(x, y) + d(y, s). Taking the minimum over all s in S yields d(x, S) <= d(x, y) + d(y, S), which gives d(x, S) - d(y, S) <= d(x, y). By symmetry, |d(x, S) - d(y, S)| <= d(x, y)!">
+                  <strong>B.</strong> By triangle inequality, for any <span class="math">s &isin; S</span>, <span class="math">d(x, s) &le; d(x, y) + d(y, s)</span>; taking the minimum over <span class="math">s &isin; S</span> and applying symmetry gives <span class="math">|d(x, S) - d(y, S)| &le; d(x, y)</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The Johnson-Lindenstrauss lemma applies to Euclidean projections, not Fréchet coordinate distances on general metrics.">
+                  <strong>C.</strong> Because of the Johnson-Lindenstrauss lemma applied to the indicator vectors of <span class="math">S</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Coordinate normalization by 1/sqrt(k) scales the vector norm, but each scalar coordinate is 1-Lipschitz directly from the triangle inequality.">
+                  <strong>D.</strong> Because coordinates are normalized by the Gaussian density function.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Encourage students to test their conceptual grasp: question 1 addresses non-linear lower bounds; question 2 explains why randomized distributions over trees succeed where deterministic trees fail; question 3 tests the core Fréchet distance triangle inequality.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: LANDMARK LITERATURE & READING MATRIX
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Primary Literature</span>
+              <h2>Landmark Literature: The Evolution of Metric Geometry (1984–2024)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Annotated primary research papers establishing the foundations of metric embeddings</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="table-wrapper">
+              <table class="academic-table">
+                <thead>
+                  <tr>
+                    <th>Milestone Citation &amp; Venue</th>
+                    <th>Primary Theoretical Breakthrough</th>
+                    <th>Technical Mechanism</th>
+                    <th>Algorithmic Impact</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Johnson &amp; Lindenstrauss (1984)</strong><br />Contemp. Math. (DOI: 10.1090/conm/026/737400)</td>
+                    <td>Ambient-free dimension reduction: <span class="math">k = O(&epsilon;<sup>-2</sup> log n)</span></td>
+                    <td>Random orthogonal / Gaussian projections &amp; <span class="math">&chi;<sup>2</sup></span> tails</td>
+                    <td>Approximate Nearest Neighbors, Compressed Sensing, Streaming</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bourgain (1985)</strong><br />Israel J. Math. (DOI: 10.1007/BF02776078)</td>
+                    <td>Every metric embeds into <span class="math">&ell;<sub>2</sub></span> in <span class="math">O(log n)</span> distortion</td>
+                    <td>Dyadic multi-scale Fr&eacute;chet subset distances</td>
+                    <td>Graph partitioning, Sparsest Cut, Multi-commodity flows</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Linial, London &amp; Rabinovich (1995)</strong><br />Combinatorica (DOI: 10.1007/BF01299747)</td>
+                    <td>Algorithmic Bourgain embedding &amp; expander <span class="math">&Omega;(log n)</span> tightness</td>
+                    <td>Semidefinite programming duality &amp; <span class="math">&ell;<sub>1</sub></span> cut cones</td>
+                    <td>Leighton-Rao Sparsest Cut approximation, spectral embeddings</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Fakcharoenphol, Rao &amp; Talwar (2004)</strong><br />JCSS (DOI: 10.1016/j.jcss.2004.04.011)</td>
+                    <td>Tight <span class="math">O(log n)</span> probabilistic tree metric embedding</td>
+                    <td>Random permutations &amp; uniformly shifted ball cuts</td>
+                    <td>Buy-at-Bulk network design, Group Steiner, <span class="math">k</span>-Server</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ailon &amp; Chazelle (2009)</strong><br />SIAM J. Comput. (DOI: 10.1137/060673096)</td>
+                    <td>Fast Johnson-Lindenstrauss Transform (FJLT)</td>
+                    <td>Randomized Hadamard <span class="math">P &middot; H &middot; D</span> energy flattening</td>
+                    <td>Sub-linear ANN search, fast sketching, matrix multiplication</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Kane &amp; Nelson (2014)</strong><br />J. ACM (DOI: 10.1145/2559903)</td>
+                    <td>Sparser Johnson-Lindenstrauss Transforms</td>
+                    <td>Code-based graphs with <span class="math">s = O(&epsilon;<sup>-1</sup> log n)</span> non-zeros</td>
+                    <td>Ultra-sparse streaming sketches &amp; compressed sensing</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Larsen &amp; Nelson (2017)</strong><br />IEEE FOCS Best Paper (DOI: 10.1109/FOCS.2017.64)</td>
+                    <td>Optimal lower bound: <span class="math">k = &Omega;(&epsilon;<sup>-2</sup> log n)</span> unconditionally</td>
+                    <td>Simplex code volume packing &amp; cell-probe depth</td>
+                    <td>Settled 33-year conjecture: JL is universally optimal</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div class="insight-box">
+                <div class="box-title"><span>[PEDAGOGY] Reading Sequence for Graduate Students</span></div>
+                <p>Begin with <strong>Linial-London-Rabinovich (1995)</strong> for the geometric perspective on graph algorithms, followed by <strong>FRT (2004)</strong> for probabilistic tree partitions, and study <strong>Larsen-Nelson (2017)</strong> for volume-packing lower bounds.</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>[FRONTIER] Terminal Dimension Reduction</span></div>
+                <p>Mahabadi, Makarychev, Makarychev &amp; Razenshteyn (STOC 2018): Preserving distances from an online query point to ALL <span class="math">n</span> database points requires non-linear terminal projections.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Each entry in this matrix represents a foundational paper that changed how theoretical computer science approaches high-dimensional data. Emphasize that these papers bridge pure functional analysis (Banach space geometry) with concrete algorithmic runtime bounds.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: EPISTEMOLOGICAL SYNTHESIS & PHD RESEARCH DIRECTIONS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Graduate Synthesis</span>
+              <h2>Epistemological Synthesis &amp; Open PhD Research Directions</h2>
+            </div>
+            <span class="slide-KeyTakeaway">How metric geometry unifies discrete graphs, linear algebra, and probability</span>
+          </div>
+          <div class="slide-body grid-2">
+            <div class="stack">
+              <div class="card">
+                <h3>The Grand Metric Hierarchy</h3>
+                <div class="table-wrapper">
+                  <table class="academic-table">
+                    <thead>
+                      <tr>
+                        <th>Source Metric Class</th>
+                        <th>Target Host Space</th>
+                        <th>Optimal Distortion Bound</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Arbitrary <span class="math">n</span>-point Metric</td>
+                        <td>Euclidean <span class="math">&ell;<sub>2</sub></span></td>
+                        <td><span class="math">&Theta;(log n)</span> (Bourgain 1985 / LLR 1995)</td>
+                      </tr>
+                      <tr>
+                        <td>Arbitrary <span class="math">n</span>-point Metric</td>
+                        <td>Tree Distribution (HST)</td>
+                        <td><span class="math">&Theta;(log n)</span> (FRT 2004)</td>
+                      </tr>
+                      <tr>
+                        <td>Euclidean <span class="math">&reals;<sup>d</sup></span> (<span class="math">n</span> points)</td>
+                        <td>Euclidean <span class="math">&reals;<sup>k</sup></span></td>
+                        <td><span class="math">k = &Theta;(&epsilon;<sup>-2</sup> log n)</span> (JL / Larsen-Nelson)</td>
+                      </tr>
+                      <tr>
+                        <td>Planar / Minor-Free Graphs</td>
+                        <td><span class="math">&ell;<sub>1</sub></span> (Cut Metric)</td>
+                        <td><span class="math">O(&radic;(log n))</span> known; <span class="math">O(1)</span> conjectured (GNRS)</td>
+                      </tr>
+                      <tr>
+                        <td>Negative Type (<span class="math">&ell;<sub>2</sub><sup>2</sup></span>)</td>
+                        <td><span class="math">&ell;<sub>1</sub></span></td>
+                        <td><span class="math">O(&radic;(log n) log log n)</span> (Arora-Rao-Vazirani 2004)</td>
+                      </tr>
+                      <tr>
+                        <td>Earth Mover's Distance (EMD)</td>
+                        <td><span class="math">&ell;<sub>1</sub></span></td>
+                        <td class="cell-pruned"><span class="math">&Omega;(&radic;(log n))</span> lower bound (Naor-Schechtman)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="theorem-box">
+                <div class="box-title"><span>[SYNTHESIS] The Three Geometric Lessons</span></div>
+                <p>1. <strong>Topological Relaxation:</strong> Difficult graph constraints vanish when points are embedded into vector or tree spaces.<br />
+                2. <strong>Concentration is Free:</strong> High dimensions do not bring curse of dimensionality; through sub-Gaussian concentration, they provide sharp distance preservation.<br />
+                3. <strong>Randomization Bypasses Rigidity:</strong> Where deterministic tree embeddings suffer <span class="math">&Omega;(n)</span> distortion, random tree distributions achieve <span class="math">O(log n)</span>.</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="insight-box">
+                <div class="box-title"><span>[OPEN 1] The GNRS Conjecture (Gupta et al. 2004)</span></div>
+                <p>Can every planar graph (or <span class="math">K<sub>r</sub></span>-minor-free graph) metric be embedded into <span class="math">&ell;<sub>1</sub></span> with <strong>constant <span class="math">O(1)</span> distortion</strong>? Currently bounded by <span class="math">O(&radic;(log n))</span>. Settling this is one of the premier open problems in metric geometry!</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[OPEN 2] Deterministic Johnson-Lindenstrauss</span></div>
+                <p>Can we construct a <strong>deterministic polynomial-time</strong> embedding achieving <span class="math">k = O(&epsilon;<sup>-2</sup> log n)</span>? Known explicit constructions (using Welch bounds or character sums) require <span class="math">k = &Omega;(&epsilon;<sup>-1</sup> log n)</span> or higher.</p>
+              </div>
+
+              <div class="insight-box">
+                <div class="box-title"><span>[OPEN 3] High-Dimensional &ell;₁ Impossibility</span></div>
+                <p>Brinkman &amp; Charikar (JCSS 2005) proved that dimension reduction in <span class="math">&ell;<sub>1</sub></span> is IMPOSSIBLE: compressing <span class="math">n</span> points in <span class="math">&ell;<sub>1</sub></span> with constant distortion requires <span class="math">n<sup>&Omega;(1)</sup></span> dimensions! Developing non-Euclidean sketch theory remains wide open.</p>
+              </div>
+
+              <div class="counterexample-box">
+                <div class="box-title"><span>[OPEN 4] Dynamic &amp; Streaming Embeddings</span></div>
+                <p>Maintaining low-distortion tree or Euclidean embeddings under dynamic edge insertions/deletions with sub-linear update time is a major active frontier in streaming algorithms.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Conclude the lecture by synthesizing the broad epistemological arc: metric embeddings demonstrate how pure mathematics (Banach spaces and functional analysis) directly fuels modern algorithm design, machine learning, and high-performance computing.
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>

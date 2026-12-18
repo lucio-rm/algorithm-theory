@@ -1,0 +1,2552 @@
+#!/usr/bin/env python3
+"""
+build_yggdrasil_2.py
+Constructs the full index.html with Yggdrasil 2.0 Multi-Scale Architecture.
+Intact legacy Roadmap (View B) and Timeline (View A) templates are imported
+directly from scripts/legacy_templates.py, completely eliminating circular self-scraping.
+"""
+
+import ast
+import json
+import pathlib
+import sys
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+from legacy_templates import LEGACY_CSS, LEGACY_HTML, LEGACY_JS
+from view_a_universe import VIEW_A_CSS, VIEW_A_HTML, VIEW_A_JS
+from view_b_templates import VIEW_B_CSS, VIEW_B_HTML, VIEW_B_JS
+from verify_all_exercises import BLOCK_RE
+
+# 1. Load canonical data
+sp_path = ROOT / "data" / "study-path.json"
+tl_path = ROOT / "data" / "timeline.json"
+
+study_path_raw = sp_path.read_text(encoding="utf-8")
+timeline_raw = tl_path.read_text(encoding="utf-8")
+
+sp_data = json.loads(study_path_raw)
+tl_data = json.loads(timeline_raw)
+
+print("Loaded canonical study-path.json and timeline.json.")
+
+# Verified 137 Typed Relationships across 8 types loaded directly from canonical data
+RELATIONSHIPS = sp_data.get("relationships", [])
+
+# Dynamic 25+ Disciplines derived from study-path.json
+BRANCH_STYLE_METADATA = {
+    "03-econ": {"color": "#f59e0b", "icon": "[ECON]", "rootPillar": "01-lp"},
+    "03-agt": {"color": "#10b981", "icon": "[AGT]", "rootPillar": "01-lp"},
+    "03-distrib": {"color": "#38bdf8", "icon": "[DIST]", "rootPillar": "01-flows"},
+    "03-quantum": {"color": "#c084fc", "icon": "[QNTM]", "rootPillar": "01-dyc"},
+    "03-opt": {"color": "#ec4899", "icon": "[OPT]", "rootPillar": "01-lp"},
+    "03-verif": {"color": "#06b6d4", "icon": "[VERIF]", "rootPillar": "01-bt"},
+    "03-algebra": {"color": "#84cc16", "icon": "[ALG]", "rootPillar": "01-dyc"},
+    "03-info": {"color": "#eab308", "icon": "[INFO]", "rootPillar": "01-rand"},
+    "03-geom": {"color": "#14b8a6", "icon": "[GEOM]", "rootPillar": "01-dyc"},
+    "03-log": {"color": "#6366f1", "icon": "[LOG]", "rootPillar": "01-np"},
+    "03-phys": {"color": "#f43f5e", "icon": "[PHYS]", "rootPillar": "01-rand"},
+    "03-evolutionary": {"color": "#8b5cf6", "icon": "[EVO]", "rootPillar": "01-greedy"},
+    "03-cogsci": {"color": "#0ea5e9", "icon": "[COG]", "rootPillar": "01-dp"},
+    "03-computability": {"color": "#d946ef", "icon": "[COMP]", "rootPillar": "01-np"},
+    "03-rnla": {"color": "#0284c7", "icon": "[RNLA]", "rootPillar": "01-rand"},
+    "03-dbtheory": {"color": "#d97706", "icon": "[DB]", "rootPillar": "01-dyc"},
+    "03-robotics": {"color": "#059669", "icon": "[ROBO]", "rootPillar": "01-bt"},
+    "03-compbio": {"color": "#db2777", "icon": "[BIO]", "rootPillar": "01-dp"},
+    "03-or": {"color": "#7c3aed", "icon": "[OR]", "rootPillar": "01-lp"},
+    "03-compilers": {"color": "#fb7185", "icon": "[CC]", "rootPillar": "01-lp"},
+    "03-ir": {"color": "#22d3ee", "icon": "[IR]", "rootPillar": "02-embeddings"},
+    "03-networks": {"color": "#34d399", "icon": "[NET]", "rootPillar": "01-flows"},
+    "03-scicomp": {"color": "#a78bfa", "icon": "[PDE]", "rootPillar": "03-rnla"},
+    "03-parallel": {"color": "#fbbf24", "icon": "[PAR]", "rootPillar": "00-sorting"},
+    "03-strings": {"color": "#60a5fa", "icon": "[STR]", "rootPillar": "02-fine-grained"},
+    "03-algcomp": {"color": "#c084fc", "icon": "[ALGC]", "rootPillar": "01-dyc"},
+    "03-distgraph": {"color": "#38bdf8", "icon": "[DGRP]", "rootPillar": "01-flows"},
+}
+
+DISCIPLINES = []
+for n in sp_data.get("nodes", []):
+    if n.get("stage") == "03-beyond-tda" and n.get("subBranches"):
+        meta = BRANCH_STYLE_METADATA.get(n["id"], {
+            "color": "#6366f1",
+            "icon": "[EXP]",
+            "rootPillar": n.get("prerequisites", ["00-math"])[0]
+        })
+        DISCIPLINES.append({
+            "id": n["id"],
+            "code": n["code"],
+            "name": n["title"],
+            "color": meta["color"],
+            "icon": meta["icon"],
+            "rootPillar": meta["rootPillar"],
+            "monographPath": n.get("resources", {}).get("readme", ""),
+            "pythonPath": n.get("resources", {}).get("python", ""),
+            "slidesPath": n.get("resources", {}).get("slides", ""),
+            "description": n.get("whyLearnFirst", ""),
+            "subBranches": n.get("subBranches", [])
+        })
+
+assert len(DISCIPLINES) == 27, f"Expected 27 disciplines, got {len(DISCIPLINES)}"
+assert sum(len(d["subBranches"]) for d in DISCIPLINES) == 82, "Expected 82 sub-branches"
+print(f"Loaded {len(DISCIPLINES)} disciplines and {sum(len(d['subBranches']) for d in DISCIPLINES)} sub-branches dynamically from data/study-path.json.")
+
+def compute_dynamic_metrics(sp_data):
+    total_nodes = len(sp_data.get("nodes", []))
+
+    total_solutions = sum(
+        len(BLOCK_RE.findall(f.read_text(encoding="utf-8")))
+        for f in ROOT.glob("**/solutions.md")
+    )
+
+    stage3_roots = [n for n in sp_data.get("nodes", []) if n.get("stage") == "03-beyond-tda" and n.get("subBranches")]
+    total_branches = len(stage3_roots)
+    total_sub_branches = sum(len(n.get("subBranches", [])) for n in stage3_roots)
+
+    slide_files = [p for p in (ROOT / "slides").rglob("*.html") if "shared" not in p.parts and p.name != "index.html"]
+    total_slides = len(slide_files)
+
+    rels = sp_data.get("relationships", [])
+    total_rels = len(rels)
+    rel_types = len(set(r.get("type") for r in rels))
+
+    def count_tests(d):
+        cnt = 0
+        for py_file in (ROOT / d).rglob("*.py"):
+            try:
+                tree = ast.parse(py_file.read_text(encoding="utf-8"))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+                        cnt += 1
+            except Exception:
+                pass
+        return cnt
+
+    tests_core = count_tests("tests")
+    tests_proj = count_tests("workspace/projects")
+    total_tests = tests_core + tests_proj
+
+    return {
+        "total_nodes": total_nodes,
+        "total_solutions": total_solutions,
+        "total_branches": total_branches,
+        "total_sub_branches": total_sub_branches,
+        "total_slides": total_slides,
+        "total_rels": total_rels,
+        "rel_types": rel_types,
+        "tests_core": tests_core,
+        "tests_proj": tests_proj,
+        "total_tests": total_tests
+    }
+
+# Classification helper
+def get_classification(node_id):
+    node = next((x for x in sp_data["nodes"] if x["id"] == node_id), None)
+    if node and node.get("knowledgeClassification"):
+        return node["knowledgeClassification"]
+    if node_id.startswith("00-") or node_id in ("03-computability", "03-info"):
+        return "Mathematical Foundation"
+    elif node_id.startswith("01-") or node_id.startswith("02-") or node_id in ("03-geom", "03-opt", "03-algebra", "03-or", "03-dbtheory"):
+        return "Central Algorithmic Discipline"
+    elif node_id in ("03-econ", "03-cogsci", "03-robotics", "03-bio", "03-compbio"):
+        return "Application Domain"
+    else:
+        return "Algorithmic Intensive Neighbor"
+
+for n in sp_data["nodes"]:
+    if "knowledgeClassification" not in n:
+        n["knowledgeClassification"] = get_classification(n["id"])
+
+print("Ready to generate HTML.")
+
+HTML_TEMPLATE_START = r"""<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>theory-of-algorithms — Yggdrasil Fullscreen Universe &amp; Master Study Journey</title>
+  <style>
+"""
+
+HTML_TEMPLATE_MID = r"""  </style>
+</head>
+<body class="view-is-overview">
+
+  <!-- Compact Global Header Bar (54px) -->
+  <header class="top-header">
+    <div class="brand-block">
+      <div class="brand-logo">TDA</div>
+      <div class="brand-title">
+        <h1>theory-of-algorithms</h1>
+        <p><!-- METRICS_BADGE_PLACEHOLDER --></p>
+      </div>
+    </div>
+
+    <div class="view-switcher" role="tablist" aria-label="Primary Dashboard Experiences">
+      <button id="tab-overview" class="view-btn active" onclick="switchMainView('overview')" role="tab" aria-selected="true">
+        <span>&#9672; View A: Yggdrasil Universe</span>
+      </button>
+      <button id="tab-roadmap" class="view-btn" onclick="switchMainView('roadmap')" role="tab" aria-selected="false">
+        <span>&sect; View B: Master Study Journey</span>
+      </button>
+      <button id="tab-explorer" class="view-btn" onclick="switchMainView('explorer')" role="tab" aria-selected="false">
+        <span>&#9738; Branch Explorer</span>
+      </button>
+      <button id="tab-connections" class="view-btn" onclick="switchMainView('connections')" role="tab" aria-selected="false">
+        <span>&#9741; 8 Relationships</span>
+      </button>
+      <button id="tab-timeline" class="view-btn" onclick="switchMainView('timeline')" role="tab" aria-selected="false">
+        <span>&para; Timeline</span>
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <div class="search-wrap">
+        <input type="text" id="global-search-input" class="search-input" placeholder="Search 153 topics, theorems, IDs..." oninput="handleGlobalSearch(this.value)" autocomplete="off" />
+        <div id="search-results-dropdown" class="search-results-dropdown" style="display:none;"></div>
+      </div>
+      <a class="nav-pill" href="workspace/README.md">[WORK]</a>
+      <a class="nav-pill" href="slides/README.md">[SLIDES]</a>
+      <a class="nav-pill" href="docs/bibliography.md">[BIB]</a>
+      <button class="nav-pill" id="theme-toggle-btn" onclick="toggleTheme()" title="Switch Dark / Light Mode">&#9681; Theme</button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="dashboard-container">
+
+<!-- VIEW_A_HTML_PLACEHOLDER -->
+
+    <!-- ==================== VIEW 2: BRANCH EXPLORER ==================== -->
+    <section id="view-explorer" class="view-section" aria-label="View 2: Branch Explorer">
+      <div class="explorer-toolbar">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+          <div>
+            <h2 style="font-size:1.25rem;font-weight:700;color:var(--text-primary);">☊ View 2: Disciplinary Branch Explorer (Subtree Drill-Down)</h2>
+            <p style="font-size:0.82rem;color:var(--text-muted);">
+              Collision-free hierarchical Buchheim-Jünger-Leipert layout computed dynamically for each selected discipline subtree (clearance &ge; 48px).
+            </p>
+          </div>
+          <div style="display:flex;gap:0.4rem;">
+            <button class="nav-pill" onclick="navigateSiblingBranch(-1)">&larr; Prev Branch</button>
+            <button class="nav-pill" onclick="navigateSiblingBranch(1)">Next Branch &rarr;</button>
+          </div>
+        </div>
+
+        <div class="branch-pills-row" id="explorer-branch-pills">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="active-branch-banner" id="active-branch-banner">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="explorer-canvas-wrap" id="explorer-canvas-wrap">
+        <!-- Floating HUD -->
+        <div class="canvas-hud">
+          <button class="hud-btn" onclick="zoomExplorer(0.8)" title="Zoom In">[+] In</button>
+          <button class="hud-btn" onclick="zoomExplorer(1.25)" title="Zoom Out">[−] Out</button>
+          <button class="hud-btn" onclick="resetExplorerZoom()" title="Reset Zoom">[1:1] Reset</button>
+          <button class="hud-btn" onclick="fitExplorerView()" title="Fit to Viewport">[Fit View]</button>
+          <button class="hud-btn" onclick="toggleExplorerFullscreen()" title="Toggle Fullscreen">[⛶ Fullscreen]</button>
+          <button class="hud-btn" onclick="openTopicInspector(selectedNodeId)" style="color:var(--accent-primary);border-color:var(--accent-primary);">[▤ Dossier]</button>
+        </div>
+
+        <!-- Floating Minimap -->
+        <div class="canvas-minimap" id="explorer-minimap" title="Minimap Overview (Click to Pan)">
+          <svg id="minimap-svg" class="minimap-svg" viewBox="0 0 1600 700"></svg>
+          <div class="minimap-viewport-box" id="minimap-viewport-box"></div>
+        </div>
+
+        <svg id="explorer-svg" class="explorer-svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <filter id="exp-glow-gold" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="6" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="exp-glow-branch" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g id="explorer-grid"></g>
+          <g id="explorer-conduits"></g>
+          <g id="explorer-nodes"></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: KNOWLEDGE CONNECTIONS ==================== -->
+    <section id="view-connections" class="view-section" aria-label="View 3: Knowledge Connections">
+      <div class="connections-toolbar">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+          <div>
+            <h2 style="font-size:1.25rem;font-weight:700;color:var(--text-primary);">☍ View 3: Knowledge Connections &amp; Typed Relationships</h2>
+            <p style="font-size:0.82rem;color:var(--text-muted);">
+              Interactive graph rendering of the 8 authenticated theoretical relationships across computer science. Toggle relation filters or click any edge to inspect its formal mathematical rationale.
+            </p>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <button class="nav-pill" onclick="toggleAllRelationships(true)">Enable All (8)</button>
+            <button class="nav-pill" onclick="toggleAllRelationships(false)">Clear All</button>
+          </div>
+        </div>
+
+        <div class="rel-filters-row" id="rel-filter-buttons">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="connections-workspace">
+        <div class="connections-canvas-wrap">
+          <svg id="connections-svg" class="connections-svg" viewBox="0 0 2800 2000" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <!-- Arrow markers for each relationship type -->
+              <marker id="arrow-SPECIALIZES_IN" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <polygon points="0 1.5, 7 4.5, 0 7.5" fill="#c084fc" />
+              </marker>
+              <marker id="arrow-PREREQUISITE_OF" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <polygon points="0 1.5, 7 4.5, 0 7.5" fill="#f59e0b" />
+              </marker>
+              <marker id="arrow-HISTORICALLY_DERIVED_FROM" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <polygon points="0 1.5, 7 4.5, 0 7.5" fill="#f97316" />
+              </marker>
+              <marker id="arrow-SHARES_MATHEMATICS_WITH" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <polygon points="0 1.5, 7 4.5, 0 7.5" fill="#06b6d4" />
+              </marker>
+              <marker id="arrow-APPLIES_TO" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <polygon points="0 1.5, 7 4.5, 0 7.5" fill="#10b981" />
+              </marker>
+              <marker id="arrow-INTERACTS_WITH" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <polygon points="0 1.5, 7 4.5, 0 7.5" fill="#38bdf8" />
+              </marker>
+              <marker id="arrow-UNLOCKS" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <polygon points="0 1.5, 7 4.5, 0 7.5" fill="#818cf8" />
+              </marker>
+              <marker id="arrow-GENERALIZES" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                <polygon points="0 1.5, 7 4.5, 0 7.5" fill="#fb7185" />
+              </marker>
+            </defs>
+            <g id="conn-grid"></g>
+            <g id="conn-edges"></g>
+            <g id="conn-nodes"></g>
+          </svg>
+        </div>
+
+        <!-- Visual Path Explanation Panel -->
+        <aside class="path-explanation-panel" id="path-explanation-panel">
+          <div class="path-panel-header">
+            <span class="path-panel-title">☍ Knowledge Path Explanation</span>
+            <button class="nav-pill" onclick="resetPathExplanation()" style="padding:0.2rem 0.5rem;font-size:0.75rem;">Reset</button>
+          </div>
+          <div class="path-panel-body" id="path-explanation-content">
+            <p class="path-placeholder">
+              Select or hover any typed relationship edge in the graph to inspect its source, target, and formal mathematical rationale.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+"""
+
+print("Defined HTML template start and view structures.")
+
+HTML_DRAWER_AND_FOOTER = r"""
+    <!-- ==================== VIEW 4: TOPIC INSPECTOR SLIDE-OUT DRAWER ==================== -->
+    <aside id="topic-inspector-drawer" class="slide-drawer" aria-live="polite">
+      <div class="drawer-header">
+        <div class="drawer-header-title" id="inspector-header-title">◈ Topic Telemetry &amp; Primary Artifact Dossier</div>
+        <button class="drawer-close-btn" onclick="closeDrawer()">✕ Close</button>
+      </div>
+      <div class="drawer-body" id="topic-inspector-content">
+        <!-- Dynamically populated -->
+      </div>
+    </aside>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  </main>
+
+  <footer class="app-footer">
+    <div><strong>Theory of Algorithms</strong> &mdash; Rigorous Academic Curriculum, Research Universe &amp; Interactive Yggdrasil 2.0</div>
+    <div>Verified through November 2026 &middot; Pure Vanilla Offline Execution &middot; Zero Remote Dependencies</div>
+  </footer>
+"""
+
+print("Defined drawer and footer templates.")
+
+# Write the Master Assembly Script
+CSS_CONTENT = r"""
+    :root {
+      --bg-primary: #080c16;
+      --bg-secondary: #0e1626;
+      --bg-card: #141e33;
+      --bg-elevated: #1b2844;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #243452;
+      --border-focus: #38bdf8;
+      --accent-primary: #38bdf8;
+      --accent-secondary: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-purple: #c084fc;
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace;
+      --font-serif: 'Merriweather', 'Georgia', serif;
+
+      /* 8 Relationship Colors */
+      --rel-specializes: #c084fc;
+      --rel-prereq: #f59e0b;
+      --rel-history: #f97316;
+      --rel-math: #06b6d4;
+      --rel-applies: #10b981;
+      --rel-interacts: #38bdf8;
+      --rel-unlocks: #818cf8;
+      --rel-generalizes: #fb7185;
+
+      /* Branch Colors */
+      --branch-econ: #f59e0b;
+      --branch-agt: #eab308;
+      --branch-distrib: #f97316;
+      --branch-quantum: #a855f7;
+      --branch-opt: #fbbf24;
+      --branch-verif: #3b82f6;
+      --branch-algebra: #6366f1;
+      --branch-info: #14b8a6;
+      --branch-geom: #84cc16;
+      --branch-log: #ec4899;
+      --branch-phys: #06b6d4;
+      --branch-evolutionary: #10b981;
+      --branch-cogsci: #f43f5e;
+      --branch-computability: #38bdf8;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --border-focus: #0284c7;
+      --accent-primary: #0284c7;
+      --accent-secondary: #4f46e5;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --accent-purple: #7c3aed;
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    body.view-is-overview {
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.view-is-overview main.dashboard-container {
+      flex: 1 1 0%;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      margin: 0;
+      max-width: none;
+      width: 100%;
+    }
+    body.view-is-overview #view-overview.active {
+      flex: 1 1 0%;
+      height: 100%;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.view-is-overview footer.app-footer {
+      display: none;
+    }
+    a { color: var(--accent-primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Header & Navigation */
+    header.top-header {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.4rem 1.15rem;
+      min-height: 54px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      z-index: 95;
+      flex-shrink: 0;
+    }
+    .brand-block { display: flex; align-items: center; gap: 0.9rem; }
+    .brand-logo {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #080c16;
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+    .brand-title h1 { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); }
+    .brand-title p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .view-switcher {
+      display: flex;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.25rem;
+      gap: 0.25rem;
+    }
+    .view-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .view-btn:hover { background-color: var(--bg-elevated); color: var(--text-primary); }
+    .view-btn.active {
+      background-color: var(--accent-primary);
+      color: #080c16;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .nav-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .nav-pill:hover {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--accent-primary);
+      text-decoration: none;
+    }
+
+    /* Pinned Breadcrumbs Bar */
+    .yggdrasil-breadcrumb-bar {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.55rem 1.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .breadcrumb-trail {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .crumb-link {
+      color: var(--accent-primary);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .crumb-link:hover { text-decoration: underline; }
+    .crumb-sep { color: var(--text-muted); opacity: 0.5; }
+    .crumb-current { color: var(--text-primary); font-weight: 600; }
+
+    .breadcrumb-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      position: relative;
+    }
+    .search-wrap { position: relative; }
+    .search-input {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      width: 260px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2); }
+    .search-results-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 0.35rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      max-height: 380px;
+      overflow-y: auto;
+      z-index: 200;
+      box-shadow: var(--shadow-lg);
+    }
+    .search-result-item {
+      padding: 0.55rem 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .search-result-item:hover { background-color: var(--bg-elevated); }
+    .search-result-header { display: flex; justify-content: space-between; align-items: center; }
+    .search-result-code { font-size: 0.75rem; font-weight: 700; color: var(--accent-primary); }
+    .search-result-stage { font-size: 0.7rem; color: var(--text-muted); }
+    .search-result-title { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
+
+    .branch-jump-select {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Stats Ribbon */
+    .stats-ribbon {
+      background-color: var(--bg-primary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.75rem 1.8rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+    .stat-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.65rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-value { font-size: 1.05rem; font-weight: 700; color: var(--accent-primary); }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+    /* Dashboard Container & Views */
+    main.dashboard-container { flex: 1; display: flex; flex-direction: column; position: relative; }
+    .view-section { display: none; width: 100%; flex: 1; }
+    .view-section.active { display: flex; flex-direction: column; }
+
+    /* Hero Banners */
+    .view-hero {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.2rem 1.8rem;
+    }
+    .view-hero h2 { font-size: 1.35rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.4rem; }
+    .view-hero p { font-size: 0.88rem; color: var(--text-secondary); max-width: 1300px; line-height: 1.5; }
+
+    /* View 1: Universe Overview */
+    .overview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+    .tier-filter-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tier-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.32rem 0.65rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tier-btn:hover { background-color: var(--bg-elevated); color: var(--text-primary); }
+    .tier-btn.active {
+      background-color: var(--accent-amber);
+      color: #080c16;
+      border-color: var(--accent-amber);
+    }
+
+    .macro-canvas-wrap {
+      width: 100%;
+      height: 720px;
+      background-color: var(--bg-primary);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .macro-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* View 2: Branch Explorer */
+    .explorer-toolbar {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.8rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .branch-pills-row {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 0.4rem;
+    }
+    .branch-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .branch-pill:hover { background-color: var(--bg-elevated); color: var(--text-primary); }
+    .branch-pill.active {
+      background-color: var(--pill-color, var(--accent-primary));
+      color: #080c16;
+      border-color: var(--pill-color, var(--accent-primary));
+      font-weight: 700;
+    }
+
+    .active-branch-banner {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--active-branch-color, var(--accent-amber));
+      border-radius: 8px;
+      padding: 0.85rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .banner-title-block h3 { font-size: 1.15rem; color: var(--text-primary); font-weight: 700; }
+    .banner-title-block p { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem; }
+    .banner-origin-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      background-color: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .banner-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .explorer-canvas-wrap {
+      width: 100%;
+      height: 700px;
+      background-color: var(--bg-primary);
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .explorer-canvas-wrap:active { cursor: grabbing; }
+    .explorer-svg { width: 100%; height: 100%; display: block; }
+
+    /* Canvas Floating HUD */
+    .canvas-hud {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      display: flex;
+      gap: 0.4rem;
+      background: rgba(14, 22, 38, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.35rem 0.55rem;
+      z-index: 30;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    .hud-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hud-btn:hover { background-color: var(--bg-elevated); color: var(--text-primary); border-color: var(--accent-primary); }
+
+    /* Minimap Component */
+    .canvas-minimap {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      width: 220px;
+      height: 120px;
+      background: rgba(8, 12, 22, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      z-index: 30;
+      box-shadow: var(--shadow-lg);
+      cursor: pointer;
+    }
+    .minimap-svg { width: 100%; height: 100%; display: block; }
+    .minimap-viewport-box {
+      position: absolute;
+      border: 2px solid var(--accent-primary);
+      background: rgba(56, 189, 248, 0.15);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    /* View 3: Knowledge Connections */
+    .connections-toolbar {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .rel-filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .rel-filter-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
+    }
+    .rel-filter-btn:hover { background-color: var(--bg-elevated); color: var(--text-primary); }
+    .rel-filter-btn.active {
+      background-color: var(--rel-color, var(--accent-secondary));
+      color: #080c16;
+      border-color: var(--rel-color, var(--accent-secondary));
+      font-weight: 700;
+    }
+    .rel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--rel-color, var(--accent-primary));
+    }
+
+    .connections-workspace {
+      display: flex;
+      flex: 1;
+      min-height: 720px;
+      position: relative;
+    }
+    .connections-canvas-wrap {
+      flex: 1;
+      height: 720px;
+      background-color: var(--bg-primary);
+      position: relative;
+      overflow: hidden;
+      border-right: 1px solid var(--border-color);
+    }
+    .connections-svg { width: 100%; height: 100%; display: block; }
+
+    /* Visual Path Explanation Panel */
+    .path-explanation-panel {
+      width: 440px;
+      background-color: var(--bg-secondary);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .path-panel-header {
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .path-panel-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+    .path-panel-body { padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem; }
+    .path-placeholder { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; font-style: italic; }
+
+    .path-flow-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .path-nodes-flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .path-node-box {
+      width: 100%;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.6rem 0.85rem;
+      cursor: pointer;
+    }
+    .path-node-box:hover { border-color: var(--accent-primary); }
+    .path-node-code { font-size: 0.72rem; font-weight: 700; color: var(--accent-primary); }
+    .path-node-title { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); }
+    .path-rel-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #080c16;
+      background-color: var(--badge-color, var(--accent-primary));
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .path-rationale-box {
+      background-color: var(--bg-elevated);
+      border-left: 3px solid var(--badge-color, var(--accent-primary));
+      border-radius: 4px;
+      padding: 0.75rem;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .path-action-btns { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+
+    /* Disciplinary Branch Directory Grid (View 1 & Showcase) */
+    .branch-directory-wrap {
+      padding: 2rem 1.8rem;
+      background-color: var(--bg-primary);
+      border-top: 1px solid var(--border-color);
+    }
+    .branch-directory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.4rem;
+    }
+    .branch-directory-header h3 { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); }
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.2rem;
+    }
+    .branch-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--card-color, var(--accent-primary));
+      border-radius: 8px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .branch-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-color, var(--accent-primary));
+      box-shadow: var(--shadow-lg);
+    }
+    .branch-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .branch-card-icon {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--card-color, var(--accent-primary));
+      background: rgba(255,255,255,0.05);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+    .branch-card-title { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+    .branch-card-divergence {
+      font-size: 0.75rem;
+      color: var(--accent-amber);
+      font-weight: 600;
+    }
+    .branch-card-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; }
+    .branch-card-sublist {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 0.6rem;
+    }
+    .branch-sub-item {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .branch-sub-item:hover { color: var(--accent-primary); text-decoration: underline; }
+    .branch-card-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* View 4: Topic Inspector Slide-Out Drawer */
+    .slide-drawer {
+      position: fixed;
+      top: 0;
+      right: -600px;
+      width: 580px;
+      max-width: 90vw;
+      height: 100vh;
+      background-color: var(--bg-secondary);
+      border-left: 1px solid var(--border-color);
+      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.65);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide-drawer.open { right: 0; }
+    .drawer-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer-header {
+      padding: 1.2rem 1.6rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-elevated);
+    }
+    .drawer-header-title { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+    .drawer-close-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .drawer-close-btn:hover { background-color: var(--bg-card); color: var(--text-primary); }
+    .drawer-body {
+      flex: 1;
+      padding: 1.6rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .dossier-pill-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    .dossier-stage-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-primary);
+    }
+    .dossier-classification-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background-color: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: var(--accent-purple);
+    }
+
+    .dossier-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .dossier-section h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.35rem;
+    }
+    .dossier-section p { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; }
+
+    .chip-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .nav-chip {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .nav-chip:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+
+    .resource-links-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+    .resource-link-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      text-align: center;
+      transition: all 0.15s ease;
+      display: inline-block;
+    }
+    .resource-link-btn:hover {
+      background-color: var(--bg-elevated);
+      border-color: var(--accent-primary);
+      text-decoration: none;
+    }
+
+    /* Footer */
+    footer.app-footer {
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      padding: 1.2rem 1.8rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .connections-workspace { flex-direction: column; }
+      .path-explanation-panel { width: 100%; height: 320px; }
+      .search-input { width: 180px; }
+    }
+
+    @media (max-width: 768px) {
+      html, body { overflow-x: hidden; max-width: 100%; }
+      .top-nav { padding: 0.6rem 1rem; flex-wrap: wrap; }
+      .nav-links { flex-wrap: wrap; gap: 0.3rem; }
+      .view-switcher { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .branch-jump-select { max-width: 100%; }
+      .branch-grid { grid-template-columns: 1fr; }
+      .stats-ribbon { grid-template-columns: 1fr 1fr; padding: 0.5rem 1rem; }
+      .breadcrumb-bar { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      .breadcrumb-actions { width: 100%; justify-content: space-between; }
+      .search-input { width: 100%; max-width: 200px; }
+      .connections-workspace { flex-direction: column; }
+      .path-explanation-panel { width: 100% !important; max-width: 100% !important; height: auto !important; }
+      .connections-layout { flex-direction: column; }
+      .canvas-hud { flex-wrap: wrap; gap: 0.25rem; }
+      .slide-drawer { width: 100% !important; max-width: 100% !important; }
+    }
+"""
+
+def generate_master_index():
+    print("Beginning master index.html assembly...")
+
+    # Master CSS embedded directly
+
+    css_content = CSS_CONTENT
+
+    # Embed JSON blocks
+    embedded_timeline = json.dumps(tl_data)
+    embedded_study_path = json.dumps(sp_data)
+    embedded_relationships = json.dumps(RELATIONSHIPS)
+    rm_file = ROOT / "data" / "two-month-roadmap.json"
+    rm_data = json.loads(rm_file.read_text(encoding="utf-8")) if rm_file.is_file() else {}
+    embedded_two_month_roadmap = json.dumps(rm_data)
+
+    # JavaScript Engine
+    js_content = r"""
+    /* Data Initialization */
+    let TIMELINE_DATA = JSON.parse(document.getElementById('embedded-timeline-data').textContent);
+    let STUDY_PATH_DATA = JSON.parse(document.getElementById('embedded-study-path-data').textContent);
+    let RELATIONSHIPS_DATA = JSON.parse(document.getElementById('embedded-relationships-data').textContent);
+    let TWO_MONTH_ROADMAP_DATA = JSON.parse(document.getElementById('embedded-two-month-roadmap-data').textContent);
+
+    const DISCIPLINES = """ + json.dumps(DISCIPLINES) + r""";
+    const DISCIPLINE_MAP = {};
+    DISCIPLINES.forEach(d => { DISCIPLINE_MAP[d.id] = d; });
+
+    let currentMainView = 'overview';
+    let activeBranchId = '03-econ';
+    let selectedNodeId = '00-math';
+    let selectedMilestoneId = TIMELINE_DATA.length > 2 ? TIMELINE_DATA[TIMELINE_DATA.length - 2].id : TIMELINE_DATA[0].id;
+    let activeOverviewTier = 'all';
+    let activeRelationshipTypes = new Set(['SPECIALIZES_IN', 'PREREQUISITE_OF', 'HISTORICALLY_DERIVED_FROM', 'SHARES_MATHEMATICS_WITH', 'APPLIES_TO', 'INTERACTS_WITH', 'UNLOCKS', 'GENERALIZES']);
+    let activeConnectionsStage = 'all';
+    let searchQuery = '';
+
+    let explorerCamera = { scale: 1.0, panX: 0, panY: 0 };
+    let isExplorerPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+
+    /* Theme Management (WCAG AA Compliant) */
+    function getSvgThemePalette() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      return {
+        isLight,
+        cardBg: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(8, 12, 22, 0.92)',
+        cardBgSelected: isLight ? 'rgba(241, 245, 249, 0.98)' : 'rgba(15, 23, 42, 0.98)',
+        textPrimary: isLight ? '#0f172a' : '#f8fafc',
+        textMuted: isLight ? '#64748b' : '#94a3b8',
+        gridLine: isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.03)',
+        nodeBg: isLight ? '#ffffff' : '#141e33',
+        nodeBorder: isLight ? '#cbd5e1' : '#243452'
+      };
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      try { localStorage.setItem('tda-theme', next); } catch (e) {}
+
+      // Re-render active view to update SVG elements with new theme palette
+      if (currentMainView === 'overview') renderUniverseOverview();
+      else if (currentMainView === 'explorer') renderBranchExplorer();
+      else if (currentMainView === 'connections') renderKnowledgeConnections();
+      else if (currentMainView === 'roadmap' && typeof renderRoadmap === 'function') renderRoadmap();
+      else if (currentMainView === 'timeline' && typeof renderTimeline === 'function') renderTimeline();
+    }
+
+    /* Drawer Management */
+    function openDrawer(drawerId = 'topic-inspector-drawer') {
+      document.querySelectorAll('.slide-drawer').forEach(d => {
+        if (d.id !== drawerId) d.classList.remove('open');
+      });
+      const drawer = document.getElementById(drawerId);
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (drawer) drawer.classList.add('open');
+      if (backdrop) backdrop.classList.add('open');
+    }
+
+    function closeDrawer(drawerId) {
+      if (drawerId) {
+        const drawer = document.getElementById(drawerId);
+        if (drawer) drawer.classList.remove('open');
+      } else {
+        document.querySelectorAll('.slide-drawer').forEach(d => d.classList.remove('open'));
+      }
+      const anyOpen = document.querySelector('.slide-drawer.open');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (backdrop && !anyOpen) backdrop.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const fsRoot = document.getElementById('ygg-fullscreen-root');
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        if (fsRoot && fsRoot.classList.contains('is-pseudo-fullscreen')) {
+          fsRoot.classList.remove('is-pseudo-fullscreen');
+          if (typeof syncFullscreenButtonLabel === 'function') syncFullscreenButtonLabel();
+        }
+        closeDrawer();
+        const dd = document.getElementById('search-results-dropdown');
+        if (dd) dd.style.display = 'none';
+      }
+    });
+
+    /* Node & Classification Helpers */
+    function getNodeById(id) {
+      if (!id) return null;
+      let found = STUDY_PATH_DATA.nodes.find(n => n.id === id);
+      if (found) return found;
+      const parts = id.split('-');
+      if (parts.length >= 3) {
+        const prefix = parts.slice(0, 3).join('-');
+        found = STUDY_PATH_DATA.nodes.find(n => n.id.startsWith(prefix));
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function getNodeColor(node) {
+      if (!node) return '#38bdf8';
+      if (node.stage === '00-prerequisites') return '#38bdf8';
+      if (node.stage === '01-core-tda') return '#fbbf24';
+      if (node.stage === '02-advanced-tda') return '#a855f7';
+      if (node.stage === '04-research-frontier') return '#f43f5e';
+      if (node.stage === '03-beyond-tda') {
+        const dId = node.parentBranchId || node.id;
+        if (DISCIPLINE_MAP[dId]) return DISCIPLINE_MAP[dId].color;
+        return '#10b981';
+      }
+      return '#38bdf8';
+    }
+
+    function getClassification(nodeId) {
+      const node = getNodeById(nodeId);
+      if (node && node.knowledgeClassification) return node.knowledgeClassification;
+      if (nodeId.startsWith('00-') || nodeId === '03-computability' || nodeId === '03-info') {
+        return 'Mathematical Foundation';
+      }
+      if (nodeId.startsWith('01-') || nodeId.startsWith('02-') || nodeId === '03-geom' || nodeId === '03-opt' || nodeId === '03-algebra' || nodeId === '03-or' || nodeId === '03-dbtheory') {
+        return 'Central Algorithmic Discipline';
+      }
+      if (nodeId === '03-econ' || nodeId === '03-cogsci' || nodeId === '03-compbio' || nodeId === '03-robotics') {
+        return 'Application Domain';
+      }
+      return 'Algorithmic Intensive Neighbor';
+    }
+
+    /* Primary View Switching */
+    function switchMainView(viewId) {
+      currentMainView = viewId;
+      document.body.classList.toggle('view-is-overview', viewId === 'overview');
+      const tabs = ['overview', 'explorer', 'connections', 'roadmap', 'timeline'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const sec = document.getElementById(`view-${t}`);
+        if (btn) {
+          btn.classList.toggle('active', t === viewId);
+          btn.setAttribute('aria-selected', t === viewId ? 'true' : 'false');
+        }
+        if (sec) sec.classList.toggle('active', t === viewId);
+      });
+
+      updateBreadcrumbs();
+
+      if (viewId === 'overview') {
+        renderUniverseOverview();
+      } else if (viewId === 'explorer') {
+        renderBranchExplorer();
+      } else if (viewId === 'connections') {
+        renderKnowledgeConnections();
+      } else if (viewId === 'roadmap') {
+        renderRoadmap();
+      } else if (viewId === 'timeline') {
+        renderTimeline();
+      }
+    }
+
+    /* Backwards-compatible dispatch */
+    function switchView(viewId) {
+      if (viewId === 'multiverse' || viewId === 'overview') switchMainView('overview');
+      else if (viewId === 'explorer') switchMainView('explorer');
+      else if (viewId === 'connections') switchMainView('connections');
+      else if (viewId === 'roadmap') switchMainView('roadmap');
+      else if (viewId === 'timeline') switchMainView('timeline');
+    }
+
+    /* Breadcrumbs Management */
+    function updateBreadcrumbs() {
+      const trailEl = document.getElementById('breadcrumb-trail');
+      if (!trailEl) return;
+
+      let html = `<span class="crumb-link" onclick="returnToFullUniverse()">&#9672; Yggdrasil Universe</span>`;
+
+      if (currentMainView === 'overview') {
+        if (typeof focusedSubtreeId !== 'undefined' && focusedSubtreeId) {
+          const chain = [];
+          let cur = getNodeById(focusedSubtreeId);
+          const seen = new Set();
+          while (cur && !seen.has(cur.id)) {
+            seen.add(cur.id);
+            chain.unshift(cur);
+            const pid = typeof getTreeParentId === 'function' ? getTreeParentId(cur.id) : null;
+            cur = pid ? getNodeById(pid) : null;
+          }
+          chain.forEach((n, idx) => {
+            html += ` <span class="crumb-sep">/</span> `;
+            if (idx === chain.length - 1) {
+              html += `<span class="crumb-current">${n.code} ${n.title}</span>`;
+            } else {
+              html += `<span class="crumb-link" onclick="focusSubtree('${n.id}')">${n.code}</span>`;
+            }
+          });
+        } else {
+          html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Full Overview (${STUDY_PATH_DATA.nodes.length} Nodes)</span>`;
+        }
+      } else if (currentMainView === 'explorer') {
+        const d = DISCIPLINE_MAP[activeBranchId] || DISCIPLINES[0];
+        html += ` <span class="crumb-sep">/</span> <span class="crumb-link" onclick="switchMainView('overview')">Stage 03 Disciplines</span>`;
+        html += ` <span class="crumb-sep">/</span> <span class="crumb-current">${d.name} (${d.code})</span>`;
+        if (selectedNodeId && selectedNodeId !== d.id) {
+          const n = getNodeById(selectedNodeId);
+          if (n) html += ` <span class="crumb-sep">/</span> <span class="crumb-current" style="color:var(--accent-primary);">${n.title}</span>`;
+        }
+      } else if (currentMainView === 'connections') {
+        html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Knowledge Connections (8 Typed Relationships)</span>`;
+      } else if (currentMainView === 'roadmap') {
+        html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Master Study Journey (${STUDY_PATH_DATA.nodes.length} Nodes)</span>`;
+      } else if (currentMainView === 'timeline') {
+        html += ` <span class="crumb-sep">/</span> <span class="crumb-current">Algorithmic Timeline</span>`;
+      }
+
+      trailEl.innerHTML = html;
+    }
+
+    /* Global Search Engine */
+    function handleGlobalSearch(query) {
+      searchQuery = (query || '').trim().toLowerCase();
+      const dd = document.getElementById('search-results-dropdown');
+      if (!dd) return;
+
+      if (!searchQuery) {
+        dd.style.display = 'none';
+        dd.innerHTML = '';
+        return;
+      }
+
+      const results = STUDY_PATH_DATA.nodes.filter(n => {
+        const text = [n.id, n.code, n.title, n.whyLearnFirst, (n.mathRequired || []).join(' ')].join(' ').toLowerCase();
+        return text.includes(searchQuery);
+      }).slice(0, 10);
+
+      if (results.length === 0) {
+        dd.innerHTML = `<div style="padding:0.75rem;font-size:0.8rem;color:var(--text-muted);text-align:center;">No matching topics found for "${query}"</div>`;
+        dd.style.display = 'block';
+        return;
+      }
+
+      let html = '';
+      results.forEach(n => {
+        html += `
+          <div class="search-result-item" onclick="selectSearchResult('${n.id}')">
+            <div class="search-result-header">
+              <span class="search-result-code">${n.code || n.id}</span>
+              <span class="search-result-stage">${n.stageLabel || n.stage}</span>
+            </div>
+            <div class="search-result-title">${n.title}</div>
+          </div>
+        `;
+      });
+
+      dd.innerHTML = html;
+      dd.style.display = 'block';
+
+      if (currentMainView === 'overview') renderUniverseOverview();
+      else if (currentMainView === 'explorer') renderBranchExplorer();
+      else if (currentMainView === 'connections') renderKnowledgeConnections();
+    }
+
+    function selectSearchResult(nodeId) {
+      const dd = document.getElementById('search-results-dropdown');
+      if (dd) dd.style.display = 'none';
+      const inp = document.getElementById('global-search-input');
+      if (inp) inp.value = '';
+      searchQuery = '';
+
+      selectedNodeId = nodeId;
+      const node = getNodeById(nodeId);
+      if (!node) return;
+
+      if (currentMainView === 'overview' && typeof focusSubtree === 'function') {
+        focusSubtree(nodeId);
+        return;
+      }
+      if (currentMainView === 'roadmap' && typeof selectRoadmapNode === 'function') {
+        selectRoadmapNode(nodeId);
+        return;
+      }
+      if (node.stage === '03-beyond-tda') {
+        const branchId = node.parentBranchId || node.id;
+        if (DISCIPLINE_MAP[branchId]) {
+          activeBranchId = branchId;
+          switchMainView('explorer');
+          openTopicInspector(nodeId);
+          return;
+        }
+      }
+      openTopicInspector(nodeId);
+    }
+
+    function jumpToBranch(branchId) {
+      if (!branchId) return;
+      if (currentMainView === 'overview' && typeof focusSubtree === 'function') {
+        focusSubtree(branchId);
+      } else {
+        activeBranchId = branchId;
+        switchMainView('explorer');
+      }
+      const sel = document.getElementById('branch-quick-jump');
+      if (sel) sel.value = '';
+    }
+
+    function navigateSiblingBranch(delta) {
+      const idx = DISCIPLINES.findIndex(d => d.id === activeBranchId);
+      if (idx === -1) return;
+      let nextIdx = (idx + delta + DISCIPLINES.length) % DISCIPLINES.length;
+      selectBranch(DISCIPLINES[nextIdx].id);
+    }
+
+    /* Buchheim-Jünger-Leipert Layout Algorithm */
+    class YggdrasilLayoutNode {
+      constructor(data, width = 260, height = 90, depth = 0) {
+        this.data = data;
+        this.id = data.id;
+        this.width = width;
+        this.height = height;
+        this.depth = depth;
+        this.children = [];
+        this.parent = null;
+        this.prelim = 0.0;
+        this.mod = 0.0;
+        this.x = 0.0;
+        this.y = 0.0;
+        this.thread = null;
+        this.ancestor = this;
+        this.change = 0.0;
+        this.shift = 0.0;
+        this.number = 0;
+      }
+      addChild(child) {
+        child.parent = this;
+        child.number = this.children.length + 1;
+        child.depth = this.depth + 1;
+        this.children.push(child);
+      }
+      leftSibling() {
+        if (this.parent && this.number > 1) {
+          return this.parent.children[this.number - 2];
+        }
+        return null;
+      }
+      leftmostSibling() {
+        if (this.parent && this.parent.children.length > 0 && this.parent.children[0] !== this) {
+          return this.parent.children[0];
+        }
+        return null;
+      }
+      nextRight() {
+        return this.children.length > 0 ? this.children[this.children.length - 1] : this.thread;
+      }
+      nextLeft() {
+        return this.children.length > 0 ? this.children[0] : this.thread;
+      }
+    }
+
+    function computePlacardDimensions(title, code = '', meta = '') {
+      const charW = 7.6;
+      const contentW = Math.max((title || '').length * charW, (code || '').length * charW, (meta || '').length * 6.5);
+      const width = Math.max(240, Math.min(360, contentW + 36));
+      const height = 86;
+      return { width, height };
+    }
+
+    function runBuchheimLayout(root, minSep = 48.0) {
+      function apportion(v, defaultAncestor) {
+        const w = v.leftSibling();
+        if (w) {
+          let vip = v;
+          let vop = v;
+          let vim = w;
+          let vom = v.leftmostSibling();
+          let sip = vip.mod;
+          let sop = vop.mod;
+          let sim = vim.mod;
+          let som = vom.mod;
+          while (vim.nextRight() && vip.nextLeft()) {
+            vim = vim.nextRight();
+            vip = vip.nextLeft();
+            vom = vom.nextLeft();
+            vop = vop.nextRight();
+            vop.ancestor = v;
+            const shift = (vim.prelim + sim) - (vip.prelim + sip) + (vim.width + vip.width) / 2.0 + minSep;
+            if (shift > 0) {
+              const a = (vim.ancestor && vim.ancestor.parent === v.parent) ? vim.ancestor : defaultAncestor;
+              moveSubtree(a, v, shift);
+              sip += shift;
+              sop += shift;
+            }
+            sim += vim.mod;
+            sip += vip.mod;
+            som += vom.mod;
+            sop += vop.mod;
+          }
+          if (vim.nextRight() && !vop.nextRight()) {
+            vop.thread = vim.nextRight();
+            vop.mod += sim - sop;
+          }
+          if (vip.nextLeft() && !vom.nextLeft()) {
+            vom.thread = vip.nextLeft();
+            vom.mod += sip - som;
+            defaultAncestor = v;
+          }
+        }
+        return defaultAncestor;
+      }
+
+      function moveSubtree(wl, wr, shift) {
+        const subtrees = wr.number - wl.number;
+        if (subtrees > 0) {
+          wr.change -= shift / subtrees;
+          wr.shift += shift;
+          wl.change += shift / subtrees;
+          wr.prelim += shift;
+          wr.mod += shift;
+        }
+      }
+
+      function executeShifts(v) {
+        let shift = 0.0;
+        let change = 0.0;
+        for (let i = v.children.length - 1; i >= 0; i--) {
+          const child = v.children[i];
+          child.prelim += shift;
+          child.mod += shift;
+          change += child.change;
+          shift += child.shift + change;
+        }
+      }
+
+      function firstWalk(v) {
+        if (v.children.length === 0) {
+          const w = v.leftSibling();
+          v.prelim = w ? w.prelim + (w.width + v.width) / 2.0 + minSep : 0.0;
+        } else {
+          let defaultAncestor = v.children[0];
+          for (let i = 0; i < v.children.length; i++) {
+            firstWalk(v.children[i]);
+            defaultAncestor = apportion(v.children[i], defaultAncestor);
+          }
+          executeShifts(v);
+          const midpoint = (v.children[0].prelim + v.children[v.children.length - 1].prelim) / 2.0;
+          const w = v.leftSibling();
+          if (w) {
+            v.prelim = w.prelim + (w.width + v.width) / 2.0 + minSep;
+            v.mod = v.prelim - midpoint;
+          } else {
+            v.prelim = midpoint;
+          }
+        }
+      }
+
+      const levelY = { 0: 90, 1: 270, 2: 460, 3: 650, 4: 840 };
+
+      function secondWalk(v, m = 0.0, depth = 0) {
+        v.x = v.prelim + m;
+        v.y = levelY[depth] || (depth * 200 + 80);
+        for (let i = 0; i < v.children.length; i++) {
+          secondWalk(v.children[i], m + v.mod, depth + 1);
+        }
+      }
+
+      firstWalk(root);
+      secondWalk(root, 0.0, 0);
+
+      // Sweepline relaxation ensuring clearance >= 48px
+      const byDepth = {};
+      function collect(node) {
+        if (!byDepth[node.depth]) byDepth[node.depth] = [];
+        byDepth[node.depth].push(node);
+        node.children.forEach(collect);
+      }
+      collect(root);
+
+      Object.keys(byDepth).forEach(d => {
+        const levelNodes = byDepth[d];
+        levelNodes.sort((a, b) => a.x - b.x);
+        for (let i = 0; i < levelNodes.length - 1; i++) {
+          const n1 = levelNodes[i];
+          const n2 = levelNodes[i + 1];
+          const clearance = (n2.x - n2.width / 2.0) - (n1.x + n1.width / 2.0);
+          if (clearance < 48.0) {
+            const shiftNeeded = 48.0 - clearance;
+            for (let j = i + 1; j < levelNodes.length; j++) {
+              levelNodes[j].x += shiftNeeded;
+            }
+          }
+        }
+      });
+    }
+
+    /* ==========================================================================
+       VIEW 2 ENGINE: BRANCH EXPLORER (SUBTREE BUCHHEIM LAYOUT)
+       ========================================================================== */
+    function selectBranch(branchId) {
+      activeBranchId = branchId;
+      updateBreadcrumbs();
+      renderBranchExplorer();
+    }
+
+    function renderBranchExplorer() {
+      const branch = DISCIPLINE_MAP[activeBranchId] || DISCIPLINES[0];
+
+      // Update pills
+      const pillsRow = document.getElementById('explorer-branch-pills');
+      if (pillsRow) {
+        let pillsHtml = '';
+        DISCIPLINES.forEach(d => {
+          const isActive = d.id === activeBranchId;
+          pillsHtml += `
+            <button class="branch-pill ${isActive ? 'active' : ''}" style="--pill-color:${d.color};" onclick="selectBranch('${d.id}')">
+              ${d.icon} ${d.name.split(' ')[0]}
+            </button>
+          `;
+        });
+        pillsRow.innerHTML = pillsHtml;
+      }
+
+      // Update Active Branch Banner
+      const banner = document.getElementById('active-branch-banner');
+      if (banner) {
+        const rootNode = getNodeById(branch.rootPillar);
+        const rootTitle = rootNode ? rootNode.title : branch.rootPillar;
+        banner.style.setProperty('--active-branch-color', branch.color);
+        banner.innerHTML = `
+          <div class="banner-title-block">
+            <span class="banner-origin-pill">Divergence Root: ${branch.rootPillar} &middot; ${rootTitle}</span>
+            <h3>${branch.icon} ${branch.name} (${branch.code})</h3>
+            <p>${branch.description}</p>
+          </div>
+          <div class="banner-actions">
+            <button class="nav-pill" style="border-color:${branch.color};color:${branch.color};" onclick="selectedNodeId='${branch.id}'; openTopicInspector('${branch.id}');">[▤ Branch Dossier]</button>
+            <a class="nav-pill" href="${branch.monographPath}" target="_blank">[DOCS Monograph]</a>
+            <a class="nav-pill" href="${branch.slidesPath}" target="_blank">[↗ Lecture Slides]</a>
+            <button class="nav-pill" onclick="switchMainView('connections')">☍ View Relationships</button>
+          </div>
+        `;
+      }
+
+      // Build Subtree
+      const rootNodeData = getNodeById(branch.rootPillar) || { id: branch.rootPillar, title: 'Divergence Root', code: branch.rootPillar, stage: '01-core-tda' };
+      const branchHubData = getNodeById(branch.id) || { id: branch.id, title: branch.name, code: branch.code, stage: '03-beyond-tda' };
+
+      const rootDim = computePlacardDimensions(rootNodeData.title, rootNodeData.code);
+      const subtreeRoot = new YggdrasilLayoutNode(rootNodeData, rootDim.width, 86, 0);
+
+      const hubDim = computePlacardDimensions(branchHubData.title, branchHubData.code);
+      const hubNode = new YggdrasilLayoutNode(branchHubData, hubDim.width + 20, 86, 1);
+      subtreeRoot.addChild(hubNode);
+
+      branch.subBranches.forEach(sbId => {
+        const sbData = getNodeById(sbId) || { id: sbId, title: sbId, code: '', stage: '03-beyond-tda' };
+        const sbDim = computePlacardDimensions(sbData.title, sbData.code);
+        const sbNode = new YggdrasilLayoutNode(sbData, sbDim.width, 86, 2);
+        hubNode.addChild(sbNode);
+      });
+
+      // Run Buchheim algorithm on subtree
+      runBuchheimLayout(subtreeRoot, 54.0);
+
+      // Collect all subtree nodes
+      const subtreeNodes = [];
+      function collect(node) {
+        subtreeNodes.push(node);
+        node.children.forEach(collect);
+      }
+      collect(subtreeRoot);
+
+      // Calculate subtree bounds
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      subtreeNodes.forEach(n => {
+        minX = Math.min(minX, n.x - n.width / 2);
+        maxX = Math.max(maxX, n.x + n.width / 2);
+        minY = Math.min(minY, n.y - n.height / 2);
+        maxY = Math.max(maxY, n.y + n.height / 2);
+      });
+
+      const padX = 140;
+      const padY = 90;
+      const subW = Math.max(1600, maxX - minX + padX * 2);
+      const subH = Math.max(700, maxY - minY + padY * 2);
+      const midX = (minX + maxX) / 2;
+
+      // Render Subtree SVG
+      const svg = document.getElementById('explorer-svg');
+      const gridG = document.getElementById('explorer-grid');
+      const conduitsG = document.getElementById('explorer-conduits');
+      const nodesG = document.getElementById('explorer-nodes');
+      if (!svg || !gridG || !conduitsG || !nodesG) return;
+
+      svg.setAttribute('viewBox', `${midX - subW / 2} 0 ${subW} ${subH}`);
+      gridG.innerHTML = '';
+      conduitsG.innerHTML = '';
+      nodesG.innerHTML = '';
+
+      const palette = getSvgThemePalette();
+
+      // Grid backdrop
+      for (let y of [90, 270, 460]) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', String(midX - subW / 2));
+        line.setAttribute('y1', String(y));
+        line.setAttribute('x2', String(midX + subW / 2));
+        line.setAttribute('y2', String(y));
+        line.setAttribute('stroke', palette.gridLine);
+        line.setAttribute('stroke-dasharray', '4 8');
+        gridG.appendChild(line);
+      }
+
+      // Conduits
+      function renderConduits(parent) {
+        parent.children.forEach(child => {
+          const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const startX = parent.x;
+          const startY = parent.y + parent.height / 2;
+          const endX = child.x;
+          const endY = child.y - child.height / 2;
+          const dy = endY - startY;
+          const cp1X = startX;
+          const cp1Y = startY + dy * 0.5;
+          const cp2X = endX;
+          const cp2Y = endY - dy * 0.5;
+
+          pathEl.setAttribute('d', `M ${startX} ${startY} C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${endX} ${endY}`);
+          pathEl.setAttribute('stroke', branch.color || '#38bdf8');
+          pathEl.setAttribute('stroke-width', '3');
+          pathEl.setAttribute('fill', 'none');
+          pathEl.setAttribute('stroke-opacity', '0.75');
+          conduitsG.appendChild(pathEl);
+
+          renderConduits(child);
+        });
+      }
+      renderConduits(subtreeRoot);
+
+      // Node Placards
+      subtreeNodes.forEach(node => {
+        const isSelected = selectedNodeId === node.id;
+        const color = node.depth === 0 ? '#fbbf24' : branch.color;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+        g.style.cursor = 'pointer';
+
+        g.onclick = () => {
+          selectedNodeId = node.id;
+          updateBreadcrumbs();
+          renderBranchExplorer();
+          openTopicInspector(node.id);
+        };
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', String(-node.width / 2));
+        rect.setAttribute('y', String(-node.height / 2));
+        rect.setAttribute('width', String(node.width));
+        rect.setAttribute('height', String(node.height));
+        rect.setAttribute('rx', '10');
+        rect.setAttribute('ry', '10');
+        rect.setAttribute('fill', isSelected ? palette.cardBgSelected : palette.cardBg);
+        rect.setAttribute('stroke', isSelected ? '#fbbf24' : color);
+        rect.setAttribute('stroke-width', isSelected ? '3' : '1.8');
+        if (isSelected) rect.setAttribute('filter', 'url(#exp-glow-gold)');
+        g.appendChild(rect);
+
+        // Code label
+        const tCode = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tCode.setAttribute('x', String(-node.width / 2 + 14));
+        tCode.setAttribute('y', String(-node.height / 2 + 22));
+        tCode.setAttribute('fill', color);
+        tCode.setAttribute('font-size', '12px');
+        tCode.setAttribute('font-weight', '700');
+        tCode.textContent = node.data.code || node.id;
+        g.appendChild(tCode);
+
+        // Title label
+        const tTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tTitle.setAttribute('x', String(-node.width / 2 + 14));
+        tTitle.setAttribute('y', String(-node.height / 2 + 46));
+        tTitle.setAttribute('fill', palette.textPrimary);
+        tTitle.setAttribute('font-size', '14px');
+        tTitle.setAttribute('font-weight', '600');
+        const maxChars = Math.floor((node.width - 28) / 7.8);
+        tTitle.textContent = (node.data.title || '').length > maxChars ? node.data.title.slice(0, maxChars - 1) + '…' : node.data.title;
+        g.appendChild(tTitle);
+
+        // Meta / Classification label
+        const tMeta = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tMeta.setAttribute('x', String(-node.width / 2 + 14));
+        tMeta.setAttribute('y', String(-node.height / 2 + 68));
+        tMeta.setAttribute('fill', palette.textMuted);
+        tMeta.setAttribute('font-size', '11px');
+        const maxMetaChars = Math.floor((node.width - 28) / 6.8);
+        const metaRaw = getClassification(node.id);
+        tMeta.textContent = metaRaw.length > maxMetaChars ? metaRaw.slice(0, maxMetaChars - 1) + '…' : metaRaw;
+        g.appendChild(tMeta);
+
+        nodesG.appendChild(g);
+      });
+
+      // Attach Canvas Pan and Wheel Zoom Handlers
+      const wrap = document.getElementById('explorer-canvas-wrap');
+      if (wrap) {
+        wrap.onwheel = (e) => {
+          e.preventDefault();
+          const factor = e.deltaY > 0 ? 1.12 : 0.88;
+          zoomExplorer(factor);
+        };
+
+        let isPointerDown = false;
+        let startClientX = 0, startClientY = 0;
+        let startVbX = 0, startVbY = 0;
+
+        wrap.onpointerdown = (e) => {
+          if (e.target.closest('.canvas-hud') || e.target.closest('.canvas-minimap')) return;
+          isPointerDown = true;
+          startClientX = e.clientX;
+          startClientY = e.clientY;
+          const vb = svg.viewBox.baseVal;
+          startVbX = vb.x;
+          startVbY = vb.y;
+          wrap.setPointerCapture(e.pointerId);
+        };
+
+        wrap.onpointermove = (e) => {
+          if (!isPointerDown) return;
+          const dx = e.clientX - startClientX;
+          const dy = e.clientY - startClientY;
+          const vb = svg.viewBox.baseVal;
+          const scale = vb.width / (wrap.clientWidth || 1000);
+          vb.x = startVbX - dx * scale;
+          vb.y = startVbY - dy * scale;
+        };
+
+        wrap.onpointerup = wrap.onpointercancel = (e) => {
+          isPointerDown = false;
+          try { wrap.releasePointerCapture(e.pointerId); } catch(err) {}
+        };
+      }
+
+      // Update Minimap
+      updateExplorerMinimap(subW, subH, midX, subtreeNodes);
+    }
+
+    /* Minimap Update */
+    function updateExplorerMinimap(subW, subH, midX, subtreeNodes = []) {
+      const minimapSvg = document.getElementById('minimap-svg');
+      const box = document.getElementById('minimap-viewport-box');
+      if (!minimapSvg || !box) return;
+
+      minimapSvg.setAttribute('viewBox', `${midX - subW / 2} 0 ${subW} ${subH}`);
+      minimapSvg.innerHTML = '';
+
+      const branch = DISCIPLINE_MAP[activeBranchId] || DISCIPLINES[0];
+      const circlesG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+      if (subtreeNodes && subtreeNodes.length > 0) {
+        subtreeNodes.forEach(node => {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', String(node.x));
+          c.setAttribute('cy', String(node.y));
+          c.setAttribute('r', node.depth === 0 ? '14' : (node.depth === 1 ? '16' : '10'));
+          c.setAttribute('fill', node.depth === 0 ? '#fbbf24' : (node.depth === 1 ? branch.color : '#38bdf8'));
+          circlesG.appendChild(c);
+        });
+      } else {
+        circlesG.innerHTML = `
+          <circle cx="${midX}" cy="90" r="14" fill="#fbbf24" />
+          <circle cx="${midX}" cy="270" r="18" fill="${branch.color}" />
+        `;
+      }
+      minimapSvg.appendChild(circlesG);
+
+      const minimapEl = document.getElementById('explorer-minimap');
+      if (minimapEl && !minimapEl._hasClickListener) {
+        minimapEl._hasClickListener = true;
+        minimapEl.onclick = (e) => {
+          const rect = minimapEl.getBoundingClientRect();
+          const clickXRatio = (e.clientX - rect.left) / rect.width;
+          const clickYRatio = (e.clientY - rect.top) / rect.height;
+          const svg = document.getElementById('explorer-svg');
+          if (svg) {
+            const vb = svg.viewBox.baseVal;
+            const targetX = (midX - subW / 2) + clickXRatio * subW;
+            const targetY = clickYRatio * subH;
+            vb.x = targetX - vb.width / 2;
+            vb.y = targetY - vb.height / 2;
+          }
+        };
+      }
+
+      box.style.left = '10%';
+      box.style.top = '10%';
+      box.style.width = '80%';
+      box.style.height = '80%';
+    }
+
+    function zoomExplorer(factor) {
+      const svg = document.getElementById('explorer-svg');
+      if (!svg) return;
+      const vb = svg.viewBox.baseVal;
+      const newW = vb.width * factor;
+      const newH = vb.height * factor;
+      vb.x += (vb.width - newW) / 2;
+      vb.y += (vb.height - newH) / 2;
+      vb.width = newW;
+      vb.height = newH;
+    }
+
+    function resetExplorerZoom() {
+      renderBranchExplorer();
+    }
+
+    function fitExplorerView() {
+      renderBranchExplorer();
+    }
+
+    function toggleExplorerFullscreen() {
+      const wrap = document.getElementById('explorer-canvas-wrap');
+      if (!wrap) return;
+      if (!document.fullscreenElement) {
+        wrap.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    /* ==========================================================================
+       VIEW 3 ENGINE: KNOWLEDGE CONNECTIONS (8 TYPED RELATIONSHIPS)
+       ========================================================================== */
+    const REL_COLORS = {
+      'SPECIALIZES_IN': '#c084fc',
+      'PREREQUISITE_OF': '#f59e0b',
+      'HISTORICALLY_DERIVED_FROM': '#f97316',
+      'SHARES_MATHEMATICS_WITH': '#06b6d4',
+      'APPLIES_TO': '#10b981',
+      'INTERACTS_WITH': '#38bdf8',
+      'UNLOCKS': '#818cf8',
+      'GENERALIZES': '#fb7185'
+    };
+
+    function toggleRelationshipType(relType) {
+      if (activeRelationshipTypes.has(relType)) {
+        activeRelationshipTypes.delete(relType);
+      } else {
+        activeRelationshipTypes.add(relType);
+      }
+      renderKnowledgeConnections();
+    }
+
+    function toggleAllRelationships(enable) {
+      if (enable) {
+        activeRelationshipTypes = new Set(Object.keys(REL_COLORS));
+      } else {
+        activeRelationshipTypes.clear();
+      }
+      renderKnowledgeConnections();
+    }
+
+    function renderKnowledgeConnections() {
+      // Update Buttons Row
+      const btnRow = document.getElementById('rel-filter-buttons');
+      if (btnRow) {
+        let html = '';
+        Object.entries(REL_COLORS).forEach(([type, color]) => {
+          const isActive = activeRelationshipTypes.has(type);
+          const count = RELATIONSHIPS_DATA.filter(r => r.type === type).length;
+          html += `
+            <button class="rel-filter-btn ${isActive ? 'active' : ''}" style="--rel-color:${color};" onclick="toggleRelationshipType('${type}')">
+              <span class="rel-dot" style="--rel-color:${color};"></span>
+              ${type} (${count})
+            </button>
+          `;
+        });
+        btnRow.innerHTML = html;
+      }
+
+      // Render Graph SVG
+      const svg = document.getElementById('connections-svg');
+      const gridG = document.getElementById('conn-grid');
+      const edgesG = document.getElementById('conn-edges');
+      const nodesG = document.getElementById('conn-nodes');
+      if (!svg || !gridG || !edgesG || !nodesG) return;
+
+      svg.setAttribute('viewBox', '0 0 2800 2500');
+      gridG.innerHTML = '';
+      edgesG.innerHTML = '';
+      nodesG.innerHTML = '';
+
+      const palette = getSvgThemePalette();
+
+      // Collect all 153 nodes from STUDY_PATH_DATA
+      const allNodes = STUDY_PATH_DATA.nodes;
+      const s00 = allNodes.filter(n => n.stage === '00-prerequisites');
+      const s01 = allNodes.filter(n => n.stage === '01-core-tda');
+      const s02 = allNodes.filter(n => n.stage === '02-advanced-tda');
+      const s03_hubs = allNodes.filter(n => n.stage === '03-beyond-tda' && n.subBranches && n.subBranches.length > 0);
+      const s03_subs = allNodes.filter(n => n.stage === '03-beyond-tda' && n.parentBranchId);
+      const s03_monos = allNodes.filter(n => n.stage === '03-beyond-tda' && n.isMonograph);
+      const midSub = Math.ceil(s03_subs.length / 2);
+      const s03_subs_1 = s03_subs.slice(0, midSub);
+      const s03_subs_2 = s03_subs.slice(midSub).concat(s03_monos);
+      const s04 = allNodes.filter(n => n.stage === '04-research-frontier');
+
+      // 7 columns definition spanning all 153 nodes
+      const columns = [
+        { label: `Stage 00 · Foundations (${s00.length})`, x: 180, nodes: s00 },
+        { label: `Stage 01 · Core TDA (${s01.length})`, x: 540, nodes: s01 },
+        { label: `Stage 02 · Advanced TDA (${s02.length})`, x: 900, nodes: s02 },
+        { label: `Stage 03 · Multiverse Hubs (${s03_hubs.length})`, x: 1280, nodes: s03_hubs },
+        { label: `Stage 03 · Sub-Branches A (${s03_subs_1.length})`, x: 1680, nodes: s03_subs_1 },
+        { label: `Stage 03 · Sub-Branches B & Monos (${s03_subs_2.length})`, x: 2080, nodes: s03_subs_2 },
+        { label: `Stage 04 · Doctoral Frontier (${s04.length})`, x: 2480, nodes: s04 }
+      ];
+
+      // Draw Column Header Labels & Guideline
+      columns.forEach(col => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', String(col.x));
+        line.setAttribute('y1', '60');
+        line.setAttribute('x2', String(col.x));
+        line.setAttribute('y2', '2440');
+        line.setAttribute('stroke', palette.gridLine);
+        line.setAttribute('stroke-dasharray', '4 8');
+        gridG.appendChild(line);
+
+        const colLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        colLabel.setAttribute('x', String(col.x));
+        colLabel.setAttribute('y', '45');
+        colLabel.setAttribute('text-anchor', 'middle');
+        colLabel.setAttribute('fill', palette.textMuted);
+        colLabel.setAttribute('font-size', '12px');
+        colLabel.setAttribute('font-weight', '600');
+        colLabel.textContent = col.label;
+        gridG.appendChild(colLabel);
+      });
+
+      // Position each node inside its column
+      const nodePositions = {};
+      const cardW = 180;
+      const cardH = 38;
+      const startY = 80;
+      const availableH = 2360;
+
+      columns.forEach(col => {
+        const count = col.nodes.length;
+        const dy = availableH / (count + 1);
+        col.nodes.forEach((n, idx) => {
+          nodePositions[n.id] = {
+            id: n.id,
+            title: n.title,
+            code: n.code,
+            x: col.x,
+            y: startY + (idx + 1) * dy,
+            width: cardW,
+            height: cardH,
+            stage: n.stage
+          };
+        });
+      });
+
+      // Filter active relationships
+      const activeEdges = RELATIONSHIPS_DATA.filter(r => activeRelationshipTypes.has(r.type));
+
+      // Draw Edges
+      activeEdges.forEach(edge => {
+        const u = nodePositions[edge.source];
+        const v = nodePositions[edge.target];
+        if (!u || !v) return;
+
+        const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        let startX, startY, endX, endY, cp1X, cp1Y, cp2X, cp2Y;
+
+        if (Math.abs(u.x - v.x) < 50) {
+          // Intra-column edge: loop gracefully to the right
+          startX = u.x + cardW / 2;
+          startY = u.y;
+          endX = v.x + cardW / 2;
+          endY = v.y;
+          const loopOffset = 80;
+          cp1X = startX + loopOffset;
+          cp1Y = startY + (endY - startY) * 0.25;
+          cp2X = endX + loopOffset;
+          cp2Y = endY - (endY - startY) * 0.25;
+        } else if (u.x < v.x) {
+          // Left to right
+          startX = u.x + cardW / 2;
+          startY = u.y;
+          endX = v.x - cardW / 2;
+          endY = v.y;
+          const dx = endX - startX;
+          cp1X = startX + dx * 0.5;
+          cp1Y = startY;
+          cp2X = endX - dx * 0.5;
+          cp2Y = endY;
+        } else {
+          // Right to left
+          startX = u.x - cardW / 2;
+          startY = u.y;
+          endX = v.x + cardW / 2;
+          endY = v.y;
+          const dx = startX - endX;
+          cp1X = startX - dx * 0.5;
+          cp1Y = startY;
+          cp2X = endX + dx * 0.5;
+          cp2Y = endY;
+        }
+
+        pathEl.setAttribute('d', `M ${startX} ${startY} C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${endX} ${endY}`);
+        pathEl.setAttribute('stroke', REL_COLORS[edge.type] || '#38bdf8');
+        pathEl.setAttribute('stroke-width', '2.2');
+        pathEl.setAttribute('fill', 'none');
+        pathEl.setAttribute('stroke-opacity', '0.7');
+        pathEl.setAttribute('marker-end', `url(#arrow-${edge.type})`);
+        pathEl.style.cursor = 'pointer';
+
+        pathEl.onclick = () => showPathExplanation(edge);
+        pathEl.onmouseenter = () => pathEl.setAttribute('stroke-width', '4');
+        pathEl.onmouseleave = () => pathEl.setAttribute('stroke-width', '2.2');
+
+        edgesG.appendChild(pathEl);
+      });
+
+      // Draw Nodes (all 112 nodes!)
+      Object.values(nodePositions).forEach(node => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+        g.style.cursor = 'pointer';
+
+        g.onclick = () => {
+          selectedNodeId = node.id;
+          openTopicInspector(node.id);
+        };
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', String(-cardW / 2));
+        rect.setAttribute('y', String(-cardH / 2));
+        rect.setAttribute('width', String(cardW));
+        rect.setAttribute('height', String(cardH));
+        rect.setAttribute('rx', '6');
+        rect.setAttribute('ry', '6');
+        rect.setAttribute('fill', palette.nodeBg);
+        rect.setAttribute('stroke', getNodeColor(getNodeById(node.id)));
+        rect.setAttribute('stroke-width', '1.6');
+        g.appendChild(rect);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', '0');
+        text.setAttribute('y', '3');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', palette.textPrimary);
+        text.setAttribute('font-size', '11px');
+        text.setAttribute('font-weight', '600');
+        const maxChars = Math.floor((cardW - 16) / 6.8);
+        text.textContent = node.title.length > maxChars ? node.title.slice(0, maxChars - 1) + '…' : node.title;
+        g.appendChild(text);
+
+        const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        titleEl.textContent = `${node.code || node.id}: ${node.title}`;
+        g.appendChild(titleEl);
+
+        nodesG.appendChild(g);
+      });
+
+      // Populate default rationale panel with activeEdges[0]
+      if (activeEdges.length > 0) {
+        showPathExplanation(activeEdges[0]);
+      }
+    }
+
+    function showPathExplanation(edge) {
+      const panel = document.getElementById('path-explanation-content');
+      if (!panel) return;
+
+      const src = getNodeById(edge.source) || { id: edge.source, title: edge.source, code: '' };
+      const tgt = getNodeById(edge.target) || { id: edge.target, title: edge.target, code: '' };
+      const color = REL_COLORS[edge.type] || '#38bdf8';
+
+      panel.innerHTML = `
+        <div class="path-flow-card">
+          <div class="path-nodes-flow">
+            <div class="path-node-box" onclick="selectedNodeId='${src.id}'; openTopicInspector('${src.id}');">
+              <div class="path-node-code">${src.code || src.id}</div>
+              <div class="path-node-title">${src.title}</div>
+            </div>
+
+            <div class="path-rel-badge" style="--badge-color:${color};">
+              &darr; ${edge.type} &darr;
+            </div>
+
+            <div class="path-node-box" onclick="selectedNodeId='${tgt.id}'; openTopicInspector('${tgt.id}');">
+              <div class="path-node-code">${tgt.code || tgt.id}</div>
+              <div class="path-node-title">${tgt.title}</div>
+            </div>
+          </div>
+
+          <div class="path-rationale-box" style="--badge-color:${color};">
+            <strong>Formal Mathematical Rationale:</strong><br/>
+            ${edge.rationale}
+          </div>
+
+          <div class="path-action-btns">
+            <button class="nav-pill" onclick="selectSearchResult('${src.id}')">Inspect Source</button>
+            <button class="nav-pill" onclick="selectSearchResult('${tgt.id}')">Inspect Target</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetPathExplanation() {
+      const panel = document.getElementById('path-explanation-content');
+      if (panel) {
+        panel.innerHTML = `<p class="path-placeholder">Select or hover any typed relationship edge in the graph to inspect its source, target, and formal mathematical rationale.</p>`;
+      }
+    }
+
+    /* ==========================================================================
+       VIEW 4 ENGINE: TOPIC INSPECTOR SLIDE-OUT DRAWER
+       ========================================================================== */
+    function openTopicInspector(nodeId) {
+      selectedNodeId = nodeId;
+      const node = getNodeById(nodeId);
+      if (!node) return;
+
+      const headerTitle = document.getElementById('inspector-header-title');
+      if (headerTitle) {
+        headerTitle.innerHTML = `◈ ${node.code || node.id}: ${node.title}`;
+      }
+
+      const content = document.getElementById('topic-inspector-content');
+      if (!content) return;
+
+      const classification = getClassification(nodeId);
+
+      // Prerequisites chips
+      let prereqChips = '';
+      (node.prerequisites || []).forEach(pId => {
+        const pNode = getNodeById(pId);
+        prereqChips += `<span class="nav-chip" onclick="openTopicInspector('${pId}')">${pNode ? pNode.title : pId}</span>`;
+      });
+      if (!prereqChips) prereqChips = '<span style="color:var(--text-muted);font-size:0.8rem;">None (Axiomatic Foundation)</span>';
+
+      // Unlocks chips
+      let unlockChips = '';
+      (node.unlocks || []).forEach(uId => {
+        const uNode = getNodeById(uId);
+        unlockChips += `<span class="nav-chip" onclick="openTopicInspector('${uId}')">${uNode ? uNode.title : uId}</span>`;
+      });
+      if (!unlockChips) unlockChips = '<span style="color:var(--text-muted);font-size:0.8rem;">Research Frontier Terminal</span>';
+
+      // Related typed relationships
+      const incomingRels = RELATIONSHIPS_DATA.filter(r => r.target === nodeId);
+      const outgoingRels = RELATIONSHIPS_DATA.filter(r => r.source === nodeId);
+
+      let relsHtml = '';
+      if (outgoingRels.length > 0 || incomingRels.length > 0) {
+        outgoingRels.forEach(r => {
+          const tgt = getNodeById(r.target) || { title: r.target };
+          relsHtml += `
+            <div style="font-size:0.82rem;padding:0.4rem;background:var(--bg-elevated);border-radius:4px;margin-bottom:0.35rem;">
+              <span style="font-weight:700;color:${REL_COLORS[r.type]};">${r.type}</span> &rarr; <strong>${tgt.title}</strong><br/>
+              <span style="color:var(--text-secondary);font-size:0.78rem;">${r.rationale}</span>
+            </div>
+          `;
+        });
+        incomingRels.forEach(r => {
+          const src = getNodeById(r.source) || { title: r.source };
+          relsHtml += `
+            <div style="font-size:0.82rem;padding:0.4rem;background:var(--bg-elevated);border-radius:4px;margin-bottom:0.35rem;">
+              <strong>${src.title}</strong> &rarr; <span style="font-weight:700;color:${REL_COLORS[r.type]};">${r.type}</span> &rarr; [This Topic]<br/>
+              <span style="color:var(--text-secondary);font-size:0.78rem;">${r.rationale}</span>
+            </div>
+          `;
+        });
+      } else {
+        relsHtml = '<span style="color:var(--text-muted);font-size:0.8rem;">No cross-paradigm relations indexed.</span>';
+      }
+
+      // Local Deliverable links
+      const res = node.resources || {};
+      let linksHtml = '';
+      if (res.theory || res.readme) linksHtml += `<a class="resource-link-btn" href="${res.theory || res.readme}" target="_blank">[DOCS Monograph]</a>`;
+      if (res.python) linksHtml += `<a class="resource-link-btn" href="${res.python}" target="_blank">[CODE Python]</a>`;
+      if (res.exercises || res.problems) linksHtml += `<a class="resource-link-btn" href="${res.exercises || res.problems}" target="_blank">[EXERCISES Suite]</a>`;
+      if (res.solutions) linksHtml += `<a class="resource-link-btn" href="${res.solutions}" target="_blank">[SOLUTIONS]</a>`;
+      if (res.slides) linksHtml += `<a class="resource-link-btn" href="${res.slides}" target="_blank">[SLIDES Deck]</a>`;
+
+      content.innerHTML = `
+        <div class="dossier-pill-row">
+          <span class="dossier-stage-pill">${node.stageLabel || node.stage}</span>
+          <span class="dossier-classification-pill">${classification}</span>
+        </div>
+
+        <div class="dossier-section">
+          <h4>Pedagogical Concept &amp; Motivation</h4>
+          <p>${node.whyLearnFirst || 'Foundational curriculum module.'}</p>
+        </div>
+
+        <div class="dossier-section">
+          <h4>Mathematical Prerequisites</h4>
+          <div class="chip-list">${prereqChips}</div>
+        </div>
+
+        <div class="dossier-section">
+          <h4>Subsequent Progression &amp; Unlocked Horizons</h4>
+          <div class="chip-list">${unlockChips}</div>
+        </div>
+
+        <div class="dossier-section">
+          <h4>Typed Knowledge Connections (${outgoingRels.length + incomingRels.length})</h4>
+          ${relsHtml}
+        </div>
+
+        <div class="dossier-section">
+          <h4>Direct Workspace Deliverables</h4>
+          <div class="resource-links-grid">${linksHtml}</div>
+        </div>
+      `;
+
+      openDrawer('topic-inspector-drawer');
+    }
+
+    /* Master Init */
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem('tda-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {}
+
+      // Collapse side panels automatically on tighter viewports so canvas remains expansive
+      if (window.innerWidth < 1280) {
+        document.getElementById('ygg-left-panel')?.classList.add('collapsed');
+        document.getElementById('btn-toggle-left-panel')?.setAttribute('aria-expanded', 'false');
+      }
+      if (window.innerWidth < 1500) {
+        document.getElementById('ygg-right-panel')?.classList.add('collapsed');
+        document.getElementById('btn-toggle-right-panel')?.setAttribute('aria-expanded', 'false');
+      }
+
+      switchMainView('overview');
+    })();
+"""
+
+    metrics = compute_dynamic_metrics(sp_data)
+    metrics_badge = (
+        f"{metrics['total_nodes']} Nodes &middot; "
+        f"{metrics['total_branches']} Branches ({metrics['total_sub_branches']} Sub-Branches) &middot; "
+        f"{metrics['total_solutions']} Solutions &middot; "
+        f"{metrics['total_slides']} Slides &middot; "
+        f"{metrics['total_tests']} Tests"
+    )
+
+    full_html = (
+        HTML_TEMPLATE_START +
+        css_content + "\n" +
+        VIEW_A_CSS + "\n" +
+        VIEW_B_CSS + "\n" +
+        LEGACY_CSS + "\n" +
+        HTML_TEMPLATE_MID
+            .replace("<!-- METRICS_BADGE_PLACEHOLDER -->", metrics_badge)
+            .replace("<!-- VIEW_A_HTML_PLACEHOLDER -->", VIEW_A_HTML) + "\n" +
+        VIEW_B_HTML + "\n" +
+        LEGACY_HTML + "\n" +
+        HTML_DRAWER_AND_FOOTER +
+        f'\n  <script id="embedded-timeline-data" type="application/json">{embedded_timeline}</script>\n' +
+        f'  <script id="embedded-study-path-data" type="application/json">{embedded_study_path}</script>\n' +
+        f'  <script id="embedded-relationships-data" type="application/json">{embedded_relationships}</script>\n' +
+        f'  <script id="embedded-two-month-roadmap-data" type="application/json">{embedded_two_month_roadmap}</script>\n' +
+        '  <script>\n' +
+        LEGACY_JS + '\n' +
+        VIEW_B_JS + '\n' +
+        VIEW_A_JS + '\n' +
+        js_content + '\n' +
+        '  </script>\n</body>\n</html>'
+    )
+
+    out_path = ROOT / "index.html"
+    out_path.write_text(full_html, encoding="utf-8")
+    print(f"Successfully wrote index.html ({len(full_html)} chars, {len(full_html.splitlines())} lines)!")
+
+if __name__ == "__main__":
+    generate_master_index()

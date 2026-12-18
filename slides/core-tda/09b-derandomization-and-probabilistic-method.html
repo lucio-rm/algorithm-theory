@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 09b: Derandomization &amp; The Probabilistic Method — Theory of Algorithms</title>
+  <link rel="stylesheet" href="../shared/slides.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <!-- Top Control Bar -->
+    <header class="deck-toolbar">
+      <div class="toolbar-brand">
+        <span class="stage-badge">Core TDA · Lecture 09b</span>
+        <span class="deck-title-bar">09b · Derandomization, Freivalds, The Probabilistic Method &amp; Complexity Classes</span>
+      </div>
+      <div class="toolbar-controls">
+        <button type="button" class="tb-btn" id="btn-prev" title="Previous step or slide (ArrowLeft)">← Prev</button>
+        <button type="button" class="tb-btn highlight-btn" id="btn-reveal" title="Reveal next progressive step (Space)">Reveal Step</button>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+        <button type="button" class="tb-btn" id="btn-next" title="Next step or slide (ArrowRight / Space)">Next →</button>
+        <button type="button" class="tb-btn" id="btn-overview" title="Slide Overview Grid (O)">Overview [O]</button>
+        <button type="button" class="tb-btn" id="btn-notes" title="Pedagogical &amp; Speaker Notes (N)">Notes [N]</button>
+        <button type="button" class="tb-btn" id="btn-theme" title="Toggle Dark/Light Theme (T)">Light [T]</button>
+      </div>
+    </header>
+
+    <!-- Progress Track -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Viewport -->
+    <main class="deck-viewport">
+      <div class="slide-deck">
+
+        <!-- =================================================================
+             SLIDE 1: TITLE & OBJECTIVES
+             ================================================================= -->
+        <section class="slide title-slide active">
+          <span class="lecture-kicker">Theory of Algorithms · Stage 1: Core TDA</span>
+          <h1>Derandomization, Freivalds &amp; The Probabilistic Method</h1>
+          <p class="lecture-subtitle">
+            Karger-Stein recursive contraction in O(n² log n), Freivalds' algebraic fingerprinting, Erdős's probabilistic existence proofs, derandomization via conditional expectations, and the P = BPP conjecture.
+          </p>
+          <div class="title-meta-grid">
+            <div class="meta-card">
+              <h4>Core Theoretical Question</h4>
+              <p>Can a probabilistic proof of existence always be converted into a deterministic polynomial-time algorithm?</p>
+            </div>
+            <div class="meta-card">
+              <h4>Advanced Algorithmic Gems</h4>
+              <p>Karger-Stein branching, Freivalds verification in <span class="math">O(n<sup>2</sup>)</span> vs multiplication in <span class="math">O(n<sup>2.37</sup>)</span>, and Method of Conditional Expectations.</p>
+            </div>
+            <div class="meta-card">
+              <h4>Complexity Frontiers</h4>
+              <p>Randomized complexity classes <span class="math">ZPP, RP, BPP</span>, and pseudorandom generators (PRGs).</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Welcome to Lecture 09b. In Part A we used randomness as an algorithmic engine. Today we explore the deep structural side: algebraic fingerprinting, existence proofs via the Probabilistic Method, and how to eliminate randomness entirely through derandomization!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2: KARGER-STEIN RECURSIVE CONTRACTION (1996)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Recursive Masterpiece</span>
+              <h2>Karger-Stein: Recursive Contraction in <span class="math">O(n<sup>2</sup> log n)</span> (1996)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Early contractions are extremely safe; late contractions are dangerous, so branch recursively!</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>The Key Bottleneck in Basic Karger</span></div>
+              <p>Recall from Lecture 09a that contracting when <span class="math">m</span> vertices remain destroys cut <span class="math">C</span> with probability <span class="math">≤ (2 / m)</span>:</p>
+              <ul>
+                <li>When <span class="math">m = 1000</span>: Error probability is only <span class="math">2/1000 = 0.2\%</span> (very safe!).</li>
+                <li>When <span class="math">m = 4</span>: Error probability is <span class="math">2/4 = 50\%</span>!</li>
+                <li>When <span class="math">m = 3</span>: Error probability is <span class="math">2/3 = 66.7\%</span> (catastrophic!).</li>
+              </ul>
+              <p><em>Karger &amp; Stein's Insight (1996)</em>: Contract rapidly down to <span class="math">t = ⌈ 1 + n / √(2) ⌉</span> vertices where survival is <span class="math">≥ 50\%</span>, then <strong>branch into two independent recursive subproblems</strong>!</p>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span>The Recursive Algorithm</span></div>
+              <pre class="code-block"><code>def KargerStein(G):
+    n = |V(G)|
+    if n &lt;= 6:
+        return BruteForceMinCut(G)
+    
+    t = ceil(1 + n / sqrt(2))
+    # Run two independent partial contractions
+    G1 = ContractUntil(copy(G), t)
+    G2 = ContractUntil(copy(G), t)
+    
+    # Recurse on both branches
+    cut1 = KargerStein(G1)
+    cut2 = KargerStein(G2)
+    
+    return min(cut1, cut2)</code></pre>
+            </div>
+          </div>
+          <aside class="notes">
+            Notice the threshold: n / sqrt(2). Contracting from n down to n/sqrt(2) retains the cut with probability at least (n/sqrt(2))<sup>2</sup> / n<sup>2</sup> = 1/2. Then we branch twice, so at least one branch survives in expectation!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3: MATHEMATICAL ANALYSIS OF KARGER-STEIN
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mathematical Rigor</span>
+              <h2>Probability &amp; Time Recurrences of Karger-Stein</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Master Theorem Case 2 yields O(n² log n) per trial and O(1/log n) success probability</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>Time Complexity Recurrence</span></div>
+              <p>Each call performs two partial contractions (taking <span class="math">O(n<sup>2</sup>)</span> time using adjacency matrices) and two recursive calls on graphs of size <span class="math">n / √(2)</span>:</p>
+              <div class="callout-box" style="text-align:center; font-size:1.1rem; font-weight:bold; margin:12px 0;">
+                <span class="math">T(n) = 2 · T( (n / √(2)) ) + O(n<sup>2</sup>)</span>
+              </div>
+              <p>Apply the <strong>Master Theorem</strong>: <span class="math">a = 2</span>, <span class="math">b = √(2)</span>, <span class="math">f(n) = O(n<sup>2</sup>)</span>.</p>
+              <p>Compute critical exponent: <span class="math">log<sub>b</sub> a = log<sub>√(2</sub>) 2 = 2</span>.</p>
+              <p>Since <span class="math">f(n) = Θ(n<sup>log<sub>b</sub> a</sup>) = Θ(n<sup>2</sup>)</span> (Case 2 of Master Theorem):</p>
+              <div class="callout-box" style="text-align:center; font-size:1.15rem; font-weight:bold; margin:12px 0;">
+                <span class="math">T(n) = O(n<sup>2</sup> log n)</span>
+              </div>
+              <p>A single run takes near-quadratic time!</p>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span>Success Probability Analysis</span></div>
+              <p>Let <span class="math">P(n)</span> be the probability that a fixed min-cut survives. The cut survives if it survives the contraction to <span class="math">n/√(2)</span> and then succeeds in at least one recursive branch:</p>
+              <div class="callout-box" style="text-align:center; font-size:1.05rem; margin:10px 0;">
+                <span class="math">P(n) ≥ 1 - ( 1 - (1 / 2) P((n / √(2))) )<sup>2</sup> = P((n / √(2))) - (1 / 4) P((n / √(2)))<sup>2</sup></span>
+              </div>
+              <p>Substituting <span class="math">P(h)</span> where <span class="math">h = 2 log<sub>2</sub> n</span> is the tree height, the solution solves to:</p>
+              <div class="callout-box" style="text-align:center; font-size:1.1rem; font-weight:bold; margin:10px 0;">
+                <span class="math">P(n) = Ω( (1 / log n) )</span>
+              </div>
+              <p><em>Dramatic Improvement</em>: Instead of basic Karger's <span class="math">O(1/n<sup>2</sup>)</span> success probability, Karger-Stein achieves <span class="math">Ω(1/log n)</span>!</p>
+              <p>Running <span class="math">O(log<sup>2</sup> n)</span> trials yields success probability <span class="math">≥ 1 - 1/n</span> in overall time <span class="math">O(n<sup>2</sup> log<sup>3</sup> n)</span>!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Compare: Basic Karger needed O(n<sup>2</sup> log n) repetitions of an O(n<sup>2</sup>) algorithm, taking O(n<sup>4</sup> log n). Karger-Stein needs only O(log<sup>2</sup> n) repetitions of an O(n<sup>2</sup> log n) algorithm, taking O(n<sup>2</sup> log<sup>3</sup> n)!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4: FREIVALDS' ALGORITHM (1977)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Canonical Case Study 3</span>
+              <h2>Freivalds' Algorithm: Matrix Verification in <span class="math">O(n<sup>2</sup>)</span> (1977)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verifying A · B = C is strictly faster than multiplying A · B!</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>Problem Statement &amp; The Speed Gap</span></div>
+              <p><strong>Goal</strong>: Given three <span class="math">n × n</span> matrices <span class="math">A, B, C</span>, verify whether <span class="math">A · B = C</span>.</p>
+              <ul>
+                <li><strong>Deterministic Approach</strong>: Compute product <span class="math">A · B</span> and compare entry-by-entry with <span class="math">C</span>.
+                  <ul>
+                    <li>Standard algorithm: <span class="math">O(n<sup>3</sup>)</span>.</li>
+                    <li>Strassen (1969): <span class="math">O(n<sup>2.807</sup>)</span>.</li>
+                    <li>Alman &amp; Vassilevska Williams (2021): <span class="math">O(n<sup>2.37286</sup>)</span>.</li>
+                  </ul>
+                </li>
+                <li>Can we verify the equation in <strong>strictly quadratic <span class="math">O(n<sup>2</sup>)</span> time</strong>, without multiplying <span class="math">A</span> and <span class="math">B</span>?</li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span>Rūsiņš Freivalds' Protocol</span></div>
+              <p><strong>Freivalds (1977)</strong>: Choose a random vector <span class="math">r = (r<sub>1</sub>, …, r<sub>n</sub>)<sup>T</sup> ∈ {0, 1}<sup>n</sup></span> uniformly at random (each <span class="math">r<sub>i</sub> ∈ {0, 1}</span> independently with probability 1/2).</p>
+              <ol>
+                <li>Compute vector <span class="math">v = B · r</span> in <span class="math">O(n<sup>2</sup>)</span> time.</li>
+                <li>Compute vector <span class="math">u = A · v = A(Br)</span> in <span class="math">O(n<sup>2</sup>)</span> time.</li>
+                <li>Compute vector <span class="math">w = C · r</span> in <span class="math">O(n<sup>2</sup>)</span> time.</li>
+                <li>Check whether <span class="math">u - w = 0</span>.
+                  <ul>
+                    <li>If <span class="math">A B r ≠ C r</span>: return <strong>FALSE</strong> (guaranteed <span class="math">A B ≠ C</span>).</li>
+                    <li>If <span class="math">A B r = C r</span>: return <strong>TRUE</strong>.</li>
+                  </ul>
+                </li>
+              </ol>
+              <p><strong>Total Time</strong>: Exactly <span class="math">3</span> matrix-vector multiplications = <span class="math">O(n<sup>2</sup>)</span>!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            The key algebraic property is associativity: A(Br) = (AB)r. We never compute the n x n matrix AB; we only compute matrix-vector products, which take O(n<sup>2</sup>) time!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5: MATHEMATICAL RIGOR: FREIVALDS' ERROR BOUND
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Mathematical Rigor</span>
+              <h2>Error Probability Analysis of Freivalds' Algorithm</h2>
+            </div>
+            <span class="slide-KeyTakeaway">If AB ≠ C, a random binary vector exposes the error with probability at least 1/2</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>Theorem Statement</span></div>
+              <p><strong>Theorem (Freivalds, 1977)</strong>: Let <span class="math">A, B, C ∈ ℝ<sup>n × n</sup></span>.</p>
+              <ul>
+                <li>If <span class="math">A B = C</span>, then <span class="math">A(B r) = C r</span> with probability 1 (zero false negatives).</li>
+                <li>If <span class="math">A B ≠ C</span>, then:
+                  <div class="callout-box" style="text-align:center; font-size:1.15rem; font-weight:bold; margin:12px 0;">
+                    <span class="math">Pr<sub>r ∈ {0, 1\</sub><sup>n</sup>}[A(B r) = C r] ≤ (1 / 2)</span>
+                  </div>
+                </li>
+              </ul>
+              <p>Freivalds' algorithm is a <strong>one-sided Monte Carlo algorithm</strong> with error probability at most 1/2.</p>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span>Proof via Coordinate Conditioning</span></div>
+              <p>Let <span class="math">D = A B - C</span>. Since <span class="math">A B ≠ C</span>, matrix <span class="math">D ≠ 0</span>.</p>
+              <p>Therefore, there exists some non-zero entry <span class="math">D<sub>i, j</sub> ≠ 0</span>. Focus on the <span class="math">i</span>-th row of the product <span class="math">D · r = 0</span>:</p>
+              <div class="callout-box" style="text-align:center; font-size:1.0rem; margin:10px 0;">
+                <span class="math">(D r)<sub>i</sub> = ∑<sub>k=1</sub><sup>n</sup> D<sub>i, k</sub> r<sub>k</sub> = D<sub>i, j</sub> r<sub>j</sub> + ∑<sub>k ≠ j</sub> D<sub>i, k</sub> r<sub>k</sub> = 0</span>
+              </div>
+              <p>Isolating <span class="math">r<sub>j</sub></span> (since <span class="math">D<sub>i, j</sub> ≠ 0</span>):</p>
+              <p class="math" style="text-align:center; font-weight:bold;">
+                r<sub>j</sub> = - (∑<sub>k ≠ j</sub> D<sub>i, k</sub> r<sub>k</sub>) / D<sub>i, j</sub>
+              </p>
+              <p>Condition on the values of all coordinates <span class="math">r<sub>k</sub></span> for <span class="math">k ≠ j</span>. The right-hand side evaluates to a <strong>single fixed constant <span class="math">c ∈ ℝ</span></strong>.</p>
+              <p>Since <span class="math">r<sub>j</sub></span> is chosen uniformly from <span class="math">{0, 1}</span>, <span class="math">Pr[r<sub>j</sub> = c] ≤ (1 / 2)</span>!</p>
+              <p>By the Law of Total Probability: <span class="math">Pr[D r = 0] ≤ Pr[(D r)<sub>i</sub> = 0] ≤ (1 / 2)</span>. <span class="math">∎</span></p>
+            </div>
+          </div>
+          <aside class="notes">
+            This proof is universally applicable across any field! Even over finite fields F_p, if we pick r in {0, 1}<sup>n</sup>, the probability of hitting the exact matching value is at most 1/2.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6: VISUALIZING FREIVALDS VECTOR PROJECTION (INLINE SVG)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Fingerprinting</span>
+              <h2>Freivalds Vector Chaining &amp; Nullspace Projection</h2>
+            </div>
+            <span class="slide-KeyTakeaway">A non-zero difference matrix D maps almost all random vectors outside the nullspace ker(D)</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card" style="background:var(--svg-bg, #0b1120); border:1px solid var(--svg-border, #1e293b); border-radius:8px; padding:10px;">
+              <svg viewBox="0 0 540 280" width="100%" height="260" aria-label="Freivalds Vector Chaining and Nullspace">
+                <!-- Top Pipeline: Matrix-Vector Chaining -->
+                <g id="pipeline">
+                  <rect x="20" y="20" width="60" height="40" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+                  <text x="50" y="44" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">r ∈ {0,1}ⁿ</text>
+
+                  <line x1="80" y1="40" x2="115" y2="40" stroke="#94a3b8" stroke-width="2" />
+                  <text x="98" y="32" fill="#94a3b8" font-size="10" text-anchor="middle">· B</text>
+
+                  <rect x="115" y="20" width="75" height="40" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+                  <text x="152" y="44" fill="#10b981" font-size="12" font-weight="bold" text-anchor="middle">v = Br</text>
+
+                  <line x1="190" y1="40" x2="225" y2="40" stroke="#94a3b8" stroke-width="2" />
+                  <text x="208" y="32" fill="#94a3b8" font-size="10" text-anchor="middle">· A</text>
+
+                  <rect x="225" y="20" width="85" height="40" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+                  <text x="267" y="44" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">u = A(Br)</text>
+
+                  <text x="330" y="44" fill="#f43f5e" font-size="14" font-weight="bold">-</text>
+
+                  <rect x="350" y="20" width="75" height="40" rx="6" fill="#1e293b" stroke="#818cf8" stroke-width="2" />
+                  <text x="387" y="44" fill="#818cf8" font-size="12" font-weight="bold" text-anchor="middle">w = Cr</text>
+
+                  <text x="445" y="44" fill="#f8fafc" font-size="13" font-weight="bold">=</text>
+                  <text x="495" y="44" fill="#f43f5e" font-size="13" font-weight="bold">D · r ?</text>
+                </g>
+
+                <!-- Divider -->
+                <line x1="20" y1="80" x2="520" y2="80" stroke="#334155" stroke-dasharray="3,3" />
+
+                <!-- Bottom Geometry: Hypercube & Nullspace -->
+                <g id="geometry">
+                  <text x="120" y="105" fill="#94a3b8" font-size="11" font-weight="bold">Boolean Hypercube {0, 1}ⁿ</text>
+                  <!-- Hypercube points -->
+                  <rect x="40" y="120" width="160" height="120" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+                  <!-- Nullspace hyperplane: D·x = 0 -->
+                  <line x1="40" y1="210" x2="200" y2="150" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="4,4" />
+                  <text x="180" y="140" fill="#f43f5e" font-size="10" font-weight="bold">ker(D): D·r = 0</text>
+                  <text x="180" y="152" fill="#f43f5e" font-size="9">(at most 50% of vertices)</text>
+
+                  <!-- Points on/off hyperplane -->
+                  <circle cx="70" cy="200" r="4" fill="#f43f5e" />
+                  <circle cx="120" cy="180" r="4" fill="#f43f5e" />
+                  <circle cx="170" cy="160" r="4" fill="#f43f5e" />
+
+                  <!-- Escaping points (majority) -->
+                  <circle cx="60" cy="140" r="4" fill="#10b981" />
+                  <circle cx="100" cy="140" r="4" fill="#10b981" />
+                  <circle cx="140" cy="220" r="4" fill="#10b981" />
+                  <circle cx="180" cy="210" r="4" fill="#10b981" />
+                  <circle cx="90" cy="230" r="4" fill="#10b981" />
+                  <circle cx="150" cy="130" r="4" fill="#10b981" />
+
+                  <!-- Projection arrow -->
+                  <path d="M 220 180 Q 280 140 330 180" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+                  <text x="275" y="150" fill="#38bdf8" font-size="10" text-anchor="middle">D · r</text>
+
+                  <!-- Output space -->
+                  <text x="430" y="105" fill="#94a3b8" font-size="11" font-weight="bold">Output Space ℝⁿ</text>
+                  <line x1="360" y1="190" x2="500" y2="190" stroke="#64748b" stroke-width="1.5" />
+                  <line x1="430" y1="120" x2="430" y2="250" stroke="#64748b" stroke-width="1.5" />
+                  <circle cx="430" cy="190" r="5" fill="#f43f5e" />
+                  <text x="440" y="185" fill="#f43f5e" font-size="10">Origin 0</text>
+                  <circle cx="470" cy="150" r="5" fill="#10b981" />
+                  <text x="480" y="150" fill="#10b981" font-size="10">Dr ≠ 0</text>
+                </g>
+              </svg>
+            </div>
+            <div class="card stack">
+              <div class="insight-box">
+                <div class="box-title"><span>Geometric Intuition</span></div>
+                <p>1. The nullspace <span class="math">ker(D)</span> is a linear subspace of codimension <span class="math">≥ 1</span>.</p>
+                <p>2. A proper subspace cannot contain more than half the vertices of the Boolean hypercube <span class="math">{0, 1}<sup>n</sup></span>.</p>
+                <p>3. Thus, a random point <span class="math">r</span> lands outside <span class="math">ker(D)</span> with probability <span class="math">≥ 1/2</span>!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Walk through the pipeline at the top: r -> Br -> A(Br) -> subtract Cr. At the bottom, note that the nullspace ker(D) passes through at most half the vertices of the hypercube.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7: SUCCESS AMPLIFICATION FOR FREIVALDS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Error Amplification</span>
+              <h2>Exponential Error Decay: Driving Error to Zero</h2>
+            </div>
+            <span class="slide-KeyTakeaway">k independent trials drop the failure probability to (1/2)<sup>k</sup> in O(k n²) time</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>The Amplified Protocol</span></div>
+              <p>Choose <span class="math">k</span> independent random vectors <span class="math">r<sub>1</sub>, r<sub>2</sub>, …, r<sub>k</sub> ∈ {0, 1}<sup>n</sup></span>.</p>
+              <pre class="code-block"><code>def FreivaldsVerify(A, B, C, k=50):
+    for trial in range(k):
+        r = [random.randint(0, 1) for _ in range(n)]
+        # Check if A(Br) == Cr
+        if A @ (B @ r) != C @ r:
+            return FALSE  # 100% Guaranteed AB != C
+    return TRUE           # Correct with prob >= 1 - (1/2)^k</code></pre>
+              <p>Because trials are mutually independent, the probabilities multiply:</p>
+              <div class="callout-box" style="text-align:center; font-size:1.15rem; font-weight:bold; margin:12px 0;">
+                <span class="math">Pr[Failure] ≤ ((1 / 2))<sup>k</sup> = 2<sup>-k</sup></span>
+              </div>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span>Astronomical Reliability in Practice</span></div>
+              <p>Consider the error probability for modest values of <span class="math">k</span>:</p>
+              <table style="width:100%; border-collapse:collapse; margin:10px 0;">
+                <thead>
+                  <tr style="border-bottom:1px solid #475569; text-align:left;">
+                    <th style="padding:6px;">Trials <span class="math">k</span></th>
+                    <th style="padding:6px;">Error <span class="math">2<sup>-k</sup></span></th>
+                    <th style="padding:6px;">Real-World Benchmark</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid #334155;">
+                    <td style="padding:6px;"><span class="math">k = 10</span></td>
+                    <td style="padding:6px;"><span class="math">≈ 10<sup>-3</sup></span></td>
+                    <td style="padding:6px;">1 in a thousand</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid #334155;">
+                    <td style="padding:6px;"><span class="math">k = 30</span></td>
+                    <td style="padding:6px;"><span class="math">≈ 10<sup>-9</sup></span></td>
+                    <td style="padding:6px;">One in a billion</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid #334155;">
+                    <td style="padding:6px;"><span class="math">k = 50</span></td>
+                    <td style="padding:6px;"><span class="math">≈ 10<sup>-15</sup></span></td>
+                    <td style="padding:6px;">Equal to IEEE 754 precision limit</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:6px;"><span class="math">k = 100</span></td>
+                    <td style="padding:6px;"><span class="math">&lt; 10<sup>-30</sup></span></td>
+                    <td style="padding:6px;">Vastly lower than cosmic ray bit flips!</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>With <span class="math">k = 100</span>, the algorithm runs in <span class="math">100 · O(n<sup>2</sup>) = O(n<sup>2</sup>)</span> time and is more reliable than hardware!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the cosmic ray comparison: The probability of a cosmic ray flipping a memory bit in RAM during execution is approximately 10^-13 per hour. At k=100, the probability of Freivalds failing is 10^-30, making the algorithmic error 17 orders of magnitude smaller than hardware failure!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8: THE PROBABILISTIC METHOD (ERDŐS, 1947)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Pure Mathematical Power</span>
+              <h2>The Probabilistic Method (Paul Erdős, 1947)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Prove that an object exists by showing that a random object has the property with positive probability</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>The Foundational Principle</span></div>
+              <p>In 1947, <strong>Paul Erdős</strong> revolutionized combinatorics with a radical proof technique:</p>
+              <blockquote>
+                "To prove that a mathematical object with property <span class="math">P</span> exists, define an appropriate probability space <span class="math">Ω</span>. If:
+                <div style="text-align:center; font-weight:bold; margin:10px 0;">
+                  <span class="math">Pr<sub>X ∼ Ω</sub>[X  satisfies  P] &gt; 0</span>
+                </div>
+                then an object with property <span class="math">P</span> <strong>must strictly exist</strong>!"
+              </blockquote>
+              <p>Crucially, the proof requires <strong>no explicit construction</strong> of the object!</p>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span>Canonical Example: Large Cuts in Graphs</span></div>
+              <p><strong>Theorem</strong>: Every undirected graph <span class="math">G = (V, E)</span> with <span class="math">m = |E|</span> edges contains a bipartite subgraph (cut) with at least <span class="math">m / 2</span> edges.</p>
+              <p><strong>Proof via Probabilistic Method</strong>:</p>
+              <ol>
+                <li>Assign each vertex <span class="math">v ∈ V</span> to set <span class="math">S</span> or <span class="math">V  ∖  S</span> independently by flipping a fair coin (<span class="math">p = 1/2</span>).</li>
+                <li>For each edge <span class="math">e = (u, v) ∈ E</span>, define indicator <span class="math">X<sub>e</sub> = 1</span> if <span class="math">e</span> crosses the cut, 0 otherwise.
+                  <div class="callout-box" style="text-align:center; margin:8px 0;">
+                    <span class="math">Pr[X<sub>e</sub> = 1] = Pr[u ∈ S, v ∉ S] + Pr[u ∉ S, v ∈ S] = (1 / 4) + (1 / 4) = (1 / 2)</span>
+                  </div>
+                </li>
+                <li>By <strong>Linearity of Expectation</strong> (requires no independence!):
+                  <div class="callout-box" style="text-align:center; font-weight:bold; margin:8px 0;">
+                    <span class="math">E[Cut Size] = E[ ∑<sub>e ∈ E</sub> X<sub>e</sub> ] = ∑<sub>e ∈ E</sub> E[X<sub>e</sub>] = (|E| / 2)</span>
+                  </div>
+                </li>
+                <li>Because the average is <span class="math">m/2</span>, there <strong>must exist</strong> at least one partition with cut size <span class="math">≥ m/2</span>! <span class="math">∎</span></li>
+              </ol>
+            </div>
+          </div>
+          <aside class="notes">
+            Emphasize Linearity of Expectation: E[X + Y] = E[X] + E[Y] holds regardless of whether X and Y are independent! Here, edges sharing an endpoint are dependent, but linearity holds anyway.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 9: DERANDOMIZATION: CONDITIONAL EXPECTATIONS
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Derandomization Engine</span>
+              <h2>Derandomization: The Method of Conditional Expectations</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Converting an existential probabilistic proof into a deterministic polynomial-time algorithm</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>The Mathematical Engine</span></div>
+              <p>Erdős proved a cut of size <span class="math">≥ m/2</span> exists. But can we find one <strong>deterministically</strong> in polynomial time?</p>
+              <p>Let <span class="math">x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub> ∈ {0, 1}</span> be the vertex assignments. By the Law of Total Expectation:</p>
+              <div class="callout-box" style="text-align:center; font-size:0.95rem; margin:10px 0;">
+                <span class="math">E[X | x<sub>1</sub>, …, x<sub>i-1</sub>] = (1 / 2) E[X | x<sub>1</sub>, …, x<sub>i-1</sub>, x<sub>i</sub> = 0] + (1 / 2) E[X | x<sub>1</sub>, …, x<sub>i-1</sub>, x<sub>i</sub> = 1]</span>
+              </div>
+              <p>Because the average of two numbers is bounded between them, at least one choice must be <strong>greater than or equal to</strong> the current conditional expectation:</p>
+              <div class="callout-box" style="text-align:center; font-size:1.0rem; font-weight:bold; margin:10px 0;">
+                <span class="math">max<sub>b ∈ {0, 1\</sub>} E[X | x<sub>1</sub>, …, x<sub>i</sub> = b] ≥ E[X | x<sub>1</sub>, …, x<sub>i-1</sub>]</span>
+              </div>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span>Deterministic Greedy Max-Cut Algorithm</span></div>
+              <p>At each step <span class="math">i = 1, …, n</span>, choose <span class="math">x<sub>i</sub> ∈ {0, 1}</span> greedily:</p>
+              <ol>
+                <li>Inspect already-placed neighbors of vertex <span class="math">v<sub>i</sub></span>.</li>
+                <li>Let <span class="math">d<sub>0</sub></span> be the number of edges to set 0, and <span class="math">d<sub>1</sub></span> to set 1.</li>
+                <li>Assign <span class="math">v<sub>i</sub></span> to the side that cuts the most edges:
+                  <ul>
+                    <li>If <span class="math">d<sub>0</sub> ≥ d<sub>1</sub></span>: place <span class="math">v<sub>i</sub></span> in Set 1.</li>
+                    <li>Else: place <span class="math">v<sub>i</sub></span> in Set 0.</li>
+                  </ul>
+                </li>
+              </ol>
+              <p><strong>Invariance Chain</strong>:</p>
+              <p class="math" style="text-align:center;">
+                Final Cut = E[X | x<sub>1</sub>, …, x<sub>n</sub>] ≥ … ≥ E[X] = (m / 2)
+              </p>
+              <p><strong>Complexity</strong>: Strictly deterministic, running in <span class="math">O(V + E)</span> time!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Trace the chain: The initial expectation before any choices is m/2. Each deterministic greedy step maintains or increases the conditional expectation. At the end, with all choices fixed, the final cut is at least m/2!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 10: VISUALIZING CONDITIONAL EXPECTATIONS (INLINE SVG)
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Visualizing Derandomization</span>
+              <h2>The Conditional Expectation Decision Tree</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Walking down the tree: at each fork, choose the branch with non-decreasing expected value</span>
+          </div>
+          <div class="slide-body col-60-40">
+            <div class="diagram-card" style="background:var(--svg-bg, #0b1120); border:1px solid var(--svg-border, #1e293b); border-radius:8px; padding:10px;">
+              <svg viewBox="0 0 540 280" width="100%" height="260" aria-label="Conditional Expectation Tree Walk">
+                <!-- Root: Initial Expectation -->
+                <rect x="238" y="21" width="64" height="28" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+                <text x="270" y="39" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">E = 8.0</text>
+                <text x="320" y="30" fill="#94a3b8" font-size="10">Root: E[X] = m/2</text>
+
+                <!-- Level 1 Branches -->
+                <line x1="255" y1="50" x2="160" y2="105" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3,3" />
+                <line x1="285" y1="50" x2="380" y2="105" stroke="#10b981" stroke-width="3" />
+
+                <!-- Level 1 Nodes -->
+                <circle cx="160" cy="115" r="18" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5" />
+                <text x="160" y="119" fill="#f43f5e" font-size="10" text-anchor="middle">7.5</text>
+                <text x="110" y="105" fill="#f43f5e" font-size="9">x₁ = 0 (Reject)</text>
+
+                <circle cx="380" cy="115" r="20" fill="#0f766e" stroke="#10b981" stroke-width="2.5" />
+                <text x="380" y="119" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">8.5</text>
+                <text x="440" y="105" fill="#10b981" font-size="10" font-weight="bold">x₁ = 1 (Select! ≥ 8.0)</text>
+
+                <!-- Level 2 Branches from (380, 115) -->
+                <line x1="365" y1="133" x2="300" y2="190" stroke="#10b981" stroke-width="3" />
+                <line x1="395" y1="133" x2="460" y2="190" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3,3" />
+
+                <!-- Level 2 Nodes -->
+                <circle cx="300" cy="205" r="22" fill="#0f766e" stroke="#10b981" stroke-width="2.5" />
+                <text x="300" y="209" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">9.0</text>
+                <text x="240" y="225" fill="#10b981" font-size="10" font-weight="bold">x₂ = 0 (Select! ≥ 8.5)</text>
+
+                <circle cx="460" cy="205" r="18" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5" />
+                <text x="460" y="209" fill="#f43f5e" font-size="10" text-anchor="middle">8.0</text>
+                <text x="500" y="210" fill="#f43f5e" font-size="9">x₂ = 1</text>
+
+                <!-- Terminal Step Pointer -->
+                <path d="M 300 230 L 300 255" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrow)" />
+                <text x="300" y="270" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">Guaranteed Cut ≥ 9.0 &gt; 8.0!</text>
+              </svg>
+            </div>
+            <div class="card stack">
+              <div class="insight-box">
+                <div class="box-title"><span>Monotonicity of Expectation</span></div>
+                <p>1. At every internal node, the parent value is the <strong>weighted average</strong> of its two children.</p>
+                <p>2. Therefore, at least one child must have value <span class="math">≥</span> the parent.</p>
+                <p>3. Following the green path guarantees that the leaf's value is <span class="math">≥</span> the initial root expectation!</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            This diagram illustrates derandomization as tree pruning: instead of exploring all 2<sup>n</sup> paths, we deterministically walk down a single path of length n, guaranteeing a leaf that beats the initial average.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 11: RANDOMIZED COMPLEXITY CLASSES
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Complexity Frontiers</span>
+              <h2>Randomized Complexity Classes: ZPP, RP, co-RP &amp; BPP</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Classifying probabilistic languages by their error structure and runtime guarantees</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>The Four Cardinal Classes</span></div>
+              <ul>
+                <li><strong><span class="math">ZPP</span> (Zero-error Probabilistic Polynomial time)</strong>:
+                  <ul>
+                    <li>The formal class of <strong>Las Vegas</strong> algorithms.</li>
+                    <li>Always halts with correct answer; expected runtime is <span class="math">O(n<sup>c</sup>)</span>.</li>
+                    <li>Theorem: <span class="math">ZPP = RP ∩ co-RP</span>.</li>
+                  </ul>
+                </li>
+                <li><strong><span class="math">RP</span> (Randomized Polynomial time)</strong>:
+                  <ul>
+                    <li>One-sided error Monte Carlo.</li>
+                    <li>If <span class="math">x ∈ L</span>: <span class="math">Pr[Accept] ≥ 1/2</span>.</li>
+                    <li>If <span class="math">x ∉ L</span>: <span class="math">Pr[Accept] = 0</span> (never false positive).</li>
+                  </ul>
+                </li>
+                <li><strong><span class="math">co-RP</span></strong>:
+                  <ul>
+                    <li>Complementary one-sided error.</li>
+                    <li>Never false negative (e.g. Miller-Rabin primality before AKS).</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span><span class="math">BPP</span>: The Gold Standard</span></div>
+              <p><strong><span class="math">BPP</span> (Bounded-error Probabilistic Polynomial time)</strong>:</p>
+              <ul>
+                <li>Two-sided error Monte Carlo.</li>
+                <li>If <span class="math">x ∈ L</span>: <span class="math">Pr[Accept] ≥ 2/3</span>.</li>
+                <li>If <span class="math">x ∉ L</span>: <span class="math">Pr[Accept] ≤ 1/3</span>.</li>
+              </ul>
+              <div class="callout-box" style="text-align:center; font-size:1.0rem; margin:10px 0;">
+                <span class="math"><b>P</b> ⊆ ZPP ⊆ RP ⊆ BPP ⊆ PP ⊆ <b>PSPACE</b></span>
+              </div>
+              <p><strong>Amplification Lemma</strong>: Repeating any <span class="math">BPP</span> algorithm <span class="math">O(k)</span> times and taking the majority vote reduces error to <span class="math">≤ 2<sup>-k</sup></span> via Chernoff bounds!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Many computer scientists consider BPP, not P, to be the true definition of 'efficiently computable in the physical world' because randomized physical processes (quantum, thermal) can generate random bits.
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 12: THE GRAND CONJECTURE: P = BPP
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Modern Complexity Frontier</span>
+              <h2>The Grand Conjecture: Is Randomness Free? (<span class="math"><b>P</b> = BPP</span>)</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Hardness vs. Randomness: Circuit lower bounds imply complete derandomization</span>
+          </div>
+          <div class="slide-body col-50-50">
+            <div class="card">
+              <div class="card-title"><span>The Hardness vs. Randomness Paradigm</span></div>
+              <p>Can every randomized polynomial-time algorithm be converted into a deterministic one with only polynomial slowdown?</p>
+              <p><strong>Landmark Theorems (Nisan &amp; Wigderson 1994; Impagliazzo &amp; Wigderson 1997)</strong>:</p>
+              <blockquote>
+                "If there exists a decision problem in <span class="math">E = DTIME(2<sup>O(n)</sup>)</span> that requires boolean circuit size <span class="math">2<sup>Ω(n)</sup></span>, then:"
+                <div style="text-align:center; font-size:1.2rem; font-weight:bold; margin:10px 0; color:#38bdf8;">
+                  <span class="math"><b>P</b> = BPP</span>
+                </div>
+              </blockquote>
+              <p><em>Meaning</em>: Hard functions can be stretched by <strong>Pseudorandom Generators (PRGs)</strong> into bit sequences that are completely indistinguishable from true random bits by any polynomial-time algorithm!</p>
+            </div>
+            <div class="card highlight-card">
+              <div class="card-title"><span>Why Do We Still Use Randomness?</span></div>
+              <p>Even if <span class="math"><b>P</b> = BPP</span> is true theoretically:</p>
+              <ol>
+                <li><strong>Simplicity &amp; Constants</strong>: Deterministic derandomizations often introduce astronomical constant factors or complex expander graphs.</li>
+                <li><strong>Space Efficiency</strong>: Randomized algorithms often use exponentially less memory (e.g. streaming sketches, Morris counter).</li>
+                <li><strong>Sublinear &amp; Distributed Algorithms</strong>: In property testing, streaming, and distributed consensus, randomness provably beats determinism!</li>
+              </ol>
+              <p><em>Conclusion</em>: Randomness remains the sharpest scalpel in algorithm design.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Explain the intuition: If Nature contains functions that are intrinsically hard to compute on circuits, we can use those hard functions to build cryptographic pseudorandom generators that fool any BPP algorithm, proving P = BPP!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 13: REFERENCE PYTHON IMPLEMENTATION
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Reference Implementation</span>
+              <h2>Freivalds Verifier &amp; Derandomized Max-Cut in Python 3</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Standard-library implementations of Freivalds verification and deterministic conditional expectations</span>
+          </div>
+          <div class="slide-body stack">
+            <pre class="code-block"><code><span class="kw">import</span> random
+
+<span class="kw">def</span> <span class="fn">freivalds_verify</span>(A, B, C, k_trials=<span class="num">30</span>):
+    <span class="cm"># Verifies A * B == C in O(k * n^2) time without computing A * B</span>
+    n = len(A)
+    <span class="kw">for</span> _ <span class="kw">in</span> range(k_trials):
+        r = [random.randint(<span class="num">0</span>, <span class="num">1</span>) <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
+        <span class="cm"># Compute v = B * r</span>
+        v = [sum(B[i][j] * r[j] <span class="kw">for</span> j <span class="kw">in</span> range(n)) <span class="kw">for</span> i <span class="kw">in</span> range(n)]
+        <span class="cm"># Compute u = A * v</span>
+        u = [sum(A[i][j] * v[j] <span class="kw">for</span> j <span class="kw">in</span> range(n)) <span class="kw">for</span> i <span class="kw">in</span> range(n)]
+        <span class="cm"># Compute w = C * r</span>
+        w = [sum(C[i][j] * r[j] <span class="kw">for</span> j <span class="kw">in</span> range(n)) <span class="kw">for</span> i <span class="kw">in</span> range(n)]
+        <span class="kw">if</span> u != w:
+            <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># 100% Guaranteed AB != C</span>
+    <span class="kw">return</span> <span class="kw">True</span>           <span class="cm"># Error &lt;= (1/2)^k_trials</span>
+
+<span class="kw">def</span> <span class="fn">derandomized_max_cut</span>(num_vertices, edges):
+    <span class="cm"># Method of Conditional Expectations: guarantees cut >= |E| / 2 in O(V + E)</span>
+    assignment = {}
+    <span class="kw">for</span> v <span class="kw">in</span> range(num_vertices):
+        <span class="cm"># Count edges to set 0 and set 1 among already assigned neighbors</span>
+        edges_to_0 = sum(<span class="num">1</span> <span class="kw">for</span> (u, w) <span class="kw">in</span> edges <span class="kw">if</span> (u == v <span class="kw">and</span> assignment.get(w) == <span class="num">0</span>) <span class="kw">or</span> (w == v <span class="kw">and</span> assignment.get(u) == <span class="num">0</span>))
+        edges_to_1 = sum(<span class="num">1</span> <span class="kw">for</span> (u, w) <span class="kw">in</span> edges <span class="kw">if</span> (u == v <span class="kw">and</span> assignment.get(w) == <span class="num">1</span>) <span class="kw">or</span> (w == v <span class="kw">and</span> assignment.get(u) == <span class="num">1</span>))
+        <span class="cm"># Greedily pick the side that maximizes crossing edges</span>
+        assignment[v] = <span class="num">1</span> <span class="kw">if</span> edges_to_0 &gt;= edges_to_1 <span class="kw">else</span> <span class="num">0</span>
+    <span class="kw">return</span> assignment
+</code></pre>
+            <div class="insight-box">
+              <div class="box-title"><span>Verification Note</span></div>
+              <p>In <code>derandomized_max_cut</code>, lines 21–25 deterministically maintain the conditional expectation invariant <span class="math">≥ |E|/2</span>, executing in purely linear time without generating a single random bit!</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Highlight: Notice how Freivalds uses pure vector-matrix operations with zero external libraries. In derandomized_max_cut, notice that no random number generator is imported or invoked!
+          </aside>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 14: INTERACTIVE SELF-ASSESSMENT QUIZ
+             ================================================================= -->
+        <section class="slide">
+          <div class="slide-header">
+            <div class="slide-header-left">
+              <span class="slide-tag">Active Recall &amp; Verification</span>
+              <h2>Self-Assessment: Freivalds, Ramsey &amp; Derandomization</h2>
+            </div>
+            <span class="slide-KeyTakeaway">Verify your mastery of matrix verification, existence proofs, and conditional expectations</span>
+          </div>
+          <div class="slide-body stack">
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 1:</strong> In Freivalds' algorithm for verifying <span class="math">A · B = C</span>, how many independent trials with random binary vectors <span class="math">r ∈ {0, 1}<sup>n</sup></span> are required to ensure that the probability of a false positive is strictly less than <span class="math">10<sup>-9</sup></span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Correct! A single trial has error probability <= 1/2. With k independent trials, error probability is <= (1/2)^k = 2^-k. Since 2^10 = 1024 > 10<sup>3</sup>, 2<sup>30</sup> = (2<sup>10</sup>)<sup>3</sup> > (10<sup>3</sup>)<sup>3</sup> = 10<sup>9</sup>. Thus k = 30 trials guarantees error < 10^-9.">
+                  <strong>A.</strong> Exactly <strong>30 trials</strong> (since <span class="math">2<sup>-30</sup> &lt; 10<sup>-9</sup></span>).
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="10 trials only yields error 2^-10 = 1/1024 ~= 10^-3.">
+                  <strong>B.</strong> 10 trials.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="k does not scale with matrix dimension n; error depends strictly on trial count k!">
+                  <strong>C.</strong> <span class="math">n</span> trials.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="1,000,000 trials is wildly excessive; 30 trials is already sufficient.">
+                  <strong>D.</strong> 1,000,000 trials.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <strong>Question 2:</strong> In the Method of Conditional Expectations applied to Max-Cut, why does the deterministic algorithm mathematically guarantee a final cut of size at least <span class="math">|E| / 2</span>?
+              </div>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The algorithm does not compute a minimum spanning tree.">
+                  <strong>A.</strong> Because it computes a spanning tree first.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="true" data-explanation="Spot on! The root expectation is E[X] = |E|/2. Because E[X | x_1, ..., x_i-1] = (1/2) E[... | 0] + (1/2) E[... | 1], the maximum of the two branches is ALWAYS >= the parent value. Thus the conditional expectation is monotonically non-decreasing at every step, ending at a leaf with cut size >= |E|/2.">
+                  <strong>B.</strong> Because at each step the parent conditional expectation is the average of its two children, guaranteeing that choosing the maximum child never decreases the expectation below <span class="math">|E| / 2</span>.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="The algorithm is polynomial O(V + E), not exponential.">
+                  <strong>C.</strong> Because it backtracks if a cut smaller than |E|/2 is encountered.
+                </button>
+                <button type="button" class="quiz-opt" data-correct="false" data-explanation="Conditional expectations works on any graph, planar or non-planar.">
+                  <strong>D.</strong> Because all graphs are bipartite.
+                </button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Wrap up Lecture 09b: We have traversed the full landscape of randomized algorithms—from Karger-Stein recursive contraction to Freivalds algebraic verification, Erdős's Probabilistic Method, and the frontier of P = BPP. Topic 09 is complete!
+          </aside>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/slides.js"></script>
+</body>
+</html>
