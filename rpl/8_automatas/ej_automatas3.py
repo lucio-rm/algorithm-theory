@@ -7,5 +7,36 @@ El mismo está definido en la página recomendada con el siguiente link directo:
 (grafico con los 5 nodos, etc etc)
 
 """
+"""
+planteo:
+
+. tengo que cubrir todos los casos
+Casos base:
+tamanio = 2
+    . a-c -> True
+    . a-b -> True
+    . _ -> False
+tamanio < 2
+    . _ -> False --> impossible
+tamanio > 2
+    . if c[0] == a && c[1] == c:
+        . _ -> True --> si los primeros dos son a y c, True sin importar nada
+    . if c[-1] == b && c[-2] == a:
+        . _ -> True --> si los ultimos dos son b(ult) y a(ante_ult), Truse sin importar nada
+
+"""
 def es_parte_lenguaje(cadena):
+    if not cadena:
+        return False
+    
+    tamanio = len(cadena)
+
+    if tamanio < 2:
+        return False
+    else:
+        if cadena[0] == "a" and cadena[1] == "c":
+            return True
+        elif cadena[-1] == "b" and cadena[-2] == "a":
+            return True
+    
     return False
