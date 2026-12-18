@@ -1,4 +1,4 @@
-# Theory of Algorithms (`theory-of-algorithms`)
+# Theory of Algorithms (`theory-of-algorithms`) - Lucio Romero Mascaró.
 
 [![Python 3 Standard Library](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
