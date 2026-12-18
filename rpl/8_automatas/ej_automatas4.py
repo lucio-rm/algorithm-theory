@@ -18,7 +18,31 @@ Para esto, considerar que existe el TAD/Clase Automata con las siguientes primit
 """
 from automata import Automata
 
+# me confundio entender la clausura de kleene. pero todo ok. 
+
 def expresion():
     a = Automata()
-    # resolucion del ejercicio
+    a.estado("Q0", es_inicial=True, es_final=True)
+    a.estado("Q1", es_final=True)
+    a.estado("Q2", es_final=True)
+    a.estado("Q3")
+    a.estado("Q4", es_final=True)
+    a.estado("Q5", es_final=True)
+    a.estado("Qt")
+    
+    a.transicion_estado("Q0", "Q1", "a")
+    a.transicion_estado("Q0", "Qt", "b")
+    a.transicion_estado("Q1", "Q2", "a")
+    a.transicion_estado("Q1", "Q3", "b")
+    a.transicion_estado("Q2", "Q5", "a")
+    a.transicion_estado("Q2", "Q4", "b")
+    a.transicion_estado("Q3", "Q5", "a")
+    a.transicion_estado("Q3", "Qt", "b")
+    a.transicion_estado("Q4", "Q1", "a")
+    a.transicion_estado("Q4", "Qt", "b")
+    a.transicion_estado("Q5", "Q5", "a")
+    a.transicion_estado("Q5", "Q3", "b")
+    a.transicion_estado("Qt", "Qt", "a")
+    a.transicion_estado("Qt", "Qt", "b")
+    
     return a
