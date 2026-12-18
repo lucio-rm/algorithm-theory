@@ -44,5 +44,32 @@ from automata import Automata
 
 def expresion():
     a = Automata()
-    # resolucion del ejercicio
+    
+    a.estado("Q0", es_inicial=True)
+    a.estado("Q1")
+    a.estado("Q2")
+    a.estado("Q3")
+    a.estado("Q4")
+    a.estado("Q5", es_final=True)
+    a.estado("Q6")
+
+    # entro al bloque opcional o saltearlo
+    a.transicion_estado("Q0", "Q1", "")
+    a.transicion_estado("Q0", "Q5", "")
+
+    #(ab)+ba*
+    a.transicion_estado("Q1", "Q2", "a")
+    a.transicion_estado("Q2", "Q3", "b")
+    a.transicion_estado("Q3", "Q2", "a")
+    a.transicion_estado("Q3", "Q4", "b")
+    a.transicion_estado("Q4", "Q4", "a")
+
+    # conexion pa lo otro
+    a.transicion_estado("Q4", "Q5", "")
+
+    # b*(ab)*
+    a.transicion_estado("Q5", "Q5", "b")
+    a.transicion_estado("Q5", "Q6", "a")
+    a.transicion_estado("Q6", "Q5", "b")
+
     return a
