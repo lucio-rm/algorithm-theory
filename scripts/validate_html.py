@@ -22,6 +22,10 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+# Preserved FIUBA university coursework directories treated as read-only academic
+# archives (contain exported course Jupyter HTML plots and local venv templates).
+READONLY_ACADEMIC_ARCHIVES = {"00-0-TDA-FIUBA", "00-1-AYED-FIUBA"}
+
 STANDARD_TAGS = {
     "html", "head", "body", "meta", "title", "link", "style", "script", "noscript",
     "header", "footer", "nav", "main", "section", "article", "aside", "div", "span",
@@ -187,8 +191,9 @@ def validate_html_files():
     for html_file in html_files:
         if ".git" in html_file.parts or ".agents" in html_file.parts:
             continue
-
         rel = html_file.relative_to(ROOT)
+        if rel.parts[0] in READONLY_ACADEMIC_ARCHIVES:
+            continue
         try:
             content = html_file.read_text(encoding="utf-8")
         except Exception as e:

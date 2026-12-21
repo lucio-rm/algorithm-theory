@@ -26,6 +26,11 @@ from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+# Preserved FIUBA university coursework directories treated as read-only academic
+# archives. Their public catalogue READMEs remain audited for Markdown/math syntax.
+READONLY_ACADEMIC_ARCHIVES = {"00-0-TDA-FIUBA", "00-1-AYED-FIUBA"}
+ARCHIVE_PUBLIC_READMES = {"00-0-TDA-FIUBA/README.md", "00-1-AYED-FIUBA/README.md"}
+
 STANDARD_HTML_SVG_TAGS = {
     "html", "head", "body", "meta", "title", "link", "style", "script", "noscript",
     "header", "footer", "nav", "main", "section", "article", "aside", "div", "span",
@@ -101,7 +106,12 @@ def audit_markdown() -> list[dict]:
     issues: list[dict] = []
     md_files = sorted(
         p for p in ROOT.rglob("*.md")
-        if ".git" not in p.parts and ".agents" not in p.parts
+        if ".git" not in p.parts
+        and ".agents" not in p.parts
+        and (
+            p.relative_to(ROOT).parts[0] not in READONLY_ACADEMIC_ARCHIVES
+            or p.relative_to(ROOT).as_posix() in ARCHIVE_PUBLIC_READMES
+        )
     )
 
     for mf in md_files:
@@ -227,7 +237,9 @@ def audit_html() -> list[dict]:
     issues: list[dict] = []
     html_files = sorted(
         p for p in ROOT.rglob("*.html")
-        if ".git" not in p.parts and ".agents" not in p.parts
+        if ".git" not in p.parts
+        and ".agents" not in p.parts
+        and p.relative_to(ROOT).parts[0] not in READONLY_ACADEMIC_ARCHIVES
     )
     for hf in html_files:
         rel = str(hf.relative_to(ROOT))

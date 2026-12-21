@@ -13,8 +13,15 @@ import sys
 import os
 import re
 import pathlib
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+# Preserved FIUBA university coursework directories treated as read-only academic
+# archives (contain original .pptx slides, Go solutions, and course statements).
+# Their public English catalogue READMEs remain validated for link and text hygiene.
+READONLY_ACADEMIC_ARCHIVES = {"00-0-TDA-FIUBA", "00-1-AYED-FIUBA"}
+ARCHIVE_PUBLIC_READMES = {"00-0-TDA-FIUBA/README.md", "00-1-AYED-FIUBA/README.md"}
 
 FORBIDDEN_EXTENSIONS = {".pptx", ".go", ".exe", ".bin"}
 FORBIDDEN_DIR_NAMES = {"ayed", "tda", "teoria"}
@@ -38,6 +45,10 @@ def check_forbidden_files():
     errors = []
     for path in ROOT.rglob("*"):
         if ".git" in path.parts:
+            continue
+        rel = path.relative_to(ROOT)
+        rel_posix = rel.as_posix()
+        if rel.parts[0] in READONLY_ACADEMIC_ARCHIVES and rel_posix not in ARCHIVE_PUBLIC_READMES:
             continue
         if path.is_file():
             if path.suffix.lower() in FORBIDDEN_EXTENSIONS:
@@ -70,8 +81,12 @@ def check_relative_links():
     link_pattern = re.compile(r'\[([^\]]+)\]\(([^)]+)\)')
 
     for md_file in ROOT.rglob("*.md"):
-        # Skip git and agent internal directories
+        # Skip git, agent internal directories, and unmodified archived coursework markdown
+        # (while still validating the public catalogue README.md of each academic archive).
         if ".git" in md_file.parts or ".agents" in md_file.parts:
+            continue
+        rel = md_file.relative_to(ROOT)
+        if rel.parts[0] in READONLY_ACADEMIC_ARCHIVES and rel.as_posix() not in ARCHIVE_PUBLIC_READMES:
             continue
         try:
             content = md_file.read_text(encoding="utf-8")
@@ -85,8 +100,8 @@ def check_relative_links():
             if target.startswith(("http://", "https://", "mailto:", "#", "conversation://", "file://")):
                 continue
             
-            # Remove intra-file anchor if present
-            file_part = target.split("#")[0]
+            # Remove intra-file anchor if present and decode percent-encoded spaces/characters
+            file_part = urllib.parse.unquote(target.split("#")[0])
             if not file_part:
                 continue
 

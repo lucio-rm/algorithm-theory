@@ -8,6 +8,7 @@ Cross-stage architecture maps, pedagogical methodology, master bibliography, pro
 
 | Document | Purpose |
 | :--- | :--- |
+| [`REPOSITORY_GUIDE.md`](REPOSITORY_GUIDE.md) | Complete architectural and navigation guide mapping every top-level directory, learning progression, FIUBA coursework archive, and internal maintenance file. |
 | [`curriculum-map.md`](curriculum-map.md) | Master 5-stage curriculum topology mapping Stages 00–04 (`153` canonical nodes, `27` Stage 03 branches), prerequisite gates, and cross-stage transitions. |
 | [`two-month-master-roadmap.md`](two-month-master-roadmap.md) | Printable 8-week (`56`-day) Two-Month Master Study Roadmap (`3h/4h/5h/6h` scenarios, weekly readiness gates, Day 56 9-dimension final assessment, Weeks 9–24 continuation). |
 | [`projects-catalog.md`](projects-catalog.md) | Catalog of `11` cumulative integrative Python projects (`117h` total; `20h` Two-Month Core Subset `01–03`). |

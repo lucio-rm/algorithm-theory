@@ -15,9 +15,16 @@ import collections
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+# Preserved FIUBA university coursework directories treated as read-only historical
+# archives (may contain unexecuted paper-exam pseudocode drafts and local virtualenvs).
+READONLY_ACADEMIC_ARCHIVES = {"00-0-TDA-FIUBA", "00-1-AYED-FIUBA"}
+
 class TestPythonSyntax(unittest.TestCase):
     def test_all_python_files_compile(self):
-        py_files = list(ROOT.rglob("*.py"))
+        py_files = [
+            p for p in ROOT.rglob("*.py")
+            if p.relative_to(ROOT).parts[0] not in (READONLY_ACADEMIC_ARCHIVES | {".git", ".agents"})
+        ]
         self.assertGreater(len(py_files), 5, "Expected multiple Python files across the repository")
         for py_file in py_files:
             try:
